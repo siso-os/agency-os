@@ -1,5 +1,5 @@
 // origin: a partner's screen, taken over as code and set on the box. What slides in beside the counter: whose basket it is, and the ones on hold.
-import { useTillAction } from './use.ts'
+import { ROW, useTillAction } from './use.ts'
 import { Trash2 } from 'lucide-react'
 import { Button, useToast } from '@siso-blocks/bos/ui'
 import { useAll, useBox } from '../base/box.ts'
@@ -37,5 +37,5 @@ export function Held() {
     }, 'online')
   }
   if (!all.length) return <div className="ws-pos-empty"><Marked id="emptyBasket" icon={null} size={56} /><strong>{p.noHeld}</strong></div>
-  return <ul className="ws-pos-list">{all.map((one) => <li key={one.id}><Button variant="ghost" onClick={() => back(one.id)}><span><strong>{one.who || one.lines.map((line) => line.words).join(', ')}</strong><small>{clock(one.at)} · {fill(p.heldSub, { n: howMany(manyIn(one.lines), p), sum: exact(totalOf(one).all, one.currency) })}</small></span><span className="ws-pos-soft">{p.recall}</span></Button><Button variant="ghost" className="ws-pos-icon" aria-label={fill(p.remove, { name: one.who || one.number })} onClick={() => save(draft => letGo(draft, one.id))}><Trash2 aria-hidden="true" /></Button></li>)}</ul>
+  return <ul className="ws-pos-list">{all.map((one) => <li key={one.id}><Button variant="ghost" className={ROW} onClick={() => back(one.id)}><span><strong>{one.who || one.lines.map((line) => line.words).join(', ')}</strong><small>{clock(one.at)} · {fill(p.heldSub, { n: howMany(manyIn(one.lines), p), sum: exact(totalOf(one).all, one.currency) })}</small></span><span className="ws-pos-soft">{p.recall}</span></Button><Button variant="ghost" className="ws-pos-icon" aria-label={fill(p.remove, { name: one.who || one.number })} onClick={() => save(draft => letGo(draft, one.id))}><Trash2 aria-hidden="true" /></Button></li>)}</ul>
 }

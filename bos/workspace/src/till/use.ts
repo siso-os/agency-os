@@ -5,9 +5,9 @@ import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react'
 import { useToast } from '@siso-blocks/ui'
 import { printOn } from '@siso-blocks/bos'
 import { useAll, useBox, useHouse, useMe, type Box } from '../base/box.ts'
-import type { Drawer } from '../base/model.ts'
+import type { Bill, Drawer, Person } from '../base/model.ts'
 import { allowance } from '../order-rules/selling.ts'
-import { limitsOf } from '../roles/rights.ts'
+import { limitsOf, stopped } from '../roles/rights.ts'
 import { drawerHere, HERE, tillHere } from './acts.ts'
 import { emptyBasket, type Basket } from './basket.ts'
 import type { Part } from './pay.ts'
@@ -73,6 +73,9 @@ export function useHere(): [string, (till: string) => void] { const box = useBox
 export function useDrawer(): Drawer | undefined { const box = useBox(); useHere(); useAll('drawer'); return drawerHere(box) }
 /** May this person change a price or take something off? Without a role they may. */
 export function useMayCut(): boolean { const box = useBox(), me = useMe(); useAll('role'); useHouse(); const cap = allowance(box, box.me); return (cap.owner || cap.limit > 0) && limitsOf(box, me).every(({ roles }) => roles.some((role) => role.cuts)) }
+/** May this person write the invoice for a sale? Asked of the rule that the server keeps: a tick they may not make would refuse the whole sale. */
+export const mayBill = (box: Box, me: Person): boolean => !stopped(box, me, limitsOf(box, me), 'bill', null, { id: '', way: 'in', state: 'sent', lines: [], by: me.id } as unknown as Bill, () => true)
+export function useMayBill(): boolean { const box = useBox(), me = useMe(); useAll('role'); return mayBill(box, me) }
 /** The last line stands in sight when something is added. */
 export function useFollow(key: unknown) { const at = useRef<HTMLUListElement>(null); useEffect(() => { const list = at.current; if (list) list.scrollTop = list.scrollHeight }, [key]); return at }
 /** Enter goes on to the next customer, unless something else on the page has it. */
@@ -98,3 +101,5 @@ export function useTillAction() {
     catch (error) { toast({ type: 'error', title: error instanceof Error ? error.message : String(error) }) }
   }
 }
+/** A row that is one wide button, for `Button`: what it is on the left, its price on the right, and as many lines as the name needs. Said in classes, because the button's own classes win over a sheet. */
+export const ROW = 'h-auto max-sm:h-auto min-w-0 shrink justify-between px-1 py-2 text-start whitespace-normal'

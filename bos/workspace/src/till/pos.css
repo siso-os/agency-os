@@ -144,7 +144,7 @@
   .ws-pos-note { margin: 0; font-size: var(--sys-text-sm); line-height: 1.6; color: var(--sys-ink-muted); }
   .ws-pos-list { display: grid; margin: 0; padding: 0; list-style: none; }
   .ws-pos-list > li { display: flex; align-items: center; gap: 4px; padding-block: 4px; border-bottom: 1px solid var(--sys-line); }
-  .ws-pos-list > li > :first-child { flex: 1; min-width: 0; height: auto; justify-content: space-between; padding: 8px 4px; text-align: left; white-space: normal; }
+  .ws-pos-list > li > :first-child { flex: 1; }
   .ws-pos-list > li > :first-child > span:first-child { display: grid; gap: 2px; min-width: 0; }
   .ws-pos-list small { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); font-weight: var(--sys-weight-body); }
   /* The receipt in the sheet: what is read across the counter, what may be done with it, then the paper. */

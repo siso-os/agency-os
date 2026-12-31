@@ -70,6 +70,9 @@ export function tilesOf(goods: Good[]): Good[] {
     return [{ ...one, name, word: undefined, price: prices.length ? Math.min(...prices) : undefined, left, options }]
   })
 }
+/** The highest count somebody may type at the counter. A shop that sells past what its book says (`sellZero`, the usual) is not held to the book:
+ *  the thing is in the customer's hand, and the button beside the box goes on as well. */
+export const mostOf = (left: number | undefined, step: number, pastEmpty: boolean): number => Math.max(1, pastEmpty || left === undefined ? 9999 : Math.min(9999, Math.floor(left / step)))
 export function commitCount(text: string, was: number, max: number) {
   if (!text.trim() || !Number.isFinite(Number(text))) return was
   return Math.max(1, Math.min(max, Math.floor(Number(text))))

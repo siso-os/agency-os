@@ -11,6 +11,7 @@ import { Faces, Head as PageHead } from '../base/parts.tsx'
 import { Pop, PickList } from '../base/pop.tsx'
 import { Do } from '../base/do.tsx'
 import { count, go, to, words } from '../base/words.ts'
+import { useRound } from '../every-page/ask.ts'
 import { Aim } from './aim.tsx'
 import { Drawing } from './card.tsx'
 import { dayOf, sayDay } from './days.ts'
@@ -83,9 +84,10 @@ function Whole({ goal, at }: { goal: Goal; at?: string }) {
       <section className="ws-num-made"><header><h2>{day ? sayDay(day) : t.made}</h2><span>{count(facts.length, t.rows)}</span></header><FactRows facts={facts} answer={answer} most={30} links /></section></>}
   </div>
 }
-/** A goal was reached: seen once by everybody, whenever they next come by. */
+/** A goal was reached: seen once by everybody, whenever they next come by. Not in the middle of the round through every page: it would lie over the
+ *  button that goes on. It waits, and comes when the round is over. */
 export function Moment() {
-  const box = useBox(), t = useT(), [goal, seen] = useNews(); if (!goal) return null
+  const box = useBox(), t = useT(), [goal, seen] = useNews(), round = useRound(); if (!goal || round) return null
   const is = standingOf(box, goal)
   return createPortal(<div className="ws-num-moment" role="dialog" aria-modal="true" aria-label={goal.name}><Celebrate title={goal.name} text={is ? is.unit.whole(goal.won!.value) : ''} emblem={trophyOf(goal)} gains={goal.won!.who.length ? [<Faces key="who" ids={goal.won!.who} size={34} most={8} />] : []} onGo={seen} onMore={() => { seen(); go('numbers', 'goals') }} /></div>, document.body)
 }

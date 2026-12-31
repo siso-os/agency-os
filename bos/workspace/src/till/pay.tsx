@@ -32,7 +32,7 @@ import { Heard } from '../came/on-order.tsx'
 import { usePoints } from '../customers/points.tsx'
 import { giftStops, goodsOf, isGift, taken } from '../customers/points.ts'
 import { exact, fill, numbered, useT } from './said.ts'
-import { fresh, useCounter, useMayCut } from './use.ts'
+import { fresh, useCounter, useMayBill, useMayCut } from './use.ts'
 import { Today } from '../where/today.tsx'
 import { countFrom, numberFor, otherNumber, payShows } from './number.ts'
 import { PayCode } from './screen.tsx'
@@ -42,11 +42,11 @@ import { OldFields } from './trade-in-view.tsx'
 import { heldIn, tradeInCatalogOf } from './trade-in.ts'
 
 export function Pay({ drawer, order: id }: { drawer: Drawer; /** What was still owed for this one. */ order?: string }) {
-  const box = useBox(), t = useT(), p = usePos(), house = useHouse(), { toast } = useToast(), mayCut = useMayCut(), [{ basket }, turn] = useCounter(); useAll('payment')
+  const box = useBox(), t = useT(), p = usePos(), house = useHouse(), { toast } = useToast(), mayCut = useMayCut(), mayBill = useMayBill(), [{ basket }, turn] = useCounter(); useAll('payment')
   const pot = id ? potFor(box, { order: id }) : undefined, currency = pot?.currency ?? house.currency, sum = (n: number) => exact(n, currency), names = wayWords(house.lang), step = house.till?.round
   const paying = useRef(false), [busy, setBusy] = useState(false)
   const [hand, setHand] = useState<Omit<Split, 'cash'>>({ transfer: 0, card: 0, debt: 0 }), [tapped, setTapped] = useState<keyof Split>(), [cash, setCash] = useState<number>(), [given, setGiven] = useState(0)
-  const [heard, setHeard] = useState(''), [old, setOld] = useState(NOTHING), olds = tradeInCatalogOf(box), what = oldWords(old, olds), [later, setLater] = useState({ on: false, place: '', day: '', time: '' }), firm = !id && !!basket.row && namesFirm(kindOf(box, basket.row).is), kept = buyerOf(box, basket.row)?.firm, [bill, setBill] = useState({ on: firm, buyer: basket.who ?? '', company: '', tax: '', email: '' }), [named, setNamed] = useState(() => firmOf(kept ?? {})), [lacked] = useState(() => (id ? [] : lacks(box, basket.row)).length > 0)
+  const [heard, setHeard] = useState(''), [old, setOld] = useState(NOTHING), olds = tradeInCatalogOf(box), what = oldWords(old, olds), [later, setLater] = useState({ on: false, place: '', day: '', time: '' }), firm = !id && !!basket.row && namesFirm(kindOf(box, basket.row).is), kept = buyerOf(box, basket.row)?.firm, [bill, setBill] = useState({ on: firm && !!house.payto, buyer: basket.who ?? '', company: '', tax: '', email: '' }), [named, setNamed] = useState(() => firmOf(kept ?? {})), [lacked] = useState(() => (id ? [] : lacks(box, basket.row)).length > 0)
   const points = usePoints(id ? undefined : basket.row)
   const [code, setCode] = useState(basket.promo?.code ?? ''), [codeErr, setCodeErr] = useState(''), [needYes, setNeedYes] = useState(false)
   const worth = old.worth, due = (id ? pot?.owes ?? 0 : totalOf(basket).all) - worth, typed = laid(tapped, due, hand), sale = id ? pot?.order : basket, codes = useCodes() && typed.transfer > 0 && typed.transfer <= due && !!sale?.lines.length
@@ -65,7 +65,9 @@ export function Pay({ drawer, order: id }: { drawer: Drawer; /** What was still 
   const wrong = wrongSplit(due, split, { who, given, coins })
   const all_ = totalOf(basket).all, need = id || later.on || all_ <= 0 ? 0 : aheadNow(box, basket.row, all_), short = need > all_ - split.debt ? need : 0
   const manualOff = !id && manual(box, basket).cents > 0, cap = allowance(box, box.me)
-  const why = busy ? p.busy : manualOff && !basket.discountReason?.trim() ? p.reason : stale ? p.whyGift : wrong === 'rest' ? fill(p.whyRest, { sum: sum(rest) }) : wrong === 'over' ? fill(p.whyOver, { sum: sum(-rest) }) : wrong === 'who' ? p.whyWho : wrong === 'given' ? p.whyGiven : wrong === 'none' ? t.nothingDue : oldLacks(old, olds) ? p.whyTrade : later.on && !later.place.trim() ? p.whyAddress : firm && bill.on && lacksOf(named).length ? p.whyFirm : bill.on && !firm && !(bill.buyer.trim() || bill.company.trim()) ? p.whyBuyer : short ? fill(p.whyAhead, { sum: sum(short) }) : ''
+  // Whoever may not write invoices sells all the same: the sale stands in the book, and the invoice is made from it.
+  const billed = mayBill && bill.on
+  const why = busy ? p.busy : manualOff && !basket.discountReason?.trim() ? p.reason : stale ? p.whyGift : wrong === 'rest' ? fill(p.whyRest, { sum: sum(rest) }) : wrong === 'over' ? fill(p.whyOver, { sum: sum(-rest) }) : wrong === 'who' ? p.whyWho : wrong === 'given' ? p.whyGiven : wrong === 'none' ? t.nothingDue : oldLacks(old, olds) ? p.whyTrade : later.on && !later.place.trim() ? p.whyAddress : billed && !house.payto ? p.whyPayto : firm && billed && lacksOf(named).length ? p.whyFirm : billed && !firm && !(bill.buyer.trim() || bill.company.trim()) ? p.whyBuyer : short ? fill(p.whyAhead, { sum: sum(short) }) : ''
   const credit = id ? undefined : creditOf(box, basket.row, currency), over = credit && split.debt > 0 && credit.owes + split.debt > credit.limit ? { ...credit, row: basket.row!, currency, was: credit.owes, owes: credit.owes + split.debt } : undefined, asks = over && askSays(box, house.lang)
   // One reduction for a sale: a reward stands in place of what somebody typed, and the other way round.
   const cut = (part: Pick<typeof basket, 'off' | 'gift' | 'promo'>) => turn((was) => { const { off: _off, gift: _gift, promo: _promo, ...rest } = was.basket; return { ...was, basket: { ...rest, ...part } } })
@@ -84,8 +86,8 @@ export function Pay({ drawer, order: id }: { drawer: Drawer; /** What was still 
       const had = new Set(worth && id ? potFor(draft, { order: id })?.entries.map((one) => one.id) : [])
       const result = id ? takeRest(draft, id, parts, drawer) : sell(draft, basket, parts, drawer, { ...(later.on ? { later: { place: later.place.trim(), ...(later.day ? { day: later.day } : {}), ...(later.time ? { time: later.time } : {}) } } : {}), ...(heard ? { heard } : {}) })
       if (typeof result !== 'string') {
-        if (firm && bill.on && lacked) setBuyer(draft, basket.row!, { firm: firmOf(named) })
-        if (bill.on && !asks && result) write(draft, result)
+        if (firm && billed && lacked) setBuyer(draft, basket.row!, { firm: firmOf(named) })
+        if (billed && !asks && result) write(draft, result)
         // What was handed in stands beside the payment it is, so it can be found, given back or taken off again.
         const kind = kindOfOld(old, olds), sold = draft.one('order', id ?? basket.id), paid = worth && (kind || isOwner(box.one('person', box.me))) ? potFor(draft, { order: sold?.id })?.entries.find((one) => one.way === 'other' && one.dir === 'in' && one.amount === worth && !had.has(one.id)) : undefined
         if (sold && paid) draft.put('tradeIn', heldIn(newId(), box.me, sold, worth, kind, what, { payment: paid.id }))
@@ -143,8 +145,8 @@ export function Pay({ drawer, order: id }: { drawer: Drawer; /** What was still 
           <Gap name={p.trade} holds={worth ? `−${sum(worth)}` : undefined}><OldFields value={old} currency={currency} onValue={setOld} /></Gap>
           <Gap name={p.bring} holds={later.on ? later.place || p.yes : undefined}><label className="ws-pos-check"><input type="checkbox" checked={later.on} onChange={(event) => setLater({ ...later, on: event.target.checked })} />{p.bringIt}</label>
             {later.on ? <><Field label={p.address}><Input value={later.place} autoComplete="off" onChange={(event) => setLater({ ...later, place: event.target.value })} /></Field><Today place={later.place} currency={house.currency} onUse={(now) => setLater({ ...later, place: now })} /><div className="ws-pos-fields"><Field label={p.day}><DateBox min={inDays(0)} value={later.day} onChange={(event) => setLater({ ...later, day: event.target.value })} /></Field><Field label={p.time}><TimeBox value={later.time} onChange={(event) => setLater({ ...later, time: event.target.value })} /></Field></div><p className="ws-pos-note">{p.bringWhy}</p></> : null}</Gap>
-          <Gap name={p.invoice} holds={bill.on ? p.yes : undefined} open={firm && lacked}><label className="ws-pos-check"><input type="checkbox" checked={bill.on} onChange={(event) => setBill({ ...bill, on: event.target.checked })} />{p.invoiceIt}</label>
-            {bill.on && firm ? <>{lacked ? <FirmFields value={named} onChange={setNamed} /> : <p className="ws-pos-note">{fill(p.toFirm, { name: named.name, tax: named.tax })}</p>}<Field label={p.email}><Input type="email" autoComplete="off" value={bill.email} onChange={(event) => setBill({ ...bill, email: event.target.value })} /></Field></> : bill.on ? <div className="ws-pos-fields">{(['buyer', 'company', 'tax', 'email'] as const).filter(key => key !== 'tax' || box.pack?.taxLookup).map((key) => <Field key={key} label={key === 'tax' ? p.taxNo : p[key]}><Input type={key === 'email' ? 'email' : 'text'} autoComplete="off" value={bill[key]} onChange={(event) => setBill({ ...bill, [key]: event.target.value })} /></Field>)}</div> : null}</Gap>
+          {mayBill ? <Gap name={p.invoice} holds={bill.on ? p.yes : undefined} open={firm && lacked}><label className="ws-pos-check"><input type="checkbox" checked={bill.on} onChange={(event) => setBill({ ...bill, on: event.target.checked })} />{p.invoiceIt}</label>
+            {bill.on && firm ? <>{lacked ? <FirmFields value={named} onChange={setNamed} /> : <p className="ws-pos-note">{fill(p.toFirm, { name: named.name, tax: named.tax })}</p>}<Field label={p.email}><Input type="email" autoComplete="off" value={bill.email} onChange={(event) => setBill({ ...bill, email: event.target.value })} /></Field></> : bill.on ? <div className="ws-pos-fields">{(['buyer', 'company', 'tax', 'email'] as const).filter(key => key !== 'tax' || box.pack?.taxLookup).map((key) => <Field key={key} label={key === 'tax' ? p.taxNo : p[key]}><Input type={key === 'email' ? 'email' : 'text'} autoComplete="off" value={bill[key]} onChange={(event) => setBill({ ...bill, [key]: event.target.value })} /></Field>)}</div> : null}</Gap> : firm ? <p className="ws-pos-note">{p.invoiceOther}</p> : null}
         </div>
       </>}
       <div className="ws-pos-foot">{over ? <p className="ws-pos-note" role="status" id="ws-pos-over"><b>{overSays(box, over, house.lang)}</b>{asks ? ` ${asks}` : ''}</p> : null}<Button type="submit" className="ws-pos-main text-base" disabled={!!why} aria-describedby={why ? 'ws-pos-why' : undefined}>{asks ? p.askYes : p.pay} · {sum(split.debt || now !== 'cash' ? Math.max(0, due) : coins)}</Button>{why ? <p id="ws-pos-why" className="ws-pos-note" role="status">{why}</p> : null}</div>

@@ -18,7 +18,7 @@ import { stopSays } from '../order-rules/say.ts'
 import { wayWords } from '../order-rules/words.ts'
 import { closeDrawer, lastCount, moveCash, openDrawer } from './acts.ts'
 import { countNotes, notesOf } from './cash.ts'
-import { dayOf, differs, expectedIn, tillsOf } from './drawer.ts'
+import { dayOf, differs, expectedIn, floatOf, tillsOf } from './drawer.ts'
 import { recount } from './recount.ts'
 import { exact, fill, useT } from './said.ts'
 import { RollButton } from './roll.tsx'
@@ -36,10 +36,10 @@ const gapWords = (end: Pick<DrawerEnd, 'count' | 'expected'>, currency: string, 
 export function Open({ then }: { then?: 'pay' }) {
   const save = useTillAction(), box = useBox(), t = useT(), house = useHouse(), { currency } = house, [here] = useHere(), { toast } = useToast(), owner = isOwner(useMe())
   useAll('drawer')
-  const last = owner ? lastCount(box, here) : undefined, [typed, setTyped] = useState(''), [invalid, setInvalid] = useState(false), [busy, setBusy] = useState(false), float = cents(typed, currency)
+  const last = owner ? lastCount(box, here) : undefined, [typed, setTyped] = useState(''), [invalid, setInvalid] = useState(false), [busy, setBusy] = useState(false), float = floatOf(typed, cents(typed, currency))
   const open = (event: FormEvent) => { event.preventDefault()
     if (busy) return
-    if (!isWrittenNumber(typed.trim()) || (!float && readNumber(typed) !== 0)) { setInvalid(true); return }
+    if (float === undefined) { setInvalid(true); return }
     setBusy(true)
     void save(draft => openDrawer(draft, here, float), done => { if (typeof done === 'string') toast({ type: 'error', title: stopSays(done, house.lang) }); else go('till', ...(then ? [then] : [])) }, 'online').finally(() => setBusy(false))
   }
@@ -49,7 +49,7 @@ export function Open({ then }: { then?: 'pay' }) {
       <Unsent />
       <Tills />
       <SumField id="ws-till-float" label={t.float} unit={currency} value={typed} onValue={setTyped} start />
-      {invalid && (!isWrittenNumber(typed.trim()) || (!float && readNumber(typed) !== 0)) ? <p role="alert">{t.enterFloat}</p> : null}
+      {invalid && float === undefined ? <p role="alert">{t.enterFloat}</p> : null}
       {last !== undefined && (!typed || float !== last) ? <button type="button" className="ws-quiet" onClick={() => setTyped(major(last, currency))}><Check aria-hidden="true" />{fill(t.last, { sum: exact(last, currency) })}</button> : null}
       <Keys value={typed} onValue={setTyped} unit={currency} />
       <div className="ws-pos-foot"><Button type="submit" disabled={busy} className="ws-pos-main text-base">{float ? fill(t.openWith, { sum: exact(float, currency) }) : t.openEmpty}</Button></div>

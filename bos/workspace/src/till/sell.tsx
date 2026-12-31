@@ -1,6 +1,6 @@
 // origin: siso build. The counter: what is for sale by its picture, two dozen in sight on a desk, and
 // beside them the basket behind one line. On a phone the basket is one tap away, in the bar at the foot. A tap adds one, the same tap again another.
-import { useTillAction } from './use.ts'
+import { ROW, useTillAction } from './use.ts'
 import { useDeferredValue, useMemo, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
 import { ArrowLeft, ArrowRight, BellRing, Check, FolderClock, LockKeyhole, KeyRound, Minus, MonitorSmartphone, Pause, PencilLine, Plus, Receipt, Settings, ShoppingBag, Trash2, UserRound, Wallet, X } from 'lucide-react'
 import { ScanMany, scanSound, useScanAnywhere } from '@siso-blocks/bos'
@@ -31,11 +31,12 @@ import { priceFor } from '../trade/terms.ts'
 import { tillsOf } from './drawer.ts'
 import { whatIs } from '../base/code.ts'
 import { useNotOne } from '../base/code-words.ts'
-import { tilesOf, commitCount, findCode, goodOfPiece, groupsOf, lineFor, ONE_ONLY, type Good } from './goods.ts'
+import { tilesOf, commitCount, findCode, goodOfPiece, groupsOf, lineFor, mostOf, ONE_ONLY, type Good } from './goods.ts'
 import { Cut } from './fold.tsx'
 import { putIn } from './kept.ts'
 import { useTillKeys } from './keys.ts'
 import { stopSays } from '../order-rules/say.ts'
+import { defaults } from '../order-rules/selling.ts'
 import { usePos } from './pos-words.ts'
 import { exact, fill, numbered, useT } from './said.ts'
 import { useScreenWords } from './screen.tsx'
@@ -98,7 +99,7 @@ export function Sell({ drawer, see, busy }: { /** Nothing: it is not open yet, a
       <WaitSheet open={waits} onClose={() => setWaits(false)} from="till" />
       <Unsent drawer={drawer} />
       <Drawer open={!!choices} onClose={() => setFamily(undefined)} title={choices?.name ?? ''} closeLabel={p.close}>
-        <ul className="ws-pos-list">{choices?.options?.map(one => <li key={one.id}><Button variant="ghost" onClick={() => take(one)}><span><strong>{one.name.startsWith(choices.name + ', ') ? one.name.slice(choices.name.length + 2) : one.name}</strong><small>{[one.codes[0], one.left === undefined ? '' : fill(p.left, { n: numbered(one.left) })].filter(Boolean).join(' · ')}</small></span><span>{one.price === undefined ? p.noPrice : exact(one.price, house.currency)}</span></Button></li>)}</ul>
+        <ul className="ws-pos-list">{choices?.options?.map(one => <li key={one.id}><Button variant="ghost" className={ROW} onClick={() => take(one)}><span><strong>{one.name.startsWith(choices.name + ', ') ? one.name.slice(choices.name.length + 2) : one.name}</strong><small>{[one.codes[0], one.left === undefined ? '' : fill(p.left, { n: numbered(one.left) })].filter(Boolean).join(' · ')}</small></span><span>{one.price === undefined ? p.noPrice : exact(one.price, house.currency)}</span></Button></li>)}</ul>
       </Drawer>
       <div className="ws-pos-both">
         <section className="ws-pos-goods" aria-label={p.products}>
@@ -169,12 +170,12 @@ function Count({ value, max, label, onCount }: { value: number; max: number; lab
   return <Input className="w-13 flex-none" type="number" inputMode="numeric" min="1" max={max} aria-label={label} value={draft ?? String(value)} onFocus={(event) => event.target.select()} onChange={(event) => { setDraft(event.target.value); const n = Number(event.target.value); if (Number.isSafeInteger(n) && n > 0 && n <= max) onCount(n) }} onBlur={(event) => { const n = commitCount(event.target.value, value, max); if (n !== value) onCount(n); setDraft(undefined) }} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); event.currentTarget.blur() } }} />
 }
 function Line({ line, good, full, cut, currency, mayCut, onChange }: { line: OrderLine; good?: Good; full: number; cut: number; currency: string; mayCut: boolean; onChange: (part: Partial<OrderLine>) => void }) {
-  const box = useBox(), t = useT(), p = usePos(), b = useBoxT(), [open, setOpen] = useState(false), whole = Number.isInteger(line.count), step = line.by ?? 1, was = listed(box, line.stock), sum = (n: number) => exact(n, currency), name = line.words, dear = was !== undefined && was !== line.price
-  const notes = [inBoxes(b, line), `${sum(line.price)}${whole ? '' : ` ${t.kilo}`}`, dear ? fill(t.wasPrice, { sum: sum(was) }) : '', cut ? `${t.less} ${line.off && 'percent' in line.off ? `${line.off.percent}%` : sum(cut)}` : '', line.note].filter(Boolean).join(' · ')
+  const box = useBox(), t = useT(), p = usePos(), b = useBoxT(), [open, setOpen] = useState(false), whole = Number.isInteger(line.count), step = line.by ?? 1, was = listed(box, line.stock), sum = (n: number) => exact(n, currency), name = line.words, dear = was !== undefined && was !== line.price, left = good?.left, pastEmpty = (box.one('house', 'house')?.till?.selling ?? defaults).sellZero !== false
+  const notes = [left !== undefined && line.count > left ? left > 0 ? fill(p.left, { n: numbered(left) }) : p.soldOut : '', inBoxes(b, line), `${sum(line.price)}${whole ? '' : ` ${t.kilo}`}`, dear ? fill(t.wasPrice, { sum: sum(was) }) : '', cut ? `${t.less} ${line.off && 'percent' in line.off ? `${line.off.percent}%` : sum(cut)}` : '', line.note].filter(Boolean).join(' · ')
   return (
     <div className="ws-pos-line">
       <div className="ws-pos-row"><Two top={name} under={notes} {...(good?.picture ? { picture: good.picture } : {})} /><Button variant="ghost" className="ws-pos-icon" aria-expanded={open} aria-label={fill(p.change, { name })} title={fill(p.change, { name })} onClick={() => setOpen(!open)}><PencilLine aria-hidden="true" /></Button></div>
-      <div className="ws-pos-row ws-pos-step">{whole ? <div className="ws-pos-many"><Button variant="ghost" aria-label={fill(line.count > step ? p.less : p.remove, { name })} onClick={() => onChange({ count: line.count - step })}>{line.count > step ? <Minus aria-hidden="true" /> : <Trash2 aria-hidden="true" />}</Button><Count max={Math.max(1, Math.min(9999, Math.floor((good?.left ?? 9999 * step) / step)))} label={fill(p.count, { name })} value={line.count / step} onCount={(n) => onChange({ count: n * step })} /><Button variant="ghost" aria-label={fill(p.more, { name })} onClick={() => onChange({ count: line.count + step })}><Plus aria-hidden="true" /></Button></div> : <span className="ws-pos-many"><Button variant="ghost" aria-label={fill(p.remove, { name })} onClick={() => onChange({ count: 0 })}><Trash2 aria-hidden="true" /></Button><span className="ws-pos-soft">{numbered(line.count)} kg</span></span>}<span className="ws-pos-line-price">{sum(full - cut)}</span></div>
+      <div className="ws-pos-row ws-pos-step">{whole ? <div className="ws-pos-many"><Button variant="ghost" aria-label={fill(line.count > step ? p.less : p.remove, { name })} onClick={() => onChange({ count: line.count - step })}>{line.count > step ? <Minus aria-hidden="true" /> : <Trash2 aria-hidden="true" />}</Button><Count max={mostOf(good?.left, step, pastEmpty)} label={fill(p.count, { name })} value={line.count / step} onCount={(n) => onChange({ count: n * step })} /><Button variant="ghost" aria-label={fill(p.more, { name })} onClick={() => onChange({ count: line.count + step })}><Plus aria-hidden="true" /></Button></div> : <span className="ws-pos-many"><Button variant="ghost" aria-label={fill(p.remove, { name })} onClick={() => onChange({ count: 0 })}><Trash2 aria-hidden="true" /></Button><span className="ws-pos-soft">{numbered(line.count)} kg</span></span>}<span className="ws-pos-line-price">{sum(full - cut)}</span></div>
       {open ? <Change line={line} currency={currency} mayCut={mayCut} whole={whole} onChange={onChange} /> : null}
     </div>
   )

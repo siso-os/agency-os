@@ -3,11 +3,15 @@
 import type { Drawer, DrawerEnd, DrawerMove, House, Order, Payment, PayWay } from '../base/model.ts'
 import { dayIn } from '../calendar/times.ts'
 import { same } from '../base/merge.ts'
+import { isWrittenNumber, readNumber } from '../base/number.ts'
 import { returned, sumOf, type Stop } from '../order-rules/order.ts'
 import { isOwner, type World } from '../base/line.ts'
 import { countNotes } from './cash.ts'
 import { inDrawer } from './pay.ts'
 import { insteadIn } from '../money/moved.ts'
+
+/** What somebody typed as the cash in a drawer that opens, in cents. A box left empty is an empty till: its button says so. Words are no sum. */
+export const floatOf = (typed: string, cents: number): number | undefined => (!typed.trim() ? 0 : !isWrittenNumber(typed.trim()) || (!cents && readNumber(typed) !== 0) ? undefined : cents)
 
 type Here = Pick<World, 'all' | 'one'>
 /** Cash that somebody wrote down as moved to an account, or from one (`profit/moves.ts`); then it is less than nothing. It is laid beside a line of the bank like what left a drawer. */
