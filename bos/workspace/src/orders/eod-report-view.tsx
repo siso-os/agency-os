@@ -11,7 +11,7 @@ import { readEodReports, type ComputedSellerEod } from './eod-report.ts'
 
 const useT = words(
   { title: 'End of the day', back: 'Orders', day: 'Day', all: 'Everybody', orders: 'Orders', chats: 'Chats answered', open: 'Still waiting for an answer', reply: 'Usual reply', slowest: 'Slowest', min: 'min', none: 'No chats answered', note: 'For whoever comes next', send: 'Hand in', again: 'Hand in again', sent: 'Handed in', done: 'Handed in', not: 'It could not be handed in.' },
-  { title: 'Báo cáo cuối ngày', back: 'Đơn đặt hàng', day: 'Ngày', all: 'Cả nhóm', orders: 'Đơn', chats: 'Khách đã trả lời', open: 'Khách còn chờ trả lời', reply: 'Thường trả lời trong', slowest: 'Lâu nhất', min: 'phút', none: 'Chưa trả lời khách nào', note: 'Nhắn cho ca sau', send: 'Nộp báo cáo', again: 'Nộp lại', sent: 'Đã nộp', done: 'Đã nộp báo cáo', not: 'Chưa nộp được.' },
+  { title: 'Báo cáo cuối ngày', back: 'Đơn hàng', day: 'Ngày', all: 'Cả nhóm', orders: 'Đơn', chats: 'Khách đã trả lời', open: 'Khách còn chờ trả lời', reply: 'Thường trả lời trong', slowest: 'Lâu nhất', min: 'phút', none: 'Chưa trả lời khách nào', note: 'Nhắn cho ca sau', send: 'Nộp báo cáo', again: 'Nộp lại', sent: 'Đã nộp', done: 'Đã nộp báo cáo', not: 'Chưa nộp được.' },
 )
 
 export default function EndOfDay() {

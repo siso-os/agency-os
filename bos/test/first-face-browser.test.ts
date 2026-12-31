@@ -43,7 +43,7 @@ async function sizes(kind: keyof typeof FACES, width: number) {
     const frame = page.locator('.ws-first-subject .ws-ask-face'); await frame.locator(is).first().waitFor()
     return await frame.evaluate((frame) => {
       const of = (el: Element) => { const { width, height } = el.getBoundingClientRect(); return [Math.round(width), Math.round(height)] }
-      return { frame: of(frame), inside: [...frame.querySelectorAll('*')].filter((el) => !el.closest('svg') || el.tagName === 'svg').map(of), letters: parseFloat(getComputedStyle(frame.firstElementChild!).fontSize) }
+      return { frame: of(frame), inside: [...frame.querySelectorAll('*')].filter((el) => !el.closest('svg') || el.tagName === 'svg').map(of), letters: parseFloat(getComputedStyle(frame.firstElementChild!).fontSize), corner: parseFloat(getComputedStyle(frame.firstElementChild!).borderTopLeftRadius), cuts: getComputedStyle(frame).overflowX !== 'visible' }
     })
   } finally { await page.close() }
 }
@@ -52,11 +52,12 @@ describe.skipIf(!has)('the face in the first card', () => {
   it.each(Object.keys(FACES) as (keyof typeof FACES)[])('is as large as its frame, on a phone and on a wide screen: %s', async (kind) => {
     const [phone, wide] = await Promise.all([sizes(kind, 390), sizes(kind, 1280)])
     expect(phone.frame).toEqual([44, 44]); expect(wide.frame).toEqual([132, 132])
-    for (const { frame, inside, letters } of [phone, wide]) {
+    for (const { frame, inside, letters, corner, cuts } of [phone, wide]) {
       // The sign keeps air around it: as large as its round, its corners would be cut off.
       if (kind === 'warning') expect(inside[0]![0]! / frame[0]!).toBeCloseTo(.56, 1); else expect(inside[0]).toEqual(frame)
       for (const [w, h] of inside) { expect(w).toBeLessThanOrEqual(frame[0]!); expect(h).toBeLessThanOrEqual(frame[1]!) }
-      if (kind === 'letters') expect(letters / frame[0]!).toBeCloseTo(.4, 1)
+      // A firm is a rounded square everywhere, a person a round: the round frame does not cut its corners off.
+      if (kind === 'letters') { expect(letters / frame[0]!).toBeCloseTo(.4, 1); expect(corner / frame[0]!).toBeCloseTo(.26, 1); expect(cuts).toBe(false) }
     }
   }, 90_000)
 })

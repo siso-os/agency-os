@@ -25,7 +25,7 @@
   [data-mode=dark] .ws-first-stage [data-stock] .ws-first-subject { background: color-mix(in oklab, var(--sys-action) 16%, white); padding: 10px; }
   .ws-first-stage .ws-first-subject > .gd-pic { mix-blend-mode: multiply; }
   .ws-first-subject > .gd-pic img { inline-size: 100%; block-size: 100%; object-fit: contain; }
-  .ws-first-subject .ws-ask-face { overflow: hidden; }
+  .ws-first-subject .ws-ask-face:not(:has(> :is([data-firm], .gd-pic))) { overflow: hidden; }
   .ws-first-copy { min-inline-size: 0; align-self: center; overflow-wrap: anywhere; }
   .ws-first-total { display: flex; gap: 8px; align-items: center; font-size: var(--sys-text-sm); font-weight: var(--sys-weight-strong); }
   .ws-first-total > * { border-radius: var(--sys-radius-field); background: color-mix(in srgb, currentColor 9%, transparent); padding: 2px 7px; }

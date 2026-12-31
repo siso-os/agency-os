@@ -262,4 +262,9 @@ describe('locale-aware Intl currency, number, and date formatting', () => {
     expect(jaArrival.days).toContain('月')
     expect(thArrival.days).toContain('–')
   })
+
+  it('calls what a customer orders "Đơn hàng" on every page: "Đơn đặt hàng" is an order to a supplier', () => {
+    const wrong = walkTs(WORKSPACE_SRC).filter((file) => readFileSync(file, 'utf8').includes('Đơn đặt hàng')).map((file) => relative(WORKSPACE_SRC, file))
+    expect(wrong).toEqual(['print/papers.ts'])
+  })
 })
