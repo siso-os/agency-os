@@ -10,7 +10,7 @@ import './picked.css'
 
 const labels = words(
   { start: 'Select', stop: 'Cancel', picked: '{n} picked', clear: 'Clear selection', all: 'Select all', copy: 'Copy', links: 'Copy links', more: 'More actions', see: 'Review', copied: 'Copied', failed: 'Could not copy', shortcut: 'Use Alt and P for actions. Escape clears the selection.' },
-  { start: 'Chọn', stop: 'Hủy', picked: 'Đã chọn {n}', clear: 'Bỏ chọn', all: 'Chọn tất cả', copy: 'Chép', links: 'Chép liên kết', more: 'Thao tác khác', see: 'Xem', copied: 'Đã chép', failed: 'Không chép được', shortcut: 'Nhấn Alt và P để thao tác. Escape để bỏ chọn.' },
+  { start: 'Chọn', stop: 'Thôi', picked: 'Đã chọn {n}', clear: 'Bỏ chọn', all: 'Chọn tất cả', copy: 'Chép', links: 'Chép liên kết', more: 'Thao tác khác', see: 'Xem', copied: 'Đã chép', failed: 'Không chép được', shortcut: 'Nhấn Alt và P để thao tác. Escape để bỏ chọn.' },
 )
 type Row = { id: string; name: string; href: string }
 type Selection = { selecting: boolean; keys: Set<string>; onChange: (next: Set<string>) => void; toggle: () => void }

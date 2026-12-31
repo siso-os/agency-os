@@ -30,7 +30,7 @@ it('moves every late task to today, and one undo brings back each day it had', a
   expect(works()).toHaveLength(3)
   await draw(works()); await press('Move all'); await press('Today')
   expect(days()).toEqual([today, today, today])
-  expect(document.body.textContent).toContain('3 tasks moved to today')
+  await vi.waitFor(() => expect(document.body.textContent).toContain('3 tasks moved to today')) // The message comes a moment later the first time.
   await press('Undo')
   expect(days()).toEqual([past + 1, past + 2, past + 3])
 })

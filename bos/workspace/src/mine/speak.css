@@ -48,7 +48,7 @@
 .ws-task-sheet footer button { inline-size: 100%; min-block-size: 46px; }
 .ws-task-added { padding: 6px 12px 10px; border-radius: var(--sys-radius-field); background: var(--sys-surface-sunken); font-size: var(--sys-text-sm); }
 .ws-task-more { display: grid; justify-items: start; padding-block-end: 12px; }
-.ws-task-more button { display: flex; align-items: start; gap: 10px; min-block-size: 40px; border: 0; padding: 9px 0; background: none; color: var(--sys-ink-muted); font: inherit; font-size: var(--sys-text-base); line-height: 1.4; text-align: start; cursor: pointer; overflow-wrap: anywhere; }
+.ws-task-more button { display: flex; align-items: start; gap: 10px; min-block-size: 40px; border: 0; padding: 9px 0; background: none; color: var(--sys-ink-muted); font: inherit; font-size: var(--sys-text-md); line-height: 1.4; text-align: start; cursor: pointer; overflow-wrap: anywhere; }
 .ws-task-more button:hover { color: var(--sys-ink); }
 .ws-task-more svg { flex: none; margin-block-start: 1px; color: var(--sys-action-mark); }
 .ws-task-added > div, .ws-task-added a { display: flex; align-items: center; gap: 10px; min-block-size: 36px; }

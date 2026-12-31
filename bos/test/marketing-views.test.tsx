@@ -66,7 +66,16 @@ it('restores an unsaved post for its author', async () => {
 it('prevents empty activity and preserves both field limits', async () => {
   await show(<Log goods={[]} onDone={vi.fn()} />)
   expect(host.querySelector<HTMLInputElement>('input[name=what]')?.maxLength).toBe(300)
-  expect(host.querySelector<HTMLTextAreaElement>('textarea[name=note]')?.maxLength).toBe(2000)
+  // In a form a long note is kept whole, and the form does not send until it fits.
+  const note = host.querySelector<HTMLTextAreaElement>('textarea[name=note]')!
+  const write = (words: string) => act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!.call(note, words)
+    note.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+  await write('a'.repeat(2001))
+  expect([note.value.length, note.validity.valid]).toEqual([2001, false])
+  await write('a'.repeat(2000))
+  expect(note.validity.valid).toBe(true)
   expect(host.querySelector<HTMLButtonElement>('button[type=submit]')?.disabled).toBe(true)
 })
 it('names progress and caps the accessible value at the target', async () => {

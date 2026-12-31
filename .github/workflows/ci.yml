@@ -165,6 +165,8 @@ jobs:
         run: |
           node_modules/.bin/playwright-core install --only-shell chromium
           chrome=$(node --input-type=module -e "import {fromPlaywright} from './bos/checks/page.mjs'; console.log(fromPlaywright())")
+          # Ubuntu 24.04 gives a browser its sandbox only from a package of its own. This machine lives for one job, so it may have one too.
+          sudo sysctl -qw kernel.apparmor_restrict_unprivileged_userns=0
           test -x "$chrome"
           "$chrome" --version
           for key in CHROME_PATH CHROMIUM SCALE_CHROME BEDROCK_CHROMIUM; do

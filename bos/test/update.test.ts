@@ -140,7 +140,7 @@ describe('one command for all three kinds (bos/bin/update.mjs)', () => {
   it('comes with take-part.mjs and the list of parts, and install.sh and BOTH-WAYS.md name it', () => {
     for (const one of ['bos/bin/take-part.mjs', 'bos/docs/bank.json']) expect(existsSync(join(KIT, one)), one).toBe(true)
     expect(existsSync(UPDATE_BIN)).toBe(true)
-    expect(readFileSync(join(KIT, 'install.sh'), 'utf8')).toContain('bos/bin/update.mjs')
+    if (existsSync(join(KIT, 'install.sh'))) expect(readFileSync(join(KIT, 'install.sh'), 'utf8')).toContain('bos/bin/update.mjs') // The public copy has no private installer.
     expect(readFileSync(join(KIT, 'bos/docs/BOTH-WAYS.md'), 'utf8')).toContain('bos/bin/update.mjs')
     expect(readFileSync(join(KIT, 'bos/docs/BOTH-WAYS.md'), 'utf8')).toContain('--back')
   })

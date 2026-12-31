@@ -13,8 +13,8 @@
   .ws-paste-rows td { white-space: normal; min-inline-size: 104px; max-inline-size: 230px; overflow-wrap: break-word; }
   .ws-paste-rows td:is([data-type='phone'], [data-type='money'], [data-type='number'], [data-type='date'], [data-type='email']):not([data-left]) { white-space: nowrap; max-inline-size: none; }
   .ws-paste-rows tr:last-child > * { border-block-end: 0; }
-  .ws-paste-rows thead th { background: var(--sys-surface-sunken); color: var(--sys-ink-muted); font-weight: var(--sys-weight-medium); border-block-end: 1px solid var(--sys-line); }
-  .ws-paste-rows th:first-child { position: sticky; inset-inline-start: 0; background: var(--sys-surface); color: var(--sys-ink-muted); font-weight: var(--sys-weight-medium); border-inline-end: 1px solid var(--sys-line); }
+  .ws-paste-rows thead th { background: var(--sys-surface-sunken); color: var(--sys-ink-muted); font-weight: var(--sys-weight-strong); border-block-end: 1px solid var(--sys-line); }
+  .ws-paste-rows th:first-child { position: sticky; inset-inline-start: 0; background: var(--sys-surface); color: var(--sys-ink-muted); font-weight: var(--sys-weight-strong); border-inline-end: 1px solid var(--sys-line); }
   .ws-paste-rows thead th:first-child { background: var(--sys-surface-sunken); }
   .ws-paste-rows th em { font-style: normal; font-weight: var(--sys-weight-strong); color: var(--sys-ok-ink); }
   .ws-paste-rows td[data-same] { color: var(--sys-ink-muted); }
