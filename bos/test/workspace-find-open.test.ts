@@ -18,6 +18,7 @@ import { present } from '../workspace/src/own/block.ts'
 import { OWN } from '../workspace/src/own/find.ts'
 import { sample } from '../workspace/src/sample.ts'
 import { agency } from '../workspace/src/sample/agency/open.ts'
+import { shop } from '../workspace/src/sample/shop/open.ts'
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 class Watch { observe() {} unobserve() {} disconnect() {} takeRecords() { return [] } }
@@ -79,6 +80,13 @@ describe('what it opens on', () => {
     const all = backTo(box, said(box), me, '#/home'); expect(all.map((one) => one.of)).toEqual(['docs', 'money', 'orders']); expect(all[2]!.title).not.toBe('')
     expect(backTo(box, said(box).filter((one) => one.id !== 'money'), me, '#/home').map((one) => one.of)).toEqual(['docs', 'orders'])
     expect(backTo(box, said(box), me, '#/docs').map((one) => one.of)).toEqual(['money', 'orders'])
+  })
+  it('an order in a state nobody here knows is found under its own word, and the search goes on', async () => {
+    const box = new Box(memorySource(), sample()), one = box.all('order')[0]!; box.put('order', { ...one, id: 'odd', number: 'Z-1', who: 'Zelda Quill', state: 'posted' } as never)
+    const see = await open(box, 'Zelda Quill'); expect(see.at.textContent).toContain('Zelda Quill'); expect(see.at.textContent).toContain('posted')
+  })
+  it('no example keeps an order in a state the app has no words for', async () => {
+    for (const start of [sample(), await agency(), await shop()]) for (const one of new Box(memorySource(), start).all('order')) expect(['draft', 'confirmed', 'ready', 'over', 'cancelled'], one.id).toContain(one.state)
   })
   it('faces: who is here now stands first; nobody for one person alone', () => {
     const box = new Box(memorySource(), sample()), some = box.all('person').filter((one) => one.id !== box.me && !one.agent && !one.left).at(-1)!
@@ -227,6 +235,9 @@ describe('commands on results', () => {
     expect(menu().textContent).toContain('Change status')
     expect(menu().textContent).toContain('Due date')
     expect(menu().textContent).toContain('Copy link')
+    // What it is now stands beside what can be changed.
+    const table = box.one('table', box.one('row', 't9')!.table)!, state = table.fields.find((one) => one.type === 'choice' && one.options?.some((each) => each.tone === 'ok'))!
+    expect(menu().textContent).toContain(`Change status${state.options!.find((one) => one.id === box.one('row', 't9')!.values[state.id])!.label}`)
     await act(async () => { box.patch('row', 't9', { values: { ...box.one('row', 't9')!.values, who: 'leo' } }); await box.settled() })
     await key(see.at, 'Enter')
     expect(box.one('row', 't9')!.values.who).toBe('leo')

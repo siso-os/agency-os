@@ -304,7 +304,7 @@ export function departmentsOf(a: Agency): Held {
     {
       id: 'ag-thread-outreach',
       wire: 'web',
-      who: { name: 'Lina Ho · Solstice Audio', handle: 'lina@solstice.example' },
+      who: { name: 'Nora Falk · Solstice Audio', handle: 'nora@solstice.example' },
       state: 'open',
       since: at(-1, 13),
       at: at(-1, 13),

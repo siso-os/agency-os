@@ -1,6 +1,6 @@
 // origin: siso build. The shift desk of the made-up agency: five names it answers for, who has them around this hour, the talks that wait, what the shift
 // before left, and a few good lines with what came of them. All of it moves with the clock, so somebody waits whenever it is opened.
-import type { CoverSlot, Desk, Held, Handover, House, Order, Saying, ShiftKey, Thread, Turn } from '../../base/model.ts'
+import type { CoverSlot, Desk, Held, Handover, House, Order, Payment, Saying, ShiftKey, Thread, Turn } from '../../base/model.ts'
 import { slotId } from '../../cover/fields.ts'
 import { overId } from '../../cover/over.ts'
 import { needs, partBefore, partNow, partsOf, type Has } from '../../cover/shifts.ts'
@@ -62,10 +62,11 @@ export const coverOf = (a: Agency): Held => {
     line('room', 'booking', ['Time and room', 'See you on {day}. The door opens ten minutes before.'], ['Giờ và phòng', 'Hẹn gặp bạn {ngày}. Cửa mở trước mười phút.'], { desk: 'dance' }),
     line('bye', 'closing', ['Good night', 'Thank you, {Name}. Sleep well!'], ['Chúc ngủ ngon', 'Cảm ơn {Tên}. Ngủ ngon nhé!'], { scope: 'mine', by: 'iris' }),
   ]
-  const order = [{ id: 'cv-order-1', number: 'A-0141', who: 'Lena Fischer', lines: [{ id: 'l1', words: t('Blue glazed pot', 'Chậu men xanh'), count: 1, price: 3400, tax: '0' }, { id: 'l2', words: t('Potting soil', 'Đất trồng'), count: 2, price: 600, tax: '0' }], currency: a.currency, state: 'done', steps: [], day: a.on(-12), thread: 'cv-lena', desk: first, by: 'mina', at: at(-12) } as unknown as Order]
+  const order: Order[] = [{ id: 'cv-order-1', number: 'A-0141', who: 'Lena Fischer', lines: [{ id: 'l1', words: t('Blue glazed pot', 'Chậu men xanh'), count: 1, price: 3400, tax: '0' }, { id: 'l2', words: t('Potting soil', 'Đất trồng'), count: 2, price: 600, tax: '0' }], currency: a.currency, state: 'over', steps: [{ id: 'cv-order-1-s1', to: 'confirmed', by: 'mina', at: at(-12) }, { id: 'cv-order-1-s2', to: 'over', by: 'mina', at: at(-11) }], day: a.on(-12), thread: 'cv-lena', desk: first, by: 'mina', at: at(-12) }]
+  const payment: Payment[] = [{ id: 'cv-order-1-in', order: 'cv-order-1', dir: 'in', way: 'card', for: 'rest', amount: 4600, currency: a.currency, on: a.on(-12), by: 'mina', at: at(-12) }]
   const handover: Handover[] = [{ id: overId(before.day, before.shift, from), day: before.day, shift: before.shift, from, to: ['iris'], accounts: [...new Set(mine)], open: [
     { id: 'cv-lena', thread: 'cv-lena', desk: first, owner: 'iris', promised: t('I will ask the workshop and write to you tomorrow.', 'Mình sẽ hỏi xưởng rồi ngày mai nhắn bạn.'), said: t('Do you have the same one in a bigger size?', 'Có chậu giống vậy mà cỡ lớn hơn không?') },
     { id: 'cv-june', thread: 'cv-june', desk: second, owner: 'iris', promised: t('We will tell you by Friday at the latest.', 'Chậm nhất thứ Sáu mình sẽ báo bạn.'), said: t('Is there a place left on Thursday?', 'Thứ Năm còn chỗ không ạ?') },
   ], note: t('The workshop answers the phone from ten. Ask for the big pots there.', 'Xưởng nghe máy từ mười giờ. Hỏi chậu lớn ở đó.'), sent: here_.from - 6 * MINUTE, by: from, at: here_.from - 6 * MINUTE }]
-  return { house: [{ id: 'house', desk: house.desk } as House], desk, cover, thread, turn, saying, order, handover } as Held
+  return { house: [{ id: 'house', desk: house.desk } as House], desk, cover, thread, turn, saying, order, payment, handover } as Held
 }

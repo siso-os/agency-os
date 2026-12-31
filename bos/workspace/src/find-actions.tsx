@@ -4,6 +4,7 @@ import { useRef, useState } from 'react'
 import { useAfter, useListen } from '@siso-blocks/bos'
 import { Button, CommandPalette, DateBox, useToast, type CommandAction, type CommandItem } from '@siso-blocks/bos/ui'
 import { ArrowLeft, ChevronRight, Circle, Ellipsis } from 'lucide-react'
+import { Faces } from './base/parts.tsx'
 import { fold, words } from './base/words.ts'
 import type { FindAction, FindResult, Found } from './modules.tsx'
 
@@ -72,7 +73,7 @@ function ResultActionPicker({ menu, offline, close, run }: { menu: Menu; offline
     {head && date !== undefined ? <form className="ws-find-date" onSubmit={event => { event.preventDefault(); run(head, String(new FormData(event.currentTarget).get('date'))) }}>
       {goBack}<label>{title} · {menu.target}<DateBox autoFocus required name="date" clear={false} defaultValue={date} /></label><Button type="submit">{t.save}</Button>
     </form> : <CommandPalette key={head?.id ?? ''} sheet given autoFocus label={title} placeholder={title} query={filter} onQueryChange={setFilter} onClose={back} tools={goBack}
-      emptyTitle={t.none} emptyHint={t.again} items={actions.map(one => ({ id: one.id, group: menu.target, label: one.label, description: one.detail, icon: one.choices ? <ChevronRight /> : one.icon ? <one.icon /> : <Circle /> }))}
+      emptyTitle={t.none} emptyHint={t.again} items={actions.map(one => ({ id: one.id, group: menu.target, label: one.label, description: one.detail, icon: one.who ? <Faces ids={[one.who]} size={24} /> : one.icon ? <one.icon /> : one.choices ? <ChevronRight /> : <Circle /> }))}
       onSelect={item => {
         const one = actions.find(each => each.id === item.id)
         if (!one) return

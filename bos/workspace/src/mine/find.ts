@@ -1,10 +1,10 @@
 // origin: siso build. Commands on a task use the table's fields and the same edits as its record page.
-import { CalendarDays, UserRound } from 'lucide-react'
+import { CalendarDays, CircleDot, UserRound } from 'lucide-react'
 import type { Box } from '../base/box.ts'
 import { hrefOf } from '../base/links.ts'
 import { same } from '../base/merge.ts'
 import type { Change, Field, Row, Table } from '../base/model.ts'
-import { doneOf, empty, isDay, list, onDay, setValue } from '../fields/api.ts'
+import { doneOf, empty, isDay, list, onDay, say, setValue } from '../fields/api.ts'
 import { copyLink } from '../find-link.ts'
 import type { FindAction, FindResult } from '../modules.tsx'
 import { limitsOf, pageOn, stopped } from '../roles/api.ts'
@@ -53,6 +53,8 @@ export function taskActions(box: Box, row: Row, table: Table, lang: 'en' | 'vi')
       return result.state === 'waiting' ? t('Waiting for connection', 'Đang chờ kết nối') : t('Undone', 'Đã hoàn tác')
     } }
   }
+  // Nobody has to open the task to see what it is now.
+  const now = (field: Field) => empty(row.values[field.id]) ? undefined : say(box, table, row, field)
   const actions: FindAction[] = []
   if (owner && empty(row.values[owner.id]) && allowed(owner, me.id) && available(me.id)) {
     actions.push({ id: 'claim', icon: UserRound, label: t('Assign to me', 'Nhận việc'), primary: true, run: () => edit(owner, me.id, t('Assigned to you', 'Đã giao cho bạn')) })
@@ -60,16 +62,16 @@ export function taskActions(box: Box, row: Row, table: Table, lang: 'en' | 'vi')
   if (state) {
     const choices = (state.options ?? []).filter(one => one.id !== row.values[state.id] && allowed(state, one.id))
       .map(one => ({ id: one.id, label: one.label, run: () => edit(state, one.id, one.label) }))
-    if (choices.length) actions.push({ id: 'status', label: t('Change status', 'Đổi trạng thái'), choices: () => choices })
+    if (choices.length) actions.push({ id: 'status', icon: CircleDot, detail: now(state), label: t('Change status', 'Đổi trạng thái'), choices: () => choices })
   }
   if (owner) {
     const had = list(row.values[owner.id]), can = (who: string) => !had.includes(who) && available(who) && allowed(owner, who)
-    if (box.all('person').some(one => can(one.id))) actions.push({ id: 'assign', label: t('Assign to…', 'Giao cho…'),
-      choices: () => box.all('person').filter(one => can(one.id)).map(one => ({ id: one.id, icon: UserRound, label: one.name, detail: one.role, run: () => edit(owner, one.id, t('Assigned to ', 'Đã giao cho ') + one.name) })) })
+    if (box.all('person').some(one => can(one.id))) actions.push({ id: 'assign', icon: UserRound, detail: now(owner), label: t('Assign to…', 'Giao cho…'),
+      choices: () => box.all('person').filter(one => can(one.id)).map(one => ({ id: one.id, who: one.id, label: one.name, detail: one.role, run: () => edit(owner, one.id, t('Assigned to ', 'Đã giao cho ') + one.name) })) })
   }
   // Ask about a changed cell, even when the current day is already filled in.
   if (due && allowed(due, String(row.values[due.id] ?? '') + ' ')) {
-    actions.push({ id: 'due', icon: CalendarDays, label: t('Due date', 'Hạn chót'), date: String(row.values[due.id] ?? '').slice(0, 10), run: async day => {
+    actions.push({ id: 'due', icon: CalendarDays, detail: now(due), label: t('Due date', 'Hạn chót'), date: String(row.values[due.id] ?? '').slice(0, 10), run: async day => {
       if (!isDay(day)) throw Error(t('Choose a valid date', 'Chọn ngày hợp lệ'))
       return edit(due, onDay(row.values[due.id], day), t('Due date updated', 'Đã đổi hạn chót'))
     } })

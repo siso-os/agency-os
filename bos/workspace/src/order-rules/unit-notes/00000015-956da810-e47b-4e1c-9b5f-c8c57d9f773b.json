@@ -1,0 +1,1 @@
+{"on":"2026-12-31","what":"An order in a state the app does not know says its own word","why":"One such order took the whole page down when somebody typed in the search","seal":"5f27a5c8ad97f1ac","base":"6a3e8ced041c4c90","was":{"words.ts":"bd68853dfb022b0209892098b6101572a8ebbebe23937032f687e2863d508982"}}

@@ -16,7 +16,7 @@ export { hrefOn, pageOfHref, pageOn }
 export interface FindResult { words: string; undo?: () => Promise<string>; open?: string }
 /** The record supplies commands. Resolve choices on demand, and recheck access when a command runs. */
 export interface FindAction {
-  id: string; label: string; icon?: ComponentType; primary?: boolean; /** Safe without a connection. */ offline?: boolean; detail?: string
+  id: string; label: string; icon?: ComponentType; primary?: boolean; /** Safe without a connection. */ offline?: boolean; /** What it is now, or what tells two of a name apart. */ detail?: string; /** Whose face stands before it. */ who?: string
   choices?: () => FindAction[]
   date?: string
   run?: (value?: string) => Promise<FindResult>
