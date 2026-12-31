@@ -107,6 +107,7 @@ import { supplierNotices, supplierSale } from '../orders/supplier-sale.ts'
 import { underCost } from '../orders/buy-for-sale.ts'
 import { assignee } from '../roles/assignment.ts'
 import { arrive, knowing } from '../roles/came.ts'
+import { hiddenSupplier, limitsOf, noSupplierPrices } from '../roles/rights.ts'
 import { dress } from '../settings/style.ts'
 import { closedTo, pagesOf } from '../roles/pages.ts'
 import { postRoom } from '../inbox/post.ts'
@@ -270,6 +271,8 @@ export interface Serving {
   env?: (name: string) => string | undefined
   /** The way out to other services. Left out: the platform's own. */
   fetch?: typeof fetch
+  /** Optional shorter check interval (ms) for the existing `lists` job; unset uses the default server clock. */
+  listsTickMs?: number
 }
 export interface Served {
   /** `from` is the address of whoever asks, so that wrong tries can be slowed. */
@@ -350,7 +353,7 @@ export function seatOf(request: Request, box: Pick<Box, 'one' | 'all'>): string 
 }
 /** The business as one person sees it, held for whoever works for them. `door`: the long lists are looked up through it, and not held. */
 interface Seat { box: Box; ear: Ear; door?: Theirs }
-export async function serve({ bankRegion, countryPack, accounts, keep, first, style, seats: demo, who: given, sure: hostSure, hands, own: ownDoors, apart, ask, address, pictures, fonts, ice: givenIce, reach: givenReach, post: givenPost, photos, copies, offsite, moving, machine, seal: sealWith, env, fetch: givenWay, paused }: Serving): Promise<Served> {
+export async function serve({ bankRegion, countryPack, accounts, keep, first, style, seats: demo, who: given, sure: hostSure, hands, own: ownDoors, apart, ask, address, pictures, fonts, ice: givenIce, reach: givenReach, post: givenPost, photos, copies, offsite, moving, machine, seal: sealWith, env, fetch: givenWay, paused, listsTickMs }: Serving): Promise<Served> {
   const setting: EnvReader = (name) => (env ? env(name) : process.env[name])
   // The one chokepoint out: every way out this server hands on is wrapped here, once, and reads ZERO_EGRESS=1 at each call (`egress.ts`).
   const way = zeroEgressFetch(givenWay ?? (((...asked: Parameters<typeof fetch>) => globalThis.fetch(...asked)) as typeof fetch), setting)
@@ -449,6 +452,7 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
     }
     snapshots.revoke((who, as) => loses(box, who) || (!!as && (as.startsWith('role:') ? roleSight(as.slice(5)) : loses(box, as))))
   }
+  let wakeLists: (() => void) | undefined
   function tell(step: Step[], writer?: string, from?: Ear, amend: Change[] = [], erased = false) {
     // An ordinary write is replayed after the snapshot. A permission change
     // closes it immediately, even if no event stream has connected yet.
@@ -464,6 +468,7 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
     }
     phones.heard(step.map(({ of, had, whole }) => ({ of, was: had, now: whole })))
     chats?.heard(step)
+    if (step.some((one) => one.of === 'supply' && one.whole && (one.whole as { ask?: number }).ask && (one.whole as { ask?: number }).ask! > ((one.had as { ask?: number } | null)?.ask ?? 0))) wakeLists?.()
     if (!ears.size) return
     // What went with it (a table and its rows) is judged by how things stood.
     const before = over(box, new Map(step.flatMap((one) => (one.whole ? [] : [[`${one.of}/${one.item}`, one.had] as const]))))
@@ -564,7 +569,7 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
   // Ways to other shops, out of the blocks of this business that are on: each is called by its block and its own name.
   const outways = () => Object.entries(ownDoors ?? {}).flatMap(([name, { outways: theirs }]) => (theirs && isOn(box.one('house', 'house')!, name) ? theirs(() => vault.get(`own-${name}`)).map((one): Outway => ({ id: `${name}.${one.id}`, name: one.name, sendFields: one.sendFields?.bind(one), send: (offer, signal) => one.send(offer, signal), readBack: (code, signal) => one.readBack(code, signal) })) : []))
   const stalls = openStalls({ keep, box, inTurn, ways: outways, blocked: () => !!paused?.() || isZeroEgress(setting) })
-  const feeds = openFeeds({ box, reach, inTurn }), outsideNews = openNews({ box, reach, inTurn, zero: () => isZeroEgress(setting) }), lists = openLists({ box, reach, inTurn, keep }), rates = openRates({ box, reach, inTurn, countryPack }), outLink = address ? (key: string) => `${address.replace(/\/$/, '')}/o/${key}` : undefined
+  const feeds = openFeeds({ box, reach, inTurn }), outsideNews = openNews({ box, reach, inTurn, zero: () => isZeroEgress(setting) }), lists = openLists({ box, reach, inTurn, keep, env: setting, fetch: way }), rates = openRates({ box, reach, inTurn, countryPack }), outLink = address ? (key: string) => `${address.replace(/\/$/, '')}/o/${key}` : undefined
   const seal = openSeal(sealWith), vault = await openVault({ keep, seal, env, fetch: way, own: Object.fromEntries(Object.entries(ownDoors ?? {}).flatMap(([name, { keys }]) => (keys ? [[name, keys]] : []))) }), ways = await openWays({ keep, here: box, doors, seal, say, changed: async (person) => { await apps.gone(person); await chats?.gone(person); await endApps([]) }, house: () => box.one('house', 'house')!.name, tell: (to, words) => { void inTurn(async () => { box.put('notice', { id: newId(), to, by: to, at: Date.now(), words }); await box.settled() }).catch((error) => console.error(error)) } }), waysIn = waysApi(ways, doors, async (request, cookie) => { const now = await doors.session(new Request(request.url, { headers: { cookie } })); if (now) sure!.holds(now.id, now.person) }, (person, by) => link(person, by))
   const zalo = openZalo({ vault, secrets: keep.secrets, way })
   if (provider?.login) await doors.restoreApps(providers[0]![0], provider.login, seal)
@@ -741,6 +746,9 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
   })
   let looking: Promise<unknown> = Promise.resolve()
   const look = () => { const before = looking, now = jobs.look(); looking = (async () => { await before; await now })() }
+  wakeLists = () => { void jobs.now('lists').catch(() => {}) }
+  const listsTimer = listsTickMs ? setInterval(() => { if (!closing) void jobs.now('lists').catch(() => {}) }, Math.max(50, listsTickMs)) : undefined
+  if (listsTimer && typeof listsTimer === 'object' && 'unref' in listsTimer) listsTimer.unref()
   look()
   const air = openAir(box, ears, (id, { from, to, by, who }) => {
     const room = box.one('room', id), names = who.map((one) => box.one('person', one)?.name).filter(Boolean).join(', '), long = Math.max(1, Math.round((to - from) / 60_000))
@@ -1725,6 +1733,11 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
     }
     if (is('POST', '/stores/key')) { const { id, revoke } = await parsed(request, true); return stores.key(me.id, id, revoke) }
     if (is('GET', '/cal/ics')) return calendar({ who:me.id })
+    if (is('GET', '/supply/sync')) {
+      const limits = limitsOf(box, me)
+      if (hiddenSupplier(limits) || noSupplierPrices(box, limits)) throw gone()
+      return json(lists.status(), 200, fresh)
+    }
     // Their rights may have changed while this was made ready.
     const still = () => { stands.get(request)!(false); const now = box.one('person', me.id); if (!now || now.left) throw gone(); return now }
     // A preview is never a snapshot. Older pages and all counts keep the complete /boot contract.
@@ -2803,6 +2816,6 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
     },
     // An opening can also have asked for its own figures, including the stock on its shelves.
     get overviewReady() { return figuring.size ? Promise.all([warming, ...figuring.values()]).then(() => {}) : warming },
-    async close() { closing = true; clearTimeout(sendPing); displays.close(); air.stop(); await doors.disposeTickets(); clearInterval(clock); box.dispose(); await accountDesk.close(); for (const one of bridges.values()) await one.stop?.(); await jobs.stop(); await atwork?.stop(); await routes.stop(); await old.stop(); await helps.stop(); await letters.stop(); await looking; phones?.stop(); chats?.stop(); await chats?.quiet(); rules.stop(); past.stop(); post.stop(); for (const ear of ears) ear.shut(); await idle(); if (keep.big) forgetSmall(keep.big); await keep.close() },
+    async close() { closing = true; clearTimeout(sendPing); clearInterval(listsTimer); displays.close(); air.stop(); await doors.disposeTickets(); clearInterval(clock); box.dispose(); await accountDesk.close(); for (const one of bridges.values()) await one.stop?.(); await jobs.stop(); await atwork?.stop(); await routes.stop(); await old.stop(); await helps.stop(); await letters.stop(); await looking; phones?.stop(); chats?.stop(); await chats?.quiet(); rules.stop(); past.stop(); post.stop(); for (const ear of ears) ear.shut(); await idle(); if (keep.big) forgetSmall(keep.big); await keep.close() },
   }
 }

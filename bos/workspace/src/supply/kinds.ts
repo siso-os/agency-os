@@ -16,12 +16,12 @@ export interface Supply {
   priceHoldPct?: number; missingHoldPct?: number; heldPrices?: HeldPrice[]; heldPriceCount?: number; stopped?: Stopped[]
   id: string; name: string; /** Whose list: the row they are. */ seller: string; way: 'file' | 'link'; url?: string; currency: string; /** Which heading each part of a line stands under, once somebody said so. */ map?: SupplyMap
   /** Google Sheet live sync metadata when synced via service account (`google-sheets-sync.ts`). */
-  sheetId?: string; tab?: string; headerRow?: number; pollIntervalMs?: number; lastChecksum?: string
+  sheetId?: string; tab?: string; headerRow?: number; decimalMark?: '.' | ','; pollIntervalMs?: number; lastChecksum?: string
   /** It only says prices, never how many there are. */ prices?: boolean; /** Not looked at any more. */ off?: boolean; /** So many days after it was read it is old. Left out, never. */ days?: number
   lines: SupplyLine[]; /** When it was last read well. */ read?: number; reads: SupplyRead[]; changes: SupplyChange[]; /** Somebody asked for it to be read now. */ ask?: number; by: string; at: number
   /** It comes by itself, each morning or whenever it is sent: off until a person switches it on (`supply/hold.ts`). */ daily?: boolean; /** The end of the address it can be sent to, by a mail service or their own machine. */ drop?: string
   /** Who last set the address it comes from, or is sent to. Server only. */ feedBy?: string; /** What came last and looked wrong: it changes nothing until somebody says so. */ held?: SupplyHeld; /** How its lines become things of ours: the price, and whether their pictures may be used (`supply/make.ts`). */ makes?: SupplyMakes }
-export interface SupplyHeld { id: string; at: number; by: string; lines: SupplyLine[]; map: SupplyMap; currency: string; file?: string; odd?: number; prices?: true }
+export interface SupplyHeld { id: string; at: number; by: string; lines: SupplyLine[]; map: SupplyMap; currency: string; file?: string; odd?: number; prices?: true; checksum?: string }
 /** Their price and so much on top, in hundredths of one percent and in cents, then up to the next price that ends so: 90 is 4.90. */
 export interface SupplyMakes { percent?: number; plus?: number; end?: number; pictures?: true }
 export type SupplyPart = 'code' | 'name' | 'bars' | 'model' | 'brand' | 'group' | 'colour' | 'size' | 'unit' | 'pack' | 'left' | 'state' | 'price' | 'sell' | 'due' | 'note' | 'picture' | 'video' | 'link' | 'origin' | 'warranty'

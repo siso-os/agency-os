@@ -15,7 +15,7 @@ import { Codes, heapOf, waiting } from './codes.tsx'
 import { GoodSheet } from './good.tsx'
 import { useT } from './say.ts'
 import { SourceSheet } from './source.tsx'
-import { Sources, type ToCodes } from './sources.tsx'
+import { Sources, SyncNotice, type ToCodes } from './sources.tsx'
 import { sourcesOf } from './state.ts'
 import { useMaySupply, useWork } from './use.ts'
 import { goodsOf } from './work.ts'
@@ -42,7 +42,7 @@ export default function Supply({ path: [at, more, last] }: { path: string[] }) {
           <TabPanel value="codes"><Codes work={work} may={may} heap={heap} head={head} seller={whose} setSeller={setWhose} open={tab === 'codes' ? last : undefined} onOpen={(key) => go('supply', 'codes', heap, key)} onClose={() => go('supply', 'codes', heap)} /></TabPanel>
           <TabPanel value="sources"><Sources work={work} all={sources} now={work.now} may={may} head={head} open={source?.id ?? null} toCodes={toCodes} /></TabPanel>
         </Tabs>
-      ) : <Nothing under scene="goods-arriving" title={t.none} line={may.write ? t.noneWhy : t.noneRead}>{may.write ? <Button onClick={() => go('supply', 'sources', 'new')}>{t.addSource}</Button> : null}</Nothing>}
+      ) : <><Nothing under scene="goods-arriving" title={t.none} line={may.write ? t.noneWhy : t.noneRead}>{may.write ? <Button onClick={() => go('supply', 'sources', 'new')}>{t.addSource}</Button> : null}</Nothing><SyncNotice /></>}
       <Opened open={!!good} onClose={() => go('supply')} title={shown ? (shown.row ? shown.name : t.same) : ''} description={shown ? (shown.row ? shown.code || undefined : `${shown.code} · ${shown.theirs[0]?.who ?? ''}`) : undefined}>{shown ? <GoodSheet key={shown.id} good={shown} work={work} may={may} onDone={() => go('supply')} /> : null}</Opened>
       <Opened open={!!source} onClose={() => go('supply', 'sources')} title={seen?.name ?? ''}>{seen ? <SourceSheet key={seen.id} one={seen} work={work} now={work.now} may={may} toCodes={toCodes} /> : null}</Opened>
       <Drawer open={!!brings} onClose={() => leaveBring(form?.seller)} title={form?.list ? t.newFile : t.addSource} closeLabel={t.close}>{form ? <Bring key={form.key} one={form.list ? lists.find((one) => one.id === form.list) : undefined} seller={form.seller} money={may.money} onClose={leaveBring} /> : null}</Drawer>

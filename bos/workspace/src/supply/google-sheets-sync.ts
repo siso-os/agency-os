@@ -95,6 +95,7 @@ export type SafetyHoldReason =
 export interface SyncStructuredError {
   code: 'MISSING_REQUIRED_COLUMNS' | 'HEADER_ROW_OUT_OF_RANGE' | 'EMPTY_SHEET' | 'FETCH_ERROR' | 'AUTH_ERROR'
   message: string
+  status?: number
   missingColumns?: string[]
   details?: Record<string, unknown>
 }
@@ -223,6 +224,14 @@ export function mapSheetRowsWithColumnMap(
     if (idx === undefined) return ''
     return String(row[idx] ?? '').trim()
   }
+  const numberAt = (row: readonly unknown[], field: string, decimalMark: '.' | ','): number | undefined => {
+    const idx = columnIndexes.get(field)
+    if (idx === undefined) return undefined
+    const raw = row[idx]
+    if (typeof raw === 'number') return Number.isFinite(raw) ? raw : undefined
+    const text = String(raw ?? '').trim()
+    return text ? parseLocalizedNumber(text, decimalMark) : undefined
+  }
 
   const currency = source.currency || 'VND'
   const decimalMark = source.decimalMark ?? ','
@@ -240,18 +249,15 @@ export function mapSheetRowsWithColumnMap(
 
     const name = cellAt(row, 'name') || code
     const barcodeRaw = cellAt(row, 'barcode')
-    const qtyRaw = cellAt(row, 'quantity')
-    const costRaw = cellAt(row, 'costPrice')
-    const retailRaw = cellAt(row, 'retailPrice')
     const statusText = cellAt(row, 'statusText')
     const inStockRaw = cellAt(row, 'inStock')
     const arrivalDate = cellAt(row, 'arrivalDate')
     const note = cellAt(row, 'note')
     const rowCurrency = cellAt(row, 'currency').toUpperCase() || currency
 
-    const quantity = qtyRaw ? parseLocalizedNumber(qtyRaw, decimalMark) : undefined
-    const costPrice = costRaw ? parseLocalizedNumber(costRaw, decimalMark) : undefined
-    const retailPrice = retailRaw ? parseLocalizedNumber(retailRaw, decimalMark) : undefined
+    const quantity = numberAt(row, 'quantity', decimalMark)
+    const costPrice = numberAt(row, 'costPrice', decimalMark)
+    const retailPrice = numberAt(row, 'retailPrice', decimalMark)
     const inStock = inStockRaw ? parseInStock(inStockRaw) : undefined
 
     const extra: Record<string, string> = {}
@@ -386,10 +392,12 @@ export async function fetchGoogleSheetValues(
   tab: string | null | undefined,
   auth: GoogleSheetsAuth,
   fetchFn: typeof globalThis.fetch = globalThis.fetch,
+  apiBase = 'https://sheets.googleapis.com',
 ): Promise<unknown[][]> {
   const range = buildSheetRange(tab)
+  const base = apiBase.replace(/\/+$/, '')
   const url =
-    `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(sheetId)}` +
+    `${base}/v4/spreadsheets/${encodeURIComponent(sheetId)}` +
     `/values/${encodeURIComponent(range)}?valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=FORMATTED_STRING`
 
   const attempt = async (forceRefresh: boolean): Promise<Response> => {
@@ -407,7 +415,9 @@ export async function fetchGoogleSheetValues(
   }
 
   if (!response.ok) {
-    throw new Error(`Google Sheets API responded with HTTP ${response.status}`)
+    const err = new Error(`Google Sheets API responded with HTTP ${response.status}`) as Error & { status?: number }
+    err.status = response.status
+    throw err
   }
 
   const body = (await response.json()) as { values?: unknown[][] }
@@ -430,6 +440,7 @@ export interface GoogleSheetPollerOptions {
   serviceAccount: string | GoogleServiceAccount
   sources: readonly GoogleSheetSourceConfig[]
   fetch?: typeof globalThis.fetch
+  apiBase?: string
   now?: () => number
   pollIntervalMs?: number
   thresholds?: SafetyHoldThresholds
@@ -467,9 +478,12 @@ export function createGoogleSheetPoller(options: GoogleSheetPollerOptions) {
 
     let rawValues: unknown[][]
     try {
-      rawValues = await fetchGoogleSheetValues(source.sheetId, source.tab, auth, fetchFn)
+      rawValues = await fetchGoogleSheetValues(source.sheetId, source.tab, auth, fetchFn, options.apiBase)
     } catch (err) {
       const isAuth = err instanceof GoogleAuthError
+      const status = err && typeof err === 'object' && 'status' in err && typeof err.status === 'number'
+        ? err.status
+        : undefined
       const outcome: SheetPullOutcome = {
         status: 'error',
         sourceId: source.id,
@@ -477,6 +491,7 @@ export function createGoogleSheetPoller(options: GoogleSheetPollerOptions) {
         error: {
           code: isAuth ? 'AUTH_ERROR' : 'FETCH_ERROR',
           message: err instanceof Error ? err.message : 'Google Sheet fetch failed',
+          ...(status !== undefined ? { status } : {}),
         },
         pulledAt: at,
       }
@@ -575,6 +590,9 @@ export function createGoogleSheetPoller(options: GoogleSheetPollerOptions) {
     pollDue,
     start,
     stop,
+    hydrateSourceState(sourceId: string | number, state: PollerSourceState) {
+      states.set(sourceId, { ...state, acceptedLines: [...state.acceptedLines] })
+    },
     getAcceptedLines: (sourceId: string | number) => [...getState(sourceId).acceptedLines],
     getState: (sourceId: string | number) => ({ ...getState(sourceId) }),
   }

@@ -27,5 +27,5 @@ export const STATE_TONE = { ok: 'ok', wrong: 'crit', old: 'warn', look: 'warn', 
 /** How it comes, in a few words. */
 export const wayWords = (t: T, one: Supply): string => (one.way === 'link' ? (comesAlone(one) ? t.readDaily : t.readAsked) : comesAlone(one) ? t.sentIn : t.byHandFile)
 /** Why it could not be read, in one sentence. */
-export const whyWrong = (t: T, why: string | undefined): string => ({ unit: t.unitCheck, address: t.wAddress, inside: t.wInside, gone: t.wGone, large: t.wLarge, slow: t.wSlow, page: t.wPage, few: t.wFew, jump: t.wJump, bare: t.wBare, blind: t.wBlind, empty: t.readEmpty, head: t.readHead, lines: t.readLines, long: t.readLong })[why ?? ''] ?? t.wGone
+export const whyWrong = (t: T, why: string | undefined): string => ({ unit: t.unitCheck, address: t.wAddress, inside: t.wInside, gone: t.wGone, large: t.wLarge, slow: t.wSlow, page: t.wPage, few: t.wFew, missing: t.wMissing, jump: t.wJump, bare: t.wBare, blind: t.wBlind, empty: t.readEmpty, head: t.readHead, lines: t.readLines, long: t.readLong, sheet_no_key: t.wSheetNoKey, sheet_bad_key: t.wSheetBadKey, sheet_auth: t.wSheetAuth, sheet_http: t.wSheetHttp, sheet_empty: t.wSheetEmpty, sheet_header: t.wSheetHeader, sheet_columns: t.wSheetColumns })[why ?? ''] ?? t.wGone
 export { wrongSince }
