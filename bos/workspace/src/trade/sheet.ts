@@ -7,7 +7,7 @@ import type { BuyerRole, House, Lang, PlaceKind } from '../base/model.ts'
 import { code as grid, codePath } from '../doors/qr.ts'
 import { cashOn, count, paperDay } from '../print/papers.ts'
 import { bulkIssueWords, type BulkCheck } from './bulk.ts'
-import type { CompanyApproval, CompanyMember } from './company.ts'
+import { hasCompanyCapability, type CompanyApproval, type CompanyMember } from './company.ts'
 import { cardWords, type DueNow } from '../order-rules/api.ts'
 import type { AccordPage, Front, Line, OrderPage, OrderRow, Pay, Place, Price, QuotePage, Sent, SentNeed, Stage, Statement } from './mine.ts'
 
@@ -73,7 +73,7 @@ const sums = (on: On, one: { off: number; tax: number; all: number; currency: st
 export function orderSheet(on: On, one: OrderPage, places: Place[], said?: string): Sheet {
   const t = tr(on), again = one.lines.filter((each) => each.again !== undefined)
   const needs = !!one.company?.needs
-  const canApprove = needs && !!on.actor && (on.actor.role === 'approver' || on.actor.role === 'admin') && on.actor.id !== one.company!.by
+  const canApprove = needs && hasCompanyCapability(on.actor, 'company:approve') && on.actor!.id !== one.company!.by
   const approvalBox = needs
     ? `<section class="ws-tp-issues" role="status"><h3>${t('Waiting for company approval', 'Đang chờ duyệt trong công ty')}</h3><p class="ws-tp-hint">${one.company!.byName ? `${t('Placed by', 'Người đặt')} ${safe(one.company!.byName)}. ` : ''}${t('This order is above the buyer’s spending limit. Another approver in your company must say yes before it goes to us.', 'Đơn này vượt hạn mức chi tiêu của người mua. Cần người duyệt khác trong công ty đồng ý trước khi gửi cho chúng tôi.')}</p>${canApprove ? `<form method="post" action="${safe(on.href(`approvals/${one.id}`))}"><input type="hidden" name="back" value="order"><button class="ws-tp-do">${t('Approve for our company', 'Duyệt cho công ty')}</button></form>` : ''}</section>`
     : one.company?.approvedBy ? `<p class="ws-tp-hint">${t('Approved inside your company by', 'Đã duyệt nội bộ bởi')} ${safe(one.company.approvedBy)}.</p>` : ''
@@ -93,7 +93,7 @@ export function quoteSheet(on: On, one: QuotePage, said?: string, status = 200):
   const state = { open: one.until ? `${t('Holds until', 'Hiệu lực đến')} ${day(on, one.until)}` : t('Waits for you', 'Chờ bạn trả lời'), over: t('Its last day is over. Ask us for a new one.', 'Đã hết hiệu lực. Hãy hỏi chúng tôi bản mới.'), took: t('You said yes. We are looking at it and will write to you.', 'Bạn đã đồng ý. Chúng tôi đang xem và sẽ báo lại.'), yes: t('You said yes. It is an order now.', 'Bạn đã đồng ý. Đây đã là đơn hàng.'), no: t('This one is closed.', 'Báo giá này đã đóng.') }[one.state]
   const overMyLimit = !!on.actor && on.actor.limit !== undefined && one.all > on.actor.limit && !(one.company?.approvedBy && one.company.by !== '' && (one.company.approvedTotal ?? 0) >= one.all)
   const needs = !!one.company?.needs
-  const canApprove = one.state === 'open' && !!on.actor && (on.actor.role === 'approver' || on.actor.role === 'admin') && on.actor.id !== one.company?.by && (needs || (one.company?.approvedTotal ?? 0) < one.all)
+  const canApprove = one.state === 'open' && hasCompanyCapability(on.actor, 'company:approve') && on.actor!.id !== one.company?.by && (needs || (one.company?.approvedTotal ?? 0) < one.all)
   const approvalBox = needs
     ? `<section class="ws-tp-issues" role="status"><h3>${t('Needs company approval', 'Cần duyệt trong công ty')}</h3><p class="ws-tp-hint">${t('This quote is above the buyer’s spending limit. Another approver in your company must approve this total before it can be accepted.', 'Báo giá này vượt hạn mức chi tiêu của người mua. Cần người duyệt khác trong công ty duyệt tổng tiền này trước khi đồng ý.')}</p>${canApprove ? `<form method="post" action="${safe(on.href(`approvals/${one.id}`))}"><input type="hidden" name="back" value="quote"><button class="ws-tp-do">${t('Approve this quote', 'Duyệt báo giá này')}</button></form>` : ''}</section>`
     : one.company?.approvedBy && (one.company.approvedTotal ?? 0) >= one.all
@@ -147,7 +147,7 @@ export function placesSheet(on: On, all: Place[]): Sheet {
 
 /** Company-internal approvals for over-limit orders and quotes. */
 export function approvalsSheet(on: On, items: CompanyApproval[], said?: string, status = 200): Sheet {
-  const t = tr(on), canAct = !!on.actor && (on.actor.role === 'approver' || on.actor.role === 'admin')
+  const t = tr(on), canAct = hasCompanyCapability(on.actor, 'company:approve')
   const waiting = items.filter((one) => one.needs), done = items.filter((one) => !one.needs)
   const card = (one: CompanyApproval) => {
     const href = on.href(`${one.kind === 'quote' ? 'quotes' : 'orders'}/${one.id}`)
@@ -166,18 +166,18 @@ export function approvalsSheet(on: On, items: CompanyApproval[], said?: string, 
 
 /** Company purchasing team: roles and per-order spending limits. Only admins can add or edit colleagues. */
 export function companySheet(on: On, members: CompanyMember[], currency: string, said?: string, status = 200): Sheet {
-  const t = tr(on), isAdmin = on.actor?.role === 'admin', digits = minorDigits(currency), factor = 10 ** digits
+  const t = tr(on), canManage = hasCompanyCapability(on.actor, 'company:manage'), digits = minorDigits(currency), factor = 10 ** digits
   const majorOf = (cents: number | undefined) => (cents === undefined ? '' : digits ? (cents / factor).toFixed(digits) : String(cents))
   const list = members.length
     ? `<ul class="ws-tp-cards">${members.map((one) => {
         const contact = [one.email, one.phone].filter(Boolean).join(' · ')
         const limitText = one.limit === undefined ? t('No limit', 'Không giới hạn') : `${t('Limit', 'Hạn mức')} ${cash(on, one.limit, currency)}`
         const stateText = one.off ? ` · ${t('Paused', 'Tạm dừng')}` : ''
-        if (!isAdmin) return `<li class="ws-tp-card"><div><span class="ws-tp-two"><b>${safe(one.name)}</b><small>${safe([t(...ROLE_WORDS[one.role]), contact].filter(Boolean).join(' · '))}</small></span><span class="ws-tp-two" data-end><b>${limitText}</b>${stateText ? `<small data-tone="danger">${t('Paused', 'Tạm dừng')}</small>` : ''}</span></div></li>`
+        if (!canManage) return `<li class="ws-tp-card"><div><span class="ws-tp-two"><b>${safe(one.name)}</b><small>${safe([t(...ROLE_WORDS[one.role]), contact].filter(Boolean).join(' · '))}</small></span><span class="ws-tp-two" data-end><b>${limitText}</b>${stateText ? `<small data-tone="danger">${t('Paused', 'Tạm dừng')}</small>` : ''}</span></div></li>`
         return `<li class="ws-tp-card"><form method="post" action="${safe(on.href(`company/${one.id}`))}" class="ws-tp-member"><div class="ws-tp-member-head"><b>${safe(one.name)}</b><small>${safe(contact || one.does || '')}</small></div><div class="ws-tp-member-grid"><label>${t('Role', 'Vai trò')}<select name="role">${(['buyer', 'approver', 'admin'] as const).map((r) => `<option value="${r}"${one.role === r ? ' selected' : ''}>${t(...ROLE_WORDS[r])}</option>`).join('')}</select></label><label>${t('Spending limit', 'Hạn mức')} (${safe(currency)})<input name="limit" inputmode="decimal" placeholder="${t('No limit', 'Không giới hạn')}" value="${safe(majorOf(one.limit))}"></label></div><div class="ws-tp-member-foot"><label class="ws-tp-tick"><input type="checkbox" name="off" value="1"${one.off ? ' checked' : ''}><span>${t('Paused', 'Tạm dừng')}</span></label><button class="ws-tp-other">${t('Save', 'Lưu')}</button></div></form></li>`
       }).join('')}</ul>`
     : nothing(t('No people listed yet.', 'Chưa có ai trong công ty.'))
-  const addForm = isAdmin
+  const addForm = canManage
     ? part(t('Add a person', 'Thêm người mua'), `<form method="post" action="${safe(on.href('company/add'))}" class="ws-tp-form"><label>${t('Name', 'Họ tên')}<input name="name" maxlength="100" required></label><label>${t('Email', 'Email')}<input name="email" type="email" maxlength="120"></label><label>${t('Phone', 'Điện thoại')}<input name="phone" type="tel" maxlength="40"></label><label>${t('Role', 'Vai trò')}<select name="role"><option value="buyer">${t(...ROLE_WORDS.buyer)}</option><option value="approver">${t(...ROLE_WORDS.approver)}</option><option value="admin">${t(...ROLE_WORDS.admin)}</option></select></label><label>${t('Spending limit', 'Hạn mức')} (${safe(currency)})<input name="limit" inputmode="decimal" placeholder="${t('Leave empty for no limit', 'Để trống nếu không giới hạn')}"></label><button class="ws-tp-do">${t('Add person', 'Thêm người')}</button></form>`)
     : ''
   const header = on.actor ? `<p class="ws-tp-hint">${t('Signed in as', 'Đang đăng nhập với tên')} <b>${safe(on.actor.name)}</b> · ${t(...ROLE_WORDS[on.actor.role])}${on.actor.limit !== undefined ? ` · ${t('Spending limit', 'Hạn mức')} ${cash(on, on.actor.limit, currency)}` : ` · ${t('No spending limit', 'Không giới hạn hạn mức')}`}</p>` : ''

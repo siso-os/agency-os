@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import type { Change, Held, House, Order, OrderLine, Row, Table } from '../workspace/src/base/model.ts'
 import { refused } from '../workspace/src/people/refused.ts'
 import { onTo, sayYes } from '../workspace/src/trade/acts.ts'
+import { hasCompanyCapability, isBuyerRole, roleHasCapability } from '../workspace/src/trade/company.ts'
 import { AT, came, open, shutAll, team, type Os } from './workspace-ways-kit.ts'
 
 afterEach(shutAll)
@@ -258,5 +259,29 @@ describe('buying company with spending limits and internal approval', () => {
     expect(os.box.one('order', alderOrder.id)!.company?.need).toBe(true)
     expect((await birchBoss.post('/t/company/p-buyer', { role: 'admin', limit: '' })).status).toBe(403)
     expect(os.box.one('buyer', 'alder')!.people!.find((one) => one.id === 'p-buyer')?.role).toBe('buyer')
+  })
+
+  it('authorizes company actions via explicit capabilities rather than role literals', () => {
+    expect(isBuyerRole('buyer')).toBe(true)
+    expect(isBuyerRole('approver')).toBe(true)
+    expect(isBuyerRole('admin')).toBe(true)
+    expect(isBuyerRole('superuser')).toBe(false)
+    expect(isBuyerRole(undefined)).toBe(false)
+
+    expect(roleHasCapability('buyer', 'company:approve')).toBe(false)
+    expect(roleHasCapability('buyer', 'company:manage')).toBe(false)
+    expect(roleHasCapability('approver', 'company:approve')).toBe(true)
+    expect(roleHasCapability('approver', 'company:manage')).toBe(false)
+    expect(roleHasCapability('admin', 'company:approve')).toBe(true)
+    expect(roleHasCapability('admin', 'company:manage')).toBe(true)
+
+    expect(hasCompanyCapability(undefined, 'company:approve')).toBe(false)
+    expect(hasCompanyCapability({ role: 'buyer' }, 'company:approve')).toBe(false)
+    expect(hasCompanyCapability({ role: 'approver' }, 'company:approve')).toBe(true)
+    expect(hasCompanyCapability({ role: 'approver', off: true }, 'company:approve')).toBe(false)
+    expect(hasCompanyCapability({ role: 'approver' }, 'company:manage')).toBe(false)
+    expect(hasCompanyCapability({ role: 'admin' }, 'company:approve')).toBe(true)
+    expect(hasCompanyCapability({ role: 'admin' }, 'company:manage')).toBe(true)
+    expect(hasCompanyCapability({ role: 'admin', off: true }, 'company:manage')).toBe(false)
   })
 })

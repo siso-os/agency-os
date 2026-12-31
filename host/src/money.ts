@@ -56,7 +56,8 @@ export function displayMoney(minor: bigint | string | number, currency: string, 
   try {
     return new Intl.NumberFormat("en-GB", { style: "currency", currency, currencyDisplay: "narrowSymbol", minimumFractionDigits: showDigits, maximumFractionDigits: showDigits }).format(amount);
   } catch {
-    return `${currency} ${amount.toFixed(showDigits)}`;
+    const formatted = showDigits === 0 ? roundDiv(value, scale).toString() : decimalMoney(value, currency);
+    return `${currency} ${formatted}`;
   }
 }
 

@@ -3,7 +3,7 @@
 // their pinned versions make: listmonk 6.2.0 (go-oidc + x/oauth2: discovery, client_secret_basic first, nonce, no
 // PKCE), Postiz 2.25.3 (generic OAuth: client_secret_post, userinfo email + sub, redirect FRONTEND_URL/settings) and
 // Caddy forward_auth (X-Forwarded-Method / X-Forwarded-Uri, the tool's cookie) for changedetection.io.
-import { createPublicKey, verify } from "node:crypto";
+import { createPublicKey, randomBytes, verify } from "node:crypto";
 import { Hono } from "hono";
 import type pg from "pg";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -17,18 +17,19 @@ let app: Hono;
 
 // A host that names itself: these suites were written for one whose wire ids, header and accounts say "demo". The defaults
 // with no such words are asserted below ("defaults: ... neutral").
+const testSecret = () => randomBytes(16).toString("hex");
 const OWN = { SSO_ID_PREFIX: "demo", SSO_EMAIL_DOMAIN: "team.example.com" };
 const CFG: SsoConfig = configFromEnv({
   ...OWN,
   SSO_HOST_URL: "https://os.test",
   SSO_ISSUER_BASE: "http://host.docker.internal:5290",
   SSO_MAIL_PUBLIC_URL: "https://mail.test",
-  SSO_MAIL_CLIENT_SECRET: "mail-secret-0123456789",
+  SSO_MAIL_CLIENT_SECRET: testSecret(),
   SSO_SOCIAL_PUBLIC_URL: "https://social.test",
-  SSO_SOCIAL_CLIENT_SECRET: "social-secret-0123456789",
+  SSO_SOCIAL_CLIENT_SECRET: testSecret(),
   SSO_WATCH_PUBLIC_URL: "https://watch.test",
   SSO_PAPERLESS_PUBLIC_URL: "https://paperless.test",
-  SSO_PAPERLESS_CLIENT_SECRET: "synthetic-paperless-client-only",
+  SSO_PAPERLESS_CLIENT_SECRET: testSecret(),
 });
 const MAIL = CFG.apps.find((a) => a.id === "mail")!;
 const SOCIAL = CFG.apps.find((a) => a.id === "social")!;
@@ -82,7 +83,7 @@ describe("config: every tool is off until its env is set", () => {
     expect(c.apps).toEqual([]);
   });
   it("defaults are neutral: no host's name in the wire ids, the gate header, the accounts or the sign-in pages", () => {
-    const bare = configFromEnv({ SSO_MAIL_PUBLIC_URL: "https://m.test", SSO_MAIL_CLIENT_SECRET: "mail-secret-0123456789", SSO_PAPERLESS_PUBLIC_URL: "https://p.test", SSO_PAPERLESS_CLIENT_SECRET: "synthetic-paperless-client-only" });
+    const bare = configFromEnv({ SSO_MAIL_PUBLIC_URL: "https://m.test", SSO_MAIL_CLIENT_SECRET: testSecret(), SSO_PAPERLESS_PUBLIC_URL: "https://p.test", SSO_PAPERLESS_CLIENT_SECRET: testSecret() });
     expect(bare.apps.map((a) => a.clientId)).toEqual(["blocks-paperless", "blocks-mail"]);
     expect(bare.apps[0]!.callbackPath).toBe("/accounts/oidc/blocks/login/callback/");
     expect(bare.idPrefix).toBe("blocks");
@@ -95,7 +96,7 @@ describe("config: every tool is off until its env is set", () => {
     expect(MAIL.roles).toEqual(["CEO", "MARKETING"]);
     expect(MAIL.clientId).toBe("demo-mail");
     expect(CFG.apps.find((a) => a.id === "paperless")!.callbackPath).toBe("/accounts/oidc/demo/login/callback/");
-    const named = configFromEnv({ SSO_ID_PREFIX: "acme", SSO_MAIL_PUBLIC_URL: "https://m.test", SSO_MAIL_CLIENT_SECRET: "mail-secret-0123456789", SSO_PAPERLESS_PUBLIC_URL: "https://p.test", SSO_PAPERLESS_CLIENT_SECRET: "paper-secret-0123456789" });
+    const named = configFromEnv({ SSO_ID_PREFIX: "acme", SSO_MAIL_PUBLIC_URL: "https://m.test", SSO_MAIL_CLIENT_SECRET: testSecret(), SSO_PAPERLESS_PUBLIC_URL: "https://p.test", SSO_PAPERLESS_CLIENT_SECRET: testSecret() });
     expect(named.apps.map((a) => a.clientId)).toEqual(["acme-paperless", "acme-mail"]);
     expect(named.apps[0]!.callbackPath).toBe("/accounts/oidc/acme/login/callback/");
     expect(MAIL.issuer).toBe("http://host.docker.internal:5290/oidc/mail");
@@ -313,7 +314,7 @@ describe("changedetection.io: Caddy forward_auth gate", () => {
 
 describe("x49: the side nav lands inside each tool (listmonk's GET start, AFFiNE's OIDC start, Mailpit's gate)", () => {
   const ENV = {
-    SSO_HOST_URL: "https://os.test", SSO_MAIL_PUBLIC_URL: "https://mail.test", SSO_MAIL_CLIENT_SECRET: "mail-secret-0123456789",
+    SSO_HOST_URL: "https://os.test", SSO_MAIL_PUBLIC_URL: "https://mail.test", SSO_MAIL_CLIENT_SECRET: testSecret(),
     SSO_MAIL_UPSTREAM: "http://127.0.0.1:5287", DOCS_PUBLIC_URL: "https://docs.test", SSO_MAILBOX_PUBLIC_URL: "https://mailbox.test",
   };
   /** listmonk 6.2's POST /auth/oidc as it answers: the nonce cookie must equal the form field, else 401. */

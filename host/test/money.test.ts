@@ -28,6 +28,15 @@ describe("money in minor units, the one copy every block uses", () => {
     expect(displayMoney(15821n, "GBP")).toBe("£158.21");
     expect(displayMoney(20000n, "USD")).toBe("$200");
     expect(displayMoney(15821n, "GBP", { whole: true })).toBe("£158");
+    expect(decimalMoney(1_000_000n, "VND")).toBe("1000000");
+    expect(displayMoney(1_000_000n, "VND")).toBe("₫1,000,000");
+  });
+  it("formats fallback currencies with exact integer minor units (no float drift)", () => {
+    expect(displayMoney(1999n, "USDT")).toBe("USDT 19.99");
+    expect(displayMoney(20000n, "USDT")).toBe("USDT 200");
+    expect(displayMoney(15850n, "USDT", { whole: true })).toBe("USDT 159");
+    expect(displayMoney(-5n, "USDT")).toBe("USDT -0.05");
+    expect(displayMoney(900719925474099399n, "USDT")).toBe("USDT 9007199254740993.99");
   });
   it("converts to pence at a decimal rate, rounding half away from zero", () => {
     expect(toGbpMinor(20000n, "USD", "0.74567")).toBe(14913n); // 149.134

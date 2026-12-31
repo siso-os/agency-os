@@ -32,8 +32,8 @@ const BASE_RETRY_MS = 60_000
 
 export function waysOf(env: Env): Way[] {
   const channels: Way[] = []
-  if (env.TELEGRAM_TOKEN && env.TELEGRAM_CHAT) channels.push('telegram')
-  if (env.NTFY_TOPIC) channels.push('ntfy')
+  if (env.TELEGRAM_TOKEN?.trim() && env.TELEGRAM_CHAT?.trim()) channels.push('telegram')
+  if (env.NTFY_TOPIC?.trim()) channels.push('ntfy')
   return channels
 }
 
@@ -95,8 +95,11 @@ export async function send(
   get: (address: string, init: RequestInit) => Promise<Response>,
 ): Promise<Went> {
   const isTelegram = post.way === 'telegram'
+  const telegramToken = env.TELEGRAM_TOKEN?.trim()
+  if (isTelegram && !telegramToken) return { gone: false, again: false }
+
   const endpoint = isTelegram
-    ? `https://api.telegram.org/bot${env.TELEGRAM_TOKEN}/sendMessage`
+    ? `https://api.telegram.org/bot${telegramToken}/sendMessage`
     : env.NTFY_URL || 'https://ntfy.sh'
 
   const payload = isTelegram
@@ -104,8 +107,9 @@ export async function send(
     : { topic: env.NTFY_TOPIC, message: post.words, priority: post.how === 'back' ? 3 : 5 }
 
   const headers: Record<string, string> = { 'content-type': 'application/json' }
-  if (!isTelegram && env.NTFY_TOKEN) {
-    headers.authorization = `Bearer ${env.NTFY_TOKEN}`
+  const ntfyToken = env.NTFY_TOKEN?.trim()
+  if (!isTelegram && ntfyToken) {
+    headers.authorization = `Bearer ${ntfyToken}`
   }
 
   let res: Response | null = null

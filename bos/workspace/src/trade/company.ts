@@ -6,9 +6,11 @@ import { samePhone, sureOf } from '../base/phones.ts'
 import { dayKey } from '../fields/values.ts'
 import { keepersOf } from '../order-rules/acts.ts'
 import { worthOf } from '../order-rules/api.ts'
-import { MOST_PEOPLE } from './people.ts'
+import { hasCompanyCapability, isBuyerRole, MOST_PEOPLE, roleHasCapability, type CompanyCapability } from './people.ts'
 import { buyerOf, type Here } from './price.ts'
 import { isOver, newest } from './versions.ts'
+
+export { hasCompanyCapability, isBuyerRole, roleHasCapability, type CompanyCapability }
 
 export const BUYER_ROLES: readonly BuyerRole[] = ['buyer', 'approver', 'admin']
 export const roleOf = (one: Pick<BuyerPerson, 'role'>): BuyerRole => one.role ?? 'buyer'
@@ -25,12 +27,10 @@ export function needsCompanyYes(order: Order): boolean {
   const total = companyTotalOf(order)
   return !order.company.yes || order.company.yes.total < total
 }
-/** Can `actor` give the internal company yes to `order`? Never the person who created it, and must be an active approver or admin. */
+/** Can `actor` give the internal company yes to `order`? Never the person who created it, and must hold `company:approve`. */
 export function canApproveCompany(actor: BuyerPerson | undefined, order: Pick<Order, 'state' | 'company'>): boolean {
-  if (!actor || actor.off || order.state !== 'draft') return false
-  const role = roleOf(actor)
-  if (role !== 'approver' && role !== 'admin') return false
-  return order.company?.by !== actor.id
+  if (order.state !== 'draft' || !hasCompanyCapability(actor, 'company:approve')) return false
+  return order.company?.by !== actor!.id
 }
 
 /** What one person at a buying company sees of their own colleagues. Never another company's people. */
@@ -81,8 +81,8 @@ export function approveCompanyOrder(box: Box, row: string, id: string, actor: Bu
   if (order.state !== 'draft' || (!order.quote && order.from !== 'trade')) return 'closed'
   const last = order.quote ? newest(order) : undefined
   if (last && isOver(last, dayKey(now))) return 'closed'
-  if (!actor || actor.off || !['approver', 'admin'].includes(roleOf(actor))) return 'role'
-  if (order.company?.by === actor.id) return 'self'
+  if (!hasCompanyCapability(actor, 'company:approve')) return 'role'
+  if (order.company?.by === actor!.id) return 'self'
   const total = companyTotalOf(order)
   if (!Number.isSafeInteger(total) || total < 0) return 'closed'
   const wasWaiting = needsCompanyYes(order)
@@ -92,7 +92,7 @@ export function approveCompanyOrder(box: Box, row: string, id: string, actor: Bu
         by: order.company?.by ?? '',
         ...(order.company?.name ? { name: order.company.name } : {}),
         need: false,
-        yes: { by: actor.id, name: actor.name, at: now, total },
+        yes: { by: actor!.id, name: actor!.name, at: now, total },
       },
     })
     if (wasWaiting && !order.quote) tellSeller(box, order, 'Approved inside their company, waits for your yes:', 'Đã được duyệt nội bộ công ty khách, chờ bạn đồng ý:')
@@ -109,7 +109,7 @@ export function addCompanyPerson(
   input: { name: string; email?: string; phone?: string; does?: string; role?: BuyerRole; limit?: number },
   now = Date.now(),
 ): AddPersonResult {
-  if (!actor || actor.off || roleOf(actor) !== 'admin') return 'role'
+  if (!hasCompanyCapability(actor, 'company:manage')) return 'role'
   const buyer = buyerOf(box, row); if (!buyer) return 'role'
   const name = input.name.trim(), email = input.email?.trim() ?? '', phone = input.phone?.trim() ?? '', does = input.does?.trim() ?? ''
   if ([...name].length < 2 || name.length > 100) return 'name'
@@ -121,13 +121,13 @@ export function addCompanyPerson(
   if (list.length >= MOST_PEOPLE) return 'many'
   const mailKey = email.toLowerCase()
   if (list.some((one) => (hasEmail && one.email?.trim().toLowerCase() === mailKey) || (surePhone && one.phone && samePhone(sureOf(box, one.phone) ?? one.phone, surePhone)))) return 'dup'
-  const role: BuyerRole = input.role && BUYER_ROLES.includes(input.role) ? input.role : list.some((one) => one.role === 'admin' && !one.off) ? 'buyer' : 'admin'
+  const assigned: BuyerRole = isBuyerRole(input.role) ? input.role : list.some((one) => hasCompanyCapability(one, 'company:manage')) ? 'buyer' : 'admin'
   const made: BuyerPerson = {
     id: newId(), name,
     ...(does ? { does: does.slice(0, 80) } : {}),
     ...(hasEmail ? { email } : {}),
     ...(surePhone ? { phone } : {}),
-    role,
+    role: assigned,
     ...(input.limit !== undefined ? { limit: input.limit } : {}),
     yes: now,
   }
@@ -144,16 +144,16 @@ export function editCompanyPerson(
   targetId: string,
   patch: { role: BuyerRole; limit?: number; off?: boolean },
 ): EditPersonResult {
-  if (!actor || actor.off || roleOf(actor) !== 'admin') return 'role'
+  if (!hasCompanyCapability(actor, 'company:manage')) return 'role'
   const buyer = buyerOf(box, row), list = buyer?.people ?? []
   const target = list.find((one) => one.id === targetId); if (!target) return 'gone'
-  if (!BUYER_ROLES.includes(patch.role)) return 'role'
+  if (!isBuyerRole(patch.role)) return 'role'
   if (patch.limit !== undefined && (!Number.isSafeInteger(patch.limit) || patch.limit < 0)) return 'limit'
-  const wasActiveAdmin = roleOf(target) === 'admin' && !target.off
-  const willBeActiveAdmin = patch.role === 'admin' && !patch.off
-  if (wasActiveAdmin && !willBeActiveAdmin) {
-    const activeAdmins = list.filter((one) => roleOf(one) === 'admin' && !one.off).length
-    if (activeAdmins <= 1) return 'admin'
+  const hadManage = hasCompanyCapability(target, 'company:manage')
+  const keepsManage = !patch.off && roleHasCapability(patch.role, 'company:manage')
+  if (hadManage && !keepsManage) {
+    const activeManagers = list.filter((one) => hasCompanyCapability(one, 'company:manage')).length
+    if (activeManagers <= 1) return 'admin'
   }
   const next = list.map((one) => {
     if (one.id !== targetId) return one

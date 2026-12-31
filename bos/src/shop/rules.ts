@@ -1,5 +1,6 @@
 // origin: local:packages/ui/ours/* (cash-up, tax-doc-series, age-check, stock-in, stock-count, category-picker, loyverse-sync, bank-qr, product-grid, pos-cart, payment-picker, expiry-fefo, low-stock-list, supplier-picker) + siso build (loyalty & cod-gate).
 // Every pure business rule of the shop lane: integer minor units, country-neutral, zero fetch/storage/DOM side effects.
+import { decimalToRational, divHalfUp } from '../docs/money-math.ts'
 import { addTax, lineMinor, roundHalfUp, splitTax, sumMinor } from './money.ts'
 
 export type ISODate = string
@@ -903,19 +904,31 @@ export interface BankQrSpec {
   purpose?: string
 }
 
+function formatEmvAmount(value: number, dec: number): string | null {
+  const { num, den } = decimalToRational(value, 'amount')
+  const minor = divHalfUp(num * (10n ** BigInt(dec)), den)
+  if (minor <= 0n) return null
+  if (dec === 0) return minor.toString()
+  const digits = minor.toString().padStart(dec + 1, '0')
+  return `${digits.slice(0, -dec)}.${digits.slice(-dec)}`
+}
+
 /** Generic EMVCo QR payload builder: rejects invalid/non-positive/NaN amounts and returns null. */
 export function bankQrPayload(spec: BankQrSpec): string | null {
   if (!spec.merchantInfo || !/^\d{3}$/.test(spec.currencyCode) || !/^[A-Z]{2}$/.test(spec.countryCode)) return null
   if (spec.amount !== undefined && !(Number.isFinite(spec.amount) && spec.amount > 0 && spec.amount < 1_000_000_000)) return null
   if (spec.purpose !== undefined && (spec.purpose.length < 1 || spec.purpose.length > 95)) return null
   const dec = spec.decimals ?? 0
+  if (!Number.isInteger(dec) || dec < 0 || dec > 6) return null
+  const formattedAmount = spec.amount !== undefined ? formatEmvAmount(spec.amount, dec) : undefined
+  if (formattedAmount === null) return null
   const parts: EmvPart[] = [
     ['00', '01'],
-    ['01', spec.amount !== undefined ? '12' : '11'],
+    ['01', formattedAmount !== undefined ? '12' : '11'],
     [spec.merchantTag, spec.merchantInfo],
     ['53', spec.currencyCode],
   ]
-  if (spec.amount !== undefined) parts.push(['54', dec > 0 ? spec.amount.toFixed(dec) : String(roundHalfUp(spec.amount))])
+  if (formattedAmount !== undefined) parts.push(['54', formattedAmount])
   parts.push(['58', spec.countryCode])
   if (spec.purpose !== undefined) parts.push(['62', tlv('08', spec.purpose)])
   return emvPayload(parts)

@@ -12,6 +12,7 @@ import {
   acceptDelivery,
   ageVerdict,
   amountInWords,
+  bankQrPayload,
   buildCatalogue,
   buildCategoryTree,
   cartTotals,
@@ -25,6 +26,7 @@ import {
   localTime,
   nextSeq,
   pageCss,
+  readEmvPayload,
   recordCount,
   recordWaste,
   redeemCoupon,
@@ -242,6 +244,14 @@ describe('shop rules (kit2-shop)', () => {
     expect(staticQr).toContain('010211')
     const dynamicQr = vietQrPayload({ bankBin: '970436', account: '0011223344', amount: 50_000 })
     expect(dynamicQr).toContain('010212')
+    const bigVndQr = vietQrPayload({ bankBin: '970436', account: '0011223344', amount: 1_000_000 })
+    expect(readEmvPayload(bigVndQr!)['54']).toBe('1000000')
+    const thb = (amount: number) =>
+      bankQrPayload({ merchantTag: '29', merchantInfo: '0016A000000677010111', currencyCode: '764', countryCode: 'TH', amount, decimals: 2 })
+    expect(readEmvPayload(thb(19.99)!)['54']).toBe('19.99')
+    expect(readEmvPayload(thb(1_000_000)!)['54']).toBe('1000000.00')
+    expect(readEmvPayload(thb(1.005)!)['54']).toBe('1.01')
+    expect(readEmvPayload(thb(35.855)!)['54']).toBe('35.86')
   })
 
   it('#466 tracks both hidden and sold_out reasons and restores item when restocked and unhidden', () => {

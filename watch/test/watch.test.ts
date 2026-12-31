@@ -8,7 +8,7 @@ import { lookAt, lookAtAll, type Get, type Thing } from '../src/look.ts'
 import { page } from '../src/page.ts'
 import { DAY, daysOf, HOUR, MINUTE, observe, type Part, type Past } from '../src/parts.ts'
 import { houseOf, QUIET, readNow, readPast, round, standing, type House, type Store } from '../src/round.ts'
-import { TRIES } from '../src/tell.ts'
+import { send, TRIES, waysOf, type Post } from '../src/tell.ts'
 import worker, { Keeper } from '../src/worker.ts'
 
 const START_MS = Date.UTC(2026, 11, 2, 9, 0)
@@ -287,6 +287,40 @@ describe('durable alert outbox', () => {
     for (let m = 4; m < 12; m += 1) await run.tick(m)
     expect(run.delivered.at(-1)).toContain('can be opened again. Away from 09:01 to 09:03')
     expect(run.delivered.filter((msg) => msg.includes('cannot')).length).toBe(1)
+  })
+
+  it('refuses empty or whitespace TELEGRAM_TOKEN without issuing a request and trims NTFY_TOKEN', async () => {
+    const tgPost: Post = {
+      id: 'p-tg',
+      at: START_MS,
+      way: 'telegram',
+      words: 'down',
+      parts: ['storefront'],
+      how: 'down',
+      tries: 0,
+      next: START_MS,
+    }
+    let called = 0
+    const spyGet: Get = async () => {
+      called += 1
+      return okTelegram()
+    }
+    expect(await send(tgPost, { TELEGRAM_CHAT: '42' }, spyGet)).toEqual({ gone: false, again: false })
+    expect(await send(tgPost, { TELEGRAM_TOKEN: '', TELEGRAM_CHAT: '42' }, spyGet)).toEqual({ gone: false, again: false })
+    expect(await send(tgPost, { TELEGRAM_TOKEN: '   \t\n ', TELEGRAM_CHAT: '42' }, spyGet)).toEqual({ gone: false, again: false })
+    expect(called).toBe(0)
+    expect(waysOf({ TELEGRAM_TOKEN: '   ', TELEGRAM_CHAT: '42' })).toEqual([])
+
+    const ntfyPost: Post = { ...tgPost, id: 'p-ntfy', way: 'ntfy' }
+    const seenHeaders: Record<string, string>[] = []
+    const captureGet: Get = async (_url, init) => {
+      seenHeaders.push((init.headers ?? {}) as Record<string, string>)
+      return new Response('ok', { status: 200 })
+    }
+    expect(await send(ntfyPost, { NTFY_TOPIC: 'alerts', NTFY_TOKEN: '   ' }, captureGet)).toEqual({ gone: true })
+    expect(seenHeaders[0]?.authorization).toBeUndefined()
+    expect(await send(ntfyPost, { NTFY_TOPIC: 'alerts', NTFY_TOKEN: '  tok-123  ' }, captureGet)).toEqual({ gone: true })
+    expect(seenHeaders[1]?.authorization).toBe('Bearer tok-123')
   })
 })
 

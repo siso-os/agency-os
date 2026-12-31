@@ -209,8 +209,8 @@ describe("shared OIDC provider on real Postgres (docs and sso schemas)", () => {
       const docsClient: OidcClient = { app: "docs", clientId: "affine", clientSecret: "synthetic-client-secret", redirectUris: ["http://docs.test/oauth/callback"], requirePkce: true };
       const pOpen = pkce();
       const pCode = pkce();
-      const rawCode = "pre-migration-code-value-0123456789";
-      const rawToken = "pre-migration-token-value-0123456789";
+      const rawCode = randomBytes(16).toString("hex");
+      const rawToken = randomBytes(16).toString("hex");
 
       await upDb.pool.query(
         `INSERT INTO docs.oidc_requests(id, client_id, redirect_uri, scope, state, nonce, code_challenge, code_challenge_method, expires_at)
