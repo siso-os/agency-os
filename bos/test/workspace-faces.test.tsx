@@ -20,6 +20,12 @@ it('stays as it was drawn until somebody chooses otherwise', () => {
   dressFaces(); expect(portraitOf('Mateo Rossi')).toBe(was)
 })
 
+it('draws no beard: a name cannot tell who has one', () => {
+  const all = new Set(Array.from({ length: 400 }, (_, i) => read(portraitOf(`Somebody ${i}`)))); expect(all.size).toBe(12)
+  // A mouth drawn pale can only be seen on a beard; each of the twelve has its mouth in ink, straight on the skin.
+  for (const face of all) expect(face.match(/stroke="([^"]+)" stroke-width="1\.7"/)?.[1]).toBe('#111d36')
+})
+
 it('puts the business\u2019s own people in its shirt with its mark, and leaves a customer theirs', () => {
   const dress = faceDress(house, ours)!, mine = read(portraitOf('Mateo Rossi', dress)), theirs = read(portraitOf('Lina Ho', dress))
   expect(mine).toContain(`fill="${green}"`); expect(mine).toContain('>N</text>'); expect(theirs).not.toContain(green); expect(theirs).not.toContain('<text')

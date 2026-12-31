@@ -24,7 +24,7 @@ import { useFeed } from '../talk/use-room.ts'
 import { BriefOf, GiveTo } from './give.tsx'
 import { shown } from '../base/phones.ts'
 import { TheirClock } from './there.tsx'
-import { HOUR, WINDOW, freeUntil, heapOf, turnsOf, writing } from './threads.ts'
+import { HOUR, WINDOW, freeUntil, heapOf, startOf, turnsOf, writing } from './threads.ts'
 import { Bubble, WireMark } from './turns.tsx'
 import { usePhone } from '../base/turn.ts'
 import { useKeys } from '../base/keys.ts'
@@ -50,7 +50,7 @@ function Ring({ thread, now }: { thread: Thread; now: number }) {
 export function Talk({ thread, side, open, at, onMove, onSend, onJudge, pending }: { thread: Thread; open: boolean; side: 'who' | 'phone'; /** Stands at this turn. */ at?: string; onMove: (plan?: Plan) => void; onSend: QueueSend; /** Not for us, or back among the customers. */ onJudge: () => void; pending: boolean }) {
   const box = useBox(), t = useT(), { toast } = useToast(), people = usePeople(), house = useHouse(), now = useNow(15_000), turns = turnsOf(useAll('turn'), thread.id), all = [...people.values()], pane = useRef<HTMLDivElement>(null)
   const drafts = useAll('deed').filter((one) => one.state === 'asks' && writesTo(one) === thread.id), last = turns.at(-1), { end, toEnd } = useFeed(pane, `${last?.id ?? ''}${drafts.length}`, last?.by === box.me, at)
-  const [edit, setEdit] = useState<Deed | null>(null), [under, setUnder] = useState<Turn | null>(null), [putOff, setPutOff] = useState(false), heap = heapOf(thread, now), owner = people.get(thread.whose ?? ''), others = writing(thread, box.me).map((id) => people.get(id)).filter((one): one is Person => !!one), fresh = thread.read[box.me] ?? 0, mine = isFinite(fresh) ? turns.find((one) => one.way === 'in' && one.at > fresh)?.id : undefined
+  const [edit, setEdit] = useState<Deed | null>(null), [under, setUnder] = useState<Turn | null>(null), [putOff, setPutOff] = useState(false), heap = heapOf(thread, now), owner = people.get(thread.whose ?? ''), others = writing(thread, box.me).map((id) => people.get(id)).filter((one): one is Person => !!one), fresh = thread.read[box.me] ?? 0, mine = isFinite(fresh) ? startOf(turns, fresh)?.id : undefined
   const [repair, setRepair] = useState<Turn | null>(null)
   const [mark] = useState(drafts.length ? undefined : mine), cases = useAll('incident')
   useRead(thread, open)

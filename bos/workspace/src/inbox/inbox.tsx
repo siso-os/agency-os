@@ -47,7 +47,8 @@ const long = (ms: number, t: T) => (ms < HOUR ? `${Math.max(1, Math.round(ms / 6
 const waitTone = (share: number) => (share >= 1 ? 'long' : share >= .6 ? 'near' : '')
 /** Since when they wait: so long today, or the day it was. */
 const sinceSays = (since: number, now: number, t: T) => (daysTo(since) ? when(since) : long(now - since, t))
-const WaitLine = ({ share }: { share: number }) => <i className="ws-wait-line" aria-hidden="true"><s style={{ inlineSize: `${Math.max(3, Math.min(1, share) * 100)}%` }} data-wait={waitTone(share)} /></i>
+/** How much of the promised time is used up. Once it is over the red time says so, and a full bar on every such row would say it again. */
+const WaitLine = ({ share }: { share: number }) => share >= 1 ? null : <i className="ws-wait-line" aria-hidden="true"><s style={{ inlineSize: `${Math.max(3, Math.min(1, share) * 100)}%` }} data-wait={waitTone(share)} /></i>
 /** What somebody wrote under an evening live: it is answered over there. */
 function Comment({ one, now }: { one: Owed; now: number }) {
   const t = useT(), has = useHas(), live = one.live!

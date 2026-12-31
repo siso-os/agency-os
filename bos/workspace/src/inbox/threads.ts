@@ -18,6 +18,11 @@ export function inHeap(all: Thread[], heap: Heap, now = Date.now()): Thread[] {
   return some.sort(heap === 'open' ? (a, z) => Number(!a.since) - Number(!z.since) || (a.since ?? a.until ?? a.at) - (z.since ?? z.until ?? z.at) : heap === 'later' ? (a, z) => (a.until ?? 0) - (z.until ?? 0) : (a, z) => z.at - a.at)
 }
 export const turnsOf = (all: Turn[], thread: string) => all.filter((one) => one.thread === thread).sort((a, z) => a.at - z.at || (a.id < z.id ? -1 : 1))
+/** Where a talk opens: at the first thing they said that you have not read and nobody here has answered since (a rule's own reply is no answer). Nothing like that: at its end. */
+export function startOf(turns: readonly Turn[], read: number): Turn | undefined {
+  const answered = turns.findLastIndex((one) => one.way === 'out' && !one.via && one.state !== 'failed')
+  return turns.find((one, n) => n > answered && one.way === 'in' && one.at > read)
+}
 
 /** How far their patience is used up, in the hours we are open: 1 is as long as somebody should wait at most. */
 export const waited = (one: Pick<Thread, 'since'>, house: Partial<Doors> | undefined, now = Date.now()) => (one.since ? openFor(house, one.since, now) / (Math.max(1, hoursOf(house).soon) * 60_000) : 0)

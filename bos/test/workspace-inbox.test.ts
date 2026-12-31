@@ -12,7 +12,7 @@ import { agree, agreeAs, refuse, takeBack } from '../workspace/src/hands/answer.
 import { act } from '../workspace/src/hands/deeds.ts'
 import { arrive, forward, named, threadOf } from '../workspace/src/inbox/mail.ts'
 import { abroad, digits, samePhone, shown } from '../workspace/src/base/phones.ts'
-import { answer, blanksOf, calledBy, crossed, fillBlanks, heapOf, HOUR, inHeap, isFree, isOpen, linked, meant, nextFor, note, setState, tooLong, turnsOf, USUAL_HOURS, writing } from '../workspace/src/inbox/threads.ts'
+import { answer, blanksOf, calledBy, crossed, fillBlanks, heapOf, HOUR, inHeap, isFree, isOpen, linked, meant, nextFor, note, setState, startOf, tooLong, turnsOf, USUAL_HOURS, writing } from '../workspace/src/inbox/threads.ts'
 import { errorSays } from '../workspace/src/wires/errors.ts'
 import { carryMail, writeAs } from '../workspace/src/wires/pretend.ts'
 import { actOf, inOklch } from '../src/frame/own-look.ts'
@@ -35,6 +35,20 @@ const knock = (value: Record<string, unknown>, number = KEYS.number) => ({ objec
 const LAN = { profile: { name: 'Lan' }, wa_id: '84912345678' }, said = (id: string, part: Record<string, unknown>) => ({ from: '84912345678', id, timestamp: '1766480000', ...part })
 const text = (id: string, body: string) => said(id, { type: 'text', text: { body } })
 const read = (messages: unknown[], contacts: unknown[] = [LAN]) => opened(knock({ contacts, messages }), KEYS.number)
+
+describe('where a talk opens', () => {
+  const said = (at: number, part: Partial<Turn> = {}): Turn => ({ id: `t${at}`, thread: 't', way: 'in', by: '', at, words: 'Hi', ...part }), ours = (at: number, part: Partial<Turn> = {}) => said(at, { way: 'out', by: 'me', state: 'sent', ...part })
+  it('is what they said since anybody here answered, not the oldest I never read', () => {
+    expect(startOf([said(1), ours(2), said(3), ours(4), said(5), said(6)], 0)?.id).toBe('t5')
+    expect(startOf([said(1), ours(2), said(3), said(4)], 3)?.id).toBe('t4')
+  })
+  it('is the end when somebody has answered, or when I read it all', () => {
+    expect(startOf([said(1), ours(2)], 0)).toBeUndefined(); expect(startOf([said(1), said(2)], 2)).toBeUndefined(); expect(startOf([], 0)).toBeUndefined()
+  })
+  it('does not take a note, a failed reply or a rule\u2019s own reply for an answer', () => {
+    expect(startOf([said(1), ours(2, { way: 'note' }), ours(3, { state: 'failed' }), ours(4, { via: 'rule' })], 0)?.id).toBe('t1')
+  })
+})
 
 describe('numbers', () => {
   it('knows one line written two ways', () => {
