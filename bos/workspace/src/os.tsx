@@ -215,7 +215,7 @@ function Shell({ pressed, stands: standsAt, outlined, modules, ownIds = OWN, as,
   const heading = low ? <header className="ws-horizon-head" data-verify="phone-heading">
     {back ? <button type="button" className="ws-return" aria-label={back.label} onClick={back.onBack}><ChevronLeft /></button> : null}
     {at === 'home' ? brandPick ?? <a href={said.brand.href}>{houseMark}{isWord(house.logo) ? null : <b>{house.name}</b>}</a> : <>
-      <div className="ws-horizon-title" ref={setTitle} /><strong data-long={(called || house.name).length > 17 ? '' : undefined}>{called || house.name}</strong>
+      <div className="ws-horizon-title" ref={setTitle} /><strong role="heading" aria-level={1} data-long={(called || house.name).length > 17 ? '' : undefined}>{called || house.name}</strong>
     </>}
     {waiting}
     {at === 'home' && <span className="ws-office-door">{presence}</span>}

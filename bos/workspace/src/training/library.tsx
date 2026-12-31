@@ -1,6 +1,9 @@
 // uihub: siso:kit-base-ui
 import { useRef, useState } from 'react'
+import { BookOpen, Plus, Users } from 'lucide-react'
 import { Button } from '@siso-blocks/bos/ui'
+import { Do } from '../base/do.tsx'
+import { Head } from '../base/parts.tsx'
 import { Author, type Draft } from './author.tsx'
 import { LessonDetail } from './lesson.tsx'
 import type { Action, Training } from './model.ts'
@@ -45,13 +48,10 @@ function LibraryContent({ view, onChange }: { view: ReturnType<typeof useTrainin
     if (action.type === 'publish' || action.type === 'track') open()
   }
   return <section className="ws-training">
-    <header className="training-line">
-      <h1>{t.library}</h1>
-      {author && <div className="training-line">
-        <Button variant="outline" onClick={() => { report(''); showTeam(!team) }}>{team ? t.lessons : t.teamProgress}</Button>
-        <Button onClick={() => open({})}>{t.newTrack}</Button>
-      </div>}
-    </header>
+    <Head title={t.library}>
+      {author ? <Do data-quiet="" icon={team ? <BookOpen aria-hidden="true" /> : <Users aria-hidden="true" />} label={team ? t.lessons : t.teamProgress} onClick={() => { report(''); showTeam(!team) }} /> : null}
+      {author ? <Do icon={<Plus aria-hidden="true" />} label={t.newTrack} onClick={() => open({})} /> : null}
+    </Head>
     {team && author ? <TeamProgress matrix={matrix} /> : <div className="training-layout">
       <nav aria-label={t.lessons}>
         {!tracks.length && <p>{author ? t.empty : t.noLessons}</p>}

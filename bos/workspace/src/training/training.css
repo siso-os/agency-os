@@ -6,14 +6,11 @@
     --training-gap: calc(var(--sys-control-sm) / 2);
     --training-small: calc(var(--training-gap) / 2);
   }
-  .ws-training :is(h1, h2) { font-weight: var(--sys-weight-display); }
-  .ws-training h1 { font-size: var(--sys-text-3xl); }
+  .ws-training h2 { font-weight: var(--sys-weight-display); }
   .ws-training h2 { font-size: var(--sys-text-xl); }
   .ws-training code { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
-  .ws-training :is(button, select, label:has(input[type=checkbox])) { min-block-size: var(--sys-control-lg); }
-  .ws-training :is(button, th, td) { white-space: normal; }
-  /* On a phone the name stands over the sheet already: here it stays for who has the page read out. */
-  @media (max-width: 767.98px) { .ws-training > header > h1 { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .ws-training > header > .training-line { inline-size: 100%; justify-content: flex-start; } }
+  .ws-training :is(button:not(.ws-do), select, label:has(input[type=checkbox])) { min-block-size: var(--sys-control-lg); }
+  .ws-training :is(button:not(.ws-do), th, td) { white-space: normal; }
   .training-line {
     display: flex;
     align-items: center;

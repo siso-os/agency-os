@@ -143,7 +143,7 @@ export function Head({ title, reference, line, act, children }: { title: string;
   if (bar) {
     const all = bar.low ? each(children) : [], up = all.filter(isPress), rest = up.length > 2 ? all : all.filter((one) => !isPress(one)), does = (some: ReactNode, track?: boolean) => <div ref={track ? strip : undefined} className="ws-head-do">{some}</div>
     return <>
-      {bar.name ? createPortal(<><h1 data-long={title.length > 17 ? '' : undefined} {...(reference ? { translate: "no", className: "notranslate" } as const : {})}>{title}</h1>{line ? <p>{line}</p> : null}</>, bar.name) : null}
+      {bar.name ? createPortal(<><h1 data-long={title.length > (bar.low && up.length === 2 ? 13 : 17) ? '' : undefined} {...(reference ? { translate: "no", className: "notranslate" } as const : {})}>{title}</h1>{line ? <p>{line}</p> : null}</>, bar.name) : null}
       {bar.does && (act || (bar.low ? up.length && up.length < 3 : children)) ? createPortal(does(<>{bar.low ? (up.length < 3 ? up : null) : children}{act}</>, !bar.low), bar.does) : null}
       {bar.low && rest.length ? <div className="ws-head" data-low="">{does(rest, true)}</div> : null}
     </>

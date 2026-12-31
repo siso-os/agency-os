@@ -10,5 +10,11 @@ export const stayWith = (page: HTMLElement | null, id: string) => { requestAnima
 export function useOpensAt(hour: number): RefObject<HTMLDivElement | null> {
   const at = useRef<HTMLDivElement>(null)
   useEffect(() => { const page = at.current, grid = page?.querySelector<HTMLElement>('[data-hours]'); if (page && grid) page.scrollTop = parseFloat(getComputedStyle(page).getPropertyValue('--hour')) * hour }, [hour])
+  // How tall the days' own head is, so a name can stay in sight just below it.
+  useEffect(() => {
+    const page = at.current, head = page?.querySelector<HTMLElement>(':scope > header'); if (!page || !head || typeof ResizeObserver === 'undefined') return
+    const eye = new ResizeObserver(() => page.style.setProperty('--head', `${head.offsetHeight}px`)); eye.observe(head)
+    return () => eye.disconnect()
+  }, [])
   return at
 }

@@ -4,6 +4,7 @@ import { act, createElement as h } from 'react'
 import { createRoot } from 'react-dom/client'
 import { expect, it, vi } from 'vitest'
 import { BarContext, type Bar } from '../workspace/src/base/bar.ts'
+import { Do } from '../workspace/src/base/do.tsx'
 import { Head } from '../workspace/src/base/parts.tsx'
 
 it('a head with two groups lays out all of both, and React finds no two with the same name', async () => {
@@ -14,4 +15,16 @@ it('a head with two groups lays out all of both, and React finds no two with the
   expect(page.textContent).toBe('onetwothreefour')
   expect(said.mock.calls.map((one) => String(one[0])).filter((one) => /same key/.test(one))).toEqual([])
   await act(async () => root.unmount()); said.mockRestore()
+})
+
+it('a longer name takes the smaller, two-line form when two presses stand beside it, and keeps its size beside one', async () => {
+  (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+  const name = document.createElement('div'), does = document.createElement('div'), root = createRoot(document.createElement('div')), press = (label: string) => h(Do, { key: label, icon: null, label })
+  const draw = (...some: string[]) => act(async () => root.render(h(BarContext.Provider, { value: { name, does, low: true } as Bar }, h(Head, { title: 'Đào tạo nhân viên' }, ...some.map(press)))))
+  await draw('Team', 'New')
+  expect(does.querySelectorAll('button')).toHaveLength(2)
+  expect(name.querySelector('h1')!.hasAttribute('data-long')).toBe(true)
+  await draw('New')
+  expect(name.querySelector('h1')!.hasAttribute('data-long')).toBe(false)
+  await act(async () => root.unmount())
 })
