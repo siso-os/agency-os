@@ -33,6 +33,9 @@ describe('trophies', () => {
     const leave = (id: string, kind: 'holiday' | 'sick', from: string, until: string) => ({ id, who: 'bob', kind, from, until, state: 'yes' as const, at: NOW })
     const all = of(box({ leave: [leave('a', 'holiday', '2026-08-03', '2026-08-07'), leave('b', 'sick', '2026-09-01', '2026-09-08'), leave('c', 'holiday', '2026-10-01', '2026-10-02'), leave('d', 'holiday', '2026-12-28', '2027-01-04')] }), 'bob')
     expect(all.filter((one) => one.kind.id === 'rest').map((one) => [one.have, one.at])).toEqual([[1, '2026-08-07'], [1, undefined], [1, undefined], [1, undefined]])
+    // The same rows on another day: the holiday that was still going counts the morning after its last day, with nothing changed in between.
+    const here = box({ leave: [leave('a', 'holiday', '2026-08-03', '2026-08-07'), leave('d', 'holiday', '2026-12-28', '2027-01-04')] }), rest = (now: string) => trophiesOf(here, here.one('person', 'bob')!, Date.parse(now)).filter((one) => one.kind.id === 'rest').at(-1)!.have
+    expect([rest('2027-01-04T12:00:00Z'), rest('2027-01-05T12:00:00Z')]).toEqual([1, 2])
   })
   it('one that was told stays, and one of a page that is out is not there', () => {
     const here = box({ thanks: thanks(1) }, [PERSON('cy', { wins: { 'finish-2': '2026-03-04' } })])

@@ -85,8 +85,10 @@ describe('on the sample shop', () => {
     expect(elsewhere.about?.name).toBe(one.name); expect(elsewhere.say).toBe(turn.say)
   })
   it('what we sold them is their orders and no others', async () => {
-    const currency = ownMoney(box), year = today.slice(0, 4), one = debtors(box, today).find((each) => each.row && each.currency === currency && box.all('order').some((order) => order.row === each.to && soldAt(order) && dayKey(soldAt(order)!).startsWith(year)))!
-    const mine = box.all('order').filter((order) => order.row === one.to && order.currency === currency && soldAt(order) !== undefined && dayKey(soldAt(order)!).startsWith(year)), turn = await ask(`How much did we sell to ${one.name} this year?`)
+    // In the first days of a year nobody who owes has bought yet, so the year before is asked for then.
+    const currency = ownMoney(box), sold = (year: number) => debtors(box, today).find((each) => each.row && each.currency === currency && box.all('order').some((order) => order.row === each.to && soldAt(order) && dayKey(soldAt(order)!).startsWith(`${year}`)))
+    const now = Number(today.slice(0, 4)), early = !sold(now), year = `${early ? now - 1 : now}`, one = sold(Number(year))!
+    const mine = box.all('order').filter((order) => order.row === one.to && order.currency === currency && soldAt(order) !== undefined && dayKey(soldAt(order)!).startsWith(year)), turn = await ask(`How much did we sell to ${one.name} ${early ? 'last' : 'this'} year?`)
     expect(turn.say).toContain(sum(mine.reduce((n, order) => n + worthOf(order), 0), currency)); expect(turn.say).toContain(`${one.name} bought`)
   })
   it.each(['How much does Owen earn?', 'how much does owen earn', 'What is Owen’s profit?', 'Lương của Owen bao nhiêu?'])('never gives the shop’s money for a person: %s', async (words) => {

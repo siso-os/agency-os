@@ -69,7 +69,7 @@ it('--look builds it and leaves what runs alone', async () => {
 }, 60_000)
 
 it('an app that comes after a trial takes what the trial took, and nothing from a trial that stands still', async () => {
-  const one = release('one'), trial = (said: object) => writeFileSync(join(work, 'trial.follow.json'), JSON.stringify(said)), now = Date.now(), at = new Date(now).toISOString()
+  const one = release('one'), trial = (said: object) => writeFileSync(join(work, 'trial.follow.json'), JSON.stringify(said)), at = new Date(now).toISOString()
   put(app, 'own/follow-public.json', JSON.stringify({ ...JSON.parse(readFileSync(join(app, 'own/follow-public.json'), 'utf8')), after: 'trial' })); commit(app)
   const two = release('two'); await expect(go(two)).rejects.toThrow('has not followed')
   trial({ at, state: 'held', tried: two }); expect((await go(two)).state).toBe('current')

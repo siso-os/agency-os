@@ -38,12 +38,12 @@ export interface Trophy { id: string; kind: TrophyKind; level: 1 | 2 | 3 | 4; fi
 export const trophyId = (kind: string, level: number) => `${kind}-${level}`
 export const saysOf = (one: Trophy, lang: Lang) => { const n = lang === 'vi' ? 1 : 0; return { name: one.kind.name[n], why: one.kind.why[n].replace('{n}', String(one.need)), dry: one.kind.dry[n] } }
 
-/** The day of every row that counts, oldest first, for each kind and person. Worked out once while the rows stay the same. */
-const kept = new WeakMap<object, { of: unknown[]; is: Map<string, Map<string, string[]>> }>()
+/** The day of every row that counts, oldest first, for each kind and person. Worked out once while the rows and the day stay the same: a rest is over the morning after. */
+const kept = new WeakMap<object, { today: string; of: unknown[]; is: Map<string, Map<string, string[]>> }>()
 const LISTS = ['row', 'round', 'turn', 'duty', 'thanks', 'table', 'order', 'list', 'doc', 'leave'] as const
-function daysOf(here: World): Map<string, Map<string, string[]>> {
-  const of = LISTS.map((one) => here.all(one)), had = kept.get(here); if (had?.of.every((one, n) => one === of[n])) return had.is
-  const zone = zoneOf(here) || 'UTC', is = new Map<string, Map<string, string[]>>(), today = todayOf(here)
+function daysOf(here: World, today: string): Map<string, Map<string, string[]>> {
+  const of = LISTS.map((one) => here.all(one)), had = kept.get(here); if (had?.today === today && had.of.every((one, n) => one === of[n])) return had.is
+  const zone = zoneOf(here) || 'UTC', is = new Map<string, Map<string, string[]>>()
   const put = (kind: string, who: string | undefined, day: string) => { if (!who) return; const some = is.get(kind) ?? new Map<string, string[]>(); is.set(kind, some); const days = some.get(who); if (days) days.push(day); else some.set(who, [day]) }
   for (const one of workOf(here)) { const kind = one.rule === 'finish' ? 'finish' : one.rule === 'cover' ? 'cover' : one.rule === 'thanks' ? 'thanks' : one.rule === 'thanked' ? 'thanked' : undefined; if (kind) put(kind, one.who, dayIn(Date.parse(one.at), zone)) }
   for (const one of here.all('round')) { const by = one.done && one.by ? here.one('list', one.list) : undefined; if (by && by.only === undefined && new Date(wall(one.done!, zone)).toISOString().slice(0, 16) <= `${one.day}T${by.time ?? '23:59'}`) put('lists', one.by, one.day) }
@@ -53,7 +53,7 @@ function daysOf(here: World): Map<string, Map<string, string[]>> {
   for (const one of here.all('doc')) if (!one.bin && !one.only) put('wrote', one.by, dayIn(one.made, zone))
   for (const one of here.all('leave')) if (one.state === 'yes' && one.kind !== 'sick' && one.until < today && addDays(one.from, 2) <= one.until) put('rest', one.who, one.until)
   for (const some of is.values()) for (const days of some.values()) days.sort()
-  kept.set(here, { of, is }); return is
+  kept.set(here, { today, of, is }); return is
 }
 const later = (day: string, months: number) => { const at = new Date(`${day}T00:00:00Z`), n = at.getUTCDate(); at.setUTCDate(1); at.setUTCMonth(at.getUTCMonth() + months); at.setUTCDate(Math.min(n, new Date(Date.UTC(at.getUTCFullYear(), at.getUTCMonth() + 1, 0)).getUTCDate())); return at.toISOString().slice(0, 10) }
 
@@ -71,7 +71,7 @@ export function trophiesOf(here: World, person: Person, now = Date.now()): Troph
       const { since } = person; if (!since) continue
       const from = since.length === 7 ? `${since}-01` : since; while (have < 600 && later(from, have + 1) <= today) have++
       dayAt = (need) => (have >= need ? later(from, need) : undefined)
-    } else { const days = daysOf(here).get(kind.id)?.get(person.id) ?? []; have = days.length; dayAt = (need) => days[need - 1] }
+    } else { const days = daysOf(here, today).get(kind.id)?.get(person.id) ?? []; have = days.length; dayAt = (need) => days[need - 1] }
     kind.needs.forEach((need, n) => { const level = (n + 1) as Trophy['level'], at = person.wins?.[trophyId(kind.id, level)] ?? dayAt(need); out.push({ id: trophyId(kind.id, level), kind, level, finish: FINISHES[n]!, need, have: Math.min(have, need), ...(at ? { at } : {}) }) })
   }
   return out
