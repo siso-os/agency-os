@@ -20,3 +20,10 @@ it('what fades out under the pointer lets the pointer through', () => {
   const faded = sheets.flatMap((file) => [...readFileSync(file, 'utf8').matchAll(/([^{};]*:hover[^{}]*)\{([^}]*\bopacity: 0[;\s][^}]*)/g)]).filter(([, , body]) => !/pointer-events: none|visibility: hidden/.test(body!)).map(([, one]) => one!.trim())
   expect(faded).toEqual([])
 })
+
+it('on a phone the way to sort stands beside the tabs or the search box, by one rule for every page', () => {
+  const list = readFileSync(join(src, 'base/list.css'), 'utf8')
+  expect(list).toMatch(/:is\(\.ws-tabs, \.kit-search\) \+ \.desk-dt \.kit-dt-by \{ position: absolute/)
+  // The room it needs, one button wide and two once the list is sorted: a margin would be lost, a sheet takes those away from its own children.
+  expect(list).toMatch(/\.kit-dt-by\) \{ max-inline-size: calc\(100% - 52px\)/); expect(list).toMatch(/\.kit-dt-by\[data-sorted\]\) \{ max-inline-size: calc\(100% - 102px\)/)
+})

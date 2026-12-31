@@ -110,8 +110,8 @@ describe('DataTable phone places', () => {
     expect(css).toMatch(/> \.kit-dt-cell\[data-phone="menu"\]\s*\{[^}]*grid-column:\s*3;\s*grid-row:\s*1 \/ span 2/)
   })
   it('puts what shares the muted line into one cell, a name only where asked, and leaves an empty value out', () => {
-    const host = render({ columns: [columns[0]!, { id: 'total', header: 'Tổng', numeric: true, phone: 'named' }, { id: 'due', header: 'Hạn', phone: 'line' }, { id: 'note', header: 'Ghi chú', phone: 'line' }] })
-    expect([...host.querySelectorAll('tbody td.kit-dt-line')].map((line) => [...line.children].map((one) => one.textContent))).toEqual([['Tổng 1250000', '16/11', 'Giao sáng'], ['Tổng 980000', '17/11']])
+    const host = render({ columns: [columns[0]!, { id: 'total', header: 'Tổng', numeric: true, phone: 'named' }, { id: 'due', header: 'Hạn', phone: 'line' }, { id: 'note', header: 'Ghi chú', phone: 'line' }, { id: 'who', header: 'Người làm', phone: 'named', cell: (row) => ('note' in row && row.note ? 'Mai' : '—') }] })
+    expect([...host.querySelectorAll('tbody td.kit-dt-line')].map((line) => [...line.children].map((one) => one.textContent))).toEqual([['Tổng 1250000', '16/11', 'Giao sáng', 'Người làm Mai'], ['Tổng 980000', '17/11']])
     expect(host.querySelector('tbody td.kit-dt-line')!.getAttribute('data-phone')).toBe('sub')
     expect(render().querySelector('.kit-dt-line')).toBeNull()
     // One of the two is away at any width: the cells on a phone, the line everywhere else.

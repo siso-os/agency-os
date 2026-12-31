@@ -12,9 +12,4 @@
   .cd-form input:not([type='file'], [type='radio'], [role='combobox']) { min-block-size: var(--sys-control-lg); }
   /* On a phone a name needs the room: the chip says it short, in the same colour. */
   .cd-short { display: none; } @media (max-width: 767.98px) { .cd-short { display: inline; } .cd-long { display: none; } }
-  /* The way to sort a long list stands on the line of the tabs, not on a row to itself. */
-  @media (max-width: 767.98px) {
-    .cd-page .ws-tabs:has(+ .desk-dt .kit-dt-by) { margin-inline-end: 52px; } .cd-page .ws-tabs:has(+ .desk-dt .kit-dt-by[data-sorted]) { margin-inline-end: 102px; }
-    .cd-page .ws-tabs + .desk-dt:has(.kit-dt-by) .kit-dt-scroll { overflow: visible; } .cd-page .ws-tabs + .desk-dt .kit-dt-by { position: absolute; inset-block-start: -61px; inset-inline-end: 0; z-index: 2; padding: 0; }
-  }
 }

@@ -58,6 +58,12 @@
     /* What stands under a name begins where the name does, not under the face. */
     .kit-dt-row:has(> [data-lead] .ws-faced) > .kit-dt-cell[data-phone='sub']:not(:has(.ws-faced)) { padding-inline-start: 52px; } .kit-dt-row:has(> [data-lead] .ws-faced > .gd-pic) > .kit-dt-cell[data-phone='sub']:not(:has(.ws-faced)) { padding-inline-start: 56px; }
   }
+  /* On a phone the way to sort a long list stands on the line above the list, beside its tabs or its search box, not on a row to itself. */
+  @media (max-width: 767.98px) {
+    :is(.ws-tabs, .kit-search):has(+ .desk-dt .kit-dt-by) { max-inline-size: calc(100% - 52px); } :is(.ws-tabs, .kit-search):has(+ .desk-dt .kit-dt-by[data-sorted]) { max-inline-size: calc(100% - 102px); }
+    :is(.ws-tabs, .kit-search) + .desk-dt:has(.kit-dt-by) .kit-dt-scroll { overflow: visible; } :is(.ws-tabs, .kit-search) + .desk-dt .kit-dt-by { position: absolute; inset-inline-end: 0; z-index: 2; padding: 0; }
+    .ws-tabs + .desk-dt .kit-dt-by { inset-block-start: -61px; } .kit-search + .desk-dt .kit-dt-by { inset-block-start: -56px; } :has(> .kit-search + .desk-dt .kit-dt-by) { row-gap: 12px; }
+  }
   @media (max-width: 380px) {
     .ws-tabs { gap: 0; } .ws-tabs a { padding-inline: 7px; font-size: var(--sys-text-xs); }
   }

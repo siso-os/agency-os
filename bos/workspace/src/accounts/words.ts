@@ -3,7 +3,7 @@ import { words } from '../base/words.ts'
 export const useT = words({
   history: 'Recent use', signed: 'Signed in', started: 'Requested access', counted: 'Counted unread mail', ended: 'Session closed',
   title: 'Accounts', empty: 'No accounts yet', emptyLine: 'Add a login in People to share a browser with the team.',
-  all: 'All', idle: 'Idle 60d+', seats: 'AI seats', search: 'Search accounts, people or clients', noMatch: 'No matches',
+  all: 'All', idle: 'Idle 60d+', seats: 'AI seats', search: 'Account, person or client', noMatch: 'No matches',
   monthly: 'Monthly', fixed: 'per month in subscriptions', next: 'Next renewal', unused: 'Unused for 60 days', none: 'None',
   client: 'Client', owner: 'Owner', account: 'Account', use: 'Can use', renewal: 'Renews', last: 'Last use', never: 'No use recorded',
   offline: 'Browser offline', open: 'Open browser', opening: 'Signing in…', failed: 'Could not open this session. Check access and the runner.',
@@ -15,7 +15,7 @@ export const useT = words({
 }, {
   history: 'Hoạt động gần đây', signed: 'Đã đăng nhập', started: 'Yêu cầu truy cập', counted: 'Đã đếm thư chưa đọc', ended: 'Đã đóng phiên',
   title: 'Tài khoản', empty: 'Chưa có tài khoản', emptyLine: 'Thêm tài khoản trong Mọi người để chia sẻ trình duyệt với nhóm.',
-  all: 'Tất cả', idle: 'Từ 60 ngày', seats: 'Suất AI', search: 'Tìm tài khoản hoặc khách hàng', noMatch: 'Không tìm thấy',
+  all: 'Tất cả', idle: 'Từ 60 ngày', seats: 'Suất AI', search: 'Tài khoản, người, khách', noMatch: 'Không tìm thấy',
   monthly: 'Mỗi tháng', fixed: 'mỗi tháng cho các gói đăng ký', next: 'Gia hạn tiếp theo', unused: 'Không dùng từ 60 ngày', none: 'Không có',
   client: 'Khách hàng', owner: 'Chủ tài khoản', account: 'Tài khoản', use: 'Được dùng', renewal: 'Gia hạn', last: 'Lần cuối', never: 'Chưa ghi nhận',
   offline: 'Trình duyệt ngoại tuyến', open: 'Mở trình duyệt', opening: 'Đang đăng nhập…', failed: 'Không mở được phiên. Hãy kiểm tra quyền và máy chạy.',

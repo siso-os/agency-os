@@ -164,7 +164,7 @@ export function DataTable<T>({
   const phoneRow = columns.some((column, index) => placeOf(column, index) === 'menu') ? 'menu' : columns.some((column, index) => placeOf(column, index)) ? '' : undefined
   /** What the columns of the one muted line say of this row; an empty one is left out. */
   const inLine = columns.filter((column, index) => placeOf(column, index) === 'line' || placeOf(column, index) === 'named')
-  const lineOf = (row: T) => inLine.flatMap((column) => { const says = column.cell ? column.cell(row) : valueOf(column, row); return says === null || says === undefined || says === '' || says === false ? [] : [<span key={column.id}>{column.phone === 'named' ? <>{column.header} </> : null}{says}</span>] })
+  const lineOf = (row: T) => inLine.flatMap((column) => { const says = column.cell ? column.cell(row) : valueOf(column, row); return says === null || says === undefined || says === '' || says === '—' || says === false ? [] : [<span key={column.id}>{column.phone === 'named' ? <>{column.header} </> : null}{says}</span>] })
   // The link of a row is read out, so it stands on the first column that has something to say. A tick box before it says nothing, and a control inside a link is no link at all.
   const named = rowHref ? columns.findIndex((column) => column.value || (rows[0] && column.id in (rows[0] as object))) : 0, opensAt = named < 0 ? 0 : named
 
