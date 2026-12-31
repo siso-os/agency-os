@@ -1,0 +1,1 @@
+{"on":"2026-12-31","what":"A leave request that falls on closed days says so instead of only 0 days","why":"Zero days read like a fault","seal":"6473030f3ba36920","base":"49f862e5b37de999","was":{"asks.ts":"f1676a8ae8c434a52d34a204c22219d56b82e3022cbc8ca967beff8262e0467a"}}

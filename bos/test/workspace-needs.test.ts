@@ -8,7 +8,8 @@ import { bare } from '../workspace/src/bare.ts'
 import { memorySource } from '../workspace/src/base/browser.ts'
 import { Box } from '../workspace/src/base/box.ts'
 import type { Person, Start } from '../workspace/src/base/model.ts'
-import { byNeed, once, rankOf } from '../workspace/src/base/need.ts'
+import { byWhen } from '../workspace/src/base/by-when.ts'
+import { byNeed, lastOf, nextDay, once, rankOf } from '../workspace/src/base/need.ts'
 import { bellSays } from '../workspace/src/bell/bell.tsx'
 import { sentenceOf, whyFirst } from '../workspace/src/home/sentence.ts'
 import { busyFor } from '../workspace/src/mine/busy.ts'
@@ -42,6 +43,16 @@ describe('what stands first', () => {
   it('inside each, the one that waits longest; a time nobody knows is never taken for a young one', () => {
     const all = [one('hour', { by: 'hana' }), one('week', { by: 'leo', at: NOW - 7 * DAY }), one('unknown', { by: 'leo', at: Number.NaN }), one('day', { by: 'leo', at: NOW - DAY })]
     expect(all.sort(byNeed(NOW, 'me')).map(({ id }) => id)).toEqual(['unknown', 'week', 'day', 'hour'])
+  })
+  it('of the answers, those that have to be given today before the one that waits longest; tomorrow is not today', () => {
+    const today = nextDay(NOW) - 1, all = [one('week', { by: 'leo', at: NOW - 7 * DAY }), one('today', { by: 'hana', until: today }), one('tomorrow', { by: 'hana', until: today + 1 }), one('over', { by: 'hana', until: NOW - 2 * DAY }), one('harm', { need: 'harm' })]
+    expect(all.sort(byNeed(NOW, 'me')).map(({ id }) => id)).toEqual(['harm', 'over', 'today', 'week', 'tomorrow'])
+    expect(lastOf(one('mine', { until: NOW - DAY }), NOW, 'me')).toBe(NOW - DAY); expect(lastOf(one('money', { need: 'money', until: NOW - DAY }), NOW, 'me')).toBeUndefined()
+  })
+  it('says by when in words: the day, the hour, or how late it is', () => {
+    const noon = new Date(NOW).setHours(12, 30, 0, 0), start = new Date(NOW).setHours(0, 0, 0, 0)
+    expect([start, noon, nextDay(NOW) - 1].map((at) => byWhen(at, NOW, 'en'))).toEqual(['today', expect.stringMatching(/^by 12:30/), 'today'])
+    expect([byWhen(noon - DAY, NOW, 'en'), byWhen(noon - 3 * DAY, NOW, 'en'), byWhen(noon - 3 * DAY, NOW, 'vi'), byWhen(start, NOW, 'vi')]).toEqual(['1 day late', '3 days late', 'trễ 3 ngày', 'hôm nay'])
   })
   it('the same thing asked twice is one', () => {
     expect(once([one('a'), one('a'), one('b', { task: true } as never), { ...one('c'), href: '#/b' }]).map(({ id }) => id)).toEqual(['a', 'c'])

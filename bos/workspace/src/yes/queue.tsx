@@ -13,6 +13,7 @@ import * as whole from '../asks.ts'
 import { Moment } from '../base/art.tsx'
 import { useAll, useBox, useHouse, useMe, useOne } from '../base/box.ts'
 import type { Bill, Order } from '../base/model.ts'
+import { byWhen } from '../base/by-when.ts'
 import { NotHere } from '../base/nothing.tsx'
 import { Head } from '../base/parts.tsx'
 import { clock, count, to, when, words } from '../base/words.ts'
@@ -95,7 +96,7 @@ export default function Queue({ at }: { at?: string }) {
     return <li key={one.id} data-picked={picked.has(one.id) || undefined}>
       {picking ? <label className="ws-yq-tick" data-off={!mayTogether(one) || undefined}>{mayTogether(one) ? <input type="checkbox" checked={picked.has(one.id)} onChange={(event) => tick(one.id, event.target.checked)} aria-label={`${t.pick}: ${one.words}`} /> : null}</label> : null}
       <a href={to('yes', one.id)} title={one.title} aria-current={(wide && one.id === open?.id) || undefined} onClick={(event) => { if (wide && !event.metaKey && !event.ctrlKey) { event.preventDefault(); setLeft(undefined); turn(one.id) } }}>
-        <AskFace id={one.id} href={one.href} by={one.by} /><b>{one.words}</b>{one.sum ? <strong>{one.sum}</strong> : <i />}<span>{[one.line, one.who].filter(Boolean).join(' · ') || names(one.of)}</span><time dateTime={new Date(one.at).toISOString()} data-long={one.long || undefined}>{n ? count(n, t[of]) : t.now}</time></a>
+        <AskFace id={one.id} href={one.href} by={one.by} /><b>{one.words}</b>{one.sum ? <strong>{one.sum}</strong> : <i />}<span>{[one.line, one.who].filter(Boolean).join(' · ') || names(one.of)}</span><time dateTime={new Date(one.last ?? one.at).toISOString()} data-long={one.long || undefined}>{one.last !== undefined ? byWhen(one.last, now, lang) : n ? count(n, t[of]) : t.now}</time></a>
     </li>
   }
   return (
@@ -145,7 +146,7 @@ function Detail({ item, now, onYes, onNo, onShut }: { item: Item; now: number; o
   const why = deed?.why ?? (deed ? undoneWhy(deed.changes) : '')
   // Nobody says yes to a cost they cannot read: what the thing cost, and what it would cost.
   const costs = deed?.state === 'asks' && deed.gates?.includes(COST) ? swingsIn(box, deed.changes, deed.by) : []
-  const facts: [string, ReactNode][] = [...(item.who ? [[t.asked, item.who] as [string, ReactNode]] : []), ...(inside ? aboutIt(inside.of, inside.thing, t, tillOf(box), !!inside.lines.bills) : []), ...(inside?.lines.back ? [[t.backWhy, inside.lines.back] as [string, ReactNode]] : []), ...(item.facts ?? []), ...(item.until !== undefined ? [[t.until, when(item.until)] as [string, ReactNode]] : []), ...(deed?.gates?.length ? [[t.holds, <HeldBy key="held" deed={deed} />] as [string, ReactNode]] : [])]
+  const facts: [string, ReactNode][] = [...(item.who ? [[t.asked, item.who] as [string, ReactNode]] : []), ...(inside ? aboutIt(inside.of, inside.thing, t, tillOf(box), !!inside.lines.bills) : []), ...(inside?.lines.back ? [[t.backWhy, inside.lines.back] as [string, ReactNode]] : []), ...(item.facts ?? []), ...(item.until !== undefined && inside?.of !== 'bill' ? [[t.until, when(item.until)] as [string, ReactNode]] : []), ...(deed?.gates?.length ? [[t.holds, <HeldBy key="held" deed={deed} />] as [string, ReactNode]] : [])]
   return <>
     <header><AskFace id={item.id} href={item.href} by={item.by} size={56} /><div><h2>{item.words}</h2><p>{deed || !item.line ? null : `${item.line} · `}<time dateTime={new Date(item.at).toISOString()}>{now - item.at < 86_400_000 * 365 ? `${when(item.at)}${/:/.test(when(item.at)) ? '' : ` ${clock(item.at)}`}` : when(item.at)}</time></p></div>{item.sum ? <strong>{item.sum}</strong> : null}</header>
     {why ? <blockquote>{why}</blockquote> : null}

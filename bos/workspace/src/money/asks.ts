@@ -1,12 +1,14 @@
 // origin: siso build. Money asks waiting for the current user.
 import type { Box } from '../base/box.ts'
 import type { Lang } from '../base/kind.ts'
+import { nextDay } from '../base/need.ts'
 import { to } from '../base/words.ts'
 import { sayNo } from '../cash/runs.ts'
 import { worthOf } from '../chat/worth.ts'
 import type { Ask } from '../modules.tsx'
 import { above, answers, isOwner, payOf } from '../base/line.ts'
 import { agreeBill, agreed, askedSum, askedWith, paysFor } from './agree.ts'
+import { dayAt } from '../fields/values.ts'
 import { dueSays } from './due-says.ts'
 import type { Bill } from './kinds.ts'
 import { billSum, inDays, minor, open } from './sums.ts'
@@ -20,6 +22,8 @@ export function moneyAsks(box: Box, lang: Lang): Ask[] {
     whole: all.map((each) => ['bill', each]),
     worth: worthOf(box, all.map((each) => ({ of: 'bill', was: null, now: each }))),
     at: Date.parse(one.sent),
+    // The whole of the day it has to be paid by, the first of them where one answer pays several.
+    until: nextDay(dayAt(all.map((each) => each.due).sort()[0])) - 1,
     by: one.by,
     title: `${t('Pay', 'Trả')} ${all.length === 1 ? sum(one) : `${all.length} ${t('suppliers', 'nhà cung cấp')} ${minor(askedSum(all), one.currency)}`}`,
     line: dueSays(all, lang),

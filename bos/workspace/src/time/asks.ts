@@ -17,7 +17,7 @@ const leaveFacts = (box: Box, one: Leave, t: (en: string, vi: string) => string)
   const house = box.one('house', 'house'), fromY = Number(one.from.slice(0, 4)), untilY = Number(one.until.slice(0, 4))
   const holidays = holidaySet(house?.off?.country, Array.from({ length: Math.max(1, untilY - fromY + 1) }, (_, n) => fromY + n))
   const long = lasts(one, house?.work?.days, undefined, holidays)
-  return [[t('Days', 'Số ngày'), String(long)], [t('They have left', 'Còn lại'), `${left}${long > left ? t(', so this is more', ', nên đơn này vượt quá') : ''}`]]
+  return [[t('Days', 'Số ngày'), long ? String(long) : t('0, we are closed then', '0, hôm đó mình nghỉ')], [t('They have left', 'Còn lại'), `${left}${long > left ? t(', so this is more', ', nên đơn này vượt quá') : ''}`]]
 }
 
 export function timeAsks(box: Box, lang: Lang): Ask[] {

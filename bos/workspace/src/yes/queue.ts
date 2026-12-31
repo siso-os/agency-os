@@ -3,6 +3,7 @@
 import type { Box } from '../base/box.ts'
 import { called } from '../base/called.ts'
 import type { Bill, Deed, Order } from '../base/model.ts'
+import { lastOf } from '../base/need.ts'
 import { fold } from '../base/words.ts'
 import { agree, deedWaits, isSent } from '../hands/answer.ts'
 import { deedSays } from '../hands/told.ts'
@@ -17,11 +18,13 @@ import { turnSays } from './held.ts'
 type Lang = 'en' | 'vi'
 const DAY = 86_400_000
 /** `of`: the module that asks. `held`: a deed that waits for somebody else's yes, not for this person's. */
-export interface Item extends Ask { of: string; words: string; sum?: string; who?: string; deed?: Deed; held?: 'own' | 'rest'; long: boolean }
+export interface Item extends Ask { of: string; words: string; sum?: string; who?: string; deed?: Deed; held?: 'own' | 'rest'; long: boolean; /** The last moment it can wait, when that is today or gone already. */ last?: number }
 /** Somebody has stood still for two days, or tomorrow it is of no use any more. */
 export const isLong = (one: Pick<Ask, 'at' | 'until'>, now: number) => now - one.at > 2 * DAY || (one.until !== undefined && one.until < now + DAY)
+/** What has to be answered today stands first, the earliest on top; the rest as it came, whoever waits longest first. */
+const byLast = (a: Item, z: Item) => (a.last ?? Infinity) === (z.last ?? Infinity) ? 0 : (a.last ?? Infinity) - (z.last ?? Infinity)
 export function queueOf(box: Box, asks: (Ask & { of: string })[], lang: Lang, now: number): { mine: Item[]; held: Item[] } {
-  const item = (one: Ask & { of: string }, more: Partial<Item> = {}): Item => { const { title, sum, line } = apart(box, one), deed = box.one('deed', one.id); return { ...one, words: title, line, sum: sum ?? sumOfAsk(box, one.id), who: one.by ? box.one('person', one.by)?.name : undefined, deed, long: isLong(one, now), ...more } }
+  const item = (one: Ask & { of: string }, more: Partial<Item> = {}): Item => { const { title, sum, line } = apart(box, one), deed = box.one('deed', one.id), last = more.held ? undefined : lastOf(one, now, box.me); return { ...one, words: title, line, sum: sum ?? sumOfAsk(box, one.id), who: one.by ? box.one('person', one.by)?.name : undefined, deed, long: isLong(one, now) || last !== undefined, ...(last === undefined ? {} : { last }), ...more } }
   // What the modules ask, and every deed held for a yes, whether or not a module has spoken for it.
   // What only has to be done is agreed to by nobody.
   const said = asks.filter((one) => one.yes && !one.yes.now), there = new Set(said.map((one) => one.id)), open = box.all('deed').filter((one) => one.state === 'asks' && !!one.gates && !there.has(one.id)).sort((a, z) => a.at - z.at)
@@ -29,7 +32,7 @@ export function queueOf(box: Box, asks: (Ask & { of: string })[], lang: Lang, no
   const yes = (deed: Deed) => ({ label: lang === 'vi' ? 'Duyệt' : 'Yes', run: () => agree(box, deed) })
   // Elsewhere the button of a cost only leads here. Here it is the yes.
   const here = (one: Ask & { of: string }) => { const deed = box.one('deed', one.id); return deed && toBeRead(deed) ? { ...one, yes: yes(deed) } : one }
-  return { mine: [...said.map((one) => item(here(one))), ...open.filter(waits).map((one) => item({ ...ask(one), yes: yes(one) }))], held: open.filter((one) => !waits(one)).map((one) => item(ask(one), { held: one.by === box.me ? 'own' : 'rest' })) }
+  return { mine: [...said.map((one) => item(here(one))), ...open.filter(waits).map((one) => item({ ...ask(one), yes: yes(one) }))].sort(byLast), held: open.filter((one) => !waits(one)).map((one) => item(ask(one), { held: one.by === box.me ? 'own' : 'rest' })) }
 }
 export interface Sieve { text: string; long: boolean; of: string; by: string }
 export const ALL: Sieve = { text: '', long: false, of: '', by: '' }

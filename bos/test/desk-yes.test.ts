@@ -7,11 +7,13 @@ import { modulesFor } from '../workspace/src/all.tsx'
 import { asksFor } from '../workspace/src/asks.ts'
 import { memorySource } from '../workspace/src/base/browser.ts'
 import { Box, BoxContext } from '../workspace/src/base/box.ts'
+import { nextDay } from '../workspace/src/base/need.ts'
 import type { Ask } from '../workspace/src/modules.tsx'
 import { ModulesContext } from '../workspace/src/modules.tsx'
 import { minor } from '../workspace/src/money/sums.ts'
 import { sumOf, worthBack } from '../workspace/src/order-rules/api.ts'
 import { sample } from '../workspace/src/sample.ts'
+import { agency } from '../workspace/src/sample/agency/open.ts'
 import { sumOfDeed } from '../workspace/src/today/board.ts'
 import { turnSays } from '../workspace/src/yes/held.ts'
 import { ALL, ifYes, isLong, linesIn, mayTogether, nextTo, queueOf, sift, tally } from '../workspace/src/yes/queue.ts'
@@ -33,6 +35,19 @@ describe('the queue', () => {
   })
   it('opens the next one after an answer, the one before after the last', () => { const some = ['a', 'b', 'c'].map((id) => ({ id })); expect([nextTo(some, 'a'), nextTo(some, 'c'), nextTo(some, 'gone'), nextTo([{ id: 'a' }], 'a'), nextTo([], 'a')]).toEqual(['b', 'b', 'a', undefined, undefined]) })
   it('calls it long after two days, or when tomorrow is too late', () => { const day = 86_400_000; expect([isLong({ at: now - day }, now), isLong({ at: now - 3 * day }, now), isLong({ at: now, until: now + 3_600_000 }, now), isLong({ at: now, until: now + 5 * day }, now)]).toEqual([false, true, true, false]) })
+  it('puts what has to be answered today first, the earliest on top, and leaves the rest in its order', () => {
+    const box = open(), was = every(box), last = (id: string) => was.find((one) => one.id === id)!, plain = queueOf(box, was, 'en', now).mine.filter((one) => one.last === undefined).map((one) => one.id)
+    expect(plain.length).toBeGreaterThan(3)
+    const [soon, over, far] = plain.slice(-3) as [string, string, string], until = { [soon]: nextDay(now) - 1, [over]: now - 3 * 86_400_000, [far]: now + 9 * 86_400_000 }
+    const { mine } = queueOf(box, was.map((one) => ({ ...one, until: until[one.id] ?? one.until })), 'en', now), ids = mine.map((one) => one.id)
+    expect(last(soon)).toBeTruthy(); expect(ids.indexOf(over)).toBeLessThan(ids.indexOf(soon)); expect(ids[0]).toBe(over)
+    const first = mine.filter((one) => one.last !== undefined); expect(first.map((one) => one.last)).toEqual(first.map((one) => one.last!).sort((a, z) => a - z)); expect(first.every((one) => one.long)).toBe(true)
+    expect(ids.slice(first.length)).toEqual(plain.filter((id) => id !== soon && id !== over)); expect(mine).toHaveLength(ids.length)
+  })
+  it('lets a bill say itself by when it has to be paid: the whole of that day', async () => {
+    const box = new Box(memorySource(), await agency()), id = queue(box).mine.find((one) => box.one('bill', one.id))!.id, due = (days: number) => { const d = new Date(now); d.setDate(d.getDate() + days); const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; box.put('bill', { ...box.one('bill', id)!, due: key }); return queue(box).mine.find((one) => one.id === id)!.last }
+    expect(due(0)).toBe(nextDay(now) - 1); expect(due(2)).toBeUndefined(); expect(due(-3)).toBeLessThan(now - 2 * 86_400_000)
+  })
   it('never answers money, or what goes to a customer, by the dozen', () => { const { mine, held } = queue(open()); expect(mine.filter((one) => one.sum).some(mayTogether)).toBe(false); expect(held.some(mayTogether)).toBe(false); expect(mine.filter((one) => ifYes(open(), one, 'en')?.includes('cannot be called back')).some(mayTogether)).toBe(false); expect(mine.some(mayTogether)).toBe(true) })
   it('counts what went and what did not', () => { expect(tally([{ ok: true }, { ok: false }, { ok: true }])).toEqual({ went: 2, left: 1 }) })
 })

@@ -5,6 +5,8 @@ import { goingOf, useAnswering } from '../answering.ts'
 import { useBox, useHouse, usePeople } from '../base/box.ts'
 import { called, namesThem } from '../base/called.ts'
 import { usePhone } from '../base/turn.ts'
+import { byWhen, daysLate } from '../base/by-when.ts'
+import { lastOf } from '../base/need.ts'
 import { words } from '../base/words.ts'
 import type { Need } from '../needs.ts'
 import { AskFace } from '../yes/face.tsx'
@@ -17,8 +19,9 @@ import './first.css'
 const useT = words({ today: 'today', late: '{time} late' }, { today: 'hôm nay', late: 'trễ {time}' })
 /** How long it waits, or how late it is, in words: a colour alone says neither. */
 function Time({ one, now, t }: { one: Need; now: number; t: ReturnType<typeof useT> }) {
-  const { lang } = useHouse(), late = one.rank === 'late', since = late && one.until !== undefined ? one.until : one.at
+  const { lang, me } = useHouse(), last = one.rank === 'answer' ? lastOf(one, now, me) : undefined, late = one.rank === 'late', since = late && one.until !== undefined ? one.until : one.at
   if (one.task && one.rank === 'rest') return <time>{t.today}</time>
+  if (last !== undefined) return <time dateTime={new Date(last).toISOString()} data-late={daysLate(last, now) > 0 || undefined} data-today="">{byWhen(last, now, lang)}</time>
   return since > 0 && now - since > 60_000 ? <time data-late={late || undefined}>{late ? t.late.replace('{time}', long(now - since, lang)) : long(now - since, lang)}</time> : null
 }
 /** One question: what it is, what it comes to, how long it waits, and its answer. `face`: whose it is, where no heap says so. `bare`: only the way to it. */

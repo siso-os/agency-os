@@ -11,6 +11,7 @@ import { Glyph, TONE } from '../base/glyph.tsx'
 import { newsFirst, noticeUnread } from '../base/model.ts'
 import { hrefOf, rowName } from '../base/links.ts'
 import { Faces, Ground, groundSide } from '../base/parts.tsx'
+import { nextDay } from '../base/need.ts'
 import { clock, dayStart, go, keyed, to, when, words } from '../base/words.ts'
 import { late } from '../base/late.ts'
 import { useHourHere, usePhone } from '../base/turn.ts'
@@ -56,8 +57,8 @@ const CardEdge = late(() => import('../punch/edge.tsx'))
 const HomeCards = late(() => import('./cards.tsx')), NewsHere = late(() => import('../briefingnews/here.tsx'))
 const StepsHere = late(() => import('../wins/here.tsx')), BeginHere = late(() => import('../ready/here.tsx')), TodayHere = late(() => import('../today/today.tsx')), GoalsHere = late(() => import('../numbers/here.tsx'))
 const useT = words(
-  { first: 'Needs you', night: 'Still up', morning: 'Good morning', noon: 'Good afternoon', evening: 'Good evening', find: 'Find anything, or start something', today: 'Today', free: 'Nothing in the calendar today.', calendar: 'Calendar', yours: 'Coming up', all: 'My day', clear: 'Nothing else has a day yet.', moves: 'How it moves', news: 'For you', quiet: 'No news for you.', now: 'now', page: 'New page', done: 'Done', late: 'late', due: 'by', of: 'of', still: 'to go' },
-  { first: 'Cần bạn', night: 'Khuya rồi', morning: 'Chào buổi sáng', noon: 'Chào buổi chiều', evening: 'Chào buổi tối', find: 'Tìm hoặc tạo mới', today: 'Hôm nay', free: 'Hôm nay lịch trống.', calendar: 'Lịch', yours: 'Việc sắp tới', all: 'Xem hết', clear: 'Chưa có việc nào khác có ngày.', moves: 'Tiến độ', news: 'Cho bạn', quiet: 'Chưa có tin mới.', now: 'bây giờ', page: 'Trang mới', done: 'Xong', late: 'trễ', due: 'hạn', of: 'trên', still: 'còn lại' },
+  { first: 'Needs you', night: 'Still up', morning: 'Good morning', noon: 'Good afternoon', evening: 'Good evening', find: 'Find anything, or start something', today: 'Today', free: 'Nothing in the calendar today.', calendar: 'Calendar', yours: 'Coming up', all: 'My day', clear: 'Nothing else has a day yet.', moves: 'How it moves', news: 'For you', quiet: 'No news for you.', now: 'now', nowTill: 'now, until {t}', page: 'New page', done: 'Done', late: 'late', due: 'by', of: 'of', still: 'to go' },
+  { first: 'Cần bạn', night: 'Khuya rồi', morning: 'Chào buổi sáng', noon: 'Chào buổi chiều', evening: 'Chào buổi tối', find: 'Tìm hoặc tạo mới', today: 'Hôm nay', free: 'Hôm nay lịch trống.', calendar: 'Lịch', yours: 'Việc sắp tới', all: 'Xem hết', clear: 'Chưa có việc nào khác có ngày.', moves: 'Tiến độ', news: 'Cho bạn', quiet: 'Chưa có tin mới.', now: 'bây giờ', nowTill: 'bây giờ, đến {t}', page: 'Trang mới', done: 'Xong', late: 'trễ', due: 'hạn', of: 'trên', still: 'còn lại' },
 )
 /** "Good morning, Lan", by the clock of the business and the name they are called. */
 function useGreeting(): [says: string, name: string] {
@@ -124,7 +125,7 @@ function Mine() {
     if (id === 'today') {
       return <section key={id} aria-labelledby="ws-today" data-home-widget={id} data-home-span={span} data-wide={span === 'full' ? '' : undefined}><h2 id="ws-today"><CalendarDays aria-hidden="true" />{t.today}{has('calendar') ? <a href={to('calendar')}>{t.calendar}<ArrowRight aria-hidden="true" /></a> : null}</h2>
         {today.length || booked.length ? <ol className="ws-day-list">{[
-          ...today.map((one) => { const on = one.start <= now && one.end > now, past = one.end <= now, body = <><b>{one.title}</b><small>{on ? `${t.now} · ` : ''}{one.place}</small></>; return { at: one.all ? 0 : one.start, row: <li key={one.id} data-on={on || undefined} data-past={past || undefined} style={TONE[one.tone]}><time>{one.all ? '' : clock(one.start)}</time><i />{has('calendar') ? <a href={to('calendar', one.id)}>{body}</a> : <div>{body}</div>}<Faces ids={one.people.filter((pid) => pid !== me.id)} size={24} most={3} /></li> } }),
+          ...today.map((one) => { const on = one.start <= now && one.end > now, past = one.end <= now, body = <><b>{one.title}</b><small>{[on && (one.all || one.end >= nextDay(now) ? t.now : t.nowTill.replace('{t}', clock(one.end))), one.place].filter(Boolean).join(' · ')}</small></>; return { at: one.all ? 0 : one.start, row: <li key={one.id} data-on={on || undefined} data-past={past || undefined} style={TONE[one.tone]}><time>{one.all ? '' : clock(one.start)}</time><i />{has('calendar') ? <a href={to('calendar', one.id)}>{body}</a> : <div>{body}</div>}<Faces ids={one.people.filter((pid) => pid !== me.id)} size={24} most={3} /></li> } }),
           ...booked.map(({ table, row, at, hour, rows: of, people: on, tone, done }) => { const body = <><b>{rowName(box, row.id)}</b><small>{of.map((rid) => rowName(box, rid)).filter(Boolean).join(', ') || on.map((pid) => people.get(pid)?.name).filter(Boolean).join(', ') || table.name}</small></>; return { at: hour ? at : 0, row: <li key={row.id} data-past={done || undefined} style={TONE[tone]}><time>{hour ? clock(at) : ''}</time><i />{has('tables') ? <a href={hrefOf(box, { of: 'row', id: row.id })}>{body}</a> : <div>{body}</div>}<Faces ids={on.filter((pid) => pid !== me.id)} size={24} most={3} /></li> } }),
         ].sort((a, z) => a.at - z.at).map((one) => one.row)}</ol> : <Empty>{t.free}</Empty>}</section>
     }

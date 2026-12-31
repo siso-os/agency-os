@@ -1,6 +1,8 @@
 // origin: siso build. The one thing to do now, in a whole sentence, and why it stands first. The modules say what they ask in a few words for a row of a
 // list; here the same is said the way one colleague tells it another. Pure.
-import { dayStart } from '../base/words.ts'
+import { byWhen, daysLate, isWholeDay } from '../base/by-when.ts'
+import { lastOf } from '../base/need.ts'
+import { clock, dayStart } from '../base/words.ts'
 import { called, namesThem } from '../base/called.ts'
 import type { Box } from '../base/box.ts'
 import type { Need } from '../needs.ts'
@@ -42,6 +44,8 @@ export function whyFirst(box: Box, one: Need, next: Need | undefined, lang: Lang
   if (one.unless || (one.rank === 'money' && one.unless === '')) return one.unless
   if (one.rank === 'money') return t('It costs money for as long as it stands still.', 'Để càng lâu càng mất tiền.')
   if (one.rank === 'answer') {
+    const last = lastOf(one, now, box.me)
+    if (last !== undefined) return daysLate(last, now) ? t(`It is ${byWhen(last, now, lang)}.`, `Đã ${byWhen(last, now, lang)}.`) : isWholeDay(last) ? t('It has to be answered today.', 'Cần trả lời trong hôm nay.') : t(`It has to be answered by ${clock(last)}.`, `Cần trả lời trước ${clock(last)}.`)
     if (!known) return t(`${who ?? 'Somebody'} is waiting for your answer.`, `${who ?? 'Có người'} đang chờ bạn trả lời.`)
     const time = long(waited, lang), longest = next?.rank === 'answer' ? t(', longer than anybody else', ', lâu hơn mọi người khác') : ''
     return who ? t(`${who} has waited ${time}${longest}.`, `${who} đã chờ ${time}${longest}.`) : t(`It has waited ${time}${longest}.`, `Đã chờ ${time}${longest}.`)
