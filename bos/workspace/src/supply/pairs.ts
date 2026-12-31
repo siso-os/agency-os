@@ -6,14 +6,14 @@ import type { Chip } from './match/score.ts'
 
 /** One for each code of a supplier, so two people who say it at the same moment write in one place. */
 export const pairId = (seller: string, code: string) => `pair ${seller} ${code.trim().toUpperCase()}`
-export interface Held { row: string; how: NonNullable<PairStep['how']>; score?: number; by: string; at: number; /** Somebody looked at it again and it is right. */ kept: boolean; stepId?: string; batch?: string }
+export interface Held { row: string; how: NonNullable<PairStep['how']>; score?: number; by: string; at: number; /** Somebody looked at it again and it is right. */ kept: boolean; /** When they did. */ keptAt?: number; stepId?: string; batch?: string }
 export interface Stands { held?: Held; /** What it was said not to be. */ not: Set<string> }
 export function standsAt(pair: Pick<Pair, 'steps'> | undefined): Stands {
   let held: Held | undefined; const not = new Set<string>()
   const undone = new Set(pair?.steps.flatMap(step => step.undoes ? [step.undoes] : []))
   for (const { id, to, row, how = 'hand', score, by, at, batch, undoes } of pair?.steps ?? []) {
     if (undoes || undone.has(id)) continue
-    if (to === 'held') { held = { row, how, ...(score === undefined ? {} : { score }), by, at, kept: false, stepId: id, ...(batch ? { batch } : {}) }; not.delete(row) } else if (to === 'kept') { if (held?.row === row) held = { ...held, kept: true } } else { if (held?.row === row) held = undefined; if (to === 'refused') not.add(row) }
+    if (to === 'held') { held = { row, how, ...(score === undefined ? {} : { score }), by, at, kept: false, stepId: id, ...(batch ? { batch } : {}) }; not.delete(row) } else if (to === 'kept') { if (held?.row === row) held = { ...held, kept: true, keptAt: at } } else { if (held?.row === row) held = undefined; if (to === 'refused') not.add(row) }
   }
   return { ...(held ? { held } : {}), not }
 }

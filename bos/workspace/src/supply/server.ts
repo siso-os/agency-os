@@ -1,5 +1,5 @@
 // origin: siso build. Server-only rules for Supplier stock (`supply`, `pair`): who sees, who writes and customer erasure. Never imported by the browser.
-import { mayManageMatches } from './bulk.ts'
+import { mayManageMatches, twinOf } from './bulk.ts'
 import type { ServerHere, ForgetFor, SeesFor, WritesFor, SignedFor, PlainlyFor } from '../base/server-kind.ts'
 import { limitsOf, noSupplierPrices } from '../roles/api.ts'
 import { MAX_HOLD_PCT, accessOf, canRelease, canReview, decide, feederOf } from './review.ts'
@@ -51,6 +51,8 @@ export const writes: WritesFor<typeof supply> = {
   pair: ({ here, me, was, now, same }) => {
     const appended = now?.steps.slice(was?.steps.length ?? 0) ?? []
     if (appended.some(s=>s.batch || s.undoes) && !mayManageMatches(here,me)) return 'role'
+    // Two codes of one supplier are not both the same thing, so nobody keeps one of them before the other is parted.
+    if (now && appended.some((step) => step.to === 'kept' && twinOf(here, now.seller, now.code, step.row))) return 'fixed'
     for (const step of appended) if (step.undoes) {
       const last = was?.steps.at(-1)
       if (!last || last.id!==step.undoes || last.row!==step.row || last.undoes || step.to!=='off' ||

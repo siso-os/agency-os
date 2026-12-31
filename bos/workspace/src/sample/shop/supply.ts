@@ -32,6 +32,10 @@ export function supplied({ now, items, held }: Year, currency: string, t: (en: s
       if (!has) changes.push({ id: `${maker.id}-o${n}`, at: read, code, name, what: 'out' })
       return [{ code, name, ...(n % 3 ? {} : { bars: item.code }), group: item.family.group.toUpperCase(), colour: item.colour.toUpperCase(), pack: random() < .1 ? item.pack * 2 : item.pack, has, left: has ? 4 + Math.floor(random() * 90) : 0, price, sell: item.price }]
     })
+    // Two matches somebody has to look at again: a second code of theirs on one thing of ours, and a price that went up by half since the match was made.
+    const mine = pair.filter((one) => one.seller === maker.id), look = mine.map((one) => lines.find((line) => line.code === one.code)!).find((line) => line.has && line.price)
+    if (m === 1 && look) { const code = `${look.code}B`, row = mine.find((one) => one.code === look.code)!.steps[0]!.row; const { bars: _bars, ...plain } = look; lines.push({ ...plain, code, name: `${look.name} (NEW BOX)` }); pair.push({ id: pairId(maker.id, code), seller: maker.id, code, by: 'petra', at: read, steps: [{ id: `${maker.id}-${code}-1`, to: 'held', row, by: 'petra', at: read, how: 'name', score: 88 }] }) }
+    if (m === 2 && look) { const one = mine.find((each) => each.code === look.code)!, at = read - 60 * 86_400_000; one.at = one.steps[0]!.at = at; changes.push({ id: `${maker.id}-up`, at: read, code: look.code, name: look.name, what: 'price', was: even(look.price! / 1.5, currency), now: look.price }) }
     const more = EXTRA.slice(0, 2 + Math.floor(random() * 4)).map((name, n) => ({ code: `${maker.mark}9${900 + n}`, name, has: true, price: coins(4 + n * 7, currency) }))
     const daily = DAILY.has(maker.id), morning = Math.min(midnight(now, 0) + 5 * 3_600_000 + 720_000, now - 900_000), days = daily ? [3, 2, 1, 0].map((back) => morning - back * 86_400_000) : []
     // One code in several colours is written as the reader writes it: the first as it is, the others with their colour behind it.

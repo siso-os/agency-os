@@ -17,10 +17,13 @@ import { isOld, linesOf } from './lines.ts'
 
 export { hasIt, isOld, linesOf } from './lines.ts'
 
+/** Why a match no longer looks right. `differs`: the two sides name different things. `double`: another code of the same supplier is this thing as well, and only one can be.
+ *  `price`: they ask something else than they did when it was matched. `gone`: our thing is no longer there. */
+export type Doubt = { of: 'gone' } | { of: 'differs'; points: Point[] } | { of: 'double'; codes: string[] } | { of: 'price'; was: number; now: number; /** In hundredths of one percent. */ by: number }
 export type Heap = 'held' | 'doubt' | 'sure' | 'look' | 'none'
 /** One code of one supplier: what their lists say of it, and which of our things it is. */
 export interface Their { key: string; seller: string; who: string; code: string; line: SupplyLine; /** Where that stands, the one that counts first. */ lists: Supply[]; currency: string; old: boolean; here?: boolean
-  heap: Heap; held?: Held; /** Our row is not there any more. */ gone?: true; not: ReadonlySet<string>; /** What the rules would say, for one nobody has settled. */ found?: Match; /** Fact by fact, against the thing it is or might be. */ points: Point[] }
+  heap: Heap; held?: Held; /** Our row is not there any more. */ gone?: true; not: ReadonlySet<string>; /** Matched, and no longer sure: why. */ doubts?: Doubt[]; /** What the rules would say, for one nobody has settled. */ found?: Match; /** Fact by fact, against the thing it is or might be. */ points: Point[] }
 /** Our row, or a line of theirs that is none of ours yet, with everybody who has it: those who do first, and the cheapest of them first. */
 export interface Good { id: string; row?: string; name: string; code: string; brand: string; group: string; own?: number; cost?: number; theirs: Their[]; here: boolean; ask: boolean; best?: { cents: number; currency: string; key: string }; /** The best price against what it cost us, in hundredths of one percent. */ vs?: number }
 export interface Work { theirs: Their[]; byKey: ReadonlyMap<string, Their>; byRow: ReadonlyMap<string, Their[]>; sellers: { id: string; name: string }[]; index: Index }
@@ -65,14 +68,39 @@ export function workOf(box: Box, now: number): Work {
 export function sortOut(index: Index, seller: string, who: string, lists: readonly Supply[], pairs: readonly Pair[], now: number): Their[] {
   const lines = linesOf(lists, now), stands = new Map<string, Stands>(pairs.map((one) => [one.code, standsAt(one)])), taught = taughtBy(pairs, (row) => index.families.get(row) ?? row), cells = new Map(lines.map((one) => [one.code, theirsOf(one.line)]))
   const had = new Map([...stands].flatMap(([code, { held }]): [string, string][] => (held ? [[code, held.row]] : []))), no = new Map([...stands].map(([code, one]) => [code, one.not])), found = matchAll(index, [...cells.values()], { had, no, taught, seller: who })
+  // Two codes of one supplier on one thing of ours: came over from an older book, or were set by two people at once. One of the two is wrong, whatever else agrees.
+  const onRow = new Map<string, string[]>(); for (const { code } of lines) { const row = had.get(code); if (row) onRow.set(row, [...onRow.get(row) ?? [], code]) }
   return lines.map((one): Their => {
     const { held, not = new Set<string>() } = stands.get(one.code) ?? {}, base = { ...one, key: `${seller}/${one.code}`, seller, who, not }, match = found.get(one.code)
     if (!held) return { ...base, heap: match?.heap ?? 'none', ...(match ? { found: match } : {}), points: match?.points ?? [] }
-    if (!index.things.has(held.row)) return { ...base, held, gone: true, heap: 'doubt', points: [] }
-    // Whoever chose it by hand, or looked at it again, knows better than a rule. Bars that differ are a second pack of the same thing as often as not.
-    const { points } = judgeOf(index, sideOf(index.known, cells.get(one.code)!, who), held.row, taught), off = held.how !== 'hand' && !held.kept && points.some((point) => point.is === 'differs' && point.of !== 'barcode')
-    return { ...base, held, heap: off ? 'doubt' : 'held', points }
+    if (!index.things.has(held.row)) return { ...base, held, gone: true, heap: 'doubt', doubts: [{ of: 'gone' }], points: [] }
+    // Whoever looked at it again knows better than a rule, and so does whoever chose it by hand, but for what both sides say outright: then it was the wrong line.
+    // Bars that differ are a second pack of the same thing as often as not.
+    const { points } = judgeOf(index, sideOf(index.known, cells.get(one.code)!, who), held.row, taught), wrong = held.kept ? [] : points.filter((point) => point.is === 'differs' && point.of !== 'barcode' && (held.how !== 'hand' || outright(point)))
+    const twins = (onRow.get(held.row) ?? []).filter((code) => code !== one.code), doubts: Doubt[] = [...(twins.length ? [{ of: 'double' as const, codes: twins }] : []), ...(wrong.length ? [{ of: 'differs' as const, points: wrong }] : [])]
+    return { ...base, held, heap: doubts.length ? 'doubt' : 'held', ...(doubts.length ? { doubts } : {}), points }
   })
+}
+/** Both sides say it, and they say something else: not a brand or a group we worked out for them, nor words that only might name a model. */
+function outright(point: Point): boolean {
+  if (point.why !== 'differs' || !point.theirs.length || !point.ours.length) return false
+  return point.of === 'model' ? [point.theirs, point.ours].every((all) => all.some((one) => /\d/.test(one))) : point.of === 'brand' || point.of === 'kind' || (point.of === 'fact' && !['set', 'unit', 'pack', 'box'].includes(point.fact!))
+}
+/** How far a buying price may move after a match before somebody looks at it again, in hundredths of one percent. */
+export const PRICE_MOVED = 3000
+/** The same, with the matches whose buying price has moved a lot since somebody last said yes to them. Only for who may see what suppliers ask: such a match stays
+ *  among the held ones and says so beside them, so that what is in doubt is the same number for everybody. */
+export function withPrices(work: Work): Work {
+  const moved = (one: Their): Doubt | undefined => {
+    if (!one.held || one.gone || !one.line.price) return
+    const since = one.held.keptAt ?? one.held.at, first = one.lists.flatMap((list) => (list.currency === one.currency ? list.changes : [])).filter((each) => each.code === one.code && each.what === 'price' && each.at > since && typeof each.was === 'number' && each.was > 0).sort((a, z) => a.at - z.at)[0]
+    const was = first?.was as number | undefined, by = was === undefined ? 0 : Math.round((one.line.price / was - 1) * 10_000)
+    return was !== undefined && Math.abs(by) > PRICE_MOVED ? { of: 'price', was, now: one.line.price, by } : undefined
+  }
+  let any = false
+  const theirs = work.theirs.map((one): Their => { const doubt = moved(one); if (!doubt) return one; any = true; return { ...one, doubts: [...one.doubts ?? [], doubt] } }); if (!any) return work
+  const byKey = new Map(theirs.map((one) => [one.key, one]))
+  return { ...work, theirs, byKey, byRow: new Map([...work.byRow].map(([row, all]) => [row, all.map((one) => byKey.get(one.key)!)])) }
 }
 /** One code against another of our things than the one that was found. */
 export const pointsFor = (work: Work, one: Their, row: string): Point[] => (work.index.things.has(row) ? judgeOf(work.index, sideOf(work.index.known, theirsOf(one.line), one.who), row).points : [])

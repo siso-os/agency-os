@@ -2,7 +2,7 @@
 // own things: who makes it, which model, what kind, how large, how many, which colour. Nothing is guessed: what is not said is not there.
 import { fold } from '../../base/fold.ts'
 import { findGtin, gtin, lettersIn, lettersOnly, numbersIn, plain, tailColour } from './codes.ts'
-import { APART, COLOUR_PLAIN, COLOUR_WORDS, COMMON, FILL, KIND_WORDS, NOT_IN_VIET, ONLY_VIET, isViet, single, unitOf } from './known.ts'
+import { APART, APART_MARKED, COLOUR_PLAIN, COLOUR_WORDS, COMMON, FILL, KIND_WORDS, NOT_IN_VIET, ONLY_VIET, isViet, single, unitOf } from './known.ts'
 
 export type Measure = 'length' | 'volume' | 'weight' | 'power' | 'storage' | 'charge'
 /** What is known before a name is read: our brands and other people's, each by its letters alone; the codes in letters each of ours uses; our groups. */
@@ -114,7 +114,7 @@ export function sideOf(known: Known, one: Cells, seller?: string): Side {
   const named = findGtin(one), full = gtin(named ?? one.barcode), group = one.group ? known.groups.get(letters(one.group)) : undefined, size = boxOf(text), unit = unitOf(one.unit), other = one.other ? normal(one.other) : ''
   const colourWords = new Set([...COLOUR_WORDS.keys()].flatMap((each) => fold(each).split(' ')))
   return { name, words: words.join(' '), joined: new Set(caps.flatMap((_, at) => [1, 2, 3].map((n) => caps.slice(at, at + n).join('')))), codes, kinds, colours, said, measures, pieces, set: [...pieces].some((n) => n > 1) || IS_SET.test(flat), age: ageOf(name), tails, numbers,
-    apart: APART.some((each) => new RegExp(`(?<![\\p{L}\\p{N}])${bare ? fold(each) : each}(?![\\p{L}\\p{N}])`, 'u').test(low)),
+    apart: APART.some((each) => !(bare && APART_MARKED.has(each)) && new RegExp(`(?<![\\p{L}\\p{N}])${bare ? fold(each) : each}(?![\\p{L}\\p{N}])`, 'u').test(low)),
     own: new Set(rest.filter((each) => /^\p{L}{3,}$/u.test(each) && !marks.has(each) && !colourWords.has(each) && !COMMON.has(each))),
     ...(brand ? { brand } : {}), ...(group ? { group } : {}), ...(size ? { box: size } : {}), ...(full ? { gtin: full } : {}), ...(named ?? one.barcode ? { code: (named ?? one.barcode)! } : {}), ...(unit ? { unit } : {}), ...(one.pack && one.pack > 0 ? { pack: one.pack } : {}), ...(other ? { other } : {}) }
 }

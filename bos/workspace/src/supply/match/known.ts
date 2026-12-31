@@ -86,3 +86,5 @@ export const unitName = (unit: string): Told => { const one = UNITS.find(([en]) 
 
 /** One side is a spare part, a gift with something, or the small one: a person has to look, or it is another thing. */
 export const APART: readonly string[] = ['combo', 'tặng', 'quà', 'kèm', 'mini', 'phụ kiện', 'nắp rời', 'thay thế', 'lưỡi dao', 'linh kiện', 'cối xay', 'lõi lọc', 'bộ lọc', 'túi lọc', 'bundle', 'accessory', 'accessories', 'replacement', 'spare part', 'spare parts', 'refill', 'ersatz', 'zubehör']
+/** Without its marks this is a colour and something to eat as well (kem), so it says nothing by itself. "Tặng kèm" is still found by its other word. */
+export const APART_MARKED: ReadonlySet<string> = new Set(['kèm'])

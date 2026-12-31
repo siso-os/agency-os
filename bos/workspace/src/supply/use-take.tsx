@@ -4,12 +4,13 @@ import { useState, type ReactNode } from 'react'
 import { useToast } from '@siso-blocks/bos/ui'
 import { ConfirmDialog } from '@siso-blocks/bos/desk'
 import { useBox } from '../base/box.ts'
+import type { Change } from '../base/model.ts'
 import { rowName } from '../base/links.ts'
 import { words } from '../base/words.ts'
-import { applyMatchChanges, planBulkApprove, planBulkRefuse, planBulkUndo, type BulkApproveResult, type BulkRefuseResult, type BulkUndoResult } from './bulk.ts'
+import { applyMatchChanges, planBulkApprove, planBulkKeep, planBulkRefuse, planBulkUndo, type BulkApproveResult, type BulkRefuseResult, type BulkUndoResult } from './bulk.ts'
 import { makeNew } from './make.ts'
 import type { Chip } from './match/score.ts'
-import { keep, refuse, take, type Take } from './pairs.ts'
+import { refuse, take, type Take } from './pairs.ts'
 import { useMakeT } from './making.tsx'
 import { fill, useT } from './say.ts'
 import type { Their, Work } from './work.ts'
@@ -23,20 +24,29 @@ export interface Answers {
   undoBatch: (batch: string) => void
   lastBatch: LastBatch | null
   clearBatch: () => void
-  right: (all: readonly Their[]) => void
+  /** They are right after all. */ right: (all: readonly Their[]) => void
+  /** They are not: every one is taken off, and not offered again. */ part: (all: readonly Their[]) => void
   create: (all: readonly Their[]) => void
   /** They are made: it is said, and what was matched on the way. */ did: (made: readonly string[], matched: number) => void
   /** Stands on the page once: the question where a thing has another code already. */ asks: ReactNode
 }
 const useBatchT = words({
-  refusedN: 'Refused {n} matches', undoneN: 'Undid {n} matches',
+  refusedN: 'Refused {n} matches', undoneN: 'Undid {n} matches', partedN: '{n} matches parted', undo: 'Undo', back: 'Put back', twins: '{n} left alone: the supplier has two codes on one product. Part one of them first.', none: 'Nothing was changed. Somebody was here before you.',
 }, {
-  refusedN: 'Đã từ chối {n} gợi ý khớp', undoneN: 'Đã hoàn tác {n} mã',
+  refusedN: 'Đã từ chối {n} gợi ý khớp', undoneN: 'Đã hoàn tác {n} mã', partedN: 'Đã gỡ khớp {n} mã', undo: 'Hoàn tác', back: 'Đã trả lại như cũ', twins: 'Để nguyên {n}: nhà cung cấp có hai mã cho một sản phẩm. Gỡ một mã trước.', none: 'Chưa có gì thay đổi. Có người vừa xử lý mã này.',
 })
 export function useAnswers(work: Work, onDone?: () => void): Answers {
   const box = useBox(), t = useT(), bt = useBatchT(), m = useMakeT(), { toast } = useToast()
   const [held, setHeld] = useState<{ take: Take; by: string } | null>(null)
   const [lastBatch, setLastBatch] = useState<LastBatch | null>(null)
+  /** Asked of the server where there is one, worked out here where there is none. */
+  const send = async <R,>(body: { action: string; items?: object[]; batch?: string; note?: string }, plan: () => { changes: Change[]; result: R }): Promise<R | undefined> => {
+    if (box.source.supplierMatches) { const res = await box.source.supplierMatches(body); return res.ok ? await res.json() as R : undefined }
+    const { changes, result } = plan(); applyMatchChanges(box, changes); return result
+  }
+  /** Said with its way back on it. */
+  const said = (title: string, batch: string, description?: string) => { toast({ type: 'success', title, ...(description ? { description } : {}), action: { label: bt.undo, onClick: () => void send({ action: 'undo', batch }, () => planBulkUndo(box, box.me, { batch })).then((res) => { toast(res?.undone ? { type: 'success', title: bt.back } : { type: 'error', title: bt.none }) }) } }); onDone?.() }
+  const heldItems = (all: readonly Their[]) => all.flatMap((each) => (each.held ? [{ seller: each.seller, code: each.code, row: each.held.row }] : []))
   const good = (title: string, description?: string) => { toast({ type: 'success', title, ...(description ? { description } : {}) }); onDone?.() }
   const one = (each: Take) => fill(t.matchedTo, { code: each.code, name: rowName(box, each.row) })
   const told = (made: readonly string[]) => good(made.length === 1 ? fill(t.madeOne, { name: rowName(box, made[0]!) }) : fill(t.madeN, { n: made.length }))
@@ -70,7 +80,15 @@ export function useAnswers(work: Work, onDone?: () => void): Answers {
       applyMatchChanges(box, changes)
       finishApprove(takes, result)
     },
-    no(their, row, why) { refuse(box, their, row, why); good(fill(their.held ? t.undone : t.refused, { code: their.code, name: rowName(box, row) || '—' })) },
+    part(all) {
+      const items = heldItems(all), note = t.undo; if (!items.length) return
+      void send({ action: 'refuse', items, note }, () => planBulkRefuse(box, box.me, { items, note })).then((res) => {
+        if (!res?.refused) return void toast({ type: 'error', title: bt.none })
+        const one = res.refused === 1 ? all.find((each) => each.held && res.items.some((item) => item.ok && item.code === each.code)) : undefined
+        said(one ? fill(t.undone, { code: one.code, name: rowName(box, one.held!.row) || '—' }) : fill(bt.partedN, { n: res.refused }), res.batch)
+      })
+    },
+    no(their, row, why) { if (their.held && !why?.length) return this.part([their]); refuse(box, their, row, why); good(fill(their.held ? t.undone : t.refused, { code: their.code, name: rowName(box, row) || '—' })) },
     noMany(all, why, note) {
       const items = all.flatMap((each) => {
         const row = each.held && !each.gone ? each.held.row : each.found?.row
@@ -99,7 +117,14 @@ export function useAnswers(work: Work, onDone?: () => void): Answers {
       applyMatchChanges(box, changes)
       done(result)
     },
-    right(all) { const some = all.filter((each) => each.held && !each.gone); box.together(() => { for (const each of some) keep(box, each, each.held!.row) }); if (some.length) good(some.length === 1 ? fill(t.keptOne, { code: some[0]!.code }) : fill(t.keptN, { n: some.length })) },
+    right(all) {
+      const items = heldItems(all.filter((each) => !each.gone)); if (!items.length) return
+      void send({ action: 'keep', items }, () => planBulkKeep(box, box.me, { items })).then((res) => {
+        const twins = res?.items.filter((item) => item.why === 'duplicate_target').length ?? 0, more = twins ? fill(bt.twins, { n: twins }) : undefined
+        if (!res?.kept) return void toast({ type: 'error', title: more ?? bt.none })
+        said(res.kept === 1 ? fill(t.keptOne, { code: res.items.find((item) => item.ok)!.code }) : fill(t.keptN, { n: res.kept }), res.batch, more)
+      })
+    },
     create(all) { const made = makeNew(box, all, work.theirs, { colour: m.axis, family: m.family }); if (!made.length) return void toast({ type: 'error', title: t.madeNone }); told(made) },
     did(made, matched) { if (made.length) told(made); else good(fill(t.matchedN, { n: matched })) },
     asks: <ConfirmDialog open={!!held} onOpenChange={(to) => { if (!to) setHeld(null) }} title={held ? fill(t.isHeld, { name: rowName(box, held.take.row), code: held.by }) : ''} description={held ? fill(t.heldWhy, { code: held.by }) : ''} cancelLabel={t.cancel} confirmLabel={t.replace} onConfirm={() => { if (!held) return; take(box, [held.take], true); const { take: each } = held; setHeld(null); good(one(each)) }} />,

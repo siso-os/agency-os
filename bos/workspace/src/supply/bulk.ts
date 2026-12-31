@@ -6,7 +6,7 @@ import { rowName } from '../base/links.ts'
 import { newId, type Change, type Pair, type PairStep, type Person } from '../base/model.ts'
 import type { ServerHere } from '../base/server-kind.ts'
 import { codeOf, shelves } from '../buying/find.ts'
-import { limitsOf } from '../roles/rights.ts'
+import { knowsNoSuppliers, limitsOf } from '../roles/rights.ts'
 import { tableLot } from '../roles/things.ts'
 import type { Chip } from './match/score.ts'
 import { pairId, standsAt } from './pairs.ts'
@@ -33,12 +33,14 @@ export type MatchWhy =
   | 'conflict'
   | 'duplicate_target'
   | 'not_active'
+  | 'not_matched'
 
 export interface BulkItemInput { seller: string; code: string; row?: string; how?: PairStep['how']; score?: number }
 export interface BulkItemOutcome { key: string; seller: string; code: string; row?: string; ok: boolean; stepId?: string; why?: MatchWhy; by?: string }
 export interface BulkApproveResult { batch: string; approved: number; items: BulkItemOutcome[] }
 export interface BulkExactResult { batch?: string; dryRun: boolean; count: number; approved: number; kept: Partial<Record<MatchWhy, number>>; items: BulkItemOutcome[] }
 export interface BulkRefuseResult { batch: string; refused: number; items: BulkItemOutcome[] }
+export interface BulkKeepResult { batch: string; kept: number; items: BulkItemOutcome[] }
 export interface BulkUndoResult { batch: string; undone: number; items: BulkItemOutcome[] }
 export interface RecentMatch {
   key: string
@@ -62,6 +64,8 @@ export interface RecentResult { scope: 'mine' | 'all'; days: number; truncated: 
 
 export function mayManageMatches(here: World, me: Person | undefined): boolean {
   if (!me || !works(me) || me.agent || me.access === 'guest') return false
+  // Changing products is not enough: these answers name the supplier.
+  if (knowsNoSuppliers(here, me)) return false
   const limits = limitsOf(here, me), tables = shelves(here)
   return limits.every(({ roles }) => !tables.length || tables.some((table) => roles.some((role) => tableLot(role, table.id).change)))
 }
@@ -287,6 +291,37 @@ export function planBulkRefuse(
   return { changes: buildChanges(before, after, who, now), result: { batch, refused, items } }
 }
 
+/** Another code of the same supplier that stands on one of their lists and is this thing of ours as well. */
+export function twinOf(here: World, seller: string, code: string, row: string): string | undefined {
+  const lists = here.all('supply').filter((one) => one.seller === seller && !one.off), mine = normCode(code)
+  return here.all('pair').find((pair) => pair.seller === seller && normCode(pair.code) !== mine && standsAt(pair).held?.row === row && lists.some((list) => list.lines.some((line) => normCode(line.code) === normCode(pair.code))))?.code
+}
+/** Looked at again, and right: one step for each, in a batch that can be taken back. Two codes of one supplier on one thing are not both right, so neither is kept until one is parted. */
+export function planBulkKeep(
+  here: World,
+  who: string,
+  input: { items: readonly BulkItemInput[] },
+  now = Date.now(),
+): { changes: Change[]; result: BulkKeepResult } {
+  const batch = newId(), before = new Map<string, Pair | undefined>(), after = new Map<string, Pair>(), seen = new Set<string>(), items: BulkItemOutcome[] = []
+  let kept = 0
+  for (const raw of input.items) {
+    const seller = typeof raw?.seller === 'string' ? raw.seller.trim() : '', code = typeof raw?.code === 'string' ? raw.code.trim() : '', row = typeof raw?.row === 'string' ? raw.row.trim() : '', key = keyOf(seller, code)
+    const no = (why: MatchWhy, by?: string) => { items.push({ key, seller, code, row, ok: false, why, ...(by ? { by } : {}) }) }
+    if (!seller || !code || !row) { no('invalid'); continue }
+    if (seen.has(`${seller}\0${normCode(code)}`)) { no('duplicate'); continue }
+    seen.add(`${seller}\0${normCode(code)}`)
+    // It was parted, or matched to something else, while this page stood open.
+    if (standsAt(here.one('pair', pairId(seller, code))).held?.row !== row) { no('not_matched'); continue }
+    const target = here.one('row', row); if (!target || target.bin) { no('gone'); continue }
+    const twin = twinOf(here, seller, code, row); if (twin) { no('duplicate_target', twin); continue }
+    const step: PairStep = { id: newId(), to: 'kept', row, by: who, at: now, batch }
+    appendStep(here, before, after, seller, code, step, who, now); kept += 1
+    items.push({ key, seller, code, row, ok: true, stepId: step.id })
+  }
+  return { changes: buildChanges(before, after, who, now), result: { batch, kept, items } }
+}
+
 /** Undo an entire bulk match batch (by `batch` id) or a chosen list of active matches, appending `'off'` steps so history stays intact. */
 export function planBulkUndo(
   here: World,
@@ -302,18 +337,22 @@ export function planBulkUndo(
 
   if (input.batch) {
     const targetBatch = input.batch.trim()
-    const pairs = here.all('pair').filter((pair) => pair.steps.some((step) => step.to === 'held' && step.batch === targetBatch))
-    for (const pair of pairs) {
-      const held = standsAt(pair).held
-      const key = keyOf(pair.seller, pair.code)
-      if (!held || held.batch !== targetBatch || now>=held.at+7*DAY || pair.steps.at(-1)?.id!==held.stepId) {
-        items.push({ key, seller: pair.seller, code: pair.code, ok: false, why: 'not_active' })
-        continue
-      }
-      const step: PairStep = { id: newId(), to: 'off', row: held.row, by: who, at: now, batch: undoBatch, ...(held.stepId ? { undoes: held.stepId } : {}), note }
+    const pairs = here.all('pair').filter((pair) => pair.steps.some((step) => step.batch === targetBatch && !step.undoes))
+    // New matches go first: what stood on the thing before may then have it again.
+    const lastOf = (pair: Pair) => pair.steps.at(-1)!, order = [...pairs].sort((a, z) => Number(lastOf(z).to === 'held') - Number(lastOf(a).to === 'held'))
+    const taken = new Map<string, { code: string; at: number }>(); for (const pair of here.all('pair')) { const held = standsAt(pair).held; if (held && held.at >= (taken.get(`${pair.seller} ${held.row}`)?.at ?? 0)) taken.set(`${pair.seller} ${held.row}`, { code: pair.code, at: held.at }) }
+    for (const pair of order) {
+      const key = keyOf(pair.seller, pair.code), last = lastOf(pair), no = (why: MatchWhy, by?: string) => { items.push({ key, seller: pair.seller, code: pair.code, ok: false, why, ...(by ? { by } : {}) }) }
+      if (last.batch !== targetBatch || last.undoes || now >= last.at + 7 * DAY) { no('not_active'); continue }
+      const step: PairStep = { id: newId(), to: 'off', row: last.row, by: who, at: now, batch: undoBatch, undoes: last.id, note }
+      const back = standsAt({ steps: [...pair.steps, step] }).held?.row, place = `${pair.seller} ${back}`, other = back && last.to !== 'kept' ? taken.get(place) : undefined
+      // Another code was given the thing since. Two that had it both before are put back as they were, for somebody to settle.
+      if (other && normCode(other.code) !== normCode(pair.code) && other.at > last.at) { no('conflict', other.code); continue }
+      if (last.to === 'held') taken.delete(`${pair.seller} ${last.row}`)
+      if (back) taken.set(place, { code: pair.code, at: last.at })
       appendStep(here, before, after, pair.seller, pair.code, step, who, now)
       undone += 1
-      items.push({ key, seller: pair.seller, code: pair.code, row: held.row, ok: true, stepId: step.id })
+      items.push({ key, seller: pair.seller, code: pair.code, row: last.row, ok: true, stepId: step.id })
     }
   } else {
     const seen = new Set<string>()
@@ -461,6 +500,13 @@ export async function matchesCall(
     const note = typeof body.note === 'string' ? body.note.trim() : ''
     if (!rawWhy.length && !note) return reply({ error: 'reason_required' }, 422)
     const { changes, result } = planBulkRefuse(here, who, { items: body.items as BulkItemInput[], why: rawWhy as Chip[], note }, now)
+    if (changes.length) await commit(changes)
+    return reply(result)
+  }
+
+  if (action === 'keep') {
+    if (!Array.isArray(body.items) || !body.items.length || body.items.length > MAX_BULK) return reply({ error: 'invalid_items' }, 400)
+    const { changes, result } = planBulkKeep(here, who, { items: body.items as BulkItemInput[] }, now)
     if (changes.length) await commit(changes)
     return reply(result)
   }

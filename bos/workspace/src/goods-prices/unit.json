@@ -2,7 +2,7 @@
   "id": "goods-prices",
   "name": "Goods prices",
   "what": "Product pricing, tags, and promotional deals",
-  "door": ["deal-words.ts", "deal.tsx", "deals.ts", "price-lines.tsx", "prices.tsx", "promos.ts", "reprice.ts", "tags.ts", "tags.tsx"],
+  "door": ["deal-words.ts", "deal.tsx", "deals.ts", "door.ts", "price-lines.tsx", "prices.tsx", "promos.ts", "reprice.ts", "tags.ts", "tags.tsx"],
   "needs": ["base", "fields", "goods", "making", "money", "order-rules", "parts/art", "parts/desk", "parts/money", "print", "stock", "store", "till", "ui/button", "ui/drawer", "ui/field", "ui/format", "ui/i18n", "ui/input", "ui/segmented-control", "ui/state-notice", "ui/status-badge", "ui/switch", "ui/textarea", "ui/toast", "ui/toolbar"],
   "versions": [
     {"n":1,"on":"2026-12-25","what":"Product pricing, tags, and promotional deals","seal":"22e25de1b63e56f2"},

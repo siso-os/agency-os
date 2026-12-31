@@ -5,12 +5,12 @@ import { useAll, useBox, useHouse, type Box } from '../base/box.ts'
 import { shelves } from '../buying/find.ts'
 import { limitsOf, noSupplierPrices } from '../roles/rights.ts'
 import { tableLot } from '../roles/things.ts'
-import { workOf, type Work } from './work.ts'
+import { withPrices, workOf, type Work } from './work.ts'
 
 /** An old list turns old by the hour, not by the second. */
 export function useWork(): Work & { now: number } {
-  const box = useBox(), now = useNow(600_000), house = useHouse(), lists = useAll('supply'), pairs = useAll('pair'), rows = useAll('row'), tables = useAll('table')
-  return useMemo(() => ({ ...workOf(box, now), now }), [box, now, house.lang, lists, pairs, rows, tables])
+  const box = useBox(), now = useNow(600_000), house = useHouse(), lists = useAll('supply'), pairs = useAll('pair'), rows = useAll('row'), tables = useAll('table'), roles = useAll('role'), people = useAll('person')
+  return useMemo(() => { const work = workOf(box, now); return { ...(maySupply(box).money ? withPrices(work) : work), now } }, [box, now, house.lang, lists, pairs, rows, tables, roles, people])
 }
 export interface May { /** Sees what things cost, so what suppliers ask as well. */ money: boolean; /** Brings lists in and says what a code is. */ write: boolean }
 export function maySupply(box: Box): May {
