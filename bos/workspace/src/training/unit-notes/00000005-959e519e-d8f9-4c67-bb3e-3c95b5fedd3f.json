@@ -1,0 +1,1 @@
+{"on":"2026-12-31","what":"On a phone the page keeps its heading for a screen reader","why":"The heading was taken away whole, so the page had none","seal":"073b609da599a5aa","base":"b97be4cacde18b6a","was":{"training.css":"418df5965c2194682ec385cd05c61c3a4d4ddd4ba920f8f26ef96bef370dc1b9"}}

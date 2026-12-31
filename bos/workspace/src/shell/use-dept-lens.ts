@@ -63,7 +63,11 @@ export function useDeptLens(companyOn: boolean, at: string, firstPath?: string) 
   const activeDept = useMemo(() => mine.find((d) => d.id === activeId), [mine, activeId])
 
   useEffect(() => {
-    if (enabled && locked && at === 'home') go('dept', locked.id)
+    if (!enabled || !locked || at !== 'home') return
+    // Once this page is drawn, and not in the middle of it: a page turns at once, and one page cannot be drawn inside another.
+    let still = true
+    queueMicrotask(() => { if (still) go('dept', locked.id) })
+    return () => { still = false }
   }, [enabled, locked, at])
 
   const pick = useCallback((deptId: string) => {

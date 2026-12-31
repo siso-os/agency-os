@@ -1,0 +1,1 @@
+{"on":"2026-12-31","what":"Who belongs to one department goes from Home to its page once Home is drawn","why":"The page turned in the middle of drawing, and React complained on every opening","seal":"9b2f42fab781a765","base":"351c294200952c67","was":{"use-dept-lens.ts":"dea9292ab2120638f21727f467768e03f50b3ec9cefed3b6a8c76d8462761789"}}
