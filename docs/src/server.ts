@@ -206,8 +206,10 @@ export type DocsBlockOptions = {
 };
 
 export type DocsBlock = ServerBlock & {
-  /** Lock out everyone the host deactivated (or who lost docs.read). Returns the user ids locked now. */
+  /** Lock out everyone the host deactivated (or who lost docs.read), and erase PII for members deleted from the host. Returns the user ids locked now. */
   reconcile(host: BlockHost): Promise<string[]>;
+  /** Lock out and erase personal fields (username, email, name) for one member in docs.members. Returns true if a member row existed. */
+  eraseMember(userId: string): Promise<boolean>;
   stop(): void;
 };
 
@@ -260,18 +262,43 @@ export function createDocsBlock(options: DocsBlockOptions = {}): DocsBlock {
   /** Start on the Docs origin, use AFFiNE preflight and its callback, and return to the shared workspace. */
   const signInThen = (path: string) => `${cfg!.publicUrl}/oidc/docs/start?path=${encodeURIComponent(path)}`;
 
+  async function eraseMember(userId: string): Promise<boolean> {
+    if (!pool) return false;
+    const row = (await pool.query<{ user_id: string; email: string }>(
+      "SELECT user_id, email FROM docs.members WHERE user_id=$1",
+      [userId],
+    )).rows[0];
+    if (!row) return false;
+    const erasedEmail = `erased-${userId}@invalid`;
+    if (backend && cfg && row.email !== erasedEmail) await backend.lock(row.email);
+    await oidc.revokeUser(pool, userId);
+    const res = await pool.query(
+      "UPDATE docs.members SET username='', email='erased-'||user_id||'@invalid', name='', state='locked', locked_at=COALESCE(locked_at, now()) WHERE user_id=$1",
+      [userId],
+    );
+    await log(null, "member.erased", null, { user_id: userId });
+    return (res.rowCount ?? 0) > 0;
+  }
+
   async function reconcile(host: BlockHost): Promise<string[]> {
     if (!pool || !backend || !cfg || !host.users) return [];
     const people = new Map((await host.users()).map((u) => [u.id, u]));
-    const members = (await pool.query<{ user_id: string; email: string }>("SELECT user_id, email FROM docs.members WHERE state='active'")).rows;
+    const members = (await pool.query<{ user_id: string; email: string; state: string }>(
+      "SELECT user_id, email, state FROM docs.members WHERE state='active' OR email <> ('erased-' || user_id || '@invalid') OR name <> '' OR username <> ''",
+    )).rows;
     const locked: string[] = [];
     for (const m of members) {
       const u = people.get(m.user_id);
-      if (u && u.active && host.can(u, "docs.read")) continue;
+      if (!u) {
+        await eraseMember(m.user_id);
+        if (m.state === "active") locked.push(m.user_id);
+        continue;
+      }
+      if (m.state !== "active" || (u.active && host.can(u, "docs.read"))) continue;
       await backend.lock(m.email);
       await oidc.revokeUser(pool, m.user_id);
       await pool.query("UPDATE docs.members SET state='locked', locked_at=now() WHERE user_id=$1", [m.user_id]);
-      await log(null, "member.locked", null, { user_id: m.user_id, reason: u ? (u.active ? "no_capability" : "deactivated") : "deleted" });
+      await log(null, "member.locked", null, { user_id: m.user_id, reason: u.active ? "no_capability" : "deactivated" });
       locked.push(m.user_id);
     }
     return locked;
@@ -281,6 +308,7 @@ export function createDocsBlock(options: DocsBlockOptions = {}): DocsBlock {
     id: ID,
     migrationsDir: join(BLOCK_DIR, "migrations"),
     reconcile,
+    eraseMember,
     stop() {
       if (timer) clearInterval(timer);
       timer = null;

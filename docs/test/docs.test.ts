@@ -102,6 +102,56 @@ describe("auth: who may reach the block", () => {
     expect((await r.db.pool.query("SELECT state FROM docs.members WHERE user_id=$1", [minh.id])).rows[0].state).toBe("active");
   });
 
+  it("deleted host user: sync locks them out and erases their email, name and username in docs.members", async () => {
+    const an = await person(r.db.pool, "an", "SUPPORT");
+    const s = await signIn(r, an);
+    expect(s.code).toBeTruthy();
+    const before = (await r.db.pool.query("SELECT username, email, name, state FROM docs.members WHERE user_id=$1", [an.id])).rows[0];
+    expect(before).toMatchObject({ username: "an", email: emailFor(an, "example.test"), name: "Test an", state: "active" });
+
+    await r.db.pool.query("DELETE FROM sessions WHERE user_id=$1", [an.id]);
+    await r.db.pool.query("DELETE FROM users WHERE id=$1", [an.id]);
+    const sync = await json(await r.req("/api/b/docs/sync", { method: "POST", as: ceo, body: "{}" }));
+    expect(sync.locked).toContain(an.id);
+    expect(mem.accounts.get(emailFor(an, "example.test"))).toMatchObject({ enabled: false, sessions: 0 });
+    const after = (await r.db.pool.query("SELECT username, email, name, state, locked_at FROM docs.members WHERE user_id=$1", [an.id])).rows[0];
+    expect(after).toMatchObject({ username: "", email: `erased-${an.id}@invalid`, name: "", state: "locked" });
+    expect(after.locked_at).toBeTruthy();
+
+    // A second sync does not re-lock an already erased member.
+    expect((await json(await r.req("/api/b/docs/sync", { method: "POST", as: ceo, body: "{}" }))).locked).not.toContain(an.id);
+  });
+
+  it("eraseMember scrubs docs.members PII, locks AFFiNE, revokes OIDC tokens, and locked-then-deleted users are erased on sync", async () => {
+    const binh = await person(r.db.pool, "binh", "SALES");
+    const s = await signIn(r, binh);
+    const tok = await json(await token(r, tokenForm(r, s.code!, s.verifier)));
+    expect((await r.req("/oidc/docs/userinfo", { headers: { authorization: `Bearer ${tok.access_token}` } })).status).toBe(200);
+
+    expect(await r.block.eraseMember(binh.id)).toBe(true);
+    expect(await r.block.eraseMember("nonexistent-member-id")).toBe(false);
+    const row = (await r.db.pool.query("SELECT username, email, name, state, locked_at FROM docs.members WHERE user_id=$1", [binh.id])).rows[0];
+    expect(row).toMatchObject({ username: "", email: `erased-${binh.id}@invalid`, name: "", state: "locked" });
+    expect(row.locked_at).toBeTruthy();
+    expect(mem.accounts.get(emailFor(binh, "example.test"))).toMatchObject({ enabled: false, sessions: 0 });
+    expect((await r.req("/oidc/docs/userinfo", { headers: { authorization: `Bearer ${tok.access_token}` } })).status).toBe(401);
+
+    // Deactivated (locked) preserves email/name until deleted; once deleted from the host, sync scrubs PII.
+    const chi = await person(r.db.pool, "chi", "SUPPORT");
+    await signIn(r, chi);
+    await r.db.pool.query("UPDATE users SET active=false WHERE id=$1", [chi.id]);
+    await r.req("/api/b/docs/sync", { method: "POST", as: ceo, body: "{}" });
+    const lockedRow = (await r.db.pool.query("SELECT email, name, state FROM docs.members WHERE user_id=$1", [chi.id])).rows[0];
+    expect(lockedRow).toMatchObject({ email: emailFor(chi, "example.test"), name: "Test chi", state: "locked" });
+
+    await r.db.pool.query("DELETE FROM sessions WHERE user_id=$1", [chi.id]);
+    await r.db.pool.query("DELETE FROM users WHERE id=$1", [chi.id]);
+    const syncAfterDelete = await json(await r.req("/api/b/docs/sync", { method: "POST", as: ceo, body: "{}" }));
+    expect(syncAfterDelete.locked).not.toContain(chi.id);
+    const erasedRow = (await r.db.pool.query("SELECT username, email, name, state FROM docs.members WHERE user_id=$1", [chi.id])).rows[0];
+    expect(erasedRow).toMatchObject({ username: "", email: `erased-${chi.id}@invalid`, name: "", state: "locked" });
+  });
+
   it("another tenant: a different client id, another host's redirect, or another client's secret is refused", async () => {
     expect((await signIn(r, sale, { client_id: "affine-other-tenant" })).authorize.status).toBe(400);
     const elsewhere = await signIn(r, sale, { redirect_uri: "https://evil.example/oauth/callback" });
