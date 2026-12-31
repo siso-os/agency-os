@@ -1,5 +1,9 @@
 /* origin: siso build. The face of what waits (./face.tsx), as large as it is asked for, wherever it stands. */
 @layer app {
-  .ws-ask-face[data-warns] { background: var(--sys-crit-tint); color: var(--sys-crit-ink); }
+  .ws-ask-face[data-warns] { background: var(--sys-crit-tint); color: var(--sys-crit-ink); } .ws-ask-face[data-warns] > svg { inline-size: calc(var(--s) * .56); block-size: calc(var(--s) * .56); }
   .ws-ask-face { display: grid; flex: none; place-items: center; inline-size: var(--s); block-size: var(--s); border-radius: 50%; } .ws-ask-face > .gd-pic { inline-size: var(--s); block-size: var(--s); border-radius: calc(var(--s) * .27); }
+  /* A page may make this frame smaller, as Home does on a phone. The face in it goes along: left at the size it was asked for, only its corner shows. */
+  .ws-ask-face > .ws-agent { --s: inherit !important; }
+  .ws-ask-face > :is(.bos-face, .ws-agent), .ws-ask-face > .ws-agent > *, .ws-ask-face .cr-svg { inline-size: var(--s) !important; block-size: var(--s) !important; }
+  .ws-ask-face > .bos-face[data-firm] { border-radius: calc(var(--s) * .26) !important; font-size: calc(var(--s) * .4) !important; }
 }

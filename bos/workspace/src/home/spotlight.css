@@ -50,7 +50,7 @@
     .ws-first-stage .ws-first-one:not([data-stock]) > .ws-first-art { display: contents; }
     .ws-first-stage .ws-first-one:not([data-stock]) .ws-first-subject { position: absolute; inset-block-start: 14px; inset-inline-end: 16px; inline-size: auto; min-block-size: 0; }
     .ws-first-stage .ws-first-one:not([data-stock]) .ws-ask-face { --s: 44px !important; }
-    .ws-first-stage .ws-first-one:not([data-stock]) .ws-ask-face > * { inline-size: 100%; block-size: 100%; }
+    .ws-first-stage .ws-first-one:not([data-stock]) .ws-ask-face:not([data-warns]) > * { inline-size: 100%; block-size: 100%; }
     .ws-first-stage .ws-first-one:not([data-stock]) .ws-first-total { min-block-size: 40px; padding-inline-end: 56px; }
     .ws-first-stage .ws-first-one:not([data-stock]) .ws-first-back { order: 1; }
     .ws-first-subject > .gd-pic { max-inline-size: 35%; }
