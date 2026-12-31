@@ -1,6 +1,6 @@
 // origin: siso build. One page of the shop as text: which page an address means, what stands on it, and the paper round it. The server calls
 // this for every visit, so what stands here is what the store says at that moment. Nothing is read from a file and nothing is fetched.
-import { wornTag } from "@siso-blocks/bos";
+import { minorDigits, wornTag } from "@siso-blocks/bos";
 import type { Order } from "../base/model.ts";
 import type { DueNow } from "../order-rules/api.ts";
 import type { Pot } from "../order-rules/pay.ts";
@@ -118,7 +118,7 @@ function sheetOf(lang: Lang, parts: string[], q: URLSearchParams, at: string): S
       </section> };
   }
   if (what === "search" && parts.length === 1) {
-    const ask = readAsk(q), result = search(goods, ask.q, lang, shop().set.searchWords), view = listView(lang, result.items, ask, href(lang, "search"), { byGroup: true });
+    const ask = readAsk(q), result = search(goods, ask.q, lang, shop().set.searchWords, minorDigits(shop().house.currency)), view = listView(lang, result.items, ask, href(lang, "search"), { byGroup: true });
     return { status: 200, title: ask.q ? t(lang, "results", { q: ask.q, n: view.all }) : t(lang, "search"), path: href(lang, "search"), hidden: true, at: "menu", asked: ask.q, main: (shell) => <><Breadcrumbs lang={lang} crumbs={[{ name: t(lang, "home"), href: href(lang) }, { name: t(lang, "search"), href: "" }]} /><SearchPage searchedAs={result.searchedAs} view={view} shell={shell} /></> };
   }
   if (what === "quote" && parts.length === 1 && shop().set.giftQuotes) {
@@ -183,7 +183,7 @@ export function paper(lang: Lang, sheet: Sheet, { at, css, js, chat }: { at: str
 export const inner = (lang: Lang, sheet: Sheet): string => text((sheet.piece ?? sheet.main)(shellData(lang, { current: sheet.current })));
 /** What stands under the search field while somebody types. */
 export function soon(lang: Lang, said: string): string {
-  const { goods, set } = shop(), q = readAsk(new URLSearchParams({ q: said })).q, { items: all, searchedAs } = search(goods, q, lang, set.searchWords);
+  const { goods, set } = shop(), q = readAsk(new URLSearchParams({ q: said })).q, { items: all, searchedAs } = search(goods, q, lang, set.searchWords, minorDigits(shop().house.currency));
   const shelves = q ? matchShelves(goods, q, 4).map((one) => ({ id: one.id, label: one.name, href: groupHref(lang, one), photo: photoOf(inGroup(one)) })) : [];
   const brands = q ? matchBrands(goods, q, 4).map((one) => ({ name: one.name, n: one.n, href: `${href(lang, "collections/all")}?brand=${encodeURIComponent(one.name)}` })) : [];
   return text(<Suggestions searchedAs={searchedAs} data={shellData(lang)} asked={q} cards={all.slice(0, 6).map((one) => toCard(lang, one))} many={all.length} shelves={shelves} brands={brands} />);

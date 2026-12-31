@@ -1,5 +1,6 @@
 // origin: the ask box of a shop we built, set on the store. Every word of an answer stands in the shop's settings, on the thing itself or on a page of words: nothing is
 // put together that nobody wrote. What is not there is said to be not there. Asked inside the shop (`inShop`), with the prices of whoever asks.
+import { minorDigits } from '@siso-blocks/bos'
 import { saidIn, leafPath } from '../../found/leaf.ts'
 import { textOf } from '../../docs/door.ts'
 import type { Lang } from '../../base/model.ts'
@@ -58,7 +59,7 @@ export function answer(lang: Lang, question: string, of?: Product): Reply {
     const facts = one.facts.filter((fact) => got.rest.some((word) => plain(fact.label).split(' ').map(stem).includes(word))), says = sentences(one, got.rest)
     if (facts.length) told.push({ head: w.says, lines: facts.map((fact) => ({ text: `${fact.label}: ${fact.value}` })) }); else if (says.length) told.push({ head: w.says, lines: says.map((text) => ({ text: `“${text}”` })) })
   }
-  if (!one && got.rest.length && !told.length) { const rest = got.rest.join(' '); if (search(goods, rest, lang, shop().set.searchWords).items.length) told.push({ lines: [{ text: say(w.look, { q: rest }), href: searchHref(lang, rest) }] }) }
+  if (!one && got.rest.length && !told.length) { const rest = got.rest.join(' '); if (search(goods, rest, lang, shop().set.searchWords, minorDigits(shop().house.currency)).items.length) told.push({ lines: [{ text: say(w.look, { q: rest }), href: searchHref(lang, rest) }] }) }
   const wants = got.topics.flatMap((topic) => cuesOf(topic, lang)), pages = (written?.leaves ?? []).filter((leaf) => { const is = saidIn(leaf, lang), title = plain(is.title); return wants.some((cue) => title.includes(cue)) || (got.rest.length > 0 && got.rest.every((word) => plain(`${is.title} ${is.about} ${missing.length || !told.length ? textOf(is.body) : ''}`).split(' ').map(stem).includes(word))) }).slice(0, 2), helps = written?.help?.fits(q, lang) ?? []
   if (pages.length || helps.length) told.push({ head: w.reads, lines: [...helps.map(({ title, href: at }) => ({ text: title, href: at })), ...pages.map((leaf) => ({ text: saidIn(leaf, lang).title, href: href(lang, leafPath(leaf.slug)) }))] })
   if (one && !got.topics.length && !told.length && got.rest.length === 0) return reply({ told: (['price', 'stock'] as const).flatMap((topic): Told[] => { const lines = linesFor(topic, lang, one); return lines.length ? [{ topic, lines }] : [] }), knows: true })

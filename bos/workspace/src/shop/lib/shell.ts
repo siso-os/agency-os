@@ -18,7 +18,11 @@ export type CardProduct = { id: string; href: string; name: string; brand: strin
 export const productHref = (lang: Lang, one: Pick<Product, "id" | "slug">, option?: string) => `${href(lang, `products/${one.slug}/${encodeURIComponent(one.id)}`)}${option && option !== one.id ? `?v=${encodeURIComponent(option)}` : ""}`;
 export const groupHref = (lang: Lang, one: Pick<Group, "id" | "slug">) => href(lang, `collections/${one.slug}/${encodeURIComponent(one.id)}`);
 export const searchHref = (lang: Lang, q: string) => `${href(lang, "search")}?q=${encodeURIComponent(q)}`;
-export const toCard = (lang: Lang, p: Product): CardProduct => ({ id: p.id, href: productHref(lang, p), name: p.name, brand: p.brand, price: p.price, was: p.was, state: p.state, photo: p.photos[0] ?? null, from: p.variants.some((one) => one.price !== null && p.price !== null && one.price > p.price), ...(shelfText(lang, { ...saidOf(p), state: p.state }) ? { says: shelfText(lang, { ...saidOf(p), state: p.state })! } : {}) });
+/** A thing as a card shows it. Where one of its options was asked for by name, that one is on it, with its own photo and price. */
+export const toCard = (lang: Lang, p: Product): CardProduct => {
+  const lead = p.lead ? p.variants.find((one) => one.id === p.lead) : undefined, state = lead?.state ?? p.state, says = shelfText(lang, { ...saidOf(lead ? { variants: [lead] } : p), state });
+  return { id: p.id, href: productHref(lang, p, lead?.id), name: p.name, brand: p.brand, price: lead ? lead.price : p.price, was: lead ? lead.was : p.was, state, photo: p.photos[lead?.photoAt ?? 0] ?? p.photos[0] ?? null, from: !lead && p.variants.some((one) => one.price !== null && p.price !== null && one.price > p.price), ...(says ? { says } : {}) };
+};
 /** What it is on the web with less off first. What cannot be had is no offer. */
 export const dealsIn = (all: Product[]): Product[] => all.filter((one) => one.state !== "out" && offOf(one.price, one.was) > 0).sort((a, z) => offOf(z.price, z.was) - offOf(a.price, a.was) || (a.id < z.id ? -1 : 1));
 export const brandsIn = (all: Product[]): { name: string; n: number }[] => { const n = new Map<string, number>(); for (const one of all) if (one.brand) n.set(one.brand, (n.get(one.brand) ?? 0) + 1); return [...n].map(([name, many]) => ({ name, n: many })).sort((a, z) => z.n - a.n || a.name.localeCompare(z.name)); };

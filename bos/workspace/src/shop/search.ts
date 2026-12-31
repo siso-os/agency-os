@@ -4,6 +4,7 @@ import { fold } from '../base/fold.ts'
 import { vietnameseKeys } from '../../packages/vn-keys.ts'
 import type { Goods, Group, Product } from './goods.ts'
 import type { Lang } from './lib/now.ts'
+import { has, held, isA, needsIn, priceIn, within, type Need, type Price } from './meant.ts'
 import type { Shopfront } from './settings.ts'
 
 const words = (s: string) => fold(s).split(/[^\p{L}\p{N}]+/u).filter(Boolean)
@@ -55,8 +56,32 @@ function equivalent(tokens: string[], groups: string | undefined) {
   return ways
 }
 
-export function search(goods: Goods, q: string, lang: Lang = 'en', settings?: Shopfront['searchWords']): { items: Product[]; searchedAs: string | null } {
-  const tokens = words(q.slice(0, 120)), rules = settings?.[lang]
+type Found = { items: Product[]; searchedAs: string | null }
+
+/** The option that was asked for stands in front: the red one of a mixer, the one of a sofa within the price. */
+function leading(one: Product, said: string[], needs: Need[] | null, price: Price | null): Product {
+  if (one.variants.length < 2) return one
+  const score = one.variants.map((each) => {
+    if (price && !within(price, each.price)) return -1
+    const label = words(each.label), text = held(each.label)
+    return said.filter((word) => label.includes(word)).length + (needs?.filter((need) => need.is === 'shade' && has(text, need)).length ?? 0) + (each.code && fold(each.code) === said.join('-') ? 9 : 0)
+  })
+  const best = score.indexOf(Math.max(...score))
+  return best > 0 && score[best]! > score[0]! ? { ...one, lead: one.variants[best]!.id } : one
+}
+
+/** `digits`: how many the money of the house has behind the point, for a price said in words. */
+export function search(goods: Goods, q: string, lang: Lang = 'en', settings?: Shopfront['searchWords'], digits = 2): Found {
+  const { rest, price } = priceIn(q.slice(0, 120), digits), needs = needsIn(rest), said = words(rest)
+  if (price && !said.length) return { items: goods.products.filter((one) => one.variants.some((each) => within(price, each.price))).map((one) => leading(one, [], null, price)), searchedAs: null }
+  const got = plain(goods, rest, lang, settings, needs), inPrice = price ? got.items.filter((one) => one.variants.some((each) => within(price, each.price))) : got.items
+  // Nothing at that price: the things themselves, and that they are shown without it.
+  const none = !!price && !inPrice.length && got.items.length > 0
+  return { items: (none ? got.items : inPrice).map((one) => leading(one, said, needs, none ? null : price)), searchedAs: got.searchedAs ?? (none ? rest : null) }
+}
+
+function plain(goods: Goods, q: string, lang: Lang, settings: Shopfront['searchWords'], needs: Need[] | null): Found {
+  const tokens = words(q), rules = settings?.[lang]
   if (!tokens.length) return { items: [], searchedAs: null }
   const rows = goods.products.map(one => ({
     one, name: words(one.name), about: words(one.words),
@@ -74,9 +99,29 @@ export function search(goods: Goods, q: string, lang: Lang = 'en', settings?: Sh
         score += weight
       }
       return [{ one, score }]
-    }).sort((a, b) => b.score - a.score).map(hit => hit.one)
+    }).sort((a, b) => b.score - a.score)
   }
-  const direct = [...new Set([...equivalent(tokens, rules?.synonyms)].flatMap(s => match(words(s))))]
+  /** By every name a part of it goes by, and by the shades of a colour. A shelf names more than one thing: it counts where no thing has the name. */
+  function meant(all: Need[]) {
+    const hits = rows.flatMap(({ one }) => {
+      const name = held(one.name), kind = held(goods.groupBy.get(one.group)?.name ?? ''), labels = held(one.variants.map((each) => each.label).join(' ')), brand = held(one.brand ?? '')
+      let score = 0, named = true
+      for (const need of all) {
+        const weight = has(name, need) ? (need.is === 'thing' && isA(one.name, need) ? 11 : 8) : need.is !== 'thing' && has(labels, need) ? 6 : need.is !== 'shade' && has(kind, need) ? 3 : !need.is && has(brand, need) ? 3 : 0
+        if (!weight) return []
+        if (need.is === 'thing' && weight < 8) named = false
+        score += weight
+      }
+      return [{ one, score, named }]
+    }).sort((a, b) => b.score - a.score), sure = hits.filter((hit) => hit.named)
+    return (sure.length ? sure : hits).map((hit) => hit.one)
+  }
+  // What was typed comes first, where the thing itself has that name. A colour goes on to its shades, and a name no thing has to its other names;
+  // what only stands on that shelf, or has the word in its description, comes last.
+  const things = needs?.filter((one) => one.is === 'thing') ?? []
+  const typed = [...equivalent(tokens, rules?.synonyms)].flatMap((way) => { const terms = words(way); return match(terms).map(({ one, score }) => ({ one, sure: score >= terms.length * 3 && things.every((need) => has(held(one.name), need)) })) })
+  const sure = typed.filter((hit) => hit.sure).map((hit) => hit.one), more = needs && (!sure.length || needs.some((one) => one.is === 'shade')) ? meant(needs) : []
+  const direct = [...new Set([...sure, ...more, ...typed.map((hit) => hit.one)])]
   if (direct.length) return { items: direct, searchedAs: null }
 
   const ignored = new Set(words(rules?.ignore ?? (lang === 'en' ? 'buy cheap pcs' : '')))
@@ -101,10 +146,15 @@ export function search(goods: Goods, q: string, lang: Lang = 'en', settings?: Sh
   }
   if (useful.length !== tokens.length) ways.unshift(useful.join(' '))
   for (const way of ways.slice(0, LIMIT)) {
-    const terms = words(way), items = match(terms)
+    const terms = words(way), items = match(terms).map((hit) => hit.one)
     if (!items.length) continue
     const spelling = items[0]!.name.match(/[\p{L}\p{N}\p{M}]+/gu) ?? []
     return { items, searchedAs: terms.map(word => spelling.find(s => fold(s) === word) ?? word).join(' ') }
+  }
+  // Less of what was asked, and that is said: first without the words nobody here knows, then in any colour. The number of a model is never left out.
+  if (needs && !needs.some((one) => !one.is && one.said.length > 2 && /\p{N}/u.test(one.said))) for (const some of [needs.filter((one) => one.is), things]) {
+    const items = some.length && some.length < needs.length ? meant(some) : []
+    if (items.length) return { items, searchedAs: some.map((one) => one.said).join(' ') }
   }
   return { items: [], searchedAs: null }
 }
