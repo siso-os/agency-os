@@ -9,6 +9,7 @@ import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react'
 import { minorDigits } from '@siso-blocks/bos'
 import { StatusBadge, formatNumber, getLocale, onRowItself } from '@siso-blocks/bos/ui'
 import { useBox, useHouse } from '../base/box.ts'
+import { Make } from '../base/make.tsx'
 import { day } from '../deliver/say.ts'
 import { sayShelf } from '../stock/word.ts'
 import { money as formatMoney, say } from '../fields/values.ts'
@@ -37,11 +38,11 @@ export function Goods({ things, columns: asked, fixed, sort, onSort, onOpen, tic
   const cell = (column: Column, one: Thing, n: number): ReactNode => {
     switch (column.id) {
       case 'picture': return <Picture src={one.pictures[0]} small soon={n < 10} className="gd-pic-row" />
-      case 'name': return <><button type="button" className="gd-name" title={one.name} onClick={() => onOpen(one.id)}><span>{members.has(one.id) ? kindSays(one, members.get(one.id)) : one.name}</span></button>{under.length ? <small translate="no" className="gd-under notranslate">{under.flatMap((id) => (id === 'code' ? plainCodeOf(one) : one.brand) || []).join(' · ')}</small> : null}</>
+      case 'name': return <><button type="button" className="gd-name" title={one.name} onClick={() => onOpen(one.id)}><span>{members.has(one.id) ? kindSays(one, members.get(one.id)) : one.name}</span></button>{under.length ? <small translate="no" className="gd-under notranslate">{<Make name={under.includes('brand') ? one.brand : undefined} after={under.includes('code') ? plainCodeOf(one) : undefined} />}</small> : null}</>
       case 'code': return plainCodeOf(one) ? <button type="button" translate="no" className="gd-code notranslate" onClick={() => onOpen(one.id)}>{plainCodeOf(one)}</button> : NONE
       case 'state': return <Stand one={one} t={t} />
       case 'level': return <Level one={one} t={t} />
-      case 'brand': return one.brand || NONE
+      case 'brand': return one.brand ? <Make name={one.brand} /> : NONE
       case 'group': return one.group ? <span className="gd-line" title={one.group}>{one.group}</span> : NONE
       case 'price': return money(one, one.price)
       case 'full': return one.missing.length ? <span className="gd-lacks">{one.missing.map((need) => <button key={need} type="button" onClick={() => onOpen(one.id, need)}>{t[need]}</button>)}</span> : null

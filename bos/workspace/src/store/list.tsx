@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react'
 import { Ahead } from '../stock/ahead.tsx'
 import { Button, SearchInput, SegmentedControl, StateNotice, formatNumber } from '@siso-blocks/bos/ui'
 import { DataTable, FilterGroup, FilterMenu, HelpNote, usePageBar, type DeskColumn } from '@siso-blocks/bos/desk'
+import { Make } from '../base/make.tsx'
 import { count, go, words } from '../base/words.ts'
 import { plainCodeOf } from '../goods/table.tsx'
 import { Shelves, type Layout } from './shelves.tsx'
@@ -34,7 +35,7 @@ function Left({ one, t }: { one: Lying; t: Said }) {
 function columnsFor({ stores, costs, all }: Stock, visible: readonly Lying[], t: Said): DeskColumn<Lying>[] {
   const open = openStores(stores), split = open.length > 1, month = visible.some((one) => one.month !== undefined)
   return [
-    { id: 'name', header: t.product, value: (one) => one.name, cell: (one) => <Two picture={one.thing.pictures[0] ?? ''} top={one.name} under={[plainCodeOf(one), one.brand].filter(Boolean).join(' · ')} /> },
+    { id: 'name', header: t.product, value: (one) => one.name, cell: (one) => <Two picture={one.thing.pictures[0] ?? ''} top={one.name} under={<Make name={one.brand} after={plainCodeOf(one)} />} /> },
     ...(split ? [...open.map((store): DeskColumn<Lying> => ({ id: `in-${store.id || 'main'}`, header: store.name, numeric: true, sortable: true, priority: 3, value: (one) => one.at.get(store.id) ?? 0, cell: (one) => <span className="text-muted-foreground">{formatNumber(one.at.get(store.id) ?? 0)}</span> })),
       ...(all.some((one) => one.way) ? [{ id: 'way', header: t.onWay, numeric: true, sortable: true, priority: 3 as const, value: (one: Lying) => one.way, cell: (one: Lying) => <span className="text-muted-foreground">{formatNumber(one.way)}</span> }] : [])] : []),
     { id: 'level', header: t.left, numeric: true, sortable: true, phone: 'end', value: (one) => one.level ?? null, cell: (one) => <Left one={one} t={t} /> },

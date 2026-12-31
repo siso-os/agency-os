@@ -4,6 +4,7 @@ import { GroupRow, RemoveVariant, useVariantRows } from './group-row.tsx'
 import { minorDigits } from '@siso-blocks/bos'
 import { Check } from 'lucide-react'
 import { SearchInput } from '@siso-blocks/bos/ui'
+import { Make } from '../base/make.tsx'
 import { useHouse } from '../base/box.ts'
 import { to } from '../base/words.ts'
 import { money } from '../fields/values.ts'
@@ -30,7 +31,7 @@ export function Rows({ things, onOpen, ticked, onTick }: { things: Thing[]; onOp
       {rows.slice(0, until).map((one, n) => 'members' in one ?
         <li key={one.key}><GroupRow group={one} toggle={toggle}/></li> : (
         <li key={one.id} className={members.has(one.id)?'gd-variant':undefined} data-on={ticked?.has(one.id) || undefined}><button type="button" aria-pressed={ticked ? ticked.has(one.id) : undefined} onClick={() => (ticked ? turn(one.id) : onOpen(one.id))}>
-          {ticked ? <i aria-hidden="true">{ticked.has(one.id) ? <Check /> : null}</i> : null}<Picture src={one.pictures[0]} small soon={n < 9} /><span><b>{members.has(one.id) ? kindSays(one, members.get(one.id)) : one.name}</b><small>{[one.brand || one.group, one.missing.length ? `${t.lacks}: ${one.missing.map((need) => t[need]).join(', ')}` : ''].filter(Boolean).join(' · ')}</small></span>
+          {ticked ? <i aria-hidden="true">{ticked.has(one.id) ? <Check /> : null}</i> : null}<Picture src={one.pictures[0]} small soon={n < 9} /><span><b>{members.has(one.id) ? kindSays(one, members.get(one.id)) : one.name}</b><small><Make name={one.brand || one.group} after={one.missing.length ? `${t.lacks}: ${one.missing.map((need) => t[need]).join(', ')}` : undefined} /></small></span>
           <span><b>{one.price === undefined ? t.ask : money(one.price / 10 ** minorDigits(one.currency), one.currency, one.currency === house.currency, true)}</b><small data-state={one.state}>{leftSays(one, t)}</small></span>
         </button>{members.has(one.id) && !ticked && <RemoveVariant one={one}/>}</li>
       ))}

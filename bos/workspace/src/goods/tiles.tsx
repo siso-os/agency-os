@@ -5,6 +5,7 @@ import { daysFrom } from '../stock/shelf.ts'
 import { minorDigits } from '@siso-blocks/bos'
 import { formatNumber } from '@siso-blocks/bos/ui'
 import { useAll, useBox, useHouse } from '../base/box.ts'
+import { Make } from '../base/make.tsx'
 import { dayKey, dayWords, money } from '../fields/values.ts'
 import { fill } from '../store/words.ts'
 import type { Need, Thing } from './list.ts'
@@ -48,7 +49,7 @@ export function Tiles({ things, onOpen, ticked, onTick }: { things: Thing[]; onO
       picture: <ThingPicture first src={one.pictures[0]} name={one.name} />,
       state: status, who: size === 'open' && one.code ? <span>{one.code}</span> : null,
       sum: one.price === undefined ? t.ask : money(one.price / 10 ** minorDigits(one.currency), one.currency, one.currency === house.currency, true),
-      line: one.brand, compactLine: <>{one.brand && one.brand + ' · '}{status}</>,
+      line: one.brand ? <Make name={one.brand} /> : undefined, compactLine: <Make name={one.brand} after={status} />,
       facts: <><Movement one={one} buying={buying} />{one.words && <span>{one.words}</span>}<span>{one.online ? t.online : t.off}</span></>,
       onVisit: () => onOpen(one.id),
       act: phone && size === 'row' ? undefined : order,

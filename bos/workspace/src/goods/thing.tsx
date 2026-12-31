@@ -25,6 +25,7 @@ import { Fact, Write, canType } from './box.tsx'
 import { DealNote, DealSheet, Deals } from '../goods-prices/deal.tsx'
 import { useDealT } from '../goods-prices/deal-words.ts'
 import { late } from '../base/late.ts'
+import { Make } from '../base/make.tsx'
 import { AfterGoods, OnShelf } from '../after/on-goods.tsx'
 import { Goes } from './goes.tsx'
 import { KindRow, Kinds } from './kinds.tsx'
@@ -93,7 +94,7 @@ function Whole({ one, all, need }: { one: Thing; all: Thing[]; need?: Need }) {
       <section className="gt-top">
         <Look one={one} may={edit(at(sell.picture))} />
         <div>
-          <p>{[one.brand, one.group].filter(Boolean).join(' · ') || h.noBrand}</p>
+          <p>{one.brand || one.group ? <Make name={one.brand} after={one.group} /> : h.noBrand}</p>
           <Name one={one} may={edit(one.table.fields[0])} />
           <Price one={one} may={edit(at(sell.price))} start={need === 'price'} />
           <DealNote one={one} price={one.prices[0]!} />

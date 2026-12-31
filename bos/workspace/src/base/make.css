@@ -1,0 +1,5 @@
+/* origin: siso build. A maker's logo in a line of words. It keeps its own colours, so in the dark setting it stands on white. */
+@layer app {
+  .ws-maker { display: inline-block; max-inline-size: none; vertical-align: middle; object-fit: contain; }
+  [data-mode='dark'] .ws-maker { box-sizing: content-box; padding: 2px 5px; border-radius: var(--sys-radius-chip); background: white; }
+}

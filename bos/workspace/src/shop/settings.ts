@@ -35,7 +35,11 @@ export type CardLook = (typeof CARDS)[number]
 export const HOME = ['top', 'seen', 'banner', 'tiles', 'deals', 'rooms', 'groups', 'brands'] as const
 export type HomePart = (typeof HOME)[number]
 
+/** A website the house has already, that stands in front instead of this shop: its first page in each language, and what comes after that for one thing, the
+ *  basket and the checkout. What is not said has no button. */
+export interface OwnWeb { at: Said; thing?: string; basket?: string; checkout?: string }
 export interface Shopfront {
+  own?: OwnWeb
   availability?: import('./availability.ts').Policy & { reviewed: string }
   searchWords?: Partial<Record<Lang, { synonyms?: string; ignore?: string }>>
   /** Only on a further shop of the same house: its place at the address of the house (`/shops/<slug>/`). The main one has none (`shops.ts`). */ slug?: string

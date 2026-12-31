@@ -10,6 +10,7 @@ import { LookTable } from '../base/records.tsx'
 import { to } from '../base/words.ts'
 import { GoodSheet } from './good.tsx'
 import { Top, Two } from '../base/list.tsx'
+import { Make } from '../base/make.tsx'
 import { pictureOf } from '../buying/find.ts'
 import type { PriceRun } from '../prices/door.ts'
 import { OurPrices, PricesDone } from './our-prices.tsx'
@@ -28,7 +29,7 @@ type Stock = '' | 'gone' | 'rest'
 const ranOut = (one: Good) => !!one.row && one.own !== undefined && one.own <= 0
 
 const columnsFor = (t: T, may: May, picture: (row: string) => string, ours: Ours, cents: (row: string) => number | undefined, sells: (row: string) => string | undefined, onOpen: (id: string) => void): DeskColumn<Good>[] => { const own = ours === 'matched'; return [
-  { id: 'name', header: t.item, width: '24rem', value: (one) => one.name, cell: (one) => (one.row ? <Two picture={picture(one.row)} top={one.name} under={<>{[one.code, one.brand].filter(Boolean).join(' · ')}{own && sells(one.row) ? <span className="md:hidden"> · {t.sellsFor} {sells(one.row)}</span> : null}</>} /> : <span className={ours === 'all' ? 'ws-sup-their' : undefined}><Two top={one.name} under={`${one.code} · ${t.notOurs}`} /></span>) },
+  { id: 'name', header: t.item, width: '24rem', value: (one) => one.name, cell: (one) => (one.row ? <Two picture={picture(one.row)} top={one.name} under={<><Make name={one.brand} after={one.code} />{own && sells(one.row) ? <span className="md:hidden"> · {t.sellsFor} {sells(one.row)}</span> : null}</>} /> : <span className={ours === 'all' ? 'ws-sup-their' : undefined}><Two top={one.name} under={`${one.code} · ${t.notOurs}`} /></span>) },
   { id: 'who', header: t.supplier, priority: 3, phone: 'sub', sortable: false, value: (one) => one.theirs[0]?.who ?? '', cell: (one) => <Who good={one} money={may.money} /> },
   { id: 'left', header: t.theyHave, numeric: true, phone: 'end', value: (one) => one.theirs.find((each) => each.here && !each.old)?.line.left ?? null, cell: (one) => <Left good={one} own={own} /> },
   ...(own ? [{ id: 'own', header: t.yourStock, numeric: true, priority: 2, value: (one) => one.own ?? null, cell: (one) => (one.own === undefined ? <span className="text-muted-foreground">—</span> : <span className={one.own <= 0 ? 'text-warn' : 'text-muted-foreground'}>{formatCount(one.own)}</span>) }] satisfies DeskColumn<Good>[] : []),

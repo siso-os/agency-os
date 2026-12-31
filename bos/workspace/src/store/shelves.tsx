@@ -4,6 +4,7 @@ import { LayoutGrid, List, Table2 } from 'lucide-react'
 import { Button, NumberBand, Thing, formatNumber, type NumberSelection, type ThingSize } from '@siso-blocks/bos/ui'
 import { ClaySpot } from '../base/art.tsx'
 import { useAll, useBox, useHouse } from '../base/box.ts'
+import { Make } from '../base/make.tsx'
 import type { Buy } from '../base/model.ts'
 import { ThingPicture } from '../base/thing-picture.tsx'
 import { count, go, to } from '../base/words.ts'
@@ -90,7 +91,7 @@ export function Shelves({ all, filtered, scope, reset, tools, table, layout, sho
               picture={<ThingPicture first src={one.thing.pictures[0]} name={one.name} />}
               sum={<span className={one.level !== undefined && one.level <= 0 ? 'text-crit' : undefined}>{left}</span>}
               state={note} compactLine={note}
-              line={size === 'row' ? [one.brand, one.code].filter(Boolean).join(' · ') : t.reserved + ' ' + formatNumber(one.held) + ' · ' + formatNumber(one.coming) + ' ' + t.coming}
+              line={size === 'row' ? <Make name={one.brand} after={one.code} /> : t.reserved + ' ' + formatNumber(one.held) + ' · ' + formatNumber(one.coming) + ' ' + t.coming}
               facts={<Facts one={one} name={group.name} orders={arrivals} />}
               menu={can && (pending ? pending.product === one.id : single || size === 'open') ? <OrderMore group={group} product={one.id} saved={draft} save={save} strong={size === 'open'} /> : null} />
           })}</div>

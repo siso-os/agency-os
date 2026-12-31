@@ -7,6 +7,7 @@ import { formatCount, getLocale } from '@siso-blocks/bos/ui'
 import { Two } from '../base/list.tsx'
 import { pictureOf } from '../buying/find.ts'
 import { useBox, useHouse } from '../base/box.ts'
+import { Make } from '../base/make.tsx'
 import { sum } from '../base/money-say.ts'
 import { gtin } from './match/codes.ts'
 import { colourName, kindName } from './match/known.ts'
@@ -51,7 +52,7 @@ export function Sides({ one, row, work, money, short }: Beside) {
     <div className="grid gap-3">
       <div className="ws-sup-pair">
         {short ? null : <div><small>{t.theirs}</small><Two who={one.who} top={line.name || line.code} under={`${line.code} · ${one.who}`} /></div>}
-        {ours && !short ? <div><small>{t.mine}{like ? <span> · {fill(t.alike, { n: like })}</span> : null}</small><Two picture={pictureOf(box, ours.id)} top={ours.name} under={[ours.codes[0], ours.brand].filter(Boolean).join(' · ')} /></div> : null}
+        {ours && !short ? <div><small>{t.mine}{like ? <span> · {fill(t.alike, { n: like })}</span> : null}</small><Two picture={pictureOf(box, ours.id)} top={ours.name} under={<Make name={ours.brand} after={ours.codes[0]} />} /></div> : null}
         {short ? <p>{line.name}{like ? <small> · {fill(t.alike, { n: like })}</small> : null}</p> : null}
       </div>
       {rows.length ? <table className="ws-sides" aria-label={t.twoSides}>

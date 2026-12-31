@@ -207,7 +207,7 @@ export interface House {
   /** Everything else that is the same on each of its papers (`print/`): the size, the tax number, a line at the foot, and a colour other than that of the look. */
   paper?: { size?: 'A4' | 'Letter'; tax?: string; foot?: string; ink?: string }
   /** Its logo, the letters of its headings, the ground of the frame round the page, how its icons are drawn, whether they move, and whether UI sounds play. */
-  logo?: Logo; letters?: Letters; frame?: Frame; icons?: Icons; corners?: Corners; spacing?: Spacing; sheet?: SheetOf; glow?: Glow; faces?: Faces; /** A business's other colour (`#f2b705`). */ second?: string
+  logo?: Logo; letters?: Letters; frame?: Frame; icons?: Icons; corners?: Corners; spacing?: Spacing; sheet?: SheetOf; glow?: Glow; faces?: Faces; /** A business's other colour (`#f2b705`). */ second?: string; /** The logos of the makers whose goods it sells, by their name in small letters: where the picture lies, and how many times as wide as it is high (`base/make.tsx`). */ makes?: Record<string, { url: string; wide: number }>
   /** Who looks after how this looks, when that is not the business itself: nobody here changes it then (`own/style.json`). */ keeps?: string; /** The style file it has taken in already. */ styled?: string; iconsMove?: boolean; sounds?: boolean
   /** Nobody here speaks to the app: an owner switched that off (`ask/voice.tsx`). */ hears?: false
   /** Which icon of it was drawn last, for a phone's home screen (`server/app.ts`). The server writes it. */

@@ -2,9 +2,9 @@
 // to pay and the shelves it sells from. The main one stands at "/s/", a further one at "/shops/<slug>/", and any of them may have an address
 // of its own on the web, where nothing but the shop answers.
 import type { World } from '../base/line.ts'
-import type { House, Site } from '../base/model.ts'
+import type { House, Lang, Site } from '../base/model.ts'
 import { fold } from '../base/fold.ts'
-import type { Shopfront } from './settings.ts'
+import { said, type Shopfront } from './settings.ts'
 
 type Here = Pick<World, 'all'>
 export const MAIN = '/s', MORE = '/shops'
@@ -60,3 +60,12 @@ export function slugFor(here: Here, name: string): string {
 /** What a further shop begins with: how the house sells and is paid is the same until somebody changes it; what it wears is its own. */
 const SAME = ['langs', 'areas', 'places', 'hours', 'ways', 'closes', 'pays', 'bank', 'scan', 'seller', 'asks', 'ahead', 'counts', 'back', 'ask', 'sizes', 'remembers'] as const
 export const startsWith = (main: Shopfront | undefined): Shopfront => Object.fromEntries(SAME.flatMap((key) => (main?.[key] === undefined ? [] : [[key, main[key]]])))
+/** The address of a website as somebody types it: also without what stands before it. */
+export const webAt = (typed: string) => (/^\/(?!\/)/.test(typed) ? typed : `https://${typed.replace(/^(https?:)?\/\//i, '')}`)
+/** Every page of the house's own website, by which one it is. Nothing where none is said, or where it is no address of a page. */
+export function ownPages(shop: Shopfront | undefined, lang: Lang): { first: string; thing?: string; basket?: string; checkout?: string } | undefined {
+  const own = shop?.own, first = said(own?.at, lang)
+  if (!own || !/^(https:\/\/|\/(?!\/))[^\s"'<>]*$/i.test(first)) return undefined
+  const after = (more: string | undefined) => (more?.trim() ? `${first.replace(/\/+$/, '')}/${more.trim().replace(/^\/+/, '')}` : undefined)
+  return { first, thing: after(own.thing), basket: after(own.basket), checkout: after(own.checkout) }
+}
