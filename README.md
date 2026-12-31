@@ -4,6 +4,8 @@ Agency OS is a modular workspace and block kit for running a business on softwar
 
 ![The home page of Agency OS for a made-up café: what needs doing first, today's sales, this month, overdue debts, and what waits for a yes](.github/assets/hero.webp)
 
+**[Open the demo](https://agency-os-main.siso-show.pages.dev/workspace)**: a made-up business to click through. It runs in your browser, with nothing to install and no account.
+
 ## Start in three commands
 
 Requires Node.js 22.13+.
