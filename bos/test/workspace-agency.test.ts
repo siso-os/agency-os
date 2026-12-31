@@ -29,9 +29,9 @@ for (const lang of ['en', 'vi'] as const) it(`opens in ${lang}: one owner, a lea
   const house = held.house![0]!
   expect(house.me).toBe('iris')
 
-  // Shop pages off; agency pages on
-  for (const id of ['marketing', 'adverts', 'bank', 'till', 'goods', 'stock', 'haravan']) expect(isOn(house, id), id).toBe(false)
-  for (const id of ['pay', 'daily', 'flow', 'ways', 'docs', 'checks', 'outside', 'files', 'profit', 'orders']) expect(isOn(house, id), id).toBe(true)
+  // Shop pages off; agency pages on, its money among them: who owes, the cash book and the bank
+  for (const id of ['marketing', 'adverts', 'till', 'goods', 'stock', 'haravan']) expect(isOn(house, id), id).toBe(false)
+  for (const id of ['debts', 'cash', 'bank', 'pay', 'daily', 'flow', 'ways', 'docs', 'checks', 'outside', 'files', 'profit', 'orders']) expect(isOn(house, id), id).toBe(true)
 
   // Seven guides (one with open amend, at least one unread) and six non-way docs with covers
   const docs = held.doc ?? []
@@ -209,14 +209,14 @@ it('keeps pay, money, day reports, cases, checklists, outside and files alive an
       expect(todayRounds, when).toHaveLength(4)
       expect(todayRounds.filter((one) => !one.done && Object.keys(one.answers).length > 0).length, when).toBeGreaterThanOrEqual(3)
 
-      // Money papers: almost all paid bills carry a paper, leaving only 2-3 small bills without one (under £2,500 total)
+      // Money papers: almost all paid bills carry a paper, leaving only 1-3 small bills without one (under £2,500 total). What the bank took for itself stands on its statement and needs none
       const fromPaper = askedFrom(world, today), shown = shownIn(world, today)
       const missingPapers = (held.bill ?? []).flatMap((one) => {
         if (one.state !== 'paid' || (one.paid ?? today) < fromPaper) return []
         const st = settledOf(world, one, shown)
         return st.missing ? [{ id: one.id, cents: st.cents }] : []
       })
-      expect(missingPapers.length, `${when} missing papers`).toBeGreaterThanOrEqual(2)
+      expect(missingPapers.length, `${when} missing papers`).toBeGreaterThanOrEqual(1)
       expect(missingPapers.length, `${when} missing papers`).toBeLessThanOrEqual(3)
       expect(missingPapers.reduce((n, one) => n + one.cents, 0), `${when} missing paper sum`).toBeLessThan(250_000)
 

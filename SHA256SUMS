@@ -403,6 +403,7 @@
 093bfe353628fcb389be055383c336979452481dd284d49397972cb37e00779a  shelf/vendor/chartslibraryui/charts/burndown-chart.tsx
 0956f70b1058cd4977e0c2936227fb092f8d52eef17b9d32f0f2a7feb16b1b09  bos/workspace/src/templates/kept/supplier-quality.json
 09592ffefa6512b68dd7aa9031bc50d5d39cfcc9da08288f5eb1f9d236baca66  shelf/vendor/reui/licences/reui.txt
+0963e8702bd7d509b093a6900a0d37c65d7b866afc19faae2cb81c9f8c56bad6  bos/test/workspace-agency.test.ts
 0968829db1fd1ea64794481ef8813fd8877d543617b66a3cb83acbe5d8887a95  bos/workspace/src/punch/stroke.test.ts
 096abbf251b1ab03284adb63283d19957993fd2f6d7d829a7a85ddab543cfa86  bos/src/together/unit-notes/00000002-946a022c-2abc-436f-bd43-ec0d4f81d04b.json
 096b1c7d2a0288b1a2b97ca9273e2b5d2b5111bf72925ef58093e6e8206237ae  bos/test/workspace-studio-edit.test.ts
@@ -7660,7 +7661,6 @@ b135e817d0c8a0cee05b186fe6d8ccc01807c4630d37927ceba76c88f616b87c  sheets/migrati
 b13d287a79d292fb092aff4aacd34aa541faa7209dee53ce792cb6ac6ae43390  ui/src/use-host.ts
 b13f29d0bda8cdc72e7c7d824e84711bdc99c45223b9e0470e94fe55da3f0059  bos/workspace/src/voice/faces.tsx
 b143e95bf454641e47aec91e3a13793463466f4eef43d8aababd6f3e9caa78d7  bos/workspace/src/inbox/owe.ts
-b14bf656f1097efa98ca674f58c342fb2617b5f411603fe46687140566c0a9a8  bos/test/workspace-agency.test.ts
 b14bf6f2d3c9683c23cb8e403704e9244107b394d0f5a7a811f9a7873b411367  bos/src/scenery/clay/toolkit-box.webp
 b14f203dc86c8257c2d2a5ab769c9a3a638fa4a4f515774814149c91730dcb00  bos/workspace/src/wires/email.ts
 b15c59abc9520630312d2e66401919b6659549dd0090d13444bf82915482fec3  bos/workspace/src/retainer/days.ts
