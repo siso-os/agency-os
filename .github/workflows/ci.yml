@@ -211,6 +211,7 @@ jobs:
         env:
           PART: ${{ matrix.part }}
           CLIENT_CHECK_MODULES: ${{ github.workspace }}/node_modules
+          TESTED_ELSEWHERE: 'bos/test/adr0032-*'
           # The first version of this repository: a test makes an app from it and gives it today's update. A copy without this history leaves that test out.
           FIRST_PUBLIC: ${{ github.repository == 'siso-os/agency-os' && '6282b9149c077f2241972c71a0f8087181134a77' || '' }}
         run: npm test -- --project blocks bos/test/ bos/workspace/src/ --shard="$PART/12" --maxWorkers=2
@@ -235,6 +236,9 @@ jobs:
           cd "$RUNNER_TEMP/my-shop"
           npm install --no-audit --no-fund
           npm run build
+      # How fast it answers while ten people save. Beside another test's browser the same code took a second (31 Dec 2026), so here it has the machine to itself.
+      - name: Speed, with nothing else on this machine
+        run: npm test -- --project blocks bos/test/adr0032- --maxWorkers=1
 
   all:
     if: always()
