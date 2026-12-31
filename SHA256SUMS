@@ -114,7 +114,6 @@
 02a19e258acece3cdfba3428510b5666ff0be56e496326dad85d95af7b7765cb  bos/workspace/src/own/unit.json
 02a5ce98dad963dcad5b1dd267241c67a968b4274b4b597e97915b9a4c53ca52  shelf/vendor/goodui/goodui/activity-heatmap.tsx
 02a75b90a6d3c694eeb0861c03a8a47eae83e68cba150013e057542d6eb43bc1  bos/workspace/src/chat/told.ts
-02a99a28b89a2e8fefa1186c1aeb7264f193fee6c3907135b163203a8f80dd95  bos/workspace/.upstream-graft.json
 02ab902cfdf5af6c8e8a1cf54a3382d0ecc43164280722824ad4f56721ba2575  bos/workspace/src/sample/agency/drive/kit-lights.webm
 02acdcd9164ec921e268589184c9a35c14221347b4773743a626950aeab5665c  bos/workspace/src/claims/claims.css
 02c5c86d10c3e41a60b3badfd72e8fd14d044eb52180dd5b8957a9254139d657  bos/test/stage.test.ts
@@ -1197,6 +1196,7 @@
 1aaab5da832aadde134385c465f651cc9a92d1c858b1cde128c3cd2778d16fb4  bos/workspace/src/today/unit-notes/00000004-72b45a40-9815-4ca9-b18b-950a1c4550b5.json
 1ab0c7f6800615f9b81cffc3343a1866daf7598f275e65253ef53f647e8361fb  bos/workspace/src/flow/from-thread.tsx
 1ab62cedfe6b99b770b7ddce3142968e5118960ab75b61db79b2d8d6d4a9132c  shelf/vendor/drift-ui/ui/popover.tsx
+1aba5a03e7b74d0bde35fd79b51d8ad421844c1a06d1519340c88cdc5e485728  bos/workspace/.upstream-graft.json
 1ad2a21be99e79c00771f524c3577e80eddb5b02cfa376151fbdeb3a9cdd3c9c  bos/workspace/src/shop/page.tsx
 1ada25ecec981cfab77aa457c1631f1882423f81f6fcfac552a08e5202bc5e38  bos/workspace/src/goods/words.ts
 1ade5283abc5117c2f5581f2a99632b9e002f8fd645db0c88df2d398c71d1a14  bos/src/backdrops/demos.tsx
