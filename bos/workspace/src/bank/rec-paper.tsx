@@ -2,10 +2,10 @@
 // thing to do about it. What nothing shows cannot be matched plainly: it is let through with a day and a reason, here.
 import { useState } from 'react'
 import { ArrowLeft } from 'lucide-react'
-import { Face } from '@siso-blocks/bos'
 import { Button, DateField, Field, Textarea, toDateKey, useToast } from '@siso-blocks/bos/ui'
 import { Line, Lines } from '@siso-blocks/bos/desk'
 import { useBox, useHouse, usePeople } from '../base/box.ts'
+import { ContactFace } from '../base/bust.tsx'
 import { NotHere } from '../base/nothing.tsx'
 import { go, to } from '../base/words.ts'
 import { inDays } from '../money/sums.ts'
@@ -30,7 +30,7 @@ export function PaperPage({ one, letting }: { one: Paper | undefined; /** Its fo
   return (
     <article className="ws-rec-paper">
       {back}
-      <header>{one.who ? <Face name={one.who} size={56} /> : null}<div><h2>{one.who || one.number}</h2><p>{[one.who ? one.number : '', day(one.day), t[one.sold]].filter(Boolean).join(' · ')}</p></div><strong>{sum(one.worth)}</strong></header>
+      <header>{one.who ? <ContactFace name={one.who} size={56} /> : null}<div><h2>{one.who || one.number}</h2><p>{[one.who ? one.number : '', day(one.day), t[one.sold]].filter(Boolean).join(' · ')}</p></div><strong>{sum(one.worth)}</strong></header>
       <p className="ws-rec-stand"><b className={tone === 'crit' ? 'text-crit' : tone === 'action' ? 'ws-rec-new' : undefined}>{t[key]}</b> {why(one)}</p>
       {one.pieces.length ? <Lines label={t.pieces2}>{one.pieces.map((each) => <Line key={`${each.of}/${each.id}`} name={`${each.none ? t[`is_${each.none}`] : each.way ? t[each.way] : t.pAll}, ${day(each.day)}`} hint={pieceSays(t, each, name, account)} value={<b className="tabular-nums">{sum(each.cents)}</b>} />)}</Lines> : <p className="ws-rec-says">{t.nothingPaid}</p>}
       {one.owes || one.diff ? <dl className="ws-rec-rest2">{one.owes ? <div><dt>{t.left}</dt><dd>{sum(one.owes)}</dd></div> : null}{one.diff ? <div><dt>{t.diff}</dt><dd className={one.diff < 0 ? 'text-crit' : undefined}>{sum(one.diff)}</dd></div> : null}</dl> : null}

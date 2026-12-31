@@ -2,10 +2,10 @@
 // repeats/ended, repeats/new, repeats/<id>.
 import { useMemo, useState } from 'react'
 import { Plus } from 'lucide-react'
-import { Face } from '@siso-blocks/bos'
 import { SearchInput } from '@siso-blocks/bos/ui'
 import { useAll, useBox, useHouse } from '../base/box.ts'
 import { billSum } from '../base/bill-sum.ts'
+import { ContactFace } from '../base/bust.tsx'
 import { Do } from '../base/do.tsx'
 import { TONE } from '../base/glyph.tsx'
 import { PageTabs, Top } from '../base/list.tsx'
@@ -60,7 +60,7 @@ function Row({ one, late, today }: { one: Repeat; late: number; today: string })
   const t = useT(), { lang } = useHouse(), sum = useSum(one.currency), last = one.steps.at(-1)
   return (
     <li><a href={to('repeats', one.id)} data-is={one.state}>
-      <span className="ws-faced"><Face name={one.who} size={40} /><span className="ws-duo"><span>{one.who}</span><span>{one.lines.map((line) => line.words).join(', ')}</span></span></span>
+      <span className="ws-faced"><ContactFace name={one.who} size={40} /><span className="ws-duo"><span>{one.who}</span><span>{one.lines.map((line) => line.words).join(', ')}</span></span></span>
       <span className="ws-duo"><span>{one.state === 'on' ? put(t.next, { day: daySays(lang, one.next, today) }) : one.state === 'rest' ? t.rests : put(t.endedOn, { day: daySays(lang, new Date(last?.at ?? one.at).toISOString().slice(0, 10), today) })}</span>{late ? <span className="ws-rep-late" style={TONE.crit}>{put(t.late, { n: late })}</span> : <span>{one.state === 'rest' ? last?.why ?? rhythmSays(t, lang, one.every, one.from) : rhythmSays(t, lang, one.every, one.from)}</span>}</span>
       <span className="ws-rep-much"><b>{sum(billSum(one).net)}</b><small>{t[`each_${one.every}`]}</small></span>
     </a></li>

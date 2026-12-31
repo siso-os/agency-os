@@ -7,12 +7,13 @@ import { go, words } from '../base/words.ts'
 import { moveThread, neighbour, sameTurn } from './flow.ts'
 import { putLater, type Plan } from './later.ts'
 import { heapOf } from './heap.ts'
+import { letBack, sendAway } from './unwanted.ts'
 
 const useT = words({
-  needs: 'Needs you', done: 'Done', mine: 'Reminder set for you', later: 'Put aside for everybody', open: 'Reopened', undo: 'Undo', back: 'Undone', wait: 'Saving…', failed: 'Couldn’t save', offline: 'Waiting for a connection',
+  needs: 'Needs you', done: 'Done', away: 'Not for us', let: 'Back with the customers', mine: 'Reminder set for you', later: 'Put aside for everybody', open: 'Reopened', undo: 'Undo', back: 'Undone', wait: 'Saving…', failed: 'Couldn’t save', offline: 'Waiting for a connection',
   changed: 'Conversation changed. Review it first.', sending: 'Sending shortly', queued: 'Queued for delivery', review: 'Review',
 }, {
-  needs: 'Cần bạn', done: 'Xong', mine: 'Đã đặt lời nhắc riêng', later: 'Đã để sau cho mọi người', open: 'Đã mở lại', undo: 'Hoàn tác', back: 'Đã hoàn tác', wait: 'Đang lưu…', failed: 'Không lưu được', offline: 'Đang chờ kết nối',
+  needs: 'Cần bạn', done: 'Xong', away: 'Không phải khách', let: 'Đã đưa lại vào khách', mine: 'Đã đặt lời nhắc riêng', later: 'Đã để sau cho mọi người', open: 'Đã mở lại', undo: 'Hoàn tác', back: 'Đã hoàn tác', wait: 'Đang lưu…', failed: 'Không lưu được', offline: 'Đang chờ kết nối',
   changed: 'Cuộc trò chuyện đã thay đổi. Hãy xem lại.', sending: 'Sắp gửi', queued: 'Đã xếp hàng gửi', review: 'Xem lại',
 })
 type Status = { text: string; undo?: () => void; review?: string; sending?: string }
@@ -30,11 +31,9 @@ export function useFlow(id: string | undefined, now: number) {
     const next = neighbour(list, one.id, direction.current)
     if (id || document.querySelector('.ws-inbox-talk')?.checkVisibility?.()) visit(next)
   }
-  const move = (one: Thread, list: Thread[], until?: number, selected = true, mine = false) => {
-    const token = begin(), reverse = moveThread(box, one, until, mine)
-    if (!reverse) { show({ text: box.source.line?.since() != null ? t.offline : t.changed }); return }
-    const reopen = !until && heapOf(one, now) === 'done'
-    if (selected && !reopen) advance(one, list)
+  /** One change to a conversation, said below it, with a way back where there is one. */
+  const act = (one: Thread, verb: string, reverse: () => boolean) => {
+    const token = serial.current
     show({ text: t.wait })
     const saved = async (text: string, undo?: () => void) => {
       const result = await box.settled()
@@ -42,12 +41,27 @@ export function useFlow(id: string | undefined, now: number) {
       if (result.state === 'refused') show({ text: t.failed, review: one.id })
       else show({ text: result.state === 'waiting' ? t.offline : text, undo })
     }
-    const verb = until ? mine ? t.mine : t.later : reopen ? t.open : t.done
     void saved(verb + ' · ' + one.who.name, () => {
       if (!reverse()) { show({ text: t.changed }); return }
       if (id === one.id) visit(one)
       show({ text: t.wait }); void saved(t.back)
     })
+  }
+  const move = (one: Thread, list: Thread[], until?: number, selected = true, mine = false) => {
+    begin()
+    const reverse = moveThread(box, one, until, mine)
+    if (!reverse) { show({ text: box.source.line?.since() != null ? t.offline : t.changed }); return }
+    const reopen = !until && heapOf(one, now) === 'done'
+    if (selected && !reopen) advance(one, list)
+    act(one, until ? mine ? t.mine : t.later : reopen ? t.open : t.done, reverse)
+  }
+  /** Not for us, or back among the customers. */
+  const judge = (one: Thread, list: Thread[]) => {
+    begin()
+    const reverse = one.unwanted ? letBack(box, one) && (() => !!sendAway(box, box.one('thread', one.id)!)) : sendAway(box, one)
+    if (!reverse) { show({ text: t.changed }); return }
+    if (!one.unwanted) advance(one, list)
+    act(one, one.unwanted ? t.let : t.away, reverse)
   }
   const send = (one: Thread, list: Thread[]): QueueSend => (run, restore, plan) => {
     const token = begin(), me = box.me
@@ -80,5 +94,5 @@ export function useFlow(id: string | undefined, now: number) {
     const next = one && neighbour(list, one.id, by)
     if (next) { direction.current = by; visit(next) }
   }
-  return { status, bar, t, stopped, move, send, step, reset: () => { stop(false); direction.current = 1 } }
+  return { status, bar, t, stopped, move, judge, send, step, reset: () => { stop(false); direction.current = 1 } }
 }

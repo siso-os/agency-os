@@ -21,6 +21,8 @@ export const writes: WritesFor<typeof inbox> = {
     if (!same(was?.giftQuote, now.giftQuote) || (was?.giftQuote && now.page?.on)) return 'server'
     if (!ownKey(me, was?.read, now.read) || !ownKey(me, was?.typing, now.typing)) return 'name'
     if (now.putAsideBy && now.putAsideBy !== was?.putAsideBy && (now.putAsideBy !== me.id || now.state !== 'later')) return 'name'
+    if (me.agent && !same(was?.unwanted, now.unwanted)) return 'open'
+    if (now.unwanted && !same(was?.unwanted, now.unwanted) && (now.unwanted.by !== me.id || now.state !== 'done' || now.row)) return 'name'
     if (!was) return now.wire === 'pretend' || (now.wire === 'whatsapp' && !!now.who.phone && !now.heard && !now.since && !now.stop && !now.came && !now.line) || 'server'
     if (was.wire !== now.wire || was.made !== now.made || was.line !== now.line) return 'fixed'
     if (was.wire !== 'pretend' && !same(was.came, now.came)) return 'server'

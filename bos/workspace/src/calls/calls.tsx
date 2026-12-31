@@ -4,9 +4,10 @@ import { ListEnd } from '../base/work-ends.tsx'
 import { useMemo, useRef, useState, type ReactNode } from 'react'
 import { ArrowLeft, Check, Clock, Inbox, Mail, Phone, PhoneMissed, PhoneOff, SkipForward } from 'lucide-react'
 import { Button, DateBox, Input, Textarea, useToast } from '@siso-blocks/bos/ui'
-import { Face, useNow } from '@siso-blocks/bos'
+import { useNow } from '@siso-blocks/bos'
 import { usePhone } from '@siso-blocks/bos/desk'
 import { useAll, useBox, useHouse, useMe, usePeople } from '../base/box.ts'
+import { ContactFace } from '../base/bust.tsx'
 import { hrefOf } from '../base/links.ts'
 import { Two } from '../base/list.tsx'
 import type { Call, Lang } from '../base/model.ts'
@@ -79,7 +80,7 @@ function Card({ one, now, whose, onWent }: { one: Due; now: number; whose?: stri
   const link = (href: string, icon: ReactNode, label: ReactNode, rung = false) => <Button size="lg" className="ws-dial-ring" render={<a href={href} />} nativeButton={false} {...(rung ? { onClick: () => setAt('rung') } : {})}>{icon}{label}</Button>
   return (
     <article className="ws-dial" data-why={one.why} data-at={at}>
-      <header><Face name={one.name} size={phone ? 56 : 72} src={one.thread?.who.photo} /><div><h2>{door ? <a href={door}>{one.name}</a> : one.name}</h2>{under ? <p>{under}</p> : null}</div></header>
+      <header><ContactFace name={one.name} size={phone ? 56 : 72} src={one.thread?.who.photo} /><div><h2>{door ? <a href={door}>{one.name}</a> : one.name}</h2>{under ? <p>{under}</p> : null}</div></header>
       <p className="ws-dial-says">{weighed(reason(one, lang, now))}</p>
       {quote ? <blockquote>{quote}</blockquote> : null}
       {facts.length ? <dl>{facts.map(([name, line, day]) => <div key={name}><dt>{name}</dt><dd>{line}{day ? <small>{when(day)}</small> : null}</dd></div>)}</dl> : null}

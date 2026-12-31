@@ -38,6 +38,8 @@ const STOP = new Set(['stop', 'unsubscribe', 'huỷ', 'hủy', 'huy', 'dừng', 
 
 /** They wrote: it is our turn, whatever heap it was in. */
 export function heardFrom(box: Box, thread: Thread, turn: Turn) {
+  // Somebody who was put away is heard and wakes nobody. Since when they wait is kept, for the day they are let back.
+  if (thread.unwanted) { box.put('thread', { ...thread, since: thread.since ?? turn.at, heard: Math.max(thread.heard ?? 0, turn.at), at: Math.max(thread.at, turn.at), ...(STOP.has(bare(turn.words)) ? { stop: turn.at } : {}) }); return }
   const { until, putAsideBy: _by, returnedByReply: _back, stop, ...rest } = thread, said = bare(turn.words), end = STOP.has(said) ? turn.at : AGAIN.has(said) ? undefined : stop
   hearSigns(box, thread, turn)
   answeredEarly(box, thread, turn.at)
@@ -85,6 +87,8 @@ export async function arrive(box: Box, wire: Wire, mail: Omit<Mail, 'answer'>, l
       // From now on both of their names lead here, and a name they chose takes the place of a bare number.
       const thread: Thread = had ? { ...had, ...(desk ? { desk } : {}), ...(one.subject && !had.subject ? { subject: one.subject } : {}), ...(nextRefs ? { refs: nextRefs } : {}), who: { ...who, ...had.who, ...(who.phone && !had.who.phone ? { phone: who.phone } : {}), ...(who.user && had.who.user !== who.user ? { user: who.user } : {}), ...(name && (had.who.name === shown(had.who.phone) || had.who.name === had.who.handle) ? { name } : {}) } }
         : { id: newId(), wire, who: { ...who, name: name || (who.handle ? (wire === 'email' ? who.handle : `@${who.handle}`) : shown(who.phone)) || (vi ? 'Khách' : 'Visitor') }, state: 'open' as const, read: {}, at, made: now, ...((id) => (id ? { desk: id } : {}))(desk ?? whoseNew(box, clue, { row: known?.id, phone: who.phone })), ...(one.line ? { line: one.line } : {}), ...(known ? { row: known.id } : {}), ...(one.subject ? { subject: one.subject } : {}), ...(nextRefs ? { refs: nextRefs } : {}) }
+      // Whoever was put away stays so when they begin another talk.
+      const no = had || known ? undefined : talksWith(box, wire, one.who).find((each) => each.unwanted)?.unwanted
       const link = had ? undefined : codeIn(one.words, box.all('route')), touch = link ? touchOf(link, at) : one.touch
       const files = (one.files ?? []).map((file, n): string => {
         const own = `${id}-${n}`, kind = KINDS[file.type.split('/')[0]!]
@@ -95,7 +99,7 @@ export async function arrive(box: Box, wire: Wire, mail: Omit<Mail, 'answer'>, l
       }), to = byWire(one.to)?.id
       const safeHtml = one.html && one.html.length <= 24_000 ? one.html : undefined
       const turn: Turn = { id, thread: thread.id, way: 'in', by: '', at, words: one.words.slice(0, 8_000), from: one.id, ...(files.length ? { files } : {}), ...(to ? { to } : {}), ...(one.place ? { place: one.place } : {}), ...(one.card ? { card: one.card } : {}), ...(one.quoted ? { quoted: one.quoted.slice(0, 8_000) } : {}), ...(safeHtml ? { html: safeHtml, ...(one.remoteImages ? { remoteImages: one.remoteImages } : {}) } : {}), ...(one.auto ? { auto: true } : {}), ...(one.unsure ? { unsure: true } : {}) }
-      const tagged = touch ? { ...thread, came: cameAgain(thread.came, touch)! } : thread
+      const quiet: Thread = no ? { ...thread, unwanted: no, state: 'done' } : thread, tagged = touch ? { ...quiet, came: cameAgain(quiet.came, touch)! } : quiet
       // Auto-replies and bounces are kept in the thread for visibility, never reopening a closed thread or waking agents.
       if (one.auto && had) { box.put('thread', { ...tagged, at: Math.max(tagged.at, turn.at) }); box.put('turn', turn) }
       else { heardFrom(box, tagged, turn); box.put('turn', turn) }

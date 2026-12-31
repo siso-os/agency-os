@@ -1,6 +1,6 @@
 // origin: siso build. Every invoice and every bill, in one list like the other places have: what is on its way to us as one figure, half a year of in and
 // out beside it, and under it what is open, the late ones first. Which way the money goes, and what is late or a draft, stand behind "Filter".
-import { ChevronRight } from 'lucide-react'
+import { ChevronRight, Users } from 'lucide-react'
 import { type ReactNode, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { Button, SearchInput, StateNotice, dateFormat, formatNumber, getLocale, intlLocale, numberFormat } from '@siso-blocks/bos/ui'
 import { BarsPlot, useNow } from '@siso-blocks/bos'
@@ -105,7 +105,7 @@ function OpenBills() {
   const when = (one: Bill) => { const late = isLate(one), here = covered(one); return (
     <span className={paper === 'missing' ? 'text-warn' : late ? 'text-crit' : one.state === 'sent' && !here ? undefined : 'text-muted-foreground'}>{paper === 'missing' ? `${one.paid ? `${dayWords(one.paid)} · ` : ''}${proof.missing}` : paper ? turned.get(one.id) || proof.back : one.state === 'paid' ? `${t.paid} ${dayWords(one.paid)}` : here ? t.paid : late ? `${numberFormat(lang, { style: 'unit', unit: 'day', unitDisplay: 'long' }).format(daysLate(one, today))} ${t.days}` : one.state === 'sent' ? `${t.due} ${one.due === today ? t.today : dayWords(one.due)}` : t[one.state as 'draft' | 'void']}</span>) }
   const columns: DeskColumn<Bill>[] = [
-    { id: 'who', header: t.who, value: (one) => one.who, cell: (one) => <Two who={one.who} top={one.who || t.nobody} under={[...new Set([one.number, ...(one.lines[0]?.words || one.heap || '').split(' · ')])].filter(Boolean).slice(0, 3).join(' · ')} /> },
+    { id: 'who', header: t.who, value: (one) => one.who, cell: (one) => <Two who={one.who} {...(one.who && one.who === one.heap ? { mark: <Users /> } : {})} top={one.who || t.nobody} under={[...new Set([one.number, ...(one.lines[0]?.words || one.heap || '').split(' · ')])].filter(Boolean).slice(0, 3).join(' · ')} /> },
     { id: 'when', header: t.when, sortable: true, phone: 'sub', value: (one) => (one.state === 'paid' ? one.paid ?? one.sent : one.due), cell: when },
     { id: 'in', header: t.in, numeric: true, sortable: true, phone: 'end', value: (one) => (one.way === 'in' ? missing(one) : null), cell: (one) => (one.way === 'in' ? <b className="ws-money-sum tabular-nums" title={says(known(one), one.currency).why}>{says(known(one), one.currency).text}</b> : null) },
     { id: 'out', header: t.out, numeric: true, sortable: true, phone: 'end', value: (one) => (one.way === 'out' && !one.amountHidden ? missing(one) : null), cell: (one) => (one.amountHidden ? hiddenAmount(house.lang) : one.way === 'out' ? <span className="ws-money-sum tabular-nums" title={says(known(one), one.currency).why}>−{says(known(one), one.currency).text}</span> : null) },

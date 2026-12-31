@@ -412,7 +412,7 @@ export function payOf({ at, now, t, house, currency, people, held }: Agency): He
       id: `ag-bill-pay-${run.month}`,
       way: 'out',
       number: `PAY-${run.month}`,
-      who: t('Staff wages', 'Lương nhân sự'),
+      who: wagesHeap,
       heap: wagesHeap,
       lines: run.lines
         .filter((one) => one.due > 0)
@@ -433,7 +433,7 @@ export function payOf({ at, now, t, house, currency, people, held }: Agency): He
       id: `ag-bill-pay-${thisMonth}`,
       way: 'out',
       number: `PAY-${thisMonth}`,
-      who: t('Staff wages', 'Lương nhân sự'),
+      who: wagesHeap,
       heap: wagesHeap,
       lines: thisCount.lines
         .filter((one) => one.due > 0)

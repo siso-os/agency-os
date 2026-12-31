@@ -2,9 +2,9 @@
 // retainer/<id>/terms, retainer/<id>/<month>, retainer/<id>/send/<month>.
 import { useState } from 'react'
 import { Plus } from 'lucide-react'
-import { Face } from '@siso-blocks/bos'
 import { SearchInput } from '@siso-blocks/bos/ui'
 import { useBox, useHouse } from '../base/box.ts'
+import { ContactFace } from '../base/bust.tsx'
 import { Do } from '../base/do.tsx'
 import { TONE } from '../base/glyph.tsx'
 import { PageTabs, Top } from '../base/list.tsx'
@@ -53,7 +53,7 @@ function Row({ line: { one, tally, pace, waits, ended }, today }: { line: Line; 
   const small = [asks ? (asks === 1 ? t.newAsk : fill(t.newAsks, { n: asks })) : '', due ? fill(t.send, { m: monthSays(lang, due.month) }) : '', one.ends && !ended ? fill(t.lastDay, { d: daySays(lang, one.ends.day) }) : '', next && next.id !== term.id ? `${fill(t.next, { d: daySays(lang, next.from) })}: ${termHead(t, lang, next, sum)}` : '', !asks && !due && tally?.waits ? fill(t.waitsYes, { a: amount(lang, term, tally.waits) }) : ''].filter(Boolean)[0]
   return (
     <li><a href={to('retainer', one.id)}>
-      <span className="ws-faced"><Face name={one.who} size={40} /><span className="ws-duo"><span>{one.who}</span><span>{names(one.whose)}</span></span></span>
+      <span className="ws-faced"><ContactFace name={one.who} size={40} /><span className="ws-duo"><span>{one.who}</span><span>{names(one.whose)}</span></span></span>
       <span className="ws-ret-goes">{tally && !ended && term.unit !== 'care' ? <Bar tally={tally} pace={pace} today={today} /> : null}<span><b style={TONE[toneOf(pace)]} data-tone={toneOf(pace)}>{says}</b>{small ? <small>{small}</small> : null}</span></span>
       <span className="ws-ret-much"><b>{tally && term.unit !== 'care' && !ended ? ofSays(lang, term, tally.used, tally.had) : term.unit === 'care' ? t.cared : amount(lang, term, term.many)}</b><small>{sum(term.cents)}</small></span>
     </a></li>

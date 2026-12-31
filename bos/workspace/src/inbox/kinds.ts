@@ -18,6 +18,8 @@ export interface Thread { id: string; wire: Wire
   state: 'open' | 'waiting' | 'later' | 'done'; until?: number
   /** Team Later only. Private reminders live in their recipient's bell. */
   putAsideBy?: string; returnedByReply?: number
+  /** Not for us: put away for everybody, by whom and when (`inbox/unwanted.ts`). What they write is kept and wakes nobody. */
+  unwanted?: { by: string; at: number }
   /** Who answers them. */
   whose?: string
   /** Since when they wait; when they last wrote, which is what WhatsApp counts its 24 hours from. */

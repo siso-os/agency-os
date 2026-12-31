@@ -4,6 +4,8 @@ On a phone the top row shows the channel, assignee, **Later**, **Done** and **Mo
 
 Open a conversation, optionally after searching. **Done** (E), **Later** (H) and sending a reply continue through that section of the filtered list. J/K or the arrows set the direction. At the edge the queue stops. Swipe left on a waiting conversation to reveal Done, or pull farther to finish it in one motion.
 
+When somebody writes for the first time, a line above the answer says so. Answering is a yes. **Not for us** (!) puts a cold seller or a wrong number away for everybody, with every other conversation of theirs on that channel. What they write later is kept and tells nobody. They wait under **Not for us** at the end of the list, where **Let them back** returns them with their unanswered messages. A customer we have a page of cannot be put away.
+
 One action appears below the conversation. **Undo** reverses Done or Later while the conversation is unchanged. Sending uses the shared six-second grace period. Undo during that period prevents the reply from leaving. The next queue action commits the preceding reply. A message handed to the delivery service cannot be recalled.
 
 A failed reply appears in **Needs you**. Follow it to the message, check the reason, then **Try again**, **Change it** or **Leave it**. An uncertain delivery requires confirmation before another copy goes out. Changing a reply uses a separate draft. Leaving it keeps the failed attempt in the conversation.

@@ -55,9 +55,9 @@ it.each([
     host.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
     await vi.waitFor(() => expect(jsonDone).toBeDefined())
     await jsonDone
-    await new Promise((done) => setTimeout(done, 0))
   })
-  expect(document.body.textContent).toContain(says)
+  // The page reads the answer a moment after it has come: on a busy machine that is more than one turn later.
+  await vi.waitFor(async () => { await act(async () => {}); expect(document.body.textContent).toContain(says) })
   if (says !== why) expect(document.body.textContent).not.toContain(why)
 })
 

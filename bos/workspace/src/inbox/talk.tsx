@@ -1,7 +1,7 @@
 // origin: siso build. One talk: what was said by day, the notes between us in another colour, and an agent's answer standing in its place,
 // not sent yet.
 import { useMemo, useRef, useState } from 'react'
-import { ArrowLeft, ArrowUp, Bot, Check, Clock, CornerUpLeft, Ellipsis, Hand, PencilLine, SendHorizontal, ShoppingBag, Smartphone, UserPlus, X, Zap } from 'lucide-react'
+import { ArrowLeft, ArrowUp, Bot, Check, CircleSlash, Clock, CornerUpLeft, Ellipsis, Hand, PencilLine, SendHorizontal, ShoppingBag, Smartphone, UserPlus, X, Zap } from 'lucide-react'
 import { Button, useToast } from '@siso-blocks/bos/ui'
 import { ContactFace } from '../base/bust.tsx'
 import { useNow } from '@siso-blocks/bos'
@@ -33,6 +33,8 @@ import { plays } from '../wires/pretend.ts'
 import { ThreadCase } from '../flow/from-thread.tsx'
 import type { QueueSend } from './use-flow.ts'
 import { Recover } from './recover.tsx'
+import { mayPutAway } from './unwanted.ts'
+import { FirstTime, SentAway, useAwayWords } from './unwanted.tsx'
 import { Answer } from './write.tsx'
 
 const useT = words(
@@ -45,16 +47,17 @@ function Ring({ thread, now }: { thread: Thread; now: number }) {
   if (thread.wire === 'web' || thread.wire === 'email' || left <= 0) return null
   return <span className="ws-day-left" data-low={left < 3 * HOUR || undefined} title={`${hours ? `${hours} h` : `${Math.ceil(left / 60_000)} min`} ${t.left}`}><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" /><circle cx="10" cy="10" r="8" pathLength="100" strokeDasharray={`${part * 100} 100`} /></svg>{hours ? `${hours} h` : `${Math.ceil(left / 60_000)} min`}</span>
 }
-export function Talk({ thread, side, open, at, onMove, onSend, pending }: { thread: Thread; open: boolean; side: 'who' | 'phone'; /** Stands at this turn. */ at?: string; onMove: (plan?: Plan) => void; onSend: QueueSend; pending: boolean }) {
+export function Talk({ thread, side, open, at, onMove, onSend, onJudge, pending }: { thread: Thread; open: boolean; side: 'who' | 'phone'; /** Stands at this turn. */ at?: string; onMove: (plan?: Plan) => void; onSend: QueueSend; /** Not for us, or back among the customers. */ onJudge: () => void; pending: boolean }) {
   const box = useBox(), t = useT(), { toast } = useToast(), people = usePeople(), house = useHouse(), now = useNow(15_000), turns = turnsOf(useAll('turn'), thread.id), all = [...people.values()], pane = useRef<HTMLDivElement>(null)
   const drafts = useAll('deed').filter((one) => one.state === 'asks' && writesTo(one) === thread.id), last = turns.at(-1), { end, toEnd } = useFeed(pane, `${last?.id ?? ''}${drafts.length}`, last?.by === box.me, at)
   const [edit, setEdit] = useState<Deed | null>(null), [under, setUnder] = useState<Turn | null>(null), [putOff, setPutOff] = useState(false), heap = heapOf(thread, now), owner = people.get(thread.whose ?? ''), others = writing(thread, box.me).map((id) => people.get(id)).filter((one): one is Person => !!one), fresh = thread.read[box.me] ?? 0, mine = isFinite(fresh) ? turns.find((one) => one.way === 'in' && one.at > fresh)?.id : undefined
   const [repair, setRepair] = useState<Turn | null>(null)
   const [mark] = useState(drafts.length ? undefined : mine), cases = useAll('incident')
   useRead(thread, open)
+  const no = useAwayWords()
   const later = (plan: Plan) => { setPutOff(false); if (!pending) onMove(plan) }, end_ = () => { if (!pending) onMove() }, line = () => document.getElementById('ws-answer')
   const aside = () => { keepDraft(`${box.me}/customer/${thread.id}`, { words: '', names: {}, note: true }); toLine() }
-  useKeys({ e: event => { if (!event.repeat && !event.isComposing && pane.current?.checkVisibility?.()) end_() }, h: event => { if (!event.isComposing && !pending && pane.current?.checkVisibility?.()) setPutOff(true) }, r: () => line()?.focus(), n: aside })
+  useKeys({ '!': event => { if (!event.repeat && !pending && mayPutAway(thread) && pane.current?.checkVisibility?.()) onJudge() }, e: event => { if (!event.repeat && !event.isComposing && !thread.unwanted && pane.current?.checkVisibility?.()) end_() }, h: event => { if (!event.isComposing && !pending && !thread.unwanted && pane.current?.checkVisibility?.()) setPutOff(true) }, r: () => line()?.focus(), n: aside })
   const phone = usePhone(), has = useHas(), say = (deed: Deed) => onSend(() => {
     if (box.one('deed', deed.id) !== deed || agree(box, deed) === 'moved') { toast({ title: t.moved }); return false }
     return true
@@ -73,11 +76,14 @@ export function Talk({ thread, side, open, at, onMove, onSend, pending }: { thre
         <a className="ws-inbox-name" data-tip={t.who} href={to('inbox', thread.id, 'who')}><span className="ws-on-wire"><ContactFace name={thread.who.name} src={thread.who.photo} size={42} /><WireMark wire={thread.wire} /></span><span><h1>{thread.who.name}</h1><small>{t[thread.wire]}{thread.who.phone ? <span>{shown(thread.who.phone)}</span> : null}</small></span></a>}
         <Ring thread={thread} now={now} />
         <Pop label={t.whose} align="end" trigger={<button type="button" className="ws-whose" aria-label={`${t.whose}: ${owner?.name ?? t.nobody}`} data-tip={t.whose + ' · ' + (owner?.name ?? t.nobody)}>{owner ? <Who person={owner} size={30} /> : <UserPlus aria-hidden="true" />}</button>}>{(close) => <GiveTo label={t.whose} thread={thread} onDone={close} />}</Pop>
-        <Pop quietFocus label={t.later} align="end" className="ws-put-off-pop" open={putOff} onOpen={setPutOff} trigger={<button type="button" className="ws-tool" disabled={pending} aria-label={t.later} data-tip={t.later} aria-keyshortcuts="H" data-on={heap === 'later' || undefined}><Clock aria-hidden="true" />{phone && t.later}</button>}><ChooseLater choose={later} /></Pop>
-        <button type="button" className="ws-tool" disabled={pending} aria-label={heap === 'done' ? t.open : t.done} data-tip={heap === 'done' ? t.open : t.done} aria-keyshortcuts="E" data-on={heap === 'done' || undefined} onClick={end_}><Check aria-hidden="true" />{phone && (heap === 'done' ? t.open : t.done)}</button>
+        {thread.unwanted ? null : <>
+          <Pop quietFocus label={t.later} align="end" className="ws-put-off-pop" open={putOff} onOpen={setPutOff} trigger={<button type="button" className="ws-tool" disabled={pending} aria-label={t.later} data-tip={t.later} aria-keyshortcuts="H" data-on={heap === 'later' || undefined}><Clock aria-hidden="true" />{phone && t.later}</button>}><ChooseLater choose={later} /></Pop>
+          <button type="button" className="ws-tool" disabled={pending} aria-label={heap === 'done' ? t.open : t.done} data-tip={heap === 'done' ? t.open : t.done} aria-keyshortcuts="E" data-on={heap === 'done' || undefined} onClick={end_}><Check aria-hidden="true" />{phone && (heap === 'done' ? t.open : t.done)}</button>
+        </>}
         {phone ? <Pop label={t.more} align="end" className="ws-chat-more" trigger={<button className="ws-tool" type="button" aria-label={t.more}><Ellipsis aria-hidden="true" /></button>}>
           <a className="ws-tool" href={to('inbox', thread.id, 'who')}><UserPlus aria-hidden="true" />{t.who}</a>
           {extras}
+          {mayPutAway(thread) ? <button type="button" className="ws-tool" onClick={onJudge}><CircleSlash aria-hidden="true" />{no.no}</button> : null}
         </Pop> : extras}
       </header>
       <TheirClock thread={thread} />
@@ -107,7 +113,7 @@ export function Talk({ thread, side, open, at, onMove, onSend, pending }: { thre
       {end ? null : <button type="button" className="ws-inbox-newest" aria-label={t.newest} onClick={toEnd}><ArrowUp aria-hidden="true" style={{ rotate: '180deg' }} /></button>}
       <div className="ws-inbox-foot">
         {others.length ? <p className="ws-writes">{others.map((one) => <Who key={one.id} person={one} size={20} />)}<span>{others.map((one) => called(one)).join(', ')} {t.writes}</span><i aria-hidden="true" /></p> : thread.stop ? <p className="ws-writes"><Hand aria-hidden="true" /><span>{t.stop}</span></p> : null}
-        {pending ? null : <Answer repair={repair} cancelRepair={() => setRepair(null)} onSend={onSend} thread={thread} turns={turns} edit={edit} to={under} onEdit={(deed) => { setEdit(deed); if (!deed) toEnd() }} onUnder={setUnder} />}
+        {pending ? null : thread.unwanted ? <SentAway thread={thread} by={people.get(thread.unwanted.by)} onBack={onJudge} /> : <><FirstTime thread={thread} turns={turns} onAway={onJudge} /><Answer repair={repair} cancelRepair={() => setRepair(null)} onSend={onSend} thread={thread} turns={turns} edit={edit} to={under} onEdit={(deed) => { setEdit(deed); if (!deed) toEnd() }} onUnder={setUnder} /></>}
       </div>
     </section>
   )

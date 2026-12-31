@@ -124,7 +124,7 @@ export function after(box: Box, change: Change, chain: string[] = []): Fire[] {
       return thread.asked?.score !== undefined && prev?.asked?.score === undefined ? [{ ...fromAskedThread(box, rule, thread), chain }] : []
     }
     if (when.is === 'said' && of === 'message' && !was) { const one = now as Message; return !one.via && (!when.room || when.room === one.room) && holds(one.words, when.words) ? [{ ...fromWords(box, rule, one), chain }] : [] }
-    if (when.is === 'writes' && of === 'turn' && !was) { const one = now as Turn; return one.way === 'in' && one.at >= rule.since - AGAIN && (!when.words.trim() || holds(one.words, when.words)) && (when.only !== 'first' || !box.all('turn').some((other) => other.thread === one.thread && other.way === 'in' && other.id !== one.id)) && (when.only !== 'closed' || !isOpen(box.one('house', 'house'), one.at)) ? [{ ...fromTurn(box, rule, one), chain }] : [] }
+    if (when.is === 'writes' && of === 'turn' && !was) { const one = now as Turn; return one.way === 'in' && !box.one('thread', one.thread)?.unwanted && one.at >= rule.since - AGAIN && (!when.words.trim() || holds(one.words, when.words)) && (when.only !== 'first' || !box.all('turn').some((other) => other.thread === one.thread && other.way === 'in' && other.id !== one.id)) && (when.only !== 'closed' || !isOpen(box.one('house', 'house'), one.at)) ? [{ ...fromTurn(box, rule, one), chain }] : [] }
     if (when.is === 'off' && of === 'leave' && !was) return [{ ...fromLeave(box, rule, now as Leave), chain }]
     if (when.is === 'joins' && of === 'person' && !was) return (now as Person).agent ? [] : [{ ...fromPerson(box, rule, now as Person), chain }]
     return []

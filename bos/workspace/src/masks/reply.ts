@@ -68,7 +68,7 @@ export function openReplies({ box, door, keep, inTurn, limits, now = Date.now }:
   /** The words, unless one of the house speaks here themselves, or an agent of the house has this account now. */
   const talk = (id: string) => {
     const thread = box.one('thread', id)
-    if (!thread || agentOn(box, thread, now())) return
+    if (!thread || thread.unwanted || agentOn(box, thread, now())) return
     const turns = turnsOf(box.all('turn'), id)
     return turns.some((one) => one.way === 'out' && one.by && now() - one.at < 30 * MINUTE) ? undefined : { thread, turns }
   }

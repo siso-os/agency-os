@@ -29,7 +29,7 @@ export const talentOf = ({ t, on, now, currency, house, media }: Agency): Held =
   /** Done, with both bills written and paid or not. */
   const did = (id: string, who: string, client: string, title: string, from: string, fee: number, costs: number, bps: number, paid: [client: boolean, talent: boolean], direct = false) => {
     const sums = partsOf({ fee: coins(fee), costs: coins(costs), extra: direct ? 0 : coins(fee / 10) }, bps), sent = dayAfter(from, 2), bill = (part: Partial<Bill>, words: string, price: number, is: boolean): Bill => ({ way: 'in', number: '', who: client, lines: [{ id: 'l1', words, count: 1, price }], tax: '0', currency, sent, due: dayAfter(sent, 14), state: is ? 'paid' : 'sent', ...(is ? { paid: dayAfter(sent, 9) } : {}), by: 'iris', at: now - 30 * DAY, ...part } as Bill), stage = talent.find((each) => each.id === `t-${who}`)!.stage
-    if (!direct) bills.push(bill({ id: `${id}-in`, number: `T-${100 + bills.length}` }, `${stage}: ${title}`, sums.client, paid[0]))
+    if (!direct) bills.push(bill({ id: `${id}-in`, number: `T-${100 + bills.length}`, email: `office@${client.toLowerCase().replace(/ /g, '')}.example` }, `${stage}: ${title}`, sums.client, paid[0]))
     bills.push(bill({ id: `${id}-out`, way: direct ? 'in' : 'out', who: stage, ...(direct ? { number: `T-${100 + bills.length}` } : {}) }, title, direct ? sums.fee - sums.theirs : sums.theirs, paid[1]))
     book(id, who, client, title, from, from, { fee: coins(fee), costs: coins(costs), bps, toTalent: `${id}-out`, ...(direct ? { pays: 'talent' as const } : { extra: coins(fee / 10), toClient: `${id}-in` }), at: now - 60 * DAY })
   }

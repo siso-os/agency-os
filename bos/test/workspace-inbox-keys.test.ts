@@ -70,7 +70,7 @@ it('keeps the customer name in the phone shell and gives every desktop tool a ke
   const thread: Thread = { id: 'one', wire: 'web', who: { name: 'Sam Lin' }, at: 1, made: 1, state: 'open', read: {} }
   const box = new Box(memorySource(), { ...bare({ name: 'Test' }), thread: [thread] })
   const host = document.body.appendChild(document.createElement('div')), root = createRoot(host)
-  const draw = () => act(async () => root.render(h(ToastProvider, null, h(BoxContext, { value: box }, h(Talk, { thread, side: 'who', open: true, pending: false, onMove: vi.fn(), onSend: vi.fn() })))))
+  const draw = () => act(async () => root.render(h(ToastProvider, null, h(BoxContext, { value: box }, h(Talk, { thread, side: 'who', open: true, pending: false, onMove: vi.fn(), onSend: vi.fn(), onJudge: vi.fn() })))))
   try {
     await draw()
     const head = host.querySelector('header')!

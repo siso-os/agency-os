@@ -23,6 +23,7 @@ import { EraseDialog, useEraseWords, useMayErase } from '../people/erase.tsx'
 import { contactIndex } from '../customers/who.ts'
 import { shown } from '../base/phones.ts'
 import { linked } from './threads.ts'
+import { letBack } from './unwanted.ts'
 import { WireMark } from './turns.tsx'
 
 const useT = words(
@@ -55,7 +56,7 @@ export function WhoRest({ thread }: { thread: Thread }) {
   const [erasing, setErasing] = useState(false), mayErase = useMayErase(), e = useEraseWords()
   useAll('bill'); useAll('order'); useAll('payment'); useAll('openingDebt'); useAll('thread')
   const has = useHas(), owing = owingOf(box, row?.id), work = linked(box, row?.id), heaps = tables.flatMap((one) => { const some = work.filter((each) => each.table === one.id); return some.length ? [{ table: one, rows: some.map((each) => each.row).sort((a, z) => Number(isDone(one, a)) - Number(isDone(one, z))) }] : [] })
-  const link = (id: string | undefined) => box.patch('thread', thread.id, { row: id }), others = box.all('thread').filter((one) => one.id !== thread.id && !!row && one.row === row.id && (!thread.desk || one.desk === thread.desk))
+  const link = (id: string | undefined) => { if (id) letBack(box, thread); box.patch('thread', thread.id, { row: id }) }, others = box.all('thread').filter((one) => one.id !== thread.id && !!row && one.row === row.id && (!thread.desk || one.desk === thread.desk))
   const make = (into: Table) => { const first = into.fields[0]!, of = (type: Field['type']) => into.fields.find((one) => one.type === type), person = into.fields.find((one) => one !== first && one.type === 'text'); const made = makeRow(box, into, { [first.id]: thread.who.name, ...(person ? { [person.id]: thread.who.name } : {}), ...(of('phone') && thread.who.phone ? { [of('phone')!.id]: shown(thread.who.phone) } : {}), ...(of('email') && thread.who.handle?.includes('@') ? { [of('email')!.id]: thread.who.handle } : {}) }); link(made.id); go(...hrefOf(box, { of: 'row', id: made.id }).slice(2).split('/').map(decodeURIComponent)) }
   useAll('contactKey')
   const matches = !row && (thread.who.phone || thread.who.handle) ? contactIndex(box).lookup(thread.who.phone || thread.who.handle!) : []
