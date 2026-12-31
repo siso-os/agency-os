@@ -68,6 +68,15 @@ it('--look builds it and leaves what runs alone', async () => {
   expect((await go(one)).state).toBe('updated')
 }, 60_000)
 
+it('an app that comes after a trial takes what the trial took, and nothing from a trial that stands still', async () => {
+  const one = release('one'), trial = (said: object) => writeFileSync(join(work, 'trial.follow.json'), JSON.stringify(said)), now = Date.now(), at = new Date(now).toISOString()
+  put(app, 'own/follow-public.json', JSON.stringify({ ...JSON.parse(readFileSync(join(app, 'own/follow-public.json'), 'utf8')), after: 'trial' })); commit(app)
+  const two = release('two'); await expect(go(two)).rejects.toThrow('has not followed')
+  trial({ at, state: 'held', tried: two }); expect((await go(two)).state).toBe('current')
+  trial({ at, state: 'updated', runs: one }); expect(await go(two)).toMatchObject({ state: 'updated', runs: one })
+  trial({ at: new Date(now - 4 * 86_400_000).toISOString(), runs: two }); await expect(go(two)).rejects.toThrow('has not looked')
+}, 60_000)
+
 it('without a green run there is nothing to take, and an answer that is no answer is an error', async () => {
   expect(await newestGreen('owner/repo', says(''))).toBe('')
   await expect(newestGreen('owner/repo', async () => new Response('', { status: 403 }))).rejects.toThrow('403')

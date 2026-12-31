@@ -1013,7 +1013,6 @@
 17371001c631c58b0345154688b5f92409230530687a89629cb1341d7bd49acc  shelf/vendor/arc/arc/streamgraph/streamgraph.module.css
 173bb278addbc64639b48eab53525b9d0fa5e5f497320c76eff4d8855e80a4c1  bos/workspace/src/agents/unit-notes/00000003-cd5ba12f-8bcf-4cfb-b438-9084556b0c0c.json
 173f6430c35890fa2f7dc1f3f4af0c2914426e240e4139bba8f5bad6fcd1fb1f  bos/workspace/src/till/slip.ts
-1740da52a5afbad8d2f405a8390beac3f012c759a82a8c96aeb9fef58d5618af  bos/test/follow-public.test.ts
 1744dc3308a608c496feb746d673c30054d2c5989d09f6eea939282b4d72c75a  bos/workspace/src/time/find.tsx
 17538755e42be71ccdd529c845787553aa40ce8bdab2647fadbd013e6188c881  bos/workspace/src/demo-sandbox/intake.ts
 17542d2c85e6b7fb8abbe0c7044f3fb6cc494fcbce1a172621f17916b06ec591  bos/workspace/src/home-board/arrange-words.ts
@@ -2205,7 +2204,6 @@
 330252799c9d1d299bf193f44b774e0b94a70f392977f75b47a3555ea16e8747  bos/workspace/src/rules/run.ts
 330a27f7c796e7ce1ad32f796a599ec8e525eeaec2493969addf9a39219be3b8  shelf/intake/examples/arc/metric-card.tsx
 330a27f7c796e7ce1ad32f796a599ec8e525eeaec2493969addf9a39219be3b8  shelf/vendor/arc/examples/metric-card.tsx
-33131d95a2832c9b69df16a3dc28f024761b9e008f83659e081f451fe29dcc16  bos/bin/follow-public.mjs
 33185c4bfd6d52a086bd2ae9cec4d4f9cf835c298d888a5026480512563dd9b7  bos/workspace/src/sample/shop/people.ts
 3319b81ac19f3c58a6f43e0212171c808f7f951a6f2530cf9f47ae9e7a4e3fc9  shelf/vendor/creance/creance/line-chart/LineChart.css
 331eadc643d3bd9357bd58330db0bb0dd26ad05f777296aad7ea3d5226e97f2d  bos/src/pictures/horizon-noon-viaduct.webp
@@ -4507,6 +4505,7 @@
 67a5af421e57500c232645fc45a8be3046c53a3525f0b7231239657cbfdac72b  shelf/vendor/chartslibraryui/charts/core/color.ts
 67a692d82715aa198c9b44680124c94865d039f80be87d2fa7cb1dc731611d57  bos/src/sounds/clips/open.mp3
 67a6e79580da77a95ae09af4d19abe8e0f34a1fef8867a273c74ea223da461d8  bos/workspace/src/server/lists.ts
+67cb7fd966708c90122debf3917432128d843d5d6bf3933d6bb3e98761a10562  bos/docs/BOTH-WAYS.md
 67ce3d7e70f009a83ada3d8af6fdb41f16e80757b0563d65a52f35907dcdb003  shelf/vendor/bklit/charts/heatmap/heatmap-context.tsx
 67d3eb92f500ff243bd8eb69e3e99cbcb16819cf53e2fbeb4130fd464c36290f  bos/src/shop/receive-page.tsx
 67db9abbea05b70726e548c08dbed1cb6b46d7793583d01a1bbe2e7fd8a7a292  shelf/vendor/cnippet/c-annotated-chart-1/c-annotated-chart-1.tsx
@@ -5338,6 +5337,7 @@
 7abcdd3e7609bab68dd808c978308ee770090ca614393e3e93cf0abd2dc2c9c5  bos/workspace/src/supply/unit-notes/00000003-98765c9c-b5d9-4042-9f4a-b0f722966edb.json
 7abce8529074cb7b7537c3b570a26bc5159bf4994a345711edf1305bbfe9f750  bos/workspace/src/orders/unit-notes/00000023-ef5b152c-49e8-467a-a038-37daf4dd74df.json
 7ac3d1a72532b554c3728ec48679dd9e49c5b0d08d0715301c1d3f303d2e7a7c  bos/workspace/src/inbox/unit-notes/00000007-672eb05d-a903-48f6-b3c0-e82dd0650c15.json
+7ac76d61fb7e4a8c15debd4abd62728887694cc6f9fc09c3b323212578a61738  bos/bin/follow-public.mjs
 7acb4884ec5d933415556497bd91702b44355495dee8c6dbfd8a526cdf3f8791  shelf/intake/examples/dashral/progress-circle.tsx
 7acb4884ec5d933415556497bd91702b44355495dee8c6dbfd8a526cdf3f8791  shelf/vendor/dashral/examples/progress-circle.tsx
 7ad0cfe4b4727e5537268630e50f9a7b1bc7dc21eb946d296067691b198093a7  bos/workspace/src/live/live.css
@@ -6260,7 +6260,6 @@
 8ff85dc62628426e2b32db8dfc27c7d4ee33725128151240ffa7c191cd57aace  bos/bin/verify/dst/model.ts
 8ff8ae47284a85c63d04402e701b88153aed9aa94e663163971831ee08f94937  bos/workspace/src/settings/finish-logo.ts
 90027003636f00fd61238aad1c3c0030965f49c8f1ef9d90495c7679458fa644  bos/src/together/say.ts
-9005977f8eb52e3a8f819c32c9a197861236d039e61d61b0fd888a10adc76741  bos/docs/BOTH-WAYS.md
 900ddef73c57ee428a84b2658bf9e7976541e4f210b69b92a0028814bd143db6  bos/workspace/src/marketing/adverts/creative-view.tsx
 90132ea17ad9a4cc287170154a7f76ad6e8ac5e3027eaccd5308ca037ddf6bcb  bos/workspace/src/shop/ui/cart/to-free.tsx
 9014a7dc04a881d3c0eb80343396c1434cb5eee8ab53d8735e28fce75dc00f5f  bos/starter/src/main.tsx
@@ -7624,6 +7623,7 @@ aed953b44ffb0d7dcc716c1da228744b2c42d9032435dbd4b93e91c4b6ba6e76  bos/workspace/
 aedeb1f65e9b43002f053ce4f090b0cc9e99cb810ca4d3683933c95379c4ac0d  bos/workspace/src/till/roll.tsx
 aee175fbd93c473d1f99eb08a579ebff06d641bc91553e41a5e22ea59b49d8b9  ui/src/library/charts/series/waterfall.tsx
 aee4581d6aa7ac610cfc802597d82b97011ad137f3d55b27d0d2f910b7634cff  bos/src/scenery/cards/fox-closes-till-depth.webp
+aeeda3418a4a1616bab237c946c5490d6ad013acc974fd5369e21302469ccdcd  bos/test/follow-public.test.ts
 aef6a695037fa859bb52d1c0ed06e68ea2edd647edcbd6594ae9da4b91019950  bos/workspace/src/coach/read.tsx
 aefb14de84250dec84f87f6eef72c3ee10c0ccd6003236fe2321a9f82e131b15  bos/workspace/src/docs/readable.ts
 aefe28ec233f4d47e090464238e418934a8fc01f52afe70805a8a583f60167e0  bos/workspace/src/shadow-sync/day.ts

@@ -5,6 +5,7 @@
 //   {"from": "owner/repo", "look": ["ops/dev", "look"], "install": ["ops/dev", "update"], "hours": 12, "note": {"in": "ops/notes", "says": "…"}}
 // The new kit is laid in a folder beside the app, committed and built there. `look` has to agree, `install` puts it in place and has to put the
 // old one back when the new one does not answer. Only after that does the app's own branch move. --look stops before `install`.
+// {"after": "trial"} takes only the version that the app of that name beside this one took by itself: a trial gets it first, the real one later.
 // Whatever a person would have to decide stops it: a file that both sides changed, a red build, a `look` that finds something. It then says why
 // in `<app>.follow.json` and leaves that version alone until a newer one is green, or somebody says --again.
 import { spawnSync } from 'node:child_process'
@@ -25,6 +26,14 @@ export async function newestGreen(repo, ask = fetch) {
   const sha = (await answer.json()).workflow_runs?.[0]?.head_sha ?? ''
   if (sha && !SHA.test(sha)) throw Error('GitHub named no commit')
   return sha
+}
+
+/** The version that another app in the same folder runs, taken by a round of its own. A trial that has stood still for three days vouches for nothing. */
+function trialRuns(trial, now) {
+  const at = `${trial}.follow.json`; if (!existsSync(at)) throw Error(`${basename(trial)} has not followed the public repo yet, and this app waits for it`)
+  const said = JSON.parse(readFileSync(at, 'utf8'))
+  if (now - Date.parse(said.at) > 3 * 86_400_000) throw Error(`${basename(trial)} has not looked for a new version since ${said.at}, and this app waits for it`)
+  return SHA.test(said.runs ?? '') ? said.runs : ''
 }
 
 function run(what, cwd, [command, ...args], minutes = 2) {
@@ -48,7 +57,7 @@ export async function round(folder, { look = false, again = false, ask = fetch, 
     return said
   }
   const git = (at, ...args) => run(`git ${args[0]}`, at, ['git', ...args], 10)
-  const sha = await newestGreen(config.from, ask)
+  const sha = config.after ? trialRuns(join(dirname(app), basename(config.after)), now) : await newestGreen(config.from, ask)
   if (!sha || sha === was.runs) return say('current')
   if (sha === was.tried && was.why && !again) return say('held')
   if (!look && !again && was.updated && now - Date.parse(was.updated) < (config.hours ?? 12) * 3_600_000) return say('later')
