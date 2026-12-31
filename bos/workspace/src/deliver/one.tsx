@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { Ban, ExternalLink, FileText, Hash, Link2, Tag } from 'lucide-react'
 import { Button, DateField, Field, Input, toDateKey, useToast } from '@siso-blocks/bos/ui'
+import { CopyText } from '@siso-blocks/bos'
 import { Chips, Lines, Line, MoreMenu, Paper, PaperHead, Switch } from '@siso-blocks/bos/desk'
 import { Moment } from '../base/art.tsx'
 import { NotHere } from '../base/nothing.tsx'
@@ -32,12 +33,12 @@ function Whole({ one, onDone }: { one: Parcel; onDone: () => void }) {
   const lines = (order?.lines ?? []).flatMap((line) => { const part = one.part?.find((each) => each.line === line.id); return one.part && !part ? [] : [{ ...line, count: part?.count ?? line.count }] }), says = { hand: t.byHand, file: t.byFile, carrier: t.byCarrier }
   return (
     <Paper>
-      <PaperHead name={one.to.name} state={<>{came && one.state === 'over' ? <Moment name="delivered" size={28} playKey={one.id} /> : null}<State one={one} /></>} facts={[one.to.place, one.to.phone ? <a key="phone" href={`tel:${one.to.phone.replace(/[^\d+]/g, '')}`}>{one.to.phone}</a> : null]} {...(one.note ? { note: one.note } : {})} />
+      <PaperHead name={one.to.name} state={<>{came && one.state === 'over' ? <Moment name="delivered" size={28} playKey={one.id} /> : null}<State one={one} /></>} facts={[one.to.place ? <CopyText key="place" text={one.to.place} /> : null, one.to.phone ? <CopyText key="phone" text={one.to.phone}><a href={`tel:${one.to.phone.replace(/[^\d+]/g, '')}`}>{one.to.phone}</a></CopyText> : null]} {...(one.note ? { note: one.note } : {})} />
       <dl className="ws-dlv-facts">
         <div><dt>{t.collect}</dt><dd>{one.cod ? <b>{money(one.cod, one.currency)}</b> : t.noCod}{held ? <a href={to('deliver', 'money', one.id)}>{fill(t.since, { d: day(held.since) })}</a> : null}</dd></div>
         <div><dt>{t.by}</dt><dd>{who}{one.driver ? <span>{people.get(one.driver)?.name}</span> : null}</dd></div>
         {one.freeShip ? <div><dt>{t.freeShip}</dt><dd>{one.freeShip.free ? t.freeShipOn : t.freeShipOff}{one.freeShip.override ? <span>{fill(t.freeChangedBy, { who: people.get(one.freeShip.override.by)?.name ?? one.freeShip.override.by, why: one.freeShip.override.why })}</span> : null}</dd></div> : null}
-        {one.carrier === 'own' || (one.state === 'off' && !one.code) ? null : <div><dt>{t.number}</dt><dd>{one.code ? <>{one.code}{track ? <a href={track} target="_blank" rel="noreferrer">{t.track}<ExternalLink aria-hidden="true" /></a> : null}</> : <button type="button" className="ws-quiet" onClick={() => open('code')}>{t.setCode}</button>}</dd></div>}
+        {one.carrier === 'own' || (one.state === 'off' && !one.code) ? null : <div><dt>{t.number}</dt><dd>{one.code ? <><CopyText text={one.code} />{track ? <a href={track} target="_blank" rel="noreferrer">{t.track}<ExternalLink aria-hidden="true" /></a> : null}</> : <button type="button" className="ws-quiet" onClick={() => open('code')}>{t.setCode}</button>}</dd></div>}
         {order ? <div><dt>{t.ordered}</dt><dd><a href={to('orders', order.id)}>{order.number}</a></dd></div> : null}
       </dl>
       <section className="ws-dlv-in" aria-label={t.inside}><h3>{t.inside}</h3>

@@ -10,6 +10,7 @@ export { SearchPick, rank, type PickAnswer, type SearchPickProps } from './searc
 export { EmptyLine, Notice, NoticeList, classifyEmptyCause, classifySaveStatus, type EmptyCause, type NoticeItem, type NoticeTone, type SaveFaultKind } from './notice.tsx'
 export { ActionFoot } from './action-foot.tsx'
 export { Facts, Line, Lines, Paper, PaperHead } from './paper.tsx'
+export { CopyText } from './copy-text.tsx'
 export { Sheet, useStillOpen, type SheetProps } from './sheet.tsx'
 export { ToastProvider, UNDO_MS, useUndo, type UndoOptions } from './undo.tsx'
 export { GRACE_MS, GraceRing, type GraceEnd, type GraceOptions } from './grace.tsx'

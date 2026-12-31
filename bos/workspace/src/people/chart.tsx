@@ -1,6 +1,6 @@
 // origin: siso build. Who answers to whom, as a drawing you can move through. Whoever has people stands tall over them; drag somebody
 // onto somebody else and they answer to them from then on. On a phone it is another page: you, who is above, who is below.
-import { portraitOf } from '@siso-blocks/bos/ui'
+import { portraitOf, ToolRow } from '@siso-blocks/bos/ui'
 import { useMemo, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { ChevronDown, ChevronUp, Maximize2, Minus, Plus, Search, ArrowUpRight } from 'lucide-react'
 import { Face } from '@siso-blocks/bos'
@@ -65,11 +65,11 @@ function Drawn({ size, at }: { size: Size; at?: string }) {
           {drawing.spots.map((spot) => { const one = byId.get(spot.id); return one ? <Stand key={one.id} spot={spot} tone={teams.get(one.team) ?? 'neutral'} person={one} away={!!awayNow(box, one)} open={open.has(one.id)} now={one.id === now} dim={!!team && one.team !== team} found={one.id === found} is={held ? (one.id === held.id ? 'held' : one.id === aim?.id && !same ? (stop ? 'no' : 'yes') : undefined) : undefined} onTurn={() => turn(one.id)} onNow={() => setNow(one.id)} says={{ open: t.open, fold: t.fold, away: t.away }} /> : null })}
         </div>
         {held && carried ? <div className="ws-lifted" data-no={!!stop || undefined} style={{ translate: `${held.x}px ${held.y}px` }}><span>{carried.agent ? <AgentFace person={carried} size={46} /> : <Face name={carried.name} src={carried.photo} size={46} />}</span><b>{carried.name}</b>{aim && !same ? <small>{why || `${t.under} ${firstName(aim)}`}</small> : null}</div> : null}
-        <div className="ws-map-do" data-still="" role="toolbar" aria-label={t.two}>
+        <ToolRow className="ws-map-do" data-still="" label={t.two}>
           <Pop label={t.find} side="top" align="end" open={finding} onOpen={setFinding} trigger={<button type="button" aria-label={t.find}><Search aria-hidden="true" /></button>}><PickList label={t.find} items={shown(people).map((one) => ({ id: one.id, label: one.name, line: one.role, mark: one.agent ? <AgentFace person={one} size={26} /> : <Face name={one.name} src={one.photo} size={26} /> }))} onPick={(id) => { setFinding(false); show(id); setFound(id) }} /></Pop>
           <button type="button" aria-label={t.far} onClick={() => fly((was) => zoomAt(was, was.k / 1.35, size.w / 2, size.h / 2))}><Minus aria-hidden="true" /></button><button type="button" aria-label={t.near} onClick={() => fly((was) => zoomAt(was, was.k * 1.35, size.w / 2, size.h / 2))}><Plus aria-hidden="true" /></button>
           <button type="button" aria-label={t.whole} title={t.whole} onClick={() => fly(fit(drawing, size))}><Maximize2 aria-hidden="true" /></button>
-        </div>
+        </ToolRow>
       </div>
     </>
   )

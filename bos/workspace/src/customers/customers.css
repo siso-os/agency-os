@@ -74,7 +74,7 @@
   .ws-cust-facts { display: grid; margin: 0; } .ws-cust-facts > div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 12px; padding-block: 10px; border-block-end: 1px solid var(--sys-line); } .ws-cust-facts dt { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); } .ws-cust-facts dd { display: grid; gap: 4px; margin: 0; white-space: pre-line; overflow-wrap: anywhere; } .ws-cust-facts a { color: inherit; text-underline-offset: 3px; }
 
   .ws-cust-reach { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
-  .ws-cust-reach > a { color: var(--sys-ink); text-decoration: underline; text-underline-offset: 3px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ws-cust-reach a { color: var(--sys-ink); text-decoration: underline; text-underline-offset: 3px; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .ws-cust-reach > .ws-cust-write { color: var(--sys-ink-muted); font-size: var(--sys-text-xs); }
 
   .ws-cust-form > .ds-folds { border: 0; border-block: 1px solid var(--sys-line); border-radius: 0; background: none; box-shadow: none; } .ws-cust-form > .ds-folds summary { padding-inline: 0; }
@@ -114,7 +114,7 @@
     .ws-cust-rows .ws-duo > :not(:first-child) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; white-space: normal; } .ws-cust-rows > li { min-block-size: calc(54px * var(--sys-air, 1)); padding-block: 8px; }
     /* What they owe stands beside the name and the number, not at the foot of the face. */
     .ws-cust .kit-dt-row > .kit-dt-cell[data-phone='end'] { align-self: center; }
-    .ws-cust-reach > a { display: inline-flex; align-items: center; min-height: 32px; }
+    .ws-cust-reach a { display: inline-flex; align-items: center; min-height: 32px; }
     .ws-cust-form :is(input, select), .ws-cust-box { min-height: 44px; } .ws-cust-form :is(input, textarea, select) { font-size: 16px; }
   }
 }

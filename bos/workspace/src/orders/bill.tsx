@@ -5,7 +5,7 @@ import { billFor, mayBill, linesOf, takeAll, type Sale, stopSays } from '../orde
 import { useState } from 'react'
 import { Printer } from 'lucide-react'
 import { Chips, Fold, MoreMenu } from '@siso-blocks/bos/desk'
-import { useNow } from '@siso-blocks/bos'
+import { CopyText, useNow } from '@siso-blocks/bos'
 import { Button, buttonVariants, useToast } from '@siso-blocks/bos/ui'
 import { ThingFoot } from '../base/thing-foot.tsx'
 import { useBox, useHouse, usePeople } from '../base/box.ts'
@@ -47,7 +47,7 @@ export function BillOpen({ sale }: { sale: Sale }) {
         {over ? <p role="alert" className="ws-sale-debt">{t.over}</p> : null}
         <Button className="ws-sale-go" disabled={over} onClick={record}>{fill(t.record, { sum: sum(amount) })}</Button>
       </section> : pot.spare ? <section className="ws-sale-pay"><p><b>{t.toGive}</b><b className="ws-sale-warn">{sum(pot.spare)}</b></p><Button className="ws-sale-go" variant="outline" onClick={() => go('orders', sale.id, 'give')}>{t.give}</Button></section> : null}
-      <div className="ds-folds"><Fold title={t.person} says={buyer?.phone || buyer?.email || order?.place?.split('\n')[0] || sale.who || t.walkIn}><div className="ws-sale-person">{buyer?.phone ? <a href={`tel:${dialOf(buyer.phone)}`}>{buyer.phone}</a> : null}{buyer?.email ? <a href={`mailto:${buyer.email}`}>{buyer.email}</a> : null}{order?.place ? <p>{order.place}</p> : null}{order?.note ? <p>{order.note}</p> : null}{sale.row ? <a href={to('customers', sale.row)}>{t.page}</a> : null}</div></Fold></div>
+      {buyer?.phone || buyer?.email || order?.place || order?.note || sale.row ? <div className="ds-folds"><Fold title={t.person} says={buyer?.phone || buyer?.email || order?.place?.split('\n')[0] || sale.who || t.walkIn}><div className="ws-sale-person">{buyer?.phone ? <CopyText text={buyer.phone}><a href={`tel:${dialOf(buyer.phone)}`}>{buyer.phone}</a></CopyText> : null}{buyer?.email ? <CopyText text={buyer.email}><a href={`mailto:${buyer.email}`}>{buyer.email}</a></CopyText> : null}{order?.place ? <p><CopyText text={order.place} /></p> : null}{order?.note ? <p>{order.note}</p> : null}{sale.row ? <a href={to('customers', sale.row)}>{t.page}</a> : null}</div></Fold></div> : null}
       <ThingFoot>
         <MoreMenu label={t.more} items={[order && { id: 'whole', label: t.whole, onSelect: () => go('orders', sale.id) }, bill ? { id: 'bill', label: t.invoice, onSelect: () => go('money', bill.id) } : order && mayBill(pot) && { id: 'make', label: t.makeInvoice, onSelect: () => go('money', box.put('bill', billFor(box, order)).id) }]} />
         <a className={buttonVariants({ variant: 'outline' })} href={to('print', sale.of, sale.id)}><Printer aria-hidden="true" />{t.print}</a>

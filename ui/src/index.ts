@@ -57,6 +57,7 @@ export { ToastProvider, useToast, type ToastOptions, type ToastType } from './to
 export { Field, type FieldControlProps } from './field/field.tsx'
 export { toMissing } from './field/to-missing.ts'
 export { Toolbar, ToolbarSpacer, SearchInput } from './toolbar/toolbar.tsx'
+export { ToolRow } from './toolbar/tool-row.tsx'
 export { Pagination, type PaginationProps } from './arc/pagination/pagination.tsx'
 export { Kbd, KeyHint } from './kbd/kbd.tsx'
 export { SkeletonText, SkeletonRows, SkeletonTable } from './skeleton/shapes.tsx'

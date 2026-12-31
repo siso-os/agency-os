@@ -2,7 +2,7 @@
 // or put them on the shelf together.
 import { useMemo, useState } from 'react'
 import { Archive, CalendarClock, Check, Ellipsis, FileUp, PanelLeft, Plus, Trash2, Undo2, UserRound, X } from 'lucide-react'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, useToast } from '@siso-blocks/bos/ui'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, ToolRow, useToast } from '@siso-blocks/bos/ui'
 import { Who } from '../agents/face.tsx'
 import { Browse } from './browse.tsx'
 import { useReadable } from './use-readable.ts'
@@ -53,10 +53,10 @@ export function Wall({ visit, onTree, onBring }: { visit: Visit; onTree: () => v
           {may(one) ? <button type="button" role="checkbox" aria-checked={marked.has(one.id)} aria-label={`${t.mark}: ${one.title || t.untitled}`} onClick={() => turn(one.id)}><Check aria-hidden="true" /></button> : null}</li> })}</ul> : <Nothing card="owl-seals-folder" scene="reading-room" title={t.none} under />}
       </section>}
       {heap === 'every' && !asked.trim() ? <Starts /> : null}
-      {some.length ? <div className="ws-wall-do" role="toolbar"><b>{some.length} {t.chosen}</b>
+      {some.length ? <ToolRow className="ws-wall-do" label={`${some.length} ${t.chosen}`}><b>{some.length} {t.chosen}</b>
         <Pop label={t.hand} side="top" trigger={<button type="button"><UserRound aria-hidden="true" /><span>{t.hand}</span></button>}>{(close) => <PickList label={t.hand} items={[...people.values()].filter((one) => !one.left && one.access !== 'guest').map((one) => ({ id: one.id, label: one.name, line: one.role, mark: <Who person={one} size={26} /> }))} onPick={(keeper) => { close(); each(() => handOver(box, some.map((one) => one.id), keeper)) }} />}</Pop>
         {heap === 'shelf' ? <button type="button" onClick={() => each(() => { for (const one of some) unshelveDoc(box, one.id) })}><Undo2 aria-hidden="true" /><span>{t.back}</span></button> : <button type="button" onClick={() => each(() => { for (const one of some) shelveDoc(box, one.id) })}><Archive aria-hidden="true" /><span>{t.put}</span></button>}
-        <button type="button" onClick={() => each(() => { for (const one of some) binDoc(box, one.id) })}><Trash2 aria-hidden="true" /><span>{t.bin}</span></button><button type="button" aria-label={t.clear} onClick={() => setMarked(new Set())}><X aria-hidden="true" /></button></div> : null}
+        <button type="button" onClick={() => each(() => { for (const one of some) binDoc(box, one.id) })}><Trash2 aria-hidden="true" /><span>{t.bin}</span></button><button type="button" aria-label={t.clear} onClick={() => setMarked(new Set())}><X aria-hidden="true" /></button></ToolRow> : null}
     </div>
   )
 }

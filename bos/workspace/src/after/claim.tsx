@@ -2,7 +2,7 @@
 // that went into it, and one button for what comes next. What a step still wants is asked where the button is.
 import { useState } from 'react'
 import { Ban, CalendarClock, Link2, MapPin, Package, Phone, ReceiptText, RefreshCw, ShieldAlert, Undo2, Wrench } from 'lucide-react'
-import { minorDigits } from '@siso-blocks/bos'
+import { CopyText, minorDigits } from '@siso-blocks/bos'
 import { Button, DateField, Field, Input, formatNumber, toDateKey, useToast } from '@siso-blocks/bos/ui'
 import { Chips, Line, Lines, MoreMenu, Paper, PaperHead } from '@siso-blocks/bos/desk'
 import { NotHere } from '../base/nothing.tsx'
@@ -39,7 +39,7 @@ function Whole({ one, onDone }: { one: Claim; onDone: () => void }) {
   const ends = (['mended', 'replaced', 'money', 'no'] as const).filter((each) => one.state !== 'in' || each === 'no'), needsWhy = end === 'no' || (!!end && !covered && !quote?.said?.yes)
   return (
     <Paper>
-      <PaperHead name={one.row ? <a href={to('customers', one.row)}>{one.who}</a> : one.who} state={<State said={claimStatus(lang, one)} />} facts={[one.phone ? <a key="phone" href={`tel:${one.phone.replace(/[^\d+]/g, '')}`}>{one.phone}</a> : null, piece ? <a key="piece" href={to('after', 'piece', piece.id)}>{piece.code}</a> : null]} />
+      <PaperHead name={one.row ? <a href={to('customers', one.row)}>{one.who}</a> : one.who} state={<State said={claimStatus(lang, one)} />} facts={[one.phone ? <CopyText key="phone" text={one.phone}><a href={`tel:${one.phone.replace(/[^\d+]/g, '')}`}>{one.phone}</a></CopyText> : null, piece ? <CopyText key="piece" text={piece.code}><a href={to('after', 'piece', piece.id)}>{piece.code}</a></CopyText> : null]} />
       {one.requested ? <p className="ws-aft-said"><b>{requestedWay(lang, one.requested.way)} · {one.requested.count} × {one.what}</b></p> : null}
       {one.requested && order && open && one.state !== 'asked' ? <a className="ws-aft-go" href={to('orders', order.id, 'return')}>{t.settleReturn}</a> : null}
       <p className="ws-aft-said">{one.words}</p>

@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react'
 import { useShownHtml } from './use-shown-html.ts'
 import { Code, Link2, List, ListOrdered, Redo2, Undo2, Unlink } from 'lucide-react'
-import { formatNumber } from '@siso-blocks/ui'
+import { formatNumber, ToolRow } from '@siso-blocks/ui'
 import { BosFrame } from '../core/frame.tsx'
 import type { BosCommon } from '../core/types.ts'
 import { useBosT } from './say.ts'
@@ -110,7 +110,7 @@ export function RichText({
     <BosFrame status={status} why={why} onRetry={onRetry} label={label ?? t('rch.label')} height={180}>{() => (
       <div className={['bos bos-rch', className].filter(Boolean).join(' ')}>
         {!readOnly ? (
-          <div className="bos-rch-bar" role="toolbar" aria-label={label ?? t('rch.label')}>
+          <ToolRow className="bos-rch-bar" label={label ?? t('rch.label')}>
             <button type="button" title={t('rch.bold')} aria-label={t('rch.bold')} onClick={() => exec('bold')}>B</button>
             <button type="button" title={t('rch.italic')} aria-label={t('rch.italic')} onClick={() => exec('italic')}><em>I</em></button>
             <button type="button" title={t('rch.strike')} aria-label={t('rch.strike')} onClick={() => exec('strikeThrough')}><s>S</s></button>
@@ -121,7 +121,7 @@ export function RichText({
             <button type="button" title={t('rch.unlink')} aria-label={t('rch.unlink')} onClick={() => exec('unlink')}><Unlink size={15} aria-hidden="true" /></button>
             <button type="button" title={t('rch.undo')} aria-label={t('rch.undo')} onClick={() => exec('undo')}><Undo2 size={15} aria-hidden="true" /></button>
             <button type="button" title={t('rch.redo')} aria-label={t('rch.redo')} onClick={() => exec('redo')}><Redo2 size={15} aria-hidden="true" /></button>
-          </div>
+          </ToolRow>
         ) : null}
         <div
           ref={ref}

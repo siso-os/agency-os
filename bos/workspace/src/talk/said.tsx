@@ -7,7 +7,7 @@ import { Note } from './note.tsx'
 import { Answers, Stack, MARKS, dip, Stuck, useBig } from '../stickers/door.ts'
 import { useState, type ReactNode } from 'react'
 import { AlarmClock, CornerUpLeft, Ellipsis, EyeOff, FilePlus2, Link2, Mail, PanelTop, Pencil, Pin, PinOff, Rows3, Trash2, Zap } from 'lucide-react'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@siso-blocks/bos/ui'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, ToolRow } from '@siso-blocks/bos/ui'
 import { Who } from '../agents/face.tsx'
 import { useBox, usePeople } from '../base/box.ts'
 import type { Message, Person } from '../base/model.ts'
@@ -35,8 +35,8 @@ export { MARKS, MessageTasks }
 const roomAbove = ({ currentTarget: one }: { currentTarget: HTMLElement }) => { const pane = one.closest('.ws-room-pane'); one.toggleAttribute('data-foot', !!pane && one.getBoundingClientRect().top - pane.getBoundingClientRect().top < 30) }
 export type Mark = keyof typeof MARKS
 const useT = words(
-  { respond:'Reply', react: 'Answer with a mark', reply: 'Answer', more: 'More', page: 'Make it a page', row: 'Add it to', pin: 'Pin', unpin: 'Unpin', bin: 'Delete', edit: 'Change', unread: 'Not read from here', link: 'Copy the link', edited: 'changed', answers: 'answer|answers', agent: 'agent', rule: 'Said by an automation', yes: 'Yes', love: 'Love it', done: 'Done', seen: 'Seen', hooray: 'Hooray', laugh: 'Laugh', again: 'Remind me', card: 'Show the card', plain: 'Without the card' },
-  { respond:'Trả lời tin nhắn', react: 'Trả lời bằng dấu', reply: 'Trả lời', more: 'Thêm', page: 'Tạo thành trang', row: 'Thêm vào', pin: 'Ghim', unpin: 'Bỏ ghim', bin: 'Xoá', edit: 'Sửa', unread: 'Chưa đọc từ đây', link: 'Chép liên kết', edited: 'đã sửa', answers: 'câu trả lời', agent: 'trợ lý', rule: 'Do tự động hoá viết', yes: 'Đồng ý', love: 'Thích', done: 'Xong', seen: 'Đã xem', hooray: 'Hoan hô', laugh: 'Cười', again: 'Nhắc tôi', card: 'Hiện thẻ', plain: 'Bỏ thẻ' },
+  { acts: 'What to do with this message', respond:'Reply', react: 'Answer with a mark', reply: 'Answer', more: 'More', page: 'Make it a page', row: 'Add it to', pin: 'Pin', unpin: 'Unpin', bin: 'Delete', edit: 'Change', unread: 'Not read from here', link: 'Copy the link', edited: 'changed', answers: 'answer|answers', agent: 'agent', rule: 'Said by an automation', yes: 'Yes', love: 'Love it', done: 'Done', seen: 'Seen', hooray: 'Hooray', laugh: 'Laugh', again: 'Remind me', card: 'Show the card', plain: 'Without the card' },
+  { acts: 'Làm gì với tin này', respond:'Trả lời tin nhắn', react: 'Trả lời bằng dấu', reply: 'Trả lời', more: 'Thêm', page: 'Tạo thành trang', row: 'Thêm vào', pin: 'Ghim', unpin: 'Bỏ ghim', bin: 'Xoá', edit: 'Sửa', unread: 'Chưa đọc từ đây', link: 'Chép liên kết', edited: 'đã sửa', answers: 'câu trả lời', agent: 'trợ lý', rule: 'Do tự động hoá viết', yes: 'Đồng ý', love: 'Thích', done: 'Xong', seen: 'Đã xem', hooray: 'Hoan hô', laugh: 'Cười', again: 'Nhắc tôi', card: 'Hiện thẻ', plain: 'Bỏ thẻ' },
 )
 /** @[person:id], @Name, **bold**, `code` and addresses, inside plain words. */
 function marked(text:string, ask?:string) {
@@ -100,7 +100,7 @@ export function Said({ message, first, answers, onThread, onEdit, onUnread, lit,
         {answers?.length ? <button type="button" className="ws-answers" onClick={onThread}><span className="ws-faces">{[...new Set(answers.map((one) => one.by))].slice(0, 3).map((id) => <Who key={id} person={people.get(id)} size={22} />)}</span>{count(answers.length, t.answers)}<time>{clock(answers.at(-1)!.at)}</time><Settled thread={message.id} /></button> : null}
       </div>
       {onReply && <button type="button" className="ws-inline-reply" onClick={onReply} title={t.respond} aria-label={t.respond}><CornerUpLeft/></button>}
-      <div className="ws-msg-do" role="toolbar" data-kept={asked || undefined}>
+      <ToolRow className="ws-msg-do" label={t.acts} data-kept={asked || undefined}>
         <Answers labels={t} mark={mark} />
         <Pop label={t.again} align="end" className="ws-moments" onOpen={setAsked} trigger={<button type="button" aria-label={t.again} title={t.again}><AlarmClock aria-hidden="true" /></button>}>{(close) => <Remind message={message} onDone={close} />}</Pop>
         {onThread ? <button type="button" aria-label={t.reply} onClick={onThread}><CornerUpLeft aria-hidden="true" /></button> : null}
@@ -116,7 +116,7 @@ export function Said({ message, first, answers, onThread, onEdit, onUnread, lit,
           {mine && onEdit ? <DropdownMenuItem onClick={onEdit}><Pencil />{t.edit}</DropdownMenuItem> : null}
           {mine ? <DropdownMenuItem variant="destructive" onClick={() => box.drop('message', message.id)}><Trash2 />{t.bin}</DropdownMenuItem> : null}
         </DropdownMenuContent></DropdownMenu>
-      </div>
+      </ToolRow>
     </Tag>
   )
   return onReply ? <li className="ws-reply-row"><SwipeRow label={by?.name ?? t.respond} action={t.respond} leading touchOnly commitOnPull icon={<CornerUpLeft/>} onAction={onReply}>{body}</SwipeRow></li> : body

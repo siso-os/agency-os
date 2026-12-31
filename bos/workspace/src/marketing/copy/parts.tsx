@@ -32,7 +32,7 @@ export function Fields({ at, draft, set }: { at: Place; draft: Draft; set: (draf
   }
   return (
     <div className="ws-mk-fields">
-      {at.words ? <Field label={at.words.name} help={fill(t.letters, { n: formatNumber(draft.words.trim().length) })}>{(p) => <Textarea {...p} className="ws-mk-words" rows={6} maxLength={4000} value={draft.words} onChange={(event) => set({ ...draft, words: event.target.value })} name="words" />}</Field> : null}
+      {at.words ? <Field label={at.words.name} help={fill(t.letters, { n: formatNumber(draft.words.trim().length) })}>{(p) => <Textarea {...p} className="ws-mk-words max-h-none" rows={6} maxLength={4000} value={draft.words} onChange={(event) => set({ ...draft, words: event.target.value })} name="words" />}</Field> : null}
       {at.facts.length ? <div className="ws-mk-facts">{at.facts.map((field) => <Field key={field.id} label={field.name}>{(p) => (field.type === 'choice' ? <Select {...p} className="ws-box" value={facts[field.id] ?? ''} onChange={(event) => put(field.id, event.target.value)}><option value="">–</option>{field.options?.map((one) => <option key={one.id} value={one.label}>{one.label}</option>)}</Select> : <Input {...p} value={facts[field.id] ?? ''} maxLength={200} autoComplete="off" onChange={(event) => put(field.id, event.target.value)} />)}</Field>)}</div> : null}
       <details className="ws-mk-seo" open={!!(seo.title || seo.desc || seo.slug)}>
         <summary>{t.seoSection}</summary>

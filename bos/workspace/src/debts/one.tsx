@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { Ban, Copy, Download, MessageCircle, Phone, Printer, UserRound } from 'lucide-react'
 import { Button, DateField, Field, Input, SegmentedControl, buttonVariants, toDateKey, useToast } from '@siso-blocks/bos/ui'
+import { CopyText } from '@siso-blocks/bos'
 import { Chips, Fold, Line, Lines, MoreMenu, Paper, PaperHead } from '@siso-blocks/bos/desk'
 import { ThingFoot } from '../base/thing-foot.tsx'
 import { useAll, useBox, useHouse, usePeople } from '../base/box.ts'
@@ -141,7 +142,7 @@ export function One({ one, uneven = [] }: { one: Debtor; /** Papers of theirs th
           const bill = each.of === 'bill' ? each.pot.bills.find((b) => b.id === each.id) : undefined
           const sentN = bill?.chase?.sent?.length ?? 0
           const note = each.of === 'opening' ? t.openingTag : bill?.chase?.disputed ? t.chaseDisputed : bill?.chase?.off ? t.chaseOff : sentN ? fill(t.chaseCount, { n: sentN }) : ''
-          const title = each.of === 'opening' ? <span>{each.number || day(each.on)}</span> : <a href={to(each.of === 'bill' ? 'money' : 'orders', each.id)}>{each.number || day(each.on)}</a>
+          const title = each.of === 'opening' ? <span>{each.number ? <CopyText text={each.number} /> : day(each.on)}</span> : each.number ? <CopyText text={each.number}><a href={to(each.of === 'bill' ? 'money' : 'orders', each.id)}>{each.number}</a></CopyText> : <a href={to(each.of === 'bill' ? 'money' : 'orders', each.id)}>{day(each.on)}</a>
           return <Line key={`${each.id}/${each.part ?? 0}`} name={title} hint={<>{each.due ? fill(t.dates, { d: shortDay(each.on), due: shortDay(each.due) }) : `${shortDay(each.on)} · ${t.noDay}`}{each.late && one.pieces.length > 1 ? ` · ${lateSays(t, each.late).toLowerCase()}` : ''}{note ? ` · ${note}` : ''}</>} value={<b className="tabular-nums">{v(each.owes)}</b>} />
         })}</Lines>
       </section>

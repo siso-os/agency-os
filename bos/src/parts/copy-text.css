@@ -1,0 +1,16 @@
+/* origin: siso build. A number with its copy button (./copy-text.tsx): the button stands in the line and never makes it taller. */
+@layer kit {
+  .ds-copy { display: inline; }
+  .ds-copy > span:first-child { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .ds-copy > button { position: relative; display: inline-grid; inline-size: 24px; block-size: 24px; margin: -6px 0 -6px 2px; padding: 0; place-items: center; border: 0; border-radius: var(--sys-radius-chip); background: transparent; color: var(--sys-ink-muted); vertical-align: middle; cursor: pointer; transition: background-color var(--sys-dur-fast) var(--sys-ease-out), color var(--sys-dur-fast) var(--sys-ease-out); }
+  .ds-copy > button:hover { background: var(--sys-surface-sunken); color: var(--sys-ink); }
+  .ds-copy > button:focus-visible { outline: 2px solid var(--sys-focus); outline-offset: 1px; }
+  .ds-copy-why { margin-inline-start: 6px; color: var(--sys-crit-ink); font-size: var(--sys-text-sm); white-space: normal; }
+  /* A finger gets 44 by 32 px, none of it over the words, which may ring; and lines that have one stand 32 px apart, so no two
+     of them share a spot. */
+  @media (pointer: coarse) {
+    .ds-copy { display: inline-block; padding-block: 5px; } .ds-copy > button { inline-size: 32px; }
+    .ds-copy > button::after { position: absolute; inset: -4px -12px -4px 0; content: ''; }
+  }
+  @media (prefers-reduced-motion: reduce) { .ds-copy > button { transition: none; } }
+}

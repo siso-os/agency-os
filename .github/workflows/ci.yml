@@ -6,10 +6,15 @@ on:
     tags: ['v*']
 permissions:
   contents: read
+concurrency:
+  # Main gets a new copy many times an hour: the run that has started ends, and the newest copy is next.
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # 24.04 by name: it has PostgreSQL 16, which ubuntu-latest (26.04 now) neither has nor can install.
   types:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     strategy:
       fail-fast: false
@@ -27,7 +32,7 @@ jobs:
       - run: node_modules/.bin/tsc -p "${{ matrix.config }}" --noEmit
 
   tests:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     strategy:
       fail-fast: false
@@ -85,7 +90,7 @@ jobs:
           JS
 
   screens:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -133,7 +138,7 @@ jobs:
             SHA256SUMS
 
   workspace:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     strategy:
       fail-fast: false
@@ -177,7 +182,7 @@ jobs:
         run: npm test -- --project blocks bos/test/ bos/workspace/src/ --shard="$PART/12" --maxWorkers=2
 
   workspace-build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -198,7 +203,7 @@ jobs:
   all:
     if: always()
     needs: [types, tests, screens, workspace, workspace-build]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 1
     steps:
       - name: Require every job and matrix part to succeed

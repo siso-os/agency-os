@@ -1,4 +1,5 @@
 // origin: siso build. What the customer pages draw the same way: a sum, a day, and how to reach somebody.
+import { CopyText } from '@siso-blocks/bos'
 import { MessageCircle } from 'lucide-react'
 import { useAll, useBox, useHouse } from '../base/box.ts'
 import { to } from '../base/words.ts'
@@ -21,7 +22,7 @@ export function Reach({ row, phone, icon }: { row?: string; phone?: string; icon
   if (!phone && !talk) return <span className="ws-cust-soft">–</span>
   return (
     <span className="ws-cust-reach">
-      {phone ? [...new Set(numbersIn(phone).length > 1 ? numbersIn(phone) : [phone])].map((one) => <a key={one} href={`tel:${dialOf(one)}`}>{one}</a>) : null}
+      {phone ? [...new Set(numbersIn(phone).length > 1 ? numbersIn(phone) : [phone])].map((one) => <CopyText key={one} text={one}><a href={`tel:${dialOf(one)}`}>{one}</a></CopyText>) : null}
       {talk ? <a className="ws-cust-write" href={to('inbox', talk.id)}>{icon ? <MessageCircle aria-hidden="true" /> : null}{t.message}</a>
         : phone ? <a className="ws-cust-write" href={vi ? `https://zalo.me/${digits(dialOf(phone))}` : `https://wa.me/${numberOf(box, phone)}`} target="_blank" rel="noreferrer">{vi ? 'Zalo' : 'WhatsApp'}</a> : null}
     </span>

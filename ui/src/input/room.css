@@ -1,0 +1,4 @@
+/* origin: siso build. The label over a field that holds too much, or that a pasted text did not fit in (./room.tsx). */
+@layer kit {
+  .kit-tooltip[data-over] { background: var(--sys-crit); color: var(--sys-surface); }
+}

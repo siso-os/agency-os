@@ -1,5 +1,6 @@
 // origin: siso build. On an order of somebody who buys all year: which of their addresses it goes to, and what of it is due next when it is paid in parts.
 import { useState } from 'react'
+import { CopyText } from '@siso-blocks/bos'
 import { Drawer, SearchSelect } from '@siso-blocks/bos/desk'
 import { Button, Input, useToast } from '@siso-blocks/bos/ui'
 import { rowName } from '../base/links.ts'
@@ -24,7 +25,7 @@ import './trade.css'
 
 export function Where({ order, set, open }: { order: Order; set: (part: Partial<Order>) => void; open: boolean }) {
   const box = useBox(), t = useT(), places = (order.row && !order.placed && buyerOf(box, order.row)?.places) || [], now = places.find((one) => one.place === order.place && (!one.who || one.who === order.to?.name)) ?? places.find((one) => one.place === order.place)
-  if (!open || !places.length) return order.place && !order.placed ? <p className="ws-ord-line"><span>{t.where}</span><b>{order.place}</b>{order.to?.name ? <span>{fill(t.receives, { name: order.to.name ?? '' })}</span> : null}</p> : null
+  if (!open || !places.length) return order.place && !order.placed ? <p className="ws-ord-line"><span>{t.where}</span><b><CopyText text={order.place} /></b>{order.to?.name ? <span>{fill(t.receives, { name: order.to.name ?? '' })}</span> : null}</p> : null
   return <div className="ws-trade-where"><SearchSelect label={t.where} placeholder={t.whereNone} value={now?.id ?? null} onValueChange={(id) => { const one = places.find((each) => each.id === id); set(one ? { place: one.place, to: { name: one.who ?? one.name, ...(one.phone ? { phone: one.phone } : {}) } } : { place: undefined, to: undefined }) }} options={places.map((one) => ({ value: one.id, label: one.name, hint: one.place }))} />{order.place ? <p className="ws-trade-soft">{order.place}{order.to?.name ? `. ${fill(t.receives, { name: order.to.name ?? '' })}` : ''}</p> : null}</div>
 }
 /** Under what is open on it: what comes next, and each part with what is still to come. */

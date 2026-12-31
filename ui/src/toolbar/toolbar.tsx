@@ -5,11 +5,12 @@
 import { useEffect, useRef, type ComponentPropsWithoutRef, type ReactNode } from 'react'
 import { Search, X } from 'lucide-react'
 import { Kbd } from '../kbd/kbd.tsx'
+import { ToolRow } from './tool-row.tsx'
 import './toolbar.css'
 import { kitT, useKitT } from '../i18n/kit.ts'
 
 export function Toolbar({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
-  return <div className={['kit-toolbar', className].filter(Boolean).join(' ')} role="group" aria-label={label}>{children}</div>
+  return <ToolRow label={label} className={['kit-toolbar', className].filter(Boolean).join(' ')}>{children}</ToolRow>
 }
 
 /** Pushes what follows to the right edge. */

@@ -1201,7 +1201,7 @@
   },
   "paper": {
     "realm": "paper",
-    "input": "7afac9f77fb1ddf049714d36a69849c8e41adbbfb64002305fb002f6dce3cdde",
+    "input": "262e60e1d913017e13d50a0d8932a2e877a16ef029a81bef21479a57be97949c",
     "best": [
       {
         "name": "Ant Design",
@@ -1209,45 +1209,45 @@
       }
     ],
     "scores": {
-      "job": 7,
+      "job": 8,
       "speed": 9,
-      "hands": 6,
-      "states": 6,
-      "feel": 7,
-      "look": 7
+      "hands": 8,
+      "states": 8,
+      "feel": 8,
+      "look": 8
     },
     "proof": {
       "job": {
-        "text": "The document groups headings, item lines and fact pairs without column-span control.",
+        "text": "Whose it is, the goods and the facts read top to bottom, and its numbers can be carried elsewhere with one press.",
         "url": "https://ant.design/components/descriptions/"
       },
       "speed": {
-        "text": "All facts render directly from the provided record.",
+        "text": "Everything is drawn from the record that is already there.",
         "url": "https://ant.design/components/descriptions/"
       },
       "hands": {
-        "text": "Facts use a description list but the visual document name is a paragraph.",
+        "text": "The paper is called by the name at its head for a screen reader, though that name is not a heading in the outline.",
         "url": "https://ant.design/components/descriptions/"
       },
       "states": {
-        "text": "Empty facts are omitted and optional notes disappear cleanly.",
+        "text": "Empty facts and notes leave no gap, and a browser that will not copy leaves the number chosen and says so.",
         "url": "https://ant.design/components/descriptions/"
       },
       "feel": {
-        "text": "Item details stay alongside values without opening another view.",
+        "text": "A press turns the icon into a check for a moment and nothing on the paper moves.",
         "url": "https://ant.design/components/descriptions/"
       },
       "look": {
-        "text": "Short item names and values scan easily but wide values have no span option.",
+        "text": "Short facts stand two by two on a wide paper and one with a lot to say takes the whole line.",
         "url": "https://ant.design/components/descriptions/"
       }
     },
     "gap": {
-      "what": "Let a fact span more than one column when it needs room.",
+      "what": "Let the person who reads it copy the whole paper as a table, for a mail or a sheet.",
       "from": "Ant Design",
       "url": "https://ant.design/components/descriptions/"
     },
-    "revision": "5be5ccc24f17c08406f5588094f897c0f2e96e2ffe0ccd5adc580310baaa7511"
+    "revision": "e59b43d88ba9b2e241169581252623488e17abae555be2759185ffdb65735da6"
   },
   "pick-bar": {
     "realm": "pick-bar",
@@ -1751,57 +1751,57 @@
   },
   "textarea": {
     "realm": "textarea",
-    "input": "b0e4a2ebc97e4d57a36f2a39366bfc2b644460f408687b6360996bcf48bfd413",
+    "input": "3cb09d3b854a3f4e82a9cbcab87f586949e366969e6fd27cfa9cb085eca7dfd5",
     "best": [
       {
-        "name": "Ant Design",
-        "url": "https://ant.design/components/input/"
+        "name": "GOV.UK Design System",
+        "url": "https://design-system.service.gov.uk/components/character-count/"
       }
     ],
     "scores": {
-      "job": 8,
+      "job": 9,
       "speed": 8,
-      "hands": 7,
-      "states": 7,
-      "feel": 8,
-      "look": 7
+      "hands": 8,
+      "states": 9,
+      "feel": 9,
+      "look": 8
     },
     "proof": {
       "job": {
-        "text": "The native box takes a note of several lines and, with a limit, says how much room is left once four fifths are used.",
-        "url": "https://ant.design/components/input/"
+        "text": "In a form a text that is too long stays whole, the box says how many characters are too many, and the form does not send until it fits.",
+        "url": "https://design-system.service.gov.uk/components/character-count/"
       },
       "speed": {
-        "text": "Field sizing grows with the text without a server or per-key measurement loop.",
+        "text": "Field sizing grows with the text and the count is one length read per key, with no measuring loop.",
         "url": "https://ant.design/components/input/"
       },
       "hands": {
-        "text": "The forwarded ref and native keyboard work, while the host must supply the name.",
-        "url": "https://ant.design/components/input/"
+        "text": "The browser check carries the same words as the label, the field is marked invalid, and the count is read out politely.",
+        "url": "https://design-system.service.gov.uk/components/character-count/"
       },
       "states": {
-        "text": "The count appears near the end and stays silent before it, but a pasted text that is too long is still cut at the limit without a word.",
+        "text": "Outside a form the box stops at its limit and says how much of a pasted text did not fit.",
         "url": "https://design-system.service.gov.uk/components/character-count/"
       },
       "feel": {
-        "text": "A long hint no longer collapses on the first keystroke.",
+        "text": "A long text scrolls inside the box at not quite half the screen, so the next field and the word on its length stay in view on a phone.",
         "url": "https://ant.design/components/input/"
       },
       "look": {
-        "text": "The outline matches the single-line input while the phone text uses the smaller text step.",
-        "url": "https://ant.design/components/input/"
+        "text": "The word on the length turns to the warning colour in light and dark and takes no room in the form.",
+        "url": "https://design-system.service.gov.uk/components/character-count/"
       }
     },
     "gap": {
-      "what": "Keep a pasted text that is too long, and say by how many characters, instead of cutting it.",
+      "what": "Say near the limit in words how much is left to somebody who does not look at the field while they dictate.",
       "from": "GOV.UK Design System",
       "url": "https://design-system.service.gov.uk/components/character-count/"
     },
-    "revision": "fc99c237c88ac87ac0cacfe7c495a669403a9041b02a72a223ce70e86c6409a6"
+    "revision": "83456fea22488cc04bb03f20565c65363e43e0a3deacdaea68da6768eceb04ec"
   },
   "toolbar": {
     "realm": "toolbar",
-    "input": "f07a01e96f58c4a020074b1e69e9eab4fef1d91d5244f02fd5f0de585b9e9396",
+    "input": "3947d491e5496043b8f0553477ce4e5273ee3d3520e72a766b8109e082704dda",
     "best": [
       {
         "name": "React Aria",
@@ -1809,44 +1809,44 @@
       }
     ],
     "scores": {
-      "job": 7,
+      "job": 8,
       "speed": 8,
-      "hands": 6,
-      "states": 8,
+      "hands": 9,
+      "states": 9,
       "feel": 8,
-      "look": 7
+      "look": 8
     },
     "proof": {
       "job": {
-        "text": "Search, spacing and actions share a wrapping row but there is no toolbar navigation model.",
+        "text": "Search, filters and actions share one wrapping row, and five rows of the app that call themselves toolbars now take the same keys.",
         "url": "https://react-aria.adobe.com/Toolbar"
       },
       "speed": {
-        "text": "Typing calls the page immediately and slash goes directly to search.",
+        "text": "Typing calls the page at once and slash goes to the search from anywhere on the page.",
         "url": "https://react-aria.adobe.com/Toolbar"
       },
       "hands": {
-        "text": "The container is a group and every action takes a separate Tab press.",
+        "text": "The buttons are one stop for Tab, the arrows walk along them, Home and End jump to the ends, and a field in the row keeps its own arrows.",
         "url": "https://react-aria.adobe.com/Toolbar"
       },
       "states": {
-        "text": "Escape and the clear button empty a query, and neither is offered when the field is locked or read-only.",
+        "text": "No stop is stored on a button, so one that arrives or is switched off later can always be reached; a locked search offers no clear button.",
         "url": "https://react-aria.adobe.com/Toolbar"
       },
       "feel": {
-        "text": "The clear button returns focus to the field, and a page that adds its own keys no longer loses Escape.",
+        "text": "Tab leaves the row in one press forward and back, and the clear button gives the focus back to the field.",
         "url": "https://react-aria.adobe.com/Toolbar"
       },
       "look": {
-        "text": "Search gets the first phone row while the desktop hint advertises slash.",
+        "text": "On a phone the search takes the first line and the actions start at the left edge under it.",
         "url": "https://react-aria.adobe.com/Toolbar"
       }
     },
     "gap": {
-      "what": "One tab stop and arrow navigation between toolbar actions.",
+      "what": "Come back to the button used last when Tab returns to the row.",
       "from": "React Aria",
       "url": "https://react-aria.adobe.com/Toolbar"
     },
-    "revision": "2f6c073ccde125c6a7d8125ea72585f19690f95caf5c56d1274801cc2381aa5c"
+    "revision": "35a18471737ef7868dc61ffb26333f84eddc2af844800482fc5a375a2775b883"
   }
 }

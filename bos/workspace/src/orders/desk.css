@@ -7,7 +7,7 @@
   .ws-sale-part { display: grid; gap: 14px; min-width: 0; padding-block-start: 14px; } .ws-sale-part > .ws-top { margin-block: 0 12px; }
   @media (min-width: 1000px) { .ws-sale-part > .dk-tools > .kit-search { flex: 1 1 170px; max-inline-size: 248px; } }
   .ws-sale-soft { margin: 0; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); font-weight: var(--sys-weight-body); font-variant-numeric: tabular-nums; }
-  .ws-sale-soft > a, .ws-sale-person > a { color: var(--sys-action-ink); text-underline-offset: 2px; }
+  .ws-sale-soft > a, .ws-sale-person a { color: var(--sys-action-ink); text-underline-offset: 2px; }
   .ws-sale-debt { margin: 0; color: var(--sys-crit-ink); font-size: var(--sys-text-sm); }
   .ws-sale-warn { color: var(--sys-warn-ink); }
   .ws-sale-views { min-inline-size: 0; }

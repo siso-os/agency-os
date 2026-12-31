@@ -13,7 +13,8 @@
   .ds-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 2px 12px; font-size: var(--sys-text-md); line-height: 1.4; }
   .ds-line > span:first-child { min-width: 0; overflow-wrap: anywhere; }
   .ds-line small { display: block; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); font-variant-numeric: tabular-nums; }
-  .ds-facts { display: grid; gap: 4px; margin: 0; font-size: var(--sys-text-sm); }
+  .ds-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(280px, 40%)), 1fr)); gap: 4px 24px; margin: 0; font-size: var(--sys-text-sm); }
+  .ds-facts > [data-wide] { grid-column: 1 / -1; }
   .ds-facts > div { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 0 12px; }
   .ds-facts dt { color: var(--sys-ink-muted); }
   .ds-facts dd { margin: 0; overflow-wrap: anywhere; }
