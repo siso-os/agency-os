@@ -94,7 +94,7 @@ export const partsOf = (hash: string) => hash.split('?')[0]!.replace(/^#\/?/, ''
 const look = () => { const now = typeof location === 'undefined' ? '' : location.hash.split('?')[0]!; if (now !== read) { read = now; parts = partsOf(now) } return parts }
 const path = () => (turning.by && read ? parts : look())
 /** How the page turns to another address. A phone slides it (base/turn.ts), and until it does the old address stands. */
-export const turning: { by?: (tell: () => void) => void } = {}
+export const turning: { by?: (tell: () => void) => void; /** The same page, under an address that says more: a filter in it. */ same?: (hash: string) => void } = {}
 /** On the way back to an address where more than the hash is another, a browser tells only of `popstate`. */
 const TURNS = ['hashchange', 'popstate'] as const
 const turn = () => { if (turning.by) turning.by(tell); else tell() }

@@ -2,7 +2,7 @@
 // Works cleanly with hash routing (`#/customers?owing=owing&stage=hot`) so a copied link always opens the exact same view.
 import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from 'react'
 import { arrival } from './arrival.ts'
-import { useLeaving } from './words.ts'
+import { turning, useLeaving } from './words.ts'
 
 /** Read query parameters from the hash (`#/page?a=1`), falling back to `location.search` if the hash has none. */
 export function readHashQuery(
@@ -39,10 +39,9 @@ export function buildHashWithQuery(
   return qs ? `${base}?${qs}` : base
 }
 
-/** Write filter state into the hash address (`history.replaceState` by default so Back stays clean). */
+/** Write filter state into the hash address. It stays the same step of the way, so Back stays clean and finds the page as it was left. */
 export function writeHashQuery(
   params: Record<string, string | readonly string[] | null | undefined>,
-  opts?: { push?: boolean },
 ): void {
   if (typeof location === 'undefined' || typeof history === 'undefined') return
   // The address is already the next page's: a press on the page that still stands must not write into it.
@@ -51,8 +50,9 @@ export function writeHashQuery(
   if (nextHash === location.hash) return
   const url = `${location.pathname}${location.search}${nextHash}`
   try {
-    if (opts?.push) history.pushState(null, '', url)
-    else history.replaceState(null, '', url)
+    // With the number the browser holds for this step (base/turn.ts): without it the way back is taken for a new page, and stands at the top.
+    history.replaceState(history.state, '', url)
+    turning.same?.(nextHash)
   } catch {
     location.hash = nextHash
   }

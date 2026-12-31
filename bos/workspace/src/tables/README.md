@@ -9,3 +9,9 @@ Run the checks from the package root with `node_modules/.bin/vitest run --projec
 ## Review a list
 
 Open a name in Customers, Supplier stock or Tables, or press Space in the staff grid. Previous and Next follow the filtered list, including the next page. In the desktop pane, J and K move between records. Escape returns to the current row. On a phone, pull the sheet down or use Back. Use the arrow at the top for the full page.
+
+On a board, in cards, a calendar, a diary or a timeline, press a row and it opens beside that view, which stays as it is. Hold Ctrl or Cmd for a new tab.
+
+The full page follows the list it was opened from: its view, filter, search and order (`shown.ts`). Its arrows, or J and K, go through those rows, also when a change takes a row out of the filter. One press on the way back leads to the list as it was left, searched and scrolled. Opened from elsewhere, it follows the table's first view.
+
+A page of yours gets the same way back from two things: write its filters with `writeHashQuery` (`base/url-state.ts`), and put `data-up` on its link to the list it belongs to (`base/turn.ts`).

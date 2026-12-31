@@ -8,6 +8,7 @@ import { Box, BoxContext } from '../workspace/src/base/box.ts'
 import { memorySource } from '../workspace/src/base/browser.ts'
 import { LookTable, PreviewFields, Records } from '../workspace/src/base/records.tsx'
 import { Grid } from '../workspace/src/tables/grid.tsx'
+import { Show } from '../workspace/src/tables/show.tsx'
 import type { Role, Row, Table } from '../workspace/src/base/model.ts'
 
 const host = document.createElement('div')
@@ -197,4 +198,29 @@ it('keeps a tick and an explicit field link independent of row navigation', asyn
   await click('.kit-dt-open')
   await click('aside [aria-label="Next"]')
   expect((one('tbody input') as HTMLInputElement).checked).toBe(true)
+})
+
+it('opens a card beside its board, steps down the columns, and gives the card back on Escape', async () => {
+  const held = bare({ name: 'Example' }), original = held.table[0]!
+  const table: Table = { ...original, fields: [original.fields[0]!, { id: 'state', name: 'State', type: 'choice', options: [{ id: 'todo', label: 'To do', tone: 'info' }, { id: 'done', label: 'Done', tone: 'ok' }] }] }
+  const row = (id: string, state: string, order: number): Row => ({ id, table: table.id, order, values: { [table.fields[0]!.id]: id, state }, by: 'me', at: 1, made: 1 })
+  const items = [row('First done', 'done', 1), row('First to do', 'todo', 2), row('Next to do', 'todo', 3)], card = (id: string) => `.ws-board a[href$="${encodeURIComponent(id)}"]`
+  box = new Box(memorySource(), { ...held, table: [table], row: items })
+  // jsdom scrolls nothing.
+  const seen = vi.fn(); Object.assign(Element.prototype, { scrollIntoView: seen })
+  await draw(<ToastProvider><Show table={table} view={{ ...table.views[0]!, id: 'board', name: 'Board', kind: 'board', group: 'state' }} rows={items} /></ToastProvider>)
+  await click(card('Next to do'))
+  expect(one('.ws-board')).not.toBeNull()
+  expect(one('aside h2').textContent).toBe('Next to do')
+  expect(one('aside small').textContent).toContain('2 of 3')
+  expect(one(card('Next to do')).getAttribute('aria-current')).toBe('true')
+  await click('aside [aria-label="Next"]')
+  expect(one('aside h2').textContent).toBe('First done'); expect(seen).toHaveBeenCalledOnce()
+  expect(host.querySelectorAll('[aria-current]')).toHaveLength(1)
+  await act(async () => { one('aside').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })) })
+  expect(one('aside')).toBeNull()
+  expect(document.activeElement).toBe(one(card('First done')))
+  // With a key held the link is a link, and nothing opens here.
+  await act(async () => { one(card('First to do')).dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true })) })
+  expect(one('aside')).toBeNull()
 })

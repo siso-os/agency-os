@@ -1,5 +1,5 @@
 // origin: siso build. The tables module: every table as a card that shows its own shape, one table with its views, one row.
-import { Suspense, use, useMemo, useRef, useState } from 'react'
+import { Suspense, use, useEffect, useMemo, useRef, useState } from 'react'
 import { CalendarCheck, Download, Ellipsis, Image as Picture, ListTodo, PencilLine, Plus, Printer, QrCode, Search, Star, Trash2, Upload, X } from 'lucide-react'
 import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@siso-blocks/bos/ui'
 import { late } from '../base/late.ts'
@@ -11,6 +11,7 @@ import { EditName, Head, PickGround, PickIcon } from '../base/parts.tsx'
 import { Pop } from '../base/pop.tsx'
 import { dueOf, tasksTable, whoOf } from '../mine/work.ts'
 import { Do, DoLink } from '../base/do.tsx'
+import { readHashQuery, writeHashQuery } from '../base/url-state.ts'
 import { count, go, to, words } from '../base/words.ts'
 import { wouldMake } from '../hands/foresee.ts'
 import { readyOf } from '../ready/at.ts'
@@ -78,14 +79,16 @@ function Every() {
 }
 
 function TablePage({ table, view }: { table: Table; view: View }) {
-  const box = useBox(), t = useT(), w = useTableWords(), all = useAll('row'), narrow = useNarrow(), [asked, setAsked] = useState(''), [looking, setLooking] = useState(false), people = useAll('person'), rows = useMemo(() => rowsOf(box, table, view, all, asked), [box, table, view, all, asked, people]), edges = ['grid', 'timeline', 'board'].includes(view.kind), tables = useAll('table'), near = table.set ? tables.filter((one) => one.set === table.set).sort((a, z) => a.order - z.order) : []
+  const box = useBox(), t = useT(), w = useTableWords(), all = useAll('row'), narrow = useNarrow(), [asked, setAsked] = useState(() => readHashQuery().get('q') ?? ''), [looking, setLooking] = useState(!!asked), people = useAll('person'), rows = useMemo(() => rowsOf(box, table, view, all, asked), [box, table, view, all, asked, people]), edges = ['grid', 'timeline', 'board'].includes(view.kind), tables = useAll('table'), near = table.set ? tables.filter((one) => one.set === table.set).sort((a, z) => a.order - z.order) : []
   // The one table new tasks go to is the page of tasks: a line to write them in, no empty columns, a state in one tap.
   const isTasks = tasksTable(tables)?.id === table.id, empties = useEmpties(table, view, all, isTasks && view.kind === 'grid', (row, field) => !empty(read(box, table, row, field))), line = useRef<HTMLDivElement>(null), [came, setCame] = useState<TasksOn['came']>(), write = () => line.current?.querySelector('input')?.focus()
   const keys = useMemo(() => ({ s: doneOf(table)?.field.id, a: whoOf(table)?.id, d: dueOf(table)?.id }), [table]), tasks = isTasks ? { keys, gone: empties.gone, keep: empties.keep, came, write } : undefined, lined = isTasks && view.kind !== 'form'
   const [naming, setNaming] = useState(false)
+  // Kept in the address, so the way back from one of its rows finds the search as it was.
+  useEffect(() => { writeHashQuery({ q: asked }) }, [asked, view.id])
   const out = () => { const link = document.createElement('a'); link.href = URL.createObjectURL(new Blob(['\ufeff', takeOut(box, table, rows)], { type: 'text/csv' })); link.download = `${table.name}.csv`; link.click(); URL.revokeObjectURL(link.href) }
   const actions = <div className="ws-table-do">
-          {narrow && !looking ? <button type="button" className="ws-tool" aria-label={t.find} onClick={() => setLooking(true)}><Search aria-hidden="true" /></button> : <label className="ws-search"><Search aria-hidden="true" /><input autoFocus={narrow} value={asked} placeholder={t.find} aria-label={t.find} onChange={(event) => setAsked(event.target.value)} />{asked || narrow ? <button type="button" aria-label={t.clear} onClick={() => { setAsked(''); setLooking(false) }}><X aria-hidden="true" /></button> : null}</label>}
+          {narrow && !looking ? <button type="button" className="ws-tool" aria-label={t.find} onClick={() => setLooking(true)}><Search aria-hidden="true" /></button> : <label className="ws-search"><Search aria-hidden="true" /><input autoFocus={narrow && !asked} value={asked} placeholder={t.find} aria-label={t.find} onChange={(event) => setAsked(event.target.value)} />{asked || narrow ? <button type="button" aria-label={t.clear} onClick={() => { setAsked(''); setLooking(false) }}><X aria-hidden="true" /></button> : null}</label>}
           <DropdownMenu><DropdownMenuTrigger className="ws-tool" aria-label={t.more}><Ellipsis aria-hidden="true" /></DropdownMenuTrigger><DropdownMenuContent align="end" className="ws-menu">
             {narrow ? <DropdownMenuItem onClick={() => setNaming(true)}><PencilLine />{t.rename}</DropdownMenuItem> : null}
             <DropdownMenuItem onClick={() => box.patch('table', table.id, { star: !table.star })}><Star />{table.star ? t.unstar : t.star}</DropdownMenuItem>{whoOf(table) && doneOf(table) ? <DropdownMenuItem onClick={() => box.together(() => { for (const one of box.all('table')) if (one.use === 'tasks') box.patch('table', one.id, { use: undefined }); if (tasksTable(box.all('table'))?.id !== table.id) box.patch('table', table.id, { use: 'tasks' }) })} disabled={tasksTable(box.all('table'))?.id === table.id}><ListTodo />{t.tasks}</DropdownMenuItem> : <DropdownMenuItem onClick={() => box.patch('table', table.id, { use: table.use === 'book' ? undefined : 'book' })}><CalendarCheck />{table.use === 'book' ? t.unbook : t.book}</DropdownMenuItem>}<DropdownMenuItem onClick={() => go('tables', 'bring', table.id)}><Upload />{t.bring}</DropdownMenuItem><DropdownMenuItem onClick={out}><Download />{t.out}</DropdownMenuItem><DropdownMenuItem onClick={() => go('print', 'table', table.id, view.id)}><Printer />{t.paper}</DropdownMenuItem><DropdownMenuItem onClick={() => go('print', 'labels', table.id)}><QrCode />{t.labels}</DropdownMenuItem>

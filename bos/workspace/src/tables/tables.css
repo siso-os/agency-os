@@ -107,4 +107,8 @@
 }
 @layer app {
 .pu-update :is(p, .bos-tfeed-body) > small, .pw-page .pw-project > small { display: block; margin-block-start: 4px; font-size: var(--sys-text-sm); color: var(--sys-ink-muted); line-height: 1.45; }
+.ws-row-beside { block-size: 100%; }
+.ws-row-beside a[aria-current='true'] { outline: 2px solid var(--sys-focus); outline-offset: -2px; }
+/* A card with a picture has its line outside: the picture would lie over it. */
+.ws-row-beside .ws-gallery > a[aria-current='true'] { outline-offset: 1px; }
 }

@@ -118,8 +118,8 @@ export function useTurns(deep: Level) {
     // The browser drew the slide itself: a finger from the edge of the glass.
     const popped = (event: PopStateEvent) => { own = !!(event as { hasUAVisualTransition?: boolean }).hasUAVisualTransition }
     window.addEventListener('scroll', scrolled, { capture: true, passive: true }); window.addEventListener('popstate', popped)
-    turning.by = turn
-    return () => { window.removeEventListener('scroll', scrolled, { capture: true }); window.removeEventListener('popstate', popped); turning.by = undefined }
+    turning.by = turn; turning.same = (hash) => { trail[at] = { ...trail[at], hash } }; document.addEventListener('click', upward)
+    return () => { window.removeEventListener('scroll', scrolled, { capture: true }); window.removeEventListener('popstate', popped); turning.by = turning.same = undefined; document.removeEventListener('click', upward) }
   }, [])
 }
 /** The page before this one, when we came from inside, and how many steps back it is: a jump inside one page is none. */
@@ -131,5 +131,18 @@ export function before(): { hash: string; steps: number } | undefined {
 export const goBack = (home: string) => {
   const from = before()
   if (from) return history.go(-from.steps)
-  history.replaceState({ ws: at }, '', home); window.dispatchEvent(new HashChangeEvent('hashchange'))
+  swap(home)
+}
+/** Another page on the same step, such as the next row of a list in place of the one before: the way back leads out of both at once. */
+export function swap(hash: string) {
+  moved = null; history.replaceState({ ws: at }, '', hash); window.dispatchEvent(new HashChangeEvent('hashchange'))
+}
+/** A link in a page that leads up to the page we came from goes back to it: that one stands as it was left, scrolled and filtered, and not anew
+ *  from the top. A link that names a filter of its own, or that opens elsewhere, stays a link, and so does every place in the bar. */
+function upward(event: MouseEvent) {
+  const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>(`${PANE} a[href^="#"]`) : null, from = link && before()
+  if (!link || !from || link.target || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+  const to = where(link.hash)
+  if (to.join('/') !== where(from.hash).join('/') || (!('up' in link.dataset) && (link.hash.includes('?') || level(to) >= level(where(location.hash))))) return
+  event.preventDefault(); history.go(-from.steps)
 }

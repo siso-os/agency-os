@@ -1,6 +1,6 @@
 // origin: siso build. One row as a whole page: its name, its fields, room to write, the rows elsewhere that point at it, and what
-// people said. The arrows go to the row before and after in the view it was opened from.
-import { Suspense, useCallback, useMemo, useRef, useState } from 'react'
+// people said. The arrows go to the row before and after in the list it was opened from (shown.ts), and so do J and K.
+import { Suspense, useCallback, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowLeft, Clock, ChevronDown, ChevronUp, Copy, Ellipsis, Hourglass, Image as Picture, Layers, Plus, QrCode, Repeat as Again, Trash2, Undo2, UserX } from 'lucide-react'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, SkeletonText } from '@siso-blocks/bos/ui'
 import { Stage } from '@siso-blocks/bos/stage'
@@ -31,7 +31,10 @@ import { byBatch as keepByBatch } from '../stock/goods.ts'
 import { stockOf } from '../stock/stock.ts'
 import { EraseDialog, holdsPeople, useEraseWords, useMayErase } from '../people/erase.tsx'
 import { Held } from '../yes/parts.tsx'
-import { dayKey, doneOf, empty, list, makeRow, optionOf, rowsOf, setValue, viewsOf } from '../fields/api.ts'
+import { useKeys } from '../base/keys.ts'
+import { swap } from '../base/turn.ts'
+import { useStood } from './shown.ts'
+import { dayKey, doneOf, empty, list, makeRow, optionOf, setValue } from '../fields/api.ts'
 
 const Editor = late(() => import('../docs/editor.tsx')), Trail = late(() => import('../stock/trail.tsx'))
 const useT = words(
@@ -43,22 +46,29 @@ export function RecordPage({ table, id, day }: { table: Table; id: string; /** T
   if (!row) return <NotHere title={t.gone} back={['tables', table.id]} backLabel={`${t.back} ${table.name}`} />
   return <Record day={day} key={id} table={table} row={row} />
 }
+/** Which arrow brought us to this row. */
+let pressed: 'prev' | 'next' | undefined
 function Record({ day, table, row }: { day?: Field; table: Table; row: Row }) {
   const box = useBox(), t = useT(), all = useAll('row'), people = usePeople(), [quote, setQuote] = useState(''), [erasing, setErasing] = useState(false), mayErase = useMayErase() && holdsPeople(table), e = useEraseWords()
   const [saveState, setSaveState] = useState<SafeSaveStatus>({ state: 'saved' }), retrySave = useRef<(() => void) | null>(null)
   const canWriteRow = useCallback(() => !box.still && !!box.one('row', row.id), [box, row.id])
   const has = useHas()
   const model = modelAt(table, row.values)
-  const first = table.fields[0]!, view = viewsOf(table, box.me)[0] ?? table.views[0]!, order = useMemo(() => rowsOf(box, table, view, all), [box, table, view, all]), at = order.findIndex((one) => one.id === row.id), by = people.get(row.by), mark = table.fields.find((one) => one.type === 'choice'), choice = optionOf(mark, mark && row.values[mark.id]), picture = table.fields.find((one) => one.type === 'picture'), cover = picture ? String(row.values[picture.id] ?? '') : ''
+  const first = table.fields[0]!, stood = useStood(box, table, row, all), by = people.get(row.by), mark = table.fields.find((one) => one.type === 'choice'), choice = optionOf(mark, mark && row.values[mark.id]), picture = table.fields.find((one) => one.type === 'picture'), cover = picture ? String(row.values[picture.id] ?? '') : ''
   const pointing = useAll('table').flatMap((other) => other.fields.filter((field) => field.type === 'link' && field.to === table.id).map((field) => ({ other, field, rows: all.filter((one) => one.table === other.id && !one.bin && list(one.values[field.id]).includes(row.id)) })))
+  const arrows = useRef<HTMLSpanElement>(null), step = (id: string | undefined, by?: 'prev' | 'next') => { if (!id) return; pressed = by; swap(to('tables', table.id, 'row', id)) }
+  const arrow = (id: string | undefined, by: 'prev' | 'next', name: string, key: string, icon: ReactNode) => <button type="button" data-step={by} aria-label={id ? `${name}: ${rowName(box, id) || t.untitled}` : name} title={id ? rowName(box, id) || t.untitled : undefined} aria-keyshortcuts={key} disabled={!id} onClick={() => step(id, by)}>{icon}</button>
+  useKeys({ j: () => step(stood.next), k: () => step(stood.prev) })
+  // The arrow that was pressed is another button on the next row's page: the hand stays on it, or on the other one at the end of the list.
+  useLayoutEffect(() => { const by = pressed; pressed = undefined; if (by) (arrows.current?.querySelector<HTMLElement>(`[data-step=${by}]:enabled`) ?? arrows.current?.querySelector<HTMLElement>('[data-step]:enabled'))?.focus({ preventScroll: true }) }, [])
   const { lang } = useHouse(), c = useComes(), due = doneOf(table) && day, from = row.again?.start ?? ((due && String(row.values[due.id] ?? '').slice(0, 10)) || dayKey(Date.now()))
   return (
     <div className="ws-record" style={choice ? TONE[choice.tone] : undefined}>
       <div className="ws-rise ws-doc-scroll">
-        <div className="ws-record-bar"><a data-up="" href={to('tables', table.id)}><ArrowLeft aria-hidden="true" /><Glyph icon={table.icon} size={16} />{table.name}</a><span>
+        <div className="ws-record-bar"><a data-up="" href={stood.href}><ArrowLeft aria-hidden="true" /><Glyph icon={table.icon} size={16} />{table.name}</a><span ref={arrows}>
           {doneOf(table) && !row.bin && has('time') ? <button type="button" aria-label={t.card} title={t.card} onClick={() => go('time', 'task', row.id)}><Clock aria-hidden="true" /></button> : null}
-          {at >= 0 ? <small>{at + 1} {t.of} {order.length}</small> : null}
-          <button type="button" aria-label={t.before} disabled={at <= 0} onClick={() => go('tables', table.id, 'row', order[at - 1]!.id)}><ChevronUp aria-hidden="true" /></button><button type="button" aria-label={t.after} disabled={at < 0 || at >= order.length - 1} onClick={() => go('tables', table.id, 'row', order[at + 1]!.id)}><ChevronDown aria-hidden="true" /></button>
+          {stood.at >= 0 ? <small><b>{stood.view.name}</b> {stood.at + 1} {t.of} {stood.many}</small> : null}
+          {arrow(stood.prev, 'prev', t.before, 'K', <ChevronUp aria-hidden="true" />)}{arrow(stood.next, 'next', t.after, 'J', <ChevronDown aria-hidden="true" />)}
           <DropdownMenu><DropdownMenuTrigger aria-label={t.more}><Ellipsis aria-hidden="true" /></DropdownMenuTrigger><DropdownMenuContent align="end" className="ws-menu"><DropdownMenuItem onClick={() => { const copy = box.put('row', { ...row, id: newId(), order: row.order + .5, made: Date.now(), at: Date.now(), by: box.me, slips: undefined, coming: undefined, lots: undefined, done: undefined, values: { ...row.values, ...(table.stock ? { [table.stock.field]: undefined } : {}), [first.id]: `${t.copyOf} ${rowName(box, row.id)}` } }); go('tables', table.id, 'row', copy.id) }}><Copy />{t.copy}</DropdownMenuItem><DropdownMenuItem onClick={() => go('print', 'labels', table.id, row.id)}><QrCode />{t.label}</DropdownMenuItem>{stockOf(table) && !row.lots ? <DropdownMenuItem onClick={() => keepByBatch(box, row.id)}><Layers />{t.byBatch}</DropdownMenuItem> : null}<DropdownMenuItem variant="destructive" onClick={() => { box.patch('row', row.id, { bin: Date.now() }); go('tables', table.id) }}><Trash2 />{t.bin}</DropdownMenuItem>{mayErase ? <DropdownMenuItem variant="destructive" onClick={() => setErasing(true)}><UserX />{e.erase}</DropdownMenuItem> : null}</DropdownMenuContent></DropdownMenu></span></div>
         {mayErase ? <EraseDialog of="row" id={row.id} name={rowName(box, row.id) || t.untitled} open={erasing} onOpen={setErasing} onDone={() => go('tables', table.id)} /> : null}
         <div className="ws-cover" data-low={cover && !model ? '' : undefined} data-bare={cover || model ? undefined : ''} data-solid={model ? '' : undefined}>{model ? <Stage key={model} src={model} alt={rowName(box, row.id)} width={260} still={cover ? <Ground cover={cover} /> : <Glyph icon={table.icon} size={64} />} /> : cover ? <Ground cover={cover} deep /> : null}{picture ? <div className="ws-cover-do"><Pop label={t.cover} align="end" className="ws-pop-grounds" trigger={<button type="button"><Picture aria-hidden="true" />{t.cover}</button>}>{(close) => <PickGround value={cover} onPick={(next) => { setValue(box, row, picture.id, next); close() }} />}</Pop></div> : null}</div>

@@ -10,12 +10,19 @@ import { Diary } from './diary.tsx'
 import { Grid } from './grid.tsx'
 import { useNarrow, useSheet } from './use-hand.ts'
 import { dayKey, list, makeRow, momentAt, onDay, optionOf, setValue, startOf, timeIn } from '../fields/api.ts'
+import type { View } from '../base/model.ts'
+import { Beside } from './preview.tsx'
 import { Board, Cards, Chart, FormView, Timeline, type ViewProps } from './views.tsx'
 
 const Shelf = late(() => import('../stock/shelf.tsx')), Hand = late(() => import('./hand.tsx'))
 export function Show(props: ViewProps) {
   const narrow = useNarrow(), [sheet] = useSheet(props.table.id)
   if (narrow && !sheet && props.view.kind === 'grid') return <Suspense fallback={null}><Hand {...props} /></Suspense>
+  return BESIDE.has(props.view.kind) && !props.small ? <Beside {...props}><Shape {...props} /></Beside> : <Shape {...props} />
+}
+/** A press on one of their rows opens it beside them. A grid and a phone's list see to that themselves. */
+const BESIDE = new Set<View['kind']>(['board', 'gallery', 'calendar', 'diary', 'timeline'])
+function Shape(props: ViewProps) {
   switch (props.view.kind) {
     case 'board': return <Board {...props} />
     case 'gallery': return <Cards {...props} />
