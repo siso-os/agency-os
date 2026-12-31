@@ -51,6 +51,8 @@
     .ws-top:not([data-open]) > div:has(> .ws-top-made) > :is(ul, p:not(:has(.text-crit))) { display: none; }
     .ws-top ul { display: grid; gap: 0; margin-block-start: 6px; } .ws-top li > :is(span, button) { display: flex; inline-size: 100%; min-block-size: 36px; align-items: center; text-align: start; } .ws-top ul:has(button) li > :is(span, button) { min-block-size: 44px; } .ws-top ul:has(button) li + li { border-block-start: 1px solid var(--sys-line); } .ws-top li b { order: 1; margin-inline-start: auto; font-size: var(--sys-text-md); }
     .ws-duo > :first-child { color: var(--sys-ink); }
+    /* In the one muted line of a row a value of two parts runs on as words do. */
+    .kit-dt-line .ws-duo { display: inline; } .kit-dt-line .ws-duo > * { display: inline; color: inherit; font-size: inherit; font-weight: inherit; line-height: inherit; } .kit-dt-line .ws-duo > * + *::before { content: ' · '; }
     /* A row with a face begins at the foot of that face: what stands at its end would hang below the name, so it stands in the middle, as the name does. */
     .kit-dt-row:has(> [data-lead] .ws-faced) > .kit-dt-cell[data-phone='end'] { align-self: center; }
     /* What stands under a name begins where the name does, not under the face. */

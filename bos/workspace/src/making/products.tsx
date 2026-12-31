@@ -29,9 +29,9 @@ export function Products({ rows, costs }: { rows: Row[]; costs: boolean }) {
   const left = ({ row, left: n }: Line) => (n === undefined ? '' : fill(row.make!.as === 'set' ? t.sellable : t.shelf, { n: exact(n) }))
   const columns: DeskColumn<Line>[] = [
     { id: 'thing', header: t.thing, value: (one) => one.name, cell: (one) => <Two picture={pictureOf(box, one.row.id)} top={one.name} under={howSays(t, one.row)} /> },
-    { id: 'left', header: t.left, sortable: true, phone: 'sub', value: (one) => one.left ?? -1, cell: (one) => <span className="mk-soft">{left(one)}</span> },
-    ...(costs ? [{ id: 'cost', header: t.costs, numeric: true, sortable: true, value: (one) => (one.sum.known ? one.sum.cost ?? 0 : -1), cell: (one) => (one.sum.known ? cents(one.sum.cost ?? 0) : <span className="mk-two"><span>{t.noCost}</span><small>{listed(one.sum.missing.map((id) => rowName(box, id)), t.and)}</small></span>) } satisfies DeskColumn<Line>] : []),
-    { id: 'price', header: t.price, numeric: true, sortable: true, value: (one) => one.sum.price ?? -1, cell: (one) => (one.sum.price === undefined ? <span className="mk-soft">{t.noPrice}</span> : cents(one.sum.price)), ...(costs ? {} : { phone: 'end' as const }) },
+    { id: 'left', header: t.left, sortable: true, phone: 'line', value: (one) => one.left ?? -1, cell: (one) => <span className="mk-soft">{left(one)}</span> },
+    ...(costs ? [{ id: 'cost', header: t.costs, numeric: true, sortable: true, phone: 'named' as const, value: (one) => (one.sum.known ? one.sum.cost ?? 0 : -1), cell: (one) => (one.sum.known ? cents(one.sum.cost ?? 0) : <span className="mk-two"><span>{t.noCost}</span><small>{listed(one.sum.missing.map((id) => rowName(box, id)), t.and)}</small></span>) } satisfies DeskColumn<Line>] : []),
+    { id: 'price', header: t.price, numeric: true, sortable: true, value: (one) => one.sum.price ?? -1, cell: (one) => (one.sum.price === undefined ? <span className="mk-soft">{t.noPrice}</span> : cents(one.sum.price)), phone: costs ? 'named' as const : 'end' as const },
     ...(costs ? [{ id: 'earns', header: t.earns, numeric: true, sortable: true, phone: 'end', value: (one) => one.sum.left ?? -1e12, cell: (one) => (one.sum.left === undefined ? '' : <span className="mk-two" data-bad={one.sum.underwater || undefined}><span>{cents(one.sum.left)}</span>{one.sum.percent === undefined ? null : <small>{Math.round(one.sum.percent)}%</small>}</span>) } satisfies DeskColumn<Line>] : []),
   ]
   return (

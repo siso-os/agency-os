@@ -2,7 +2,7 @@
 // where one is: news, news/readers, news/set, news/new, news/add, news/<id>.
 import { useMemo, useState, type CSSProperties } from 'react'
 import { Check, Copy, ExternalLink, Plus, Trash2, UserPlus, UserX } from 'lucide-react'
-import { DataTable, MoreMenu, Switch, type DeskColumn } from '@siso-blocks/bos/desk'
+import { DataTable, RowMenu, Switch, type DeskColumn } from '@siso-blocks/bos/desk'
 import { Button, dateFormat, Field, Input, SearchInput, Textarea, useToast } from '@siso-blocks/bos/ui'
 import { useAll, useBox, useHouse, useMe } from '../base/box.ts'
 import { Do, DoLink } from '../base/do.tsx'
@@ -84,11 +84,11 @@ function Readers({ all }: { all: Reader[] }) {
   const back = { label: t.undo, onClick: () => { box.undo() } }
   const columns: DeskColumn<Reader>[] = [
     { id: 'who', header: t.who, sortable: true, value: (one) => one.name ?? one.email, cell: (one) => <Two who={one.name ?? one.email} top={one.name ?? one.email} under={one.name ? one.email : undefined} /> },
-    { id: 'state', header: t.stands, sortable: true, phone: 'end', value: (one) => (one.left ? 2 : one.yes ? 0 : 1), cell: (one) => <span className="nl-state" data-is={one.left ? 'left' : one.yes ? 'on' : 'waits'}>{stands(one)}</span> },
-    { id: 'how', header: t.how, value: came, cell: came },
-    { id: 'lang', header: t.langCol, value: (one) => one.lang, cell: (one) => t[one.lang] },
-    { id: 'since', header: t.since, sortable: true, numeric: true, value: (one) => one.yes ?? one.at, cell: (one) => promised(dayKey(one.yes ?? one.at)) },
-    { id: 'does', header: '', cell: (one) => (may && !one.left ? <MoreMenu label={one.name ?? one.email} items={[!!one.yes && { id: 'no', label: t.sendNoMore, icon: <UserX />, onSelect: () => { box.patch('reader', one.id, { left: Date.now() }); toast({ type: 'success', title: fill(t.noMoreDone, { name: one.name ?? one.email }) }) } }, { id: 'off', label: t.off, icon: <Trash2 />, onSelect: () => { box.drop('reader', one.id); toast({ type: 'success', title: t.offDone, action: back }) } }]} /> : null) },
+    { id: 'state', header: t.stands, sortable: true, phone: 'line', value: (one) => (one.left ? 2 : one.yes ? 0 : 1), cell: (one) => <span className="nl-state" data-is={one.left ? 'left' : one.yes ? 'on' : 'waits'}>{stands(one)}</span> },
+    { id: 'how', header: t.how, phone: 'line', value: came, cell: came },
+    { id: 'lang', header: t.langCol, phone: 'line', value: (one) => one.lang, cell: (one) => t[one.lang] },
+    { id: 'since', header: t.since, sortable: true, numeric: true, phone: 'named', value: (one) => one.yes ?? one.at, cell: (one) => promised(dayKey(one.yes ?? one.at)) },
+    { id: 'does', header: '', phone: 'menu', cell: (one) => (may && !one.left ? <RowMenu label={one.name ?? one.email} items={[!!one.yes && { id: 'no', label: t.sendNoMore, icon: <UserX />, onSelect: () => { box.patch('reader', one.id, { left: Date.now() }); toast({ type: 'success', title: fill(t.noMoreDone, { name: one.name ?? one.email }) }) } }, { id: 'off', label: t.off, icon: <Trash2 />, onSelect: () => { box.drop('reader', one.id); toast({ type: 'success', title: t.offDone, action: back }) } }]} /> : null) },
   ]
   if (!all.length) return <Nothing under scene="sorting-letters" picture="newsletters" title={t.noReaders} line={t.noReadersLine}><Button onClick={() => go('news', 'add')}>{t.addThem}</Button><Button variant="outline" onClick={() => go('news', 'set')}>{t.page}</Button></Nothing>
   return <section className="nl-page"><SearchInput label={t.find} placeholder={t.find} value={find} onValueChange={setFind} /><DataTable<Reader> label={t.readers} rows={some} columns={columns} rowKey={(one) => one.id} columnFilters={false} memoryKey={false} maxHeight="none" pageSize={50} state="ready" empty={{ title: t.noneFound }} /></section>

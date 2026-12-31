@@ -109,6 +109,15 @@ describe('DataTable phone places', () => {
     expect(css).toMatch(/\[data-phone-row="menu"\]\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\) auto 48px/)
     expect(css).toMatch(/> \.kit-dt-cell\[data-phone="menu"\]\s*\{[^}]*grid-column:\s*3;\s*grid-row:\s*1 \/ span 2/)
   })
+  it('puts what shares the muted line into one cell, a name only where asked, and leaves an empty value out', () => {
+    const host = render({ columns: [columns[0]!, { id: 'total', header: 'Tổng', numeric: true, phone: 'named' }, { id: 'due', header: 'Hạn', phone: 'line' }, { id: 'note', header: 'Ghi chú', phone: 'line' }] })
+    expect([...host.querySelectorAll('tbody td.kit-dt-line')].map((line) => [...line.children].map((one) => one.textContent))).toEqual([['Tổng 1250000', '16/11', 'Giao sáng'], ['Tổng 980000', '17/11']])
+    expect(host.querySelector('tbody td.kit-dt-line')!.getAttribute('data-phone')).toBe('sub')
+    expect(render().querySelector('.kit-dt-line')).toBeNull()
+    // One of the two is away at any width: the cells on a phone, the line everywhere else.
+    expect(css).toMatch(/\.kit-dt-row > \.kit-dt-line\s*\{\s*display:\s*none/)
+    expect(css.match(/:is\(\[data-phone="line"\], \[data-phone="named"\]\)\s*\{\s*display:\s*none/g)).toHaveLength(2)
+  })
   it('draws a loading row on a phone as a card of two bars', () => {
     const host = render({ state: 'loading' })
     expect(host.querySelector('table.kit-dt-table')?.getAttribute('aria-busy')).toBe('true')

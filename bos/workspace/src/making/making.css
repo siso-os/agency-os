@@ -2,6 +2,7 @@
 @layer app {
   .mk-view { display: grid; gap: 14px; min-inline-size: 0; } .mk-soft { color: var(--sys-ink-muted); } .mk-note { max-inline-size: 62ch; margin: 0; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
   .mk-late { color: var(--sys-crit-ink); } .mk-lack { color: var(--sys-warn-ink); }
+  .kit-dt-line .mk-two, .kit-dt-line .mk-two small { display: inline; font-size: inherit; text-align: start; }
   .mk-two { display: inline-grid; justify-items: end; line-height: 1.35; } .mk-two small { max-inline-size: 24ch; color: var(--sys-ink-muted); font-size: var(--sys-text-xs); white-space: normal; text-align: end; } .mk-two[data-bad] { color: var(--sys-crit-ink); } .mk-two[data-bad] small { color: inherit; }
 
   /* a run, planned or under way */

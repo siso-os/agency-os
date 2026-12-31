@@ -62,9 +62,9 @@ function Runs({ runs, may, onPlan }: { runs: Make[]; may: boolean; onPlan: () =>
   const lacks = new Map(runs.flatMap((one) => { if (one.state !== 'wait' && one.state !== 'on') return []; const short = shortagesFor(box, one.row, one.n, one.store); return short.length ? [[one.id, short.map((each) => each.name)] as const] : [] }))
   const columns: DeskColumn<Make>[] = [
     { id: 'thing', header: t.thing, value: (one) => rowName(box, one.row), cell: (one) => <Two picture={pictureOf(box, one.row)} top={rowName(box, one.row)} under={lacks.has(one.id) ? <span className="mk-lack">{fill(t.short, { list: listed(lacks.get(one.id)!, t.and) })}</span> : one.number} /> },
-    { id: 'n', header: t.many, numeric: true, value: (one) => one.n, cell: (one) => (one.done === undefined || one.done === one.n ? exact(one.n) : fill(t.of, { done: exact(one.done), n: exact(one.n) })) },
-    { id: 'due', header: t.when, value: (one) => one.due ?? '', cell: (one) => (one.due ? <span className={one.due < today && (one.state === 'wait' || one.state === 'on') ? 'mk-late' : undefined}>{promised(one.due)}</span> : '') },
-    { id: 'who', header: t.who, value: (one) => (one.who ? called('person', one.who) : ''), cell: (one) => (one.who ? called('person', one.who) : '') },
+    { id: 'n', header: t.many, numeric: true, phone: 'named', value: (one) => one.n, cell: (one) => (one.done === undefined || one.done === one.n ? exact(one.n) : fill(t.of, { done: exact(one.done), n: exact(one.n) })) },
+    { id: 'due', header: t.when, phone: 'line', value: (one) => one.due ?? '', cell: (one) => (one.due ? <span className={one.due < today && (one.state === 'wait' || one.state === 'on') ? 'mk-late' : undefined}>{promised(one.due)}</span> : '') },
+    { id: 'who', header: t.who, phone: 'line', value: (one) => (one.who ? called('person', one.who) : ''), cell: (one) => (one.who ? called('person', one.who) : '') },
     { id: 'state', header: t.state, phone: 'end', value: (one) => t[one.state], cell: (one) => <StatusBadge tone={TONE[one.state]}>{t[one.state]}</StatusBadge> },
   ]
   return (

@@ -139,3 +139,15 @@ th[aria-sort] .kit-dt-sort { color: var(--sys-ink); }
   .kit-dt .kit-dt-table tbody .kit-dt-row[data-phone-row="menu"] > .kit-dt-cell[data-phone="sub"] { grid-column: 1 / 3; }
   .kit-dt .kit-dt-table tbody .kit-dt-row[data-phone-row="menu"] > .kit-dt-cell[data-phone="menu"] { grid-column: 3; grid-row: 1 / span 2; font-size: var(--sys-text-xs); line-height: 1.25; }
 }
+/* The values that share one muted line on a phone (`phone: 'line' | 'named'`): their own cells are away there, and the
+   line is away everywhere else. */
+.kit-dt-table .kit-dt-row > .kit-dt-line { display: none; }
+@media (max-width: 767.98px) {
+  .desk-dt .kit-dt-table tbody .kit-dt-row > .kit-dt-cell:is([data-phone="line"], [data-phone="named"]) { display: none; }
+  .desk-dt .kit-dt-table tbody .kit-dt-row > .kit-dt-line:not(:empty) { display: block; }
+}
+@media (max-width: 479px) {
+  .kit-dt .kit-dt-table tbody .kit-dt-row > .kit-dt-cell:is([data-phone="line"], [data-phone="named"]) { display: none; }
+  .kit-dt .kit-dt-table tbody .kit-dt-row > .kit-dt-line:not(:empty) { display: block; }
+}
+.kit-dt-line > span + span::before { content: '\00a0· '; }

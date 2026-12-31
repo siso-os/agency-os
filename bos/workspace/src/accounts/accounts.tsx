@@ -53,8 +53,8 @@ export default function Accounts({ path: [first, second] }: { path: string[] }) 
       {matches.length ? <DataTable<Line> label={t.title} rows={matches} rowKey={row => row.id} columnFilters={false} maxHeight="none" pageSize={50} state="ready" openIn="name" onOpen={row => goTo(row.id)}
         columns={[
           { id: 'name', header: t.account, value: row => row.login.name, cell: row => <Two top={row.login.name} under={row.login.user} mark={row.meta?.seat ? <Bot/> : row.login.name === 'Gmail' ? <Mail/> : <KeyRound/>}/> },
-          { id: 'owner', header: t.owner + ' · ' + t.client, phone: 'sub', value: owner, cell: row => <Two top={owner(row)} under={row.meta?.client || house.name}/> },
-          { id: 'date', header: tab === 'idle' ? t.last : t.renewal, value: row => tab === 'idle' ? row.since : row.cost?.renew ?? '', cell: row => tab === 'idle' ? (row.meta?.last ? date(new Date(row.since).toISOString().slice(0,10)) : t.never) : date(row.cost?.renew) },
+          { id: 'owner', header: t.owner + ' · ' + t.client, phone: 'line', value: owner, cell: row => <Two top={owner(row)} under={row.meta?.client || house.name}/> },
+          { id: 'date', header: tab === 'idle' ? t.last : t.renewal, phone: 'named', value: row => tab === 'idle' ? row.since : row.cost?.renew ?? '', cell: row => tab === 'idle' ? (row.meta?.last ? date(new Date(row.since).toISOString().slice(0,10)) : t.never) : date(row.cost?.renew) },
           { id: 'cost', header: t.monthly, numeric: true, phone: 'end', value: row => row.cost?.monthly ?? null, cell: row => <b>{amount(row)}</b> },
           ...(desk.online ? [{ id: 'open', header: t.open, sortable: false, cell: (row: Line) => row.login.set && (!row.meta?.seat || row.meta.seat.employee === me.id)
             ? <button className="ws-quiet ac-go" data-row-go="" onClick={event => { event.stopPropagation(); press(row.id); goTo(row.id) }}>{t.open}<ArrowUpRight size={16}/></button> : null }] : []),

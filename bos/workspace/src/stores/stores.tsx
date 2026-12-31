@@ -41,8 +41,8 @@ export default function Stores({path}:{path:string[]}) {
     {id:'name',header:t.titleStore,cell:({s})=><Brand s={s}/>,value:({s})=>s.title},
     {id:'client',header:t.client,priority:3,cell:({s})=>s.client,value:({s})=>s.client},
     {id:'state',header:t.state,phone:'sub',cell:({problem,state})=><span className={problem?'ws-st-bad':''}>{problem?t[problem]:state==='draft'?t.new:t.live}</span>,value:r=>r.problem??r.state},
-    {id:'version',header:t.version,cell:({s})=><Two top={s.signal?.version??'·'} under={s.hold?t.holding:null}/>,value:({s})=>s.signal?.version??''},
-    {id:'orders',header:t.orders,numeric:true,cell:({sum})=>sum?.orders??'·',value:r=>r.sum?.orders??0},
+    {id:'version',header:t.version,phone:'named',cell:({s})=><Two top={s.signal?.version??'·'} under={s.hold?t.holding:null}/>,value:({s})=>s.signal?.version??''},
+    {id:'orders',header:t.orders,numeric:true,phone:'named',cell:({sum})=>sum?.orders??'·',value:r=>r.sum?.orders??0},
     {id:'sales',header:t.sales,numeric:true,phone:'end',cell:({sum,s})=>sum && s.signal?.currency?exact(sum.sales,s.signal.currency):'·',value:r=>r.sum?.sales??0},
     {id:'last',header:t.last,priority:2,cell:({s})=>s.signal?age(now-s.signal.at):'·',value:({s})=>s.signal?.at??0},
   ]
