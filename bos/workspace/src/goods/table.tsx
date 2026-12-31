@@ -1,7 +1,9 @@
 // origin: a partner's screen, taken over as code and set on the box.
 // The products as a list, on the page itself: the columns that have room, or the chosen ones, then with the name held at the left while the rest goes
 // sideways. A head sorts: up, down, and back to how it stood.
-import { GroupRow, RemoveVariant, useVariantRows } from './group-row.tsx'
+import { GroupLine } from './group-line.tsx'
+import { RemoveVariant, useVariantRows } from './group-row.tsx'
+import { kindSays } from './kinds.ts'
 import type { ReactNode } from 'react'
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react'
 import { minorDigits } from '@siso-blocks/bos'
@@ -35,7 +37,7 @@ export function Goods({ things, columns: asked, fixed, sort, onSort, onOpen, tic
   const cell = (column: Column, one: Thing, n: number): ReactNode => {
     switch (column.id) {
       case 'picture': return <Picture src={one.pictures[0]} small soon={n < 10} className="gd-pic-row" />
-      case 'name': return <><button type="button" className="gd-name" title={one.name} onClick={() => onOpen(one.id)}><span>{one.name}</span></button>{under.length ? <small translate="no" className="gd-under notranslate">{under.flatMap((id) => (id === 'code' ? plainCodeOf(one) : one.brand) || []).join(' · ')}</small> : null}</>
+      case 'name': return <><button type="button" className="gd-name" title={one.name} onClick={() => onOpen(one.id)}><span>{members.has(one.id) ? kindSays(one, members.get(one.id)) : one.name}</span></button>{under.length ? <small translate="no" className="gd-under notranslate">{under.flatMap((id) => (id === 'code' ? plainCodeOf(one) : one.brand) || []).join(' · ')}</small> : null}</>
       case 'code': return plainCodeOf(one) ? <button type="button" translate="no" className="gd-code notranslate" onClick={() => onOpen(one.id)}>{plainCodeOf(one)}</button> : NONE
       case 'state': return <Stand one={one} t={t} />
       case 'level': return <Level one={one} t={t} />
@@ -56,7 +58,7 @@ export function Goods({ things, columns: asked, fixed, sort, onSort, onOpen, tic
         <thead><tr><th data-col="tick"><label><input type="checkbox" aria-label={t.pickAll} checked={every} onChange={(event) => turn(things.map((one) => one.id), event.target.checked)} /></label></th>{columns.map(head)}</tr></thead>
         <tbody>
           {rows.slice(0, to).map((one, n) => 'members' in one ?
-            <tr key={one.key}><td colSpan={columns.length+1}><GroupRow group={one} toggle={toggle}/></td></tr> : (
+            <GroupLine key={one.key} group={one} columns={columns} soon={n < 10} toggle={toggle} ticked={ticked} turn={turn} onOpen={onOpen}/> : (
             <tr key={one.id} className={members.has(one.id)?'gd-variant':undefined} data-on={ticked.has(one.id) || undefined} data-sells={canSell(one) || undefined} onClick={(event) => { if (onRowItself(event)) onOpen(one.id) }}>
               <td data-col="tick"><label><input type="checkbox" aria-label={`${t.pick}: ${one.name}`} checked={ticked.has(one.id)} onChange={(event) => turn([one.id], event.target.checked)} /></label></td>
               {columns.map((column) => <td key={column.id} data-col={column.id} data-number={column.number}>{column.id==='name' && members.has(one.id)?

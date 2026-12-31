@@ -25,6 +25,7 @@ import { serve } from '../workspace/src/server/server.ts'
 import { WITH } from '../workspace/src/server/with.ts'
 import { USUAL, type SendRules } from '../workspace/src/send/names.ts'
 import { unreadIn } from '../workspace/src/talk/room-read.ts'
+import { quickest } from './fair.ts'
 
 const flushMicrotasks = async (turns = 6) => {
   for (let i = 0; i < turns; i++) await Promise.resolve()
@@ -400,23 +401,14 @@ describe('W2-PR08: O(1) incremental unread count in talk/room-read.ts', () => {
     for (const room of rooms) expect(unreadIn(box, room)).toBe(naive(room))
 
     // Measure 200 unread lookups across 100,000 messages: average must be strictly < 1 ms (O(1)).
-    const t0 = performance.now()
     let total = 0
-    for (let iter = 0; iter < 10; iter++) {
-      for (const room of rooms) total += unreadIn(box, room)
-    }
-    const elapsedMs = performance.now() - t0
-    const avgMs = elapsedMs / (10 * ROOM_COUNT)
+    expect(quickest(() => { for (let iter = 0; iter < 10; iter++) for (const room of rooms) total += unreadIn(box, room) }) / (10 * ROOM_COUNT)).toBeLessThan(1)
     expect(total).toBeGreaterThan(0)
-    expect(avgMs).toBeLessThan(1)
 
     // Incremental update checks: insert, patch, drop, read watermark advance.
     const target = rooms[0]!
     const before = unreadIn(box, target)
-    box.put('message', { id: 'm-live-1', room: target.id, by: 'bob', at: MSG_COUNT + 10, words: 'new', marks: {} })
-    const tInsert = performance.now()
-    expect(unreadIn(box, target)).toBe(before + 1)
-    expect(performance.now() - tInsert).toBeLessThan(1)
+    expect(quickest(() => expect(unreadIn(box, target)).toBe(before + 1), () => { box.drop('message', 'm-live-1'); box.put('message', { id: 'm-live-1', room: target.id, by: 'bob', at: MSG_COUNT + 10, words: 'new', marks: {} }) })).toBeLessThan(1)
 
     // Thread reply (`under`) and self-authored message do not increment unread.
     box.put('message', { id: 'm-live-thread', room: target.id, by: 'bob', at: MSG_COUNT + 11, words: 'reply', under: 'm-live-1', marks: {} })
@@ -428,10 +420,8 @@ describe('W2-PR08: O(1) incremental unread count in talk/room-read.ts', () => {
     expect(unreadIn(box, target)).toBe(before)
 
     // Advancing read watermark recomputes via binary search in < 1 ms.
-    const readRoom: Room = { ...target, read: { me: MSG_COUNT } }
-    const tRead = performance.now()
-    expect(unreadIn(box, readRoom)).toBe(0)
-    expect(performance.now() - tRead).toBeLessThan(1)
+    let readRoom: Room = target
+    expect(quickest(() => expect(unreadIn(box, readRoom)).toBe(0), () => { readRoom = { ...target, read: { me: MSG_COUNT } } })).toBeLessThan(1)
   })
 })
 

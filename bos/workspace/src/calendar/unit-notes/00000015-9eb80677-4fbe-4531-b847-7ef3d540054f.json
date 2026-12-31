@@ -1,0 +1,1 @@
+{"on":"2026-12-31","what":"Undo on a moved event still works after another change","why":"It did nothing once anything else had been changed","seal":"365d2a9d3238bbee","base":"31972e7cf7dcba89","was":{"calendar.tsx":"bcff3c1762774e103791e6a7ca07b89d65b1c8649b9648c66cb943788d572e11"}}

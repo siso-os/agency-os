@@ -4,7 +4,7 @@
 // Use for "it worked" and for a failure the person can retry. Never for something they must act on before moving on
 // (a ConfirmDialog), nor for a state that lasts (a StateNotice in the page).
 import { lazy, Suspense, type ReactNode } from 'react'
-import { ToastStackProvider, useToastStack, type ToastOptions, type ToastType } from '../arc/toast-stack/queue.tsx'
+import { ToastStackProvider, useToastStack, type BindAction, type ToastOptions, type ToastType } from '../arc/toast-stack/queue.tsx'
 import { useKitT } from '../i18n/kit.ts'
 import { useSoon } from '../lib/soon.ts'
 import { useTouch } from '../touch/use-touch.ts'
@@ -14,12 +14,13 @@ import { useOnTop } from './on-top.ts'
 /** What draws them comes when the page is quiet, or with the first toast. */
 const ToastStack = lazy(drawing)
 
-export type { ToastOptions, ToastType }
+export type { BindAction, ToastOptions, ToastType }
 
-export function ToastProvider({ children, duration = 5000 }: { children: ReactNode; duration?: number }) {
+/** `bind`: settles what an action means when its toast is shown, not when it is pressed. An app with one Undo for everything binds it to the change just made. */
+export function ToastProvider({ children, duration = 5000, bind }: { children: ReactNode; duration?: number; bind?: BindAction }) {
   useTouch()
   return (
-    <ToastStackProvider duration={duration}>
+    <ToastStackProvider duration={duration} bind={bind}>
       {children}
       <Stack />
     </ToastStackProvider>

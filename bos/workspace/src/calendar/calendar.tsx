@@ -112,14 +112,12 @@ function Schedule({first}:{first?:string}) {
     })
     if (names.length && !confirmed && (to >= Date.now() || repeats(one))) return setConfirm({id:item,start,end:to,which,names})
     const changed = change(box, one, { start, end: to }, which)
-    const edit = box.changes.at(-1)
     const followed = narrow && by === 'day' && (to <= dayStart(at) || start >= daysOn(dayStart(at),1))
     if (followed) setAt(start)
     toast({ title: t.moved + ' · ' + clockSpan(start,to), action: {label:t.undo, onClick:() => {
       if (box.one('day',changed.id) !== changed) return
       if (!repeats(one) && !names.length) change(box,{...changed,root:changed.id},{start:one.start,end:one.end})
-      else if (box.changes.at(-1) === edit) box.undo()
-      else return
+      else if (!box.undo()) return
       if (followed) setAt(at)
     }} })
     void box.settled().then(result => {

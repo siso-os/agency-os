@@ -28,6 +28,7 @@ import { banked } from './sample-bank.ts'
 import { afterOf } from './sample/common/after.ts'
 import { dailyOf } from './sample/common/daily.ts'
 import { deliverOf } from './sample/common/deliver.ts'
+import { departmentsOf } from './sample/common/departments.ts'
 import { flowOf } from './sample/common/flow.ts'
 import { foundOf } from './sample/common/found.ts'
 import { picturesAt } from './sample/common/pictures.ts'
@@ -322,5 +323,5 @@ export function sample(house: Partial<House> = {}, pictures = ''): Start {
   const after = afterOf(base, lang), del = deliverOf({ ...base, ...after }, money, lang)
   const merged: Held = { ...base, ...after, order: del.order, parcel: del.parcel, transit: del.transit, house: base.house!.map((one) => ({ ...one, carriers: del.carriers })) }
   const daily = dailyOf(merged, lang)
-  return soFar({ ...merged, daily, ...newsSample(Date.now(), lang === 'vi' ? 'vi' : 'en', 'ines'), steps: pasts({ ...held, ...customers }, done) })
+  return soFar({ ...merged, daily, ...departmentsOf(merged, day(-60), lang), ...newsSample(Date.now(), lang === 'vi' ? 'vi' : 'en', 'ines'), steps: pasts({ ...held, ...customers }, done) })
 }

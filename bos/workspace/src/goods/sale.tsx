@@ -11,6 +11,7 @@ import { picked, type Thing } from './list.ts'
 import { Picture } from '../base/picture.tsx'
 import { leftSays } from './tiles.tsx'
 import { downTo, setLeft, useLeft, useMore } from './use.ts'
+import { kindSays } from './kinds.ts'
 import { useT } from './words.ts'
 
 /** In the order somebody asks: is it there, how many, which one, what does it cost. */
@@ -29,7 +30,7 @@ export function Rows({ things, onOpen, ticked, onTick }: { things: Thing[]; onOp
       {rows.slice(0, until).map((one, n) => 'members' in one ?
         <li key={one.key}><GroupRow group={one} toggle={toggle}/></li> : (
         <li key={one.id} className={members.has(one.id)?'gd-variant':undefined} data-on={ticked?.has(one.id) || undefined}><button type="button" aria-pressed={ticked ? ticked.has(one.id) : undefined} onClick={() => (ticked ? turn(one.id) : onOpen(one.id))}>
-          {ticked ? <i aria-hidden="true">{ticked.has(one.id) ? <Check /> : null}</i> : null}<Picture src={one.pictures[0]} small soon={n < 9} /><span><b>{one.name}</b><small>{[one.brand || one.group, one.missing.length ? `${t.lacks}: ${one.missing.map((need) => t[need]).join(', ')}` : ''].filter(Boolean).join(' · ')}</small></span>
+          {ticked ? <i aria-hidden="true">{ticked.has(one.id) ? <Check /> : null}</i> : null}<Picture src={one.pictures[0]} small soon={n < 9} /><span><b>{members.has(one.id) ? kindSays(one, members.get(one.id)) : one.name}</b><small>{[one.brand || one.group, one.missing.length ? `${t.lacks}: ${one.missing.map((need) => t[need]).join(', ')}` : ''].filter(Boolean).join(' · ')}</small></span>
           <span><b>{one.price === undefined ? t.ask : money(one.price / 10 ** minorDigits(one.currency), one.currency, one.currency === house.currency, true)}</b><small data-state={one.state}>{leftSays(one, t)}</small></span>
         </button>{members.has(one.id) && !ticked && <RemoveVariant one={one}/>}</li>
       ))}

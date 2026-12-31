@@ -53,7 +53,7 @@ export { SegmentedControl, type Segment, type SegmentedControlProps } from './se
 export { Switch, type SwitchProps } from './switch/switch.tsx'
 export { Checkbox, type CheckboxProps } from './checkbox/checkbox.tsx'
 export { ConfirmDialog, type ConfirmDialogProps, type ConfirmVariant } from './confirm/confirm.tsx'
-export { ToastProvider, useToast, type ToastOptions, type ToastType } from './toast/toast.tsx'
+export { ToastProvider, useToast, type BindAction, type ToastOptions, type ToastType } from './toast/toast.tsx'
 export { Field, type FieldControlProps } from './field/field.tsx'
 export { toMissing } from './field/to-missing.ts'
 export { Toolbar, ToolbarSpacer, SearchInput } from './toolbar/toolbar.tsx'

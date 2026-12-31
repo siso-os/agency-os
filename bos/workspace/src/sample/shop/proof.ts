@@ -18,10 +18,10 @@ export function provedOf(held: Held, { now, lang, currency }: { now: number; lan
     file.push({ id, name: `${one.who || one.heap}, ${one.paid}.svg`, folder: null, type: 'image/svg+xml', size: bytes(text), by: 'owen', at: put, url: address('image/svg+xml', text), of: `bill/${one.id}` })
     papers.set(one.id, [{ id, how: 'photo', by: 'owen', at: put }])
   }
-  const waits = bills.filter((one) => one.way === 'out' && one.state === 'sent' && one.row), first = waits.at(-1), rows = [...new Set(bills.flatMap((one) => (one.way === 'out' && one.row ? [one.row] : [])))]
+  const waits = bills.filter((one) => one.way === 'out' && one.state === 'sent' && one.row), first = waits.findLast((one) => !one.yes) ?? waits.at(-1), rows = [...new Set(bills.flatMap((one) => (one.way === 'out' && one.row ? [one.row] : [])))]
   const payee: Payee[] = rows.map((id, n) => {
     const holder = bills.find((one) => one.row === id)!.who, was = { id: `${id}-1`, holder, number: `GB29TEST6016133192${6800 + n}`, bank: t('Harbour Bank', 'Ngân hàng Bến Cảng'), by: 'owen', at: at(-200 + n, 11) }
-    // One of them wrote last week that they have another bank now.
+    // One of them wrote last week that they have another bank now: the last one that waits for a yes, so that a payment is held up whatever the hour.
     return { id, of: 'row', by: 'owen', at: was.at, accounts: id === first?.row ? [was, { ...was, id: `${id}-2`, number: 'GB94TEST10201530093459', bank: t('Northern Union', 'Ngân hàng Phương Bắc'), at: at(-2, 14.6), why: t('It stood on their last invoice', 'Ghi trên hoá đơn mới nhất của họ') }] : [was] }
   })
   // Stamps, written down twice; and a bill that was called paid a day too early.

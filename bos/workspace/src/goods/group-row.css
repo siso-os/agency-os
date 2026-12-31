@@ -2,11 +2,20 @@
   .gd-group, .gd-separate { display:flex; align-items:center; gap:12px; min-block-size:44px; color:inherit; background:transparent; border:0; font:inherit; cursor:pointer; }
   .gd-group { inline-size:100%; text-align:start; padding:8px 0; }
   .gd-group > svg, .gd-separate { color:var(--sys-ink-muted); flex:none; }
-  .gd-group[aria-expanded=true] > svg { transform:rotate(90deg); }
+  .gd-group[aria-expanded=true] > svg { rotate:90deg; }
   .gd-group > span:not(.gd-pic) { display:grid; min-inline-size:0; flex:1; gap:4px; }
   .gd-group > span:last-child { flex:0 1 auto; text-align:end; }
   .gd-group :is(b,small) { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .gd-group small { color:var(--sys-ink-muted); font-size:var(--sys-text-sm); }
+  .gd-table .gd-open { display:flex; align-items:center; gap:4px; }
+  .gd-open > svg { inline-size:16px; block-size:16px; flex:none; color:var(--sys-ink-muted); }
+  .gd-open[aria-expanded=true] > svg { rotate:90deg; }
+  /* The variants' names fill what room there is and never make the column wider: Price has to stay on the page. */
+  .gd-open + .gd-under { inline-size:0; min-inline-size:100%; }
+  /* From one price to another takes two lines where one is too narrow; neither number is cut. */
+  .gd-span { white-space:normal; } :is(.gd-span, .gd-group small) > span { white-space:nowrap; }
+  :is(.gd-level, .gd-group small) > [data-state=out] { color:var(--sys-crit-ink); } :is(.gd-level, .gd-group small) > [data-state=low] { color:var(--sys-warn-ink); }
+  .gd-table .gd-variant > td[data-col=name] { padding-inline-start:28px; }
   .gd-separate { justify-content:center; min-inline-size:44px; }
   .gd-separate:hover { color:var(--sys-action); background:var(--sys-surface-sunken); }
   .gd-table .gd-variant-name, .gd-rows > li.gd-variant { display:flex; align-items:center; }
@@ -15,7 +24,8 @@
   .gd-rows > li > button.gd-group { gap:8px; }
   .gd-rows > li > button.gd-group > span:last-child { max-inline-size:38%; }
   /* From one price to another is too long for one line beside a name: it takes two, and neither is cut. */
-  .gd-rows > li > button.gd-group > span:last-child > b { white-space:normal; text-wrap:balance; }
+  .gd-rows > li > button.gd-group b { white-space:normal; text-wrap:balance; }
+  .gd-rows > li > button.gd-group > span:last-child > small { white-space:normal; }
 }
 @layer app {
   @media(max-width:767px) {

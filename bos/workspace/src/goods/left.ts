@@ -75,4 +75,5 @@ export function variantRows(things:Thing[],open:ReadonlySet<string>):(Thing|Vari
   }
   return rows
 }
-export const expandedMembers=(rows:(Thing|VariantGroup)[])=>new Set(rows.flatMap(row=>'members' in row && row.open?row.members.map(o=>o.id):[]))
+/** Every variant that stands under an open product, with all of that product's variants. */
+export const expandedMembers=(rows:(Thing|VariantGroup)[]):ReadonlyMap<string,Thing[]>=>new Map(rows.flatMap(row=>'members' in row && row.open?row.members.map(o=>[o.id,row.members] as const):[]))

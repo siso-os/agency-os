@@ -1,0 +1,1 @@
+{"on":"2026-12-31","what":"Undo on a message takes back what that message tells of, whatever was done since, and says so when somebody has changed it","why":"Two things done quickly: Undo on the first took back the second","seal":"dd13f3ff5fa7a99f","base":"b39112cea072bac2","was":{"box.ts":"fbe7b85afe081270a5d0ef9ebad5a11bac6a5f9becd3fbe1107db6748c9c2013","own-undo.ts":null}}

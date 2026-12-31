@@ -495,7 +495,22 @@ export class Box {
   get undoId() { return this.done.at(-1)?.at(-1)?.id }
   get canUndo() { return this.done.length > 0 }
   /** `moved`: somebody has changed the same thing since, so it was left as they have it. */
-  undo(): 'done' | 'moved' | null { return this.turn(this.done, this.undone) }
+  undo(): 'done' | 'moved' | null {
+    const aim = this.aim
+    if (!aim) return this.turn(this.done, this.undone)
+    const at = this.done.findIndex((step) => step.some((one) => one.id === aim.id)), before = this.done[at - 1]?.at(-1)?.id
+    const how = at < 0 ? null : this.turn(this.done, this.undone, at)
+    aim.id = before; aim.how ??= how ?? 'gone'
+    return how
+  }
+  private aim: { id: string | undefined; how?: 'done' | 'moved' | 'gone' } | null = null
+  /** What a message offers, bound to the change it tells of: its `undo()` takes back that one, whatever was done since. Says how that went, if it did. */
+  aimed(run: () => void) {
+    let id = this.undoId
+    // A handler may show its message before it makes its change: both have happened once it is over.
+    queueMicrotask(() => { id = this.undoId })
+    return () => { const aim = this.aim = { id } as NonNullable<typeof this.aim>; try { run() } finally { this.aim = null } return aim.how }
+  }
   /** Undo a particular action, even after typing elsewhere. Its ids alone leave the normal undo stack. */
   undoChanges(original: Change[], edits: Change[]): boolean {
     if (this.still || !edits.length || !edits.every(one => stands(one.was, one.now, this.one(one.of, one.item) ?? null))) return false
@@ -504,8 +519,8 @@ export class Box {
     return this.takeBack(edits).length === edits.length
   }
   redo(): 'done' | 'moved' | null { return this.turn(this.undone, this.done) }
-  private turn(from: Step[], to: Step[]) {
-    const step = from.pop()
+  private turn(from: Step[], to: Step[], at = from.length - 1) {
+    const step = from.splice(at, 1)[0]
     if (!step || this.still) return null
     const turned = back(step).map((change) => this.lay(change)).filter((change) => !!change)
     if (!turned.length) return 'moved'

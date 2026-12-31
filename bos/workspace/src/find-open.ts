@@ -92,7 +92,7 @@ export function useOpening(modules: Module[], front: readonly string[], on: bool
     let step = false
     const stop = box.heed(() => { step = true })
     try { void how.run() } finally { stop() }
-    const deed = box.one('deed', one.id), back = deed ? (deed.state === 'done' && !isSent(deed) ? () => { takeBack(box, deed) } : undefined) : step && box.canUndo ? () => { box.undo() } : undefined
+    const deed = box.one('deed', one.id), back = deed ? (deed.state === 'done' && !isSent(deed) ? () => { takeBack(box, deed) } : undefined) : step && box.canUndo ? box.aimed(() => { box.undo() }) : undefined
     setDone({ id: `${one.id} ${Date.now()}`, words: `${bare(one, how.label) ? (how === one.yes ? t.saidYes : t.saidNo) : how.label} · ${name}`, back: back && (() => { back(); setDone(null) }) })
   }
   const list = useMemo(() => {
