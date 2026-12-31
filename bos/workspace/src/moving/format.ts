@@ -24,7 +24,9 @@ export interface RoleLine { area: 'role'; id: string; name: string; here?: strin
 /** As on a role (`base/model-people.ts`). `tables` goes by what a table holds, its columns by the names of a line here: `cost`, `price`. */
 export interface Rights { icon?: string; opens?: string[]; /** The pages that stand first in their menu, in this order, seven at most. It opens nothing, so a role that is here without one gets it as well. */ daily?: string[]; parts?: Role['parts']; tables?: Partial<Record<'product' | 'customer' | 'supplier', TableLot>>; rest?: TableLot; cuts?: boolean; hideSuppliers?: boolean }
 export interface StaffLine { area: 'staff'; id: string; name: string; role?: string; /** Their other roles. */ also?: string[]; title?: string; email?: string; phone?: string; since?: string; /** The day they left. */ left?: string
-  /** They may not know who we buy from, nor what we pay, whatever their roles show. */ noSuppliers?: true }
+  /** They may not know who we buy from, nor what we pay, whatever their roles show. */ noSuppliers?: true
+  /** Explicitly denied viewing cost/margin (e.g. gia_von.xem = false), overrides roles. */ noCost?: true
+  /** Explicitly authorized to view cost (e.g. gia_von.xem = true), ignored when noSuppliers or noCost is set. */ seesCost?: true }
 export interface SupplierLine { area: 'supplier'; id: string; name: string; email?: string; phone?: string; town?: string; address?: string; note?: string; at?: number
   /** What was bought of them and paid, in words. It names prices, so only the roles that see what the goods cost read it. */ history?: string }
 /** A picture or a paper, and where it lies. The bytes are not in this file. */

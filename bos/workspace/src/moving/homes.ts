@@ -51,4 +51,21 @@ export function historyIn(homes: Homes, mark: string, vi: boolean, seenBy: () =>
 /** Written on a person, not on their roles: with it not one of them opens suppliers or buying prices again. */
 export const noSuppliersIn = ({ goods, makers, at }: Homes): PersonalAccess =>
   ({ rights: ['suppliers', `tables.${makers.id}.sees`], deny: [at.goods.cost!, at.goods.from!].map((field) => `${goods.id}.${field}`) })
+/** Written on a person when cost/margin viewing is explicitly denied (e.g. gia_von.xem = false). */
+export const noCostIn = ({ goods, at }: Homes): PersonalAccess =>
+  ({ deny: [`${goods.id}.${at.goods.cost!}`] })
+/** Combine imported per-person supplier and cost overrides. Denials always win over grants. */
+export function staffAccessIn(homes: Homes, { noSuppliers, noCost, seesCost }: { noSuppliers?: boolean; noCost?: boolean; seesCost?: boolean }): PersonalAccess | undefined {
+  const costPath = `${homes.goods.id}.${homes.at.goods.cost!}`
+  const rights: string[] = [], deny: string[] = [], read: string[] = []
+  if (noSuppliers) {
+    const base = noSuppliersIn(homes)
+    rights.push(...(base.rights ?? []))
+    deny.push(...(base.deny ?? []))
+  }
+  if (noCost && !deny.includes(costPath)) deny.push(costPath)
+  if (seesCost && !noSuppliers && !noCost) read.push(costPath)
+  if (!rights.length && !deny.length && !read.length) return undefined
+  return { ...(rights.length ? { rights } : {}), ...(deny.length ? { deny } : {}), ...(read.length ? { read } : {}) }
+}
 export const LIKE: readonly ReadyId[] = ['accounts', 'sales', 'warehouse', 'desk', 'manager', 'books']

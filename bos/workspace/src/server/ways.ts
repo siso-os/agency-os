@@ -6,7 +6,7 @@ import { newId, type Person, type StepBack, type Way } from '../base/model.ts'
 import { SPARE, addressOf, fromText, newKey, newSpare, spareOf, stepOf } from './code.ts'
 import type { Doors } from './doors.ts'
 import type { Seal } from './seal.ts'
-import { isWord, keepWord, weak } from './secret-word.ts'
+import { isLegacyPbkdf2Word, isWord, keepWord, weak } from './secret-word.ts'
 import type { Here } from './sight.ts'
 import type { Keep } from './sql.ts'
 import { openTries } from './tries.ts'
@@ -65,11 +65,21 @@ export async function openWays({ keep, here, doors, seal, say, tell, house, chan
     return 'printed'
   })
   const stopped = () => new Shut(429, say('Too many wrong codes. Use one of your printed codes, or ask an owner for a link.', 'Sai mã quá nhiều lần. Hãy dùng mã đã in, hoặc xin chủ một liên kết.'))
+  const upgradeLegacy = async (person: string, expectedHash: string | undefined, rawWord: string, live?: () => boolean) => {
+    if (!isLegacyPbkdf2Word(expectedHash)) return
+    const upgraded = await keepWord(rawWord)
+    await turn(async () => {
+      if (live && !live()) return
+      const current = await read<Word>(`word/${person}`)
+      if (current && current.word === expectedHash) await put(`word/${person}`, { ...current, word: upgraded } satisfies Word)
+    })
+  }
   /** The password of whoever sits at an open page, once more. */
   const proves = async (person: string, session: string, word: string) => {
     const own = await read<Word>(`word/${person}`), one = await tries.take(`open ${session}`, session)
     if (one.wait) throw slow(one.wait)
     if (!(await isWord(word, own?.word))) throw new Shut(403, say('That is not your password now.', 'Đây không phải mật khẩu hiện tại của bạn.'))
+    await upgradeLegacy(person, own?.word, word, doors.current(person))
     one.right()
   }
   const showsCode = async (person: string, session: string, code: string) => {
@@ -99,7 +109,8 @@ export async function openWays({ keep, here, doors, seal, say, tell, house, chan
       const name = plain(given.name).slice(0, 200), they = await whose(name), one = await tries.take(they ? plain(they.name) : name, from, they && await doors.device.of(request, they.person))
       if (one.wait) throw slow(one.wait)
       const live = they && doors.current(they.person)
-      if (!(await isWord(given.word.slice(0, 1_000), they?.word)) || !live?.()) throw new Shut(403, say('That name and password do not fit.', 'Tên và mật khẩu không khớp.'))
+      const word = given.word.slice(0, 1_000)
+      if (!(await isWord(word, they?.word)) || !live?.()) throw new Shut(403, say('That name and password do not fit.', 'Tên và mật khẩu không khớp.'))
       const person = they!.person
       if (await on(person)) {
         if (!given.code) { one.back(); return { code: true } }
@@ -108,6 +119,7 @@ export async function openWays({ keep, here, doors, seal, say, tell, house, chan
         if (how === 'wrong') throw wrongCode()
       }
       if (!live()) throw wrongCode()
+      await upgradeLegacy(person, they?.word, word, live)
       one.right()
       return { person }
     },

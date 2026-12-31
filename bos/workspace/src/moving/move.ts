@@ -19,7 +19,7 @@ import { writeLog, type Entry } from '../server/chain.ts'
 import type { Run } from '../server/sql.ts'
 import { pairId } from '../supply/pairs.ts'
 import { AREAS, Owed, addTo, checkFile, recordsOf, sameFigures, saidBy, thousandths, type Area, type Figures, type Head, type Line, type SoldLine, type Sums } from './format.ts'
-import { LIKE, choiceIn, factIn, historyIn, homesIn, noSuppliersIn, type Homes, type Part } from './homes.ts'
+import { LIKE, choiceIn, factIn, historyIn, homesIn, staffAccessIn, type Homes, type Part } from './homes.ts'
 import { sayWhy, type About, type Why } from './words.ts'
 
 /** Beside the workspace, never in it: no page gets these. They hold ids and seals, no names and no money of anybody. */
@@ -223,10 +223,11 @@ export function bring(run: Run, path: string, { dry = false, leave = [], vi = fa
         const blindTo = (who: Person) => knowsNoSuppliers(asHere(tables), who)
         const mail = text(one.email).toLowerCase(), there = mail ? mails.get(mail) : undefined; if (mail && !/^[^@\s]+@[^@\s]+$/.test(mail)) throw new Bad('mail', { a: name(one.name) })
         // Somebody who works here already stays as they are, and nobody becomes an owner by a file.
-        if (there && there.id !== id) { staff.set(old, there.id); if (!ledger('person', there.id)) note('person', there.id, area, old, ''); if (one.noSuppliers && !blindTo(there)) throw new Bad('marked', { a: name(one.name) }); report.known += 1; addTo(sums, area, { n: 1 }); return 'there' }
+        if (there && there.id !== id) { staff.set(old, there.id); if (!ledger('person', there.id)) note('person', there.id, area, old, ''); if ((one.noSuppliers && !blindTo(there)) || (one.noCost && !noSupplierPrices(asHere(tables), limitsOf(asHere(tables), there)))) throw new Bad('marked', { a: name(one.name) }); report.known += 1; addTo(sums, area, { n: 1 }); return 'there' }
         const role = one.role ? roleOf(one.role) : `${mark}-r-none`, also = (one.also ?? []).map(roleOf)
         if (!one.role && !known.get('role')!.has('*none')) { known.get('role')!.add('*none'); settle('role', '*none', [{ kind: 'role', id: role, whole: { id: role, name: say('No role yet', 'Chưa có vai trò'), icon: 'Users', order: 199, opens: [], parts: {}, tables: {}, by: seat, at: since } satisfies Role }]); addTo(sums, 'role', { n: -1 }) }
-        const person: Person = { id, name: name(one.name), role: text(one.title), team: '', email: mail, access: 'member', roles: [...new Set([role, ...also])], ...(text(one.phone) ? { phone: text(one.phone) } : {}), ...(one.since ? { since: day(one.since, 'since') } : {}), ...(one.left ? { left: Date.parse(day(one.left, 'left')) } : {}), ...(one.noSuppliers ? { exception: noSuppliersIn(homes) } : {}) }
+        const exception = staffAccessIn(homes, one)
+        const person: Person = { id, name: name(one.name), role: text(one.title), team: '', email: mail, access: 'member', roles: [...new Set([role, ...also])], ...(text(one.phone) ? { phone: text(one.phone) } : {}), ...(one.since ? { since: day(one.since, 'since') } : {}), ...(one.left ? { left: Date.parse(day(one.left, 'left')) } : {}), ...(exception ? { exception } : {}) }
         const does = settle(area, old, [{ kind: 'person', id, whole: person }]); staff.set(old, id); if (mail) mails.set(mail, person); return does
       }
       case 'supplier': { makers.set(old, name(one.name)); names.set(id, name(one.name)); return settle(area, old, [{ kind: 'row', id, whole: rowIn('makers', area, old, one.at ?? since, { name: name(one.name), email: text(one.email), phone: text(one.phone), town: text(one.town), address: text(one.address), note: text(one.note), ...(text(one.history) ? { [historyIn(homes, mark, house!.lang === 'vi', costRoles)]: text(one.history) } : {}) }) }]) }
