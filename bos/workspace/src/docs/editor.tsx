@@ -3,9 +3,9 @@
 import { useMemo, type ReactElement } from 'react'
 import { filterSuggestionItems, insertOrUpdateBlockForSlashMenu } from '@blocknote/core/extensions'
 import { en, vi } from '@blocknote/core/locales'
-import { SuggestionMenuController, FormattingToolbarController, FormattingToolbar, getDefaultReactSlashMenuItems, getFormattingToolbarItems, useBlockNoteEditor, useComponentsContext, useCreateBlockNote, type DefaultReactSuggestionItem, type SuggestionMenuProps } from '@blocknote/react'
+import { SuggestionMenuController, FormattingToolbarController, getDefaultReactSlashMenuItems, useCreateBlockNote, type DefaultReactSuggestionItem, type SuggestionMenuProps } from '@blocknote/react'
 import { BlockNoteView } from '@blocknote/ariakit'
-import { Activity, Bookmark, CalendarDays, ChartNoAxesCombined, Columns3, Files, FileText, MessageSquarePlus, Palette, Scissors, StickyNote, Table2 } from 'lucide-react'
+import { Activity, Bookmark, CalendarDays, ChartNoAxesCombined, Columns3, Files, FileText, Palette, Scissors, StickyNote, Table2 } from 'lucide-react'
 import { usePageMode } from '@siso-blocks/bos'
 import { Who } from '../agents/api.ts'
 import { useBox, useHouse, useOne } from '../base/box.ts'
@@ -21,6 +21,7 @@ import { schema, type PageEditor } from './blocks.tsx'
 import { Carets } from '../live/marks.tsx'
 import { inColumn } from './columns.ts'
 import { keepAddress, pasteAddress } from './paste.ts'
+import { usePenBar } from './pen-bar.tsx'
 import { readyName, readyPage, starters } from './starters.ts'
 import { Review } from './review.tsx'
 import { makeDoc } from './pages.ts'
@@ -46,16 +47,11 @@ function Menu({ items, selectedIndex, onItemClick }: SuggestionMenuProps<Default
     </div>
   )
 }
-function RemarkButton({ onRemark }: { onRemark: (quote: string, block?: string) => void }) {
-  const Parts = useComponentsContext()!, editor = useBlockNoteEditor(), t = useT()
-  return <Parts.FormattingToolbar.Button className="bn-button" mainTooltip={t.remark} label={t.remark} icon={<MessageSquarePlus size={16} />} onClick={() => onRemark(editor.getSelectedText(), editor.getTextCursorPosition().block.id)} />
-}
-
 export interface PageEditorProps { of?: 'doc' | 'row'; id: string; body: unknown[]; readOnly?: boolean; /** Nothing typed here goes into the page: whoever shows it keeps it. */ apart?: boolean; canWrite?: () => boolean; onSaveState?: (status: SafeSaveStatus) => void; onRetry?: (retry: () => void) => void; onRemark?: (quote: string, block?: string) => void; onReady?: (editor: PageEditor) => void }
 export default function Editor({ of = 'doc', id, body, readOnly, apart, canWrite, onSaveState, onRetry, onRemark, onReady }: PageEditorProps): ReactElement {
   const box = useBox(), t = useT(), lang = useHouse().lang, mode = usePageMode()
   const words = useMemo(() => { const all = lang === 'vi' ? vi : en; return { ...all, placeholders: { ...all.placeholders, default: t.blank, emptyDocument: t.blank } } }, [lang, t])
-  const also = useOne(of, id)?.also
+  const also = useOne(of, id)?.also, penBar = usePenBar(onRemark)
   const editor = useCreateBlockNote({
     schema, dictionary: words, initialContent: body.length ? (body as never) : undefined, tables: { splitCells: true, cellBackgroundColor: true, headers: true }, domAttributes: { editor: { 'aria-label': t.writing } },
     pasteHandler: ({ event, editor: on, defaultPasteHandler }) =>
@@ -116,7 +112,7 @@ export default function Editor({ of = 'doc', id, body, readOnly, apart, canWrite
     <BlockNoteView editor={editor} className="ws-editor" theme={mode} editable={!readOnly} onClick={(event) => { if (readOnly || !(event.target instanceof Node) || !editor.domElement?.contains(event.target)) return; const sel = getSelection(); if (!sel || sel.rangeCount === 0 || !editor.domElement.contains(sel.anchorNode)) editor.focus() }} onPasteCapture={() => { if (of === 'doc') nameFromPaste(editor, box, id) }} onKeyDownCapture={(event) => { if (keepAddress(editor, event.nativeEvent) || inColumn(editor, event.nativeEvent)) { event.preventDefault(); event.stopPropagation() } }} slashMenu={false} formattingToolbar={false}>
       <SuggestionMenuController triggerCharacter="/" getItems={slash} suggestionMenuComponent={Menu} />
       <SuggestionMenuController triggerCharacter="@" getItems={mention} suggestionMenuComponent={Menu} />
-      <FormattingToolbarController formattingToolbar={() => <FormattingToolbar>{getFormattingToolbarItems()}{onRemark ? <RemarkButton key="remark" onRemark={onRemark} /> : null}</FormattingToolbar>} />
+      <FormattingToolbarController formattingToolbar={penBar} />
     </BlockNoteView>
     {of === 'doc' && !apart && !readOnly ? <Review editor={editor} canWrite={canWrite} /> : null}
     {also && !readOnly ? <Beside of={of} id={id} body={editor.document} also={also} onGo={(block) => editor.domElement?.querySelector(`[data-id="${CSS.escape(block)}"]`)?.scrollIntoView({ block: 'center' })} /> : null}

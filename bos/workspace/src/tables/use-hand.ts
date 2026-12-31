@@ -1,26 +1,14 @@
 // origin: siso build. What a phone needs to hold a table: whether the glass is that narrow, how many rows are drawn so far, and which
 // tables somebody would rather see as a sheet on it. How far a list was read stays while the page is open, so back from a row stands
 // where it stood.
-import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useSyncExternalStore } from 'react'
+export { drawTo, useDrawn } from '../base/drawn.ts'
 
 const narrow = typeof window === 'undefined' ? undefined : window.matchMedia?.('(max-width: 620px)')
 export const useNarrow = () => useSyncExternalStore((told) => { narrow?.addEventListener('change', told); return () => narrow?.removeEventListener('change', told) }, () => !!narrow?.matches)
 
-const STEP = 40, KEY = 'ws-sheets'
+const KEY = 'ws-sheets'
 const hears = new Set<() => void>(), tell = () => { for (const hear of hears) hear() }, listen = (hear: () => void) => { hears.add(hear); return () => { hears.delete(hear) } }
-const drawn = new Map<string, number>()
-/** How many rows of a list are drawn; the ref is for whatever stands at its end, and draws more when that comes near. */
-export function useDrawn(list: string): [number, (end: HTMLElement | null) => void] {
-  const many = useSyncExternalStore(listen, () => drawn.get(list) ?? STEP), watch = useRef<IntersectionObserver>(undefined)
-  return [many, useCallback((end) => {
-    watch.current?.disconnect(); if (!end) return
-    if (typeof IntersectionObserver === 'undefined') { drawn.set(list, Infinity); tell(); return }
-    watch.current = new IntersectionObserver(([one]) => { if (one?.isIntersecting) { drawn.set(list, (drawn.get(list) ?? STEP) + STEP); tell() } }, { rootMargin: '600px' }); watch.current.observe(end)
-  }, [list, many])]
-}
-
-/** Far enough down for one row of it: to bring it into sight. */
-export const drawTo = (list: string, row: number) => { if (row >= (drawn.get(list) ?? STEP)) { drawn.set(list, row + STEP); tell() } }
 /** Brings a row of the list into sight once it is drawn. What comes back calls that off. */
 export const showRow = (id: string) => { const wait = requestAnimationFrame(() => document.querySelector(`.ws-hand li[data-row="${CSS.escape(id)}"]`)?.scrollIntoView({ block: 'nearest' })); return () => cancelAnimationFrame(wait) }
 /** Once for each one that was just written down, when it is on the page. */

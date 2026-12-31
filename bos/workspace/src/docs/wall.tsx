@@ -10,6 +10,7 @@ import { readableName } from './readable.ts'
 import type { Visit } from './passages.ts'
 import { useAll, useBox, useMe, usePeople } from '../base/box.ts'
 import { Do } from '../base/do.tsx'
+import { useDrawn } from '../base/drawn.ts'
 import { untrue } from '../base/facts.ts'
 import { Glyph } from '../base/glyph.tsx'
 import { Nothing } from '../base/nothing.tsx'
@@ -35,7 +36,7 @@ export function Wall({ visit, onTree, onBring }: { visit: Visit; onTree: () => v
     const docs = shown(all).sort((a, z) => z.at - a.at), now = Date.now()
     return { every: docs, mine: docs.filter((one) => keeperOf(one) === me.id), due: docs.filter((one) => isDue(one) || untrue(box, one.body).length), quiet: docs.filter((one) => unread(one, now)), shelf: all.filter((one) => one.shelf && !one.bin).sort((a, z) => z.shelf! - a.shelf!) }
   }, [all, rows, box, me.id])
-  const docs = heaps[heap], some = docs.filter((one) => marked.has(one.id)), may = (doc: Doc) => pennedBy((of, id) => box.one(of, id), me, doc)
+  const [many, end] = useDrawn(`docs:${heap}`), docs = heaps[heap], some = docs.filter((one) => marked.has(one.id)), may = (doc: Doc) => pennedBy((of, id) => box.one(of, id), me, doc)
   const turn = (id: string) => { const next = new Set(marked); if (!next.delete(id)) next.add(id); setMarked(next) }, each = (run: () => void) => { box.together(run); setMarked(new Set()); toast({ type: 'success', title: t.did, action: { label: t.undo, onClick: () => box.undo() } }) }
   return (
     <div className="ws-sheet">
@@ -48,9 +49,10 @@ export function Wall({ visit, onTree, onBring }: { visit: Visit; onTree: () => v
             <DropdownMenuContent align="end"><DropdownMenuItem onClick={() => setCovers(!covers)}>{covers && <Check />}{t.covers}</DropdownMenuItem></DropdownMenuContent>
           </DropdownMenu>
         </header>
-        {docs.length ? <ul data-marking={some.length ? '' : undefined}>{docs.slice(0, 300).map((one) => { const keeper = people.get(keeperOf(one)), wrong = isDue(one) || (heap === 'due' && untrue(box, one.body).length > 0); return <li key={one.id} data-on={marked.has(one.id) || undefined}>
+        {docs.length ? <ul data-marking={some.length ? '' : undefined}>{docs.slice(0, many).map((one) => { const keeper = people.get(keeperOf(one)), wrong = isDue(one) || (heap === 'due' && untrue(box, one.body).length > 0); return <li key={one.id} data-on={marked.has(one.id) || undefined}>
           <a href={to('docs', one.id)} onClick={(event) => { if (some.length) { event.preventDefault(); if (may(one)) turn(one.id) } }}><Ground cover={one.cover} icon={one.icon ?? 'FileText'} at={one.coverAt} deep />{covers && <Glyph icon={one.icon} size={16} tile />}<b>{one.title || t.untitled}</b>{!covers && <span>{opening(one.body, 100, name)}</span>}<small><Who person={keeper} size={18} />{when(one.at)}{wrong ? <em><CalendarClock aria-hidden="true" />{t.again}</em> : null}</small></a>
           {may(one) ? <button type="button" role="checkbox" aria-checked={marked.has(one.id)} aria-label={`${t.mark}: ${one.title || t.untitled}`} onClick={() => turn(one.id)}><Check aria-hidden="true" /></button> : null}</li> })}</ul> : <Nothing card="owl-seals-folder" scene="reading-room" title={t.none} under />}
+        {docs.length > many ? <span ref={end} aria-hidden="true" /> : null}
       </section>}
       {heap === 'every' && !asked.trim() ? <Starts /> : null}
       {some.length ? <ToolRow className="ws-wall-do" label={`${some.length} ${t.chosen}`}><b>{some.length} {t.chosen}</b>
