@@ -163,6 +163,8 @@ function buildRecords(vn: boolean): Held {
   house.payto = { holder: 'SHOP MAU ANH DUONG', number: '0011001234567', bank: 'VCB' }
   house.sellingPolicy = { manualBuying: true, editSoldInvoice: true }
   const stamp = { by: 'linh', at: Date.now() }
+  // By the calendar of the shop: what is asked below is this month's, so a day written down would be wrong from the next month on.
+  const shopDay = (many: number) => new Date(stamp.at + 7 * 3_600_000 + many * 86_400_000).toISOString().slice(0, 10)
   const delivery: Order = {
     ...stamp,
     id: 'ship',
@@ -187,8 +189,8 @@ function buildRecords(vn: boolean): Held {
       lines: delivery.lines,
       state: 'sent',
       tax: '0',
-      sent: '2026-12-27',
-      due: '2027-01-10',
+      sent: shopDay(0),
+      due: shopDay(14),
     },
   ]
   if (!vn) return data
