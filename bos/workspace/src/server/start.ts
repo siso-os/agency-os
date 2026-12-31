@@ -183,8 +183,13 @@ export async function openServer({ data, address, built, demo, accounts, uploadC
     return name && (fromIts(given) || (at !== '/' && !PLACES.test(at) && (missing || /^(document|iframe)$/.test(given.headers.get('sec-fetch-dest') ?? '')))) ? `/api/own/${name}${url}` : null
   } }
 }
-/** The first time, and as long as nobody has come in: the owner's own way in. */
-export async function welcome(os: Served, address: string): Promise<void> { if (!WITH.who && !(await os.used())) console.log(`\n  Open this once, it is the owner's way in:\n  ${address}/${await os.link()}\n`) }
+/** The first time, and as long as nobody has come in: the owner's own way in. One that was sent and not pressed yet stays as it is: making another
+ *  would end it, and a server starts again for many reasons. `start.js link` makes a new one on purpose. */
+export async function welcome(os: Served, address: string): Promise<void> {
+  if (WITH.who || await os.used()) return
+  if (await os.hasValidOwnerLink()) return console.log('\n  An owner sign-in link is already waiting. To replace it with a new one: node dist-server/start.js link\n')
+  console.log(`\n  Open this once, it is the owner's way in:\n  ${address}/${await os.link()}\n`)
+}
 
 const TYPES: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.avif': 'image/avif', '.gif': 'image/gif', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.woff': 'font/woff', '.mp4': 'video/mp4', '.webm': 'video/webm', '.mp3': 'audio/mpeg', '.wasm': 'application/wasm', '.txt': 'text/plain; charset=utf-8', '.webmanifest': 'application/manifest+json' }
 /** Scripts from here only. Pictures and film may come from elsewhere: people paste their address into a page. */

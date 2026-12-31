@@ -279,6 +279,8 @@ export interface Served {
   write(who: string, changes: Change[]): Promise<Asked | null>
   /** A one-time way in, "#/door/…": for this person, or the owner. */
   link(person?: string): Promise<string>
+  /** Does the owner already hold a way in that still opens? Only looked at (`welcome` in `start.ts`). */
+  hasValidOwnerLink(): Promise<boolean>
   /** Has anybody signed in yet? */
   used(): Promise<boolean>
   /** Was a shop asked at an address of its own? Then nobody else answers there (`front.ts`). */
@@ -2703,6 +2705,7 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
   return {
     box, write, shopHere: (request) => !!shopHere(request), used: () => doors.anybody(),
     link: async (person) => (await link(person)).link,
+    hasValidOwnerLink: async () => { const owner = ownerOf(box); return !!owner && doors.hasLink(owner.id) },
     async fetch(request, from = '') {
       const { pathname, search } = new URL(request.url)
       try {

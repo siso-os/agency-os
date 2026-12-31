@@ -229,6 +229,8 @@ export function doors(keep: Keep, here: Here, ended: (session: string) => void) 
         return { token, until }
       })
     },
+    /** Does a link to them wait that would open if they pressed it now? Only looked at: nothing is used up, made or ended. */
+    async hasLink(person: string) { return (await all<Link>('link/')).some(([, one]) => one.person === person && one.until > Date.now() && works(person) && stands(one)) },
     /** Whose it is, without using it: a chat that looks at every address must not use it up. */
     async look(token: string) {
       const key = 'link/' + await hash(token), one = await read<Link>(key)
