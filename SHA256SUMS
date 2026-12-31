@@ -5780,6 +5780,7 @@
 83abafc2baf5cbe85314a4f3d57580b979d09842bc49142673294eb6be82cd66  bos/test/journeys/03-return-and-debt.mjs
 83b1feb61826052d4f65cc9f3754b3c2a63fc3f24f54abdde531894ee2023747  bos/src/forms/swipe-row.tsx
 83bad268d0fe88a3fa47cc2feb495378c2da4faed9926b63e8c37204187a116a  bos/src/desk/screen/confirm.tsx
+83c0256d22e09bd3d4884c5e4372875e1101700503341bc3dcc4f440a3118779  bos/workspace/src/door.tsx
 83c108104bbb87e10e0baad5666fed56c7faf7f4a329bfd58687af65899a963c  shelf/vendor/arc/arc/line-chart/line-chart.tsx
 83c10c292e12225b90cc50e353d91a99d8cd0f5251b8d917f9929ca2d086431d  bos/workspace/src/base/small/world-forest-night.webp
 83c3126aae50a0f170a77975e9ea0cf8844955b4d4d29e228b1661d434c5f2e7  bos/test/agent-kit.test.ts
@@ -6144,6 +6145,7 @@
 8cc2af6d92eee2202945214ba0c88da378d60b34df4fea1d4a8c6a6e5bb286d2  shelf/vendor/dresscode-2/ui/button.tsx
 8cc2af6d92eee2202945214ba0c88da378d60b34df4fea1d4a8c6a6e5bb286d2  shelf/vendor/reui/ui/button.tsx
 8cc2af6d92eee2202945214ba0c88da378d60b34df4fea1d4a8c6a6e5bb286d2  shelf/vendor/shadcn-ui/ui/button.tsx
+8cc4d00d67d0ab3a8ff2fac634010f40369a5e603b31c4b84f220c8da6bd1efc  bos/test/live-wire-browser.test.ts
 8cc93114a11ca66d67a6393a2cb6a2ce14511718333725ca0c40c11aa7340896  bos/workspace/src/debts/limit.ts
 8cd1252e63988756579a99a2aa49662e09ea6c155418681e5146d252f49ce829  bos/workspace/src/base/small/kit-gym-floor.webp
 8cd7dc67579f0690dbf95c99eca1afcfe6d72f05636080fecaad0fe6672edb40  bos/workspace/src/outside/take.ts
@@ -6461,7 +6463,6 @@
 93f571312c688c403b6e8f978bbbc00327fa3e0bc39df792dcbcc5ad9bcc1518  ui/src/tabs/use-strip.ts
 93f88d07755bb89c69c24d5ce8c21f941877ac1e36fda5d4d95e800da0276c71  shelf/vendor/ndeko/chart/_parts/format.ts
 93f8b7d088a6624fb712da07893a26c48fc6bcac34fc6e2b75b3d9b5f245516a  bos/src/scenery/worlds/forest/predawn.webp
-940205b881a4a02c4e6254b5e5b0bb7a45285056e3e4133d241cc97c3c39f7bd  bos/workspace/src/door.tsx
 9417261a811420ae1a92b5e945a44ae28973bd059a00f05ecf029a96d297c0e2  bos/workspace/src/shop/lib/shell.ts
 94258bdecad0f0bf8923e5ff6ffb03713f0607e983f7233eea1d713f8a9a9a84  bos/src/shop/unit.json
 942630d2c995772cf21ef365415e9ebae3c2730ed2d669728a9a0a42f018c71d  shelf/vendor/caliper/ui/shared/chip-option.css
@@ -9204,7 +9205,6 @@ d46f129152c16d182236eb045d60a4ec38cbc98983f0e8634b84426bf53cbd89  shelf/vendor/c
 d4702aec0fe84d7e76bd6e717fa5553863be927c379fbeeccd71826bbd2fcf74  bos/workspace/src/bespoke/bespoke.css
 d479e49cf34ebb713f1353f4213c52eb7c1bf0aa4612c1066828db1da5367689  ui/src/tour/unit-notes/00000001-d296a213-8f22-489a-a5d3-5d8bbf0ee4b4.json
 d47f4dbfc85008e27ba82bb8a5cfbdf1f1a436128a6ba1a9433e56be919ff759  bos/workspace/src/inbox/failed.ts
-d481e8b1135a4d36f2a26a09553aa4b9c195d7566bb656ea5de623d9c43a5eeb  bos/test/live-wire-browser.test.ts
 d4841c06aebdfc4e63e2b5f61b51d647bee292507052be9f66ccea216ddff0eb  bos/workspace/src/fields/field-icon.ts
 d4864b5319a73dc680b2e244a42dec6313319be24e2742a7108d701de3f7e127  shelf/vendor/ndeko/lib/utils.ts
 d4866fae59ce95ead361d3b9aa4a9cdf36b603e3028cfaf7204245a9fdf75c06  bos/workspace/src/hands/settings-apply.ts

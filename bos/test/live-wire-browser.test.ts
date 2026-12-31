@@ -84,3 +84,26 @@ it.runIf(HAS).each(SIZES)('keeps what was changed without a connection when the 
     expect(wrong).toEqual([])
   } catch (error) { await mine.context.pages().at(-1)?.screenshot({ path: join(SHOTS, `${size.label}-broke-outbox.png`) }).catch(() => {}); throw new Error(`${(error as Error).message}\n${wrong.join('\n')}`) } finally { await mine.context.close(); await other.context.close(); await shop.close() }
 }, 170_000)
+
+// Staff keep the link they first came in with, in a chat or on the desktop, and press it each morning.
+it.runIf(HAS).each(SIZES)('goes on by a used link where somebody is signed in, and says where to go where nobody is, on a $label', async (size) => {
+  const shop = await openShop(built), wrong: string[] = [], mine = await watched(browser, size, wrong, 'mine'), strange = await watched(browser, size, wrong, 'strange')
+  const door = async (page: Page, link: string) => { await page.goto('about:blank'); await page.goto(`${shop.url}/${link}`) }, inside = (page: Page) => page.getByText('Hôm nay', { exact: true }).first().waitFor({ timeout: 30_000 })
+  const who = (page: Page) => page.evaluate(async () => ((await (await fetch('/api/hello')).json()) as { who?: string }).who)
+  const shot = async (name: string, page: Page) => { await page.waitForTimeout(300); await page.screenshot({ path: join(SHOTS, `${size.label}-${name}.png`) }); for (const one of await sticksOut(page)) wrong.push(`${name}: ${one}`) }
+  try {
+    const used = await shop.link('linh'); await door(mine.page, used); await mine.page.getByRole('button', { name: 'Mở', exact: true }).click(); await mine.page.waitForURL('**/#/home'); await inside(mine.page)
+    // Pressed again, the used one opens the app, and the way back does not lead to a closed door.
+    await door(mine.page, used); await mine.page.waitForURL('**/#/home'); await inside(mine.page); await shot('16-used-link-signed-in', mine.page)
+    expect(await mine.page.getByText('Liên kết này không còn dùng được').count()).toBe(0)
+    await mine.page.goBack(); expect(mine.page.url()).toBe('about:blank')
+    // Where nobody is signed in it opens nothing, and says the address to take to the browser they used.
+    await door(strange.page, used); await strange.page.getByText('Liên kết này không còn dùng được').waitFor(); await strange.page.getByText(shop.url.replace('http://', ''), { exact: true }).waitFor(); await shot('17-used-link-stranger', strange.page)
+    expect(new URL(strange.page.url()).hash).toBe(used)
+    // One that still opens somebody else's seat asks, whoever is signed in, and leaves them who they are until they say yes.
+    const theirs = await shop.link('khoa'); await door(mine.page, theirs); await mine.page.getByRole('button', { name: 'Mở', exact: true }).waitFor(); await mine.page.waitForTimeout(500); await shot('18-somebody-elses-link', mine.page)
+    expect(new URL(mine.page.url()).hash).toBe(theirs)
+    expect(await who(mine.page)).toBe('linh'); expect(await who(strange.page)).toBeFalsy()
+    expect(wrong.filter((one) => !/ 410 /.test(one))).toEqual([])
+  } catch (error) { for (const [name, { page }] of Object.entries({ mine, strange })) await page.screenshot({ path: join(SHOTS, `${size.label}-broke-link-${name}.png`) }).catch(() => {}); throw new Error(`${(error as Error).message}\n${wrong.join('\n')}`) } finally { await mine.context.close(); await strange.context.close(); await shop.close() }
+}, 170_000)
