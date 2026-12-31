@@ -8,9 +8,8 @@ import { late } from '../base/late.ts'
 import { illuminate } from './light.ts'
 import type { Passage } from './passages.ts'
 import { useReadable } from './use-readable.ts'
-import { Who } from '../agents/api.ts'
 import { useAll, useBox, useMe, usePeople } from '../base/box.ts'
-import { WhoDid } from '../agents/who-did.tsx'
+import { LastHand, WhoDid } from '../agents/who-did.tsx'
 import type { Doc } from '../base/model.ts'
 import { Glyph } from '../base/glyph.tsx'
 import { NotHere } from '../base/nothing.tsx'
@@ -20,7 +19,7 @@ import { CopyLink } from '../base/copy-link.tsx'
 import { SaveState } from '../base/save-state.tsx'
 import { useHashQuery } from '../base/url-state.ts'
 import { Pop } from '../base/pop.tsx'
-import { count, go, keyed, to, usePath, when, words } from '../base/words.ts'
+import { count, go, keyed, to, usePath, words } from '../base/words.ts'
 import { Begin } from './begin.tsx'
 import type { PageEditor } from './blocks.tsx'
 import { DocCard } from './card.tsx'
@@ -126,7 +125,7 @@ function Page({ doc, onTree, passage }: { passage?: Passage; doc: Doc; onTree: (
             {doc.icon ? <PickIcon icon={doc.icon} label={t.icon} size={34} className="ws-doc-icon" onPick={(icon) => set({ icon })} /> : null}
             {off || (doc.icon && doc.cover) ? null : <div className="ws-doc-add">{doc.icon ? null : <button type="button" onClick={() => set({ icon: 'FileText:action' })}><SmilePlus aria-hidden="true" />{t.addIcon}</button>}{doc.cover ? null : <Pop label={t.addCover} className="ws-pop-grounds" trigger={<button type="button"><Picture aria-hidden="true" />{t.addCover}</button>}>{(close) => <PickGround value={doc.cover} onPick={(cover) => { if (cover) set({ cover, coverAt: 50 }); close() }} />}</Pop>}</div>}
             <h1><EditName value={doc.title} placeholder={t.untitled} label={t.name} readOnly={off} onChange={(title) => set({ title, by: box.me, at: Date.now() })} onEnter={() => { if (editor) editor.focus(); else scroll.current?.querySelector<HTMLElement>('.bn-editor')?.focus() }} /></h1>
-            <p className="ws-doc-by">{trail(box, doc).map((one) => <a key={one.id} href={to('docs', one.id)}>{one.title || t.untitled}</a>)}{by ? <span><Who person={by} size={20} />{by.name} {t.edited} {when(doc.at)}</span> : null}<Keep doc={doc} may={may && !doc.locked} />{doc.only?.length === 1 ? <span><Lock aria-hidden="true" />{t.only}</span> : null}{doc.pen ? <span><Pencil aria-hidden="true" /><Faces ids={doc.pen} size={20} />{t.writes}</span> : null}{doc.locked ? <span><Lock aria-hidden="true" />{t.locked}</span> : null}<span>{count(textOf(doc.body).split(/\s+/).filter(Boolean).length, t.wordsCount)}</span><SaveState status={saveState} onRetry={() => retrySave.current?.()} /></p>
+            <p className="ws-doc-by">{trail(box, doc).map((one) => <a key={one.id} href={to('docs', one.id)}>{one.title || t.untitled}</a>)}{by ? <LastHand of="doc" id={doc.id} by={by} at={doc.at} word={t.edited} /> : null}<Keep doc={doc} may={may && !doc.locked} />{doc.only?.length === 1 ? <span><Lock aria-hidden="true" />{t.only}</span> : null}{doc.pen ? <span><Pencil aria-hidden="true" /><Faces ids={doc.pen} size={20} />{t.writes}</span> : null}{doc.locked ? <span><Lock aria-hidden="true" />{t.locked}</span> : null}<span>{count(textOf(doc.body).split(/\s+/).filter(Boolean).length, t.wordsCount)}</span><SaveState status={saveState} onRetry={() => retrySave.current?.()} /></p>
           </header>
           <Due doc={doc} may={may && !doc.locked} onGo={jump} />
           <Suspense fallback={<div className="ws-editor-wait"><SkeletonText lines={6} /></div>}>
@@ -138,7 +137,7 @@ function Page({ doc, onTree, passage }: { passage?: Passage; doc: Doc; onTree: (
               {kids.length ? <section><h2>{t.inside}</h2><div className="ws-cards" data-small="">{kids.map((one) => <DocCard key={one.id} doc={one} />)}</div></section> : null}
               {told.length ? <section><h2>{t.about}</h2><ul>{told.map((one) => <li key={one.id}><a href={to('docs', one.id)}><CornerDownRight aria-hidden="true" /><Glyph icon={one.icon} size={16} />{one.title || t.untitled}<ArrowUpRight aria-hidden="true" /></a></li>)}</ul></section> : null}
             </footer> : null}
-            <WhoDid of="doc" id={doc.id} />
+            <WhoDid of="doc" id={doc.id} above={by?.id} />
           </Suspense>
         </article>
       </div>

@@ -8,9 +8,8 @@ import { modelAt } from '../till/goods.ts'
 import { useHas } from '../modules.tsx'
 import { TaskSource } from '../talk/api.ts'
 import { late } from '../base/late.ts'
-import { Who } from '../agents/face.tsx'
 import { useAll, useBox, useHouse, useOne, usePeople } from '../base/box.ts'
-import { WhoDid } from '../agents/who-did.tsx'
+import { LastHand, WhoDid } from '../agents/who-did.tsx'
 import { newId, type Field, type Row, type Table } from '../base/model.ts'
 import { Glyph, TONE } from '../base/glyph.tsx'
 import { hrefOf, rowName } from '../base/links.ts'
@@ -20,7 +19,7 @@ import { EditName, Ground, PickGround } from '../base/parts.tsx'
 import type { SafeSaveStatus } from '../base/safe-save.ts'
 import { SaveState } from '../base/save-state.tsx'
 import { Pop } from '../base/pop.tsx'
-import { count, go, to, when, words } from '../base/words.ts'
+import { count, go, to, words } from '../base/words.ts'
 import { ComesBack, NotBefore, sayAgain, useComes } from './comes.tsx'
 import { Remarks } from '../docs/remarks.tsx'
 import { Change, Value } from './fields.tsx'
@@ -78,7 +77,7 @@ function Record({ day, table, row }: { day?: Field; table: Table; row: Row }) {
             <article>
               {row.bin ? <p className="ws-band"><Trash2 aria-hidden="true" />{t.thrown}<button type="button" onClick={() => box.patch('row', row.id, { bin: undefined })}><Undo2 aria-hidden="true" />{t.put}</button></p> : null}
               <h1>{first.type === 'sum' ? rowName(box, row.id) || t.untitled : <EditName value={String(row.values[first.id] ?? '')} placeholder={t.untitled} label={t.name} first={!row.values[first.id] && row.by === box.me && Date.now() - row.made < 4_000} onChange={(name) => setValue(box, row, first.id, name)} />}</h1>
-              <p className="ws-doc-by">{by ? <span><Who person={by} size={20} />{by.name} {t.changed} {when(row.at)}</span> : null}<SaveState status={saveState} onRetry={() => retrySave.current?.()} /></p>
+              <p className="ws-doc-by">{by ? <LastHand of="row" id={row.id} by={by} at={row.at} word={t.changed} /> : null}<SaveState status={saveState} onRetry={() => retrySave.current?.()} /></p>
               {table.id === 'projects' ? <Suspense fallback={<SkeletonText lines={2} />}><ProjectUpdate row={row} /></Suspense> : null}
               {row.fromMessage ? <TaskSource link={row.fromMessage} /> : null}
               <Held of="row" id={row.id} />
@@ -88,7 +87,7 @@ function Record({ day, table, row }: { day?: Field; table: Table; row: Row }) {
               <Editor of="row" id={row.id} body={row.body ?? []} canWrite={canWriteRow} onSaveState={setSaveState} onRetry={(fn) => { retrySave.current = fn }} onRemark={setQuote} />
               {pointing.map(({ other, field, rows }) => <section key={`${other.id}${field.id}`} className="ws-pointing"><h2><Glyph icon={other.icon} size={16} />{other.id === table.id ? (field.name && doneOf(table) ? t.parts : field.name) : other.name}<small>{count(rows.length, '|')}</small><button type="button" className="ws-quiet" onClick={() => makeRow(box, other, { [field.id]: [row.id] })}><Plus aria-hidden="true" />{t.add}</button></h2>
                 {rows.length ? <ul>{rows.slice(0, 30).map((one) => <li key={one.id}><a href={to('tables', other.id, 'row', one.id)}>{rowName(box, one.id) || t.untitled}</a>{other.fields.slice(1).filter((facts) => facts.id !== field.id && facts.type !== 'long' && !empty(one.values[facts.id])).slice(0, 3).map((facts) => <Value key={facts.id} table={other} row={one} field={facts} />)}</li>)}</ul> : null}</section>)}
-              <WhoDid of="row" id={row.id} />
+              <WhoDid of="row" id={row.id} above={by?.id} />
               <Past table={table} row={row} />
             </article>
             <Suspense fallback={<SkeletonText lines={2} />}><RowRemarks id={row.id} quote={quote} onQuote={setQuote} /></Suspense>

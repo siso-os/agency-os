@@ -1,4 +1,4 @@
-// origin: siso build. The face of an agent: its house photo if it has one, else its drawn Crew character at 24 px and up, or its line icon below that.
+// origin: siso build. The face of an agent: its house photo if it has one, else its drawn Crew character at 18 px and up, or its line icon below that.
 import { Face } from '@siso-blocks/bos'
 import type { CrewState } from '@siso-blocks/bos/crew'
 import type { CSSProperties } from 'react'
@@ -14,7 +14,7 @@ const even = (n: number) => {
 }
 
 export function AgentFace({ person, size, busy, state, full }: { person?: Person; size: number; busy?: boolean; state?: CrewState; full?: boolean }) {
-  const { name, tone } = readGlyph(person?.icon, 'Bot'), at: CrewState = state ?? (busy ? 'working' : 'resting'), useCrew = !person?.photo && (full || size >= 24)
+  const { name, tone } = readGlyph(person?.icon, 'Bot'), at: CrewState = state ?? (busy ? 'working' : 'resting'), useCrew = !person?.photo && (full || size >= 18)
   const style = { ...(tone === 'neutral' ? {} : TONE[tone]), '--s': `${size}px` } as CSSProperties
   return (
     <span className="ws-agent" data-person={person?.id} data-busy={busy || undefined} data-crew={useCrew || undefined} data-full={(useCrew && full) || undefined} style={style}>

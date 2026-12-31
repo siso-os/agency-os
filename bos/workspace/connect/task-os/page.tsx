@@ -1,7 +1,8 @@
 // origin: siso build. Task board page: this house's tasks only, late work first, grouped by plain state, with closed server notes.
 import { useState } from 'react'
 import { ChevronRight, ExternalLink, RefreshCw, Settings } from 'lucide-react'
-import { useBox, useHouse, useMe } from '../../src/base/box.ts'
+import { Who } from '../../src/agents/api.ts'
+import { useAll, useBox, useHouse, useMe } from '../../src/base/box.ts'
 import { Head, Tag } from '../../src/base/parts.tsx'
 import { promised, to, when, words } from '../../src/base/words.ts'
 import { useOwn } from '../../src/own/ask.ts'
@@ -87,37 +88,35 @@ const useT = words(
   },
 )
 
-function TaskRows({ items, showState }: { items: readonly TaskOsItem[]; showState?: boolean }) {
+/** `faces`: whose each one is. Left out while the list is yours alone, where every line would say your own name. */
+function TaskRows({ items, showState, faces }: { items: readonly TaskOsItem[]; showState?: boolean; faces?: boolean }) {
   const { lang } = useHouse()
+  const people = useAll('person')
   const t = useT()
   return (
     <ul className="ws-cto-list">
       {items.map((item) => {
         const late = isTaskLate(item)
         const stateChoice = taskStateChoice(item.state, lang)
-        const pri = priorityChoice(item.priority, lang)
+        const pri = priorityChoice(item.priority, lang), urgent = pri && (pri.id === 'p0' || pri.id === 'p1') ? pri : undefined
         const off = dueOffsetDays(item.due)
         const dueText =
           off !== null && off < 0
             ? (off === -1 ? t.oneDayLate : t.daysLate.replace('{n}', String(Math.abs(off))))
             : item.due ? promised(item.due) : ''
         const note = item.yours || item.why || ''
+        const who = faces ? item.who : undefined, person = who ? people.find((one) => one.name === who || one.id === who) : undefined
         return (
           <li key={item.id} className="ws-cto-row">
             <i className="ws-cto-row-dot" data-tone={late ? 'crit' : stateChoice.tone} aria-hidden="true" />
             <div className="ws-cto-item-body">
               <span className="ws-cto-item-title">{item.title}</span>
-              {note || item.who ? (
-                <span className="ws-cto-item-sub">
-                  {note ? <span>{note}</span> : null}
-                  {item.who ? <span>{item.who}</span> : null}
-                </span>
-              ) : null}
+              {note ? <span className="ws-cto-item-sub">{note}</span> : null}
+              {urgent || showState ? <span className="ws-cto-tags">{showState ? <Tag choice={stateChoice} dot /> : null}{urgent ? <Tag choice={urgent} /> : null}</span> : null}
             </div>
             <div className="ws-cto-item-end">
               {dueText ? <time className="ws-cto-due" data-late={late || undefined}>{dueText}</time> : null}
-              {pri && (pri.id === 'p0' || pri.id === 'p1') ? <Tag choice={pri} /> : null}
-              {showState ? <Tag choice={stateChoice} dot /> : null}
+              {who ? <span className="ws-cto-who">{person ? <Who person={person} size={24} /> : null}{who}</span> : null}
             </div>
           </li>
         )
@@ -152,10 +151,11 @@ export default function TaskOsPanel() {
     <div className="ws-sheet ws-cto">
       <Head title={t.title} line={scopeLine} />
       <div className="ws-cto-wrap">
-        <section className="ws-cto-hero">
+        <section className="ws-cto-hero" data-on={phase === 'connected' || undefined}>
           <span className="ws-cto-state">
             <i className="ws-cto-dot" data-tone={phase === 'connected' ? 'ok' : phase === 'unreachable' ? 'crit' : 'neutral'} aria-hidden="true" />
             {stateName}
+            {phase === 'connected' ? <button type="button" className="ws-quiet" onClick={again}><RefreshCw aria-hidden="true" />{t.refresh}</button> : null}
           </span>
 
           {phase === 'connected' ? (
@@ -192,18 +192,12 @@ export default function TaskOsPanel() {
 
           {phase === 'connected' ? (
             <div className="ws-cto-bar">
-              <div className="ws-cto-acts">
-                {said?.pageUrl ? (
-                  <a className="ws-do" href={said.pageUrl} target="_blank" rel="noopener noreferrer">
-                    <ExternalLink size={16} aria-hidden="true" />
-                    <span>{t.openBoard}</span>
-                  </a>
-                ) : null}
-                <button type="button" className="ws-do" data-quiet={said?.pageUrl ? '' : undefined} onClick={again}>
-                  <RefreshCw size={16} aria-hidden="true" />
-                  <span>{t.refresh}</span>
-                </button>
-              </div>
+              {said?.pageUrl ? (
+                <a className="ws-do" href={said.pageUrl} target="_blank" rel="noopener noreferrer">
+                  <ExternalLink size={16} aria-hidden="true" />
+                  <span>{t.openBoard}</span>
+                </a>
+              ) : null}
               {organized.mineCount > 0 && organized.allCount > organized.mineCount ? (
                 <div className="ws-two" role="group" aria-label={t.title}>
                   <button type="button" aria-pressed={activeScope === 'mine'} onClick={() => setScope('mine')}>
@@ -246,7 +240,7 @@ export default function TaskOsPanel() {
               <span>{t.lateHead}</span>
               <span className="ws-cto-section-count">{organized.late.length}</span>
             </h3>
-            <TaskRows items={organized.late} showState />
+            <TaskRows items={organized.late} showState faces={activeScope === 'all'} />
           </section>
         ) : null}
 
@@ -258,7 +252,7 @@ export default function TaskOsPanel() {
                 <span>{choice.label}</span>
                 <span className="ws-cto-section-count">{group.items.length}</span>
               </h3>
-              <TaskRows items={group.items} />
+              <TaskRows items={group.items} faces={activeScope === 'all'} />
             </section>
           )
         })}
