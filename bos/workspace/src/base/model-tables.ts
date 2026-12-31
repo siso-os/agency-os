@@ -10,7 +10,7 @@ export type ProjectHealth = typeof PROJECT_HEALTH[number]
 export interface Remark {
   /** The author’s words stand alone. Generated spending follows the permissions of the two source fields. */
   projectFacts?: { only: boolean; lines: string[]; spent?: string }
-  /** Staff update on a project, always a root remark. */ health?: ProjectHealth; /** Written by an app of theirs (`apps/`): its name. */ app?: string; id: string; on: { of: 'doc' | 'row' | 'commission'; id: string }; quote?: string; by: string; at: number; words: string; done?: boolean; under?: string }
+  /** Staff update on a project, always a root remark. */ health?: ProjectHealth; /** Written by an app of theirs (`apps/`): its name. */ app?: string; id: string; on: { of: 'doc' | 'row' | 'commission'; id: string }; quote?: string; by: string; at: number; words: string; /** When its writer last changed the words. */ edited?: number; done?: boolean; under?: string }
 
 export type FieldType = 'text' | 'long' | 'number' | 'money' | 'percent' | 'date' | 'choice' | 'choices' | 'person' | 'check' | 'link' | 'url' | 'email' | 'phone' | 'rating' | 'picture' | 'file' | 'sum' | 'live'
 export interface Field { /** Omitted is public. An empty list is owner only. */ seenBy?: string[]; id: string; name: string; type: FieldType; options?: Choice[]; currency?: string

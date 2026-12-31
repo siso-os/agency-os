@@ -126,7 +126,7 @@ export function handTo(box: Box, one: Work, from: string | null, who: string | n
   const field = one.table && whoOf(one.table)
   if (!one.row || !field || from === who) return
   const now = list(one.row.values[field.id]).filter((id) => id !== from)
-  box.together(() => { if (from === box.me) unpick(box, one); setValue(box, one.row!, field.id, who ? [...new Set([...now, who])] : now); if (who && who !== box.me && !box.one('person', who)?.agent) box.put('notice', { id: newId(), to: who, by: box.me, at: Date.now(), words: box.one('house', 'house')?.lang === 'vi' ? `giao cho bạn: ${one.title}` : `gave you ${one.title}`, on: { of: 'row', id: one.row!.id } }) })
+  box.together(() => { if (from === box.me) unpick(box, one); setValue(box, one.row!, field.id, who ? [...new Set([...now, who])] : now) })
 }
 
 /** What the words after #, ! and @ can mean for a table. The state it starts in is not one of them. */

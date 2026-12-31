@@ -1,26 +1,26 @@
 // origin: siso build. One page: a cover that runs up under the notches, an icon standing on its edge, the name, the writing, what is
 // inside it, and what people said about it beside it.
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Archive, ArrowUpRight, BadgeCheck, Check, ChevronsLeftRight, ClipboardCopy, Copy, CornerDownRight, Download, Ellipsis, History, Image as Picture, Link2, List, Lock, LockOpen, MessageSquare, MoveVertical, PanelLeft, Pencil, Printer, Search, SmilePlus, Star, Trash2, Undo2, X } from 'lucide-react'
+import { Archive, ArrowUpRight, BadgeCheck, Check, ChevronsLeftRight, ClipboardCopy, Copy, CornerDownRight, Download, Ellipsis, History, Image as Picture, List, Lock, LockOpen, MessageSquare, MoveVertical, PanelLeft, Pencil, Printer, Search, SmilePlus, Star, Trash2, Undo2, X } from 'lucide-react'
 import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger, SkeletonText, useToast } from '@siso-blocks/bos/ui'
 import { isOwnDrawing } from '../base/cover.ts'
 import { late } from '../base/late.ts'
-import { Mention } from './mention.tsx'
 import { illuminate } from './light.ts'
 import type { Passage } from './passages.ts'
 import { useReadable } from './use-readable.ts'
-import { Who } from '../agents/face.tsx'
+import { Who } from '../agents/api.ts'
 import { useAll, useBox, useMe, usePeople } from '../base/box.ts'
 import { WhoDid } from '../agents/who-did.tsx'
-import { newId, type Doc, type Remark } from '../base/model.ts'
+import type { Doc } from '../base/model.ts'
 import { Glyph } from '../base/glyph.tsx'
 import { NotHere } from '../base/nothing.tsx'
 import { EditName, Faces, Ground, PickGround, PickIcon } from '../base/parts.tsx'
 import type { SafeSaveStatus } from '../base/safe-save.ts'
+import { CopyLink } from '../base/copy-link.tsx'
 import { SaveState } from '../base/save-state.tsx'
+import { useHashQuery } from '../base/url-state.ts'
 import { Pop } from '../base/pop.tsx'
 import { count, go, keyed, to, usePath, when, words } from '../base/words.ts'
-import { through } from '../apps/names.ts'
 import { Begin } from './begin.tsx'
 import type { PageEditor } from './blocks.tsx'
 import { DocCard } from './card.tsx'
@@ -31,6 +31,7 @@ import { fileName, pageMarkdown } from './md.ts'
 import type { Block } from './write.ts'
 import { Read } from './read.tsx'
 import { askToRead, binDoc, copyDoc, fetchDoc, shelveDoc, shown, trail, under, unshelveDoc } from './pages.ts'
+import { Remarks, type Quoted } from './remarks.tsx'
 import { Shared } from './shared.tsx'
 import { useOpened } from './use-sheet.ts'
 import { linesOf, mentionsOf, textOf } from './write.ts'
@@ -41,8 +42,8 @@ import { useListen } from '@siso-blocks/bos'
 
 const Editor = late(() => import('./editor.tsx'))
 const useT = words(
-  { only: 'Nobody else sees this', must: 'Everyone should read this', unmust: 'Nobody has to read this', asks: 'asks you to read', gone: 'This page is not here', goneLine: 'This page was removed or access changed. Choose All pages.', missingQuote: 'That sentence changed. The original quote is above.', jumpQuote: 'Go to quoted sentence', all: 'All pages', untitled: 'Untitled', name: 'The name of this page', icon: 'Icon and colour', addIcon: 'Add icon', addCover: 'Add cover', cover: 'Change cover', move: 'Move it', moveDone: 'Done', star: 'Star', starred: 'Starred', remarks: 'Comments', more: 'More', wide: 'Full width', narrow: 'Reading width', lock: 'Lock the page', unlock: 'Unlock the page', copy: 'Copy the page', copyOf: 'Copy of', link: 'Copy the link', linked: 'Link copied', bin: 'Throw away', edited: 'edited', locked: 'Locked. Unlock it to write.', thrown: 'This page is thrown away.', back: 'Put it back', inside: 'Inside this page', about: 'Mentioned in', say: 'Say something', send: 'Send', settle: 'Settled', settled: 'settled', none: 'No comments yet. Mark some words on the page and press the comment button, or write here.', shut: 'Close', on: 'On this page', pages: 'Pages', wordsCount: 'word|words', reopen: 'Open again', versions: 'Versions', find: 'Find and replace', markdown: 'Copy as Markdown', save: 'Save as Markdown', print: 'Print', copied: 'Copied', shelve: 'Put on the shelf', shelved: 'This page is on the shelf.', unshelve: 'Take it down', writes: 'write here' },
-  { only: 'Không ai khác thấy trang này', must: 'Mọi người cần đọc trang này', unmust: 'Không bắt buộc đọc nữa', asks: 'mời bạn đọc', gone: 'Không có trang này', goneLine: 'Trang đã bị xoá hoặc quyền đã thay đổi. Chọn Tất cả trang.', missingQuote: 'Câu này đã thay đổi. Trích dẫn gốc ở trên.', jumpQuote: 'Đến câu được trích dẫn', all: 'Tất cả trang', untitled: 'Chưa đặt tên', name: 'Tên trang', icon: 'Biểu tượng và màu', addIcon: 'Thêm biểu tượng', addCover: 'Thêm ảnh bìa', cover: 'Đổi ảnh bìa', move: 'Dời ảnh', moveDone: 'Xong', star: 'Đánh dấu sao', starred: 'Đã đánh dấu', remarks: 'Bình luận', more: 'Thêm', wide: 'Rộng hết cỡ', narrow: 'Rộng vừa đọc', lock: 'Khoá trang', unlock: 'Mở khoá trang', copy: 'Sao chép trang', copyOf: 'Bản sao của', link: 'Sao chép liên kết', linked: 'Đã sao chép', bin: 'Bỏ vào thùng rác', edited: 'sửa', locked: 'Đã khoá. Mở khoá để viết.', thrown: 'Trang này đang ở thùng rác.', back: 'Khôi phục', inside: 'Bên trong trang này', about: 'Được nhắc ở', say: 'Viết bình luận', send: 'Gửi', settle: 'Đã xong', settled: 'đã xong', none: 'Chưa có bình luận. Bôi đen vài chữ rồi nhấn nút bình luận, hoặc viết ở đây.', shut: 'Đóng', on: 'Trong trang này', pages: 'Trang', wordsCount: 'từ', reopen: 'Mở lại', versions: 'Các phiên bản', find: 'Tìm và thay', markdown: 'Sao chép dạng Markdown', save: 'Lưu dạng Markdown', print: 'In', copied: 'Đã sao chép', shelve: 'Cất lên kệ', shelved: 'Trang này đang ở trên kệ.', unshelve: 'Lấy xuống', writes: 'được viết ở đây' },
+  { only: 'Nobody else sees this', must: 'Everyone should read this', unmust: 'Nobody has to read this', asks: 'asks you to read', gone: 'This page is not here', goneLine: 'This page was removed or access changed. Choose All pages.', all: 'All pages', untitled: 'Untitled', name: 'The name of this page', icon: 'Icon and colour', addIcon: 'Add icon', addCover: 'Add cover', cover: 'Change cover', move: 'Move it', moveDone: 'Done', star: 'Star', starred: 'Starred', remarks: 'Comments', more: 'More', wide: 'Full width', narrow: 'Reading width', lock: 'Lock the page', unlock: 'Unlock the page', copy: 'Copy the page', copyOf: 'Copy of', bin: 'Throw away', edited: 'edited', locked: 'Locked. Unlock it to write.', thrown: 'This page is thrown away.', back: 'Put it back', inside: 'Inside this page', about: 'Mentioned in', shut: 'Close', on: 'On this page', pages: 'Pages', wordsCount: 'word|words', versions: 'Versions', find: 'Find and replace', markdown: 'Copy as Markdown', save: 'Save as Markdown', print: 'Print', copied: 'Copied', shelve: 'Put on the shelf', shelved: 'This page is on the shelf.', unshelve: 'Take it down', writes: 'write here' },
+  { only: 'Không ai khác thấy trang này', must: 'Mọi người cần đọc trang này', unmust: 'Không bắt buộc đọc nữa', asks: 'mời bạn đọc', gone: 'Không có trang này', goneLine: 'Trang đã bị xoá hoặc quyền đã thay đổi. Chọn Tất cả trang.', all: 'Tất cả trang', untitled: 'Chưa đặt tên', name: 'Tên trang', icon: 'Biểu tượng và màu', addIcon: 'Thêm biểu tượng', addCover: 'Thêm ảnh bìa', cover: 'Đổi ảnh bìa', move: 'Dời ảnh', moveDone: 'Xong', star: 'Đánh dấu sao', starred: 'Đã đánh dấu', remarks: 'Bình luận', more: 'Thêm', wide: 'Rộng hết cỡ', narrow: 'Rộng vừa đọc', lock: 'Khoá trang', unlock: 'Mở khoá trang', copy: 'Sao chép trang', copyOf: 'Bản sao của', bin: 'Bỏ vào thùng rác', edited: 'sửa', locked: 'Đã khoá. Mở khoá để viết.', thrown: 'Trang này đang ở thùng rác.', back: 'Khôi phục', inside: 'Bên trong trang này', about: 'Được nhắc ở', shut: 'Đóng', on: 'Trong trang này', pages: 'Trang', wordsCount: 'từ', versions: 'Các phiên bản', find: 'Tìm và thay', markdown: 'Sao chép dạng Markdown', save: 'Lưu dạng Markdown', print: 'In', copied: 'Đã sao chép', shelve: 'Cất lên kệ', shelved: 'Trang này đang ở trên kệ.', unshelve: 'Lấy xuống', writes: 'được viết ở đây' },
 )
 
 export function DocPage({ id, onTree, passage }: { passage?: Passage; id: string; onTree: () => void }) {
@@ -52,7 +53,8 @@ export function DocPage({ id, onTree, passage }: { passage?: Passage; id: string
 }
 function Page({ doc, onTree, passage }: { passage?: Passage; doc: Doc; onTree: () => void }) {
   const box = useBox(), t = useT(), { toast } = useToast(), people = usePeople(), all = useAll('doc'), me = useMe(), remarks = useAll('remark').filter((one) => one.on.of === 'doc' && one.on.id === doc.id)
-  const scroll = useRef<HTMLDivElement>(null), [moving, setMoving] = useState(false), [picking, setPicking] = useState(false), [rail, setRail] = useState(false), [quote, setQuote] = useState(''), [turn, setTurn] = useState(0), [here, setHere] = useState(''), [finding, setFinding] = useState(false), [editor, setEditor] = useState<PageEditor | null>(null)
+  const scroll = useRef<HTMLDivElement>(null), [moving, setMoving] = useState(false), [picking, setPicking] = useState(false), led = useHashQuery().get('said'), [rail, setRail] = useState(!!led), [quote, setQuote] = useState(''), [turn, setTurn] = useState(0), [here, setHere] = useState(''), [finding, setFinding] = useState(false), [editor, setEditor] = useState<PageEditor | null>(null)
+  useEffect(() => { if (led) setRail(true) }, [led])
   const [saveState, setSaveState] = useState<SafeSaveStatus>({ state: 'saved' }), retrySave = useRef<(() => void) | null>(null)
   const by = people.get(doc.by), set = (part: Partial<Doc>) => box.patch('doc', doc.id, part), may = mayWrite(box, me, doc), off = !!box.still || !!doc.locked || !may
   const canWriteDoc = useCallback(() => { const cur = box.one('doc', doc.id), person = box.one('person', box.me); return !box.still && !!cur && !cur.locked && mayWrite(box, person, cur) }, [box, doc.id])
@@ -95,7 +97,7 @@ function Page({ doc, onTree, passage }: { passage?: Passage; doc: Doc; onTree: (
           <DropdownMenuItem onClick={() => go('docs', doc.id, 'versions')}><History />{t.versions}</DropdownMenuItem>
           <DropdownMenuItem onClick={() => setFinding(true)}><Search />{t.find}<kbd>{keyed('F')}</kbd></DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuItem onClick={() => { void navigator.clipboard?.writeText(location.href).then(() => toast({ type: 'success', title: t.linked })) }}><Link2 />{t.link}</DropdownMenuItem>
+          <CopyLink href={to('docs', doc.id)} />
           <DropdownMenuItem onClick={() => { void navigator.clipboard?.writeText(asMarkdown()).then(() => toast({ type: 'success', title: t.copied })) }}><ClipboardCopy />{t.markdown}</DropdownMenuItem>
           <DropdownMenuItem onClick={saveMarkdown}><Download />{t.save}</DropdownMenuItem>
           <DropdownMenuItem onClick={() => go('print', 'doc', doc.id)}><Printer />{t.print}<kbd>{keyed('P')}</kbd></DropdownMenuItem>
@@ -143,33 +145,5 @@ function Page({ doc, onTree, passage }: { passage?: Passage; doc: Doc; onTree: (
       {heads.length > 2 && !rail ? <nav className="ws-outline" aria-label={t.on}>{outline}</nav> : null}
       {rail ? <Remarks onJump={follow} quoteBlock={anchor.current} on={{ of: 'doc', id: doc.id }} remarks={remarks} quote={quote} onQuote={setQuote} onClose={() => { setRail(false); setQuote('') }} /> : null}
     </div>
-  )
-}
-
-/** What people said about a page or a row: threads with an answer line, settled when done. */
-type Quoted = Remark & { quoteBlock?: string }
-export function Remarks({ on, remarks, quote, onQuote, onClose, quoteBlock, onJump }: { quoteBlock?: string; onJump?: (remark: Quoted) => boolean; on: Remark['on']; remarks: Remark[]; quote: string; onQuote: (quote: string) => void; onClose?: () => void }) {
-  const box = useBox(), t = useT(), me = useMe(), people = usePeople(), [draft, setDraft] = useState(''), [answer, setAnswer] = useState<Record<string, string>>({}), [old, setOld] = useState(false)
-  const [missing, setMissing] = useState('')
-  const say = (said: string, part: Partial<Quoted> = {}) => { if (said.trim()) box.put('remark', { id: newId(), on, by: me.id, at: Date.now(), words: said.trim(), ...part }) }
-  const heads = remarks.filter((one) => !one.under).sort((a, z) => z.at - a.at), shown = heads.filter((one) => old || !one.done), done = heads.filter((one) => one.done).length
-  const one = (remark: Remark) => { const by = people.get(remark.by); return <div className="ws-said" key={remark.id}><Who person={by} size={26} /><div><b>{by?.name}</b><time>{remark.app ? `${through(remark.app, box.one('house', 'house')!.lang)}, ` : ''}{when(remark.at)}</time>{remark.quote ? onJump ? <>
-    <button type="button" className="ws-quote-jump" title={t.jumpQuote} onClick={() => setMissing(onJump(remark) ? '' : remark.id)}><q>{remark.quote}</q><ArrowUpRight size={16} aria-hidden="true" /></button>
-    {missing === remark.id && <small role="status">{t.missingQuote}</small>}
-  </> : <q>{remark.quote}</q> : null}<p>{remark.words.split(/(@\[\w+:[^\]]+\])/g).map((part, index) => {
-    const match = /^@\[(\w+):([^\]]+)\]$/.exec(part)
-    return match ? <Mention key={index} of={match[1]!} id={match[2]!} /> : part
-  })}</p></div></div> }
-  return (
-    <aside className="ws-remarks" aria-label={t.remarks}>
-      <header><h2>{t.remarks}</h2>{done ? <button type="button" className="ws-quiet" aria-pressed={old} onClick={() => setOld(!old)}><Check aria-hidden="true" />{done} {t.settled}</button> : null}{onClose ? <button type="button" aria-label={t.shut} onClick={onClose}><X aria-hidden="true" /></button> : null}</header>
-      <form onSubmit={(event) => { event.preventDefault(); say(draft, quote ? { quote, quoteBlock } : {}); setDraft(''); onQuote('') }}>
-        {quote ? <q>{quote}<button type="button" aria-label={t.shut} onClick={() => onQuote('')}><X aria-hidden="true" /></button></q> : null}
-        <textarea autoFocus={!!quote} key={quote} rows={2} value={draft} placeholder={t.say} aria-label={t.say} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); event.currentTarget.form?.requestSubmit() } }} />
-        {draft.trim() ? <Button size="sm" type="submit">{t.send}</Button> : null}
-      </form>
-      {shown.length ? <ol>{shown.map((head) => <li key={head.id} data-done={head.done || undefined}>{one(head)}{remarks.filter((sub) => sub.under === head.id).sort((a, z) => a.at - z.at).map(one)}
-        <div className="ws-answer"><input value={answer[head.id] ?? ''} placeholder={t.say} aria-label={t.say} onChange={(event) => setAnswer({ ...answer, [head.id]: event.target.value })} onKeyDown={(event) => { if (event.key === 'Enter' && !event.nativeEvent.isComposing) { say(answer[head.id] ?? '', { under: head.id }); setAnswer({ ...answer, [head.id]: '' }) } }} /><button type="button" className="ws-quiet" onClick={() => box.patch('remark', head.id, { done: !head.done })}><Check aria-hidden="true" />{head.done ? t.reopen : t.settle}</button></div></li>)}</ol> : <p className="ws-none">{t.none}</p>}
-    </aside>
   )
 }

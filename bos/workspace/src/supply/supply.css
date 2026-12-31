@@ -1,6 +1,7 @@
 /* origin: a partner's screen, taken over as code and set on the box. The supplier pages, on the frame they share with buying (`buying/frame.css`):
      .ws-sup-view   one tab: its line, then its table.
      .ws-sup-their  a line of theirs beside ours with pictures: as far in as those, and in their own words.
+     .ws-sup-night  what the last night has ready, over the codes: a line each, its button at the end.
      .ws-sup-tick   a tick with its words inside the filter; .ws-sup-pick the tick of a row, with room for a finger.
      .ws-sup-does   what can be answered on a row, at its end; .ws-sup-quiet is the first of them: words in the colour of the house, no box.
      .ws-sup-picks  our things to choose from, a line each with its button; .ws-sup-off is what differs there.
@@ -14,6 +15,7 @@
      .ws-sup-form   a list comes in: .ws-sup-drop takes the file, .ws-sup-few shows its first lines, .ws-sup-map which column is what. */
 @layer app {
   .ws-sup-view { display: grid; gap: 16px; min-width: 0; }
+  .ws-sup-night { display: grid; gap: 1px; overflow: hidden; border: 1px solid var(--sys-line); border-radius: var(--sys-radius-md); background: var(--sys-line-faint); } .ws-sup-night > p { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 0; padding: 10px 14px; background: var(--sys-surface); font-size: var(--sys-text-sm); } .ws-sup-night svg { inline-size: 16px; block-size: 16px; flex: none; color: var(--sys-ink-muted); } .ws-sup-night > p > span { flex: 1 1 14rem; min-inline-size: 0; }
   .ws-sup-tick { display: flex; align-items: center; gap: 8px; min-height: 36px; font-size: var(--sys-text-sm); }
   .ws-sup-tick > input { width: 16px; height: 16px; }
   .ws-sup-pick { display: inline-grid; place-items: center; }

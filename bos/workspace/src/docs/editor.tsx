@@ -7,7 +7,7 @@ import { SuggestionMenuController, FormattingToolbarController, FormattingToolba
 import { BlockNoteView } from '@blocknote/ariakit'
 import { Activity, Bookmark, CalendarDays, ChartNoAxesCombined, Columns3, Files, FileText, MessageSquarePlus, Palette, Scissors, StickyNote, Table2 } from 'lucide-react'
 import { usePageMode } from '@siso-blocks/bos'
-import { Who } from '../agents/face.tsx'
+import { Who } from '../agents/api.ts'
 import { useBox, useHouse, useOne } from '../base/box.ts'
 import { factId, factName, factsFor } from '../base/facts.ts'
 import { Glyph } from '../base/glyph.tsx'

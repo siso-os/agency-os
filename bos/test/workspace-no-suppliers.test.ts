@@ -43,6 +43,7 @@ beforeAll(async () => {
   put('bill', { id: 'out-1', way: 'out', number: 'B-1', who: NAME, row: MAKER, currency, sent: '2026-12-01', due: '2026-12-30', state: 'sent', tax: '0', lines: [{ id: 'x', words: `Lamp ${CODE}`, count: 1, price: COST, buy: 'buy-1' }] })
   put('supply', { id: 'list', name: `${NAME} list`, seller: MAKER, way: 'file', currency, days: 30, lines: [{ code: CODE, name: 'Lamp', price: COST }], runs: [] })
   put('pair', { id: 'pair', seller: MAKER, code: CODE, steps: [{ id: 'q', to: 'held', row: 'lamp', by: 'ann', at: 1 }] })
+  put('night', { id: `night ${MAKER}`, seller: MAKER, by: 'server', items: [{ code: CODE, what: 'match', row: 'lamp', at: 1 }] })
   put('invoice', { id: 'inv', name: `${NAME}.xml`, from: MAKER, number: 'I-1', total: OWED })
   put('supplierCredit', { id: 'cr', number: 'C-1', kind: 'rebate', from: MAKER, who: NAME, currency, day: '2026-12-02', cents: OWED, settlements: [] })
   put('supplierBank', { id: MAKER, revision: '1', days: 3, accounts: [{ id: 'a', bank: NAME, last: '2233', active: true, createdBy: 'ann', createdAt: 1 }] })
@@ -88,7 +89,7 @@ const by = await came(os, 'bob'), sent = await by.put({ ...edit('person', me, me
   it('is told nothing of them, whatever else their jobs show', async () => { expect(await leaks('bob')).toEqual([]) })
   it('is somebody the very same jobs would have told all of it', async () => {
     const all = await leaks('cy'), kinds = new Set(all.map((one) => one.split('/')[0]))
-    for (const kind of ['row', 'buy', 'batch', 'bill', 'supply', 'pair', 'payee', 'entry', 'offset', 'triOffset', 'supplierCredit', 'shipment', 'closing', 'notice']) expect([kind, kinds.has(kind)]).toEqual([kind, true])
+    for (const kind of ['row', 'buy', 'batch', 'bill', 'supply', 'pair', 'night', 'payee', 'entry', 'offset', 'triOffset', 'supplierCredit', 'shipment', 'closing', 'notice']) expect([kind, kinds.has(kind)]).toEqual([kind, true])
   })
   it('still sees the goods, what they sell for, the customers and the sales', async () => {
     const seen = await held(await came(os, 'bob'))

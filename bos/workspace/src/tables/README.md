@@ -15,3 +15,5 @@ On a board, in cards, a calendar, a diary or a timeline, press a row and it open
 The full page follows the list it was opened from: its view, filter, search and order (`shown.ts`). Its arrows, or J and K, go through those rows, also when a change takes a row out of the filter. One press on the way back leads to the list as it was left, searched and scrolled. Opened from elsewhere, it follows the table's first view.
 
 A page of yours gets the same way back from two things: write its filters with `writeHashQuery` (`base/url-state.ts`), and put `data-up` on its link to the list it belongs to (`base/turn.ts`).
+
+A row given to somebody tells them, wherever it was given: on its page, in the table, on a board, or many in one go (one line for all of them). `setValue`, `setValues` and `setMany` in `fields/api.ts` do it by themselves (`fields/given.ts`). A house that has its own rule for it hears that rule alone.

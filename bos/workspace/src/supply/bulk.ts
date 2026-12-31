@@ -296,6 +296,11 @@ export function twinOf(here: World, seller: string, code: string, row: string): 
   const lists = here.all('supply').filter((one) => one.seller === seller && !one.off), mine = normCode(code)
   return here.all('pair').find((pair) => pair.seller === seller && normCode(pair.code) !== mine && standsAt(pair).held?.row === row && lists.some((list) => list.lines.some((line) => normCode(line.code) === normCode(pair.code))))?.code
 }
+/** Has another code of that supplier been given the thing this one would have again? */
+export function givenSince(here: World, pair: Pair, at: number): boolean {
+  const row = standsAt(pair).held?.row
+  return !!row && here.all('pair').some((one) => { const held = one.seller === pair.seller && one.id !== pair.id ? standsAt(one).held : undefined; return held?.row === row && held.at > at })
+}
 /** Looked at again, and right: one step for each, in a batch that can be taken back. Two codes of one supplier on one thing are not both right, so neither is kept until one is parted. */
 export function planBulkKeep(
   here: World,

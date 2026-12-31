@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react'
 import { Archive, CalendarClock, Check, Ellipsis, FileUp, PanelLeft, Plus, Trash2, Undo2, UserRound, X } from 'lucide-react'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, ToolRow, useToast } from '@siso-blocks/bos/ui'
-import { Who } from '../agents/face.tsx'
+import { Who } from '../agents/api.ts'
 import { Browse } from './browse.tsx'
 import { useReadable } from './use-readable.ts'
 import { readableName } from './readable.ts'

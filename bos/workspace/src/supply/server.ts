@@ -1,5 +1,5 @@
 // origin: siso build. Server-only rules for Supplier stock (`supply`, `pair`): who sees, who writes and customer erasure. Never imported by the browser.
-import { mayManageMatches, twinOf } from './bulk.ts'
+import { givenSince, mayManageMatches, twinOf } from './bulk.ts'
 import type { ServerHere, ForgetFor, SeesFor, WritesFor, SignedFor, PlainlyFor } from '../base/server-kind.ts'
 import { limitsOf, noSupplierPrices } from '../roles/api.ts'
 import { MAX_HOLD_PCT, accessOf, canRelease, canReview, decide, feederOf } from './review.ts'
@@ -9,6 +9,7 @@ import type { PairStep, supply, Supply } from './kinds.ts'
 export const sees: SeesFor<typeof supply> = {
   supply: (me, _one, { tills }) => tills(me),
   pair: (me, _one, { tills }) => tills(me),
+  night: (me, _one, { tills }) => tills(me),
 }
 
 export { requests } from './requests.ts'
@@ -48,6 +49,13 @@ export const writes: WritesFor<typeof supply> = {
     const had = new Set(was?.reads.map((one) => one.id))
     return now.reads.every((one) => had.has(one.id) || one.by === me.id) || 'name'
   },
+  // Only the server prepares it. A person puts one aside or takes it up again.
+  night: ({ here, me, was, now, same }) => {
+    if (!was || !now || me.agent) return 'server'
+    if (!mayManageMatches(here, me)) return 'role'
+    const { later: before = {}, ...had } = was, { later: after = {}, ...has } = now
+    return (same(had, has) && Object.entries(after).every(([code, one]) => same(before[code], one) || (one.by === me.id && Math.abs(Date.now() - one.at) < 3_600_000 && was.items.some((item) => item.code === code)))) || 'server'
+  },
   pair: ({ here, me, was, now, same }) => {
     const appended = now?.steps.slice(was?.steps.length ?? 0) ?? []
     if (appended.some(s=>s.batch || s.undoes) && !mayManageMatches(here,me)) return 'role'
@@ -58,10 +66,13 @@ export const writes: WritesFor<typeof supply> = {
       if (!last || last.id!==step.undoes || last.row!==step.row || last.undoes || step.to!=='off' ||
         appended.length!==1 || Date.now()>=last.at+604800000 || (last.by!==me.id && me.access!=='owner')) return 'fixed'
     }
-    const mine = (steps: readonly PairStep[]) => steps.every((one) => one.by === me.id && Date.now() - one.at < 3_600_000)
+    // What an agent asked for and a person agreed to can be taken back for as long as a person's own press can.
+    const mine = (steps: readonly PairStep[]) => steps.every((one) => one.by === me.id && Date.now() - one.at < (me.agent ? 604_800_000 : 3_600_000))
     if (!now) return mine(was!.steps) || 'fixed'
     if (!was) return (now.by === me.id && now.steps.length > 0 && now.steps.every((one) => one.by === me.id)) || 'name'
     if (was.by !== now.by || was.seller !== now.seller || was.code !== now.code) return 'fixed'
+    // Nor does it come back onto a thing that another code of the supplier was given since.
+    if (now.steps.length < was.steps.length && givenSince(here, now, was.steps.at(-1)!.at)) return 'fixed'
     if (now.steps.length < was.steps.length) return (now.steps.length > 0 && same(was.steps.slice(0, now.steps.length), now.steps) && mine(was.steps.slice(now.steps.length))) || 'fixed'
     return (same(now.steps.slice(0, was.steps.length), was.steps) && now.steps.slice(was.steps.length).every((one) => one.by === me.id)) || 'name'
   },
@@ -70,6 +81,7 @@ export const writes: WritesFor<typeof supply> = {
 export const forget: ForgetFor<typeof supply> = {
   supply: 'open',
   pair: 'open',
+  night: 'open',
 }
 
 // Costs of rejected quotes and the last quote of a stopped item are review data.

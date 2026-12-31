@@ -142,6 +142,7 @@ export type SupplyLine = Supply['lines'][number]
 export type SupplyRead = Supply['reads'][number]
 export type SupplyChange = Supply['changes'][number]
 export type Pair = GatheredKinds['pair']
+export type Night = GatheredKinds['night']
 export type PairStep = Pair['steps'][number]
 export type Buy = GatheredKinds['buy']
 export type SellsFrom = NonNullable<Buy['sells']>

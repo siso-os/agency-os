@@ -1,5 +1,5 @@
 // origin: siso build. Kinds and menu metadata for Docs. Browser-safe, zero React/server imports.
-import { defineModuleKinds, kind, to } from '../base/kind.ts'
+import { defineModuleKinds, kind, saidAt, to } from '../base/kind.ts'
 import type { Took } from '../base/model.ts'
 
 /** `at` is an address in here, "time/off"; `press` what stands on the button, in any language it may be shown in. */
@@ -57,7 +57,7 @@ export const docs = defineModuleKinds({
   asks: true,
   finds: true,
   kinds: {
-    doc: kind<Doc>('docs', { href: (id) => to('docs', id), name: (one) => one.title }),
+    doc: kind<Doc>('docs', { href: (id, _box, at) => saidAt(to('docs', id), at), name: (one) => one.title }),
     past: kind<Past>('docs'),
   },
 })

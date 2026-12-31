@@ -1,6 +1,6 @@
 // origin: siso build. Two people wrote in one paragraph at once. Ours stands in the page, theirs is held out here until somebody chooses.
 import { useBox, usePeople } from '../base/box.ts'
-import { Who } from '../agents/face.tsx'
+import { Who } from '../agents/api.ts'
 import type { Also } from '../base/model.ts'
 import { words } from '../base/words.ts'
 import { compare } from './compare.ts'

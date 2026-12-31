@@ -31,6 +31,9 @@ export interface SupplyChange { id: string; at: number; code: string; name: stri
 export interface Pair { id: string; seller: string; code: string; steps: PairStep[]; by: string; at: number }
 /** `held`: it is this thing. `kept`: looked at again, and it is. `refused`: it is not. `off`: no longer. `how` and `score` say what it was taken on. `batch` groups one bulk run so it can be undone together. */
 export interface PairStep { id: string; to: 'held' | 'kept' | 'refused' | 'off'; row: string; by: string; at: number; how?: 'hand' | 'barcode' | 'model' | 'code' | 'name'; score?: number; /** What was wrong about it. */ why?: ('colour' | 'size' | 'kind' | 'model' | 'brand')[]; batch?: string; note?: string; undoes?: string }
+/** What the night prepared for one supplier (`supply/night.ts`): what to look at in the morning. It has changed no match and no price. */
+export interface NightItem { code: string; /** It looks like one of ours; the match looks wrong since; nothing of ours is like it, and it is new. */ what: 'match' | 'doubt' | 'new'; row?: string; at: number }
+export interface Night { id: string; seller: string; by: string; at: number; items: NightItem[]; /** Put aside, by code: who and when. */ later?: Record<string, { by: string; at: number }>; /** Proven matches taken by itself, where the house has said so. */ took?: { batch: string; n: number; at: number } }
 
 export const supply = defineModuleKinds({
   id: 'supply',
@@ -43,6 +46,8 @@ export const supply = defineModuleKinds({
   kinds: {
     supply: kind<Supply>('rows'),
     pair: kind<Pair>('rows'),
+    // Whoever sees the supplier's codes sees it (`said.ts`).
+    night: kind<Night>(null),
   },
 })
 
@@ -50,6 +55,7 @@ declare module '../base/kind.ts' {
   interface HouseFields {
     /** What we have none of is sold while a supplier has it, by their list of today (`supply/sells.ts`). Off unless somebody says so. */ sellsTheirs?: true
     /** How many days recent supplier matches stay in the quick-undo list (`supply/bulk.ts`). Default 7. */ matchRecentDays?: number
+    /** Matches proven by a barcode or the maker's code are taken in the night, after a list was read (`supply/night.ts`). Off unless an owner says so. */ nightMatches?: true
   }
   interface RowFields {
     /** Sold while only a supplier has it, or never: said on the product, and it beats every rule (`supply/sells.ts`). */ theirs?: 'always' | 'never'

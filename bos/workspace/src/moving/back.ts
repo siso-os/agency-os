@@ -18,7 +18,7 @@ export interface WentBack { path: string; bytes: number; made: number; /** New h
   /** Made here and not in the file, because the format has no line for it: so many of each kind. */ not: Record<string, number>; /** These need a hand: what they are and why. */ hand: { area: Area; id: string; why: string }[]; ms: number }
 const STATE = { draft: 'draft', confirmed: 'open', ready: 'ready', over: 'done', cancelled: 'cancelled' } as const
 /** Kinds that say how the app is set up or what it did itself, and are nobody's work to carry over. */
-const QUIET = new Set(['house', 'table', 'role', 'person', 'deed', 'past', 'job', 'seen', 'view', 'pair', 'supply', 'trip', 'buyer'])
+const QUIET = new Set(['house', 'table', 'role', 'person', 'deed', 'past', 'job', 'seen', 'view', 'pair', 'night', 'supply', 'trip', 'buyer'])
 type Sold = { id: string; words: string; count: number; price: number; off?: { percent: string } | { cents: number }; tax?: string; stock?: string }
 
 /** Its lines in the words of the format, and whether they had to be evened out to come to the same total. */

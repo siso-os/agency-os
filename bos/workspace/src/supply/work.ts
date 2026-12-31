@@ -127,5 +127,7 @@ export function goodsOf(box: Box, work: Work): Good[] {
   for (const one of work.theirs) if (!one.held || one.gone) out.push(whole({ id: one.key, name: one.line.name, code: one.line.code, brand: one.line.brand ?? '', group: one.line.group ?? '', theirs: [one] }))
   return out.sort((a, z) => a.name.localeCompare(z.name))
 }
+/** What our thing is called, with its code. */
+export const ourName = (box: Box, row: string): string => [rowName(box, row) || row, codeOf(box, row)].filter(Boolean).join(', ')
 /** What we sell it for. */
 export const sellOf = (box: Box, row: string | undefined): number | undefined => listed(box, row)

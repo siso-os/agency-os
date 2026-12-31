@@ -1,7 +1,7 @@
 // origin: siso build. First-page link and row-name helpers, without `base/facts.ts` or `numbers/names.ts`.
 import type { Box } from './box.ts'
 import { gatheredHref, gatheredName, type GatheredLinkedKind } from './gather.ts'
-import type { LinkBox } from './kind.ts'
+import { saidAt, type LinkBox } from './kind.ts'
 import { to, when } from './words.ts'
 import { say } from '../fields/values.ts'
 
@@ -10,7 +10,7 @@ export function hrefOf(box: Box, on: On | undefined): string {
   if (!on) return to('home')
   const own = gatheredHref(on.of, on.id, box as unknown as LinkBox, on.at)
   if (own !== undefined) return own
-  if (on.of === 'row') return to('tables', box.one('row', on.id)?.table, 'row', on.id)
+  if (on.of === 'row') return saidAt(to('tables', box.one('row', on.id)?.table, 'row', on.id), on.at)
   if (on.of === 'room' && on.at) { const under = box.one('message', on.at)?.under; return under ? to('talk', on.id, under, 'at', on.at) : to('talk', on.id, 'at', on.at) }
   if (on.of === 'person' && box.one('person', on.id)?.agent) return to('agents', on.id)
   if (on.of === 'stay') return box.one('person', on.id) ? to('people', on.id, 'start') : to('people')

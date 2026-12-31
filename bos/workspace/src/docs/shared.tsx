@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import { Copy, Eye, EyeOff, Globe, Pencil, Search, UserCheck, Users } from 'lucide-react'
 import { DateBox, useToast } from '@siso-blocks/bos/ui'
-import { Who } from '../agents/face.tsx'
+import { Who } from '../agents/api.ts'
 import { useAll, useBox, useMe } from '../base/box.ts'
 import type { Doc, Person } from '../base/model.ts'
 import { Faces } from '../base/parts.tsx'

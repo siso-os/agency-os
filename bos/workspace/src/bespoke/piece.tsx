@@ -29,7 +29,7 @@ import { noSays, stateSays, useT } from './say.ts'
 import { linkOf, usePutUp } from './use.ts'
 
 const Take = late(() => import('../orders/take.tsx').then((all) => ({ default: all.Take })))
-const Remarks = late(() => import('../docs/doc.tsx').then((all) => ({ default: all.Remarks })))
+const Remarks = late(() => import('../docs/remarks.tsx').then((all) => ({ default: all.Remarks })))
 /** Everything here that wants a sentence before it is done. */
 type Asks = 'past' | 'no' | 'back' | 'off' | 'change' | 'pay'
 export function PiecePage({ id, today, onDone }: { id: string; today: string; onDone: () => void }) {

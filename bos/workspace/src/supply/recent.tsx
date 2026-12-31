@@ -10,11 +10,11 @@ import { fill, momentOf } from './say.ts'
 const useText = words({
   mine: 'Mine', all: 'Everybody', days: 'Last {n} days', empty: 'No matches approved in the last {n} days.',
   batches: 'Bulk runs', undoBatch: 'Undo batch ({n})', undoOne: 'Undo', undoneBatch: 'Undid {n} matches',
-  undoneOne: 'Undid {code}', items: 'Matched codes', by: 'by {name}',
+  undoneOne: 'Undid {code}', items: 'Matched codes', by: 'by {name}', alone: 'the night',
 }, {
   mine: 'Của tôi', all: 'Tất cả', days: '{n} ngày gần nhất', empty: 'Chưa có mã nào được khớp trong {n} ngày qua.',
   batches: 'Đợt khớp hàng loạt', undoBatch: 'Hoàn tác cả đợt ({n})', undoOne: 'Hoàn tác', undoneBatch: 'Đã hoàn tác {n} mã',
-  undoneOne: 'Đã hoàn tác {code}', items: 'Mã vừa khớp', by: 'bởi {name}',
+  undoneOne: 'Đã hoàn tác {code}', items: 'Mã vừa khớp', by: 'bởi {name}', alone: 'tự động ban đêm',
 })
 
 export function RecentMatches() {
@@ -62,7 +62,7 @@ export function RecentMatches() {
             <div key={one.batch} className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[var(--sys-line)] px-3 py-2">
               <div className="text-sm">
                 <strong>{formatNumber(one.count)}</strong> · {momentOf(one.at)}
-                {effective === 'all' ? <span className="text-muted-foreground"> · {fill(t.by, { name: box.one('person', one.by)?.name ?? one.by })}</span> : null}
+                {effective === 'all' ? <span className="text-muted-foreground"> · {fill(t.by, { name: one.by === 'server' ? t.alone : box.one('person', one.by)?.name ?? one.by })}</span> : null}
               </div>
               <Button size="sm" variant="outline" disabled={busy} onClick={() => void runUndo({ batch: one.batch }, one.batch)}>
                 <RotateCcw className="size-3.5" aria-hidden="true" />

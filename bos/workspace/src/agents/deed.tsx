@@ -11,7 +11,7 @@ import type { Box } from '../base/box.ts'
 import { called } from '../base/called.ts'
 import { Glyph } from '../base/glyph.tsx'
 import { nameOf } from '../base/links.ts'
-import type { Bill, Change, Day, Deed, Doc, Entry, Gate, Letter, Message, Order, Payment, Person, Reach, Row, Rule, Table, Tone, Turn } from '../base/model.ts'
+import type { Bill, Change, Day, Deed, Doc, Entry, Gate, Letter, Message, Order, Pair, Payment, Person, Reach, Row, Rule, Table, Tone, Turn } from '../base/model.ts'
 import { clock, count, daysTo, go, to, when, words } from '../base/words.ts'
 import { through } from '../apps/names.ts'
 import { WaitsFor } from '../people/who.tsx'
@@ -108,6 +108,7 @@ function Shown({ change, one, all = [change] }: { change: Change; all?: Change[]
   }
   if (change.of === 'doc') return <Leaf doc={item as Doc} lines={how === 'changed' ? linesOf(paper(box, (change.was as Doc).body), paper(box, (change.now as Doc).body)) : paper(box, (item as Doc).body).split('\n').map((said) => ({ how: ' ', words: said }))} />
   if (change.of === 'thread') return null
+  if (change.of === 'pair') { const note = (change.now as Pair | null)?.steps.at(-1)?.note; return note ? <p>{note}</p> : null }
   if (change.of === 'letter' && item) return <LetterSeen letter={item as Letter} />
   if (change.of === 'message' || change.of === 'later' || change.of === 'turn') { const message = item as Message, by = people.find((each) => each.id === message.by); return <div className="ws-speech">{by?.agent ? <AgentFace person={by} size={34} /> : <Who person={by} size={34} />}<p>{rich(message.words, people)}</p></div> }
   if (change.of === 'bill') { const bill = item as Bill, had = change.was as Bill | null, state = (which: Bill['state']) => <Tag choice={{ id: which, label: t[which], tone: which === 'paid' ? 'ok' : which === 'sent' ? 'info' : 'neutral' }} dot />; return <div className="ws-slip"><header><b>{bill.who}</b><small>{bill.number}</small></header><ul>{bill.lines.map((line) => <li key={line.id}><span>{line.words}{line.count === 1 ? '' : ` × ${line.count}`}</span><span>{minor(lineSum(line), bill.currency)}</span></li>)}</ul><footer><span>{t.due} {dayWords(bill.due, true)}</span><b>{minor(billSum(bill).all, bill.currency)}</b></footer>{had && had.state !== bill.state ? <Turned was={state(had.state)} now={state(bill.state)} /> : null}</div> }

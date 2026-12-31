@@ -2,8 +2,8 @@
   "id": "docs",
   "name": "Docs",
   "what": "Pages to write in, in a tree: text, lists, tables, live things of the business, templates, older versions.",
-  "door": ["blocks.tsx", "card.tsx", "compare.ts", "doc.tsx", "docs.css", "door.ts", "editor.tsx", "html.ts", "keeper.ts", "mention.tsx", "pages.ts", "past.ts", "readable.ts", "sheet.css", "sheet.tsx", "templates.ts", "write.ts"],
-  "needs": ["agents", "apps", "base", "boards", "fields", "links", "live", "numbers", "parts/hooks", "roles", "tables", "ui/button", "ui/i18n", "ui/menu", "ui/skeleton", "ui/state-notice", "ui/toast", "ways"],
+  "door": ["blocks.tsx", "card.tsx", "compare.ts", "docs.css", "door.ts", "editor.tsx", "html.ts", "keeper.ts", "mention.tsx", "pages.ts", "past.ts", "readable.ts", "remarks.tsx", "sheet.css", "sheet.tsx", "templates.ts", "write.ts"],
+  "needs": ["agents", "apps", "base", "boards", "calendar", "fields", "links", "live", "mine", "numbers", "parts/hooks", "parts/ui", "roles", "tables", "talk", "ways"],
   "versions": [
     {"n":1,"on":"2026-12-23","what":"Pages in a tree, with blocks to write in","why":"A business needs one place for what it knows","at":"f02d93a1444","seal":"19bf29ebd121e4a0"},
     {"n":2,"on":"2026-12-23","what":"Templates with a whole handbook, and \"I have read this\"","why":"So nobody starts at an empty page","at":"8190e324148","seal":"b45b6700944dc01a","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},

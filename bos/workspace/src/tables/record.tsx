@@ -13,7 +13,8 @@ import { useAll, useBox, useHouse, useOne, usePeople } from '../base/box.ts'
 import { WhoDid } from '../agents/who-did.tsx'
 import { newId, type Field, type Row, type Table } from '../base/model.ts'
 import { Glyph, TONE } from '../base/glyph.tsx'
-import { rowName } from '../base/links.ts'
+import { hrefOf, rowName } from '../base/links.ts'
+import { CopyLink } from '../base/copy-link.tsx'
 import { NotHere } from '../base/nothing.tsx'
 import { EditName, Ground, PickGround } from '../base/parts.tsx'
 import type { SafeSaveStatus } from '../base/safe-save.ts'
@@ -21,7 +22,7 @@ import { SaveState } from '../base/save-state.tsx'
 import { Pop } from '../base/pop.tsx'
 import { count, go, to, when, words } from '../base/words.ts'
 import { ComesBack, NotBefore, sayAgain, useComes } from './comes.tsx'
-import { Remarks } from '../docs/doc.tsx'
+import { Remarks } from '../docs/remarks.tsx'
 import { Change, Value } from './fields.tsx'
 import { ProjectUpdate } from './project-update.tsx'
 import { RowDependencies } from './timeline.tsx'
@@ -38,8 +39,8 @@ import { dayKey, doneOf, empty, list, makeRow, optionOf, setValue } from '../fie
 
 const Editor = late(() => import('../docs/editor.tsx')), Trail = late(() => import('../stock/trail.tsx'))
 const useT = words(
-  { card: 'Time card', gone: 'This row is not here', back: 'Back to', before: 'The one before', after: 'The one after', more: 'More', copy: 'Copy', label: 'Print a label', byBatch: 'Keep it by batch', copyOf: 'Copy of', bin: 'Throw away', thrown: 'This is thrown away.', put: 'Put it back', name: 'Name', cover: 'Picture', untitled: 'Untitled', changed: 'changed', of: 'of', open: 'Every field', add: 'New', again: 'Comes back', once: 'No', parts: 'Parts' },
-  { card: 'Thẻ giờ', gone: 'Không có dòng này', back: 'Về', before: 'Dòng trước', after: 'Dòng sau', more: 'Thêm', copy: 'Sao chép', label: 'In nhãn', byBatch: 'Theo dõi theo lô', copyOf: 'Bản sao của', bin: 'Bỏ vào thùng rác', thrown: 'Dòng này đang ở thùng rác.', put: 'Khôi phục', name: 'Tên', cover: 'Ảnh', untitled: 'Chưa đặt tên', changed: 'sửa', of: 'trên', open: 'Tất cả trường', add: 'Thêm', again: 'Lặp lại', once: 'Không', parts: 'Việc nhỏ' },
+  { card: 'Time card', gone: 'This row is not here', back: 'Back to', before: 'The one before', after: 'The one after', more: 'More', copy: 'Make a copy', label: 'Print a label', byBatch: 'Keep it by batch', copyOf: 'Copy of', bin: 'Throw away', thrown: 'This is thrown away.', put: 'Put it back', name: 'Name', cover: 'Picture', untitled: 'Untitled', changed: 'changed', of: 'of', open: 'Every field', add: 'New', again: 'Comes back', once: 'No', parts: 'Parts' },
+  { card: 'Thẻ giờ', gone: 'Không có dòng này', back: 'Về', before: 'Dòng trước', after: 'Dòng sau', more: 'Thêm', copy: 'Tạo bản sao', label: 'In nhãn', byBatch: 'Theo dõi theo lô', copyOf: 'Bản sao của', bin: 'Bỏ vào thùng rác', thrown: 'Dòng này đang ở thùng rác.', put: 'Khôi phục', name: 'Tên', cover: 'Ảnh', untitled: 'Chưa đặt tên', changed: 'sửa', of: 'trên', open: 'Tất cả trường', add: 'Thêm', again: 'Lặp lại', once: 'Không', parts: 'Việc nhỏ' },
 )
 export function RecordPage({ table, id, day }: { table: Table; id: string; /** The field that says when a row is due. */ day?: Field }) {
   const row = useOne('row', id), t = useT()
@@ -69,7 +70,7 @@ function Record({ day, table, row }: { day?: Field; table: Table; row: Row }) {
           {doneOf(table) && !row.bin && has('time') ? <button type="button" aria-label={t.card} title={t.card} onClick={() => go('time', 'task', row.id)}><Clock aria-hidden="true" /></button> : null}
           {stood.at >= 0 ? <small><b>{stood.view.name}</b> {stood.at + 1} {t.of} {stood.many}</small> : null}
           {arrow(stood.prev, 'prev', t.before, 'K', <ChevronUp aria-hidden="true" />)}{arrow(stood.next, 'next', t.after, 'J', <ChevronDown aria-hidden="true" />)}
-          <DropdownMenu><DropdownMenuTrigger aria-label={t.more}><Ellipsis aria-hidden="true" /></DropdownMenuTrigger><DropdownMenuContent align="end" className="ws-menu"><DropdownMenuItem onClick={() => { const copy = box.put('row', { ...row, id: newId(), order: row.order + .5, made: Date.now(), at: Date.now(), by: box.me, slips: undefined, coming: undefined, lots: undefined, done: undefined, values: { ...row.values, ...(table.stock ? { [table.stock.field]: undefined } : {}), [first.id]: `${t.copyOf} ${rowName(box, row.id)}` } }); go('tables', table.id, 'row', copy.id) }}><Copy />{t.copy}</DropdownMenuItem><DropdownMenuItem onClick={() => go('print', 'labels', table.id, row.id)}><QrCode />{t.label}</DropdownMenuItem>{stockOf(table) && !row.lots ? <DropdownMenuItem onClick={() => keepByBatch(box, row.id)}><Layers />{t.byBatch}</DropdownMenuItem> : null}<DropdownMenuItem variant="destructive" onClick={() => { box.patch('row', row.id, { bin: Date.now() }); go('tables', table.id) }}><Trash2 />{t.bin}</DropdownMenuItem>{mayErase ? <DropdownMenuItem variant="destructive" onClick={() => setErasing(true)}><UserX />{e.erase}</DropdownMenuItem> : null}</DropdownMenuContent></DropdownMenu></span></div>
+          <DropdownMenu><DropdownMenuTrigger aria-label={t.more}><Ellipsis aria-hidden="true" /></DropdownMenuTrigger><DropdownMenuContent align="end" className="ws-menu"><CopyLink href={hrefOf(box, { of: 'row', id: row.id })} /><DropdownMenuItem onClick={() => { const copy = box.put('row', { ...row, id: newId(), order: row.order + .5, made: Date.now(), at: Date.now(), by: box.me, slips: undefined, coming: undefined, lots: undefined, done: undefined, values: { ...row.values, ...(table.stock ? { [table.stock.field]: undefined } : {}), [first.id]: `${t.copyOf} ${rowName(box, row.id)}` } }); go('tables', table.id, 'row', copy.id) }}><Copy />{t.copy}</DropdownMenuItem><DropdownMenuItem onClick={() => go('print', 'labels', table.id, row.id)}><QrCode />{t.label}</DropdownMenuItem>{stockOf(table) && !row.lots ? <DropdownMenuItem onClick={() => keepByBatch(box, row.id)}><Layers />{t.byBatch}</DropdownMenuItem> : null}<DropdownMenuItem variant="destructive" onClick={() => { box.patch('row', row.id, { bin: Date.now() }); go('tables', table.id) }}><Trash2 />{t.bin}</DropdownMenuItem>{mayErase ? <DropdownMenuItem variant="destructive" onClick={() => setErasing(true)}><UserX />{e.erase}</DropdownMenuItem> : null}</DropdownMenuContent></DropdownMenu></span></div>
         {mayErase ? <EraseDialog of="row" id={row.id} name={rowName(box, row.id) || t.untitled} open={erasing} onOpen={setErasing} onDone={() => go('tables', table.id)} /> : null}
         <div className="ws-cover" data-low={cover && !model ? '' : undefined} data-bare={cover || model ? undefined : ''} data-solid={model ? '' : undefined}>{model ? <Stage key={model} src={model} alt={rowName(box, row.id)} width={260} still={cover ? <Ground cover={cover} /> : <Glyph icon={table.icon} size={64} />} /> : cover ? <Ground cover={cover} deep /> : null}{picture ? <div className="ws-cover-do"><Pop label={t.cover} align="end" className="ws-pop-grounds" trigger={<button type="button"><Picture aria-hidden="true" />{t.cover}</button>}>{(close) => <PickGround value={cover} onPick={(next) => { setValue(box, row, picture.id, next); close() }} />}</Pop></div> : null}</div>
         <div className="ws-record-in">

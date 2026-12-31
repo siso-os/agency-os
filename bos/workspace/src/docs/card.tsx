@@ -1,5 +1,5 @@
 // origin: siso build. A page as a card: its cover, its name and who wrote on it last.
-import { Who } from '../agents/face.tsx'
+import { Who } from '../agents/api.ts'
 import { usePeople } from '../base/box.ts'
 import { Glyph } from '../base/glyph.tsx'
 import type { Doc } from '../base/model.ts'

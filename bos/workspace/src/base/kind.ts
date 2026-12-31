@@ -109,6 +109,9 @@ export type Why =
 export const to = (...at: (string | number | undefined)[]) =>
   `#/${at.filter((one) => one !== undefined && one !== '').map((one) => encodeURIComponent(String(one))).join('/')}`
 
+/** The same page, at one comment on it. */
+export const saidAt = (href: string, at?: string) => (at ? `${href}?said=${encodeURIComponent(at)}` : href)
+
 export interface LinkBox {
   readonly me?: string
   one(of: string, id: string | null | undefined): unknown

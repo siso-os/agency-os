@@ -2,7 +2,7 @@
 import { useMemo, useRef, useState } from 'react'
 import { ArrowLeft, Bot, Eye, EyeOff, Undo2 } from 'lucide-react'
 import { SkeletonText, StateNotice, getLocale, intlLocale, useToast } from '@siso-blocks/bos/ui'
-import { Who } from '../agents/face.tsx'
+import { Who } from '../agents/api.ts'
 import { useBox, useMe, useOne, usePeople } from '../base/box.ts'
 import { NotHere } from '../base/nothing.tsx'
 import { pennedBy } from '../base/seen.ts'

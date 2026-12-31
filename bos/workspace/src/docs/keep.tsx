@@ -1,7 +1,7 @@
 // origin: siso build. Who keeps a page and when it is looked at again, in the line under its name; and what there is to look at, above the writing.
 import { useMemo } from 'react'
 import { ArrowRight, CalendarClock, Check, CircleAlert } from 'lucide-react'
-import { Who } from '../agents/face.tsx'
+import { Who } from '../agents/api.ts'
 import { useAll, useBox, usePeople } from '../base/box.ts'
 import { agreed, factHref, factName, untrue } from '../base/facts.ts'
 import type { Doc } from '../base/model.ts'

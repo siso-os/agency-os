@@ -1,5 +1,5 @@
 // origin: siso build. The kinds of data Made to order keeps (`commission`) and the tiny facts the first page needs.
-import { defineModuleKinds, kind, to } from '../base/kind.ts'
+import { defineModuleKinds, kind, saidAt, to } from '../base/kind.ts'
 
 /** Something made to order for one customer (`bespoke/`): their wish, who makes it, each version of it and who said yes to that. What it costs and what is paid of
  *  it stands on its `order` and nowhere else, and so does the part that has to be here before anybody begins. */
@@ -21,7 +21,7 @@ export const bespoke = defineModuleKinds({
   finds: true,
   kinds: {
     commission: kind<Commission>('orders', {
-      href: (id) => to('bespoke', id),
+      href: (id, _box, at) => saidAt(to('bespoke', id), at),
       name: (one) => one.title,
     }),
   },

@@ -11,6 +11,7 @@ import { readNumber } from '../base/number.ts'
 import { clock, daysTo, fold } from '../base/words.ts'
 import { hm } from '../time/hours.ts'
 import { mineOf } from '../base/teams.ts'
+import { givenTo } from './given.ts'
 import { Broken, gives, repath, workOut, type Fault, type Plain, type Value } from './formula.ts'
 import { living } from './live.ts'
 import { addedWords, isAdded, isCount, levelOf, ownLevel, readAdded, standOf, stockOf } from '../stock/stock.ts'
@@ -276,15 +277,21 @@ export function makeRows(box: Box, table: Table, all: Record<string, unknown>[],
 export const setValue = (box: Box, row: Row, field: string, value: unknown) => { const now = box.one('row', row.id) ?? row; setValues(box, now, { ...now.values, [field]: value }) }
 /** The next one of a row that comes back is named after the first and its day: two who finish it at once, or one twice, make one. */
 export const nextId = (row: string, day: string) => `${row.replace(/\.\d{4}-\d{2}-\d{2}$/, '')}.${day}`
-/** All of a row's values. Finished, one that comes back (`Row.again`) stands there again for its next day, today at the earliest (`tables/comes.ts`). */
+/** All of a row's values. Whoever is given the row by it hears of it. */
 export function setValues(box: Box, row: Row, values: Row['values']) {
+  const tell = givenTo(box, [[box.one('row', row.id) ?? row, values]])
+  if (!tell) return putValues(box, row, values)
+  box.together(() => { putValues(box, row, values); tell() })
+}
+/** Finished, one that comes back (`Row.again`) stands there again for its next day, today at the earliest (`tables/comes.ts`). */
+function putValues(box: Box, row: Row, values: Row['values']) {
   const table = box.one('table', row.table), done = table && doneOf(table), again = row.again, over = !!again && !!done && row.values[done.field.id] !== done.done.id && values[done.field.id] === done.done.id
   if (!over) return void box.patch('row', row.id, { values, at: Date.now(), by: box.me })
   const days = table.fields.filter((one) => one.type === 'date'), date = days.find((one) => one.due) ?? days.find((one) => one.hour) ?? days.at(-1), was = String((date && values[date.id]) || again.start).slice(0, 10), today = dayIn(Date.now(), getRegion().timeZone ?? ''), day = nextDay(again, was, today), held = day && heldNext(row.notBefore, was, day)
   box.together(() => { box.patch('row', row.id, { values, at: Date.now(), by: box.me, again: undefined }); if (day && date && !box.one('row', nextId(row.id, day))) box.patch('row', makeRows(box, table, [{ ...values, ...Object.fromEntries(days.filter((one) => one.hour && String(values[one.id] ?? '').slice(0, 10) === was).map((one) => [one.id, onDay(values[one.id], day)])), [date.id]: onDay(values[date.id], day), [done.field.id]: done.field.options?.[0]?.id }], nextId(row.id, day))[0]!.id, { again, ...(held ? { notBefore: held } : {}), ...(row.body ? { body: row.body } : {}) }) })
 }
 /** Many rows at one time. `finish`: a row this completes may come round again, as it does when it is done by hand. */
-export const setMany = (box: Box, all: Map<string, Row['values']>, finish = true) => box.together(() => { const now = Date.now(); for (const [id, values] of all) { const row = box.one('row', id); if (!row) continue; if (row.again && finish) setValues(box, row, values); else if (!sameValues(row.values, values)) box.patch('row', id, { values, at: now, by: box.me }) } })
+export const setMany = (box: Box, all: Map<string, Row['values']>, finish = true) => box.together(() => { const now = Date.now(), tell = givenTo(box, [...all].flatMap(([id, values]) => { const row = box.one('row', id); return row ? [[row, values] as const] : [] })); for (const [id, values] of all) { const row = box.one('row', id); if (!row) continue; if (row.again && finish) putValues(box, row, values); else if (!sameValues(row.values, values)) box.patch('row', id, { values, at: now, by: box.me }) } tell?.() })
 const sameValues = (was: Row['values'], now: Row['values']) => { const keys = Object.keys(now); return keys.length === Object.keys(was).length && keys.every((key) => was[key] === now[key]) }
 /** The values a new row starts with so it stays in the view it was made in. */
 export const startOf = (view: View): Record<string, unknown> => Object.fromEntries(view.tests.flatMap((test) => (test.is === 'is' && !empty(test.value) ? [[test.field, Array.isArray(test.value) ? test.value[0] : test.value]] : [])))

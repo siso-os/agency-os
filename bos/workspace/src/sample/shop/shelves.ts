@@ -5,6 +5,7 @@ import { centsIn } from '../../goods/list.ts'
 import { LINES } from '../../goods-prices/tags.ts'
 import { atHome } from '../../pay/abroad.ts'
 import { TABLE, coins, shown } from './goods.ts'
+import { partingIn, readyIn } from './supply.ts'
 import { midnight, type Year } from './year.ts'
 
 const HOUR = 3_600_000
@@ -70,14 +71,15 @@ export function newIn(rows: readonly Row[], now: number, lang: 'en' | 'vi'): Row
 }
 
 /** An order that waits for something we have none of: its supplier has it, by the list they sent this morning, and the purchase for it waits for a yes. */
-export function theirsIn(held: Held, now: number): Pick<Held, 'supply' | 'buy'> {
+export function theirsIn(held: Held, now: number): Pick<Held, 'supply' | 'buy' | 'night' | 'deed'> {
+  const ready = { night: readyIn(held), deed: [...held.deed ?? [], ...partingIn(held, now)] }
   const at = Math.min(midnight(now, 0) + 7 * HOUR, now - 600_000), found = [...held.buy!].sort((a, z) => z.at - a.at).flatMap((buy) => {
     const pair = buy.state === 'draft' && buy.order && buy.lines.length === 1 && held.order!.some((one) => one.id === buy.order && one.state === 'confirmed') ? held.pair!.find((one) => one.seller === buy.from && one.steps.at(-1)!.to === 'held' && one.steps.at(-1)!.row === buy.lines[0]!.stock) : undefined
     const list = pair && held.supply!.find((one) => one.seller === pair.seller && !one.daily && one.lines.some((each) => each.code === pair.code)); return pair && list ? [{ buy, pair, list }] : []
   })[0]
-  if (!found) return { supply: held.supply, buy: held.buy }
+  if (!found) return { ...ready, supply: held.supply, buy: held.buy }
   const { buy, pair, list } = found, line = buy.lines[0]!, { placed: _placed, ...rest } = buy
-  return { buy: held.buy!.map((one) => (one === buy ? { ...rest, sells: { by: 'only', of: 1 } } : one)), supply: held.supply!.map((one) => (one !== list ? one : { ...one, read: at, at, lines: one.lines.map((each) => (each.code === pair.code ? { ...each, has: true, left: line.count + 14, ...(line.price === undefined ? {} : { price: line.price }) } : each)), reads: [...one.reads, { id: `${one.id}-today`, at, by: 'petra', many: one.lines.length }] })) }
+  return { ...ready, buy: held.buy!.map((one) => (one === buy ? { ...rest, sells: { by: 'only', of: 1 } } : one)), supply: held.supply!.map((one) => (one !== list ? one : { ...one, read: at, at, lines: one.lines.map((each) => (each.code === pair.code ? { ...each, has: true, left: line.count + 14, ...(line.price === undefined ? {} : { price: line.price }) } : each)), reads: [...one.reads, { id: `${one.id}-today`, at, by: 'petra', many: one.lines.length }] })) }
 }
 
 /** The tags on the shelves: written down as right one quarter ago, printed twice since for what came down in price, and a few of those still say the old one. */

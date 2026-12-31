@@ -3,10 +3,13 @@ import { useLayoutEffect, useRef, useState } from 'react'
 
 const typing = () => { const at = document.activeElement; return at instanceof HTMLInputElement || at instanceof HTMLTextAreaElement ? at : null }
 
+let shut = ''
+/** A sheet on a phone that closes takes its own step out of the way back. No page turns, so a field that a line of it just opened keeps the caret. */
+export function stepBack(steps: number) { shut = location.href; setTimeout(() => { shut = '' }, 1000); history.go(steps) }
 /** Listens before anybody else does, so a page still stands when what was typed on it is handed over. */
 export function keepTyped() {
   let from: HTMLElement | null = null
-  const leave = () => { from = typing(); from?.blur() }
+  const leave = (event?: Event) => { const only = event?.type === 'popstate' && shut === location.href; if (event?.type === 'popstate') shut = ''; if (only) return; from = typing(); from?.blur() }
   // Whoever only looked at another tab goes on where they were.
   const seen = () => { if (document.hidden) leave(); else { if (from?.isConnected && document.activeElement === document.body) from.focus({ preventScroll: true }); from = null } }
   const turns = ['hashchange', 'popstate', 'pagehide'] as const

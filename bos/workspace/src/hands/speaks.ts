@@ -8,7 +8,7 @@ import type { Change, Kind, Kinds, Message } from '../base/model.ts'
 export type Side = 'reads' | 'writes' | 'answers'
 export const SIDES: Record<string, Side> = {
   look: 'reads', sku: 'reads', find: 'reads', whose_yes: 'reads', open: 'reads', rows: 'reads', free: 'reads',
-  put_rows: 'writes', set_up: 'writes', write_page: 'writes', say: 'writes', reply: 'writes', plan: 'writes', bill: 'writes', send_paper: 'writes', order: 'writes', slip: 'writes', bank: 'writes', market: 'writes', others: 'writes', automate: 'writes', chart: 'writes', screen: 'writes', outside: 'writes', stores: 'writes', rota: 'writes', remove: 'writes', undo: 'writes',
+  put_rows: 'writes', set_up: 'writes', write_page: 'writes', say: 'writes', reply: 'writes', plan: 'writes', bill: 'writes', send_paper: 'writes', order: 'writes', slip: 'writes', bank: 'writes', market: 'writes', others: 'writes', matches: 'writes', automate: 'writes', chart: 'writes', screen: 'writes', outside: 'writes', stores: 'writes', rota: 'writes', remove: 'writes', undo: 'writes',
   give_job: 'answers', report: 'answers', account: 'answers', tick: 'answers',
 }
 /** A tool nobody has put on a side is taken for one that answers. */

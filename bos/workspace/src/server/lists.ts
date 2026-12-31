@@ -8,6 +8,7 @@ import { HOUR, dayIn, wall, zoneOf } from '../calendar/times.ts'
 import { comesAlone, hold, strange } from '../supply/hold.ts'
 import { keepOriginal } from '../supply/archive-api.ts'
 import { readInto, readWrong } from '../supply/lists.ts'
+import { nightOf } from '../supply/night.ts'
 import { readList, type List } from '../supply/read.ts'
 import { cellsOf } from '../sheets-in/bring.ts'
 import { readXlsx, wordsOf } from '../sheets-in/xlsx.ts'
@@ -52,7 +53,9 @@ export function openLists({ box, reach, inTurn, keep }: Lists) {
         many += 1; const got = await read(one), by = { by: 'server', at: Math.max(now, one.ask ?? 0) }
         await inTurn(async () => {
           const still = box.one('supply', one.id); if (!still || still.url !== one.url || still.off) return
-          box.put('supply', settle(still, got, by)); await box.settled()
+          // What is new in it waits for the morning. It changes nothing by itself.
+          const night = typeof got === 'string' ? undefined : nightOf(box, still.seller, by.at)
+          box.put('supply', settle(still, got, by)); night?.(); await box.settled()
         })
       }
       return many
@@ -75,8 +78,9 @@ export function openLists({ box, reach, inTurn, keep }: Lists) {
       if (!still || still.drop !== key || still.off || !comesAlone(still)) return
       const next = settle(still, got, { by:'server', at:Date.now(), ...(file ? { file:file.slice(0,200) } : {}) })
       const name = file?.slice(0,200) || (inside[0] === 0x50 && inside[1] === 0x4b ? 'list.xlsx' : 'list.csv')
+      const night = typeof got === 'string' ? undefined : nightOf(box, still.seller, Date.now())
       box.put('supply', keep && typeof got !== 'string' ? await keepOriginal(keep,next,got,inside,kind,name) : next)
-      await box.settled()
+      night?.(); await box.settled()
     })
     return 202
   }

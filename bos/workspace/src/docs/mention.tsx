@@ -2,7 +2,7 @@
 import { useSyncExternalStore } from 'react'
 import { visible } from './link.ts'
 import { doneOf, isDone } from '../fields/api.ts'
-import { Who } from '../agents/face.tsx'
+import { Who } from '../agents/api.ts'
 import { useBox, useOne } from '../base/box.ts'
 import { factHref, factName, factNow, readFact, stands } from '../base/facts.ts'
 import { Glyph } from '../base/glyph.tsx'

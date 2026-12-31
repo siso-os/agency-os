@@ -1,6 +1,7 @@
 // One Back step per open layer. The controls still own dismissal, including a busy form refusing to close.
 import { useEffect } from 'react'
 import { pulledDown } from '@siso-blocks/bos'
+import { stepBack } from '../base/typed.ts'
 
 const SHEET = 'dialog.dw[open], dialog.ds-sheet[open], .dk-more-box, dialog.bos-thumb-sheet[open], [data-slot="dialog-content"], [data-slot="sheet-content"], .ws-pop, .ws-menu, .bos-me, .bs, .kit-pick-at[data-phone] > .kit-pick'
 function cancel(panel: HTMLElement) {
@@ -35,7 +36,7 @@ export function usePhoneSheets(phone: boolean) {
         depth = layers.size
         history.pushState({ ...history.state, phoneLayer: depth }, '')
       } else if (depth > layers.size && !follows && history.state?.phoneLayer === depth) {
-        history.go(layers.size - depth)
+        stepBack(layers.size - depth)
         depth = layers.size
       }
     }

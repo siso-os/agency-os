@@ -13,6 +13,7 @@ import { SourceSheet } from './source.tsx'
 import type { Work } from './work.ts'
 import { go, to } from '../base/words.ts'
 import { SellsRule } from './from-them.tsx'
+import { NightRule } from './night-band.tsx'
 import type { Waits } from './codes.tsx'
 import { fill, momentOf, useT, type T } from './say.ts'
 import { STATES, STATE_TONE, stateOf, stateWords, wayWords, type Source, type State } from './state.ts'
@@ -48,7 +49,7 @@ export function Sources({ work, all, now, may, head, open, toCodes }: { work: Wo
       {left.length && left.length < all.length ? <div className="dk-tools ws-work-line"><span className="ws-work-slide"><SegmentedControl label={t.sources} value={only} onValueChange={(to) => setOnly(to as State | '')} options={[{ value: '', label: `${t.all} ${formatNumber(all.length)}` }, ...STATES.filter((value) => value === only || all.some((one) => one.state === value)).map((value) => ({ value, label: `${stateWords(t, value)} ${formatNumber(all.filter((one) => one.state === value).length)}` }))]} /></span></div> : null}
       <LookTable<Source> label={t.sources} columns={columns} rows={rows} rowKey={(one) => one.id} columnFilters={false} maxHeight="none" state="ready" empty={{ title: t.noneSo }} look={{ title: one => one.name, href: one => to('supply', 'sources', one.id),
         detail: one => <SourceSheet one={one} work={work} now={now} may={may} toCodes={toCodes} /> }} activeKey={open} />
-      <SellsRule />
+      <SellsRule /><NightRule />
       {may.write && !wide ? <div className="ws-sup-all"><Button onClick={add}>{t.addSource}</Button></div> : null}
     </section>
   )

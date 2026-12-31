@@ -1,7 +1,8 @@
 // origin: siso build. Each supplier's own price list, in their words and codes, and which of our things a line is. A line that reads almost like one
 // of ours is left for somebody to look at, and some are nothing we sell.
 import { stripDiacritics } from '../../base/fold.ts'
-import type { Pair, Rival, Supply } from '../../base/model.ts'
+import type { Deed, Held, Night, Pair, Rival, Supply } from '../../base/model.ts'
+import { nightId } from '../../supply/night.ts'
 import { pairId } from '../../supply/pairs.ts'
 import { coins, even, type Item } from './goods.ts'
 import { MAKERS } from './people.ts'
@@ -41,10 +42,26 @@ export function supplied({ now, items, held }: Year, currency: string, t: (en: s
     // One code in several colours is written as the reader writes it: the first as it is, the others with their colour behind it.
     const fresh = maker.id === 'copperpan' ? FRESH.map(([code, name, price, colour], n): Supply['lines'][number] => { const again = FRESH.findIndex((one) => one[0] === code) < n, word = colour && t(...colour); return { code: again ? `${code} · ${word}` : code, ...(again ? { of: code } : {}), name: t(...name), ...(word ? { colour: word } : {}), has: true, left: 12 + n * 6, price: coins(price, currency) } }) : []
     for (const one of fresh) changes.push({ id: `${maker.id}-n${one.code}`, at: morning, code: one.code, name: one.name, what: 'new', now: one.left! })
+    // This morning's list says more than the ones before it: the bars of three codes nobody had matched, and another colour for one that was.
+    if (maker.id === 'copperpan') { const mineToo = new Set(mine.map((one) => one.code)); for (const line of lines.filter((one) => one.has && !mineToo.has(one.code)).slice(0, 3)) line.bars = items.find((item, n) => item.from === maker.id && codeOf(maker.mark, n) === line.code)!.code; if (look) look.colour = t('PINK', 'HỒNG') }
     const all = [...lines, ...more, ...fresh], short = maker.id === 'kilnstreet' ? { id: `list-${maker.id}-r5`, at: morning, by: 'server', lines: all.slice(0, Math.round(all.length / 3)), map: {}, currency } : undefined
     const reads: Supply['reads'] = daily ? days.map((at, n) => ({ id: `list-${maker.id}-r${n + 2}`, at, by: 'server', many: n === 3 ? short?.lines.length ?? all.length : all.length - (n < 3 ? fresh.length : 0), ...(n === 3 && short ? { wrong: 'few' } : {}) })) : []
     return { id: `list-${maker.id}`, name: t('Price list', 'Bảng giá'), seller: maker.id, currency, days: 45, lines: all, read, reads: [{ id: `list-${maker.id}-r1`, at: read, by: 'petra', many: lines.length + more.length, file: `${maker.mark.toLowerCase()}-${dayOf(read)}.xlsx` }, ...reads], changes, by: 'petra', at: read,
       ...(daily ? { way: 'link' as const, url: `https://lists.example/${maker.id}/today.csv`, daily, days: 3, read: days[short ? 2 : 3]!, ...(short ? { held: short } : {}) } : { way: 'file' as const }) }
   })
   return { supply, pair }
+}
+/** What the last night has ready of the list that comes by itself: the three whose bars are ours, the one that is another colour now, and the new ones. */
+export function readyIn(held: Pick<Held, 'supply' | 'pair' | 'row'>): Night[] {
+  return (held.supply ?? []).filter((one) => one.daily && !one.held).map((one): Night => {
+    const at = one.reads.at(-1)!.at, mine = new Map(held.pair!.filter((each) => each.seller === one.seller).map((each) => [each.code, each.steps.at(-1)!.row])), ours = new Map(held.row!.flatMap((row) => (typeof row.values.code === 'string' && !row.bin ? [[row.values.code, row.id] as const] : []))), odd = one.lines.find((line) => mine.has(line.code) && line.has && line.price)
+    const like = one.lines.filter((line) => line.has && line.bars && !mine.has(line.code) && ours.has(line.bars)).slice(0, 3)
+    return { id: nightId(one.seller), seller: one.seller, by: 'server', at, items: [...like.map((line) => ({ code: line.code, what: 'match' as const, row: ours.get(line.bars!)!, at })), ...(odd ? [{ code: odd.code, what: 'doubt' as const, row: mine.get(odd.code)!, at }] : []), ...one.changes.filter((each) => each.at === at && each.what === 'new').map((each) => ({ code: each.code, what: 'new' as const, at }))] }
+  })
+}
+/** A helper has looked through the matches and asks to part the second code of one thing. It waits for a yes. */
+export function partingIn(held: Pick<Held, 'pair' | 'house'>, now: number): Deed[] {
+  const was = held.pair!.find((one) => one.code.endsWith('B') && one.steps.at(-1)!.how === 'name'), step = was?.steps.at(-1); if (!was || !step) return []
+  const at = now - 25 * 60_000, vi = held.house![0]!.lang === 'vi', note = vi ? 'Mã này là hộp mới, mã kia của họ đã là sản phẩm này' : 'This is the new box; their other code is this product already'
+  return [{ id: 'ai-part', by: 'atlas', at, tool: 'matches', state: 'asks', told: '', why: vi ? 'Một nhà cung cấp có hai mã cho một sản phẩm.' : 'One supplier has two codes on one product.', changes: [{ id: 'ai-part-1', of: 'pair', item: was.id, was, now: { ...was, at, steps: [...was.steps, { id: `${was.id}-off`, to: 'refused', row: step.row, by: 'atlas', at, note }] }, by: 'atlas', at }] }]
 }

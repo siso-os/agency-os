@@ -1,0 +1,18 @@
+/* origin: siso build. The box a comment is written in, the names behind its "@", and who will hear of it. */
+.ws-remarks-new { display: grid; gap: 8px; padding: 10px 12px; margin-block-end: 16px; border: 1px solid var(--sys-line); border-radius: var(--sys-radius-surface); background: var(--sys-surface); }
+.ws-remarks-new:focus-within { border-color: var(--sys-action-line, var(--sys-action-mark)); }
+.ws-remarks-new q button { float: inline-end; border: 0; background: none; } .ws-remarks-new q svg { inline-size: 14px; }
+.ws-tell { scroll-margin-block: 64px 24px; flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-inline-size: 0; }
+.ws-tell > div { display: flex; align-items: end; gap: 6px; min-block-size: 32px; }
+.ws-tell .ws-name { flex: 1; align-self: center; max-block-size: 38vh; overflow: auto; }
+.ws-tell button { flex: none; display: grid; place-items: center; inline-size: max(32px, var(--touch)); block-size: max(32px, var(--touch)); padding: 0; border: 0; border-radius: var(--sys-radius-control); background: var(--sys-action); color: var(--sys-ink-on-action); }
+.ws-tell button[data-quiet] { background: none; color: var(--sys-ink-muted); } .ws-tell button svg { inline-size: 16px; block-size: 16px; }
+.ws-tell ul { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0 -6px; padding: 4px 0 0; border-block-start: var(--hair); list-style: none; }
+.ws-remarks .ws-tell li { display: flex; align-items: center; gap: 9px; min-block-size: max(34px, var(--touch)); padding: 2px 6px; border: 0; border-radius: var(--sys-radius-field); cursor: pointer; }
+.ws-tell li[aria-selected='true'] { background: var(--sys-surface-hover); }
+.ws-tell li > svg, .ws-tell li > span { flex: none; }
+.ws-tell :is(b, small) { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ws-tell b { font-weight: var(--sys-weight-strong); } .ws-tell small { flex: 1 3 0; color: var(--sys-ink-muted); font-size: var(--sys-text-xs); }
+.ws-remarks .ws-tell p:not([hidden]) { display: flex; align-items: center; gap: 7px; margin: 0; color: var(--sys-ink-muted); font-size: var(--sys-text-xs); }
+.ws-said-do { float: inline-end; display: flex; gap: 2px; margin-block: -4px; } .ws-said-do button { display: grid; place-items: center; inline-size: max(28px, var(--touch)); block-size: max(28px, var(--touch)); padding: 0; border: 0; border-radius: 99px; background: none; color: var(--sys-ink-muted); } .ws-said-do svg { inline-size: 16px; block-size: 16px; } .ws-said-do button[hidden] { display: none; } .ws-said p small { color: var(--sys-ink-muted); font-size: var(--sys-text-xs); } .ws-said-do button:hover { background: var(--sys-surface-hover); color: var(--sys-ink); } .ws-said-do button[aria-pressed='true'] { background: var(--sys-ok-tint); color: var(--sys-ok-ink); }
+@media (hover: hover) { .ws-said:not(:hover, :focus-within) .ws-said-do button[aria-haspopup]:not([aria-expanded='true']) { opacity: 0; pointer-events: none; } }
+:is(.ws-answer, .ws-said) .ws-tell > div { padding: 1px 1px 1px 10px; border: 1px solid transparent; border-radius: var(--sys-radius-control); background: var(--sys-surface-sunken); } :is(.ws-answer, .ws-said) .ws-tell > div:focus-within { border-color: var(--sys-action-mark); background: var(--sys-surface); }

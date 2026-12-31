@@ -4,7 +4,7 @@ import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { EditName } from '../workspace/src/base/parts.tsx'
-import { keepTyped } from '../workspace/src/base/typed.ts'
+import { keepTyped, stepBack } from '../workspace/src/base/typed.ts'
 
 let root: Root, stop = () => {}, had: string[] = []
 const field = (n = 0) => document.querySelectorAll('textarea')[n]!
@@ -23,6 +23,11 @@ it('is kept when the next field is filled in the same moment', () => {
 it.each(['hashchange', 'popstate', 'pagehide'])('is kept when the page goes: %s', (how) => {
   act(() => { type(field(0), 'Pickle') }); act(() => { window.dispatchEvent(new Event(how)) })
   expect(had).toEqual(['0 Pickle'])
+})
+it('stays under the fingers when a sheet that opened it closes itself, once', () => {
+  const go = vi.spyOn(history, 'go').mockImplementation(() => {}), turn = () => act(() => { window.dispatchEvent(new Event('popstate')) })
+  act(() => { type(field(0), 'Pic') }); stepBack(-1); expect(go).toHaveBeenCalledWith(-1); turn(); expect(document.activeElement).toBe(field(0)); expect(had).toEqual([])
+  turn(); expect(had).toEqual(['0 Pic']); go.mockRestore()
 })
 it('is kept when the phone locks, and whoever comes back goes on typing there', () => {
   const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true)
