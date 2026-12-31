@@ -187,6 +187,21 @@ function mergePress(reports, into) {
   writeFileSync(into, `${JSON.stringify({ ...(all.every((one) => one.verdict === 'NOT_MEASURED') ? { verdict: 'NOT_MEASURED' } : {}), measuredPages: sum('measuredPages'), totalFound: sum('totalFound'), totalPressed: sum('totalPressed'), totalFaults: sum('totalFaults'), faults: all.flatMap((one) => one.faults ?? []), pages: all.flatMap((one) => one.pages ?? []) }, null, 1)}\n`)
 }
 
+/** What runs starts at the pages, the server, and each block the workspace finds by its folder; every other file of its own is a part that something has to use.
+ * The tracer follows TypeScript only. So a plain JavaScript part names the files that import it, as far back as one the tracer follows, and its .d.mts goes with it. */
+export function ownParts(app) {
+  const mine = (folder) => (existsSync(join(app, folder)) ? readdirSync(join(app, folder), { recursive: true }).map((one) => `${folder}/${one}`).filter((one) => /\.(m?[jt]sx?)$/.test(one) && !/\.test\./.test(one)) : [])
+  const all = [...mine('own'), ...mine('connect')].filter((one) => !(/\.d\.m?ts$/.test(one) && existsSync(join(app, one.replace(/\.d\.(m?)ts$/, '.$1js')))))
+  const starts = ['src/main.tsx', 'src/server/start.ts'].filter((one) => existsSync(join(app, one))), entry = all.filter((one) => /\/(block\.tsx|server\.ts|config\.ts)$/.test(one))
+  const takes = new Map(all.map((one) => [one, [...readFileSync(join(app, one), 'utf8').replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, '').matchAll(/(?:from|import)\s*\(?\s*['"](\.[^'"]+)['"]/g)].map((found) => ({ said: found[1], file: join(dirname(one), found[1]) }))]))
+  const plain = (one) => /\.m?jsx?$/.test(one), used = new Map()
+  for (let size = -1; size !== used.size;) {
+    size = used.size
+    for (const [by, some] of takes) if (!plain(by) || used.has(by)) for (const { said, file } of some) if (plain(file) && file !== by && !used.has(file)) used.set(file, { file: by, mention: said })
+  }
+  return { entrypoints: [...starts, ...entry], parts: all.filter((one) => !entry.includes(one)).map((path) => used.has(path) ? { path, calledBy: [used.get(path)] } : path) }
+}
+
 /**
  * The steps, in order. Each says what it proves; `run` answers with how to run it. `program` is a file the step needs from the kit:
  * when it is not there the step is NOT MEASURED.
@@ -259,11 +274,7 @@ export function stepsOf(app = APP, { built = false, changed, release = false, pr
     {
       id: 'connected', what: 'every part of its own in own/ and connect/ is used by something that runs, not only built', program: kit('bin/verify/code-grader/bin/connected-check.ts'),
       run: () => {
-        // What runs starts at the pages, the server, and each block the workspace finds by its folder; every other file of its own is a part that something has to use.
-        const mine = (folder) => (existsSync(join(app, folder)) ? readdirSync(join(app, folder), { recursive: true }).map((one) => `${folder}/${one}`).filter((one) => /\.(m?[jt]sx?)$/.test(one) && !/\.test\./.test(one)) : [])
-        const starts = ['src/main.tsx', 'src/server/start.ts'].filter((one) => existsSync(join(app, one))), all = [...mine('own'), ...mine('connect')]
-        const entry = all.filter((one) => /\/(block\.tsx|server\.ts|config\.ts)$/.test(one))
-        writeFileSync(out('check-connected.json'), `${JSON.stringify({ entrypoints: [...starts, ...entry], parts: all.filter((one) => !entry.includes(one)) }, null, 1)}\n`)
+        writeFileSync(out('check-connected.json'), `${JSON.stringify(ownParts(app), null, 1)}\n`)
         return { cmd: [NODE, '--no-warnings', kit('bin/verify/code-grader/bin/connected-check.ts'), '--repo', app, '--config', out('check-connected.json'), '--json'], connected: true }
       },
     },

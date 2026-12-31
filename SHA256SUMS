@@ -246,7 +246,6 @@
 05c729443622dafcc9dc9a2803e7b38a0e745705733c924b395de16d205bc205  bos/src/together/alert-rules.ts
 05c87b0968c069c60e5dadb45ecb0ff23a9eab2ebc2b2d2cddfe4d73a61ccff6  ui/src/date/date.tsx
 05cdf11d72fe0f4dea78de80efb666ac662f8bf73b77e2182e3b5804d4e575d6  bos/workspace/src/shop/ui/read/read-page.tsx
-05d430b610fc0d7debf09e0a61e240e2e90bc6cd7852f13a3f80b81a752e488f  bos/bin/check-app.mjs
 05d8b780f6a8b164937f804f95e0f854718c1343cc54faeeb03bc38bdb0bb5f9  shelf/vendor/bklit/charts/decimate-time-series.ts
 05d91e906723e6e4884ec81c3c1abc645948493c6e94e8c4671e091a0e99eca1  shelf/vendor/arc/arc/card-stack/card-stack.tsx
 05da1af462de70fdd7dc2eb11bf4f55b4d220e76eab7a418c00ec4cf9130c074  bos/workspace/src/home-board/use-live.ts
@@ -6298,6 +6297,7 @@
 92a0aad0fc8eb44f3cf4c1f5194a6d2c54cde8f3c0d608db02d742996f4665c4  atlas/test/pages.test.ts
 92a455484d79f430dc6a29f0439eecac850c3ece7cbfe2c19861a272cb1700e0  bos/workspace/src/days/unit-notes/00000001-cfef8f33-c0a3-495c-ab04-f96c1752c750.json
 92a8c8096a42373ce9f813f5ab4b9758e8a0c8a9d3285be382475d7fe784ff0d  shelf/vendor/cnippet/c-chart-tooltip-presets-3/c-chart-tooltip-presets-3.tsx
+92b0674e4c1416b5a75bf86f12b36e5782568fd89fe55b4397bfd2eeb1adf84a  bos/test/own-parts.test.ts
 92b5f62bdc3b3f639b8cf47521e0274574874b466c58f47916ae8d2ab41e1507  bos/workspace/src/tables/unit-notes/00000003-4bb5c3ef-3141-4ffa-bd86-e9722a0b5a54.json
 92bb171946f65aaa5e6295eb3b28e0fec271bfd4cddf29e1b414b1114ee08901  shelf/intake/examples/dashral/candlestick-chart.tsx
 92bb171946f65aaa5e6295eb3b28e0fec271bfd4cddf29e1b414b1114ee08901  shelf/vendor/dashral/examples/candlestick-chart.tsx
@@ -6522,6 +6522,7 @@
 976f5e257227379840f4f7841d2ba645203829826db5d19ecadfbd890c5e12e3  bos/workspace/src/ready/all/bikes.json
 977d4ae331afb7648b2f2e3e6149a5f16644a02f04a26c673faf7c1f97d3e5e6  shelf/vendor/bklit/charts/gantt/gantt-scales.ts
 978124faf08907764eab578d323d4c5d150145e7f040e1c99e6652bd3629fda0  bos/test/bar-acts.test.ts
+97855d41150bf5bbce8a7bd5f540b9c3f024f66d04b8c345e2e65f9b664dffa3  bos/bin/check-app.mjs
 97896940a2beacd5a8683f670e40f8ad390c5a6a7ba75ac4d058ad3eca3f9864  bos/test/log-tidy.test.ts
 978bb776b2fa2d74a3d7204b5c098cd19e50788397e1d1f285fe5c78b7ee21e0  bos/workspace/src/ask/hold.tsx
 978d3e6773ebd192bdb4cc00a2f072b0bf2ec5c71ce78dfe63949e62113a9e49  bos/workspace/src/shows/use-clock.ts
