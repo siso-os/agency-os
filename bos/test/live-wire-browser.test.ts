@@ -62,16 +62,20 @@ it.runIf(HAS).each(SIZES)('keeps what was changed without a connection when the 
   const shop = await openShop(built), wrong: string[] = [], mine = await watched(browser, size, wrong, 'mine'), other = await watched(browser, SIZES[1], wrong, 'other')
   const shot = async (name: string, of: Page) => { await of.waitForTimeout(300); await of.screenshot({ path: join(SHOTS, `${size.label}-${name}.png`) }); for (const one of await sticksOut(of)) wrong.push(`${name}: ${one}`) }
   const foot = async (page: Page, words: string) => { await page.goto(`${shop.url}/#/till/setup`); const box = page.locator('#ws-till-words'); await box.waitFor(); await box.fill(words); await box.blur() }, kept = async (page: Page) => { await page.goto(`${shop.url}/#/home`); await page.goto(`${shop.url}/#/till/setup`); return page.locator('#ws-till-words').inputValue() }
+  // The mark says so once the change is written down on the device.
+  const written = (page: Page) => page.locator('.ws-waiting', { hasText: 'Thay đổi được giữ lại' }).first().waitFor()
+  // A page that is only closed has its connection back for a moment and now and then sends the change itself, so the next one finds it in and says nothing.
+  const goesFlat = async (page: Page) => { const cdp = await page.context().newCDPSession(page), gone = page.waitForEvent('crash'); void cdp.send('Page.crash').catch(() => {}); await gone; await page.close() }
   try {
     await signIn(mine.page, shop, 'linh'); await signIn(other.page, shop, 'linh')
     // The connection goes, they go on, and the phone goes flat.
     await mine.page.goto(`${shop.url}/#/till/setup`); await mine.page.locator('#ws-till-words').waitFor(); await mine.context.setOffline(true); await foot(mine.page, 'Hẹn gặp lại lần sau')
-    await mine.page.locator('.ws-waiting').first().waitFor(); await shot('12-waits-without-connection', mine.page); await mine.page.waitForTimeout(700)
-    await mine.page.close({ runBeforeUnload: false }); await mine.context.setOffline(false); wrong.length = 0
+    await written(mine.page); await shot('12-waits-without-connection', mine.page)
+    await goesFlat(mine.page); await mine.context.setOffline(false); wrong.length = 0
     const back = await mine.context.newPage(); await back.goto(`${shop.url}/#/till/setup`); await back.getByText('Đã gửi những thay đổi bạn làm khi mất kết nối').first().waitFor(); await shot('13-sent-by-the-next-page', back)
     await expect.poll(() => kept(other.page), { timeout: 10_000 }).toBe('Hẹn gặp lại lần sau')
     // Once more, and this time somebody else changes the same meanwhile.
-    await mine.context.setOffline(true); await foot(back, 'Bản của tôi'); await back.locator('.ws-waiting').first().waitFor(); await back.waitForTimeout(700); await back.close({ runBeforeUnload: false })
+    await mine.context.setOffline(true); await foot(back, 'Bản của tôi'); await written(back); await goesFlat(back)
     await foot(other.page, 'Bản của người khác'); await other.page.waitForTimeout(400); await mine.context.setOffline(false); wrong.length = 0
     const third = await mine.context.newPage(); await third.goto(`${shop.url}/#/home`); await third.locator('[data-left="1"]').waitFor(); await shot('14-somebody-else-changed-it', third)
     expect(await kept(other.page)).toBe('Bản của người khác')

@@ -2,14 +2,14 @@ name: Agency OS
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, 'try/**']
     tags: ['v*']
 permissions:
   contents: read
 concurrency:
   # Main gets a new copy many times an hour: the run that has started ends, and the newest copy is next.
   group: ci-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   # 24.04 by name: it has PostgreSQL 16, which ubuntu-latest (26.04 now) neither has nor can install.
@@ -139,7 +139,8 @@ jobs:
 
   workspace:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    # One file alone (a client app's whole check) takes six minutes. At 10 a part that had passed everything was cut off two seconds later (31 Dec 2026).
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
