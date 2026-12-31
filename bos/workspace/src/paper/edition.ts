@@ -7,8 +7,8 @@ import { dayStart } from '../base/words.ts'
 import { everyDue, type Due } from '../calls/who.ts'
 import { tooLong } from '../inbox/threads.ts'
 import { billSum, minor } from '../money/sums.ts'
+import { between, bookOf, sumsOf, type Row as Moved } from '../cash/book.ts'
 import { comingOf } from '../debts/owed.ts'
-import { owedOf } from '../order-rules/index.ts'
 import { roomName } from '../talk/rooms.ts'
 import { dayAt, dayKey, isDone, money, num } from '../fields/values.ts'
 import { awayOn, daysOn } from '../time/hours.ts'
@@ -16,6 +16,7 @@ import { timesIn } from '../calendar/times.ts'
 import { dayOf, live as lists, fallsOn } from '../checks/rounds.ts'
 import { comingOn } from '../wins/road.ts'
 import { hrefOn } from '../roles/pages.ts'
+import { BOOKS, closedTo } from '../roles/sees.ts'
 import type { NewsStory } from '../briefingnews/kinds.ts'
 import { outsideOf } from '../briefingnews/view.ts'
 
@@ -49,14 +50,28 @@ export function editionOf(box: Box, now = Date.now()): Edition {
   const today = dayKey(now), onDay = (day: string | undefined) => !!day && inside(dayAt(day)), people = box.all('person'), me = box.one('person', box.me), human = people.filter((one) => !one.agent && !one.left), /** Whole money: nobody reads cents over coffee. */ cash = (sum: number, currency = house.currency) => minor(sum, currency, currency === house.currency).replace(/[.,]\d\d(?=\D*$)/, '')
   const stories: Story[] = [], add = (one: Omit<Story, 'who'> & { who?: string[] }) => stories.push({ ...one, ...(one.href && !hrefOn(box, one.href) ? { href: undefined } : {}), who: one.who ?? [] }), names = (all: string[]) => { const list = [...new Set(all)], some = list.slice(0, 3); return list.length > 3 ? t(`${some.join(', ')} and ${list.length - 3} more`, `${some.join(', ')} và ${list.length - 3} người nữa`) : new Intl.ListFormat(lang === 'vi' ? 'vi-VN' : 'en-GB').format(some) }
 
-  // Money: only for whoever sees invoices, and only in the money of the house.
-  const bills = box.all('bill').filter((one) => one.currency === house.currency), ours = bills.filter((one) => one.way === 'in'), sum = (all: Bill[]) => all.reduce((n, one) => n + billSum(one).all, 0), paid = ours.filter((one) => one.state === 'paid' && onDay(one.paid)), open = ours.filter((one) => one.state === 'sent'), owed = owedOf(box, house.currency, today)
+  // Money: only in the money of the house, and only for whoever sees all of it, for a sum of what one person took is not what came in. It is the
+  // cash book's own sum, so a sale at the till is told like an invoice that was paid.
+  const bills = box.all('bill').filter((one) => one.currency === house.currency), ours = bills.filter((one) => one.way === 'in'), sum = (all: Bill[]) => all.reduce((n, one) => n + billSum(one).all, 0), paid = ours.filter((one) => one.state === 'paid' && onDay(one.paid)), open = ours.filter((one) => one.state === 'sent')
+  const standing = comingOf(box, house.currency, today)
   /** What is left to pay on these invoices, an order with two of them once: never the whole of a paper that is paid in part. */
-  const left = (all: Bill[]) => { const ids = new Set(all.map((one) => one.id)); return owed.pieces.reduce((n, one) => (one.of === 'bill' && one.pot.bills.some((bill) => ids.has(bill.id)) ? n + one.owes : n), 0) }, standing = comingOf(box, house.currency, today)
+  const left = (all: Bill[]) => { const ids = new Set(all.map((one) => one.id)); return standing.pieces.reduce((n, one) => (one.of === 'bill' && one.pot.bills.some((bill) => ids.has(bill.id)) ? n + one.owes : n), 0) }
   /** What is late of these invoices, by the same rule as "Who owes": money the customer has sent already is on its way, and not late. */
   const lateIn = (all: Bill[]) => { const ids = new Set(all.map((one) => one.id)); return standing.pieces.reduce((n, one) => (one.in === 'late' && one.of === 'bill' && one.pot.bills.some((bill) => ids.has(bill.id)) ? n + one.owes : n), 0) }, late = open.filter((one) => one.due < today && lateIn([one]) > 0)
-  const monday = daysOn(until, -((new Date(until).getDay() + 6) % 7)), weeks = Array.from({ length: 8 }, (_, n) => { const start = daysOn(monday, (n - 7) * 7), end = daysOn(start, 7); return { from: start, sum: sum(ours.filter((one) => one.state === 'paid' && !!one.paid && dayAt(one.paid) >= start && dayAt(one.paid) < end)) } })
-  if (paid.length) { const best = [...paid].sort((a, z) => billSum(z).all - billSum(a).all)[0]!, all = sum(paid); add({ id: 'paid', sort: 'money', worth: 58 + Math.min(14, Math.log10(1 + all / 100) * 3), figure: cash(all), head: paid.length === 1 ? t(`${best.who} paid ${cash(all)}`, `${best.who} đã trả ${cash(all)}`) : t(`${cash(all)} came in`, `${cash(all)} đã về`), body: paid.length === 1 ? t(`Invoice ${best.number} is settled${best.paid && best.paid <= best.due ? ', and on time' : ''}. ${open.length ? `${cash(left(open))} is still open.` : 'Nothing else is open.'}`, `Hoá đơn ${best.number} đã thanh toán${best.paid && best.paid <= best.due ? ' đúng hạn' : ''}. ${open.length ? `Còn ${cash(left(open))} chưa về.` : 'Không còn khoản nào chưa trả.'}`) : t(`From ${names(paid.map((one) => one.who))}. ${open.length ? `${cash(left(open))} is still open.` : 'Nothing else is open.'}`, `Từ ${names(paid.map((one) => one.who))}. ${open.length ? `Còn ${cash(left(open))} chưa về.` : 'Không còn khoản nào chưa trả.'}`), href: hrefOf(box, { of: 'bill', id: best.id }) }) }
+  const shown = !closedTo(box, box.me, BOOKS, 'money'), rows = shown ? bookOf(box).rows : [], cameIn = (start: number, end: number) => sumsOf(between(rows, dayKey(start), dayKey(daysOn(end, -1)))).in
+  const monday = daysOn(until, -((new Date(until).getDay() + 6) % 7)), weeks = Array.from({ length: 8 }, (_, n) => { const start = daysOn(monday, (n - 7) * 7); return { from: start, sum: cameIn(start, daysOn(start, 7)) } })
+  const all = cameIn(from, until)
+  if (all) {
+    const told = between(rows, dayKey(from), dayKey(daysOn(until, -1))), keys = new Set(told.map((one) => one.key)), came = told.filter((one) => one.cents > 0 && !one.to && !keys.has(one.taken ?? one.takes ?? ''))
+    const sale = (one: Moved) => { const pay = one.of === 'payment' ? box.one('payment', one.id) : undefined; return pay?.drawer && !pay.bill ? pay.order ?? pay.id : undefined }, till = came.filter(sale), sales = new Set(till.map(sale)).size, taken = sumsOf(till).in
+    const rest = [...new Set(came.filter((one) => !sale(one) && one.of !== 'drawer' && one.of !== 'count').map((one) => one.who).filter(Boolean))]
+    const best = paid.length === 1 && all === sum(paid) && came.every((one) => one.who === paid[0]!.who) ? paid[0] : undefined, still = !bills.length ? '' : open.length ? t(`${cash(left(open))} is still open.`, `Còn ${cash(left(open))} chưa về.`) : t('Nothing else is open.', 'Không còn khoản nào chưa trả.')
+    const atTill = sales ? (sales === 1 ? t(`One sale at the till${taken === all ? '' : `: ${cash(taken)}`}.`, `Một lượt bán tại quầy${taken === all ? '' : `: ${cash(taken)}`}.`) : t(`${sales} sales at the till${taken === all ? '' : `: ${cash(taken)}`}.`, `${sales} lượt bán tại quầy${taken === all ? '' : `: ${cash(taken)}`}.`)) : ''
+    add({ id: 'paid', sort: 'money', worth: 58 + Math.min(14, Math.log10(1 + all / 100) * 3), figure: cash(all),
+      head: best ? t(`${best.who} paid ${cash(all)}`, `${best.who} đã trả ${cash(all)}`) : taken === all ? t(`The till took ${cash(all)}`, `Quầy thu ${cash(all)}`) : t(`${cash(all)} came in`, `${cash(all)} đã về`),
+      body: [best ? t(`Invoice ${best.number} is settled${best.paid && best.paid <= best.due ? ', and on time' : ''}.`, `Hoá đơn ${best.number} đã thanh toán${best.paid && best.paid <= best.due ? ' đúng hạn' : ''}.`) : atTill, !best && rest.length ? t(`From ${names(rest)}.`, `Từ ${names(rest)}.`) : '', still].filter(Boolean).join(' '),
+      href: best ? hrefOf(box, { of: 'bill', id: best.id }) : '#/cash' })
+  }
   const missed = late.filter((one) => onDay(one.due))
   if (missed.length) { const [one] = missed; add({ id: 'missed', sort: 'money', worth: 47 + Math.min(12, Math.log10(1 + lateIn(missed) / 100) * 2.4), figure: cash(lateIn(missed)), head: missed.length === 1 ? t(`${one!.who} did not pay on time`, `${one!.who} chưa trả đúng hạn`) : t(`${missed.length} invoices went past their day`, `${missed.length} hoá đơn đã quá hạn`), body: t(`${cash(lateIn(missed))} was due. ${standing.late > lateIn(missed) ? `Together ${cash(standing.late)} is late now.` : 'It is the only one that is late.'}`, `${cash(lateIn(missed))} đã đến hạn. ${standing.late > lateIn(missed) ? `Tổng cộng ${cash(standing.late)} đang trễ.` : 'Đây là khoản trễ duy nhất.'}`), href: '#/calls' }) }
 
@@ -99,7 +114,7 @@ export function editionOf(box: Box, now = Date.now()): Edition {
   const absent = human.flatMap((one) => { const leave = awayOn(box.all('leave'), one.id, today); return leave ? [{ who: one.id, until: leave.until }] : one.away && one.away.until >= today ? [{ who: one.id, until: one.away.until }] : [] })
   return {
     from, until, number: Math.max(1, Math.round((until - firstEver) / DAY) + 1), lead, photo, more: told.slice(1, 5),
-    ...(bills.length ? { money: { in: sum(paid), owed: standing.total, late: standing.late, lateMany: late.length, toPay: sum(bills.filter((one) => one.way === 'out' && one.state === 'sent' && one.due <= dayKey(daysOn(until, 7)))), weeks } } : {}),
+    ...(shown && (bills.length || rows.length) ? { money: { in: all, owed: standing.total, late: standing.late, lateMany: late.length, toPay: sum(bills.filter((one) => one.way === 'out' && one.state === 'sent' && one.due <= dayKey(daysOn(until, 7)))), weeks } } : {}),
     ...(threads.length ? { customers: { wrote: wrote.size, answered: new Set(turns.filter((one) => one.way === 'out').map((one) => one.thread)).size, waiting: waiting.length, ...(waits.length ? { wait: Math.round(middle(waits)!) } : {}) } } : {}),
     work: { done: done.length, late: box.all('row').filter((one) => { const table = tables.get(one.table), field = table?.fields.find((each) => each.type === 'date' && each.due); return !one.bin && !!table && !!field && !!one.values[field.id] && String(one.values[field.id]) < today && !isDone(table, one) }).length, ...(best ? { best: { who: best[0], many: best[1] } } : {}) },
     today: plan.map((one) => { const href = hrefOf(box, { of: 'day', id: one.id }); return { id: one.id, at: one.start, all: one.all, title: one.title, who: one.people, ...(hrefOn(box, href) ? { href } : {}) } }), away: absent,

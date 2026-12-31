@@ -7,8 +7,7 @@ import { Faces } from '../base/parts.tsx'
 import { hrefOf } from '../base/links.ts'
 import { useBox, useHouse } from '../base/box.ts'
 import type { Drawn } from '../base/model.ts'
-import { dayAfter, zoneOf } from '../calendar/times.ts'
-import { dayOf, fully, gap, inStretch, sayDay, shortly } from './days.ts'
+import { dayOf, fully, gap, inStretch, sayDay, shortly, dayAfter, zoneOf } from './days.ts'
 import { averages, begun, type Answer, type Dot, type Fact, type Line } from './facts.ts'
 
 type Mark = ReturnType<FieldProps['children']>['marks'][number]

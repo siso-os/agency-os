@@ -24,9 +24,9 @@ const placeOf = (way: string): Where => (way === 'cash' ? 'cash' : 'bank')
 /** It says what it is for and names no paper: somebody wrote it down as money that moved. */
 export const byHand = (bill: Bill) => !!bill.heap && !bill.order && !bill.lines.some((one) => one.buy) && (!!bill.cash || bill.sent === bill.paid)
 
-/** Oldest first. */
-export function bookOf(world: Pick<World, 'all' | 'one'>): Book {
-  const house = world.one('house', 'house'), money = house?.currency, rows: Row[] = [], bills = world.all('bill'), till = tillOf(world), opens = house?.book
+/** Oldest first. In the money of the house, or in another one that is asked for: that is a book of its own, and nobody said what there was at its start. */
+export function bookOf(world: Pick<World, 'all' | 'one'>, currency?: string): Book {
+  const house = world.one('house', 'house'), money = currency ?? house?.currency, rows: Row[] = [], bills = world.all('bill'), till = tillOf(world), opens = money === house?.currency ? house?.book : undefined
   let others = 0
   // What no money moved for is off a debt, and in no till and no bank.
   const instead = insteadIn(world)

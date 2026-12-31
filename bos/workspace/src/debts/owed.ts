@@ -4,7 +4,7 @@
 import { openPapers, toTheEnd, worked, type Bites } from '../base/bites.ts'
 import { rowName } from '../base/links.ts'
 import type { Box } from '../base/box.ts'
-import type { Bill, Call, Order, Payment, Row } from '../base/model.ts'
+import type { Bill, Call, Kind, Kinds, Order, Payment, Row } from '../base/model.ts'
 import { readableBook } from '../order-rules/book.ts'
 import { customerKeyOf, owedInBites, owedOf, tillInBites, standingIn, tillOf, type OwedPiece, type Pot } from '../order-rules/pay.ts'
 import type { World } from '../base/line.ts'
@@ -170,6 +170,60 @@ export function comingOf(world: Here, currency: string, today: string, week = to
   const out: Coming = { total: 0, late: 0, soon: 0, later: 0, undated: 0, sent: 0, pieces }
   for (const one of pieces) { out[one.in] += one.owes; out.total += one.owes }
   return out
+}
+
+// ---- how it stood on an evening that is over
+
+/** The papers about money as they were when that day was over: what was written, paid, given back or sent later is not there yet. */
+export function asOf(box: Here, day: string): Here {
+  const by = (at: number | undefined) => at !== undefined && dayKey(at) <= day
+  const cut: { [K in Kind]?: (one: Kinds[K]) => Kinds[K] | undefined } = {
+    bill: (one) => (one.sent > day ? undefined : one.state === 'paid' && one.paid && one.paid > day ? { ...one, state: 'sent', paid: undefined } : one),
+    payment: (one) => ((one.on ?? dayKey(one.at)) <= day ? one : undefined),
+    order: (one) => {
+      if (!by(one.at)) return undefined
+      const over = one.state === 'over' ? one.steps.findLast((step) => step.to === 'over')?.at : undefined, back = one.back?.filter((each) => by(each.at))
+      return { ...one, ...(over !== undefined && !by(over) ? { state: 'ready' as const } : {}), ...(one.back ? { back } : {}) }
+    },
+    openingDebt: (one) => (one.on > day ? undefined : { ...one, ...(one.paid ? { paid: one.paid.filter((pay) => (pay.on ?? dayKey(pay.at)) <= day) } : {}) }),
+    transit: (one) => (one.on <= day ? one : undefined),
+  }
+  const lists = new Map<Kind, unknown[]>(), names = new Map<Kind, Map<string, unknown>>()
+  const all = <K extends Kind>(of: K): Kinds[K][] => {
+    const way = cut[of] as ((one: Kinds[K]) => Kinds[K] | undefined) | undefined; if (!way) return box.all(of)
+    let had = lists.get(of) as Kinds[K][] | undefined; if (!had) lists.set(of, had = box.all(of).flatMap((one) => way(one) ?? []))
+    return had
+  }
+  const one = <K extends Kind>(of: K, id: string | null | undefined): Kinds[K] | undefined => {
+    if (!id || !cut[of]) return box.one(of, id)
+    let had = names.get(of); if (!had) names.set(of, had = new Map(all(of).map((each) => [(each as { id: string }).id, each])))
+    return had.get(id) as Kinds[K] | undefined
+  }
+  return { all, one }
+}
+/** The same papers without those that were square on every evening from `first` on: paid the day they were made, as at a till, or all settled by then. A shop has
+ *  thousands of them for each one that is open, and on none of those evenings do they change what is owed. */
+function stirring(box: Here, first: string): Here {
+  const till = tillOf(box), quiet = new Set<string>(), seen = new Set<string>()
+  const look = (pot: Pot) => {
+    const { order, bills } = pot, id = order?.id ?? bills[0]?.id; if (!id || seen.has(id)) return
+    seen.add(id); if (pot.owes || pot.spare) return
+    const days = [...(order ? [order.at, ...order.steps.map((one) => one.at), ...(order.back ?? []).map((one) => one.at)].map((at) => dayKey(at)) : []), ...bills.flatMap((one) => [one.sent, ...(one.paid ? [one.paid] : [])]), ...pot.entries.map((one) => one.on ?? dayKey(one.at))].sort()
+    if (days[0] === days.at(-1) || days.at(-1)! <= first) for (const one of [...(order ? [order] : []), ...bills, ...pot.entries]) quiet.add(one.id)
+  }
+  for (const one of box.all('order')) look(till.order(one))
+  for (const one of box.all('bill')) if (one.way === 'in' && (one.state === 'sent' || one.state === 'paid')) look(till.bill(one))
+  const lists = new Map<Kind, unknown[]>()
+  return { one: box.one.bind(box), all: (of) => {
+    if (of !== 'order' && of !== 'bill' && of !== 'payment') return box.all(of)
+    let had = lists.get(of); if (!had) lists.set(of, had = (box.all(of) as { id: string }[]).filter((one) => !quiet.has(one.id)))
+    return had as never
+  } }
+}
+/** What customers owed in one currency when a day was over, paper by paper, for any day from `first` on. */
+export function owedSince(box: Here, currency: string, first: string, today: string): (day: string) => ComingPiece[] {
+  let left: Here | undefined
+  return (day) => comingOf(day < today ? asOf(left ??= stirring(box, first), day) : box, currency, day).pieces
 }
 
 const trusted = ({ word }: Pick<Debtor, 'word'>) => !!word && ['waits', 'grace'].includes(word.is)

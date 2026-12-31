@@ -2,7 +2,7 @@
   "id": "store",
   "name": "Stock",
   "what": "Stock for whoever stands in the store: goods in and out, counting, moving, and money that lies still.",
-  "door": ["door.ts", "against-words.ts", "against.ts", "against.tsx", "bits.tsx", "life.tsx", "scan-it.tsx", "stock.tsx", "stores.ts", "use.ts", "words.ts"],
+  "door": ["against-words.ts", "against.ts", "against.tsx", "bits.tsx", "door.ts", "life.tsx", "lying.ts", "scan-it.tsx", "stock.tsx", "stores.ts", "use.ts", "words.ts"],
   "needs": ["base", "buying", "fields", "goods", "goods-prices", "money", "order-rules", "parts/desk", "parts/ui", "stock"],
   "versions": [
     {"n":1,"on":"2026-12-24","what":"What is there, slips out, counts and moves","why":"It is used standing up, not at a desk","at":"fb9294c4838","seal":"3e674834472a4b3a"},

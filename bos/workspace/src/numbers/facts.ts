@@ -7,18 +7,19 @@ import type { Box } from '../base/box.ts'
 import { rowName, type On } from '../base/links.ts'
 import { numberFor } from '../base/seen.ts'
 import { doersOf, doneIn, roundOf, daysOf, byDay } from '../checks/rounds.ts'
-import type { Bill, BoardFilter, Calc, Choice, Field, Kind, Lang, Order, Payment, Question, Row, Shift, Table, Trip, Turn } from '../base/model.ts'
-import { dayAfter, zoneOf } from '../calendar/times.ts'
-import { billSum } from '../money/sums.ts'
+import type { BoardFilter, Calc, Choice, Field, Kind, Lang, Order, Payment, Question, Row, Shift, Table, Trip, Turn } from '../base/model.ts'
 import { returned, sumOf } from '../order-rules/order.ts'
 import { customerKeyOf, orderThread, owedOf, tillOf } from '../order-rules/pay.ts'
 import { cash, empty, fits, isNumber, list, money, num, optionOf, read } from '../fields/values.ts'
 import { blind, limitsOf, seesCell } from '../roles/rights.ts'
-import { OWED, seesOf } from '../roles/sees.ts'
+import { BOOKS, OWED, seesOf } from '../roles/sees.ts'
 import { shopsOf } from '../shop/shops.ts'
 import { CHANNEL_WORDS, figureOf, ORDER_STATE_WORDS, PAY_WAY_WORDS, TRIP_WORDS } from './names.ts'
-import { beginOf, dayOf, firstDay, gap, inStretch, lastDay, moveStretch, stretchesTo, type Stretch } from './days.ts'
+import { beginOf, dayAfter, dayOf, firstDay, gap, inStretch, lastDay, moveStretch, stretchesTo, zoneOf, type Stretch } from './days.ts'
 import { insteadIn } from '../money/moved.ts'
+import { owedSince, type ComingPiece } from '../debts/owed.ts'
+import { bookOf, centsIn } from '../cash/book.ts'
+import { shelvesOf, WAY, type Lies } from '../store/lying.ts'
 
 /** One thing that counts. `n` is whole: cents, minutes, millionths. */
 export interface Fact {
@@ -116,6 +117,9 @@ export const PARTS = {
   table: [],
 } as const
 
+/** What a figure can be split by: what lies on a shelf has a place and a kind, and nobody who moved it. */
+export const partsOf = (of: Question['of'], figure: string | undefined): readonly string[] => (of === 'stock' && figure === 'value' ? PARTS.stock.filter((one) => one !== 'do' && one !== 'who') : PARTS[of])
+
 /** Weekdays and hours stand in their own order, never by size. */
 const TURNS: Record<string, string[]> = { weekday: ['1', '2', '3', '4', '5', '6', '7'], hour: Array.from({ length: 24 }, (_, hour) => String(hour)) }
 /** From the first that has something to the last, with the quiet ones between: a gap at noon is worth seeing. A week is always whole. */
@@ -143,7 +147,7 @@ const clockPart = (dim: string | undefined, key: string, lang: Lang): Part | und
   : dim === 'hour' ? { key, label: `${key}:00` } : undefined
 
 /** How things stand, not what happened: no sum over days. */
-const STANDS = new Set(['late', 'coming', 'waiting', 'owed'])
+const STANDS = new Set(['late', 'coming', 'waiting', 'owed', 'value'])
 export const standsNow = (ask: Question) => ask.of !== 'table' && STANDS.has(figureOf(ask))
 const COUNT_FIGS = new Set(['many', 'new', 'waiting', 'wrote', 'answered', 'done', 'jobs', 'deeds'])
 export function calcOf(ask: Question): Calc {
@@ -231,7 +235,7 @@ export function refuseAsk(box: Pick<Box, 'one' | 'all'>, who: string | undefined
     return null
   }
   // What they are really given, not only what their role says: a sum of a part is no answer, unless it is asked about themselves.
-  const sight = seesOf(box, person, ask.of === 'buyers' && ask.figure === 'owed' ? OWED : [MADE_OF[ask.of]])
+  const sight = seesOf(box, person, (ask.of === 'buyers' && ask.figure === 'owed') || (ask.of === 'money' && standsNow(ask)) ? OWED : ask.of === 'money' ? BOOKS : [MADE_OF[ask.of]])
   if (sight === 'none') return no()
   if (sight === 'own' && ask.only?.who !== who) return no()
   if (ask.of === 'checks' && ask.table) {
@@ -692,13 +696,10 @@ function ofPayments(box: Box, ask: Question, zone: string, today: string, lang: 
 }
 
 function ofStock(box: Box, ask: Question, zone: string, today: string, lang: Lang): Raw {
-  const fig = figureOf(ask), l = lang === 'vi' ? 1 : 0, own = box.one('house', 'house')?.currency ?? 'USD'
+  const fig = figureOf(ask), l = lang === 'vi' ? 1 : 0
   const dayAt = makeDayCache(zone), bounds = dateBounds(ask.only, today), only = ask.only, through = cameThrough(ask.only?.shop)
   const lk = buildLookups(box, lang), calc = calcOf(ask)
-  const isMoneyFig = fig === 'value' && calc !== 'count'
   const all = box.all('trip'), undone = new Set(all.flatMap((t) => (t.undoes ? [t.undoes] : [])))
-  const batchCost = new Map<string, number>()
-  if (fig === 'value') for (const b of box.all('batch')) if (b.cents !== undefined) batchCost.set(b.id, b.cents)
   const keyFor = (t: Trip, grp: string, dim: string | undefined): string => {
     if (!dim) return ''
     if (dim === 'do') return t.do
@@ -722,8 +723,7 @@ function ofStock(box: Box, ask: Question, zone: string, today: string, lang: Lan
     if (fig === 'in' && t.do !== 'in') continue
     if (fig === 'out' && t.do !== 'out') continue
     const day = t.on || dayAt(t.at), grp = lk.prodGroup(t.row)
-    const cents = t.cents ?? batchCost.get(t.batch) ?? 0
-    const n = fig === 'many' ? 1 : fig === 'value' ? Math.round(t.n * cents) : Math.round(t.n * 1e6)
+    const n = fig === 'many' ? 1 : Math.round(t.n * 1e6)
     const f: Fact = {
       on: { of: 'row', id: t.row },
       name: `${lk.prodName(t.row, t.row)} · ${TRIP_WORDS[t.do]?.[l] ?? t.do}`,
@@ -732,7 +732,6 @@ function ofStock(box: Box, ask: Question, zone: string, today: string, lang: Lan
       keys: ask.by ? [keyFor(t, grp, ask.by)] : [],
       ...(ask.then ? { thenKeys: [keyFor(t, grp, ask.then)] } : {}),
       who: t.by ? [t.by] : [],
-      ...(isMoneyFig ? { currency: own } : {}),
     }
     unfiltered.push(f)
     if (!inBounds(day, bounds)) continue
@@ -743,8 +742,24 @@ function ofStock(box: Box, ask: Question, zone: string, today: string, lang: Lan
     if (only?.state && t.do !== only.state) continue
     facts.push(f)
   }
-  const unit = fig === 'many' || calc === 'count' ? countUnit : fig === 'value' ? moneyUnit(box, only?.currency) : plainUnit
-  return { unit, facts, unfiltered, name: partFor(ask.by), thenName: ask.then ? partFor(ask.then) : undefined, isMoney: isMoneyFig }
+  const unit = fig === 'many' || calc === 'count' ? countUnit : plainUnit
+  return { unit, facts, unfiltered, name: partFor(ask.by), thenName: ask.then ? partFor(ask.then) : undefined, isMoney: false }
+}
+/** What lies on the shelf is worth what is left of it cost, on any day: a sale takes it off, and a move from one store to another changes nothing. */
+function ofWorth(box: Box, ask: Question, today: string, lang: Lang): Raw & { then: (day: string) => Fact[] } {
+  const lk = buildLookups(box, lang), shelves = shelvesOf(box, today), own = box.one('house', 'house')?.currency ?? 'USD', only = ask.only, through = cameThrough(only?.shop)
+  const storeName = (id: string) => (id === WAY ? T(lang, 'Between stores', 'Đang chuyển kho') : shelves.names.get(id) ?? id)
+  const keyFor = (one: Lies, dim: string | undefined) => (dim === 'shop' ? one.store : dim === 'product' ? one.row : dim === 'group' ? lk.prodGroup(one.row) || NONE : NONE)
+  const partFor = (dim: string | undefined) => (key: string): Part => {
+    if (dim === 'shop') return { key, label: storeName(key) }
+    if (!key) return { key, label: T(lang, 'Other', 'Khác') }
+    if (dim === 'group') { const g = lk.groupLabel.get(key); return { key, label: g?.label ?? key, ...(g?.choice ? { choice: g.choice } : {}) } }
+    return { key, label: lk.prodName(key, key) }
+  }
+  const all = (day: string) => shelves.on(day).map((one) => ({ one, fact: { on: { of: 'row', id: one.row }, name: [lk.prodName(one.row, rowName(box, one.row)), shelves.names.size > 1 ? storeName(one.store) : ''].filter(Boolean).join(' · '), n: one.cents, day, keys: ask.by ? [keyFor(one, ask.by)] : [], ...(ask.then ? { thenKeys: [keyFor(one, ask.then)] } : {}), who: [], currency: own } satisfies Fact }))
+  const wanted = (one: Lies) => through(storeName(one.store)) && (!only?.product || one.row === only.product) && (!only?.group || lk.prodGroup(one.row) === only.group) && (!only?.currency || only.currency === own)
+  const then = (day: string): Fact[] => all(day).flatMap(({ one, fact }) => (wanted(one) ? [fact] : [])), now = all(today)
+  return { unit: moneyUnit(box, own), facts: now.flatMap(({ one, fact }) => (wanted(one) ? [fact] : [])), unfiltered: now.map(({ fact }) => fact), name: partFor(ask.by), thenName: ask.then ? partFor(ask.then) : undefined, isMoney: calcOf(ask) !== 'count', then }
 }
 
 function ofTable(box: Box, ask: Question, zone: string, today: string, lang: Lang): Raw {
@@ -790,46 +805,21 @@ function ofTable(box: Box, ask: Question, zone: string, today: string, lang: Lan
 }
 const keysOf = (row: Row, by: Field) => { const value = row.values[by.id], keys = by.type === 'check' ? (value ? ['true'] : []) : [...new Set(list(value))].filter((id) => !by.options || by.options.some((one) => one.id === id)); return keys.length ? keys : [NONE] }
 
+/** Every kind of money some paper is in. */
+const moneysIn = (box: Box, own: string): string[] => [...new Set([own, ...(['bill', 'payment', 'order', 'openingDebt', 'buy', 'drawer', 'transfer'] as const).flatMap((of) => [...new Set((box.all(of) as { currency?: string }[]).map((one) => one.currency || own))])])]
+/** What came in and went out is the cash book, so a sale at the till counts like a paid invoice. What is late or still to come is "Who owes". */
 function ofMoney(box: Box, ask: Question, today: string, lang: Lang): Raw {
   const own = box.one('house', 'house')?.currency ?? 'USD', figure = figureOf(ask), bounds = dateBounds(ask.only, today), only = ask.only
-  const bills = box.all('bill').filter((one) => one.state !== 'draft' && one.state !== 'void')
-  const wanted = (one: Bill) => (figure === 'late' ? one.way === 'in' && one.state === 'sent' && one.due < today : figure === 'coming' ? one.way === 'in' && one.state === 'sent' : one.state === 'paid' && !!one.paid && (figure === 'in' ? one.way === 'in' : figure === 'out' ? one.way === 'out' : true))
-  const some = bills.filter(wanted)
-  const keyFor = (one: Bill, dim: string | undefined): string => {
-    if (figure === 'both') return one.way
-    if (!dim || dim === 'who') return one.who
-    if (dim === 'heap') return one.heap ?? ''
-    if (dim === 'state') return one.state
-    if (dim === 'currency') return one.currency || own
-    return one.who
-  }
   const partFor = (dim: string | undefined) => (key: string): Part => {
     if (figure === 'both') return { key, label: key === 'in' ? T(lang, 'Came in', 'Thu') : T(lang, 'Went out', 'Chi') }
     if (dim === 'heap') return { key, label: key || T(lang, 'Uncategorised', 'Chưa phân loại') }
     return { key, label: key || T(lang, 'Nobody named', 'Chưa có tên') }
   }
-  const facts: Fact[] = [], unfiltered: Fact[] = []
-  for (const one of some) {
-    const day = standsNow(ask) ? one.due : one.paid!, cur = one.currency || own
-    const f: Fact = {
-      on: { of: 'bill', id: one.id },
-      name: [one.who, one.number].filter(Boolean).join(' · '),
-      n: billSum(one).all * (figure === 'left' && one.way === 'out' ? -1 : 1),
-      day,
-      keys: [keyFor(one, ask.by)],
-      ...(ask.then ? { thenKeys: [keyFor(one, ask.then)] } : {}),
-      who: [one.by],
-      currency: cur,
-    }
-    unfiltered.push(f)
-    if (!inBounds(day, bounds)) continue
-    if (only?.who && one.by !== only.who) continue
-    if (only?.currency && cur !== only.currency) continue
-    facts.push(f)
-  }
+  const moneys = only?.currency ? [only.currency] : moneysIn(box, own)
+  const unfiltered = moneys.flatMap((currency) => (standsNow(ask) ? owedFacts(box, ask, currency, owedSince(box, currency, today, today)(today)) : bookFacts(box, ask, currency, bounds)))
   return {
     unit: moneyUnit(box, only?.currency),
-    facts,
+    facts: unfiltered.filter((one) => inBounds(one.day, bounds) && (!only?.who || one.who.includes(only.who))),
     unfiltered,
     order: figure === 'both' ? ['in', 'out'] : undefined,
     name: partFor(ask.by),
@@ -837,9 +827,45 @@ function ofMoney(box: Box, ask: Question, today: string, lang: Lang): Raw {
     isMoney: calcOf(ask) !== 'count',
   }
 }
-
-/** An invoice as it stood when a day was over. */
-const stoodThen = (bill: Bill, day: string, figure: string) => bill.way === 'in' && bill.state !== 'draft' && bill.state !== 'void' && bill.sent <= day && (bill.state !== 'paid' || !bill.paid || bill.paid > day) && (figure === 'coming' || bill.due < day)
+/** The keys of a paper about money, in the splits somebody asked for. */
+const moneyKeys = (ask: Question, of: { who: string; heap?: string; state: string; currency: string }, way?: 'in' | 'out') => {
+  const key = (dim: string | undefined) => (dim === 'heap' ? of.heap ?? NONE : dim === 'state' ? of.state : dim === 'currency' ? of.currency : of.who)
+  return { keys: [figureOf(ask) === 'both' && way ? way : key(ask.by)], ...(ask.then ? { thenKeys: [key(ask.then)] } : {}) }
+}
+function bookFacts(box: Box, ask: Question, currency: string, bounds: { from?: string; until?: string }): Fact[] {
+  const figure = figureOf(ask), all = bookOf(box, currency).rows, rows = new Map(all.map((one) => [one.key, one]))
+  // What was taken back and what takes it back are left out together, as in the book, where one figure holds both. Fallen in two months, each stands in its own.
+  const spanOf = (day: string) => (inBounds(day, bounds) ? (ask.step ? inStretch(day, ask.step) : 'all') : undefined)
+  return all.flatMap((row): Fact[] => {
+    const cents = centsIn(row), way = cents > 0 ? 'in' : 'out', twin = rows.get(row.taken ?? row.takes ?? '')
+    if (!cents || (figure === 'in' && way === 'out') || (figure === 'out' && way === 'in') || (twin && spanOf(twin.day) !== undefined && spanOf(twin.day) === spanOf(row.day))) return []
+    const paid = row.of === 'payment' ? box.one('payment', row.id) : undefined, bill = box.one('bill', row.of === 'bill' ? row.id : paid?.bill), order = box.one('order', paid?.order)
+    const heap = row.heap ?? bill?.heap
+    return [{
+      on: bill ? { of: 'bill', id: bill.id } : order ? { of: 'order', id: order.id } : row.of === 'buy' ? { of: 'buy', id: row.id } : { of: 'person', id: row.by },
+      name: [row.who, row.number].filter(Boolean).join(' · ') || row.words,
+      n: figure === 'left' ? cents : Math.abs(cents),
+      day: row.day,
+      ...moneyKeys(ask, { who: row.who, heap, state: 'paid', currency }, way),
+      who: row.by ? [row.by] : [],
+      currency,
+    }]
+  })
+}
+/** What customers owed when a day was over: all of it, or what was past its day. */
+const owedFacts = (box: Box, ask: Question, currency: string, pieces: ComingPiece[]): Fact[] =>
+  pieces.filter((one) => figureOf(ask) !== 'late' || one.in === 'late').map((one): Fact => {
+    const bill = one.pot.bills[0], order = one.pot.order, old = one.of === 'opening' ? box.one('openingDebt', one.id) : undefined, by = bill?.by ?? order?.whose ?? order?.by ?? old?.by
+    return {
+      on: one.of === 'opening' ? (one.row ? { of: 'row', id: one.row } : { of: 'person', id: by ?? '' }) : { of: one.of, id: one.id },
+      name: [one.who, one.number].filter(Boolean).join(' · '),
+      n: one.owes,
+      ...(one.due ? { day: one.due } : {}),
+      ...moneyKeys(ask, { who: one.who, heap: bill?.heap, state: 'sent', currency }),
+      who: by ? [by] : [],
+      currency,
+    }
+  })
 
 /** Each day a shift touches has its own minutes: midnight is that of the house, and a day may have 23 or 25 hours. */
 export function minutesByDay(shift: Shift, zone: string, now: number): { day: string; minutes: number }[] {
@@ -1024,8 +1050,9 @@ function work(box: Box, ask: Question, now: number): Answer {
   const zone = zoneOf(box), lang = langOf(box), today = dayOf(now, zone), step = ask.step, many = Math.min(400, Math.max(1, ask.many ?? MANY[step ?? 'day'])), calc = calcOf(ask), stands = standsNow(ask), own = box.one('house', 'house')?.currency ?? 'USD'
   // Checklists follow from their rule, so they are asked for so many days back and no more. Twice as many: the time before is compared.
   const back = step ? firstDay(moveStretch(inStretch(today, step), step, -many * 2)) : dayAfter(today, -(ask.many ?? 60))
-  const raw: Raw =
-    ask.of === 'table' ? ofTable(box, ask, zone, today, lang)
+  const lies = ask.of === 'stock' && figureOf(ask) === 'value' ? ofWorth(box, ask, today, lang) : undefined
+  const raw: Raw = lies ? lies
+    : ask.of === 'table' ? ofTable(box, ask, zone, today, lang)
     : ask.of === 'orders' ? ofOrders(box, ask, zone, today, lang)
     : ask.of === 'lines' ? ofLines(box, ask, zone, today, lang)
     : ask.of === 'buyers' ? ofBuyers(box, ask, zone, today, lang)
@@ -1080,13 +1107,10 @@ function work(box: Box, ask: Question, now: number): Answer {
     for (let i = 0; i < facts.length; i += 1) { const d = facts[i]!.day; if (d && d > last) last = d }
     const ahead = ask.of === 'table' && ask.date !== 'made' && last > today ? Math.min(Math.floor(many / 2), stretchesTo(nowIn, inStretch(last, step), step)) : 0
     const keys = Array.from({ length: many }, (_, n) => moveStretch(nowIn, step, ahead - many + 1 + n)), place = new Map(keys.map((key, n) => [key, n]))
-    if (stands && ask.of === 'money') {
-      const cur = sliceUnit.currency ?? own, bills = box.all('bill').filter((one) => (one.currency || own) === cur && (!ask.only?.who || one.by === ask.only.who)), figure = figureOf(ask)
-      const dots = keys.map((key): Dot => {
-        const end = lastDay(key, step), day = end > today ? today : end
-        const list = bills.filter((one) => stoodThen(one, day, figure)).map((one): Fact => ({ on: { of: 'bill', id: one.id }, name: [one.who, one.number].filter(Boolean).join(' · '), n: billSum(one).all, day: one.due, keys: [one.who], who: [one.by], currency: cur }))
-        return { key, label: key, value: valueOf(list, sliceUnit, calc), facts: list }
-      })
+    if (stands && (ask.of === 'money' || lies)) {
+      const cur = sliceUnit.currency ?? primaryCur ?? own, who = ask.only?.who, end = (key: string) => { const day = lastDay(key, step); return day > today ? today : day }
+      const owed = owedSince(box, cur, end(keys[0]!), today), then = lies ? lies.then : (day: string) => owedFacts(box, ask, cur, owed(day)).filter((one) => !who || one.who.includes(who))
+      const dots = keys.map((key): Dot => { const list = end(key) === today ? facts : then(end(key)); return { key, label: key, value: valueOf(list, sliceUnit, calc), facts: list } })
       return { all: evalWhole(facts), inside: facts, dots, lines: [], quiet: quietIn(dots, facts, step) }
     }
     const cells: Fact[][] = keys.map(() => []), inside: Fact[] = []
@@ -1136,9 +1160,9 @@ const NEEDS: Record<Question['of'], Kind[]> = {
   orders: ['order', 'drawer', 'row', 'table', 'person'],
   lines: ['order', 'drawer', 'row', 'table', 'person'],
   buyers: ['order', 'bill', 'buyer', 'payment', 'drawer', 'row', 'table', 'person'],
-  money: ['bill'],
+  money: ['bill', 'payment', 'order', 'openingDebt', 'transit', 'buy', 'drawer', 'transfer', 'tradeIn', 'triOffset', 'entry', 'row'],
   payments: ['payment', 'order', 'bill', 'drawer', 'person'],
-  stock: ['trip', 'batch', 'row', 'table', 'person'],
+  stock: ['trip', 'batch', 'row', 'table', 'person', 'slip'],
   hours: ['shift', 'row', 'person', 'table'],
   customers: ['thread', 'turn', 'person'],
   checks: ['list', 'round', 'person'],
@@ -1199,7 +1223,7 @@ export function moveOf(box: Box, ask: Question, now = Date.now(), year = false):
 
 /** The parts that did most of it, up or down. For an average nobody "did" it, so there it is the parts that differ most. */
 export function because(box: Box, ask: Question, move: Move, now = Date.now()): (Part & { by: number; facts: Fact[] })[] {
-  const table = ask.of === 'table' ? box.one('table', ask.table) : undefined, by = ask.by ?? (table ? partsIn(table)[0]?.id : PARTS[ask.of][ask.of === 'hours' ? 1 : 0]); if (!by || averages(ask) || calcOf(ask) === 'share') return []
+  const table = ask.of === 'table' ? box.one('table', ask.table) : undefined, by = ask.by ?? (table ? partsIn(table)[0]?.id : partsOf(ask.of, ask.figure)[ask.of === 'hours' ? 1 : 0]); if (!by || averages(ask) || calcOf(ask) === 'share') return []
   const split = answerTo(box, { ...ask, by, then: undefined, figure: ask.figure === 'both' ? 'left' : ask.figure, step: undefined, many: ask.of === 'checks' ? 70 : undefined }, now); if (!split) return []
   const id = (one: Fact) => `${one.on.of} ${one.on.id} ${one.day} ${one.name} ${one.n}`, count = (facts: Fact[]) => { const by = new Map<string, number>(); for (const one of facts) by.set(id(one), (by.get(id(one)) ?? 0) + 1); return by }, is = count(move.facts), was = count(move.before)
   return split.dots.map((dot) => { const pick = (some: Map<string, number>) => { const left = new Map(some); return dot.facts.filter((one) => { const key = id(one), many = left.get(key) ?? 0; if (many) left.set(key, many - 1); return many > 0 }) }, sum = (facts: Fact[]) => facts.reduce((n, one) => n + one.n, 0), nowF = pick(is), beforeF = pick(was); return { key: dot.key, label: dot.label, choice: dot.choice, person: dot.person, facts: [...nowF, ...beforeF], by: (sum(nowF) - sum(beforeF)) / split.unit.scale } }).filter((one) => one.by).sort((a, z) => Math.abs(z.by) - Math.abs(a.by)).slice(0, 3)

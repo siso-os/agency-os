@@ -2,9 +2,8 @@
 import { Field, type FieldProps } from '@siso-blocks/bos'
 import { useBox } from '../base/box.ts'
 import type { Goal } from '../base/model.ts'
-import { dayAfter, zoneOf } from '../calendar/times.ts'
 import { words } from '../base/words.ts'
-import { dayOf, gap, inStretch, sayDay, shortly } from './days.ts'
+import { dayOf, gap, inStretch, sayDay, shortly, dayAfter, zoneOf } from './days.ts'
 import type { Standing } from './goals.ts'
 
 const useT = words({ far: 'So far', pace: 'Even pace', like: 'At this speed', goal: 'Goal' }, { far: 'Đến nay', pace: 'Nhịp đều', like: 'Với nhịp này', goal: 'Mục tiêu' })

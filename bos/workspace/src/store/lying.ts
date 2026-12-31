@@ -6,11 +6,11 @@ import type { Box } from '../base/box.ts'
 import type { Batch, Order, Store, StoreSlip } from '../base/model.ts'
 import type { Thing } from '../goods/list.ts'
 import { costNow } from '../stock/goods.ts'
-import { isOver, round3, worth } from '../stock/lots.ts'
+import { isOver, round3, shelfOf, worth } from '../stock/lots.ts'
 import { agedLots, daysFrom } from '../stock/shelf.ts'
-import { flowsOf, isCount } from '../stock/stock.ts'
+import { flowsOf, goodsOf, isCount, levelOf, lotsOf, stockOf } from '../stock/stock.ts'
 import { dayAt, dayKey } from '../fields/values.ts'
-import { mainOf, storeAt } from './stores.ts'
+import { mainOf, storeAt, storesOf, waysOf } from './stores.ts'
 
 /** From so many days on it lies slowly, and from so many it is dead. */
 export const SLOW = 60, DEAD = 90
@@ -96,4 +96,41 @@ export function soldIn(moves: Move[], weeks = 13, today = dayKey(Date.now())): W
     if (at >= 0) out[at]!.n = round3(out[at]!.n - one.n); else if (at >= -weeks) before = round3(before - one.n)
   }
   return { weeks: out, n: round3(out.reduce((sum, one) => sum + one.n, 0)), ...(oldest >= weeks * 14 - 7 ? { before } : {}) }
+}
+
+// ---- what it is worth, store by store and evening by evening
+
+/** On the way from one store to another: in none of them. */
+export const WAY = '…way'
+/** What lies in one store of one thing, and what that cost us. */
+export interface Lies { row: string; /** The store, or the way between two. */ store: string; n: number; cents: number }
+/** Everything that is counted, on any day: each thing is read once, however many days are asked. */
+export function shelvesOf(box: Box, today: string): { names: Map<string, string>; on: (day: string) => Lies[] } {
+  const stores: Store[] = storesOf(box), ways = waysOf(box), at = (place: string) => (ways.has(place) ? WAY : storeAt(stores, place).id)
+  const things = box.all('table').flatMap((table) => (stockOf(table) ? box.all('row').filter((row) => row.table === table.id && !row.bin).map((row) => ({ table, row })) : []))
+  const goods = new Map<string, ReturnType<typeof goodsOf>>(), moves = new Map<string, ReturnType<typeof flowsOf>['gone']>()
+  const once = <T>(kept: Map<string, T>, id: string, read: () => T): T => { let had = kept.get(id); if (had === undefined) kept.set(id, had = read()); return had }
+  return {
+    names: new Map(stores.map((one) => [one.id, one.name])),
+    on: (day) => things.flatMap(({ table, row }): Lies[] => {
+      if (!row.lots) {
+        const cents = costNow(box, table, row); if (!cents) return []
+        const now = levelOf(box, table, row); if (now === undefined) return []
+        const n = day < today ? round3(once(moves, row.id, () => flowsOf(box, table, row, today).gone).reduce((sum, one) => (one.seen > day ? sum - one.n : sum), now)) : now
+        return n > 0 ? [{ row: row.id, store: at(''), n, cents: worth(n, cents) }] : []
+      }
+      const read = () => { const all = once(goods, row.id, () => goodsOf(box, table, row, today)); return shelfOf({ ...all, trips: all.trips.filter((one) => one.on <= day), loose: all.loose?.filter((one) => one.seen <= day), today: day }) }
+      const shelf = day < today ? read() : lotsOf(box, table, row, today), by = new Map<string, Lies>()
+      for (const lot of shelf?.lots ?? []) {
+        // A lot in two stores is cut so that its parts are the lot again, to the last cent.
+        const here = lot.cells.filter((one) => one.left > 0), all = here.reduce((n, one) => n + one.left, 0); let gone = 0, told = 0
+        for (const cell of here) {
+          gone += cell.left; const upTo = Math.round((lot.value * gone) / all), store = at(cell.place), had = by.get(store)
+          if (had) { had.n = round3(had.n + cell.left); had.cents += upTo - told } else by.set(store, { row: row.id, store, n: cell.left, cents: upTo - told })
+          told = upTo
+        }
+      }
+      return [...by.values()].filter((one) => one.cents)
+    }),
+  }
 }

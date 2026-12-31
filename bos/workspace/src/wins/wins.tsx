@@ -7,6 +7,7 @@ import { Living } from '@siso-blocks/bos/cards'
 import { Scenery } from '../base/art.tsx'
 import { Who } from '../agents/face.tsx'
 import { useAll, useBox, useHouse, useMe, useOne, usePeople } from '../base/box.ts'
+import { useHas } from '../modules.tsx'
 import { Ground, Head } from '../base/parts.tsx'
 import { Pop } from '../base/pop.tsx'
 import { Do } from '../base/do.tsx'
@@ -66,9 +67,9 @@ function Wall({ seek }: { seek?: string }) {
   </div>
 }
 function One({ one, fresh }: { one: Good; fresh?: boolean }) {
-  const box = useBox(), t = useT()
+  const box = useBox(), t = useT(), has = useHas()
   if (one.is === 'thanks') return <ThanksCard one={one.one} fresh={fresh} />
-  if (one.is === 'goal') { const is = goalStands(box, one.goal); return <a className="ws-hung-goal" data-fresh={fresh || undefined} href={to('numbers', 'goal', one.goal.id)}><i className="ws-hung-goal-seen"><Living name="win-goal" /></i><span><b>{one.goal.name}</b><small>{is ? is.unit.whole(one.goal.won!.value) : t.reached}<time>{when(one.at)}</time></small></span></a> }
+  if (one.is === 'goal') { const is = goalStands(box, one.goal); const says = <><i className="ws-hung-goal-seen"><Living name="win-goal" /></i><span><b>{one.goal.name}</b><small>{is ? is.unit.whole(one.goal.won!.value) : t.reached}<time>{when(one.at)}</time></small></span></>; return has('numbers') ? <a className="ws-hung-goal" data-fresh={fresh || undefined} href={to('numbers', 'goal', one.goal.id)}>{says}</a> : <div className="ws-hung-goal" data-fresh={fresh || undefined}>{says}</div> }
   const { person } = one
   if (one.is === 'step') return <a className="ws-hung-tree" href={to('people', person.id)}><Living name={treeOf(one.step.after)}><Who person={person} size={56} /><span><b>{firstName(person)}, {one.step.name} {t.here}</b><small>{one.step.gives || when(one.at)}</small></span></Living></a>
   return <a className="ws-hung-who" href={to('wins', 'new', person.id)}>

@@ -1,6 +1,8 @@
 // origin: siso build. Days, weeks and months as keys ("2026-12-23", the Monday of a week, "2026-12"), on the clock of the house's zone.
 import { getLocale, intlLocale } from '@siso-blocks/ui'
 import { dayAfter, dayIn, fromWall, keyOf, wallOf } from '../calendar/times.ts'
+/** The clock of the house, for whoever counts by days. */
+export { dayAfter, zoneOf } from '../calendar/times.ts'
 
 export type Stretch = 'day' | 'week' | 'month'
 const kept = new Map<string, string>()

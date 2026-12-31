@@ -3,12 +3,12 @@
 import { beforeEach, describe, expect, it, vi, afterEach } from 'vitest'
 import { setLocale } from '@siso-blocks/ui'
 import { asksOf } from '../workspace/src/asks.ts'
+import { between, bookOf, sumsOf } from '../workspace/src/cash/book.ts'
 import { Box } from '../workspace/src/base/box.ts'
 import { memorySource } from '../workspace/src/base/browser.ts'
 import type { Held, Person, Row, Rung, Table, Thanks } from '../workspace/src/base/model.ts'
 import { LIST, speak } from '../workspace/src/hands/mcp.ts'
 import { mayWrite } from '../workspace/src/server/sight.ts'
-import { billSum } from '../workspace/src/money/sums.ts'
 import { sample } from '../workspace/src/sample.ts'
 import { shop } from '../workspace/src/sample/shop/open.ts'
 import { happened } from '../workspace/src/story/happened.ts'
@@ -129,12 +129,12 @@ describe('an agent', () => {
   it('sees on its first page who comes to a step soon', () => { const text = say(open(), 'look', {}).body.result.content[0]!.text; expect(text).toContain('## Time here'); expect(LIST.find((one) => one.name === 'say')!.inputSchema.properties).toHaveProperty('thanks') })
   it('and every mark it may use is one the wall can draw', () => { expect(MARKS).toHaveLength(8) })
 })
-it('hangs a goal the made-up shop reached, and its invoices add up to what the card says', async () => {
+it('hangs a goal the made-up shop reached, and the cash book adds up to what the card says', async () => {
   for (const now of [Date.parse('2026-12-30T12:00Z'), Date.parse('2027-03-12T17:30Z')]) {
     const held = await shop({ now }), box = new Box(memorySource(), held as never), hung = goodIn(box, now).flatMap((one) => (one.is === 'goal' ? [one] : []))
     expect(hung).toHaveLength(1)
-    const { goal, at } = hung[0]!, day = new Date(at).toISOString().slice(0, 10), paid = held.bill!.filter((one) => one.way === 'in' && one.state === 'paid' && one.paid && one.paid >= goal.from && one.paid <= day)
+    const { goal, at } = hung[0]!, day = new Date(at).toISOString().slice(0, 10), came = sumsOf(between(bookOf(box).rows, goal.from, day)).in
     expect(at).toBeLessThan(now); expect(goal.won!.value).toBeGreaterThanOrEqual(goal.to)
-    expect(goal.won!.value * 100).toBeCloseTo(paid.reduce((sum, one) => sum + billSum(one).all, 0), 0)
+    expect(goal.won!.value * 100).toBeCloseTo(came, 0)
   }
 })

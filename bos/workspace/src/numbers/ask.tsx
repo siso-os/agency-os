@@ -4,7 +4,7 @@ import { useAll, useBox, useHouse } from '../base/box.ts'
 import type { Calc, Card, Question } from '../base/model.ts'
 import { Pop, PickList, type Pickable } from '../base/pop.tsx'
 import { words } from '../base/words.ts'
-import { calcOf, datesOf, figuresIn, PARTS, partsIn, shopsIn, standsNow } from './facts.ts'
+import { calcOf, datesOf, figuresIn, partsIn, partsOf, shopsIn, standsNow } from './facts.ts'
 import { CALC_WORDS, FIGURE_WORDS, FIGURES, figureOf, PART_WORDS, SOURCE_WORDS } from './names.ts'
 
 const useT = words(
@@ -55,7 +55,7 @@ export function Sentence({ card, onChange }: { card: Pick<Card, 'id' | 'ask'>; o
   const calcs: Pickable[] = CALCS.map((id) => ({ id, label: CALC_WORDS[id][l] }))
   const rawParts = table
     ? partsIn(table).map((one) => ({ id: one.id, label: one.name.toLowerCase() }))
-    : PARTS[ask.of].map((id) => ({ id, label: ask.of === 'money' && id === 'who' ? t.name : PART_WORDS[id]![l] }))
+    : partsOf(ask.of, ask.figure).map((id) => ({ id, label: ask.of === 'money' && id === 'who' ? t.name : PART_WORDS[id]![l] }))
   const parts: Pickable[] = [{ id: '', label: t.whole }, ...rawParts.map((one) => ({ id: one.id, label: `${t.by} ${one.label}` }))]
   const thenParts: Pickable[] = [{ id: '', label: t.noThen }, ...rawParts.filter((one) => one.id !== ask.by).map((one) => ({ id: one.id, label: `${t.cross} ${one.label}` }))]
   const times: Pickable[] = TIMES.map((id) => { const [step, n = ''] = id.split(' '); return { id, label: !id ? t.once : id === 'day 364' ? t.year : t[`${step as 'day' | 'week' | 'month'}s`].replace('{n}', n) } })

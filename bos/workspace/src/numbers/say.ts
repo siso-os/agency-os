@@ -2,13 +2,12 @@
 import type { Box } from '../base/box.ts'
 import type { Alarm, BoardFilter, Calc, Card, Digest, Drawn, Goal, Question, Table, Test } from '../base/model.ts'
 import { fold } from '../base/words.ts'
-import { zoneOf } from '../calendar/times.ts'
 import { fieldBy, pick, tables, Wrong } from '../hands/names.ts'
-import { answerTo, averages, because, calcOf, datesOf, moveOf, PARTS, refuseAsk, shopsIn, withFilter } from './facts.ts'
+import { answerTo, averages, because, calcOf, datesOf, moveOf, partsOf, refuseAsk, shopsIn, withFilter } from './facts.ts'
 import { drawnAs, fits } from './fit.ts'
 import { standingOf } from './goals.ts'
 import { FIGURES, titleOf } from './names.ts'
-import { dayOf, inStretch } from './days.ts'
+import { dayOf, inStretch, zoneOf } from './days.ts'
 
 const OF: Record<string, Exclude<Question['of'], 'table'>> = {
   orders: 'orders',
@@ -121,7 +120,7 @@ export function questionOf(box: Box, told: Told, testsOf: (table: Table) => Test
       ...(compare ? { compare } : {}),
     }
   }
-  const all: readonly string[] = FIGURES[of], parts: readonly string[] = PARTS[of]
+  const all: readonly string[] = FIGURES[of], parts: readonly string[] = partsOf(of, told.figure)
   const figAlias = told.figure && ((of === 'orders' && told.figure === 'net') ? 'total' : (of === 'buyers' && told.figure === 'spend') ? 'spent' : told.figure)
   if (figAlias && !all.includes(figAlias)) throw new Wrong(`${words} has these figures: ${all.join(', ')}.`)
   const mapPart = (raw?: string) => {

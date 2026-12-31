@@ -2,10 +2,9 @@
 import { race } from '@siso-blocks/bos'
 import type { Box } from '../base/box.ts'
 import { newId, type Goal, type Question } from '../base/model.ts'
-import { zoneOf } from '../calendar/times.ts'
 import { isOwner } from '../base/line.ts'
 import { answerTo, averages, standsNow, valueOf, type Fact, type Unit } from './facts.ts'
-import { dayOf, firstDay, gap, inStretch, lastDay, moveStretch } from './days.ts'
+import { dayOf, firstDay, gap, inStretch, lastDay, moveStretch, zoneOf } from './days.ts'
 
 /** `won` reached, `yes` on the way there, `no` not at this speed, `over` its day has passed, `soon` it has not begun. */
 export type Will = 'won' | 'yes' | 'no' | 'over' | 'soon'
