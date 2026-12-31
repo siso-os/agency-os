@@ -14,6 +14,8 @@
   .gd-rows > li.gd-variant > button.gd-separate { width:44px; inline-size:44px; padding:0; }
   .gd-rows > li > button.gd-group { gap:8px; }
   .gd-rows > li > button.gd-group > span:last-child { max-inline-size:38%; }
+  /* From one price to another is too long for one line beside a name: it takes two, and neither is cut. */
+  .gd-rows > li > button.gd-group > span:last-child > b { white-space:normal; text-wrap:balance; }
 }
 @layer app {
   @media(max-width:767px) {

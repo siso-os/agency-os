@@ -292,12 +292,12 @@ export function pickFigureRef(dept: Department, cards: readonly Card[], goals: r
   return null
 }
 
-/** Progress delta sentence from a table/goal figure, returning `null` if unavailable. */
-export function formatDelta(current: number | null, previous: number | null): { text: string; trend: 'up' | 'down' | 'flat' } | undefined {
+/** Progress delta sentence from a table/goal figure, returning `null` if unavailable. `less`: the smaller the better, as with waiting; `trend` says whether it got better. */
+export function formatDelta(current: number | null, previous: number | null, less = false): { text: string; trend: 'up' | 'down' | 'flat' } | undefined {
   if (current === null || previous === null || !Number.isFinite(current) || !Number.isFinite(previous) || previous === 0) return undefined
   const pct = Math.round(((current - previous) / Math.abs(previous)) * 100)
   if (pct === 0) return { text: '0%', trend: 'flat' }
-  return { text: `${pct > 0 ? '+' : ''}${pct}%`, trend: pct > 0 ? 'up' : 'down' }
+  return { text: `${pct > 0 ? '+' : ''}${pct}%`, trend: pct > 0 !== less ? 'up' : 'down' }
 }
 
 /** Counts open tasks owned by members of a department. */

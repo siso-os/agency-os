@@ -78,6 +78,8 @@
   .rm-tile[data-state='busy'] .rm-fig{color:var(--sys-ink)}
   .rm-tile[data-state='needs'] .rm-fig{color:var(--sys-warn-ink,var(--sys-warn))}
   .rm-says{grid-column:2/4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;line-height:1.25;color:var(--sys-ink-muted)}
+  /* Two rooms beside each other on a phone: a name and a figure that do not fit in one line take two, and neither is cut. */
+  @container (max-width:620px){.rm-plate[data-long] .rm-name{grid-column:2/4}.rm-plate[data-long] .rm-fig{grid-column:2/4;justify-self:start}}
   @container (max-width:620px){.rm-building{--rm-gap:10px;gap:12px 10px;padding:10px}.rm-tile{flex:0 0 calc((100% - 10px)/2);padding:6px 2px 8px}.rm-plate{inline-size:100%;padding:5px 8px}}
   @media (max-width:640px){.rm-building{--rm-gap:10px;gap:12px 10px;padding:10px}.rm-tile{flex:0 0 calc((100% - 10px)/2);min-block-size:44px;padding:6px 2px 8px}.rm-plate{inline-size:100%;padding:5px 8px}}
   @media (prefers-reduced-motion: no-preference) {

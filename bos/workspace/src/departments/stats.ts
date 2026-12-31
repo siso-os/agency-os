@@ -7,7 +7,7 @@ import type { Department, Person } from '../base/model.ts'
 import { useSpots } from '../live/live.ts'
 import { useAsks } from '../modules.tsx'
 import { answerTo, valueOf } from '../numbers/facts.ts'
-import { standingOf } from '../numbers/goals.ts'
+import { down, standingOf } from '../numbers/goals.ts'
 import { titleOf } from '../numbers/names.ts'
 import {
   DEPT_ROOM_IDS,
@@ -96,7 +96,7 @@ export function useAllDeptData(): FullDeptData[] {
           const turns = st.turns.slice(-8)
           const prev = turns.length >= 2 ? turns[turns.length - 2]!.value : null
           if (prev !== null) figureLastWeek = st.unit.whole(prev)
-          figureDelta = prev !== null ? formatDelta(st.value, prev) : formatDelta(st.value, st.should > 0 ? st.should : null)
+          figureDelta = formatDelta(st.value, prev !== null ? prev : st.should > 0 ? st.should : null, down(ref.goal))
           const read = turns.flatMap((one) => one.value ?? [])
           if (read.length >= 2 && read.some((one) => one > 0)) {
             figureSeries = read

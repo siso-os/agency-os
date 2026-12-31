@@ -25,7 +25,7 @@ import './snags.css'
 
 const useT = words(
   {
-    title: 'Problems & staff desk', new: 'Report or suggest', more: 'More', none: 'Nothing is waiting here',
+    title: 'Problems & ideas', new: 'Report or suggest', more: 'More', none: 'Nothing is waiting here',
     noneLine: 'Anyone can report a problem or suggest an idea from their menu. Every decision notifies the person who sent it.',
     open: 'open|open', broke: 'broke', on: 'On', times: 'time|times', give: 'Put an agent on it', done: 'It is right again',
     no: 'Decline', back: 'Open it again', tell: 'What came of it, for', send: 'Close it', works: 'is on it', isDone: 'is done',
@@ -38,7 +38,7 @@ const useT = words(
     weekReceived: 'received this week', weekFixed: 'fixed this week', weekTop: 'Top screens', staleWarn: 'reports older than 24h have not been triaged yet',
   },
   {
-    title: 'Sự cố & góp ý nhân viên', new: 'Báo lỗi hoặc góp ý', more: 'Thêm nữa', none: 'Không có mục nào đang chờ',
+    title: 'Sự cố & góp ý', new: 'Báo lỗi hoặc góp ý', more: 'Thêm nữa', none: 'Không có mục nào đang chờ',
     noneLine: 'Ai cũng có thể báo lỗi hoặc gửi ý tưởng từ trình đơn cá nhân. Mọi quyết định đều báo lại cho người gửi.',
     open: 'đang mở|đang mở', broke: 'bị lỗi', on: 'Ở', times: 'lần|lần', give: 'Giao cho trợ lý', done: 'Đã sửa xong',
     no: 'Từ chối', back: 'Mở lại', tell: 'Kết quả, báo cho', send: 'Đóng lại', works: 'đang xử lý', isDone: 'đã xong',

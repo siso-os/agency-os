@@ -1,6 +1,6 @@
 // origin: siso build, on a partner's rules. Keep the active tab as the return destination while a post or its editor is open.
 import { useMemo, useState } from 'react'
-import { ArrowLeft, ChevronRight, Link2, PencilLine } from 'lucide-react'
+import { ArrowLeft, ChevronRight, Link2, Plus } from 'lucide-react'
 import { TabPanel, Tabs } from '@siso-blocks/bos/desk'
 import { useAll } from '../base/box.ts'
 import { DoLink } from '../base/do.tsx'
@@ -36,7 +36,7 @@ export default function Posts({ path: [at, id] }: { path: string[] }) {
   const wayTo = (stand: Stand) => { const all = pitches.filter((each) => standOf(each, now) === stand); return all.length === 1 ? to('posts', 'at', all[0]!.id) : to('posts', 'all', stand) }
   return (
     <div className="ws-sheet ws-mk">
-      <Head title={t.title}>{!may ? null : tab === 'links' ? <DoLink icon={<Link2 aria-hidden="true" />} label={c.newLink} href={to('posts', 'links', 'new')} /> : <DoLink icon={<PencilLine aria-hidden="true" />} label={t.write} href={to('posts', 'new')} />}</Head>
+      <Head title={t.title}>{!may ? null : tab === 'links' ? <DoLink icon={<Link2 aria-hidden="true" />} label={c.newLink} href={to('posts', 'links', 'new')} /> : <DoLink icon={<Plus aria-hidden="true" />} label={t.write} href={to('posts', 'new')} />}</Head>
       <Tabs label={t.title} value={tab} onValueChange={(value) => turn(value as Tab)} items={[{ value: 'week', label: t.calendar }, { value: 'all', label: t.all, ...(asks ? { count: asks } : {}) }, { value: 'numbers', label: t.numbers }, { value: 'links', label: c.links }, ...(may ? [{ value: 'pages', label: t.pages }] : [])]}>
         <TabPanel value="week">
           {failed || due ? <p className="ws-mk-says">{failed ? <a href={wayTo('failed')} data-wrong="">{failed === 1 ? t.failedOne : fill(t.failed, { n: failed })}<ChevronRight aria-hidden="true" /></a> : null}{due ? <a href={wayTo('due')}>{due === 1 ? t.dueOne : fill(t.due, { n: due })}<ChevronRight aria-hidden="true" /></a> : null}</p> : null}

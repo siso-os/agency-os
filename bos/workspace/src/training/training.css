@@ -12,6 +12,8 @@
   .ws-training code { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
   .ws-training :is(button, select, label:has(input[type=checkbox])) { min-block-size: var(--sys-control-lg); }
   .ws-training :is(button, th, td) { white-space: normal; }
+  /* On a phone the name stands over the sheet already. */
+  @media (max-width: 767.98px) { .ws-training > header > h1 { display: none; } .ws-training > header > .training-line { inline-size: 100%; justify-content: flex-start; } }
   .training-line {
     display: flex;
     align-items: center;

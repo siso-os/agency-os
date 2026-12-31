@@ -40,6 +40,8 @@ import { countedSafe, moneyOf } from './money.ts'
 import { papersOf } from './papers.ts'
 import { questsOf } from './quests.ts'
 import { coachOf } from './coach.ts'
+import { trainingShop } from './training.ts'
+import { departmentsShop } from './departments.ts'
 import { buyerTable, makerTable, team } from './people.ts'
 import type { Around } from './shapes.ts'
 import { askedOf, unpricedIn, waitingOf } from './waiting.ts'
@@ -151,7 +153,7 @@ The photos are from the Amazon Berkeley Objects dataset, licence CC BY 4.0. Cred
   const made = { ...lettered, ...makingOf(lettered as Held, { now, start: year.start, lang, currency }) }
   const crewed = withCrew({ ...made, ...greeted(made, now), tag: tagsIn(made.row ?? [], now, currency), steps: [...pricedOf(reckoned, year, currency), ...again(alive, now, lang)].sort((a, z) => a.at - z.at) }, now, { weeks: 51, room: 'office' })
   const played = questsOf(crewed, now, lang), coached = coachOf(crewed, now, lang)
-  return { ...crewed, ...played, ...coached, file: [...(crewed.file ?? []), ...played.file!] }
+  return { ...crewed, ...played, ...coached, ...trainingShop(crewed, now, lang), ...departmentsShop(crewed, now, lang), file: [...(crewed.file ?? []), ...played.file!] }
 }
 
 /** What the crew did by hand this week again and again: every new customer marked as a private one, and the same words in a room each morning. */

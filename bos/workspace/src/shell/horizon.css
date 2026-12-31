@@ -83,6 +83,10 @@ button.ws-ask svg[data-ask] { inline-size: 22px; block-size: 22px; }
   .ws-horizon-title:empty, .ws-horizon-title:not(:empty) + strong, .ws-horizon-title p,
   .ws-horizon-actions:not(:empty) + .ws-horizon-search { display: none; }
   .ws .ws-horizon-head :is(h1, strong) { font: var(--sys-weight-display) var(--sys-text-3xl)/1.16 var(--sys-font-display); letter-spacing: -.02em; }
+  /* Beside the way back there is less room for a name. */
+  .ws .ws-horizon-head .ws-return ~ :is(.ws-horizon-title, strong), .ws .ws-horizon-head .ws-return ~ .ws-horizon-title h1 { font-size: var(--sys-text-2xl); }
+  /* A long name is not cut: it stands smaller, on two lines where it must. */
+  .ws .ws-horizon-head :is(h1, .ws-horizon-title:empty + strong)[data-long] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; white-space: normal; text-wrap: balance; font-size: var(--sys-text-xl); }
   .ws-horizon-head :is(.ws-return,.ws-horizon-search,.ws-do,[data-more-menu]) { display: inline-grid; place-items: center; flex: none; background: none; box-shadow: none; color: white; border: 0; padding: 0; min-inline-size: 44px; block-size: 44px; }
   .ws-horizon-head .ws-return { margin-inline-start: -14px; }
   .ws-horizon-head [data-more-menu] { border: none !important; background: none !important; box-shadow: none; }

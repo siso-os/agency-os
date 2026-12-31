@@ -1,6 +1,6 @@
 // Review movements by fund and date, record adjustments, and handle supplier payment requests.
 import { useState } from 'react'
-import { Landmark, Pencil, Store, Calculator, Wallet } from 'lucide-react'
+import { Landmark, Plus, Store, Calculator, Wallet } from 'lucide-react'
 import { Drawer, TabPanel, Tabs, periodDays } from '@siso-blocks/bos/desk'
 import { useBox } from '../base/box.ts'
 import { NotHere } from '../base/nothing.tsx'
@@ -41,7 +41,7 @@ export default function Cash({ path }: { path: string[] }) {
   const late = bills.filter(b => b.late && !b.asked).length
   const tabs = openTabs([{ label: t.book, value: 'book' }, { label: t.pay, value: 'pay', count: late || undefined }], tab, { pay: !!useClosed(['bill'], true) && !bills.length })
   return <div className="ws-sheet ws-work">
-    <Bar title={t.title} say={t.more} act={suppliers ? undefined : { label: t.write, icon: <Pencil aria-hidden="true" />, run: show('write') }} more={[
+    <Bar title={t.title} say={t.more} act={suppliers ? undefined : { label: t.write, icon: <Plus aria-hidden="true" />, run: show('write') }} more={[
       { id: 'opening', label: t.opening, icon: <Wallet aria-hidden="true" />, onSelect: show('opening') },
       ...(book.now ? [{ id: 'safe', label: t.countSafe, icon: <Calculator aria-hidden="true" />, onSelect: show('safe') }] : []),
       { id: 'bank', label: t.bank, icon: <Landmark aria-hidden="true" />, render: <a href={to('money', 'bank')} /> },

@@ -12,7 +12,7 @@ export interface BuildingRoom {
   room: RoomId
   people?: number
   state: RoomState
-  figure: string
+  figure?: string
   says?: string
 }
 
@@ -65,7 +65,7 @@ export function Building({ rooms, onOpen, label = 'Company building', className 
             <span className="rm-stage" aria-hidden="true">
               <Room room={item.room} people={item.people ?? 2} state={item.state} />
             </span>
-            <span className="rm-plate">
+            <span className="rm-plate" data-long={`${item.name}${item.figure ?? ''}`.length > 13 ? '' : undefined}>
               <span className="rm-dot" aria-hidden="true" />
               <span className="rm-name">{item.name}</span>
               <span className="rm-fig">{item.figure}</span>

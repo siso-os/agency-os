@@ -199,6 +199,8 @@ describe('live status, late tasks, asks, wins, and figures', () => {
     expect(formatCount(0)).toBe('0')
     expect(formatDelta(12, 10)).toEqual({ text: '+20%', trend: 'up' })
     expect(formatDelta(8, 10)).toEqual({ text: '-20%', trend: 'down' })
+    // Waiting: the less the better.
+    expect([formatDelta(12, 10, true), formatDelta(8, 10, true), formatDelta(10, 10, true)]).toEqual([{ text: '+20%', trend: 'down' }, { text: '-20%', trend: 'up' }, { text: '0%', trend: 'flat' }])
     expect(formatDelta(null, 10)).toBeUndefined()
     expect(formatDelta(5, 0)).toBeUndefined()
   })
