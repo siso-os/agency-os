@@ -2,7 +2,7 @@
 import type { CSSProperties } from "react";
 import { ChevronRight } from "lucide-react";
 import { t } from "../../lib/i18n.ts";
-import { foreign, type Lang } from "../../lib/now.ts";
+import { foreign, shop, type Lang } from "../../lib/now.ts";
 import type { CardProduct, PromiseCard, ShellData } from "../../lib/shell.ts";
 import { GRID_GAP, RAIL_SNAP } from "../cards/card-look.ts";
 import { ProductCard } from "../cards/product-card.tsx";
@@ -16,7 +16,9 @@ import { Photo } from "../product/photo.tsx";
 import { ArrowRow } from "../shell/arrow-row.tsx";
 import { BrandTile } from "../shell/brand-tile.tsx";
 import { GLAZE_URL, SHOP_SALE, SHOP_SILKS } from "@siso-blocks/bos/marks/shop";
-import { srcOf } from "../../lib/images.ts";
+import { srcOf, widthsOf } from "../../lib/images.ts";
+import { Ground } from "../kit/ground.tsx";
+import { StageGround, standOf } from "../kit/stage.tsx";
 import type { brandTiles, dealsView, heroOf, PairTab, panelsOf } from "./home-data.ts";
 const PANEL = "rounded-block bg-card p-3 shadow-card lg:p-6", GO = "inline-flex min-h-9 items-center gap-1 rounded-full bg-card px-4 text-[length:var(--text-sm-px)] font-semibold text-brand transition-transform duration-150 [@media(hover:hover)]:hover:translate-x-0.5";
 const ROW = `relative -mx-4 flex list-none gap-2 overflow-x-auto scroll-px-4 px-4 pb-1 [scrollbar-width:none] ${RAIL_SNAP} max-lg:mask-r-from-[calc(100%-2rem)] max-lg:after:block max-lg:after:w-8 max-lg:after:shrink-0 max-lg:after:content-[''] lg:mx-0 lg:px-0`;
@@ -104,17 +106,21 @@ export function Seen({ lang, cards }: { lang: Lang; cards: CardProduct[] }) {
   );
 }
 export function DealBanner({ lang, deals }: { lang: Lang; deals: Deals_ }) {
+  const { art } = shop().set, gift = srcOf(art?.gift);
   return (
     <section aria-label={t(lang, "onSaleN", { n: deals.count })} className="wrap mt-(--section) lg:mt-(--section-lg)" data-section="banner">
       <a href={deals.all} className="group/ban relative block overflow-hidden rounded-block bg-brand-deep text-cream shadow-card no-underline">
-        <img src={SHOP_SILKS.band.src} srcSet={SHOP_SILKS.band.srcSet} sizes="100vw" width={SHOP_SILKS.band.width} height={SHOP_SILKS.band.height} alt="" loading="lazy" decoding="async" className="pointer-events-none absolute inset-0 size-full object-cover" style={{ filter: GLAZE_URL }} />
+        <Ground own={art?.band} kit={SHOP_SILKS.band} />
         <span aria-hidden="true" className="sh-band-scrim pointer-events-none absolute inset-0" />
         <span className="relative flex items-center gap-3 pr-2 lg:gap-5 lg:pr-4">
           <span className="flex min-h-[112px] min-w-0 flex-1 flex-col items-start justify-center gap-1 py-4 pl-5 lg:min-h-[144px] lg:pl-8">
             <span className="text-[length:var(--text-sm-px)] font-semibold text-cream lg:text-[length:var(--text-base-px)]">{t(lang, "onSaleN", { n: deals.count })}</span>
-            <span className="font-display text-xl font-bold leading-tight text-cream lg:text-3xl">{t(lang, "upTo", { n: deals.most })}</span>
+            <span className={cn("font-display font-bold leading-none", gift ? "text-[1.75rem] text-gold lg:text-[2.75rem]" : "text-xl leading-tight text-cream lg:text-3xl")}>{t(lang, "upTo", { n: deals.most })}</span>
             <span className={cn(GO, "mt-1.5")}>{t(lang, "seeNow")}<ChevronRight aria-hidden="true" className="size-4" /></span>
           </span>
+          {gift ? (
+            <img src={gift} srcSet={widthsOf(gift)} sizes="(min-width: 1024px) 560px, 60vw" alt="" loading="lazy" decoding="async" className="sh-gift pointer-events-none w-auto max-w-[56%] shrink-0 self-end object-contain object-bottom" style={{ aspectRatio: art?.giftShape }} />
+          ) : (<>
           <span className="flex shrink-0 items-center gap-1.5 max-lg:[&>*:nth-child(n+3)]:hidden md:gap-2.5 max-sm:hidden">
             {deals.photos.slice(0, 3).map((one, idx) => (
               <span key={one} className={cn("grid size-14 place-items-center overflow-hidden rounded-card bg-card p-1.5 shadow-pop transition-transform duration-200 md:size-[76px] md:p-2", idx % 2 === 1 && "md:-translate-y-1 [@media(hover:hover)]:group-hover/ban:translate-y-0")}>
@@ -123,6 +129,7 @@ export function DealBanner({ lang, deals }: { lang: Lang; deals: Deals_ }) {
             ))}
           </span>
           <img src={SHOP_SALE.src} srcSet={SHOP_SALE.srcSet} sizes="(min-width: 1024px) 310px, 200px" width={SHOP_SALE.width} height={SHOP_SALE.height} alt="" loading="lazy" decoding="async" className="pointer-events-none h-[80px] w-auto shrink-0 self-center object-contain sm:h-[104px] lg:-my-2 lg:h-[158px]" style={{ filter: GLAZE_URL }} />
+          </>)}
         </span>
       </a>
     </section>
@@ -166,12 +173,10 @@ export function Deals({ lang, deals }: { lang: Lang; deals: Deals_ }) {
   );
 }
 function Banner({ lang, tab }: { lang: Lang; tab: PairTab }) {
-  const hasPhoto = !!srcOf(tab.photo), stage = tab.stage.src;
+  const hasPhoto = !!srcOf(tab.photo);
   return (
     <a href={tab.href} className="group/pb relative isolate flex min-h-[126px] items-center justify-between gap-3 overflow-hidden rounded-block bg-brand-deep text-cream no-underline lg:row-span-2 lg:min-h-0 lg:flex-col lg:items-stretch lg:justify-between" data-banner>
-      {typeof stage === "string"
-        ? <img src={stage} alt="" loading="lazy" decoding="async" className="pointer-events-none absolute inset-0 size-full object-cover" />
-        : <img src={stage.src} srcSet={stage.srcSet} sizes="(min-width: 1024px) 560px, 100vw" width={stage.width} height={stage.height} alt="" loading="lazy" decoding="async" className="pointer-events-none absolute inset-0 size-full object-cover" style={{ objectPosition: stage.at ?? "50% 80%" }} />}
+      <StageGround stage={tab.stage} sizes="(min-width: 1024px) 560px, 100vw" />
       <span aria-hidden="true" className="sh-stage-scrim pointer-events-none absolute inset-0" />
       <span className="relative z-10 flex min-w-0 max-w-[62%] flex-1 flex-col items-start gap-1 p-4 lg:max-w-none lg:flex-none lg:p-5">
         <span className="text-xs font-semibold text-cream">{t(lang, "items", { n: tab.count })}</span>
@@ -179,7 +184,7 @@ function Banner({ lang, tab }: { lang: Lang; tab: PairTab }) {
         <span className={cn(GO, "mt-2.5")}>{t(lang, "explore")}<ChevronRight aria-hidden="true" className="size-4" /></span>
       </span>
       {hasPhoto && (
-        <span className="sh-cutout relative z-10 mr-3 grid h-[102px] w-[118px] shrink-0 place-items-end max-lg:ml-auto lg:absolute lg:inset-x-2 lg:bottom-[var(--stand)] lg:mr-0 lg:h-[220px] lg:w-auto lg:place-items-center" style={{ "--stand": `${(typeof stage === "string" ? undefined : stage.stand) ?? 2}%` } as CSSProperties}>
+        <span className="sh-cutout relative z-10 mr-3 grid h-[102px] w-[118px] shrink-0 place-items-end max-lg:ml-auto lg:absolute lg:inset-x-2 lg:bottom-[var(--stand)] lg:mr-0 lg:h-[220px] lg:w-auto lg:place-items-center" style={{ "--stand": `${standOf(tab.stage)}%` } as CSSProperties}>
           <Photo photo={tab.photo} alt="" sizes="(min-width: 1024px) 216px, 118px" className="max-h-full max-w-full object-contain transition-[transform] duration-200 ease-out [@media(hover:hover)]:group-hover/pb:scale-105" />
         </span>
       )}
@@ -243,8 +248,8 @@ export function Panels({ lang, items }: { lang: Lang; items: ReturnType<typeof p
               {typeof one.picture === "string"
                 ? <span className="pointer-events-none absolute inset-0"><Photo photo={one.picture} fit="cover" alt="" sizes="(min-width: 768px) 420px, 84vw" /></span>
                 : <img src={one.picture.src} srcSet={one.picture.srcSet} sizes="(min-width: 768px) 420px, 84vw" width={one.picture.width} height={one.picture.height} alt="" loading="lazy" decoding="async" className="pointer-events-none absolute inset-0 size-full object-cover" />}
-              <span aria-hidden="true" className="sh-why-scrim pointer-events-none absolute inset-0" />
-              <span className="relative z-10 flex max-w-[68%] flex-col gap-1.5 p-4 lg:p-6">
+              <span aria-hidden="true" className="sh-why-scrim pointer-events-none absolute inset-0" data-dark={one.dark} />
+              <span className={cn("relative z-10 flex flex-col gap-1.5 p-4 lg:p-6", one.dark ? "max-w-[58%]" : "max-w-[68%]")}>
                 <strong className="font-display text-lg font-bold leading-tight text-cream lg:text-xl" lang={foreign(lang)}>{one.title}</strong>
                 {one.note && <span className="text-xs leading-relaxed text-cream lg:text-sm" lang={foreign(lang)}>{one.note}</span>}
               </span>

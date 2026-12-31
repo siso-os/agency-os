@@ -4,7 +4,7 @@ import type { Field, Lang, Row, Table } from '../../base/model.ts'
 import { COLOURS, GROUPS, LINES, MADE, say, type Both } from './words.ts'
 
 /** One thing as `goods.json` holds it. Price in whole dollars, size in centimetres, weight in kilos. */
-export interface Family { id: string; name: Both; line: string; group: string; price: number; made: string[]; say: Both; colours: string[]; cm?: [number, number, number]; kg?: number; /** What stands in place of each of its colours, for goods that are not of this shop: things by themselves, with nothing to choose between them. */ each?: Own[] }
+export interface Family { id: string; /** Stands in front on its shelf. */ first?: true; name: Both; line: string; group: string; price: number; /** What it was, where that was said by hand. */ was?: number; made: string[]; say: Both; colours: string[]; cm?: [number, number, number]; kg?: number; /** What stands in place of each of its colours, for goods that are not of this shop: things by themselves, with nothing to choose between them. */ each?: Own[] }
 export interface Own { name: string; price: number; brand: string; say: string; made: string[] }
 /** One thing in one colour, with what the year needs to know of it. Money in the smallest coin. */
 export interface Item { id: string; family: Family; own?: Own; colour: string; name: string; price: number; /** On the marketplace, a little less. */ market: number; was?: number; cost: number; code: string; pack: number; low: number; from: string }
@@ -28,7 +28,7 @@ export function itemsOf(goods: Family[], { currency, lang, random }: { currency:
     return family.colours.map((colour, at) => {
       n += 1
       const own = family.each?.[at], price = own?.price ?? family.price
-      return { id: `${family.id}-${colour}`, family, ...(own ? { own } : {}), colour, name: own ? own.name : family.colours.length > 1 ? `${say(lang, family.name)}, ${say(lang, [COLOURS[colour]![0], COLOURS[colour]![1]]).toLowerCase()}` : say(lang, family.name), price: coins(price, currency), market: coins(Math.max(1, Math.round(price * .95)), currency), ...(off ? { was: coins(Math.round(price * 1.2), currency) } : {}), cost: coins(price * share, currency), code: ean(`952110${String(n).padStart(6, '0')}`), pack: price < 30 ? 12 : price < 100 ? 6 : price < 300 ? 2 : 1, low: price < 30 ? 6 : price < 100 ? 4 : price < 300 ? 2 : 1, from: '' }
+      return { id: `${family.id}-${colour}`, family, ...(own ? { own } : {}), colour, name: own ? own.name : family.colours.length > 1 ? `${say(lang, family.name)}, ${say(lang, [COLOURS[colour]![0], COLOURS[colour]![1]]).toLowerCase()}` : say(lang, family.name), price: coins(price, currency), market: coins(Math.max(1, Math.round(price * .95)), currency), ...(family.was ? { was: coins(family.was, currency) } : off ? { was: coins(Math.round(price * 1.2), currency) } : {}), cost: coins(price * share, currency), code: ean(`952110${String(n).padStart(6, '0')}`), pack: price < 30 ? 12 : price < 100 ? 6 : price < 300 ? 2 : 1, low: price < 30 ? 6 : price < 100 ? 4 : price < 300 ? 2 : 1, from: '' }
     })
   })
 }
@@ -65,8 +65,8 @@ export function tableOf(items: Item[], { lang, currency, pictures, by, start, pl
   const rows = items.map((one, n): Row => {
     const { family, own } = one, due = coming.get(one.id), made = list.format((own?.made ?? family.made).map((each) => say(lang, MADE[each]!)))
     return {
-      id: one.id, table: TABLE, order: n + 1, by, at: start, made: start, lots: { by: 'first', ...lots }, ...(due ? { coming: { ...due, by } } : {}),
-      values: { name: one.name, picture: pictureOf(pictures, one.id), group: family.group, price: shown(one.price, currency), ...(one.was ? { was: shown(one.was, currency) } : {}), market: shown(one.market, currency), cost: shown(one.cost, currency), here: { n: levels.get(one.id) ?? 0, on: lots.on, at: lots.at, by }, low: one.low, pack: one.pack, ...(own ? {} : { colour: one.colour }), made: made[0]!.toUpperCase() + made.slice(1), ...(family.cm ? { size: `${family.cm.join(' × ')} cm` } : {}), ...(family.kg ? { weight: `${number.format(family.kg)} kg` } : {}), brand: own?.brand ?? LINES[family.line]!, family: own ? one.id : family.id, code: codeFor(items, n), from: [one.from], place, about: own?.say ?? say(lang, family.say), online: !offline(n), listed: listed(n) },
+      id: one.id, table: TABLE, order: family.first ? (n + 1) / 1000 : n + 1, by, at: start, made: start, lots: { by: 'first', ...lots }, ...(due ? { coming: { ...due, by } } : {}),
+      values: { name: one.name, picture: pictureOf(pictures, one.id), group: family.group, price: shown(one.price, currency), ...(one.was ? { was: shown(one.was, currency) } : {}), market: shown(one.market, currency), cost: shown(one.cost, currency), here: { n: levels.get(one.id) ?? 0, on: lots.on, at: lots.at, by }, low: one.low, pack: one.pack, ...(own ? {} : { colour: one.colour }), made: made[0]!.toUpperCase() + made.slice(1), ...(family.cm ? { size: `${family.cm.join(' × ')} cm` } : {}), ...(family.kg ? { weight: `${number.format(family.kg)} kg` } : {}), brand: own?.brand ?? LINES[family.line]!, family: own ? one.id : family.id, code: codeFor(items, n), from: [one.from], place, about: own?.say ?? say(lang, family.say), online: family.first || !offline(n), listed: listed(n) },
     }
   })
   return { table, rows }

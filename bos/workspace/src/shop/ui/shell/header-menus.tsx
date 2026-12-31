@@ -128,8 +128,9 @@ export const CountPart = () => {
   const { count } = basketOf();
   return <span data-part="count" data-cart-count hidden={!count} className={cn("h-[20px] min-w-[20px] rounded-full bg-gold px-[5px] text-center text-[length:var(--text-xs-px)] font-semibold leading-[20px] text-brand-deep")}>{count || ""}</span>;
 };
-const cartSays = (data: ShellData) => { const { count } = basketOf(); return count ? t(data.lang, "cartWithCount", { n: count }) : t(data.lang, "cart"); };
-export function CartLink({ data, always = false }: { data: ShellData; always?: boolean }) {
+type ToCart = Pick<ShellData, "cartHref" | "lang">;
+const cartSays = (data: ToCart) => { const { count } = basketOf(); return count ? t(data.lang, "cartWithCount", { n: count }) : t(data.lang, "cart"); };
+export function CartLink({ data, always = false }: { data: ToCart; always?: boolean }) {
   return (
     <a href={data.cartHref} data-cart-link aria-label={cartSays(data)} data-says={t(data.lang, "cartWithCount", { n: "#" })}
       className={cn("relative grid size-[48px] shrink-0 place-items-center rounded-control bg-card no-underline", !always && "lg:hidden")}>

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // A figure says what it is, and every place that shows it says the same: what an order comes to beside whether it is paid, and what a customer owes now
-// beside what they ordered and have not paid yet. Read off the drawn pages of the sample shop, with its orders W1530 (paid) and T1520 (not paid, not out).
+// beside what they ordered and have not paid yet. Read off the drawn pages of the sample shop, with one order from the web that is paid (PAID) and one of a trade customer that is not paid and not out (OPEN).
 import { act, createElement as h, type ReactNode } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { ToastProvider, setLocale } from '@siso-blocks/ui'
@@ -21,7 +21,8 @@ import { exact } from '../workspace/src/till/said.ts'
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} })
-// The sample shop is made from the clock and the zone: at this minute, in this one, W1530 and T1520 are the two orders the complaint was about.
+// The sample shop is made from the clock, the zone and its goods. The complaint was about two orders of it, W1530 and T1520 that day: they are looked for
+// by what they are, so another product in the shop does not lose them.
 const NOW = Date.parse('2026-12-30T06:57:00Z'), TODAY = '2026-12-30', zoneWas = process.env.TZ
 const held = {} as Record<Lang, Held>
 beforeAll(async () => { process.env.TZ = 'UTC'; for (const lang of ['en', 'vi'] as const) held[lang] = await shop({ now: NOW, house: { lang, currency: 'USD' } }) as Held; return () => { process.env.TZ = zoneWas } })
@@ -40,7 +41,14 @@ async function type(el: HTMLElement, value: string, field = 'input') {
   const input = el.querySelector<HTMLInputElement>(field)!
   await act(async () => { input.focus(); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, value); input.dispatchEvent(new Event('input', { bubbles: true })); await new Promise((ok) => setTimeout(ok, 400)) })
 }
-const numbered = (box: Box, number: string): Order => { const one = box.all('order').find((each) => each.number === number); if (!one) throw new Error(`${number} is not in the sample shop`); return one }
+type Kind = 'PAID' | 'OPEN'
+const orderThat = (box: Box, kind: Kind): Order => {
+  const till = tillOf(box), owed = owedOf(box, 'USD', TODAY), all = box.all('order').filter((one) => one.currency === 'USD' && one.row).sort((a, z) => z.at - a.at), of = (row: string) => all.filter((one) => one.row === row && one.state !== 'draft' && one.state !== 'cancelled' && till.order(one).owes > 0)
+  const one = all.find((each) => { const pot = till.order(each); return kind === 'PAID' ? each.number.startsWith('W') && each.state === 'over' && pot.worth > 0 && pot.owes === 0
+    // Not out, nothing asked for it, and the only thing its customer has to pay.
+    : each.number.startsWith('T') && (each.state === 'confirmed' || each.state === 'ready') && pot.owes > 0 && pot.owes === pot.worth && !pot.bills?.length && !owed.byRow.get(each.row!)?.owes && of(each.row!).length === 1 })
+  if (!one) throw new Error(`no order is ${kind} in the sample shop`); return one
+}
 const rowWith = (el: HTMLElement, words: string) => [...el.querySelectorAll<HTMLElement>('article.kit-thing, tr, [role="row"], li, [role="option"]')].filter((one) => one.textContent?.includes(words)).at(-1)
 
 const SAYS = {
@@ -50,20 +58,20 @@ const SAYS = {
 
 describe.each(['en', 'vi'] as const)('the order list (%s)', (lang) => {
   const says = SAYS[lang]
-  it('W1530 is paid, and the list says so under what it comes to', async () => {
-    const box = boxOf(lang), order = numbered(box, 'W1530'), pot = tillOf(box).order(order)
+  it('one that is paid is said to be, under what it comes to', async () => {
+    const box = boxOf(lang), order = orderThat(box, 'PAID'), pot = tillOf(box).order(order)
     expect([pot.worth > 0, pot.owes]).toEqual([true, 0])
-    const el = await draw(box, lang, h(OrdersList, {})); await type(el, 'W1530')
+    const el = await draw(box, lang, h(OrdersList, {})); await type(el, order.number)
     const heads = [...el.querySelectorAll('.ws-sale-sum .sr-only, th, [role="columnheader"]')].map((one) => one.textContent?.trim())
     expect(heads).toContain(says.total); expect(heads).not.toContain(says.wrong)
-    const row = rowWith(el, 'W1530')!
+    const row = rowWith(el, order.number)!
     expect(row.textContent).toContain(exact(pot.worth, 'USD')); expect(row.querySelector('[data-pays]')?.textContent).toBe(says.paid)
   })
-  it('T1520 is not paid, and the list says how much is to pay', async () => {
-    const box = boxOf(lang), pot = tillOf(box).order(numbered(box, 'T1520')), el = await draw(box, lang, h(OrdersList, {})); await type(el, 'T1520')
+  it('one that is not paid says how much is to pay', async () => {
+    const box = boxOf(lang), order = orderThat(box, 'OPEN'), pot = tillOf(box).order(order), el = await draw(box, lang, h(OrdersList, {})); await type(el, order.number)
     expect(pot.owes).toBeGreaterThan(0)
-    const said = rowWith(el, 'T1520')!.querySelector('[data-pays]')?.textContent ?? ''
-    expect(rowWith(el, 'T1520')!.textContent).toContain(exact(pot.worth, 'USD'))
+    const said = rowWith(el, order.number)!.querySelector('[data-pays]')?.textContent ?? ''
+    expect(rowWith(el, order.number)!.textContent).toContain(exact(pot.worth, 'USD'))
     expect(said).toBe(pot.owes === pot.worth ? says.toPay : exact(pot.owes, 'USD') + ' ' + says.toPay)
   })
 })
@@ -80,10 +88,10 @@ async function customerFacts(list: HTMLElement, who: string) {
   return factsIn(beside)
 }
 
-describe.each(['en', 'vi'] as const)('what the customer of T1520 owes (%s)', (lang) => {
+describe.each(['en', 'vi'] as const)('what the customer of an open order owes (%s)', (lang) => {
   const says = SAYS[lang]
   it('is the same two facts in the list, on their page and in the picker', async () => {
-    const box = boxOf(lang), order = numbered(box, 'T1520'), sum = exact(tillOf(box).order(order).owes, 'USD')
+    const box = boxOf(lang), order = orderThat(box, 'OPEN'), sum = exact(tillOf(box).order(order).owes, 'USD')
     expect(owedOf(box, 'USD', TODAY).byRow.get(order.row!)?.owes ?? 0).toBe(0)
     const seen: Record<string, Record<string, string>> = {}
     const list = await draw(box, lang, h(Customers, { path: [] })); await type(list, order.who, '.ws-cust-part input')
@@ -96,9 +104,9 @@ describe.each(['en', 'vi'] as const)('what the customer of T1520 owes (%s)', (la
     expect(seen.page.now).toContain(exact(0, 'USD')); expect([seen.list.now, seen.picker.now]).toEqual([undefined, undefined])
   })
   it('once its invoice is out it is owed now, once, and no longer ahead', async () => {
-    const box = boxOf(lang), order = numbered(box, 'T1520'), owes = tillOf(box).order(order).owes
+    const box = boxOf(lang), order = orderThat(box, 'OPEN'), owes = tillOf(box).order(order).owes
     const said = async () => { const list = await draw(box, lang, h(Customers, { path: [] })); await type(list, order.who, '.ws-cust-part input'); return await customerFacts(list, order.who) }
-    box.put('bill', { id: 'b-t1520', way: 'in', number: 'INV-T1520', order: order.id, who: order.who, row: order.row, lines: order.lines.map(({ id, words, count, price }) => ({ id, words, count, price })), tax: '0', currency: 'USD', sent: TODAY, due: '2027-01-13', state: 'sent', by: 'nora', at: NOW } as Bill)
+    box.put('bill', { id: 'b-open', way: 'in', number: 'INV-OPEN', order: order.id, who: order.who, row: order.row, lines: order.lines.map(({ id, words, count, price }) => ({ id, words, count, price })), tax: '0', currency: 'USD', sent: TODAY, due: '2027-01-13', state: 'sent', by: 'nora', at: NOW } as Bill)
     const facts = await said()
     expect(facts.now).toContain(exact(owes, 'USD')); expect(facts.ahead).toBeUndefined()
     expect(owedOf(box, 'USD', TODAY).byRow.get(order.row!)?.owes).toBe(owes)
@@ -115,7 +123,7 @@ describe('the rule itself, over the whole sample shop', () => {
     expect(new Map([...stands].flatMap(([row, all]) => { const n = all.get('USD')?.ahead; return n ? [[row, n] as const] : [] }))).toEqual(ahead)
   })
   it('never adds one currency to another', () => {
-    const box = boxOf('en'), order = numbered(box, 'T1520'), was = tillOf(box).order(order).owes
+    const box = boxOf('en'), order = orderThat(box, 'OPEN'), was = tillOf(box).order(order).owes
     box.put('order', { ...order, id: 'o-eur', number: 'T9001', currency: 'EUR' })
     const mine = standsOf(box, TODAY).get(order.row!)!
     expect([mine.get('USD')?.ahead, mine.get('EUR')?.ahead]).toEqual([was, was])

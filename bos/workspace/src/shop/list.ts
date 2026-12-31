@@ -1,6 +1,6 @@
 // origin: siso build. A list of goods as somebody narrowed it down: which makers, which prices, only what is here, in which order, and what
 // they typed. All of it stands in the address, so a list can be sent to somebody and the way back leads to it. Pure: no page, no server.
-export { found, search } from './search.ts'
+export { found, matchBrands, matchShelves, search } from './search.ts'
 import { offOf, type Product } from './goods.ts'
 
 export const SORTS = ['', 'up', 'down', 'save'] as const

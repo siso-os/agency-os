@@ -4,7 +4,8 @@ import { fold } from '../../base/fold.ts'
 import { SHOP_BANNERS, SHOP_ROOMS, SHOP_STAGES, type ResponsivePic, type ShopBannerKind, type ShopRoomKind, type ShopRoomPics, type ShopStageKind } from '@siso-blocks/bos/pictures/shop'
 import { own, type Lang } from './now.ts'
 import type { PromiseCard } from './shell.ts'
-import type { Scene, Shopfront } from '../settings.ts'
+import type { Group } from '../goods.ts'
+import type { Scene, Shopfront, Stage } from '../settings.ts'
 
 /** Check whether any English or Vietnamese word/phrase appears as whole words in `text`.
  * When `text` carries Vietnamese diacritics, compare NFC-lowercased letters so "Kế toán" never matches "kệ".
@@ -36,8 +37,8 @@ export function roomKindFor(scene: Pick<Scene, 'id' | 'title'>): ShopRoomKind | 
 }
 
 /** Room backdrop for a scene: house's own `Scene.picture` / `pictureEvening` first, else matched kit room, else null (plain wall). */
-export function roomPicsFor(scene: Pick<Scene, 'id' | 'title' | 'picture' | 'pictureEvening'>): { day: ResponsivePic | string; evening?: ResponsivePic | string; own: boolean } | null {
-  if (scene.picture) return { day: scene.picture, ...(scene.pictureEvening ? { evening: scene.pictureEvening } : {}), own: true }
+export function roomPicsFor(scene: Pick<Scene, 'id' | 'title' | 'picture' | 'pictureEvening' | 'pictureNight'>): { day: ResponsivePic | string; evening?: ResponsivePic | string; night?: string; own: boolean } | null {
+  if (scene.picture) return { day: scene.picture, ...(scene.pictureEvening ? { evening: scene.pictureEvening, ...(scene.pictureNight ? { night: scene.pictureNight } : {}) } : {}), own: true }
   const kind = roomKindFor(scene)
   if (!kind) return null
   const kit: ShopRoomPics = SHOP_ROOMS[kind]
@@ -63,11 +64,14 @@ export function stageKindFor(name: string): ShopStageKind {
 }
 
 /** Category panel stage: house's own category picture first (keyed by id or slug), else keyword-matched neutral stage, else `stage-plain`. */
-export function stagePicFor(name: string, ownPicture?: string | null): { src: string | ResponsivePic; own: boolean; kind: ShopStageKind | 'own' } {
-  if (ownPicture?.trim()) return { src: ownPicture.trim(), own: true, kind: 'own' }
+export type StagePic = { src: string | (Partial<ResponsivePic> & { src: string }); own: boolean; kind: ShopStageKind | 'own' }
+export function stagePicFor(name: string, ownPicture?: string | Stage | null): StagePic {
+  if (typeof ownPicture === 'string' ? ownPicture.trim() : ownPicture?.url) return { src: typeof ownPicture === 'string' ? ownPicture.trim() : { src: ownPicture!.url, stand: ownPicture!.stand }, own: true, kind: 'own' }
   const kind = stageKindFor(name)
   return { src: SHOP_STAGES[kind], own: false, kind }
 }
+/** The stage of one shelf: the one the house keeps for it, for the shelf it lies on, or the one its name asks for. */
+export const stageOf = (group: Pick<Group, 'id' | 'slug' | 'name'>, over?: Pick<Group, 'id' | 'slug'>, own: Shopfront['stagePictures'] = {}): StagePic => stagePicFor(group.name, own[group.id] ?? own[group.slug] ?? (over && (own[over.id] ?? own[over.slug])))
 
 export type WhyBannerItem = {
   id: string
@@ -76,6 +80,7 @@ export type WhyBannerItem = {
   picture: string | ResponsivePic
   href: string | null
   own: boolean
+  dark?: true
 }
 
 const WHY_KINDS: readonly ShopBannerKind[] = ['why-made', 'why-brought', 'why-shown', 'why-back']
@@ -101,6 +106,7 @@ export function whyBannersFor(lang: Lang, set: Pick<Shopfront, 'panels'>, promis
       picture: one.picture,
       href: one.href ? toHref(one.href.replace(/^\/+/, '')) : null,
       own: true,
+      ...(one.dark ? { dark: true as const } : {}),
     }))
   if (custom.length) return custom
   if (promises.length < 3) return []

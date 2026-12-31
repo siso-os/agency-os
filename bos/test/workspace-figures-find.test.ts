@@ -11,6 +11,7 @@ import type { Held, Lang } from '../workspace/src/base/model.ts'
 import Customers from '../workspace/src/customers/customers.tsx'
 import { needToday } from '../workspace/src/customers/today.tsx'
 import { ModulesContext } from '../workspace/src/modules.tsx'
+import { owedOf } from '../workspace/src/order-rules/pay.ts'
 import { shop } from '../workspace/src/sample/shop/open.ts'
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -55,7 +56,8 @@ describe.each(['en', 'vi'] as const)('finding who rings (%s)', (lang) => {
     expect(row.textContent).toContain('Osprey Studio'); expect(row.querySelector('.kit-thing-line')?.textContent).toBe(phone); expect(row.querySelector('.kit-thing-brief')?.textContent?.startsWith(phone)).toBe(true)
   })
   it('says who owes hides somebody, and looks among all of them with one press', async () => {
-    const { el } = await draw(lang), who = 'Osprey Studio', only = [...el.querySelectorAll<HTMLElement>('.kit-segmented button')].find((one) => one.textContent?.startsWith(lang === 'en' ? 'Owe now' : 'Đang nợ'))!
+    // Anybody who owes nothing now, whatever the sample sold them.
+    const { box, el } = await draw(lang), owed = owedOf(box, 'USD', '2026-12-30').byRow, who = String(box.all('row').find((one) => one.table === 'customers' && String(one.values.name).endsWith(' Studio') && !owed.get(one.id)?.owes)!.values.name), only = [...el.querySelectorAll<HTMLElement>('.kit-segmented button')].find((one) => one.textContent?.startsWith(lang === 'en' ? 'Owe now' : 'Đang nợ'))!
     await act(async () => { only.click() }); await type(el, who); expect(found(el)).toHaveLength(0); expect(away(only)).toBe(false)
     const all = [...el.querySelectorAll<HTMLElement>('button')].find((one) => one.textContent === (lang === 'en' ? 'Look among all customers' : 'Tìm trong tất cả khách hàng'))!
     await act(async () => { all.click() }); expect(found(el)[0]?.textContent).toContain(who)

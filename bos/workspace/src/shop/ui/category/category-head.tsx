@@ -4,8 +4,10 @@ import { makeKey, makeSize } from "../../../base/make.tsx";
 import { offOf, type Product } from "../../goods.ts";
 import { t } from "../../lib/i18n.ts";
 import { foreign, shop } from "../../lib/now.ts";
+import type { StagePic } from "../../lib/scenery.ts";
 import { toCard, type ShellData } from "../../lib/shell.ts";
 import { cn } from "../kit/cn.ts";
+import { StageGround } from "../kit/stage.tsx";
 import { Photo } from "../product/photo.tsx";
 import { ChooseByPanel } from "./choose-by-panel.tsx";
 import type { ChooseBy, ListView } from "./list-data.ts";
@@ -14,7 +16,7 @@ const TABLET_COLS: Record<number, string> = { 1: "md:grid-cols-1", 2: "md:grid-c
 const LAPTOP_COLS: Record<number, string> = { 1: "lg:grid-cols-1", 2: "lg:grid-cols-1", 3: "lg:grid-cols-2", 4: "lg:grid-cols-2", 5: "lg:grid-cols-3", 6: "lg:grid-cols-3", 7: "lg:grid-cols-4", 8: "lg:grid-cols-4" };
 const TILE = "grid h-11 min-w-0 place-items-center rounded-card bg-card px-1 text-center text-sm font-semibold leading-tight text-ink no-underline shadow-card hover:shadow-pop md:h-14 lg:h-auto lg:text-base aria-[current=true]:bg-tint aria-[current=true]:text-brand aria-[current=true]:shadow-[inset_0_0_0_1.5px_var(--color-brand)]";
 /** `all`: every thing of this category, before anybody narrowed it down. */
-export function CategoryHead({ view, all, title, own, choose, shell }: { view: ListView; all: Product[]; title: string; /** The name is written by the house, in its own language. */ own: boolean; choose: ChooseBy | null; shell: ShellData }) {
+export function CategoryHead({ view, all, title, own, choose, shell, stage }: { view: ListView; all: Product[]; title: string; /** The name is written by the house, in its own language. */ own: boolean; choose: ChooseBy | null; shell: ShellData; stage: StagePic }) {
   const lang = view.lang, sale = all.filter((one) => one.state !== "out" && offOf(one.price, one.was) > 0), pick = [...sale, ...all].find((one) => one.photos.length), tiles = view.brands.slice(0, 8);
   const words = sale.length < all.length ? t(lang, "onSaleN", { n: sale.length }) : t(lang, "upTo", { n: Math.max(0, ...sale.map((one) => offOf(one.price, one.was))) }), name = own ? foreign(lang) : undefined;
   return (
@@ -24,11 +26,9 @@ export function CategoryHead({ view, all, title, own, choose, shell }: { view: L
         <span className="ml-1 whitespace-nowrap text-sm text-mute lg:text-base" aria-live="polite" data-part="title-count">{t(lang, "items", { n: view.count })}</span>
       </div>
       {all.length > 1 && <div className={cn("mt-3 grid gap-2 lg:gap-3", tiles.length > 0 && "lg:grid-cols-2")}>
-        <div className="relative isolate flex h-[108px] items-center overflow-hidden rounded-card bg-brand-deep text-cream shadow-card lg:h-[168px]" data-banner>
-          <svg className="pointer-events-none absolute inset-0 size-full" viewBox="0 0 640 170" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
-            <circle cx="560" cy="85" r="136" fill="var(--sys-surface)" fillOpacity="0.06" />
-            <path d="M260 170C360 105 470 120 560 45S620 20 640 24V170H260Z" fill="var(--sys-action)" fillOpacity="0.28" />
-          </svg>
+        <div className="relative isolate flex h-[108px] items-center overflow-hidden rounded-card bg-brand-deep text-cream shadow-card lg:h-[196px]" data-banner>
+          <StageGround stage={stage} strip sizes="(min-width: 1024px) 640px, 100vw" />
+          <span aria-hidden="true" className="sh-head-scrim pointer-events-none absolute inset-0" />
           <div className="relative min-w-0 flex-1 pl-4 lg:pl-7">
             {shell.tagline && <p className="m-0 truncate text-xs lg:text-sm">{shell.tagline}</p>}
             <p aria-hidden="true" className="m-0 truncate text-xl font-semibold leading-tight lg:line-clamp-2 lg:whitespace-normal lg:text-balance lg:text-3xl" lang={name}>{title}</p>
@@ -40,8 +40,8 @@ export function CategoryHead({ view, all, title, own, choose, shell }: { view: L
             )}
           </div>
           {pick && (
-            <span className="relative mr-2.5 grid size-[84px] shrink-0 place-items-center overflow-hidden rounded-card bg-card p-1.5 shadow-pop lg:mr-4 lg:size-[132px] lg:p-2">
-              <Photo photo={toCard(lang, pick).photo} sizes="200px" alt="" eager />
+            <span className="sh-cutout sh-stands relative mr-2 grid h-[100px] w-[116px] shrink-0 place-items-end self-end lg:mr-6 lg:h-[178px] lg:w-[230px]">
+              <Photo photo={toCard(lang, pick).photo} sizes="230px" alt="" eager className="max-h-full max-w-full object-contain object-bottom" />
             </span>
           )}
         </div>

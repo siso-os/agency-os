@@ -22,13 +22,16 @@ export interface Link { id: string; label: Said; href: string; group?: 'about' |
 /** One thing that can stand on a spot: a row that is sold. `wide`: how wide it stands in the room, in centimetres; without it, it is in the
  *  picture of the room already, and only a sign points at it. `cut`: which part of its photo it fills (left, top, width, height, in hundredths), and
  *  `shape`: how wide that photo is for its height, when it is not a square. */
-export interface Stand { row: string; wide?: number; cut?: [number, number, number, number]; shape?: number }
+export interface Stand { row: string; wide?: number; cut?: [number, number, number, number]; shape?: number
+  /** A picture of the thing alone, on nothing: it stands in the room as it is, and `shape` is that picture's own. */ alone?: string }
 /** A place in the room, and what could stand there. `x`: its middle, `y`: its foot above the lower edge, both in hundredths of the picture. What
  *  `hangs` comes from the ceiling. What is written first stands furthest back. */
-export interface Spot { id: string; name: Said; x: number; y?: number; hangs?: boolean; /** On the wall: it casts no shadow on the floor. */ wall?: boolean; /** It shines when the lights are on. */ glows?: boolean; things: Stand[] }
+export interface Spot { id: string; name: Said; x: number; /** Its middle on a phone, where things stand bigger. */ xSmall?: number; y?: number; hangs?: boolean; /** On the wall: it casts no shadow on the floor. */ wall?: boolean; /** It shines when the lights are on. */ glows?: boolean; /** It gives a little steam when it is put down. */ steams?: boolean; things: Stand[] }
+/** Optional small game in the room: pick three real things under a round sum. */
+export interface SceneGame { spots?: string[]; title?: Said }
 /** A room whose things can be bought. Without a `picture` its wall and floor are drawn in the colours of the house. `across`: how many
  *  centimetres of wall one sees. `sets`: what stands where, ready made; the first one stands there when somebody comes in. */
-export interface Scene { id: string; title: Said; picture?: string; /** Optional evening photo for the light switch; without it the day photo dims. */ pictureEvening?: string; across: number; spots: Spot[]; sets?: { id: string; name: Said; with: Record<string, string> }[]; off?: boolean }
+export interface Scene { id: string; title: Said; picture?: string; /** Optional evening photo for the light switch; without it the day photo dims. */ pictureEvening?: string; /** The same room at night. With it the day goes by as the room fills: a full one stands in the evening light. */ pictureNight?: string; /** What stands here stands on a worktop: it shows a little in the stone. */ worktop?: true; across: number; /** And on a phone. */ acrossSmall?: number; spots: Spot[]; sets?: { id: string; name: Said; with: Record<string, string> }[]; game?: SceneGame; off?: boolean }
 export const CARDS = ['framed', 'gallery', 'editorial', 'row'] as const
 export type CardLook = (typeof CARDS)[number]
 /** What its first page is made of, from top to bottom. */
@@ -36,10 +39,15 @@ export const HOME = ['top', 'seen', 'banner', 'tiles', 'deals', 'rooms', 'groups
 export type HomePart = (typeof HOME)[number]
 
 /** A photo panel on the first page (a story, collection or reason to buy from this shop). */
-export interface Panel { id: string; title: Said; note?: Said; picture: string; href?: string }
+export interface Panel { id: string; title: Said; note?: Said; picture: string; /** It is dark at the left, where the words stand, and needs hardly any shade from us. */ dark?: true; href?: string }
 /** A website the house has already, that stands in front instead of this shop: its first page in each language, and what comes after that for one thing, the
  *  basket and the checkout. What is not said has no button. */
 export interface OwnWeb { at: Said; thing?: string; basket?: string; checkout?: string }
+/** A photo things stand on, and how far up it they stand, in parts of its height. */
+export interface Stage { url: string; stand?: number }
+/** Pictures made for this house alone, in its own colours: the ground of the sale, what lies on it, and the ground of the foot. Left out, those of the kit
+ *  stand there in the colours of the house. `giftShape`: how wide it is for its height. */
+export interface Art { band?: string; /** Alone, on nothing. */ gift?: string; giftShape?: number; foot?: string }
 export interface Shopfront {
   own?: OwnWeb
   availability?: import('./availability.ts').Policy & { reviewed: string }
@@ -67,8 +75,8 @@ export interface Shopfront {
   /** The widths its pictures are there in, where their addresses end with one of them (`cup-800.webp`): a small screen then asks for a small one. */ sizes?: number[]
   card?: CardLook; /** So many goods beside each other on a wide screen. */ across?: 3 | 4 | 5 | 6; /** The colour of the bar on top. */ bar?: 'brand' | 'ink' | 'plain'
   home?: { id: HomePart; off?: boolean }[]; scenes?: Scene[]; /** Searches it offers before anybody types. */ popular?: string[]
-  /** Photo panels on the first page, shown only when the house adds them. */ panels?: Panel[]
-  /** Optional house photo for a category panel, keyed by group id or slug. */ stagePictures?: Record<string, string>
+  /** Photo panels on the first page, shown only when the house adds them. */ panels?: Panel[]; art?: Art
+  /** Optional house photo behind a shelf's name, keyed by group id or slug. */ stagePictures?: Record<string, string | Stage>
   /** One maker's own front instead of the big one: its first page and the page of each thing (`brand/`). */
   brand?: { on: boolean; front: Front }
 }

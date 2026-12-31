@@ -29,6 +29,8 @@ import { dayIn } from '../calendar/times.ts'
 import { nextTurn } from '../goods-prices/deals.ts'
 import { cartLive } from '../shop/cart-live.ts'
 import { cutLive, cutOut } from '../shop/cut-live.ts'
+import { gameLive } from '../shop/game-live.ts'
+import { fitMoneyRow, pictureFileName, pictureLive, placePieces, wrapLines } from '../shop/picture.ts'
 import { acceptShare, byCode, readShare, basketOf, mostShown, MOST_LINES, putIn, readCart, sealOf, writeCart } from '../shop/lib/cart.ts'
 import { money, stateText, t } from '../shop/lib/i18n.ts'
 import { productHref } from '../shop/lib/shell.ts'
@@ -97,7 +99,7 @@ export function openShop({ keep, box, inTurn, beside, body, ours, pictures = asy
   const css = `${fonts}${tokens}${looks}${sheetCss}`, ownCss = `${fonts}body{margin:0}${brandCss}${tellCss}${itemCss}`, worn = new Map<string, Clothes>()
   function clothesAt(base: string): Clothes {
     const had = worn.get(base); if (had) return had
-    const js = `${spoken(trouble)}('/in/trouble',${MOST_TROUBLE});${spoken(live)}(${JSON.stringify(base)});${spoken(cutLive)}(${spoken(cutOut)})`, ownJs = `${js};${spoken(brandLive)}()`, put = (text: string, kind: 'css' | 'js') => `${base}/a/${nameFor(text)}.${kind}`
+    const js = `${spoken(trouble)}('/in/trouble',${MOST_TROUBLE});${spoken(live)}(${JSON.stringify(base)});${spoken(cutLive)}(${spoken(cutOut)});${spoken(gameLive)}();${spoken(pictureLive)}(${spoken(placePieces)},${spoken(wrapLines)},${spoken(fitMoneyRow)},${spoken(pictureFileName)})`, ownJs = `${js};${spoken(brandLive)}()`, put = (text: string, kind: 'css' | 'js') => `${base}/a/${nameFor(text)}.${kind}`
     const cartScript = `;${spoken(cartLive)}(${spoken(readShare)})`, cartUrl = put(js + cartScript, 'js'), ownCart = put(ownJs + cartScript, 'js')
     const giftScript = `;${spoken(giftLive)}(${spoken(checkGiftFile)},${MAX_GIFT_FILE})`, giftUrl = put(js + giftScript, 'js'), ownGift = put(ownJs + giftScript, 'js')
     const names = { css: put(css, 'css'), js: put(js, 'js') }, brand = { css: put(ownCss, 'css'), js: put(ownJs, 'js') }, prose = put(proseCss, 'css')

@@ -5,7 +5,7 @@ export { CORNERS, FACES, FRAMES, GLOWS, ICONS, LETTERS, LOOKS, MODES, SHEETS, SH
 export { actOf, colourOf, contrast, frameOf, inOklch, hexFrom, hexOf, lchOf, lookFor, wearLook, worn, wornTag, type Lch, type Rest } from './own-look.ts'
 export { faceDress } from './faces.ts'
 export { LogoMark, onFrame } from './logo-mark.tsx'
-export { isLogo, isWord, logoTag, squareOf, type Logo, type LogoOn } from './logo.ts'
+export { isLogo, isWord, logoTag, seenOn, squareOf, type Logo, type LogoOn } from './logo.ts'
 export { AGENCY_ICON, drawIcon, iconStamp, pictureOf, unnamed, type IconAs, type IconOf } from './app-icon.ts'
 export { logoFrom } from './logo-from.ts'
 export { coloursIn, nightOf, readLogo, type LogoSeen, type Pixels } from './read-logo.ts'

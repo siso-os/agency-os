@@ -2,7 +2,7 @@
 import { far } from '../base/alike.ts'
 import { fold } from '../base/fold.ts'
 import { vietnameseKeys } from '../../packages/vn-keys.ts'
-import type { Goods, Product } from './goods.ts'
+import type { Goods, Group, Product } from './goods.ts'
 import type { Lang } from './lib/now.ts'
 import type { Shopfront } from './settings.ts'
 
@@ -110,3 +110,41 @@ export function search(goods: Goods, q: string, lang: Lang = 'en', settings?: Sh
 }
 
 export const found = (goods: Goods, q: string) => search(goods, q).items
+
+/** Matching shelves (categories) for quick search suggestions, prefix matches first. */
+export function matchShelves(goods: Pick<Goods, 'groups'>, q: string, limit = 4): Group[] {
+  const tokens = words(q.slice(0, 120))
+  if (!tokens.length) return []
+  const query = tokens.join(' ')
+  return goods.groups
+    .flatMap((group) => {
+      const name = words(group.name), joined = name.join(' ')
+      const ok = tokens.every((tok) => name.some((w) => w.startsWith(tok)) || joined.includes(tok))
+      if (!ok) return []
+      const rank = joined === query ? 3 : joined.startsWith(query) ? 2 : name.some((w) => w.startsWith(tokens[0]!)) ? 1 : 0
+      return [{ group, rank }]
+    })
+    .sort((a, b) => b.rank - a.rank || b.group.products.length - a.group.products.length || a.group.name.localeCompare(b.group.name))
+    .slice(0, limit)
+    .map((hit) => hit.group)
+}
+
+/** Matching makers (brands) for quick search suggestions, prefix matches first. */
+export function matchBrands(goods: Pick<Goods, 'products'>, q: string, limit = 4): { name: string; n: number }[] {
+  const tokens = words(q.slice(0, 120))
+  if (!tokens.length) return []
+  const query = tokens.join(' ')
+  const counts = new Map<string, number>()
+  for (const one of goods.products) if (one.brand) counts.set(one.brand, (counts.get(one.brand) ?? 0) + 1)
+  return [...counts]
+    .flatMap(([name, n]) => {
+      const parts = words(name), joined = parts.join(' ')
+      const ok = tokens.every((tok) => parts.some((w) => w.startsWith(tok)) || joined.includes(tok))
+      if (!ok) return []
+      const rank = joined === query ? 3 : joined.startsWith(query) ? 2 : parts.some((w) => w.startsWith(tokens[0]!)) ? 1 : 0
+      return [{ name, n, rank }]
+    })
+    .sort((a, b) => b.rank - a.rank || b.n - a.n || a.name.localeCompare(b.name))
+    .slice(0, limit)
+    .map(({ name, n }) => ({ name, n }))
+}

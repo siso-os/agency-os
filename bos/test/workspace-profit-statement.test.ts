@@ -55,8 +55,8 @@ describe('the year of the made-up shop', () => {
   beforeAll(async () => { const { shop } = await import('../workspace/src/sample/shop/open.ts'), start = await shop({ now: at('2026-12-24', 15) }); all = world(((start as { held?: Held }).held ?? start) as Held); seen = piecesOf(all, earnedOf(all), bookOf(all), costsOf(all), '2026-12-24') }, 60_000)
   it('profit, drawers, bank, what is owed and what lies on the shelves agree to the cent', () => {
     const bridge = bridgeOf(all, seen, '2026-12-24')!; expect(bridge.off).toBe(0)
-    // What a freight bill leaves over when it is shared among pieces has a line of its own: a few cents, never more.
-    expect(Math.abs(bridge.shared)).toBeLessThan(10); expect(bridge.stock).toBe(seen.earned.stock - seen.earned.first)
+    // What a freight bill leaves over when it is shared among pieces has a line of its own: less than a cent for each purchase, however much the shop buys.
+    expect(Math.abs(bridge.shared)).toBeLessThan(all.all('buy').filter((one) => one.state === 'in').length); expect(bridge.stock).toBe(seen.earned.stock - seen.earned.first)
   })
   it('the months add up to the year, line by line', () => {
     const year = of('2026'), whole = statementOf(seen.pieces, year, step(year, -1), yearBefore(year)), months = monthsIn(year).map((one) => statementOf(seen.pieces, one, step(one, -1), yearBefore(one)))

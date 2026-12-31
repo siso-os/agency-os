@@ -12,7 +12,7 @@ import { write } from '../../docs/write.ts'
 import { appsShop } from './apps.ts'
 import { aroundOf } from './around.ts'
 import { foundOf } from './found.ts'
-import { frontOf } from './front.ts'
+import { frontOf, logoAt, OWN } from './front.ts'
 import { helpOf } from './help.ts'
 import { hiringOf } from './hiring.ts'
 import { newsOf } from './news.ts'
@@ -74,7 +74,7 @@ export async function shop(options: ShopAsked = {}): Promise<Start> {
     },
     ...options.house,
   } }
-  const { year, around, rate } = await shopYear(asked), { now, start, held } = year, lang = asked.house?.lang ?? 'en', currency = asked.house?.currency ?? 'USD', t = (en: string, vi: string) => say(lang, [en, vi]), name = asked.house?.name ?? 'Hearth & Loam', by = 'nora', at = (day: number, hour: number, minute = 0) => Math.min(now, midnight(now, day) + hour * HOUR + minute * MINUTE)
+  const { year, around, rate } = await shopYear(asked), { now, start, held } = year, lang = asked.house?.lang ?? 'en', currency = asked.house?.currency ?? 'USD', t = (en: string, vi: string) => say(lang, [en, vi]), name = asked.house?.name ?? OWN.name, dressed = name === OWN.name && (asked.house?.look ?? OWN.look) === OWN.look && !asked.goods, by = 'nora', at = (day: number, hour: number, minute = 0) => Math.min(now, midnight(now, day) + hour * HOUR + minute * MINUTE)
   const products = tableOf(year.items, { lang, currency, pictures: asked.pictures ?? '', by: 'mai', start, place: say(lang, STORES.back), levels: year.levels, coming: year.coming, lots: { on: dayOf(start), at: start } }), customers = buyerTable(year.buyers, { lang, currency, by, start }), suppliers = makerTable({ lang, by, start }), people = [...team(lang, (job) => PEOPLE.find((one) => one.name === job)?.url), ...comers(lang, now)], empty = bare({ lang, currency }), tasks = empty.table![0]!
   // A customer was last touched when they last bought something.
   const lately = new Map(held.order.map((one) => [one.row, one.steps.at(-1)!.at] as const)), row = [...newIn(thinned(products.rows, year.items), now, lang), ...twiceIn(products.rows, year.now, lang), ...customers.rows.map((one) => ({ ...one, at: lately.get(one.id) ?? one.at })), ...suppliers.rows]
@@ -107,7 +107,7 @@ export async function shop(options: ShopAsked = {}): Promise<Start> {
 [ ] Open an order and take one thing back
 [ ] See what has to be ordered
 ## Where the pictures are from
-The photos are from the Amazon Berkeley Objects dataset, licence CC BY 4.0. Credit for the images: Amazon.com. We trimmed them, set them on white and made them smaller. The names, prices and lines beside them are made up.`, `! action Lightbulb | ${name} là cửa hàng giả định. Cứ xem, sửa, thử thoải mái.
+The photos are from the Amazon Berkeley Objects dataset, licence CC BY 4.0. Credit for the images: Amazon.com. We trimmed them, set them on white and made them smaller. The kitchen in the web shop and its newest things were drawn for this example. The names, prices and lines beside them are made up.`, `! action Lightbulb | ${name} là cửa hàng giả định. Cứ xem, sửa, thử thoải mái.
 ## Ở đây có gì
 - Hai cửa hàng, một kho và một trang web, cùng một năm hoạt động
 - 900 đơn hàng tại quầy, trên web, qua sàn và từ khách sỉ
@@ -117,16 +117,16 @@ The photos are from the Amazon Berkeley Objects dataset, licence CC BY 4.0. Cred
 [ ] Mở một đơn hàng và nhận trả lại một món
 [ ] Xem món nào cần đặt thêm
 ## Hình ảnh lấy từ đâu
-Ảnh lấy từ bộ dữ liệu Amazon Berkeley Objects, giấy phép CC BY 4.0. Nguồn ảnh: Amazon.com. Chúng tôi đã cắt gọn, đặt lên nền trắng và thu nhỏ. Tên, giá và dòng hàng đi kèm đều là giả định.`)) }]
+Ảnh lấy từ bộ dữ liệu Amazon Berkeley Objects, giấy phép CC BY 4.0. Nguồn ảnh: Amazon.com. Chúng tôi đã cắt gọn, đặt lên nền trắng và thu nhỏ. Căn bếp trong cửa hàng web và các món mới nhất được vẽ riêng cho ví dụ này. Tên, giá và dòng hàng đi kèm đều là giả định.`)) }]
   /** The stores by the name their goods lie under. */
   const stores = { stores: [{ id: say(lang, STORES.back), name: say(lang, STORES.back), main: true as const, line: '9 Foundry Yard, Wexmoor' }, { id: say(lang, STORES.shop), name: say(lang, STORES.shop), line: '4 Mill Lane, Wexmoor' }, { id: say(lang, STORES.second), name: say(lang, STORES.second), line: '21 Quayside, Wexmoor' }] }
-  const base: House = { ...empty.house![0]!, name, mark: 'Store', ground: 'first-light-harbour', line: t('Things for the home', 'Đồ dùng cho ngôi nhà'), look: 'moss', places: [...empty.house![0]!.places, '+making', '+repeats', '+help', '+hiring', '+news', '+quests', '+coach'], asks: { days: 2 }, sellsTheirs: true, nightBuys: { by, last: dayOf(year.now) }, points: { per: 1000, months: 12, gifts: [{ id: 'ten', name: t('10 off', 'Giảm 10'), points: 50, off: { cents: 1000 }, least: 5000 }, { id: 'tenth', name: t('10% off, up to 150', 'Giảm 10%, tối đa 150'), points: 300, off: { percent: '10' }, most: 15_000, least: 20_000 }] }, zone: zone(), hours: { days: [1, 2, 3, 4, 5, 6], from: '09:00', until: '18:00', soon: 60 }, off: { days: 12, per: 5, part: true }, daily: { from: dayOf(midnight(now, -60)), who: [], until: 33 * 60 }, work: { from: 9, until: 18, days: [1, 2, 3, 4, 5, 6] }, head: `${name}\n4 Mill Lane, Wexmoor\n+44 20 7946 0100`, till: { names: [say(lang, STORES.shop), say(lang, STORES.second)], tax: taxOf(currency), taxIn: true, foot: t('Thank you, and mind the step', 'Cảm ơn, và nhớ coi chừng bậc thềm') }, ...asked.house, currency, lang, me: by, ...stores }
+  const base: House = { ...empty.house![0]!, name, mark: 'Store', ground: 'first-light-harbour', line: t('Things for the home', 'Đồ dùng cho ngôi nhà'), look: OWN.look, ...(dressed ? { second: OWN.second } : {}), ...(asked.pictures && dressed ? { logo: logoAt(asked.pictures) } : {}), places: [...empty.house![0]!.places, '+making', '+repeats', '+help', '+hiring', '+news', '+quests', '+coach'], asks: { days: 2 }, sellsTheirs: true, nightBuys: { by, last: dayOf(year.now) }, points: { per: 1000, months: 12, gifts: [{ id: 'ten', name: t('10 off', 'Giảm 10'), points: 50, off: { cents: 1000 }, least: 5000 }, { id: 'tenth', name: t('10% off, up to 150', 'Giảm 10%, tối đa 150'), points: 300, off: { percent: '10' }, most: 15_000, least: 20_000 }] }, zone: zone(), hours: { days: [1, 2, 3, 4, 5, 6], from: '09:00', until: '18:00', soon: 60 }, off: { days: 12, per: 5, part: true }, daily: { from: dayOf(midnight(now, -60)), who: [], until: 33 * 60 }, work: { from: 9, until: 18, days: [1, 2, 3, 4, 5, 6] }, head: `${name}\n4 Mill Lane, Wexmoor\n+44 20 7946 0100`, till: { names: [say(lang, STORES.shop), say(lang, STORES.second)], tax: taxOf(currency), taxIn: true, foot: t('Thank you, and mind the step', 'Cảm ơn, và nhớ coi chừng bậc thềm') }, ...asked.house, currency, lang, me: by, ...stores }
   const out: Held = { house: [{
     callRestDays: { fresh: 2, pending: 4, interested: 7, retry: 2, winBack: 28 },
     survey: { responseDays: 7, gapDays: 28, minimum: 10 },
     makes: MAKES, liveSale: { minutes: 15, most: 5 }, contactReasons: ['talking/back', 'no/refused', 'no/wrong'],
     ...base,
-  }], person: people, table: [products.table, customers.table, suppliers.table, { ...tasks, order: 4 }], row, ...held, order: askedOf(waitingOf(year, around, { lang, currency }), (id) => row.some((one) => one.id === id && one.values.asks === true), { lang, now: year.now }), bill: [...held.bill, draft, struck], ...unpricedIn(held), gate, deed, room: rooms, message, day, doc, ...marketedShop(year, around, { lang, currency }), site: [frontOf({ lang, currency, name, by, start })] }
+  }], person: people, table: [products.table, customers.table, suppliers.table, { ...tasks, order: 4 }], row, ...held, order: askedOf(waitingOf(year, around, { lang, currency }), (id) => row.some((one) => one.id === id && one.values.asks === true), { lang, now: year.now }), bill: [...held.bill, draft, struck], ...unpricedIn(held), gate, deed, room: rooms, message, day, doc, ...marketedShop(year, around, { lang, currency }), site: [frontOf({ lang, currency, name, by, start, dressed, ...(asked.pictures && !asked.goods ? { pictures: asked.pictures } : {}) })] }
   // The bank reads the same bills and payments, and says on which of its days each one came.
   const lent = repeating(lentTo((name) => { const at = row.find((one) => one.table === 'customers' && one.values.name === name); return at && { id: at.id, email: String(at.values.email ?? '') } }, { lang, coins: (dollars) => coins(dollars, currency) }), { house: base, by: 'nora', now, bill: [...held.bill, draft, struck] })
   const bank = banked({ ...year.held, bill: [...year.held.bill, ...lent.bill] }, { now, currency, t }), half = bank.entry.find((one) => one.words.endsWith('FIRST HALF')), owes = half && lateOf(year).find((one) => one.who === half.who), talk = talked(year, row, owes?.id, lang)

@@ -34,3 +34,20 @@ export function roomOf(goods: Goods, scene: Scene, { stand, at }: Wanted = {}): 
 export const withOn = (room: Room, spot: string, row: string | null): Record<string, string> => { const { [spot]: _was, ...rest } = standing(room); return row ? { ...rest, [spot]: row } : rest }
 /** The next spot with nothing on it, going round. */
 export function nextEmpty(room: Room): Stood | undefined { const i = room.spots.indexOf(room.at); return [...room.spots.slice(i + 1), ...room.spots.slice(0, i)].find((one) => !one.on) }
+/** How much of the evening and of the night lies over the day, 0 to 1: the first three things stand in the morning, and a full room in the evening light. */
+export function lightOf(n: number, of: number): { evening: number; night: number } {
+  const start = Math.min(3, of - 1), gone = n <= start ? 0 : (n - start) / (of - start), part = (at: number) => Math.round(Math.min(1, Math.max(0, at)) * 100) / 100
+  return { evening: part(gone * 2), night: part(gone * 2 - 1) }
+}
+/** The first room this thing can stand in, with it on its place beside what stands there first. `row`: which of its kinds. */
+export function roomWith(goods: Goods, scenes: readonly Scene[], product: Pick<Product, 'variants'>, row?: string): { room: Room; spot: Spot } | null {
+  const of = new Set(product.variants.map((one) => one.id))
+  for (const scene of scenes) {
+    const room = roomOf(goods, scene); if (!room) continue
+    for (const { spot, could } of room.spots) {
+      const mine = could.filter((one) => one.stand.wide !== undefined && of.has(one.variant.id)), one = mine.find((each) => each.variant.id === row) ?? mine[0]
+      if (one) return { room: roomOf(goods, scene, { stand: writeStand(withOn(room, spot.id, one.variant.id)), at: spot.id })!, spot }
+    }
+  }
+  return null
+}

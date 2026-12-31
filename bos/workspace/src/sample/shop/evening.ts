@@ -20,7 +20,9 @@ const SAID: [ago: number, who: string, words: Both][] = [
 ]
 const PAID = ['Ola Lind', 'Yuki Mori']
 export function eveningShop(held: Held, { now, lang }: { now: number; lang: Lang }): Held {
-  const box = new Box(memorySource(), held), goods = goodsOf(box).filter((one) => (one.left ?? 0) > 9), me = box.me
+  // Nor is anything shown that nobody bought for three months: a task and a yes say so of it.
+  const lately = new Set((held.order ?? []).filter((one) => one.state !== 'draft' && one.at > midnight(now, -90)).flatMap((one) => one.lines.map((line) => line.stock)))
+  const box = new Box(memorySource(), held), goods = goodsOf(box).filter((one) => (one.left ?? 0) > 9 && lately.has(one.id)), me = box.me
   // What is nearly sold out that day is not shown: the next thing with enough of it takes its place, so the evening always shows as much.
   const wanted = SHOWS.map(([id]) => goods.find((one) => one.price && one.id.startsWith(id))), spare = goods.filter((one) => one.price && !wanted.includes(one))
   const shows = SHOWS.flatMap(([, off, most], n): Shown[] => { const good = wanted[n] ?? spare.shift(); return good?.price ? [{ id: `show-${n + 1}`, code: `A${n + 1}`, good: good.id, ...(off ? { price: Math.round(good.price * (1 - off) / 100) * 100 } : {}), ...(most ? { most } : {}) }] : [] })

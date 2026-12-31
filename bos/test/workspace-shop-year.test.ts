@@ -27,7 +27,7 @@ import { expectedIn } from '../workspace/src/till/drawer.ts'
 import { inDrawer } from '../workspace/src/till/pay.ts'
 import { isFresh, meets } from '../workspace/src/yes/gate.ts'
 
-const folder = new URL('../workspace/src/sample/shop/', import.meta.url), goods = JSON.parse(readFileSync(new URL('goods.json', folder), 'utf8')) as Family[], photos = JSON.parse(readFileSync(new URL('photos.json', folder), 'utf8')) as [string, string, string][]
+const folder = new URL('../workspace/src/sample/shop/', import.meta.url), goods = JSON.parse(readFileSync(new URL('goods.json', folder), 'utf8')) as Family[], photos = JSON.parse(readFileSync(new URL('photos.json', folder), 'utf8')) as [string, string, string][], drawn = JSON.parse(readFileSync(new URL('drawn.json', folder), 'utf8')) as string[]
 const add = <T>(all: readonly T[], of: (one: T) => number) => all.reduce((n, one) => n + of(one), 0), unique = (all: string[]) => new Set(all).size === all.length
 // A Tuesday, a Sunday when the shops are shut, and the first of a month before they open: the year has to hold on each.
 const DAYS: [string, ShopAsked][] = [['a weekday afternoon, dollars', { now: new Date(2026, 5, 16, 15, 20).getTime() }], ['a Sunday, đồng', { now: new Date(2027, 1, 14, 11).getTime(), house: { currency: 'VND', lang: 'vi' } }], ['before opening on the first, pounds', { now: new Date(2026, 11, 1, 6, 30).getTime(), house: { currency: 'GBP' }, seed: 12 }]]
@@ -39,7 +39,7 @@ describe.each(DAYS)('the year seen on %s', (_, asked) => {
   it('has the size it says', () => {
     expect(start.order!.filter((one) => one.state !== 'draft' && year.ways.has(one.id))).toHaveLength(900); expect(start.order!.filter((one) => one.state !== 'draft' && !year.ways.has(one.id) && !one.evening)).toHaveLength(5); expect(start.order!.filter((one) => one.evening)).toHaveLength(7); expect(new Set(year.ways.values()).size).toBe(4); expect(new Set(start.trip!.flatMap((one) => [...(one.place ? [one.place] : []), ...(one.to ? [one.to] : [])])).size).toBe(3)
     const rows = (table: string) => start.row!.filter((one) => one.table === table)
-    expect([rows('products').length, rows('suppliers').length, year.buyers.filter((one) => one.trade).length, start.person!.filter((one) => !one.agent).length, start.person!.filter((one) => one.agent).length]).toEqual([433, 12, 60, 16, 5])
+    expect([rows('products').length, rows('suppliers').length, year.buyers.filter((one) => one.trade).length, start.person!.filter((one) => !one.agent).length, start.person!.filter((one) => one.agent).length]).toEqual([459, 12, 60, 16, 5])
     for (const all of [start.order!, start.trip!, start.batch!, start.payment!, start.bill!, start.row!, start.drawer!, start.message!]) expect(unique(all.map((one) => one.id))).toBe(true)
     expect(unique(start.order!.map((one) => one.number))).toBe(true)
   })
@@ -73,8 +73,10 @@ describe.each(DAYS)('the year seen on %s', (_, asked) => {
     for (const one of waits) { expect(one.at).toBeLessThanOrEqual(year.now); expect(box.one('row', one.row)).toBeTruthy(); for (const line of one.lines) expect(box.one('row', line.stock)).toBeTruthy() }
   })
   it('money is orders less returns: paid, or still owed', () => {
-    const till = tillOf(box), orders = start.order!.filter((one) => one.state !== 'draft'), paid = add(start.payment!, (one) => (one.dir === 'in' ? one.amount : -one.amount)), owed = add(orders.filter((one) => one.state !== 'cancelled'), (one) => till.order(one).owes)
+    const till = tillOf(box), orders = start.order!.filter((one) => one.state !== 'draft'), paid = add(start.payment!.filter((one) => one.order), (one) => (one.dir === 'in' ? one.amount : -one.amount)), owed = add(orders.filter((one) => one.state !== 'cancelled'), (one) => till.order(one).owes)
     for (const one of start.payment!) expect(Number.isSafeInteger(one.amount) && one.amount > 0 && one.at <= year.now).toBe(true)
+    // What a debt was set off against may be a bill that comes back every month: then it is that bill's money, and no order's.
+    for (const one of start.payment!) expect(!!one.order || start.bill!.some((bill) => bill.id === one.bill)).toBe(true)
     for (const one of orders) { const pot = till.order(one); expect([one.number, pot.paid + pot.owes]).toEqual([one.number, worthOf(one)]) }
     // What went back is what those things cost, to the cent, and only trade customers pay later; the orders of last evening are paid at the door.
     for (const one of orders) { const back = add(start.payment!.filter((each) => each.order === one.id && each.dir === 'back'), (each) => each.amount); expect([one.number, back]).toEqual([one.number, one.state === 'cancelled' ? (one.evening ? 0 : sumOf(one).all) : returned(one).all]); if (year.ways.has(one.id) && year.ways.get(one.id) !== 'trade') expect([one.number, till.order(one).owes]).toEqual([one.number, 0]) }
@@ -158,7 +160,7 @@ describe.each(DAYS)('the year seen on %s', (_, asked) => {
     if (everyDue(box, year.now).some((one) => one.why === 'word')) expect(everyDue(box, year.now).some((one) => one.whose === 'nora')).toBe(true)
     const letters = start.letter!; expect(letters.length).toBeGreaterThanOrEqual(6); expect(unique(letters.map((one) => one.key))).toBe(true); expect([letters.some((one) => one.opened), letters.some((one) => !one.opened), letters.some((one) => one.signed)]).toEqual([true, true, true])
     for (const one of letters) { expect([one.id, !!box.one(one.on.of, one.on.id), one.hash === sealOf(one.sheet), KEY.test(one.key)]).toEqual([one.id, true, true, true]) }
-    const web = start.row!.filter((one) => one.table === 'products' && one.values[box.one('table', 'products')!.sell!.online!] !== false); expect(web.length).toBeGreaterThan(380); expect(web.length).toBeLessThan(425); expect(start.site![0]).toMatchObject({ kind: 'shop', on: true })
+    const web = start.row!.filter((one) => one.table === 'products' && one.values[box.one('table', 'products')!.sell!.online!] !== false); expect(web.length).toBeGreaterThan(380); expect(web.length).toBeLessThan(441); expect(start.site![0]).toMatchObject({ kind: 'shop', on: true })
   })
   it('counts and loads stand on slips, and what they moved names the slip it stands on', () => {
     const slips = start.slip!, trips = start.trip!, stores = new Set(start.house![0]!.stores!.map((one) => one.id)); expect(slips.filter((one) => one.do === 'carry').length).toBeGreaterThan(2); expect(slips.filter((one) => one.do === 'count').map((one) => one.state)).toEqual(['done', 'draft']); expect(unique(slips.map((one) => one.number))).toBe(true)
@@ -182,10 +184,10 @@ it('it grows: more orders are more orders, and still nothing is sold that is not
 })
 it('each product has a photo we know the source of, and words in both languages', () => {
   const all = goods.flatMap((one) => one.colours.map((colour) => `${one.id}-${colour}`))
-  expect(all).toHaveLength(425); expect(unique(all)).toBe(true); expect(photos.map(([id]) => id).sort()).toEqual([...all].sort())
+  expect(all).toHaveLength(451); expect(unique(all)).toBe(true); expect([...photos.map(([id]) => id), ...drawn].sort()).toEqual([...all].sort())
   for (const one of goods) { expect(one.name.every(Boolean) && one.say.every(Boolean) && one.name[0] !== one.name[1] && !!GROUPS[one.group] && !!LINES[one.line] && one.made.every((each) => !!MADE[each]) && one.colours.every((each) => !!COLOURS[each])).toBe(true) }
 })
 it('without an address for the pictures there are none, and with one each row has its own', async () => {
   const pictures = async (at?: string) => (await shop({ now: new Date(2026, 8, 3, 14).getTime(), ...(at ? { pictures: at } : {}) })).row!.filter((one) => one.table === 'products').map((one) => one.values.picture)
-  expect(new Set(await pictures())).toEqual(new Set([''])); const some = await pictures('https://pictures.example/shop'); expect(new Set(some).size).toBe(426); expect(some[0]).toMatch(/^https:\/\/pictures\.example\/shop\/[a-z0-9-]+-800\.webp$/)
+  expect(new Set(await pictures())).toEqual(new Set([''])); const some = await pictures('https://pictures.example/shop'); expect(new Set(some).size).toBe(452); expect(some[0]).toMatch(/^https:\/\/pictures\.example\/shop\/[a-z0-9-]+-800\.webp$/)
 })

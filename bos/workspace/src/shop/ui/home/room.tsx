@@ -1,16 +1,23 @@
 // origin: a partner's screen, taken over as code and set on the box. A furnished room whose things can be bought. Every choice is a link with
 // the whole room in its address, so it works with no script, can be sent to somebody, and says today's price wherever it is opened.
-import { Check, ChevronRight, Lightbulb, Plus, Share } from "lucide-react";
+import { minorDigits } from "@siso-blocks/bos";
+import { Check, ChevronRight, Download, Lightbulb, Maximize2, Plus, Share, X } from "lucide-react";
 import type { CSSProperties } from "react";
+import { normalizeLocaleTag } from "../../../base/kind.ts";
+import { formatDate } from "../../../base/words.ts";
+import { dayString, gameOf } from "../../game.ts";
 import { srcOf, widthsOf } from "../../lib/images.ts";
-import { money, t } from "../../lib/i18n.ts";
-import { foreign, href, own, shop, type Lang } from "../../lib/now.ts";
+import { fill, money, t } from "../../lib/i18n.ts";
+import { foreign, href, own, shop, shopName, type Lang } from "../../lib/now.ts";
 import { roomPicsFor } from "../../lib/scenery.ts";
 import { productHref } from "../../lib/shell.ts";
-import { nextEmpty, roomOf, standing, withOn, writeStand, type Piece, type Room as Stands, type Stood } from "../../room.ts";
+import { lightOf, nextEmpty, roomOf, roomWith, standing, withOn, writeStand, type Piece, type Room as Stands, type Stood } from "../../room.ts";
+import type { PictureData } from "../../picture.ts";
 import type { Scene } from "../../settings.ts";
 import { Photo } from "../product/photo.tsx";
-import type { RoomAsk } from "./home-data.ts";
+import { CartLink } from "../shell/header-menus.tsx";
+import type { Product } from "../../goods.ts";
+import { scenesOf, type RoomAsk } from "./home-data.ts";
 const photoOn = ({ product, variant }: Piece) => product.photos[Math.max(0, variant.photoAt)] ?? null;
 const nameOn = ({ product, variant }: Piece) => [product.name, variant.label].filter(Boolean).join(", ");
 const vars = (all: Record<`--${string}`, string | number>) => all as CSSProperties;
@@ -18,23 +25,53 @@ const ROUND = "grid size-11 shrink-0 cursor-pointer place-items-center rounded-f
 
 /** The part of a photo the thing fills, standing as wide as the thing is. White falls away in the browser (`#rm-cut`). */
 function Shape({ piece, across, ghost }: { piece: Piece; across: number; ghost?: boolean }) {
-  const { wide = 0, cut = [0, 0, 100, 100], shape = 1 } = piece.stand, [left, top, w, h] = cut, src = srcOf(photoOn(piece));
+  const { wide = 0, cut = [0, 0, 100, 100], shape = 1, alone } = piece.stand, [left, top, w, h] = cut, src = srcOf(photoOn(piece)), itself = srcOf(alone);
+  if (itself) {
+    return (
+      <span className="rm-shape rm-alone" style={{ ...vars({ "--w": wide, "--alone": `url("${itself}")` }), aspectRatio: shape }} data-ghost={ghost || undefined}>
+        {!ghost && <img src={itself} srcSet={widthsOf(itself)} sizes={`(min-width: 1280px) ${Math.round((wide * 800) / across)}px, ${Math.round((wide * 125) / across)}vw`} alt="" decoding="async" />}
+      </span>
+    );
+  }
   return (
     <span className="rm-shape" style={{ ...vars({ "--w": wide }), aspectRatio: `${w * shape} / ${h}` }} data-ghost={ghost || undefined}>
       <img src={src} srcSet={widthsOf(src)} sizes={`(min-width: 1280px) ${Math.round((wide * 80000) / across / w)}px, ${Math.round((wide * 10000) / across / w)}vw`} alt="" decoding="async" style={{ width: `${10000 / w}%`, left: `${(-100 * left) / w}%`, top: `${(-100 * top) / h}%` }} />
     </span>
   );
 }
-function Thing({ lang, room, stood, to }: { lang: Lang; room: Stands; stood: Stood; to: string }) {
+/** `plain`: a link to another page, not a choice in this room. */
+function Thing({ lang, room, stood, to, plain }: { lang: Lang; room: Stands; stood: Stood; to: string; plain?: boolean }) {
   const { spot, on, could } = stood, piece = on ?? could[0]!, drawn = piece.stand.wide !== undefined, name = own(spot.name, lang);
   return (
     <li className="rm-spot" data-spot={spot.id} data-stands={on ? `${spot.id}~${on.variant.id}` : undefined} data-on={on ? "" : undefined} data-hangs={spot.hangs || undefined} data-wall={spot.wall || spot.hangs || undefined} data-lies={(spot.wall && (spot.y ?? 100) <= 2) || undefined} data-glows={spot.glows || undefined} data-at={room.at === stood || undefined}
-      style={vars({ "--x": spot.x, "--y": spot.y ?? 0 })}>
-      <a href={to} data-ask="still" data-again={`spot ${room.scene.id} ${spot.id}`} rel="nofollow" aria-current={room.at === stood ? "true" : undefined} className="rm-thing" aria-label={on ? `${name}: ${nameOn(on)}, ${money(lang, on.variant.price!)}` : `${name}: ${t(lang, "roomEmpty")}`}>
+      style={vars({ "--x": spot.x, "--xs": spot.xSmall ?? spot.x, "--y": spot.y ?? 0 })}>
+      <a href={to} {...(plain ? {} : { "data-ask": "still", "data-again": `spot ${room.scene.id} ${spot.id}`, rel: "nofollow" })} aria-current={room.at === stood ? "true" : undefined} className="rm-thing" aria-label={on ? `${name}: ${nameOn(on)}, ${money(lang, on.variant.price!)}` : `${name}: ${t(lang, "roomEmpty")}`}>
         {drawn && <Shape piece={piece} across={room.scene.across} ghost={!on} />}
+        {on && spot.steams && <span aria-hidden="true" className="rm-steam"><i /><i /><i /></span>}
         {(!on || !drawn) && <span className="rm-plus rounded-full"><Plus aria-hidden="true" strokeWidth={2.5} className="size-4" /></span>}
       </a>
     </li>
+  );
+}
+/** What stands behind the things: the photos of the room in each light, or a wall and a floor in the colours of the house. `late`: only once it comes near. */
+function Walls({ pics, late }: { pics: ReturnType<typeof roomPicsFor>; late?: boolean }) {
+  if (!pics) return <><span className="rm-wall" /><span className="rm-floor" /></>;
+  return (
+    <>
+      <span className="rm-photo rm-photo-day">
+        {typeof pics.day === "string"
+          ? <Photo photo={pics.day} fit="cover" alt="" eager={!late} sizes="(min-width: 1024px) 760px, 100vw" />
+          : <img src={pics.day.src} srcSet={pics.day.srcSet} sizes="(min-width: 1024px) 760px, 100vw" width={pics.day.width} height={pics.day.height} alt="" {...(late ? { loading: "lazy", decoding: "async" } : { loading: "eager", decoding: "sync", fetchPriority: "high" })} className="size-full object-cover" />}
+      </span>
+      {pics.evening && (
+        <span className="rm-photo rm-photo-evening">
+          {typeof pics.evening === "string"
+            ? <Photo photo={pics.evening} fit="cover" alt="" sizes="(min-width: 1024px) 760px, 100vw" />
+            : <img src={pics.evening.src} srcSet={pics.evening.srcSet} sizes="(min-width: 1024px) 760px, 100vw" width={pics.evening.width} height={pics.evening.height} alt="" loading="lazy" decoding="async" className="size-full object-cover" />}
+        </span>
+      )}
+      {pics.night && <span className="rm-photo rm-photo-night"><Photo photo={pics.night} fit="cover" alt="" sizes="(min-width: 1024px) 760px, 100vw" /></span>}
+    </>
   );
 }
 /** Makes the white round a product's photo fall away. The rim of such a photo is half product, half white, and on a photographed room that half shines as a
@@ -58,53 +95,114 @@ export const Cut = () => (
 );
 
 export function Room({ lang, scene, ask, title: H = "h2" }: { lang: Lang; scene: Scene; ask: RoomAsk; title?: "h1" | "h2" }) {
-  const room = roomOf(shop().goods, scene, ask.room === scene.id ? ask : {}); if (!room) return null;
+  const ctx = shop(), room = roomOf(ctx.goods, scene, ask.room === scene.id ? ask : {}); if (!room) return null;
   const { spots, at, n, total } = room, of = spots.length, next = nextEmpty(room), vi = foreign(lang), id = `rm-${scene.id}`;
   const link = (on: Record<string, string>, spot = at.spot.id) => `${href(lang)}?room=${scene.id}&stand=${writeStand(on)}&at=${spot}`, now = standing(room);
   const pics = roomPicsFor(scene), hasEvening = !!pics?.evening;
+  // A room with a night of its own goes from morning to evening as it fills; the switch then turns it round.
+  const light = pics?.night ? lightOf(n, of) : null;
+  const game = gameOf(room, ctx.house.currency, dayString(ctx.now, ctx.zone));
+  const sumText = game ? money(lang, game.sum) : "";
+  const customTitle = game && scene.game?.title ? fill(own(scene.game.title, lang), { sum: sumText }) : "";
+  const gameTitle = game ? customTitle || t(lang, "gameTitle", { sum: sumText }) : "";
+  const gamePayload = game ? JSON.stringify({
+    id, scene: scene.id, title: gameTitle, cart: href(lang, "cart"), room: href(lang),
+    sum: game.sum, sumText, worktop: !!scene.worktop, across: scene.across, acrossSmall: scene.acrossSmall ?? scene.across,
+    locale: normalizeLocaleTag(lang), currency: ctx.house.currency, digits: minorDigits(ctx.house.currency),
+    spots: game.spots.map(({ spot, items }) => ({
+      id: spot.id, name: own(spot.name, lang), x: spot.x, xSmall: spot.xSmall ?? spot.x, y: spot.y ?? 0,
+      hangs: !!spot.hangs, wall: !!(spot.wall || spot.hangs), glows: !!spot.glows, steams: !!spot.steams,
+      items: items.map((piece) => {
+        const img = srcOf(photoOn(piece)), alone = srcOf(piece.stand.alone);
+        return {
+          id: piece.variant.id, name: nameOn(piece).split(" · ")[0]!, brand: piece.product.brand ?? "", price: piece.variant.price!,
+          img, srcSet: widthsOf(img) ?? "", sizes: "64px", wide: piece.stand.wide ?? 0,
+          shape: piece.stand.shape ?? 1, alone, cut: piece.stand.cut ?? [0, 0, 100, 100],
+        };
+      }),
+    })),
+    words: {
+      pill: gameTitle, title: gameTitle, how: t(lang, "gameHow"), length: t(lang, "gameLength"),
+      start: t(lang, "gameStart"), later: t(lang, "gameLater"), leave: t(lang, "gameLeave"),
+      step: t(lang, "gameStep"), pick: t(lang, "gamePick"), hidden: t(lang, "gameHidden"),
+      of: t(lang, "gameOf"), over: t(lang, "gameOver"), change: t(lang, "gameChange"),
+      help: t(lang, "gameHelp"), fits: t(lang, "gameFits"), exact: t(lang, "gameExact"),
+      add: t(lang, "gameAdd"), keep: t(lang, "gameKeep"), again: t(lang, "gameAgain"),
+      put: t(lang, "gamePut"), kept: t(lang, "gameKept"), back: t(lang, "gameBack"), close: t(lang, "close"),
+    },
+  }).replace(/</g, "\\u003c") : "";
+  const picSrc = (pic: string | { src: string } | undefined) => (pic ? (typeof pic === "string" ? srcOf(pic) : srcOf(pic.src)) ?? null : null);
+  const logo = shop().house.logo;
+  const saveData: PictureData = {
+    id: scene.id,
+    title: own(scene.title, lang),
+    shop: shopName(),
+    logo: logo?.day ?? logo?.url ?? null,
+    logoWide: logo?.wide,
+    across: scene.across,
+    worktop: !!scene.worktop,
+    lang,
+    total: money(lang, total),
+    totalLabel: n ? t(lang, "roomTotal", { n }) : t(lang, "roomNone"),
+    countLabel: t(lang, "roomCount", { n, of }),
+    emptyLabel: t(lang, "roomEmpty"),
+    dateLabel: t(lang, "roomSavedOn", { date: formatDate(ctx.now, lang, { timeZone: ctx.zone, day: "numeric", month: "long", year: "numeric" }) }),
+    items: spots.flatMap((one) => {
+      if (!one.on) return [];
+      const itself = srcOf(one.on.stand.alone), raw = itself ?? srcOf(photoOn(one.on)) ?? null;
+      return [{
+        id: one.spot.id,
+        name: nameOn(one.on),
+        brand: one.on.product.brand,
+        price: money(lang, one.on.variant.price!),
+        x: one.spot.x,
+        y: one.spot.y ?? 0,
+        hangs: !!one.spot.hangs,
+        wall: !!(one.spot.wall || one.spot.hangs),
+        wide: one.on.stand.wide ?? 0,
+        shape: one.on.stand.shape ?? 1,
+        cut: one.on.stand.cut,
+        alone: !!itself,
+        src: raw,
+      }];
+    }),
+    wall: pics ? { day: picSrc(pics.day), evening: picSrc(pics.evening), night: picSrc(pics.night) } : undefined,
+  };
   return (
-    <div className="rm-lit" data-room data-photo={pics ? "" : undefined} data-has-evening={hasEvening || undefined}>
+    <div className="rm-lit" data-room data-follows={light ? "" : undefined} data-photo={pics ? "" : undefined} data-has-evening={hasEvening || undefined}>
       <input type="checkbox" id={`${id}-dusk`} className="sr-only" aria-label={t(lang, "roomLight")} />
-      <section aria-labelledby={id} data-part={id} className="rm rounded-block bg-card shadow-card">
+      <section aria-labelledby={id} data-part={id} className="rm rounded-block bg-card shadow-card" {...(light ? { "data-glides": "--evening --night", "data-late": light.night >= 0.5 ? "" : undefined, style: vars({ "--evening": light.evening, "--night": light.night }) } : {})}>
         <div className="rm-head flex min-h-14 items-center justify-between gap-3 py-2 pl-4 pr-3">
           <div className="min-w-0">
             <H id={id} className="m-0 font-display text-base font-semibold leading-tight text-ink lg:text-xl">{own(scene.title, lang)}</H>
-            <p className="m-0 mt-1 flex items-center gap-2 text-[length:var(--text-xs-px)] font-semibold leading-none text-mute">
+            <p data-count className="m-0 mt-1 flex items-center gap-2 text-[length:var(--text-xs-px)] font-semibold leading-none text-mute">
               <span className="sr-only">{t(lang, "roomCountLong", { n, of })}</span>
               <span aria-hidden="true" className="tabular-nums">{t(lang, "roomCount", { n, of })}</span>
               <span aria-hidden="true" className="flex gap-1">{spots.map((one, i) => <i key={one.spot.id} className={`size-1.5 rounded-full ${i < n ? "bg-brand" : "bg-line-strong"}`} />)}</span>
             </p>
           </div>
-          <button type="button" hidden data-share={link(now)} data-done={t(lang, "linkCopied")} aria-label={t(lang, "share")} title={t(lang, "share")} className={ROUND}><Share aria-hidden="true" className="size-5" /></button>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <button type="button" hidden data-save={JSON.stringify(saveData)} data-done={t(lang, "roomSaved")} data-fail={t(lang, "roomSaveFailed")} aria-label={t(lang, "roomSave")} title={t(lang, "roomSave")} className={ROUND}><Download aria-hidden="true" className="size-5" /></button>
+            <button type="button" hidden data-share={link(now)} data-done={t(lang, "linkCopied")} aria-label={t(lang, "share")} title={t(lang, "share")} className={ROUND}><Share aria-hidden="true" className="size-5" /></button>
+            <button type="button" hidden data-room-shrink aria-label={t(lang, "roomBack")} title={t(lang, "roomBack")} className={ROUND}><X aria-hidden="true" className="size-5" /></button>
+          </div>
         </div>
-        <div className="rm-scene" style={vars({ "--across": scene.across })}>
-          {pics ? (
-            <>
-              <span className="rm-photo rm-photo-day">
-                {typeof pics.day === "string"
-                  ? <Photo photo={pics.day} fit="cover" alt="" eager sizes="(min-width: 1024px) 760px, 100vw" />
-                  : <img src={pics.day.src} srcSet={pics.day.srcSet} sizes="(min-width: 1024px) 760px, 100vw" width={pics.day.width} height={pics.day.height} alt="" loading="eager" decoding="sync" fetchPriority="high" className="size-full object-cover" />}
-              </span>
-              {pics.evening && (
-                <span className="rm-photo rm-photo-evening">
-                  {typeof pics.evening === "string"
-                    ? <Photo photo={pics.evening} fit="cover" alt="" sizes="(min-width: 1024px) 760px, 100vw" />
-                    : <img src={pics.evening.src} srcSet={pics.evening.srcSet} sizes="(min-width: 1024px) 760px, 100vw" width={pics.evening.width} height={pics.evening.height} alt="" loading="lazy" decoding="async" className="size-full object-cover" />}
-                </span>
-              )}
-            </>
-          ) : <><span className="rm-wall" /><span className="rm-floor" /></>}
+        <div className="rm-scene" style={vars({ "--across": scene.across, "--across-s": scene.acrossSmall ?? scene.across })}>
+          <Walls pics={pics} />
           <span className="rm-dusk" />
-          <ul className="rm-spots" aria-label={own(scene.title, lang)}>
+          <ul className="rm-spots" aria-label={own(scene.title, lang)} data-worktop={scene.worktop} data-full={n === of ? "" : undefined}>
             {spots.map((one) => <Thing key={one.spot.id} lang={lang} room={room} stood={one} to={link(now, one.spot.id)} />)}
           </ul>
-          <div className="absolute inset-x-0 top-0 z-30 flex items-center pl-3 pt-2.5">
+          <button type="button" hidden data-room-grow className="rm-set rm-grow rounded-full text-[length:var(--text-xs-px)] font-semibold shadow-card"><Maximize2 aria-hidden="true" className="size-4" />{t(lang, "roomWhole")}</button>
+          <div className="rm-top absolute inset-x-0 top-0 z-30 flex items-center pl-3 pt-2.5">
             <label htmlFor={`${id}-dusk`} title={t(lang, "roomLight")} className="rm-set rm-lamp rounded-full shadow-card"><Lightbulb aria-hidden="true" className="size-4" /></label>
-            {room.sets.length > 1 && (
+            {(room.sets.length > 1 || game) && (
               <ul aria-label={t(lang, "roomSets")} className="m-0 flex min-w-0 flex-1 list-none gap-1.5 overflow-x-auto p-0 px-2 [scrollbar-width:none]" data-rail>
-                {room.sets.map((one) => <li key={one.id} className="flex shrink-0"><a href={link(one.with)} data-ask="still" data-again={`set ${scene.id} ${one.id}`} rel="nofollow" aria-current={room.set === one.id ? "true" : undefined} className="rm-set rounded-full text-[length:var(--text-xs-px)] font-semibold shadow-card">{own(one.name, lang)}</a></li>)}
+                {game && <li className="flex shrink-0"><button type="button" hidden data-game-open={id} className="rm-set rm-game-btn rounded-full text-[length:var(--text-xs-px)] font-semibold shadow-card">{gameTitle}</button></li>}
+                {room.sets.length > 1 && room.sets.map((one) => <li key={one.id} className="flex shrink-0"><a href={link(one.with)} data-ask="still" data-again={`set ${scene.id} ${one.id}`} rel="nofollow" aria-current={room.set === one.id ? "true" : undefined} className="rm-set rounded-full text-[length:var(--text-xs-px)] font-semibold shadow-card">{own(one.name, lang)}</a></li>)}
               </ul>
             )}
+            <span className="rm-cart"><CartLink data={{ lang, cartHref: href(lang, "cart") }} always /></span>
           </div>
         </div>
         <div className="rm-line flex min-h-14 items-center gap-1 px-4">
@@ -149,7 +247,36 @@ export function Room({ lang, scene, ask, title: H = "h2" }: { lang: Lang; scene:
           </p>
           <button type="submit" disabled={!n} data-add-button className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full border-0 bg-brand px-5 text-[length:var(--text-sm-px)] font-semibold leading-tight whitespace-nowrap text-on-brand transition-[transform,opacity] duration-150 ease-out hover:opacity-90 active:translate-y-px disabled:opacity-50 aria-busy:opacity-70 xl:px-4">{t(lang, "addToCart")}</button>
         </form>
+        {game && <script type="application/json" data-game-data={id} dangerouslySetInnerHTML={{ __html: gamePayload }} />}
       </section>
     </div>
+  );
+}
+
+/** One thing in the room it belongs in, beside what else stands there, a little nearer: how big it is and how it looks, before it is bought. */
+export function InRoom({ lang, product, row }: { lang: Lang; product: Product; row?: string }) {
+  const found = roomWith(shop().goods, scenesOf(), product, row); if (!found) return null;
+  const { room, spot } = found, { scene } = room, n = room.spots.filter((one) => one.on).length, pics = roomPicsFor(scene), light = pics?.night ? lightOf(n, room.spots.length) : null, stood = room.spots.find((one) => one.spot.id === spot.id)!;
+  const to = `${href(lang)}?room=${scene.id}&stand=${writeStand(standing(room))}&at=${spot.id}#rm-${scene.id}`;
+  return (
+    <section data-section="in-room" data-part="in-room" aria-labelledby="h-in-room" className="overflow-hidden rounded-card bg-card shadow-card">
+      <div className="rm-lit" data-follows={light ? "" : undefined} data-photo={pics ? "" : undefined}>
+        <div className="rm rm-near" style={vars({ "--eye": spot.x, "--eyes": spot.xSmall ?? spot.x, ...(light ? { "--evening": light.evening, "--night": light.night } : {}) })}>
+          <div className="rm-scene" style={vars({ "--across": scene.across, "--across-s": scene.acrossSmall ?? scene.across })}>
+            <Walls pics={pics} late />
+            <ul className="rm-spots" aria-label={own(scene.title, lang)} data-worktop={scene.worktop}>
+              {room.spots.filter((one) => one.on).map((one) => <Thing key={one.spot.id} lang={lang} room={{ ...room, at: stood }} stood={one} to={one === stood ? to : productHref(lang, one.on!.product, one.on!.variant.id)} plain />)}
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div className="flex items-center justify-between gap-3 px-4 py-3 md:px-5 md:py-4">
+        <div className="min-w-0">
+          <h2 id="h-in-room" className="m-0 font-display text-base font-semibold leading-tight text-ink lg:text-lg">{own(scene.title, lang)}</h2>
+          <p className="m-0 mt-1 text-[length:var(--text-xs-px)] text-mute">{t(lang, "roomTrue")}</p>
+        </div>
+        <a href={to} className="inline-flex min-h-11 shrink-0 items-center rounded-control bg-tint px-4 text-sm font-semibold text-brand no-underline hover:brightness-95">{t(lang, "roomTry")}</a>
+      </div>
+    </section>
   );
 }

@@ -9,8 +9,9 @@ import { renderToStaticMarkup } from "react-dom/server.edge";
 import { countOf } from "./lib/cart.ts";
 import { t } from "./lib/i18n.ts";
 import { href, own, shop, shopName, type Lang } from "./lib/now.ts";
-import { search, readAsk } from "./list.ts";
+import { matchBrands, matchShelves, search, readAsk } from "./list.ts";
 import { crumbsLd, ldTag, leafLd, lineOf, listLd, productLd, siteLd, storeLd } from "./lib/seo.ts";
+import { stageOf } from "./lib/scenery.ts";
 import { srcOf } from "./lib/images.ts";
 import { BrandTile } from "./ui/shell/brand-tile.tsx";
 import { oldPath } from "./move.ts";
@@ -105,7 +106,7 @@ function sheetOf(lang: Lang, parts: string[], q: URLSearchParams, at: string): S
       const crumbs = [{ name: t(lang, "home"), href: href(lang) }, ...(over ? [{ name: over.name, href: groupHref(lang, over) }] : []), { name: title, href: here }];
       const brands = view.brands.slice(0, 5).map((one) => one.label).join(", ");
       return { status: 200, title, about: [`${title}: ${t(lang, "items", { n: all.length })}`, brands].filter(Boolean).join(". "), path: here, current: over?.id ?? group?.id ?? null, at: "menu", cover: photoOf(all) ?? undefined, ld: [crumbsLd(at, crumbs), listLd(at, lang, title, here, all)],
-        main: (shell) => <><Breadcrumbs lang={lang} crumbs={crumbs.map((one, i) => (i === crumbs.length - 1 ? { ...one, href: "" } : one))} /><CategoryHead view={view} all={all} title={title} own={!!group} choose={chooseBy(lang, group)} shell={shell} />{all.length > 1 ? <CategoryTools view={view}><CategoryGrid view={view} card={shell.card} /></CategoryTools> : <CategoryGrid view={view} card={shell.card} />}</> };
+        main: (shell) => <><Breadcrumbs lang={lang} crumbs={crumbs.map((one, i) => (i === crumbs.length - 1 ? { ...one, href: "" } : one))} /><CategoryHead view={view} all={all} title={title} own={!!group} choose={chooseBy(lang, group)} shell={shell} stage={stageOf(group ?? { id: "", slug: "", name: title }, over, shop().set.stagePictures)} />{all.length > 1 ? <CategoryTools view={view}><CategoryGrid view={view} card={shell.card} /></CategoryTools> : <CategoryGrid view={view} card={shell.card} />}</> };
     }
   }
   if (what === "brands" && parts.length === 1) {
@@ -181,7 +182,12 @@ export function paper(lang: Lang, sheet: Sheet, { at, css, js, chat }: { at: str
 /** Only what a page is, without the frame: the script puts the parts that changed where they stand. */
 export const inner = (lang: Lang, sheet: Sheet): string => text((sheet.piece ?? sheet.main)(shellData(lang, { current: sheet.current })));
 /** What stands under the search field while somebody types. */
-export function soon(lang: Lang, said: string): string { const q = readAsk(new URLSearchParams({ q: said })).q, { items: all, searchedAs } = search(shop().goods, q, lang, shop().set.searchWords); return text(<Suggestions searchedAs={searchedAs} data={shellData(lang)} asked={q} cards={all.slice(0, 6).map((one) => toCard(lang, one))} many={all.length} />); }
+export function soon(lang: Lang, said: string): string {
+  const { goods, set } = shop(), q = readAsk(new URLSearchParams({ q: said })).q, { items: all, searchedAs } = search(goods, q, lang, set.searchWords);
+  const shelves = q ? matchShelves(goods, q, 4).map((one) => ({ id: one.id, label: one.name, href: groupHref(lang, one), photo: photoOf(inGroup(one)) })) : [];
+  const brands = q ? matchBrands(goods, q, 4).map((one) => ({ name: one.name, n: one.n, href: `${href(lang, "collections/all")}?brand=${encodeURIComponent(one.name)}` })) : [];
+  return text(<Suggestions searchedAs={searchedAs} data={shellData(lang)} asked={q} cards={all.slice(0, 6).map((one) => toCard(lang, one))} many={all.length} shelves={shelves} brands={brands} />);
+}
 /** After something went into the basket: what it says everywhere, and the moment that tells of it. */
 export function putParts(lang: Lang, ids: string[], note: string): string {
   const shell = shellData(lang), [id = ""] = ids, product = shop().goods.of.get(id);

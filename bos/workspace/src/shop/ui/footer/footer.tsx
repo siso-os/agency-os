@@ -10,7 +10,8 @@ import { RAIL_SNAP } from "../cards/card-look.ts";
 import { ChatButtons, HotlineRows, IconTile } from "../shell/header-menus.tsx";
 import { HouseName } from "../shell/header.tsx";
 import { BrandTile } from "../shell/brand-tile.tsx";
-import { GLAZE_URL, SHOP_SILKS } from "@siso-blocks/bos/marks/shop";
+import { SHOP_SILKS } from "@siso-blocks/bos/marks/shop";
+import { Ground } from "../kit/ground.tsx";
 import { OwnIcon } from "../kit/own-icon.tsx";
 const LINK = "inline-flex min-h-11 items-center text-cream no-underline underline-offset-4 [overflow-wrap:anywhere] hover:underline lg:min-h-8";
 const FOLD = "group/f rounded-control border border-paper/20 bg-paper/10 px-4 lg:border-0 lg:bg-transparent lg:px-0 lg:[&::details-content]:block lg:[&::details-content]:[content-visibility:visible]";
@@ -40,7 +41,7 @@ export function Footer({ shell, slim = false, noPromises = false }: { shell: She
   return (
     <footer className={cn("relative overflow-x-clip rounded-t-block bg-foot text-cream lg:rounded-none", slim ? "mt-10" : showPromises ? "mt-20 lg:mt-24" : "mt-10 lg:mt-14")} data-footer-slim={slim || undefined} data-footer>
       <span aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-t-block lg:rounded-none">
-        <img src={SHOP_SILKS.footer.src} srcSet={SHOP_SILKS.footer.srcSet} sizes="100vw" width={SHOP_SILKS.footer.width} height={SHOP_SILKS.footer.height} alt="" loading="lazy" decoding="async" className="size-full object-cover" style={{ filter: GLAZE_URL }} />
+        <Ground own={shop().set.art?.foot} kit={SHOP_SILKS.footer} />
         <span className="sh-foot-scrim absolute inset-0" />
       </span>
       <div className="wrap relative">

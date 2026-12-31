@@ -2,7 +2,7 @@
   "id": "shop",
   "name": "Web shop",
   "what": "The shop customers buy from, and the page where it is changed while looking at it.",
-  "door": ["again.ts", "cart-live.ts", "cut-live.ts", "found.ts", "gift-live.ts", "gift.ts", "goods.ts", "lib/cart.ts", "lib/i18n.ts", "lib/now.ts", "lib/seo.ts", "lib/shell.ts", "live.ts", "page.tsx", "perks.ts", "placing.ts", "room.ts", "settings.ts", "shape.tsx", "sheet.css", "shops.ts", "shots.ts", "ui/ask/ask-page.tsx", "ui/cart/cart-page.tsx", "ui/kit/own-icon.tsx"],
+  "door": ["again.ts", "cart-live.ts", "cut-live.ts", "found.ts", "game-live.ts", "gift-live.ts", "gift.ts", "goods.ts", "lib/cart.ts", "lib/i18n.ts", "lib/now.ts", "lib/seo.ts", "lib/shell.ts", "live.ts", "page.tsx", "perks.ts", "picture.ts", "placing.ts", "room.ts", "settings.ts", "shape.tsx", "sheet.css", "shops.ts", "shots.ts", "ui/ask/ask-page.tsx", "ui/cart/cart-page.tsx", "ui/kit/own-icon.tsx"],
   "needs": ["base", "booking", "calendar", "docs", "doors", "found", "goods", "goods-prices", "help", "making", "news", "order-rules", "outside", "own", "parts/frame", "parts/marks", "parts/money", "parts/pictures", "parts/shop", "parts/ui", "server", "shop-brand", "shop-rules", "stock", "supply", "till", "trade", "ui/format"],
   "versions": [
     {"n":1,"on":"2026-12-24","what":"A shop front with rooms, basket, checkout and its own look, changed as a draft","why":"So the shop can look like the brand, not like a template","at":"311ad885b35","seal":"de48780ac3ee67a0","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},

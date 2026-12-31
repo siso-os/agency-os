@@ -6,9 +6,10 @@ export const say = (lang: Lang, both: Both): string => both[lang === 'vi' ? 1 : 
 
 /** The rooms the shop is laid out by. */
 export const GROUPS: Record<string, { say: Both; tone: Tone }> = {
+  kitchen: { say: ['Cooking', 'Nấu nướng'], tone: 'crit' }, table: { say: ['At the table', 'Bàn ăn'], tone: 'ok' },
   living: { say: ['Living room', 'Phòng khách'], tone: 'action' }, dining: { say: ['Tables and chairs', 'Bàn ghế'], tone: 'warn' }, storage: { say: ['Storage', 'Tủ kệ'], tone: 'neutral' },
   bedroom: { say: ['Bedroom', 'Phòng ngủ'], tone: 'info' }, rugs: { say: ['Rugs', 'Thảm'], tone: 'crit' }, light: { say: ['Lighting', 'Đèn'], tone: 'warn' }, decor: { say: ['Mirrors, vases and pots', 'Gương, bình và chậu'], tone: 'ok' },
-  textile: { say: ['Cushions and curtains', 'Gối và rèm'], tone: 'action' }, bath: { say: ['Bathroom', 'Phòng tắm'], tone: 'info' }, kitchen: { say: ['Cooking', 'Nấu nướng'], tone: 'crit' }, table: { say: ['At the table', 'Bàn ăn'], tone: 'ok' }, garden: { say: ['Garden', 'Sân vườn'], tone: 'ok' },
+  textile: { say: ['Cushions and curtains', 'Gối và rèm'], tone: 'action' }, bath: { say: ['Bathroom', 'Phòng tắm'], tone: 'info' }, garden: { say: ['Garden', 'Sân vườn'], tone: 'ok' },
 }
 /** The five lines the shop sells under. All made up. */
 export const LINES: Record<string, string> = { O: 'Orrendale', T: 'Tovik', M: 'Maresby', Q: 'Quillow', H: 'Hobbern' }
@@ -16,7 +17,7 @@ export const COLOURS: Record<string, [en: string, vi: string, dot: string]> = {
   aqua: ['Aqua', 'Xanh ngọc nhạt', '#7cc4c4'], bamboo: ['Bamboo', 'Tre', '#d8b27a'], beige: ['Beige', 'Be', '#cbb994'], berry: ['Berry', 'Đỏ mận', '#8e3b52'], black: ['Black', 'Đen', '#26262a'], 'black-marble': ['Black marble', 'Đá đen', '#1d1d20'],
   blue: ['Blue', 'Xanh dương', '#3f6fb5'], blush: ['Blush', 'Hồng phấn', '#e9c3b6'], brass: ['Brass', 'Đồng thau', '#b8954a'], bronze: ['Bronze', 'Đồng đen', '#5b4636'], brown: ['Brown', 'Nâu', '#6e4b32'], charcoal: ['Charcoal', 'Xám than', '#4a4c50'], chrome: ['Chrome', 'Crôm', '#c3c7cc'],
   clear: ['Clear', 'Trong suốt', '#e8f0f2'], cognac: ['Cognac', 'Nâu cognac', '#a7693a'], concrete: ['Concrete', 'Bê tông', '#8d8b86'], copper: ['Copper', 'Đồng đỏ', '#c77b52'], coral: ['Coral', 'San hô', '#e07a5c'], cream: ['Cream', 'Kem', '#efe6d2'], 'dark-brown': ['Dark brown', 'Nâu đậm', '#4a2f25'],
-  delft: ['Delft blue', 'Hoa lam', '#3a5a9b'], denim: ['Denim', 'Xanh bò', '#4d6a85'], emerald: ['Emerald', 'Ngọc lục bảo', '#2f5d4a'], espresso: ['Espresso', 'Nâu cà phê', '#3a2a24'], garden: ['Garden', 'Vườn hoa', '#3a62a8'], gold: ['Gold', 'Vàng ánh kim', '#c9a03a'], green: ['Green', 'Xanh lá', '#4f7f55'],
+  delft: ['Delft blue', 'Hoa lam', '#3a5a9b'], denim: ['Denim', 'Xanh bò', '#4d6a85'], emerald: ['Emerald', 'Ngọc lục bảo', '#2f5d4a'], evergreen: ['Evergreen', 'Xanh thông', '#1d5a45'], espresso: ['Espresso', 'Nâu cà phê', '#3a2a24'], garden: ['Garden', 'Vườn hoa', '#3a62a8'], gold: ['Gold', 'Vàng ánh kim', '#c9a03a'], green: ['Green', 'Xanh lá', '#4f7f55'],
   grey: ['Grey', 'Xám', '#8b8d90'], harbour: ['Harbour', 'Bến cảng', '#2d4f86'], hemp: ['Hemp', 'Màu gai', '#cfc09a'], honey: ['Honey', 'Mật ong', '#cc8f43'], hydrangea: ['Hydrangea', 'Cẩm tú cầu', '#7a86c4'], indigo: ['Indigo', 'Chàm', '#33456f'], ivory: ['Ivory', 'Ngà', '#f1ebdc'],
   lagoon: ['Lagoon', 'Đầm nước', '#62bcc6'], 'light-blue': ['Light blue', 'Xanh nhạt', '#b9cdd6'], 'light-grey': ['Light grey', 'Xám nhạt', '#c4c5c6'], lime: ['Lime', 'Xanh chanh', '#9ab536'], mahogany: ['Mahogany', 'Gỗ gụ', '#5e2a22'], marble: ['Marble', 'Vân đá', '#d5d3cf'], marine: ['Marine', 'Xanh biển', '#2b5f80'],
   mauve: ['Mauve', 'Tím hoa cà', '#b08a9a'], merlot: ['Merlot', 'Đỏ rượu', '#7f2f33'], mint: ['Mint', 'Bạc hà', '#a5dcc8'], moss: ['Moss', 'Rêu', '#59663a'], multi: ['Many colours', 'Nhiều màu', '#c07a55'], mustard: ['Mustard', 'Vàng mù tạt', '#c99a2e'], natural: ['Natural', 'Tự nhiên', '#cfa873'], navy: ['Navy', 'Xanh hải quân', '#27345a'],

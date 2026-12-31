@@ -3,12 +3,31 @@
 import type { Lang, Site } from '../../base/model.ts'
 import { newKey } from '../../doors/keys.ts'
 import type { Said } from '../../shop/settings.ts'
-import { coins } from './goods.ts'
-import { LIVING } from './room.ts'
+import { coins, TABLE } from './goods.ts'
+import { kitchenAt, LIVING } from './room.ts'
 import { STORES, type Both } from './words.ts'
 
 const both = ([en, vi]: Both): Said => ({ en, vi }), say = (en: string, vi: string): Said => ({ en, vi })
-export const frontOf = ({ lang, currency, name, by, start }: { lang: Lang; currency: string; name: string; by: string; start: number }): Site => ({
+const artAt = (at: string) => ({ band: `${at}/art/band-1400.webp`, gift: `${at}/art/gifts-1400.webp`, giftShape: 1.346, foot: `${at}/art/foot-1400.webp` })
+/** Where the things of each shelf stand: on the worktop, the table, the floor. */
+const stagesAt = (at: string): NonNullable<Site['shop']>['stagePictures'] => {
+  const on = (name: string, stand: number) => ({ url: `${at}/art/stage-${name}.webp`, stand }), floor = on('living', 14), plinth = on('plinth', 19)
+  const stands = { kitchen: on('cook', 20), table: on('table', 24), dining: floor, living: floor, bedroom: floor, storage: floor, garden: floor, rugs: floor, light: plinth, decor: plinth, textile: plinth, bath: plinth }
+  return Object.fromEntries(Object.entries(stands).map(([group, stage]) => [`${TABLE}.${group}`, stage]))
+}
+/** Three things worth knowing, each on a picture of its own. */
+const panelsAt = (at: string): NonNullable<Site['shop']>['panels'] => [
+  { id: 'made', title: say('Things that last', 'Đồ dùng bền lâu'), note: say('Two years of guarantee. We mend it or send another.', 'Bảo hành hai năm. Sửa hoặc đổi cái khác.'), picture: `${at}/art/why-made-1400.webp`, dark: true },
+  { id: 'brought', title: say('Brought to your door', 'Giao tận cửa nhà'), note: say('In two to four days.', 'Trong hai đến bốn ngày.'), picture: `${at}/art/why-brought-1400.webp`, dark: true },
+  { id: 'shown', title: say('Come and see it', 'Mời bạn ghé xem'), note: say('Two shops in Wexmoor, open 9:00–18:00.', 'Hai cửa hàng ở Wexmoor, mở 9:00–18:00.'), picture: `${at}/art/why-shown-1400.webp`, dark: true },
+]
+/** The colour and the name its art was made for. */
+export const OWN = { name: 'Hearth & Loam', look: '#1d5a45', second: '#c99b4a' }
+/** Its logo, on a light page and on its own green, and the emblem alone where the whole of it has no room. */
+export const logoAt = (at: string): NonNullable<Site['shop']>['logo'] => ({ url: `${at}/art/logo-day.webp`, night: `${at}/art/logo-night.webp`, wide: 5.175, reads: 'light', colours: ['#c99b4a'], symbol: { url: `${at}/art/emblem.webp`, wide: 1, reads: 'any', colours: ['#c99b4a'] } })
+/** `pictures`: where they lie. With them it opens on its kitchen. `dressed`: it wears the art made for it, green and brass. A shop lent to somebody with a
+ *  name or colours of their own wears that of the kit instead, in their colours. */
+export const frontOf = ({ lang, currency, name, by, start, pictures, dressed = false }: { lang: Lang; currency: string; name: string; by: string; start: number; pictures?: string; dressed?: boolean }): Site => ({
   id: 'shop', kind: 'shop', key: newKey(), on: true, by, at: start,
   shop: {
     tagline: say('Things for the home', 'Đồ dùng cho ngôi nhà'), title: say('A home you like to come back to', 'Ngôi nhà bạn muốn về'), line: say('Sofas, lamps, rugs and everything on the table, from two shops and one back store.', 'Sofa, đèn, thảm và mọi thứ trên bàn ăn, từ hai cửa hàng và một kho.'),
@@ -21,7 +40,7 @@ export const frontOf = ({ lang, currency, name, by, start }: { lang: Lang; curre
       { id: 'help', mark: 'help', title: say('People who know the goods', 'Người am hiểu tư vấn'), note: say('Ring one of the shops', 'Gọi một trong hai cửa hàng') },
     ],
     ways: [{ id: 'door', name: say('To your door', 'Giao tận nhà'), price: coins(6, currency), free: coins(150, currency), days: [2, 4] }, { id: 'fetch', name: say('Fetch it from a shop', 'Nhận tại cửa hàng'), pickup: true, days: [1, 1] }],
-    scenes: [LIVING], closes: 16, pays: ['delivery', 'transfer'], bank: `${name}\nHarbour Bank, 00-11-22\n1234 5678`,
-    seller: `${name}, 4 Mill Lane, Wexmoor. ${lang === 'vi' ? 'Ảnh sản phẩm' : 'Product photos'}: Amazon Berkeley Objects, CC BY 4.0.`,
+    scenes: pictures ? [kitchenAt(pictures), LIVING] : [LIVING], ...(pictures && dressed ? { art: artAt(pictures), stagePictures: stagesAt(pictures), panels: panelsAt(pictures) } : {}), closes: 16, pays: ['delivery', 'transfer'], bank: `${name}\nHarbour Bank, 00-11-22\n1234 5678`,
+    seller: `${name}, 4 Mill Lane, Wexmoor. ${lang === 'vi' ? 'Ảnh sản phẩm' : 'Product photos'}: Amazon Berkeley Objects, CC BY 4.0.${pictures ? (lang === 'vi' ? ' Ảnh căn bếp và đồ bếp mới: vẽ riêng cho cửa hàng mẫu này.' : ' The kitchen and its new things: drawn for this example.') : ''}`,
   },
 })

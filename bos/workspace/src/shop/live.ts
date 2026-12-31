@@ -6,20 +6,53 @@ export function live(base: string): void {
   const all = <T extends HTMLElement>(what: string, from: ParentNode = doc) => [...from.querySelectorAll<T>(what)], one = <T extends HTMLElement>(what: string, from: ParentNode = doc) => from.querySelector<T>(what)
   const keep = (name: string, value: string) => { doc.cookie = `${name}=${value}; path=${base}; max-age=31536000; samesite=lax${location.protocol === 'https:' ? '; secure' : ''}` }
 
+  /** What was pressed in the list of a room, and where it lay then: it is carried from there to its place. */
+  let held_: { src: string; at: DOMRect } | null = null
+  async function carry(to: HTMLElement, { src, at }: { src: string; at: DOMRect }) {
+    const picture = one('.rm-shape', to), end = picture?.getBoundingClientRect(); if (!end || !end.width || end.bottom < 0 || end.top > innerHeight) return
+    const copy = new Image(), by = Math.min(at.width / end.width, at.height / end.height), alone = picture!.classList.contains('rm-alone'), x = at.left + at.width / 2 - end.left - end.width / 2, y = at.top + at.height / 2 - end.top - end.height / 2
+    copy.src = alone ? one<HTMLImageElement>('img', picture!)?.currentSrc || src : src; copy.alt = ''; copy.className = 'rm-carried'; Object.assign(copy.style, { left: `${end.left}px`, top: `${end.top}px`, width: `${end.width}px`, height: `${end.height}px`, ...(alone ? {} : { mixBlendMode: 'multiply' }) }); doc.body.append(copy); to.dataset.wait = ''
+    const steps = Array.from({ length: 13 }, (_, i) => { const t = i / 12, left = 1 - t; return { transform: `translate(${x * left}px, ${y * left - Math.sin(t * Math.PI) * 46}px) scale(${by + (1 - by) * t})` } })
+    await copy.animate(steps, { duration: 340, easing: 'cubic-bezier(0.3, 0.1, 0.5, 1)', fill: 'both' }).finished.catch(() => undefined); copy.remove(); delete to.dataset.wait; to.dataset.land = 'down'
+  }
+
+  // The whole window is the room. It grows into it from where it stands, and goes back there with its button or Esc.
+  const roomy = matchMedia('(min-width: 1280px) and (min-aspect-ratio: 13 / 10)'), whole = () => one('.rm-lit[data-whole]'); let quiet: HTMLElement[] = []
+  /** Its pictures are fetched as large as they stand there now: what they say of themselves is for a room of 800. */
+  const sharp = (room: ParentNode, across: number) => { for (const img of all<HTMLImageElement>('.rm-scene img', room)) img.sizes = img.sizes.replace(/\) (\d+)px/, (_, px) => `) ${Math.ceil((Number(px) * across) / 800)}px`) }
+  function grow(room: HTMLElement, on: boolean) {
+    const turn = () => {
+      room.toggleAttribute('data-whole', on); for (const each of quiet.splice(0)) each.inert = false
+      // Nothing behind it can be reached; what the shop says on top of it still can.
+      if (on) { for (let at: HTMLElement = room; at.parentElement && at !== doc.body; at = at.parentElement) for (const each of at.parentElement.children) if (each instanceof HTMLElement && each !== at && !each.inert && !each.matches('dialog, [aria-live], [data-room], script, style')) { each.inert = true; quiet.push(each) } sharp(room, one('.rm-scene', room)!.clientWidth) }
+      one(on ? '[data-room-shrink]' : '[data-room-grow]', room)?.focus({ preventScroll: true })
+    }
+    if (!doc.startViewTransition || calm()) { turn(); return }
+    room.style.setProperty('view-transition-name', 'room'); void doc.startViewTransition(turn).finished.finally(() => room.style.removeProperty('view-transition-name'))
+  }
+  roomy.addEventListener('change', () => { const room = whole(); if (room && !roomy.matches) grow(room, false) })
+  // First whoever hears a key: what lies on top of the room, a game or a card, is closed before the room is.
+  addEventListener('keydown', (event) => { const room = whole(); if (event.key === 'Escape' && room && !one('dialog[open]') && !one('.rm[data-play]', room)) { event.preventDefault(); grow(room, false) } }, true)
+
   /** Puts each part where the old one stands. Whoever stood in one stands there again. */
   function swap(from: ParentNode) {
+    const come: HTMLElement[] = [], from_ = held_; held_ = null
     for (const part of all('[data-part]', from)) {
       if (part.parentElement?.closest('[data-part]')) continue
       for (const old of all(`[data-part="${part.dataset.part}"]`)) {
         const at = doc.activeElement, held = at instanceof HTMLElement && old.contains(at) ? { id: at.id, name: at.getAttribute('name'), value: (at as HTMLInputElement).value, again: at.dataset.again, end: at instanceof HTMLInputElement && at.type === 'text' ? at.selectionStart : null } : null
         const next = part.cloneNode(true) as HTMLElement, place = one('[data-keeps-place]', old), there = place && one(`[data-keeps-place="${CSS.escape(place.dataset.keepsPlace!)}"]`, next), at_ = place && [place.scrollLeft, place.scrollTop] as const
-        all('[data-stands]', next).filter((each) => !one(`[data-stands="${CSS.escape(each.dataset.stands!)}"]`, old)).forEach((each, i) => { each.dataset.land = ''; each.style.setProperty('--step', String(i)) })
-        old.replaceWith(next); if (there && at_) there.scrollTo({ left: at_[0], top: at_[1], behavior: 'instant' })
+        all('[data-stands]', next).filter((each) => !one(`[data-stands="${CSS.escape(each.dataset.stands!)}"]`, old)).forEach((each, i) => { each.dataset.land = ''; each.style.setProperty('--step', String(i)); come.push(each) })
+        const large = old.closest('[data-whole]'); if (large) sharp(next, one('.rm-scene', large)!.clientWidth)
+        // The light of a room goes from how it was to how it is.
+        const glides = next.dataset.glides?.split(' ') ?? [], goes = glides.map((name) => next.style.getPropertyValue(name)); for (const name of glides) next.style.setProperty(name, old.style.getPropertyValue(name) || '0')
+        old.replaceWith(next); if (glides.length) { void next.offsetWidth; glides.forEach((name, i) => next.style.setProperty(name, goes[i]!)) } if (there && at_) there.scrollTo({ left: at_[0], top: at_[1], behavior: 'instant' })
         if (!held) continue
         const back = held.again ? one(`[data-again="${CSS.escape(held.again)}"]`, next) : held.id ? next.querySelector<HTMLElement>(`#${CSS.escape(held.id)}`) : held.name ? all<HTMLInputElement>(`[name="${CSS.escape(held.name)}"]`, next).find((each) => each.value === held.value) ?? null : null
         back?.focus({ preventScroll: true }); if (held.end !== null && back instanceof HTMLInputElement) back.setSelectionRange(held.end, held.end)
       }
     }
+    if (from_ && come.length === 1 && !calm()) void carry(come[0]!, from_)
     const many = one('[data-cart-count]')?.textContent; if (many) for (const each of all('[data-says]')) each.setAttribute('aria-label', each.dataset.says!.replace('#', many))
     dress()
   }
@@ -42,7 +75,7 @@ export function live(base: string): void {
   const tuck = () => root.toggleAttribute('data-tucked', scrollY > 28); addEventListener('scroll', tuck, { passive: true }); tuck()
 
   // The basket.
-  const basket = () => all('[data-cart-link]').find((each) => each.getClientRects().length > 0)
+  const basket = () => all('[data-cart-link]').find((each) => each.getClientRects().length > 0 && !each.closest('[inert]'))
   function takes() {
     const to = basket(); if (!to || calm()) return
     to.animate({ transform: ['none', 'scale(1.22, 0.82)', 'scale(0.92, 1.1)', 'scale(1.04, 0.98)', 'none'] }, { duration: 380, easing: 'ease-out' })
@@ -115,6 +148,8 @@ export function live(base: string): void {
     if (link && plain && link.hasAttribute('data-ask')) { event.preventDefault(); void go(link.href, true, link.dataset.ask === 'still'); return }
     const pill = at.closest<HTMLElement>('[data-deal-tab] a[data-g]'), tab = pill?.closest<HTMLElement>('[data-deal-tab]')
     if (pill && tab && plain) { event.preventDefault(); for (const each of all('a[data-g]', tab)) { if (each === pill) each.setAttribute('aria-current', 'true'); else each.removeAttribute('aria-current') } for (const each of all('li[data-g]', tab)) each.hidden = !!pill.dataset.g && each.dataset.g !== pill.dataset.g; one('[data-deal-cards]', tab)?.scrollTo({ left: 0 }); return }
+    const put = plain ? at.closest<HTMLElement>('.rm-card:not([aria-current])') : null, lay = put && one<HTMLImageElement>('img', put); held_ = lay ? { src: lay.currentSrc || lay.src, at: lay.getBoundingClientRect() } : null
+    const size = at.closest('[data-room-grow], [data-room-shrink]'); if (size) { grow(size.closest<HTMLElement>('.rm-lit')!, size.matches('[data-room-grow]')); return }
     const share = at.closest<HTMLElement>('[data-share]'); if (share) { void send(share); return }
     const slide = at.closest<HTMLAnchorElement>('a[data-closeup]'); if (slide && plain) { event.preventDefault(); closer(slide); return }
     const thumb = at.closest<HTMLAnchorElement>('a[data-thumb]'), strip = one('ul[data-gallery]')
@@ -209,19 +244,26 @@ export function live(base: string): void {
   if (mark && strip_) new IntersectionObserver(([seen]) => strip_.toggleAttribute('data-stuck', !!seen && !seen.isIntersecting && seen.boundingClientRect.top < 200), { rootMargin: '-110px 0px 0px 0px' }).observe(mark)
 
   // Looking for something: what was found stands under the field while it is typed.
-  const field = one<HTMLInputElement>('#hd-q'), found = one('[data-search-list]'), form = field?.form
+  const field = one<HTMLInputElement>('#hd-q'), found = one('[data-search-list]'), form = field?.form, say = one('[data-search-live]')
   if (field && found && form) {
     let wait: ReturnType<typeof setTimeout> | undefined, last = ''
-    const look = () => { clearTimeout(wait); wait = setTimeout(() => { const said = field.value.trim(); if (said === last) return; last = said; void ask(`${form.getAttribute('action')}?soon=1&q=${encodeURIComponent(said)}`).then((made) => { if (made && field.value.trim() === said) swap(made.content) }).catch(() => { last = '' }) }, 140) }
-    const links = () => [field as HTMLElement, ...all('[data-hit]', found)], show = (open: boolean) => { found.hidden = !open || !one('[data-hit], [role=status]', found) }
-    field.addEventListener('focus', () => show(true)); field.addEventListener('input', () => { found.hidden = false; look() }); form.addEventListener('reset', () => setTimeout(() => { look(); field.focus() }))
+    const tell = () => { if (say) say.textContent = one('[data-search-status]', found)?.textContent ?? '' }
+    const look = () => { clearTimeout(wait); wait = setTimeout(() => { const said = field.value.trim(); if (said === last) return; last = said; void ask(`${form.getAttribute('action')}?soon=1&q=${encodeURIComponent(said)}`).then((made) => { if (made && field.value.trim() === said) { swap(made.content); show(true); tell() } }).catch(() => { last = '' }) }, 140) }
+    const links = () => [field as HTMLElement, ...all('[data-hit]', found)], show = (open: boolean) => { const on = open && !!one('[data-hit], [data-search-status], [role=status]', found); found.hidden = !on; field.setAttribute('aria-expanded', String(on)) }
+    field.addEventListener('focus', () => show(true)); field.addEventListener('input', () => { show(true); look() }); form.addEventListener('reset', () => setTimeout(() => { look(); field.focus() }))
     form.addEventListener('keydown', walk); found.addEventListener('keydown', walk)
-    function walk(event: KeyboardEvent) { if (event.key === 'Escape') { show(false); field!.focus(); show(false); return } const by = event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0; if (!by || found!.hidden) return; const to = links(), n = to.indexOf(doc.activeElement as HTMLElement); event.preventDefault(); to[(n + by + to.length) % to.length]?.focus() }
+    function walk(event: KeyboardEvent) { if (event.key === 'Escape') { event.preventDefault(); show(false); field!.focus(); show(false); return } const by = event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0; if (!by || found!.hidden) return; const to = links(), n = to.indexOf(doc.activeElement as HTMLElement); event.preventDefault(); to[(n + by + to.length) % to.length]?.focus() }
     const out = (event: Event) => { if (!(event.target as Element).closest?.('[data-hd-search]')) show(false) }; doc.addEventListener('pointerdown', out); doc.addEventListener('focusin', out)
   }
   /** Rows that slide have arrows on a wide screen, and only while there is more to see. */
   function dress() {
-    for (const each of all('[data-share]')) each.hidden = false
+    for (const each of all('[data-share], [data-save], [data-game-open], [data-room-grow], [data-room-shrink]')) each.hidden = false
+    // What is chosen in a row that slides is in sight, also when the row is new.
+    for (const each of all('[data-rail] [aria-current="true"], [data-keeps-place] [aria-current="true"]')) {
+      const row = each.closest<HTMLElement>('[data-rail], [data-keeps-place]')!, a = each.getBoundingClientRect(), r = row.getBoundingClientRect()
+      if (a.left < r.left || a.right > r.right) row.scrollBy({ left: a.left + a.width / 2 - r.left - r.width / 2, behavior: 'instant' })
+      if (a.top < r.top || a.bottom > r.bottom) row.scrollBy({ top: a.top + a.height / 2 - r.top - r.height / 2, behavior: 'instant' })
+    }
     for (const holder of all('[data-arrow-row]')) {
       const row = one('[data-rail]', holder), prev = one<HTMLButtonElement>('[data-row-prev]', holder), next = one<HTMLButtonElement>('[data-row-next]', holder); if (!row || !prev || !next || row.dataset.ready) continue
       row.dataset.ready = '1'; const show = () => { prev.hidden = row.scrollLeft < 8; next.hidden = row.scrollLeft + row.clientWidth > row.scrollWidth - 8 }, turn = (by: number) => row.scrollBy({ left: by * row.clientWidth * 0.8, behavior: smooth() })

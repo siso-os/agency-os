@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import { mayWrite } from '../workspace/src/server/sight.ts'
 import { goodsIn } from '../workspace/src/shop/goods.ts'
-import { search } from '../workspace/src/shop/list.ts'
+import { matchBrands, matchShelves, search } from '../workspace/src/shop/list.ts'
 import { Box } from '../workspace/src/base/box.ts'
 import { memorySource } from '../workspace/src/base/browser.ts'
 import { shopHeld } from './shop-goods.ts'
@@ -51,4 +51,11 @@ it('allows only an owner to change search aliases', () => {
   const now = { ...was, shop: { ...was.shop, searchWords: { en: { synonyms: 'kettle,boiler' } } } }
   expect(mayWrite(box, 'me', { of: 'site', was, now })).toBe(true)
   expect(mayWrite(box, 'worker', { of: 'site', was, now })).not.toBe(true)
+})
+
+it('matches shelves and makers for live search suggestions', () => {
+  expect(matchShelves(goods, 'lamp').map((g) => g.name)).toEqual(['Lamps'])
+  expect(matchShelves(goods, '   ')).toEqual([])
+  expect(matchBrands(goods, 'tid').map((b) => b.name)).toEqual(['Tide'])
+  expect(matchBrands(goods, '')).toEqual([])
 })

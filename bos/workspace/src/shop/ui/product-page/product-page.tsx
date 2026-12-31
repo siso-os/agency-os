@@ -18,6 +18,7 @@ import { Gallery } from "./sections/gallery.tsx";
 import { Instead } from "./sections/instead.tsx";
 import { Chosen, Options } from "./sections/options.tsx";
 import { PriceSection } from "./sections/price.tsx";
+import { InRoom } from "../home/room.tsx";
 import { Related } from "./sections/related.tsx";
 import { Specs } from "./sections/specs.tsx";
 import { BarThing, StickyBuy } from "./sections/sticky-buy.tsx";
@@ -35,6 +36,7 @@ export function ProductPage({ view }: { view: ProductView }) {
       <div className="wrap grid grid-cols-1 gap-3 pt-2 min-[900px]:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] min-[900px]:items-start min-[900px]:gap-4 min-[900px]:pt-3" data-top>
         <div className="contents min-[900px]:sticky min-[900px]:top-[calc(var(--hd-h)+16px)] min-[900px]:grid min-[900px]:min-w-0 min-[900px]:gap-4" data-left>
           <Gallery lang={lang} id={p.id} name={p.name} photos={p.photos} order={order} />
+          <InRoom lang={lang} product={p} row={chosenVariant(view, chosen)?.id} />
           {hasWriteUp(view.about) && <Description view={view} />}
         </div>
         <div className="grid min-w-0 content-start gap-3 min-[900px]:gap-4" data-right>

@@ -1,25 +1,28 @@
 // origin: a partner's screen, taken over as code and set on the box.
-import { logoTag } from "@siso-blocks/bos";
+import { logoTag, seenOn, squareOf } from "@siso-blocks/bos";
 import { ChevronDown } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "../kit/cn.ts";
 import { OwnIcon } from "../kit/own-icon.tsx";
 import type { ShellData } from "../../lib/shell.ts";
 import { t } from "../../lib/i18n.ts";
+import { shop } from "../../lib/now.ts";
 import { MegaMenu } from "./category-menu.tsx";
 import { AreaMenu, AreaWord, BasketMenu, CartLink, dial, HelpMenu } from "./header-menus.tsx";
+/** Its own colours where they can be seen on the bar, gold on green; else its outline, or a plate under it. */
+const ONBAR = { day: "light", night: "dark", none: "colour" } as const;
 /** The logo of the house where it has one, on the bar's own ground; else its name. */
 export function HouseName({ data, size, className }: { data: ShellData; size: number; className?: string }) {
   return data.logo
-    ? <span className={className} dangerouslySetInnerHTML={{ __html: logoTag(data.logo, data.name, size, data.bar === "plain" ? undefined : "colour") }} />
+    ? <span className={className} dangerouslySetInnerHTML={{ __html: logoTag(data.logo, data.name, size, data.bar === "plain" ? undefined : ONBAR[seenOn(data.logo, data.bar === "ink" ? "#16181d" : shop().site?.look ?? shop().house.look) ?? "none"]) }} />
     : <span className={cn("whitespace-nowrap font-display text-[length:var(--text-xl-px)] leading-none text-cream", className)}>{data.name}</span>;
 }
 function Logo({ data }: { data: ShellData }) {
-  const name = `${data.name}, ${t(data.lang, "home")}`;
+  const name = `${data.name}, ${t(data.lang, "home")}`, small = squareOf(data.logo ?? undefined);
   return (
     <>
       <a href={data.homeHref} aria-label={name} className="grid size-[48px] shrink-0 place-items-center rounded-control bg-card no-underline lg:hidden">
-        <span className="text-[length:var(--text-xl-px)] font-bold leading-none text-brand">{data.name.slice(0, 1)}</span>
+        {small ? <span className="flex" dangerouslySetInnerHTML={{ __html: logoTag(small, data.name, 36, "light") }} /> : <span className="text-[length:var(--text-xl-px)] font-bold leading-none text-brand">{data.name.slice(0, 1)}</span>}
       </a>
       <a href={data.homeHref} aria-label={name} className="hidden min-h-[44px] shrink-0 items-center no-underline lg:flex"><HouseName data={data} size={40} /></a>
     </>

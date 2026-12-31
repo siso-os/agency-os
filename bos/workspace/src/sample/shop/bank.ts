@@ -42,6 +42,8 @@ export function banked({ bill, payment, drawer }: Required<Pick<Held, 'bill' | '
 
   // Nobody has said yes to these.
   const settled = new Set(payment.map((one) => one.bill)), week = on(-7), open = bill.filter((one) => one.way === 'in' && one.state === 'sent' && !one.repeat && one.sent <= week && !settled.has(one.id)).sort((a, z) => (a.due < z.due ? -1 : 1)), toPay = bill.filter((one) => one.way === 'out' && one.state === 'sent' && one.yes && one.sent <= week), twice = bill.findLast((one) => one.way === 'out' && !one.heap && one.paid && one.paid >= on(-40) && one.paid < on(-6))
+  // Two customers pay today: the oldest still open, else one who got the invoice this week, else one who pays every month.
+  const rest = bill.filter((one) => one.way === 'in' && one.state === 'sent' && !settled.has(one.id) && !open.includes(one)), soon = [...rest.filter((one) => !one.repeat), ...rest.filter((one) => one.repeat)]
   const said = (one: Bill | undefined, days: number, share = 1, words = one?.number ?? '') => { if (one) put({ on: on(days), cents: (one.way === 'in' ? 1 : -1) * (share === 1 ? worth(one) : even(worth(one) * share, currency)), words: `${one.who.toUpperCase()} ${words}`.trim(), who: one.who }) }
   said(open[0], -5); said(open[1], -4, 1, 'WITH THANKS'); said(open[2], -2); said(open[3], -2, .5, 'FIRST HALF'); said(toPay[0], -4); said(toPay[1], -1); said(twice, -3)
   put({ on: on(-6), cents: cents(18.4), words: 'REFUND STATIONERY WEB SHOP', who: 'Paper Corner' }); put({ on: on(-6), cents: -cents(39), words: 'SERVICE 88120' }); put({ on: on(-5), cents: -cents(24.9), words: 'CARD 4417 NIMBUS SOFTWARE MONTHLY' }); put({ on: on(-4), cents: cents(180), words: 'TRANSFER THANK YOU' })
@@ -58,7 +60,7 @@ export function banked({ bill, payment, drawer }: Required<Pick<Held, 'bill' | '
   }
   file(accounts[0]!, 'everyday.csv', lines); file(accounts[1]!, 'savings.csv', saved)
   // The bank reports itself here: what happened today is there already, without anybody bringing a file.
-  const fed = [open[4], open[5]].flatMap((one, n): Line[] => (one ? [{ on: dayOf(now), cents: worth(one), words: `${one.who.toUpperCase()} ${n ? 'THANK YOU' : one.number}`, who: one.who }] : [])), today: Line[] = [...fed.slice(0, 1), { on: dayOf(now), cents: -cents(31.5), words: 'CARD 4417 HARBOUR HARDWARE' }, ...fed.slice(1)], from = Math.max(midnight(now), now - 2.4 * HOUR), n0 = lines.length; let after = statement[0]!.closes!.cents
+  const fed = [...open.slice(4), ...soon].slice(0, 2).map((one, n): Line => ({ on: dayOf(now), cents: worth(one), words: `${one.who.toUpperCase()} ${n ? 'THANK YOU' : one.number}`, who: one.who })), today: Line[] = [...fed.slice(0, 1), { on: dayOf(now), cents: -cents(31.5), words: 'CARD 4417 HARBOUR HARDWARE' }, ...fed.slice(1)], from = Math.max(midnight(now), now - 2.4 * HOUR), n0 = lines.length; let after = statement[0]!.closes!.cents
   today.forEach((one, n) => { after += one.cents; entry.push({ id: `bk-fed-${n + 1}`, account: 'bk-main', statement: 'st-bk-fed', n: n0 + n, after, mark: `FT${20417 + n}`, fed: `#FT${20417 + n} ${one.cents}`, by: 'nora', at: Math.round(from + ((now - from) * n) / today.length), ...one }) })
   statement.push({ id: 'st-bk-fed', account: 'bk-main', name: t('By itself', 'Tự về'), format: 'feed', from: dayOf(now), until: dayOf(now), closes: { on: dayOf(now), cents: after }, many: today.length, twice: 0, by: 'nora', at: from })
   // Money that went from one to the other stands on two lines, and each says which the other is.

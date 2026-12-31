@@ -1,5 +1,5 @@
-// origin: siso build. A living room for the made-up home shop: what may stand on each of its spots, as wide as it is, and which part of its
-// photo it fills.
+// origin: siso build. Two rooms for the made-up home shop: what may stand on each of their spots, as wide as it is. The kitchen's things stand there as pictures
+// of themselves alone; those of the living room are cut out of their photos, and say which part they fill.
 import type { Scene, Stand } from '../../shop/settings.ts'
 import type { Both } from './words.ts'
 
@@ -7,6 +7,7 @@ const say = (en: string, vi: string) => ({ en, vi }), both = ([en, vi]: Both) =>
 const thing = (row: string, wide: number, ...cut: [number, number, number, number]): Stand => ({ row, wide, cut })
 export const LIVING: Scene = {
   id: 'living', title: say('Your living room', 'Phòng khách của bạn'), across: 430,
+  game: { title: say('A room under {sum}', 'Phòng khách dưới {sum}') },
   spots: [
     { id: 'rug', name: both(['Rug', 'Thảm']), x: 46, y: 1, wall: true, things: [thing('diamond-rug-taupe', 240, 3.8, 26.2, 92.2, 46.9), thing('persian-rug-teal', 240, 3.8, 28.1, 92.2, 44.4), thing('jute-rug-natural', 240, 4.1, 24.4, 92.2, 50.9), thing('trellis-rug-sand', 240, 3.8, 25, 92.2, 50)] },
     { id: 'mirror', name: say('Mirror', 'Gương'), x: 45, y: 53, wall: true, things: [thing('arch-mirror-whitewash', 66, 16.6, 3.8, 67.2, 92.5), thing('half-moon-mirror-brass', 57, 3.8, 3.8, 92.5, 92.5), thing('compass-mirror-natural', 71, 3.8, 4.1, 92.5, 91.9)] },
@@ -22,4 +23,31 @@ export const LIVING: Scene = {
     { id: 'light', name: say('Light and quiet', 'Sáng và nhẹ'), with: { rug: 'persian-rug-teal', mirror: 'half-moon-mirror-brass', hanging: 'five-globe-light-brass', shelf: 'ladder-shelf-white', lamp: 'globe-floor-lamp-black-marble', sofa: 'low-sofa-cream', chair: 'round-armchair-dark-brown', table: 'lift-coffee-table-oak' } },
     { id: 'sun', name: say('Mustard and blue', 'Vàng và xanh dương'), with: { rug: 'jute-rug-natural', mirror: 'compass-mirror-natural', hanging: 'drum-chandelier-brass', shelf: 'zigzag-bookcase-oak', lamp: 'globe-floor-lamp-white-marble', sofa: 'tufted-sofa-mustard', chair: 'tub-armchair-marine', table: 'cube-pouf-mustard' } },
   ],
+}
+
+/** A thing on the worktop: how wide it is, and how wide its picture alone is for its height. */
+const alone = (at: string) => (row: string, wide: number, shape: number): Stand => ({ row, wide, shape, alone: `${at}/${row}-alone-800.webp` })
+/** The kitchen it opens with. The three that stand there first are the morning; with all eight it is evening. `at`: where the pictures lie. */
+export function kitchenAt(at: string): Scene {
+  const thing = alone(at), back = 36.5, front = 13.5
+  return {
+    id: 'kitchen', title: say('Your kitchen', 'Căn bếp của bạn'), picture: `${at}/art/kitchen-day-1400.webp`, pictureEvening: `${at}/art/kitchen-evening-1400.webp`, pictureNight: `${at}/art/kitchen-night-1400.webp`, worktop: true, across: 172, acrossSmall: 136, game: { spots: ['coffee', 'blender', 'jars'] },
+    spots: [
+      { id: 'coffee', name: say('Coffee', 'Cà phê'), x: 15, y: back, steams: true, things: [thing('lever-espresso-steel', 31, 0.708), thing('lever-espresso-black', 31, 0.709), thing('coffee-grinder-cream', 17, 0.456), thing('coffee-grinder-black', 15.3, 0.41)] },
+      { id: 'blender', name: say('Mixing', 'Xay và trộn'), x: 38, xSmall: 40, y: back, things: [thing('jug-blender-black', 19, 0.491), thing('slow-juicer-steel', 18, 0.44), thing('stand-mixer-evergreen', 24, 0.6), thing('stand-mixer-cream', 24, 0.6), thing('stand-mixer-red', 24, 0.6)] },
+      { id: 'fryer', name: say('Air fryer', 'Nồi chiên'), x: 61, y: back, things: [thing('air-fryer-black', 28, 0.745), thing('rice-cooker-white', 29, 0.986)] },
+      { id: 'pot', name: say('Pots', 'Nồi'), x: 84, xSmall: 82, y: back, steams: true, things: [thing('five-pot-set-steel', 46, 1.692), thing('round-casserole-red', 34, 1.599), thing('round-casserole-evergreen', 34, 1.603), thing('round-casserole-cream', 34, 1.596), thing('three-pan-set-copper', 44, 1.746)] },
+      { id: 'kettle', name: say('Kettle', 'Ấm nước'), x: 24, xSmall: 15, y: front, steams: true, things: [thing('tall-kettle-evergreen', 22, 0.748), thing('tall-kettle-cream', 22, 0.747), thing('tall-kettle-black', 22, 0.748)] },
+      { id: 'toaster', name: say('Toaster', 'Máy nướng bánh'), x: 46, xSmall: 41, y: front, things: [thing('two-slot-toaster-cream', 30, 1.298), thing('two-slot-toaster-evergreen', 30, 1.298), thing('two-slot-toaster-steel', 30, 1.297)] },
+      { id: 'jars', name: say('On the table', 'Trên bàn'), x: 67, xSmall: 65, y: front, things: [thing('mill-pair-oak', 14, 0.663), thing('three-jar-set-clear', 34, 1.26)] },
+      { id: 'board', name: say('Boards and knives', 'Thớt và dao'), x: 88, xSmall: 87, y: front, things: [thing('three-board-set-oak', 29, 1.119), thing('knife-block-oak', 16, 0.671)] },
+    ],
+    sets: [
+      { id: 'morning', name: say('A good breakfast', 'Bữa sáng ngon'), with: { coffee: 'lever-espresso-steel', toaster: 'two-slot-toaster-cream', kettle: 'tall-kettle-evergreen' } },
+      { id: 'cook', name: say('For somebody who cooks', 'Cho người thích nấu'), with: { blender: 'stand-mixer-red', pot: 'round-casserole-red', fryer: 'air-fryer-black', board: 'knife-block-oak', jars: 'mill-pair-oak' } },
+      { id: 'cream', name: say('All in cream', 'Cả bộ màu kem'), with: { coffee: 'coffee-grinder-cream', blender: 'stand-mixer-cream', pot: 'round-casserole-cream', kettle: 'tall-kettle-cream', toaster: 'two-slot-toaster-cream' } },
+      { id: 'black', name: say('Black and steel', 'Đen và thép'), with: { coffee: 'lever-espresso-black', blender: 'jug-blender-black', fryer: 'air-fryer-black', pot: 'five-pot-set-steel', kettle: 'tall-kettle-black', toaster: 'two-slot-toaster-steel' } },
+      { id: 'all', name: say('The whole kitchen', 'Đủ cả căn bếp'), with: { coffee: 'lever-espresso-steel', blender: 'jug-blender-black', fryer: 'air-fryer-black', pot: 'five-pot-set-steel', kettle: 'tall-kettle-evergreen', toaster: 'two-slot-toaster-cream', jars: 'mill-pair-oak', board: 'three-board-set-oak' } },
+    ],
+  }
 }

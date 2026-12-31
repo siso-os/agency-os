@@ -3,6 +3,7 @@
 import type { Doc, Heading, Held, Lang, Leaf, Moved, Order, Phrase, PhraseStand, Row } from '../../base/model.ts'
 import { write, type Block } from '../../docs/write.ts'
 import { worldOf } from '../../base/browser.ts'
+import { thingOf } from '../../found/heard.ts'
 import { pagesIn, standIn, thingPath } from '../../found/pages.ts'
 import { TABLE } from './goods.ts'
 import { say, type Both } from './words.ts'
@@ -64,8 +65,8 @@ export function foundOf(held: Held, { now, lang }: { now: number; lang: Lang }):
   const used = (least: number, most: number) => Object.fromEntries(Array.from({ length: 58 }, (_, n) => [day(58 - n), Math.round(least + roll() * (most - least))] as const).filter(([, many]) => many > 0))
   const world = worldOf(held), stand = standIn(world), sofa = like('tufted-sofa'), thing = sofa && stand?.goods.of.get(sofa.id)
   const moved: Moved[] = [...(thing ? [{ id: 'mv-sofa', from: '/shop/green-velvet-sofa.html', to: `/s/${thingPath(thing)}`, uses: used(0, 4), by, at: midnight(now, -60) }] : []), { id: 'mv-lamps', from: '/blog/choosing-a-lamp', to: `/s/read/${leaf.slug}`, uses: used(-1, 2), by, at: midnight(now, -60) }]
-  // Those who wrote something, then two more with a word: eight, and the newest unhappy one waits to be read.
-  const said = (held.order ?? []).filter((one) => one.asked?.got).sort((a, z) => Number(!!z.asked!.words) - Number(!!a.asked!.words) || a.asked!.got! - z.asked!.got!).slice(0, 8), waits = said.findLast((one) => one.asked!.words && one.asked!.score! <= 2)?.id ?? said.at(-1)?.id; let more = 0
+  // Of what the shop has online: those who wrote something, then two more with a word: eight, and the newest unhappy one waits to be read.
+  const said = (held.order ?? []).filter((one) => one.asked?.got && !!stand?.goods.of.get(thingOf(one) ?? '')).sort((a, z) => Number(!!z.asked!.words) - Number(!!a.asked!.words) || a.asked!.got! - z.asked!.got!).slice(0, 8), waits = said.findLast((one) => one.asked!.words && one.asked!.score! <= 2)?.id ?? said.at(-1)?.id; let more = 0
   const spoken = new Map(said.map((one): [string, Order] => { const { asked } = one, words = asked!.words ?? say(lang, MORE[more++ % MORE.length]!), at = Math.min(now, asked!.got! + 5 * 3_600_000), who = one.by === by || one.whose === by ? 'idris' : by, answer = asked!.score === 1 ? SORRY : asked!.score === 3 ? COLOUR : undefined; return [one.id, { ...one, asked: { ...asked!, words, may: true, ...(one.id === waits ? {} : { show: { yes: true, by: who, at }, ...(answer ? { reply: { words: say(lang, answer), by: who, at } } : {}) }) } }] }))
   // Somebody gave two lamps the same title for searches. Where nothing on top of the shop is sold out just now, two more have one.
   const titled = (title: Both, ...starts: string[]): Heading[] => starts.flatMap((start) => { const row = like(start); return row ? [{ id: `p:${row.id}`, title: { [lang]: say(lang, title) }, by, at: midnight(now, -20) }] : [] }), twice = titled(['Reading lamp', 'Đèn đọc sách'], 'task-lamp', 'clerk-lamp')

@@ -7,6 +7,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { chromePath, launch } from '../bin/look/run.mjs'
 import { newOs } from '../bin/new-os.mjs'
 
 const KIT = fileURLToPath(new URL('../..', import.meta.url)), DIR = mkdtempSync(join(tmpdir(), 'shop-served-')), root = join(DIR, 'shop'), run = promisify(execFile)
@@ -42,4 +43,25 @@ describe('the web shop a visitor opens', () => {
     const html = await (await fetch(`${at}/s/`)).text(), sheet = /<link[^>]+rel="stylesheet"[^>]+href="([^"]+)"/.exec(html)![1]!, css = await (await fetch(new URL(sheet, `${at}/s/`))).text()
     expect(css).toContain('.rm-scene'); expect(css.length).toBeGreaterThan(50_000)
   })
+  it.skipIf(!chromePath())('has a room that fills the whole window, is changed there, and goes back where it stood', async () => {
+    const browser = await launch()
+    try {
+      const open = async (width: number, height: number) => {
+        const page = await (await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' })).newPage(); page.setDefaultTimeout(8000)
+        await page.route('https://pictures.example/**', (route) => route.abort()); await page.goto(`${at}/s/`, { waitUntil: 'domcontentloaded' }); return page
+      }
+      const page = await open(1440, 900), wrong: string[] = []; page.on('pageerror', (one) => wrong.push(one.message))
+      const grow = page.locator('[data-room-grow]').first(), room = page.locator('.rm-lit[data-whole]'), stands = () => page.evaluate(() => {
+        const box = document.querySelector('.rm-lit[data-whole]')?.getBoundingClientRect(), under = (x: number, y: number) => !!document.elementFromPoint(x, y)?.closest('.rm-lit[data-whole]')
+        return { box: box && [box.x, box.y, box.width, box.height], covers: under(720, 4) && under(4, 450) && under(1436, 896), header: !!document.querySelector('header')?.closest('[inert]'), at: document.activeElement?.matches('[data-room-grow], [data-room-shrink]'), wide: document.documentElement.scrollWidth - innerWidth }
+      })
+      await grow.click(); expect(await stands()).toEqual({ box: [0, 0, 1440, 900], covers: true, header: true, at: true, wide: 0 })
+      // What is pressed there changes the room, and the room stays as large.
+      const set = room.locator('[data-rail] a:not([aria-current])').first(), name = await set.textContent(); await set.click(); await room.locator('[data-rail] a[aria-current="true"]', { hasText: name! }).waitFor()
+      expect((await stands()).box).toEqual([0, 0, 1440, 900])
+      await page.keyboard.press('Escape'); await room.waitFor({ state: 'detached' }); expect(await stands()).toMatchObject({ box: undefined, header: false, at: true }); expect(await page.locator('[inert]').count()).toBe(0); expect(wrong).toEqual([])
+      // On a phone the room is as wide as the window already.
+      const phone = await open(390, 844); await phone.locator('[data-share]:not([hidden])').first().waitFor({ state: 'attached' }); expect(await phone.locator('[data-room-grow]').first().isVisible()).toBe(false)
+    } finally { await browser.close() }
+  }, 60_000)
 })
