@@ -87,6 +87,30 @@ After one hour without confirmation the desk marks a silent client for follow-up
 
 An enrolled follower sends version and health without reading sales. To include 14 days of aggregate orders and sales, the business can add `"shareTotals": true` to `own/follow.json`. Upgrade the receiving desk before switching followers to health-only reports.
 
+## An app that updates itself from the public repo
+
+For one app on one machine, without a store desk. A timer calls one command, and each call is one round:
+
+```sh
+node blocks/bos/bin/follow-public.mjs <the app's git folder>
+```
+
+`own/follow-public.json` in the app says where the kit comes from and how this machine puts a build in place:
+
+```json
+{
+  "from": "owner/repo",
+  "look": ["ops/dev", "look"],
+  "install": ["ops/dev", "update"],
+  "hours": 12,
+  "note": { "in": "ops/notes", "says": "What the team should know about an update nobody announced." }
+}
+```
+
+A round takes the newest commit of that repo's `main` whose whole suite passed. It lays that kit over a copy of the app beside it, commits, builds, and runs `look`. Then `install` puts it in place, and `install` itself has to bring the old build back when the new one does not answer. The app's own branch moves last. `hours` is the least time between two updates.
+
+It waits for a person when both sides changed the same lines, when the build or `look` is red, or when the app has changes in no commit. `<app>.follow.json` beside the app says which version and why, and that version is not tried again until a newer one is green or somebody adds `--again`. `--look` does everything up to `install`.
+
 ## Single parts in an existing app
 
 Taking parts writes `.siso-parts.json` in the folder beside them (recording kit version, parts asked for, `--plain` and `--own-colours`, each file's kit path, and sha256):

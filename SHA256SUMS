@@ -994,6 +994,7 @@
 17371001c631c58b0345154688b5f92409230530687a89629cb1341d7bd49acc  shelf/vendor/arc/arc/streamgraph/streamgraph.module.css
 173bb278addbc64639b48eab53525b9d0fa5e5f497320c76eff4d8855e80a4c1  bos/workspace/src/agents/unit-notes/00000003-cd5ba12f-8bcf-4cfb-b438-9084556b0c0c.json
 173f6430c35890fa2f7dc1f3f4af0c2914426e240e4139bba8f5bad6fcd1fb1f  bos/workspace/src/till/slip.ts
+1740da52a5afbad8d2f405a8390beac3f012c759a82a8c96aeb9fef58d5618af  bos/test/follow-public.test.ts
 1744dc3308a608c496feb746d673c30054d2c5989d09f6eea939282b4d72c75a  bos/workspace/src/time/find.tsx
 17538755e42be71ccdd529c845787553aa40ce8bdab2647fadbd013e6188c881  bos/workspace/src/demo-sandbox/intake.ts
 17542d2c85e6b7fb8abbe0c7044f3fb6cc494fcbce1a172621f17916b06ec591  bos/workspace/src/home-board/arrange-words.ts
@@ -1939,7 +1940,6 @@
 2d678e106da39a6aa5c74e8f7c77b0cd5109cc413402fffd972c27e73402aa61  bos/workspace/src/sample/shop/daily.ts
 2d71a4808451ec8425c292a027a9591d7fb1a8460b6373b19dd584608c588815  bos/workspace/src/cover/over.ts
 2d723e636a14c8cd68a79d633e8161b6f1ed50a84e1a763e5cc11822e2ab53e3  host/src/pack-sdk/registry.ts
-2d7264334e270b2999763f837d58d578102e67a20a0d1afda2a8394c434ccafd  bos/docs/BOTH-WAYS.md
 2d73dfab6aa457b19300536c9054936d54e5d4a272960d5c031f145d7eaba141  bos/workspace/src/shop-rules/pricing.ts
 2d7bf71485143d6e33c656fac728b1e6f2e3b4ce6f71aa51300f6574fbb07a9d  chat/test/pack-roles-sync.test.ts
 2d7cf3a5e312847ac72513e0eefeb3cc4c5887f7006c55d8c3d5ecb54c8a21f6  bos/src/awards/index.ts
@@ -2172,6 +2172,7 @@
 33006e65aa00ac7b30908fa44d84821eda3d723034adb49d375b4aa1bb33e32c  paperclip/src/people.ts
 330a27f7c796e7ce1ad32f796a599ec8e525eeaec2493969addf9a39219be3b8  shelf/intake/examples/arc/metric-card.tsx
 330a27f7c796e7ce1ad32f796a599ec8e525eeaec2493969addf9a39219be3b8  shelf/vendor/arc/examples/metric-card.tsx
+33131d95a2832c9b69df16a3dc28f024761b9e008f83659e081f451fe29dcc16  bos/bin/follow-public.mjs
 33185c4bfd6d52a086bd2ae9cec4d4f9cf835c298d888a5026480512563dd9b7  bos/workspace/src/sample/shop/people.ts
 3319b81ac19f3c58a6f43e0212171c808f7f951a6f2530cf9f47ae9e7a4e3fc9  shelf/vendor/creance/creance/line-chart/LineChart.css
 331eadc643d3bd9357bd58330db0bb0dd26ad05f777296aad7ea3d5226e97f2d  bos/src/pictures/horizon-noon-viaduct.webp
@@ -6186,6 +6187,7 @@
 8ff85dc62628426e2b32db8dfc27c7d4ee33725128151240ffa7c191cd57aace  bos/bin/verify/dst/model.ts
 8ff8ae47284a85c63d04402e701b88153aed9aa94e663163971831ee08f94937  bos/workspace/src/settings/finish-logo.ts
 90027003636f00fd61238aad1c3c0030965f49c8f1ef9d90495c7679458fa644  bos/src/together/say.ts
+9005977f8eb52e3a8f819c32c9a197861236d039e61d61b0fd888a10adc76741  bos/docs/BOTH-WAYS.md
 900ddef73c57ee428a84b2658bf9e7976541e4f210b69b92a0028814bd143db6  bos/workspace/src/marketing/adverts/creative-view.tsx
 90132ea17ad9a4cc287170154a7f76ad6e8ac5e3027eaccd5308ca037ddf6bcb  bos/workspace/src/shop/ui/cart/to-free.tsx
 9014a7dc04a881d3c0eb80343396c1434cb5eee8ab53d8735e28fce75dc00f5f  bos/starter/src/main.tsx
