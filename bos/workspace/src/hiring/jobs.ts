@@ -29,7 +29,7 @@ export const PER_SAID: Record<PayPer, Two> = { hour: ['an hour', 'một giờ'],
 export const usualSteps = (lang: Lang): JobStep[] => ([['new', ['New', 'Mới']], ['talk', ['First talk', 'Trao đổi đầu tiên']], ['meet', ['Meets us', 'Gặp mặt']], ['try', ['Trial day', 'Làm thử']], ['offer', ['Offer', 'Đề nghị nhận việc']]] as const).map(([id, name]) => ({ id, name: say(name, lang) }))
 export const usualAsks = (lang: Lang): JobAsk[] => [{ id: 'when', words: say(['When could you start?', 'Khi nào bạn có thể bắt đầu?'], lang), as: 'line' }]
 
-const cash = (cents: number, currency: string, lang: Lang) => { const digits = minorDigits(currency), sum = cents / 10 ** digits; return numberFormat(intlLocale(lang), { style: 'currency', currency, minimumFractionDigits: Number.isInteger(sum) ? 0 : digits, maximumFractionDigits: digits }).format(sum) }
+const cash = (cents: number, currency: string, lang: Lang) => { const digits = minorDigits(currency), sum = cents / 10 ** digits; return numberFormat(intlLocale(lang), { style: 'currency', currency, currencyDisplay: 'narrowSymbol', minimumFractionDigits: Number.isInteger(sum) ? 0 : digits, maximumFractionDigits: digits }).format(sum) }
 /** "£2,100 to £2,400 a month". Nothing: it is not said. */
 export function paySays(pay: Opening['pay'], currency: string, lang: Lang): string {
   if (!pay || (!pay.from && !pay.to)) return ''

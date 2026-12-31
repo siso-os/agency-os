@@ -32,6 +32,15 @@ describe('what is in it', () => {
     expect(one.more[0]).toMatchObject({ head: 'Roof is done', body: 'Worth €4,000. Bob saw it through.' }); expect(one.more[1]).toMatchObject({ head: 'Kay & Co did not pay on time' }); expect(one.money).toMatchObject({ in: 120_000, owed: 120_000, late: 120_000, lateMany: 1 }); expect(one.money!.weeks.at(-1)!.sum).toBe(120_000)
     expect(editionOf(open({ ...held, goal: [goal] }), now).lead.head).toBe('Reached: Forty clinics')
   })
+  it('says one sum that is late, in its story and in its box: money already sent is on its way, and not late', () => {
+    const sent = (id: string, bill: string, cents: number) => ({ id, how: 'transfer', bill, cents, currency: 'EUR', on: '2027-03-02', by: 'ann', at: yesterday })
+    const bills = [bill('8', { due: '2027-03-02' }), bill('9', { due: '2027-02-20', who: 'Finch' }), bill('10', { due: '2027-02-20', who: 'Moss' })], told = (transit: ReturnType<typeof sent>[]) => { const one = editionOf(open({ bill: bills, transit } as unknown as Held), now); return { ...one, story: [one.lead, ...one.more].find((each) => each.id === 'missed') } }
+    expect(told([]).story?.body).toBe('€1,200 was due. Together €3,600 is late now.'); expect(told([]).money?.late).toBe(360_000)
+    const some = told([sent('a', '9', 120_000), sent('b', '10', 20_000)]); expect(some.money?.late).toBe(220_000); expect(some.story?.body).toBe('€1,200 was due. Together €2,200 is late now.')
+    expect(told([sent('a', '9', 120_000), sent('b', '10', 120_000)]).story?.body).toBe('€1,200 was due. It is the only one that is late.')
+    // Kay & Co has sent it: nobody reads in the morning that they did not pay.
+    expect(told([sent('a', '8', 120_000)]).story).toBeUndefined()
+  })
   it('says so when there was nothing, and counts nothing that was before or is thrown away', () => {
     const one = editionOf(open({ bill: [bill('7', { state: 'paid', paid: '2027-02-20' })], row: [row('Roof', { state: 'done', price: 4000 }, { done: yesterday, bin: 1 }), row('Wall', { state: 'done', price: 4000 }, { done: yesterday - 3 * DAY })] }), now)
     expect(one.lead.head).toBe('A quiet day'); expect(one.more).toEqual([]); expect(one.work.done).toBe(0)

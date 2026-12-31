@@ -40,7 +40,7 @@ describe('a job', () => {
     expect(freeSlug('Baker', box.all('opening'))).toBe('baker-2'); expect(freeSlug('Thợ bánh', [])).toBe('tho-banh'); expect(freeSlug('Map', [])).toBe('map-2')
   })
   it('says what it pays, in the money of the house', () => {
-    expect(paySays(baker.pay, 'GBP', 'en')).toBe('£2,100 to £2,400.50 a month'); expect(paySays({ from: 14_000_000, per: 'month' }, 'VND', 'vi')).toMatch(/^14\.000\.000.₫ một tháng$/); expect(paySays({ to: 1_500, per: 'hour' }, 'GBP', 'en')).toBe('up to £15 an hour'); expect(paySays({ per: 'hour' }, 'GBP', 'en')).toBe('')
+    expect(paySays(baker.pay, 'GBP', 'en')).toBe('£2,100 to £2,400.50 a month'); expect(paySays({ from: 14_000_000, per: 'month' }, 'VND', 'vi')).toMatch(/^14\.000\.000.₫ một tháng$/); expect(paySays({ to: 1_500, per: 'hour' }, 'GBP', 'en')).toBe('up to £15 an hour'); expect(paySays({ from: 1_300, per: 'hour' }, 'USD', 'vi')).toMatch(/^13.\$ một giờ$/) /* "$", as on every other page, not "US$" */; expect(paySays({ per: 'hour' }, 'GBP', 'en')).toBe('')
   })
   it('begins shut, with gaps where only the house knows', () => {
     const box = boxOf(), one = newOpening(box, '  Shop assistant ', 'en')
