@@ -27,6 +27,11 @@ it('finds the button first, with or without a number on it, then the head of a l
   expect(namedAt(root, ['Bring a list'])).toBeUndefined(); expect(namedAt(root, [])).toBeUndefined()
 })
 
+it('passes over a button that waits behind the edge of its row', () => {
+  const root = page('<button aria-hidden="true" id="behind">Later</button><button id="here">Later</button>'); expect(namedAt(root, ['Later'])!.id).toBe('here')
+  expect(namedAt(page('<button aria-hidden="true">Later</button>'), ['Later'])).toBeUndefined()
+})
+
 it('is asked for by page, and is over for everybody who heard of it', () => {
   const seen: (string | undefined)[] = [], root = createRoot(document.body.appendChild(document.createElement('div')))
   function Hears() { seen.push(useHow()); return null }

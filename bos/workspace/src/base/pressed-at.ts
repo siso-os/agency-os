@@ -1,9 +1,10 @@
 // origin: siso build. Finds on the page what a sentence names in quotes: the button first, else the words themselves where they stand.
 import { fold } from './fold.ts'
 
-const PRESSED = 'button, a[href], [role="tab"], [role="button"], input, summary'
+export const PRESSED = 'button, a[href], [role="tab"], [role="button"], input, summary'
 const wordsOf = (one: HTMLElement) => [one.getAttribute('aria-label'), one.textContent, one.getAttribute('placeholder'), one.title].map((each) => fold(each ?? '').trim())
-const inSight = (one: HTMLElement) => { const at = one.getBoundingClientRect(); return at.width > 0 && at.height > 0 && at.right > 0 && at.left < innerWidth && one.checkVisibility({ opacityProperty: true, visibilityProperty: true }) }
+/** A row's own actions stand behind its edge until it is moved aside, and say so with aria-hidden. */
+const inSight = (one: HTMLElement) => { const at = one.getBoundingClientRect(); return !one.closest('[aria-hidden="true"]') && at.width > 0 && at.height > 0 && at.right > 0 && at.left < innerWidth && one.checkVisibility({ opacityProperty: true, visibilityProperty: true }) }
 /** What stands on it word for word, and else what begins with it: "Search…", "Agree to 8". What the page says of itself is not looked at: only what is pressed. */
 export function pressedAt(root: ParentNode, press: readonly string[]): HTMLElement | undefined {
   const said = press.map((one) => fold(one).trim()).filter(Boolean), all = [...root.querySelectorAll<HTMLElement>(PRESSED)].filter(inSight)

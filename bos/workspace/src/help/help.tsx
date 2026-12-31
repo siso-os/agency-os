@@ -35,7 +35,7 @@ export default function Help({ path: [at] }: { path: string[] }) {
   const parts: Part[] = [{ id: 'yes', sum: how.yes, shown: exact(how.yes), says: fill(t.yes, { n: how.yes }).replace(/^\S+ /, ''), tone: 'ok' }, { id: 'no', sum: how.no, shown: exact(how.no), says: fill(t.no, { n: how.no }).replace(/^\S+ /, ''), tone: 'warn' }]
   const start = () => { const had = pages.length; begin(box, lang); toast({ type: 'success', title: fill(t.begun, { n: box.all('helppage').length - had }) }) }
   return (
-    <div className="ws-sheet ws-work hc">
+    <div className="ws-sheet ws-work">
       <Head title={t.title}>
         {live && open.length ? <DoLink data-quiet="" icon={<ExternalLink aria-hidden="true" />} label={t.see} href={`${HELP}/`} target="_blank" rel="noreferrer" /> : null}
         <Do icon={<Plus aria-hidden="true" />} label={t.add} onClick={() => go('help', 'new')} />
