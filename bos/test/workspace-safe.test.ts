@@ -254,7 +254,7 @@ describe('the doors', () => {
   it('a link that was used answers 410, and the eleventh wrong one from one address 429', async () => {
     const os = await open(), link = (await os.link('bob')).split('/').at(-1), one = new Browser(os, '10.0.0.2'), other = new Browser(os, '10.0.0.3')
     expect((await one.ask('POST', '/api/door', { link })).status).toBe(200); expect((await other.ask('POST', '/api/door', { link })).status).toBe(410); expect((await other.ask('POST', '/api/door/look', { link })).status).toBe(410)
-    for (let n = 0; n < 8; n++) expect((await other.ask('POST', '/api/door', { link: `wrong-${n}` })).status).toBe(410)
+    for (let n = 0; n < 10; n++) expect((await other.ask('POST', '/api/door', { link: `wrong-${n}` })).status).toBe(410)
     const no = await other.ask('POST', '/api/door', { link: 'wrong-again' }); expect(no.status).toBe(429); expect(Number(no.headers.get('retry-after'))).toBeGreaterThan(0)
     const good = (await os.link('bob')).split('/').at(-1); expect((await other.ask('POST', '/api/door', { link: good })).status, 'not even a right one').toBe(429); expect((await new Browser(os, '10.0.0.4').ask('POST', '/api/door', { link: good })).status).toBe(200)
   })

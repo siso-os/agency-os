@@ -28,6 +28,30 @@ const edit = <K extends Kind>(of: K, was: Kinds[K] | null, now: Kinds[K] | null)
 const invite = async (ann: Browser, who: string) => String((await ann.ask('POST', '/invite', { person: who })).said.link).split('/').at(-1)!
 const setRights = (os: Served, by: Browser, who: string, part: Partial<Person>) => { const was = os.box.one('person', who)!; return by.put(edit('person', was, { ...was, ...part })) }
 
+describe('a whole team behind one address', () => {
+  const SHOP = '192.0.2.40', press = async (one: Browser, link: string) => [(await one.ask('POST', '/door/look', { link })).status, (await one.ask('POST', '/door', { link })).status]
+  it('twelve press a link that is over, signed in or not, and the next one with a good link comes in', async () => {
+    const os = await open(), ann = await enter(os, 'ann', SHOP), token = async (who: string) => (await os.link(who)).split('/').at(-1)!
+    // Used, replaced by a newer one, and called back.
+    const used = await token('bo'); await new Browser(os, SHOP).ask('POST', '/door', { link: used })
+    const older = await token('cy'); await token('cy'); const back = await invite(ann, 'eve'); await ann.ask('DELETE', '/invite/eve')
+    for (let n = 0; n < 12; n++) for (const link of [used, older, back]) expect(await press(n % 2 ? ann : new Browser(os, SHOP), link), `press ${n}`).toEqual([410, 410])
+    const good = await token('eve'), eve = new Browser(os, SHOP); expect(await press(eve, good)).toEqual([200, 200]); expect(await eve.isIn()).toBe(true)
+  })
+  it('one that ran out is no guess either, and what is kept of it goes once it is old', async () => {
+    const os = await open(), link = (await os.link('bo')).split('/').at(-1)!, now = Date.now(), clock = vi.spyOn(Date, 'now'); clock.mockReturnValue(now + 8 * 86_400_000)
+    for (let n = 0; n < 12; n++) expect(await press(new Browser(os, SHOP), link)).toEqual([410, 410])
+    await os.link('bo'); for (let n = 0; n < 12; n++) expect(await press(new Browser(os, SHOP), link)).toEqual([410, 410])
+    clock.mockReturnValue(now + 400 * 86_400_000); await os.link('bo')
+    const said: number[] = []; for (let n = 0; n < 11; n++) said.push((await new Browser(os, SHOP).ask('POST', '/door', { link })).status); expect(said).toEqual([...Array<number>(10).fill(410), 429])
+  })
+  it('guesses still count, also between old links', async () => {
+    const os = await open(), used = (await os.link('bo')).split('/').at(-1)!; await new Browser(os, SHOP).ask('POST', '/door', { link: used })
+    for (let n = 0; n < 10; n++) { expect((await new Browser(os, SHOP).ask('POST', '/door', { link: `guess-${n}` })).status).toBe(410); if (n < 9) expect((await new Browser(os, SHOP).ask('POST', '/door', { link: used })).status).toBe(410) }
+    expect((await new Browser(os, SHOP).ask('POST', '/door', { link: 'guess' })).status).toBe(429)
+  })
+})
+
 describe('every invitation', () => {
   it('stands in one list with who, when and how far, those that still open something first', async () => {
     const os = await open(), ann = await enter(os, 'ann'); for (const who of ['bo', 'cy']) await invite(ann, who); const link = await invite(ann, 'eve'); await new Browser(os).ask('POST', '/door', { link }); await ann.ask('DELETE', '/invite/bo')

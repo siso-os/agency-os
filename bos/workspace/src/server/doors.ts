@@ -134,6 +134,8 @@ export function doors(keep: Keep, here: Here, ended: (session: string) => void) 
   /** A browser that was in before is known by a cookie of its own, which opens nothing. */
   const knownOf = (request: Request) => (request.headers.get('cookie') ?? '').split(/;\s*/).find((one) => one.startsWith(`${nameOf(request)}k=`))?.slice(nameOf(request).length + 2)
   /** Somebody who asked to come in, and has no answer yet: the same link opens once it is a yes. */
+  /** A link is over: used, replaced or called back. Its digest stays, and until when, never whose it was, so that who comes again with it is known not to guess. */
+  const spend = async (key: string) => { const text = await secrets.take(key); if (text) await secrets.put('was-' + key, String(Date.now() + KNOWN_LASTS)); return text }
   const waits = async (token: string) => { const one = await read<Link>(`link/${await hash(token)}`); return !!one && one.until > Date.now() && !here.one('person', one.person) && !!here.one('stay', one.person)?.asks }
   return {
     tries, allows, current,
@@ -212,7 +214,8 @@ export function doors(keep: Keep, here: Here, ended: (session: string) => void) 
     /** A new link for this person. The one before it stops working. */
     link(person: string, by: string | null) {
       return turn(async () => {
-        for (const [key, one] of await all<Link>('link/')) if (one.person === person || one.until < Date.now()) await secrets.take(key)
+        for (const [key, one] of await all<Link>('link/')) if (one.person === person || one.until < Date.now()) await spend(key)
+        for (const [key, until] of await secrets.list('was-link/')) if (Number(until) < Date.now()) await secrets.take(key)
         const token = secret(), until = Date.now() + LINK_LASTS
         const key = 'link/' + await hash(token)
         if (here.one('person', person)?.left || (by && here.one('person', by)?.left)) {
@@ -233,8 +236,10 @@ export function doors(keep: Keep, here: Here, ended: (session: string) => void) 
       return one && one.until > Date.now() && works(one.person) && stands(one) ? one : null
     },
     waits,
+    /** This house made it once, whatever became of it. Nobody can guess one, so it is no wrong try: a team behind one address all press their old links. */
+    async made(token: string) { const key = 'link/' + await hash(token); return !!(await secrets.get(key)) || Number(await secrets.get('was-' + key)) > Date.now() },
     /** Called back: no link to them opens anything. */
-    unlink: (person: string) => turn(async () => { for (const [key, one] of await all<Link>('link/')) if (one.person === person) await secrets.take(key) }),
+    unlink: (person: string) => turn(async () => { for (const [key, one] of await all<Link>('link/')) if (one.person === person) await spend(key) }),
     /** Uses a link up. With the key the page made when it opened (`once`), the same page asking again, because the answer got lost,
      *  is let in again: its pass comes out of the two, and nothing more than its hash is kept. `'other'`: the same key, other words. */
     open(token: string, request: Request, once = '', words = '') {
@@ -245,7 +250,7 @@ export function doors(keep: Keep, here: Here, ended: (session: string) => void) 
         if (had) return had.until > now && !over.has(key) && works(had.person) && allows(had.person) ? (had.said === said ? letIn(had.person) : 'other' as const) : null
         // Whoever still waits for a yes does not use theirs up by trying.
         if (await waits(token)) return null
-        const text = await secrets.take(`link/${await hash(token)}`), link = text ? (JSON.parse(text) as Link) : null
+        const text = await spend(`link/${await hash(token)}`), link = text ? (JSON.parse(text) as Link) : null
         if (!link || link.until < now || !works(link.person) || !stands(link)) return null
         return start(pass, link.person, request, { said, ...(link.by === link.person ? {} : { back: now + BACK }) })
       })
@@ -277,14 +282,14 @@ export function doors(keep: Keep, here: Here, ended: (session: string) => void) 
       if (!allows(person)) for (const [key, one] of await all<Kept>('session/')) {
         if (one.person === person && !allows(person, one.id)) await end(key, one.id)
       }
-      for (const [key, one] of await all<Link>('link/')) if (one.by === person && one.person !== person) await secrets.take(key)
+      for (const [key, one] of await all<Link>('link/')) if (one.by === person && one.person !== person) await spend(key)
       const keys = (await all<AgentKey>('key/')).filter(([, one]) => one.by === person)
       for (const [key] of keys) { over.add(key); await secrets.take(key) }
       return [...new Set(keys.map(([, one]) => one.agent))]
     },
     /** Somebody who is not here any more: every way in they had is shut. */
     async gone(person: string) {
-      for (const [key, one] of await all<Link>('link/')) if (one.person === person) await secrets.take(key)
+      for (const [key, one] of await all<Link>('link/')) if (one.person === person) await spend(key)
       for (const [key, one] of await all<Kept>('session/')) if (one.person === person) await end(key, one.id)
       for (const [key, one] of await all<AgentKey>('key/')) if (one.agent === person) await secrets.take(key)
       for (const key of [...(await secrets.list(`known/${person}/`)).map(([one]) => one), `word/${person}`, `step/${person}`]) await secrets.take(key)

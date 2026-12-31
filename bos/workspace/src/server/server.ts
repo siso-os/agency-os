@@ -1623,15 +1623,16 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
     if (!host && (is('POST', '/door') || is('POST', '/door/look'))) {
       const wait = doors.tries.wait(from), { link, name, once, code } = await parsed(request), token = typeof link === 'string' ? link : ''
       if (wait) return json({ why: say('Too many tries. Wait a few minutes.', 'Thử quá nhiều lần. Hãy đợi vài phút.') }, 429, { 'retry-after': String(Math.ceil(wait / 1000)) })
-      const expired = () => { doors.tries.wrong(from); return new No(410, say('This link has been used, or it is too old. Ask for a new one.', 'Liên kết này đã được dùng hoặc đã quá hạn. Hãy xin liên kết mới.')) }
+      // An old link of ours is no guess, and neither is whoever is signed in: ten of them in one shop must not shut the door for the eleventh.
+      const expired = async () => { if (!me && !(await doors.made(token))) doors.tries.wrong(from); return new No(410, say('This link has been used, or it is too old. Ask for a new one.', 'Liên kết này đã được dùng hoặc đã quá hạn. Hãy xin liên kết mới.')) }
       if (path === '/door/look' && opensHouse(token)) return json({ id: '', name: '', role: '', asks: true })
-      if (path === '/door/look') { const one = await doors.look(token); if (!one) { if (await doors.waits(token)) return json({ id: '', name: '', role: '', waits: true }); throw expired() } if (one.by !== one.person || box.one('stay', one.person)?.link?.by === one.person) await saw(one.person, 'opened'); return json({ id: one.person, ...face(box.one('person', one.person)), ...(nameless(one.person) ? { nameless: true } : {}), ...(one.by && one.by !== one.person ? { by: face(box.one('person', one.by)) } : {}) }) }
+      if (path === '/door/look') { const one = await doors.look(token); if (!one) { if (await doors.waits(token)) return json({ id: '', name: '', role: '', waits: true }); throw await expired() } if (one.by !== one.person || box.one('stay', one.person)?.link?.by === one.person) await saw(one.person, 'opened'); return json({ id: one.person, ...face(box.one('person', one.person)), ...(nameless(one.person) ? { nameless: true } : {}), ...(one.by && one.by !== one.person ? { by: face(box.one('person', one.by)) } : {}) }) }
       const called = typeof name === 'string' ? name.trim().slice(0, 80) : ''
       const whose = await doors.look(token), asks = !!whose && await ways.asks(whose)
       if (asks && (typeof code !== 'string' || !code)) return json({ code: true })
       if (asks) await ways.code(whose.person, (code as string).slice(0, 40), from)
       const open = await doors.open(token, request, typeof once === 'string' && ONCE.test(once) ? once : '', called)
-      if (!open) throw expired()
+      if (!open) throw await expired()
       if (open === 'other') throw new No(409, say('You are in already. Open the page again.', 'Bạn đã vào rồi. Hãy mở lại trang.'))
       if (session && doors.appName(session.id)) await doors.leave(request)
       doors.tries.right(from)
