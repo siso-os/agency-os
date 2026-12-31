@@ -492,6 +492,22 @@ export function signed(who: string, of: Kind, was: Kinds[Kind] | null, now: Kind
   if (of === 'row' && was && now && here) now = unseal(here, was as Row, now as Row)
   // Once it has stood in the shop on the web it goes back there by nobody's hand but a person's.
   if (of === 'row' && now && here && !(now as Row).stood && ((was as Row | null)?.stood || isOut(here, was as Row | null) || isOut(here, now as Row))) now = { ...(now as Row), stood: true }
+  // A page restricted by `only` (itself or via an ancestor) loses its public web link immediately.
+  if (of === 'doc' && now && (now as Kinds['doc']).web) {
+    const doc = now as Kinds['doc']
+    let restricted = Boolean(doc.only)
+    if (!restricted && here) {
+      const seen = new Set<string>([doc.id])
+      for (let up = doc.parent ? here.one('doc', doc.parent) : undefined; up && !seen.has(up.id); up = up.parent ? here.one('doc', up.parent) : undefined) {
+        if (up.only) { restricted = true; break }
+        seen.add(up.id)
+      }
+    }
+    if (restricted) {
+      const { web: _web, ...rest } = doc
+      now = rest
+    }
+  }
   const ownSigned = gatheredSigned()[of as GatheredKind]
   if (ownSigned) return (ownSigned as (w: string, a: unknown, z: unknown, h?: Here) => Kinds[Kind] | null)(who, was, now, here)
   // What a page says of its own fault is read once more here: a page that is open since yesterday still sends all of it.

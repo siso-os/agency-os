@@ -30,8 +30,16 @@ const SIZES: Record<string, string> = { oswald: '104%', unbounded: '80%' }
 /** The letters of the business, out of the files its own pages were built with. */
 export const facesOf = (files: string[]): string => files.map((file) => { const [, name = '', range = '', weight] = /^(.+?)-(latin-ext|latin|vietnamese)-(\d+|wght)-normal-[\w-]+\.woff2$/.exec(file) ?? []; return FACES[name] ? `@font-face{font-family:'${FACES[name]}';font-weight:${weight === 'wght' ? '200 800' : weight};font-display:swap;${SIZES[name] ? `size-adjust:${SIZES[name]};` : ''}src:url(/assets/${file}) format('woff2');unicode-range:${RANGES[range as keyof typeof RANGES]}}` : '' }).join('')
 const PICTURE = /^image\/(png|jpeg|gif|webp|avif)$/
-export const isOpen = (doc: Doc, today: string) => !!doc.web && !doc.bin && !doc.shelf && (!doc.web.until || doc.web.until >= today)
-export const webDoc = (box: Box, key: string): Doc | undefined => (/^[\w-]{22,64}$/.test(key) ? box.all('doc').find((one) => one.web?.key === key && isOpen(one, dayKey(Date.now()))) : undefined)
+const openChain = (box: Pick<Box, 'one'>, doc: Doc): boolean => {
+  const been = new Set<string>()
+  for (let at: Doc | undefined = doc; at && !been.has(at.id); at = box.one('doc', at.parent)) {
+    if (at.only || at.bin || at.shelf) return false
+    been.add(at.id)
+  }
+  return true
+}
+export const isOpen = (doc: Doc, today: string) => !!doc.web && !doc.bin && !doc.shelf && !doc.only && (!doc.web.until || doc.web.until >= today)
+export const webDoc = (box: Box, key: string): Doc | undefined => (/^[\w-]{22,64}$/.test(key) ? box.all('doc').find((one) => one.web?.key === key && isOpen(one, dayKey(Date.now())) && openChain(box, one)) : undefined)
 
 /** The receipt somebody was given a link to, or what they claimed on an evening live and have to pay. */
 export const webSale = (box: Box, key: string): Order | undefined => (/^[\w-]{22,64}$/.test(key) ? box.all('order').find((one) => one.web?.key === key && (one.state === 'over' || isClaim(one))) : undefined)
