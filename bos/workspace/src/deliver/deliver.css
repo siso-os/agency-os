@@ -53,6 +53,7 @@
   @media (max-width: 767.98px) {
     .ws-dlv-part { gap: 10px; padding-block-start: 6px; } .ws-dlv-part > .ws-top { margin-block: 0 4px; } .ws-dlv-part .dk-tools { gap: 8px; }
     .ws-dlv-foot [aria-haspopup='menu'] { flex: none; inline-size: 44px; } .ws-dlv-form input:not(.sr-only), .ws-dlv-ask input { min-block-size: 44px; }
+    .ws-dlv-part .kit-dt .kit-dt-table .kit-dt-row[data-phone-row]:has(.ws-dlv-do) { align-items: center; }
     .ws-dlv-back li { grid-template-columns: minmax(0, 1fr) auto; } .ws-dlv-back .ws-sale-things, .ws-dlv-back .ws-sale-words { display: none; }
     .ws-dlv-facts > div { grid-template-columns: 7.5rem minmax(0, 1fr); } .ws-dlv-facts :is(a, button) { min-block-size: 28px; } .ws-dlv-pair { grid-template-columns: minmax(0, 1fr); } .ws-dlv-do button, .ws-dlv-back button, .ws-dlv-ask button, .ws-dlv-form button { min-block-size: 44px; } .ws-dlv-drop { grid-template-columns: auto minmax(0, 1fr); } .ws-dlv-drop > i { grid-column: 2; }
     .ws-flt { gap: 18px; } .ws-flt-asks li { grid-template-columns: minmax(0, 1fr); } .ws-flt-asks .ws-dlv-do { justify-content: flex-start; } .ws-flt-stops button, .ws-flt-papers button, .ws-flt-part > header button, .ws-flt-add button { min-block-size: 44px; } .ws-flt-stops .ws-dlv-do :is(a, button) { min-inline-size: 44px; min-block-size: 44px; justify-content: center; }

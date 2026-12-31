@@ -32,7 +32,8 @@ describe('an evening on the server', () => {
 
   it('keeps one of two who take in the same page at once, and all of that one', async () => {
     const ann = await seat('ann'), bob = await seat('bob'), said = linesIn('Lan: A2 x2').comes; take(ann, 'e', said); take(bob, 'e', said)
-    const got = [await says(ann), await says(bob)]; expect(got[0]).toBe('yes'); expect(got[1]).not.toBe('yes'); expect(os.box.all('order')).toHaveLength(1); expect(os.box.one('evening', 'e')!.said).toHaveLength(1); expect(goodAt(os.box, 'vase')!.left).toBe(7)
+    const got = [await says(ann), await says(bob)]; expect(got.filter((one) => one === 'yes')).toHaveLength(1); // whichever of the two arrives first
+    expect(os.box.all('order')).toHaveLength(1); expect(os.box.one('evening', 'e')!.said).toHaveLength(1); expect(goodAt(os.box, 'vase')!.left).toBe(7)
   })
   it('keeps what both of them take in when it is not the same', async () => { const ann = await seat('ann'), bob = await seat('bob'); take(ann, 'e', linesIn('Lan: A2').comes); take(bob, 'e', linesIn('Minh: A2 x2').comes); expect([await says(ann), await says(bob)]).toEqual(['yes', 'yes']); expect(os.box.one('evening', 'e')!.said).toHaveLength(2); expect(goodAt(os.box, 'vase')!.left).toBe(6) })
   it('makes one order when two take in the same buyer at once', async () => { const ann = await seat('ann'), bob = await seat('bob'); take(ann, 'e', linesIn('Lan: A2').comes); take(bob, 'e', linesIn('Lan: A2 x2').comes); expect([await says(ann), await says(bob)]).toEqual(['yes', expect.stringMatching(/changed/)]); expect(os.box.all('order')).toHaveLength(1); const again = await seat('bob'); take(again, 'e', linesIn('Lan: A2 x2').comes); expect(await says(again)).toBe('yes'); expect(os.box.all('order').map((one) => one.lines[0]!.count)).toEqual([3]) })

@@ -1,6 +1,6 @@
 // origin: siso build. Which room belongs to which client. A room is given once; it can be kept quiet, never handed to another client.
 import { useState } from 'react'
-import { ActionFoot, DataTable, MoreMenu, type DeskColumn } from '@siso-blocks/bos/desk'
+import { ActionFoot, DataTable, RowMenu, type DeskColumn } from '@siso-blocks/bos/desk'
 import { Button, SearchSelect, StatusBadge } from '@siso-blocks/bos/ui'
 import { useAll, useBox } from '../base/box.ts'
 import { ClientPick, useClients } from '../base/clients.tsx'
@@ -16,7 +16,7 @@ export function Rooms() {
   const columns: DeskColumn<RoomOf>[] = [
     { id: 'room', header: t.room, sortable: false, value: (one) => one.name, cell: (one) => <Two top={<a className="ra-link" href={to('talk', one.id)}>{one.name}</a>} {...(name(one.client) === one.name ? {} : { under: name(one.client) })} /> },
     { id: 'state', header: t.state, sortable: false, phone: 'end', value: (one) => t[one.status], cell: (one) => <StatusBadge tone={ROOM_TONE[one.status]}>{t[one.status]}</StatusBadge> },
-    { id: 'more', header: '', sortable: false, cell: (one) => <MoreMenu items={[one.status === 'active' ? { id: 'lock', label: t.lock, onSelect: () => tell(setRoom(box, one, 'locked')) } : { id: 'open', label: t.unlock, onSelect: () => tell(setRoom(box, one, 'active')) }]} /> },
+    { id: 'more', header: '', sortable: false, phone: 'menu', cell: (one) => <RowMenu items={[one.status === 'active' ? { id: 'lock', label: t.lock, onSelect: () => tell(setRoom(box, one, 'locked')) } : { id: 'open', label: t.unlock, onSelect: () => tell(setRoom(box, one, 'active')) }]} /> },
   ]
   return <DataTable<RoomOf> label={t.tabRooms} columns={columns} rows={all} rowKey={(one) => one.id} columnFilters={false} maxHeight="none" state="ready" />
 }

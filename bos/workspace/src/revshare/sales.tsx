@@ -1,6 +1,6 @@
 // origin: siso build. The ledger a share is worked out from: what each client sold, in the money it was paid in.
 import { Trash2 } from 'lucide-react'
-import { DataTable, MoreMenu, type DeskColumn } from '@siso-blocks/bos/desk'
+import { DataTable, RowMenu, type DeskColumn } from '@siso-blocks/bos/desk'
 import { StatusBadge } from '@siso-blocks/bos/ui'
 import { useAll, useBox } from '../base/box.ts'
 import { useClients } from '../base/clients.tsx'
@@ -23,7 +23,7 @@ export function Sales() {
     { id: 'on', header: t.day, sortable: true, priority: 2, value: (one) => one.on, cell: (one) => formatDate(one.on) },
     { id: 'state', header: t.state, sortable: false, value: (one) => t[one.state], cell: (one) => <StatusBadge tone={SALE_TONE[one.state]}>{t[one.state]}</StatusBadge> },
     { id: 'net', header: t.amount, sortable: true, numeric: true, phone: 'end', value: (one) => one.net, cell: (one) => <b className="rv-sum">{sum(one.net, one.currency)}</b> },
-    { id: 'more', header: '', sortable: false, cell: (one) => billedOn(invoices, one.id) ? <span className="rv-soft">{t.onInvoice}</span> : <MoreMenu items={[...STATES.filter((state) => state !== one.state).map((state) => ({ id: state, label: t[state], onSelect: () => setSale(box, one, state) })), { id: 'out', label: t.remove, icon: <Trash2 aria-hidden="true" />, separated: true, onSelect: () => box.drop('sharesale', one.id) }]} /> },
+    { id: 'more', header: '', sortable: false, phone: 'menu', cell: (one) => billedOn(invoices, one.id) ? <span className="rv-soft">{t.onInvoice}</span> : <RowMenu items={[...STATES.filter((state) => state !== one.state).map((state) => ({ id: state, label: t[state], onSelect: () => setSale(box, one, state) })), { id: 'out', label: t.remove, icon: <Trash2 aria-hidden="true" />, separated: true, onSelect: () => box.drop('sharesale', one.id) }]} /> },
   ]
   return <DataTable<ShareSale> label={t.tabSales} columns={columns} rows={newestSales(all)} rowKey={(one) => one.id} columnFilters={false} maxHeight="none" pageSize={50} state="ready" />
 }

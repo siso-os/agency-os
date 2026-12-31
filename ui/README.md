@@ -38,8 +38,8 @@ The web kit every block's screens share. Chat and Sheets import it; a host's own
 - **Source only:** there is no build. A host's Vite (or any bundler) reads `src/index.ts` by path; the CSS imports
   are side effects.
 - **On a phone:**
-  - `DataTable`: a column's `phone: 'end' | 'sub'` gives it a place in the phone row (under 480 px), whatever its
-    `priority`. 'end' sits on the title's line at the right; 'sub' is a muted line under the title. Neither shows the
+  - `DataTable`: a column's `phone: 'end' | 'sub' | 'menu'` gives it a place in the phone row (under 480 px), whatever its
+    `priority`. 'end' sits on the title's line at the right; 'sub' is a muted line under the title. 'menu' is for a "…" button: a column of its own at the far right. Neither shows the
     header label, and a placed cell with nothing in it takes no room. The first column is the title. A column with no
     place is a "header: value" line, as before. Loading rows draw as two-bar cards.
   - `StatBand`: `phone="row"` keeps the tiles on one compact row under 640 px, which scrolls sideways inside the band.

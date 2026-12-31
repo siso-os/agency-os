@@ -35,7 +35,7 @@ const useT = words(
     may: 'What {who} may see', opened: 'It is open now', approve: 'Approve for team', decline: 'Decline', declineReason: 'Why declined (sent to person)', needReason: 'Please give a short reason when declining.',
     approvedDone: 'Approved — moved to Team handles and person notified', declinedDone: 'Declined — person notified',
     r_money_price: 'Money / price', r_permissions: 'Permissions', r_sync: 'External sync', r_delete: 'Data deletion', r_unclear: 'Needs owner review', r_ui_copy: 'UI / wording',
-    weekReceived: 'received this week', weekFixed: 'fixed this week', weekTop: 'Top screens', staleWarn: 'reports older than 24h have not been triaged yet',
+    weekReceived: 'received this week', weekFixed: 'fixed this week', weekTop: 'Top screens', theirPage: 'a page for customers', staleWarn: 'reports older than 24h have not been triaged yet',
   },
   {
     title: 'Sự cố & góp ý', new: 'Báo lỗi hoặc góp ý', more: 'Thêm nữa', none: 'Không có mục nào đang chờ',
@@ -48,7 +48,7 @@ const useT = words(
     may: 'Quyền xem của {who}', opened: 'Đã mở rồi', approve: 'Duyệt cho nhóm làm', decline: 'Không làm', declineReason: 'Lý do từ chối (gửi cho người báo)', needReason: 'Vui lòng ghi lý do khi từ chối.',
     approvedDone: 'Đã duyệt — chuyển sang Nhóm xử lý và báo người gửi', declinedDone: 'Đã từ chối và báo người gửi',
     r_money_price: 'Tiền / giá', r_permissions: 'Quyền / đăng nhập', r_sync: 'Đồng bộ ngoài', r_delete: 'Xoá dữ liệu', r_unclear: 'Cần chủ xem', r_ui_copy: 'Giao diện / chữ',
-    weekReceived: 'nhận 7 ngày qua', weekFixed: 'đã sửa 7 ngày qua', weekTop: 'Màn hình báo nhiều nhất', staleWarn: 'góp ý quá 24 giờ chưa được phân loại',
+    weekReceived: 'nhận 7 ngày qua', weekFixed: 'đã sửa 7 ngày qua', weekTop: 'Màn hình báo nhiều nhất', theirPage: 'trang cho khách', staleWarn: 'góp ý quá 24 giờ chưa được phân loại',
   },
 )
 
@@ -76,7 +76,7 @@ export default function Snags({ path: [chosen] }: { path: string[] }) {
           <div className="ws-snag-week" aria-label={t.weekReceived}>
             <span><b>{summary.received}</b> {t.weekReceived}</span>
             <span><b>{summary.fixed}</b> {t.weekFixed}</span>
-            {summary.topScreens.length ? <small>{t.weekTop}: {summary.topScreens.map((s) => `${s.screen} (${s.count})`).join(', ')}</small> : null}
+            {summary.topScreens.length ? <small>{t.weekTop}: {summary.topScreens.map((s) => `${s.screen === '/o' ? t.theirPage : s.screen} (${s.count})`).join(', ')}</small> : null}
           </div>
           {stale > 0 ? <p className="ws-snag-stale" role="status"><AlertTriangle aria-hidden="true" /><span>{stale} {t.staleWarn}</span></p> : null}
           <SegmentedControl

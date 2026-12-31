@@ -7,5 +7,4 @@
   .ra-one ul { display: grid; margin: 0; padding: 0; list-style: none; } .ra-one li { display: flex; justify-content: space-between; gap: var(--sys-space-4); padding-block: var(--sys-space-3); border-block-end: thin solid var(--sys-line); overflow-wrap: anywhere; } .ra-one time { flex: none; color: var(--sys-ink-muted); }
   .ra-form input:not([type='file'], [type='radio'], [role='combobox']) { min-block-size: var(--sys-control-lg); }
   /* On a phone the chip stands beside the second line, as in every other list. */
-  @media (max-width: 767.98px) { .ra-page .desk-dt .kit-dt-row > .kit-dt-cell[data-phone='end'] { align-self: end; } }
 }

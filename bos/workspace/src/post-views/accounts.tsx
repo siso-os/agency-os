@@ -1,7 +1,7 @@
 // origin: siso build. The accounts of the clients: whose each is, when it was read last, and whether it is counted.
 import { useMemo, useState } from 'react'
 import { useNow } from '@siso-blocks/bos'
-import { ActionFoot, DataTable, MoreMenu, type DeskColumn } from '@siso-blocks/bos/desk'
+import { ActionFoot, DataTable, RowMenu, type DeskColumn } from '@siso-blocks/bos/desk'
 import { Button, Field, Input, SearchSelect, StatusBadge, useToast } from '@siso-blocks/bos/ui'
 import { useAll, useBox, useHouse } from '../base/box.ts'
 import { ClientPick, useClients } from '../base/clients.tsx'
@@ -20,7 +20,7 @@ export function Accounts() {
     { id: 'handle', header: t.account, sortable: false, value: (one) => one.handle, cell: (one) => <Two top={<span translate="no">{one.handle}</span>} under={`${NAMES[one.platform]} · ${name(one.client)}`} /> },
     { id: 'read', header: t.read, sortable: false, priority: 2, cell: (one) => { const seen = health.get(one.id); return <span className={seen?.stale ? 'text-warn-ink' : 'text-muted-foreground'}>{seen?.last ? when(seen.last) : t.never}</span> } },
     { id: 'state', header: t.state, sortable: false, phone: 'end', value: (one) => t[one.status], cell: (one) => { const late = one.status === 'connected' && health.get(one.id)?.stale; return <StatusBadge tone={late ? 'warn' : STATE_TONE[one.status]}>{late ? t.stale : t[one.status]}</StatusBadge> } },
-    { id: 'more', header: '', sortable: false, cell: (one) => one.status === 'disconnected' ? null : <MoreMenu items={[one.status === 'paused' ? { id: 'on', label: t.resume, onSelect: () => tell(setAccount(box, one, 'connected')) } : { id: 'rest', label: t.pause, onSelect: () => tell(setAccount(box, one, 'paused')) }, { id: 'end', label: t.end, separated: true, onSelect: () => tell(setAccount(box, one, 'disconnected')) }]} /> },
+    { id: 'more', header: '', sortable: false, phone: 'menu', cell: (one) => one.status === 'disconnected' ? null : <RowMenu items={[one.status === 'paused' ? { id: 'on', label: t.resume, onSelect: () => tell(setAccount(box, one, 'connected')) } : { id: 'rest', label: t.pause, onSelect: () => tell(setAccount(box, one, 'paused')) }, { id: 'end', label: t.end, separated: true, onSelect: () => tell(setAccount(box, one, 'disconnected')) }]} /> },
   ]
   return <DataTable<ViewAccount> label={t.tabAccounts} columns={columns} rows={all} rowKey={(one) => one.id} columnFilters={false} maxHeight="none" pageSize={50} state="ready" />
 }

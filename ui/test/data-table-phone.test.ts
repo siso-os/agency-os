@@ -102,6 +102,13 @@ describe('DataTable phone places', () => {
     expect(render({ pageSize: 1 }).querySelector('.kit-dt-count')?.textContent).toContain('1–1 / 2')
     expect(render({ filter: (row) => row.id === 'HD-001' }).querySelector('.kit-dt-count')?.textContent).toContain('lọc từ 2')
   })
+  it('gives the row\'s "…" a column of its own beside both lines, without a label', () => {
+    const row = render({ columns: [...columns.slice(0, 3), { id: 'more', header: 'Khác', phone: 'menu', cell: () => h('button', null, '…') }] }).querySelector('tbody tr')!
+    expect(row.getAttribute('data-phone-row')).toBe('menu')
+    expect(row.querySelector('td[data-phone="menu"]')!.textContent).toBe('…')
+    expect(css).toMatch(/\[data-phone-row="menu"\]\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\) auto 48px/)
+    expect(css).toMatch(/> \.kit-dt-cell\[data-phone="menu"\]\s*\{[^}]*grid-column:\s*3;\s*grid-row:\s*1 \/ span 2/)
+  })
   it('draws a loading row on a phone as a card of two bars', () => {
     const host = render({ state: 'loading' })
     expect(host.querySelector('table.kit-dt-table')?.getAttribute('aria-busy')).toBe('true')

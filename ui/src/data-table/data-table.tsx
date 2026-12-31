@@ -43,9 +43,10 @@ export interface Column<T> {
   /** 1 always shown, 2 hidden under 640 px, 3 hidden under 900 px (least needed first). */
   priority?: 1 | 2 | 3
   /** Its place in a phone row (under 480 px), shown whatever its priority: 'end' on the title's line at the right, 'sub'
-   *  a muted line under the title, both without the header label; a placed cell with nothing in it takes no room. Left
-   *  out: a "header: value" line as before. The first column is the title and takes no place. */
-  phone?: 'end' | 'sub'
+   *  a muted line under the title, 'menu' (a "…" button) at the far right, level with the whole row, all without the
+   *  header label; a placed cell with nothing in it takes no room. Left out: a "header: value" line as before. The first
+   *  column is the title and takes no place. */
+  phone?: 'end' | 'sub' | 'menu'
 }
 
 export type SortState = { id: string; dir: 'asc' | 'desc' } | null
@@ -159,7 +160,7 @@ export function DataTable<T>({
   const pick = (keys: string[], on: boolean) => { const next = new Set(select!.keys); for (const key of keys) { if (on) next.add(key); else next.delete(key) } select!.onChange(next) }
   const allKeys = select ? visible.map(rowKey) : [], ticked = select ? allKeys.filter((key) => select.keys.has(key)).length : 0
   const placeOf = (column: Column<T>, index: number) => (index > 0 ? column.phone : undefined)
-  const phoneRow = columns.some((column, index) => placeOf(column, index))
+  const phoneRow = columns.some((column, index) => placeOf(column, index) === 'menu') ? 'menu' : columns.some((column, index) => placeOf(column, index)) ? '' : undefined
   // The link of a row is read out, so it stands on the first column that has something to say. A tick box before it says nothing, and a control inside a link is no link at all.
   const named = rowHref ? columns.findIndex((column) => column.value || (rows[0] && column.id in (rows[0] as object))) : 0, opensAt = named < 0 ? 0 : named
 
@@ -200,7 +201,7 @@ export function DataTable<T>({
         const isOpen = open.has(key)
         return (
           <Fragment key={key}>
-            <tr className="kit-dt-row" data-look-at={renderWindow ? (current - 1) * pageSize + n : undefined} data-open={isOpen || undefined} data-active={activeKey === key || undefined} data-phone-row={phoneRow ? '' : undefined} data-ticked={select?.keys.has(key) || undefined}
+            <tr className="kit-dt-row" data-look-at={renderWindow ? (current - 1) * pageSize + n : undefined} data-open={isOpen || undefined} data-active={activeKey === key || undefined} data-phone-row={phoneRow} data-ticked={select?.keys.has(key) || undefined}
               data-opens={onOpen ? '' : undefined} onClick={onOpen ? (event) => { if (!onRowItself(event)) return
                 if (rowHref && (event.ctrlKey || event.metaKey || event.shiftKey)) window.open(rowHref(row), '_blank', 'noopener')
                 else onOpen(row) } : undefined}>
