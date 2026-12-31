@@ -4,7 +4,7 @@ Agency OS is a modular workspace and block kit for running a business on softwar
 
 ![The home page of Agency OS for a made-up café: what needs doing first, today's sales, this month, overdue debts, and what waits for a yes](.github/assets/hero.webp)
 
-**[Open the demo](https://agency-os-main.siso-show.pages.dev/workspace)**: a made-up business to click through. It runs in your browser, with nothing to install and no account.
+**[Open the demo of a shop](https://agency-os-main.siso-show.pages.dev/workspace)** or **[of an agency](https://agency-os-main.siso-show.pages.dev/workspace?as=agency)**: two made-up businesses to click through. They run in your browser, with nothing to install and no account.
 
 ## Start in three commands
 
@@ -15,6 +15,39 @@ npm ci --ignore-scripts
 node bos/bin/new-os.mjs ../my-shop --name "Luna Coffee" --as roastery --examples
 cd ../my-shop && npm install && npm run dev
 ```
+
+## Run it for real
+
+`npm run dev` is for looking and changing. To work in it with other people, the app you made runs as one Node process (22.18+) that keeps everything in one folder.
+
+**1. Start it.** In the folder of your app:
+
+```sh
+npm run build
+npm start
+```
+
+It stands at `http://127.0.0.1:4600`, and the first start prints the owner's way in. Open that link once, say your name, and you are in; that browser stays signed in. Invite everybody else from the People page. Lost the way in? `npm start link` prints a new one for the owner, `npm start link ann@example.com` for somebody else, and the old link stops working.
+
+**2. Give it an address.** Put any HTTPS proxy in front and tell the app what it is called. With [Caddy](https://caddyserver.com) the whole `Caddyfile` is:
+
+```
+team.example.com {
+  reverse_proxy 127.0.0.1:4600
+}
+```
+
+```sh
+ADDRESS=https://team.example.com DATA=/srv/my-shop npm start
+```
+
+`DATA` is the folder it keeps everything in (`./data` if you leave it out). Let your machine start it again after a restart: with systemd, or with the `Dockerfile` that comes with your app.
+
+**3. Keep copies.** `npm start backup monday.db` writes the whole business into one file while people go on working, and `npm start check monday.db` reads it through and says what is in it. To go back, stop the app and run `npm start back monday.db`. Make a copy every night and keep it on another machine, together with `seal.key` from the data folder: no copy holds that key.
+
+For encrypted copies on another server that are restored by themselves to prove they work, follow [the backup guide](bos/workspace/ops/restore/README.md). For a Linux server of its own with signed updates and alarms, follow [the machine guide](bos/workspace/ops/machine/README.md). Both come with your app, under `ops/`, and its own `AGENTS.md` says the rest under "A server".
+
+## Check this repository
 
 To check types and run tests inside this repository:
 
