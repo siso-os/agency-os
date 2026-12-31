@@ -13,6 +13,8 @@ export interface PicturePiece {
   y?: number
   hangs?: boolean
   wall?: boolean
+  /** A lamp: it shines when the lights are on. */
+  glows?: boolean
   /** Width in cm of the wall. */
   wide: number
   /** Natural width / height aspect ratio of the photo or cutout. */
@@ -54,6 +56,7 @@ export interface PlacedPiece {
   shadowHalf: number
   hangs: boolean
   wall: boolean
+  glows: boolean
   crop: [number, number, number, number] | null
   alone: boolean
   src: string | null
@@ -104,6 +107,7 @@ export function placePieces(
       shadowHalf,
       hangs,
       wall,
+      glows: !!piece.glows,
       crop,
       alone: !!piece.alone,
       src: piece.src ?? null,
@@ -229,23 +233,21 @@ export function pictureLive(
     return Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0
   }
 
-  const lightOf = (room: Element | null): { evening: number; night: number; dusk: number } => {
-    if (!room) return { evening: 0, night: 0, dusk: 0 }
+  /** How far the day is gone on the page: in the photos, over the whole room, on the things (`shade`), and whether the lamps are lit. */
+  const lightOf = (room: Element | null): { evening: number; night: number; dusk: number; shade: number; lit: boolean } => {
+    const day = { evening: 0, night: 0, dusk: 0, shade: 0, lit: false }
+    if (!room) return day
     const section = room.querySelector('section')
-    const toggle = room.querySelector<HTMLInputElement>('input[type="checkbox"]')
-    const checked = !!toggle?.checked
-    const follows = room.hasAttribute('data-follows')
-    const hasEvening = room.hasAttribute('data-has-evening')
-    const style = section ? getComputedStyle(section) : null
-    const evening = style ? num(style.getPropertyValue('--evening')) : 0
-    const night = style ? num(style.getPropertyValue('--night')) : 0
-    if (follows && checked) {
-      return section?.hasAttribute('data-late') ? { evening: 0, night: 0, dusk: 0 } : { evening: 1, night: 1, dusk: 0 }
+    const checked = !!room.querySelector<HTMLInputElement>('input[type="checkbox"]')?.checked
+    if (room.hasAttribute('data-follows')) {
+      if (checked) return section?.hasAttribute('data-late') ? day : { evening: 1, night: 1, dusk: 0, shade: 1, lit: true }
+      const style = section ? getComputedStyle(section) : null
+      const evening = style ? num(style.getPropertyValue('--evening')) : 0
+      const night = style ? num(style.getPropertyValue('--night')) : 0
+      return { evening, night, dusk: 0, shade: (evening + night) / 2, lit: false }
     }
-    if (!follows && checked) {
-      return hasEvening ? { evening: 1, night: 0, dusk: 0.08 } : { evening: 0, night: 0, dusk: 0.62 }
-    }
-    return { evening, night, dusk: 0 }
+    if (!checked) return day
+    return room.hasAttribute('data-has-evening') ? { evening: 1, night: 0, dusk: 0.08, shade: 1, lit: true } : { evening: 0, night: 0, dusk: 0.62, shade: 1, lit: true }
   }
 
   const cssVar = (name: string, fallback: string): string => {
@@ -287,6 +289,42 @@ export function pictureLive(
     g.scale(1, 0.16)
     g.fillStyle = soft
     g.fillRect(-half, -half, half * 2, half * 2)
+    g.restore()
+  }
+
+  /** One thing by evening light, in its own shape: light is taken away and the colours keep their depth, less at the top where the lamps are. */
+  const byEvening = (img: HTMLImageElement, cut: [number, number, number, number], w: number, h: number, shade: number): CanvasImageSource | null => {
+    const sheet = document.createElement('canvas')
+    sheet.width = Math.max(1, Math.round(w))
+    sheet.height = Math.max(1, Math.round(h))
+    const k = sheet.getContext('2d')
+    if (!k) return null
+    const whole = () => k.drawImage(img, ...cut, 0, 0, sheet.width, sheet.height)
+    whole()
+    const less = k.createLinearGradient(0, 0, 0, sheet.height)
+    less.addColorStop(0, 'hsl(38 46% 82%)')
+    less.addColorStop(1, 'hsl(28 18% 48%)')
+    k.globalCompositeOperation = 'multiply'
+    k.globalAlpha = 0.92 * shade
+    k.fillStyle = less
+    k.fillRect(0, 0, sheet.width, sheet.height)
+    k.globalAlpha = 1
+    k.globalCompositeOperation = 'destination-in'
+    whole()
+    return sheet
+  }
+
+  /** The light of a lamp, round its own head: a standing one at its top, a hanging one in its lower half. */
+  const drawLight = (g: CanvasRenderingContext2D, p: PlacedPiece) => {
+    const reach = p.w * (p.hangs ? 1.3 : 1.7)
+    const y = p.hangs ? p.y + p.h * 0.62 : p.y + p.w / 2
+    const light = g.createRadialGradient(p.footX, y, 0, p.footX, y, reach)
+    const strong = p.hangs ? [0.5, 0.42, 0.22, 0.1] : [0.94, 0.9, 0.42, 0.18]
+    for (const [i, at] of [0, 0.18, 0.31, 0.58].entries()) light.addColorStop(at, `hsl(${48 - i * 3} 92% ${90 - i * 5}% / ${strong[i]})`)
+    light.addColorStop(1, 'hsl(39 92% 75% / 0)')
+    g.save()
+    g.fillStyle = light
+    g.fillRect(p.footX - reach, y - reach, reach * 2, reach * 2)
     g.restore()
   }
 
@@ -359,11 +397,7 @@ export function pictureLive(
       light.night > 0 ? loadImg(data.wall?.night) : Promise.resolve(null),
       data.logo ? loadImg(data.logo) : Promise.resolve(null),
       Promise.all(
-        placed.map((p) => {
-          const cutBlob = liveSrc(p.id)
-          if (cutBlob) return loadImg(cutBlob).then((img) => ({ img, cut: true }))
-          return loadImg(p.src).then((img) => ({ img, cut: false }))
-        }),
+        placed.map((p) => loadImg(liveSrc(p.id) ?? p.src)),
       ),
     ])
 
@@ -494,7 +528,7 @@ export function pictureLive(
     // Standing pieces (in declared DOM order: rugs/wall items first, foreground last).
     for (let i = 0; i < placed.length; i++) {
       const p = placed[i]!
-      const loaded = pieceImgs[i]!
+      const img = pieceImgs[i]!
       if (p.hangs) {
         g.save()
         g.globalAlpha = 0.55
@@ -506,28 +540,21 @@ export function pictureLive(
         g.stroke()
         g.restore()
       }
-      if (!loaded.img) {
+      if (!img) {
         drawNameBadge(g, p, bodyFont, surface, ink, line)
         continue
       }
       if (p.shadowHalf > 0) drawShade(g, p.footX, p.footY, p.shadowHalf)
-      const img = loaded.img
-      if (loaded.cut || p.alone || !p.crop) {
-        g.save()
-        if (light.dusk > 0.3 && !p.hangs) g.filter = 'brightness(0.72)'
-        g.drawImage(img, p.x, p.y, p.w, p.h)
-        g.restore()
-      } else {
-        const [cl, ct, cw, ch] = p.crop
-        const sx = (cl / 100) * img.naturalWidth
-        const sy = (ct / 100) * img.naturalHeight
-        const sw = (cw / 100) * img.naturalWidth
-        const sh = (ch / 100) * img.naturalHeight
-        g.save()
-        if (light.dusk > 0.3 && !p.hangs) g.filter = 'brightness(0.72)'
-        g.drawImage(img, sx, sy, sw, sh, p.x, p.y, p.w, p.h)
-        g.restore()
-      }
+      // A photo and what was cut out of it have the same frame: the thing is a part of it, unless it was pictured alone.
+      const part: [number, number, number, number] = !p.crop
+        ? [0, 0, img.naturalWidth, img.naturalHeight]
+        : [(p.crop[0] / 100) * img.naturalWidth, (p.crop[1] / 100) * img.naturalHeight, (p.crop[2] / 100) * img.naturalWidth, (p.crop[3] / 100) * img.naturalHeight]
+      // A lamp that hangs is lit from inside; everything else gives light away to the evening.
+      const shade = light.lit && p.glows && p.hangs ? 0 : p.alone || light.lit ? light.shade : 0
+      const late = shade > 0 ? byEvening(img, part, p.w, p.h, shade) : null
+      if (late) g.drawImage(late, p.x, p.y, p.w, p.h)
+      else g.drawImage(img, ...part, p.x, p.y, p.w, p.h)
+      if (light.lit && p.glows) drawLight(g, p)
     }
     g.restore()
 

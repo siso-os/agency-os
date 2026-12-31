@@ -159,6 +159,7 @@ export function Room({ lang, scene, ask, title: H = "h2" }: { lang: Lang; scene:
         y: one.spot.y ?? 0,
         hangs: !!one.spot.hangs,
         wall: !!(one.spot.wall || one.spot.hangs),
+        glows: !!one.spot.glows,
         wide: one.on.stand.wide ?? 0,
         shape: one.on.stand.shape ?? 1,
         cut: one.on.stand.cut,

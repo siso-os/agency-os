@@ -9,6 +9,7 @@ import { promisify } from 'node:util'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { chromePath, launch } from '../bin/look/run.mjs'
 import { newOs } from '../bin/new-os.mjs'
+import { placePieces, type PictureData } from '../workspace/src/shop/picture.ts'
 
 const KIT = fileURLToPath(new URL('../..', import.meta.url)), DIR = mkdtempSync(join(tmpdir(), 'shop-served-')), root = join(DIR, 'shop'), run = promisify(execFile)
 let business: ReturnType<typeof spawn> | undefined, at = ''
@@ -68,6 +69,33 @@ describe('the web shop a visitor opens', () => {
       }
       // On a phone the room is as wide as the window already.
       const phone = await open(390, 844); await phone.locator('[data-share]:not([hidden])').first().waitFor({ state: 'attached' }); expect(await phone.locator('[data-room-grow]').first().isVisible()).toBe(false)
+    } finally { await browser.close() }
+  }, 60_000)
+  // Every photo of the goods here is one dark post on white: what is cut out of it must fill the place of the thing, not stand in it as a thin line.
+  it.skipIf(!chromePath())('turns the lights on: a lamp shines at its head alone, things are shaded once, and the saved picture shows the same', async () => {
+    const browser = await launch()
+    try {
+      const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce', acceptDownloads: true })).newPage(); page.setDefaultTimeout(8000)
+      await page.route('https://pictures.example/**', (route) => route.fulfill({ contentType: 'image/svg+xml', headers: { 'access-control-allow-origin': '*' }, body: '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320"><path fill="white" d="M0 0h320v320H0z"/><path fill="hsl(220 40% 30%)" d="M130 12h60v295h-60z"/></svg>' }))
+      await page.goto(`${at}/s/?room=living`, { waitUntil: 'domcontentloaded' })
+      const living = page.locator('.rm-lit:has([data-glows][data-on])').first(), lamp = living.locator('.rm-spot[data-glows][data-on]:not([data-hangs])'); await lamp.scrollIntoViewIfNeeded()
+      await lamp.locator('img[data-cut="yes"]').waitFor()
+      const data = JSON.parse((await living.locator('[data-save]').getAttribute('data-save'))!) as PictureData, spot = await lamp.getAttribute('data-spot'), box = placePieces(data.items, data.across).find((one) => one.id === spot)!
+      const saved = async () => {
+        const [file] = await Promise.all([page.waitForEvent('download'), living.locator('[data-save]').click()]), parts: Buffer[] = []; for await (const part of await file.createReadStream()) parts.push(part as Buffer)
+        return page.evaluate(async ({ png, spots }) => {
+          const sheet = await createImageBitmap(new Blob([Uint8Array.from(atob(png), (one) => one.charCodeAt(0))])), pen = new OffscreenCanvas(sheet.width, sheet.height).getContext('2d')!; pen.drawImage(sheet, 0, 0)
+          return spots.map(([x, y]) => { const [r, g, b] = pen.getImageData(Math.round(x!), Math.round(y!) + 104, 1, 1).data; return Math.round((r! + g! + b!) / 3) })
+        }, { png: Buffer.concat(parts).toString('base64'), spots: [[box.footX, box.y + box.w / 2], [box.footX - box.w * 0.35, box.y + box.h * 0.8], [box.footX + box.w * 0.35, box.y + box.h * 0.8]] })
+      }
+      const [head, left, right] = await saved(); expect([head, left, right].map((one) => Math.abs(one! - 77) < 8)).toEqual([true, true, true])
+      await living.locator('.rm-lamp').click()
+      const light = await lamp.locator('.rm-thing').evaluate((thing) => { const own = getComputedStyle(thing, '::after'), { width, height } = thing.getBoundingClientRect(); return { on: own.opacity, blurred: /drop-shadow/.test(getComputedStyle(thing.querySelector('img')!).filter), middle: Math.round((parseFloat(own.top) + parseFloat(own.marginTop)) / width * 100), reach: parseFloat(own.width) / 2 / height } })
+      expect(light).toMatchObject({ on: '1', blurred: false, middle: 50 }); expect(light.reach).toBeLessThan(0.5)
+      const [lit, one, two] = await saved(); expect(lit).toBeGreaterThan(200); expect(one).toBeLessThan(left! - 8); expect(two).toBeLessThan(right! - 8)
+      // What was pictured alone on the worktop has its shade in its own shape, and no second one over it.
+      const kitchen = page.locator('.rm-lit:has([data-worktop])').first(); await kitchen.locator('.rm-lamp').click()
+      expect(await kitchen.locator('.rm-spot[data-on] .rm-alone').first().evaluate((shape) => { const own = getComputedStyle(shape, '::after'); return [getComputedStyle(shape.querySelector('img')!).filter, own.mixBlendMode, Number(own.opacity) > 0.8] })).toEqual(['none', 'multiply', true])
     } finally { await browser.close() }
   }, 60_000)
 })

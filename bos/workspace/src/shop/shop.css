@@ -485,9 +485,12 @@ body:has([data-cart-empty]) [data-legal] { margin-top: 0; border-top: 0; }
 .rm-lit > input:focus-visible ~ .rm .rm-lamp { outline: 2px solid var(--sys-action-mark); outline-offset: -2px; }
 .rm-lit > input:checked ~ .rm .rm-dusk { opacity: 0.62; }
 .rm-lit[data-has-evening] > input:checked ~ .rm .rm-dusk { opacity: 0.08; }
-.rm-lit > input:checked ~ .rm .rm-shape:not([data-ghost]) img { filter: var(--cut) brightness(0.62); }
-.rm-lit > input:checked ~ .rm .rm-spot[data-glows] .rm-shape:not([data-ghost]) img { filter: var(--cut) brightness(1.12) drop-shadow(0 0 calc(9 * var(--cm)) oklch(0.88 0.12 85)); }
-.rm-lit > input:checked ~ .rm .rm-spot[data-glows] .rm-shape:not([data-ghost]) { overflow: visible; }
+.rm-lit > input:checked ~ .rm:not([data-late]) .rm-shape:not([data-ghost], .rm-alone) img, .rm-lit:not([data-follows]) > input:checked ~ .rm:not([data-late]) .rm-alone:not([data-ghost]) img { filter: var(--cut) brightness(0.74) sepia(0.12) saturate(1.35); }
+/* A lamp shines at its own head: a standing one at its top, a hanging one in the lower half. Its pole and its foot are only seen by it. */
+.rm-spot[data-glows] .rm-thing::after { content: ""; position: absolute; left: 50%; top: 0; width: calc(var(--shine, 3.4) * 100%); aspect-ratio: 1; margin-top: 50%; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(closest-side, color-mix(in oklab, cornsilk 94%, transparent) 0 18%, color-mix(in oklab, moccasin 52%, transparent) 31%, color-mix(in oklab, moccasin 20%, transparent) 56%, transparent); opacity: 0; transition: opacity 500ms var(--ease-snap); pointer-events: none; }
+.rm-spot[data-glows][data-hangs] .rm-thing::after { --shine: 2.6; top: 62%; margin-top: 0; background: radial-gradient(closest-side, color-mix(in oklab, moccasin 52%, transparent), color-mix(in oklab, moccasin 24%, transparent) 30%, color-mix(in oklab, moccasin 10%, transparent) 60%, transparent); }
+.rm-lit > input:checked ~ .rm:not([data-late]) .rm-spot[data-glows][data-hangs] .rm-shape:not([data-ghost]) img { filter: var(--cut) brightness(1.02) saturate(1.2); }
+.rm-lit > input:checked ~ .rm:not([data-late]) .rm-spot[data-glows][data-on] .rm-thing::after { opacity: 1; }
 .rm-choices { position: relative; display: flex; gap: 8px; min-height: 170px; margin: 0; padding: 2px 16px 4px; overflow-x: auto; list-style: none; scroll-snap-type: x proximity; scroll-padding-inline: 16px; scrollbar-width: none; }
 .rm-choice { flex: 0 0 132px; scroll-snap-align: start; }
 @media (max-width: 1279.98px) { .rm-choices { mask-image: linear-gradient(to right, black calc(100% - 2rem), transparent); } .rm-choices::after { content: ""; flex: 0 0 1.5rem; } }
@@ -513,8 +516,8 @@ body:has([data-cart-empty]) [data-legal] { margin-top: 0; border-top: 0; }
 .rm-lit[data-photo] .rm-alone[data-ghost] { opacity: 0.42; }
 .rm-lit[data-photo] :is(.rm-spot[data-at], .rm-thing:hover, .rm-thing:focus-visible) .rm-alone[data-ghost] { opacity: 0.62; }
 [data-worktop] .rm-alone img { -webkit-box-reflect: below -2px linear-gradient(transparent 74%, color-mix(in oklab, black 24%, transparent)); }
-/* The evening lies over a thing in its own shape, lightly: somebody reads its colour here. */
-.rm-alone:not([data-ghost])::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, var(--shop-deep), color-mix(in oklab, black 72%, oklch(0.78 0.13 80))); opacity: calc((var(--evening, 0) + var(--night, 0)) * 0.13); transition: opacity 650ms var(--ease-snap); pointer-events: none; -webkit-mask: var(--alone) 50% 100% / contain no-repeat; mask: var(--alone) 50% 100% / contain no-repeat; }
+/* The evening lies over a thing in its own shape: it takes light away and leaves the colours their depth, less at the top where the lamps are. */
+.rm-alone:not([data-ghost])::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, color-mix(in oklab, bisque, black 4%), color-mix(in oklab, bisque, black 36%)); mix-blend-mode: multiply; opacity: calc((var(--evening, 0) + var(--night, 0)) * 0.46); transition: opacity 650ms var(--ease-snap); pointer-events: none; -webkit-mask: var(--alone) 50% 100% / contain no-repeat; mask: var(--alone) 50% 100% / contain no-repeat; }
 [data-worktop] .rm-spot[data-on]:not([data-wall])::before { z-index: -1; left: -8%; right: -8%; bottom: calc(-2 * var(--cm)); height: calc(6 * var(--cm)); border-radius: 0; opacity: 0.6; filter: none; background: radial-gradient(closest-side, color-mix(in oklab, black 78%, transparent), transparent) 50% 62% / 86% 38% no-repeat, radial-gradient(closest-side, color-mix(in oklab, black 44%, transparent), transparent); }
 [data-worktop] .rm-spot { isolation: isolate; }
 [data-worktop] .rm-spot[data-at]::after { content: ""; position: absolute; z-index: -2; inset: auto -9% calc(-3 * var(--cm)); width: auto; height: calc(9 * var(--cm)); margin: 0; border: 0; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--sys-action); background: radial-gradient(closest-side, color-mix(in oklab, white 66%, transparent), transparent); }
