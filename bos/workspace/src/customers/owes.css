@@ -13,5 +13,6 @@
   @media (max-width: 767.98px) {
     .ws-cust-owes[data-owes='none'] > span { display: none; } .ws-cust-owes[data-owes='none'] > small { position: static; inline-size: auto; block-size: auto; clip-path: none; }
     .ws-cust-owes > [data-owes] { flex-direction: column-reverse; align-items: flex-end; gap: 0; }
+    .ws-cust-owes[data-at='start'] > [data-owes] { align-items: flex-start; }
   }
 }

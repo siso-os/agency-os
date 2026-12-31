@@ -32,13 +32,14 @@
 .dw:focus { outline: none; }
 
 .dw-panel { display: flex; flex-direction: column; height: 100%; }
-.dw-head { display: flex; align-items: flex-start; gap: 12px; padding: 20px 20px 16px; border-bottom: 1px solid var(--sys-line); }
-.dw-titles { flex: 1; min-width: 0; }
+/* The title stands level with the button that closes it. One with a second line, or a line under it, begins at the top as before. */
+.dw-head { --dw-x: 36px; display: flex; align-items: flex-start; gap: 12px; padding: 20px 20px 16px; border-bottom: 1px solid var(--sys-line); }
+.dw-titles { flex: 1; display: grid; align-content: center; min-width: 0; min-height: var(--dw-x); }
 .dw-title { margin: 0; font-family: var(--sys-font-display); font-size: var(--sys-text-xl); font-weight: 600; line-height: 1.25; }
 .dw-desc { margin: 4px 0 0; font-size: var(--sys-text-sm); color: var(--sys-ink-muted); }
-.dw-head .sb { margin-top: 3px; }
+.dw-head .sb { margin-top: calc((var(--dw-x) - 22px) / 2); }
 .dw-close {
-  display: grid; place-items: center; flex: none; width: 36px; height: 36px; padding: 0;
+  display: grid; place-items: center; flex: none; width: var(--dw-x); height: var(--dw-x); padding: 0;
   border: 0; border-radius: var(--sys-radius-control); background: none; color: var(--sys-ink-muted); cursor: pointer;
   transition: background-color var(--sys-dur-fast) var(--sys-ease-standard), color var(--sys-dur-fast) var(--sys-ease-standard), translate var(--sys-dur-fast) var(--sys-ease-out);
 }
@@ -55,9 +56,8 @@
 
 @media (max-width: 640px) {
   .dw { border-radius: 16px 0 0 16px; }
-  .dw-head { padding: 16px; }
+  .dw-head { --dw-x: 44px; padding: 16px; }
   .dw-body { padding: 4px 16px calc(24px + env(safe-area-inset-bottom)); }
-  .dw-close { width: 44px; height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .dw, .dw[data-leaving] { transform: none; transition: opacity 120ms linear; }

@@ -64,7 +64,8 @@ async function shop(again?: string) {
 describe('a timer that goes through every order', () => {
   it('counts an order placed or cancelled halfway fully or not at all, wherever halfway is', async () => {
     const seen = { before: 0, after: 0 }
-    for (const when of [1, 2, 3, 4, 5, 6, 8, 11, 15]) {
+    // How often it looks depends on the machine: a slow one still looks at the fifteenth time, and everything came before. The last one always comes after.
+    for (const when of [1, 2, 3, 4, 5, 6, 8, 11, 15, Infinity]) {
       const one = await shop(), change = () => one.box.together(() => { one.box.put('order', paper('a-new', 'confirmed', 6_000)); expect(bring(one.box, 'm-goes', 'cancelled')).toBeUndefined() })
       // Both in one step, as one person's save: the timer sees both or none, never one of them.
       const happened = one.whileReady(when, () => { void one.turn(async () => { change(); await one.box.settled() }) })
