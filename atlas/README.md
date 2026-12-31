@@ -11,7 +11,7 @@ size; a build reads it once. Every sentence on a page is the house's own (see th
 
 The run view is lifted from the Projects Hub (`apps/projects`: `lib/goals.mjs`, `lib/ledger.mjs`, `lib/run-html.mjs`,
 the `r-` rules of its stylesheet), typed and made tenant-free. The hub is unchanged and keeps drawing SISO's own run
-view; this block imports nothing outside `packages/siso-blocks`.
+view; this block imports nothing outside this kit.
 
 ## The contract
 
@@ -112,11 +112,11 @@ Three routes, each `{ data }`, behind the same session and `atlas.read`: `GET /a
 ## Tests
 
 ```sh
-cd packages/siso-blocks && npx vitest run atlas/test/
+npx vitest run atlas/test/
 ```
 
 No Postgres and no network: rows, goals, tokens, the reader, every page state, the block on Hono with a fake host
-and a fake spend block, and the static build. `install.sh` runs them without `DATABASE_URL_TEST`, since
+and a fake spend block, and the static build. The release runs them without `DATABASE_URL_TEST`, since
 `block.json` keeps no schema.
 
 ## Not built yet

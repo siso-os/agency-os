@@ -83,7 +83,7 @@ function isCachedRelease(target, tag) {
   try { return JSON.parse(readFileSync(relPath, 'utf8')).tag === tag } catch { return false }
 }
 
-const REPO = () => process.env.SISO_BLOCKS_REPO ?? 'siso-os/siso-blocks'
+const REPO = () => process.env.SISO_BLOCKS_REPO ?? 'siso-os/agency-os'
 
 /** One question to GitHub. The token goes along in a file only this account can read, never on the command line. */
 function askGithub(work, tok) {

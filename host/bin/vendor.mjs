@@ -33,7 +33,7 @@
 // partner's own TypeScript), unrenders the partner's edits before `diff` and runs the tenant guard over the patch, and fails
 // `check` when a rendered file names the upstream (the reverse brand guard; --no-brand-guard to switch it off) or when
 // the copy drifted from its release by more than --max-drift <N> files. Without blocks.json nothing above applies.
-// A release is fetched from siso-os/siso-blocks (SISO_BLOCKS_REPO) with SISO_BLOCKS_TOKEN, else `gh auth token`; the
+// A release is fetched from siso-os/agency-os (SISO_BLOCKS_REPO) with SISO_BLOCKS_TOKEN, else `gh auth token`; the
 // token goes to GitHub in a request header only and is never printed or written. SISO_BLOCKS_FROM=<dir> reads
 // <dir>/<tag>/siso-blocks-<tag>.tar.gz and SHA256SUMS instead (a mirror, or a test). Every release is checked as
 // install.sh checks it: the tarball against SHA256SUMS, then every file against its RELEASE.json.
@@ -54,7 +54,7 @@ const BLOCKS = "blocks";
 const MARKER = `${BLOCKS}/RELEASE.json`;
 const LOCK = `${BLOCKS}/LOCK.json`;
 const CONFLICTS = `${BLOCKS}/CONFLICTS.md`;
-const REPO = process.env.SISO_BLOCKS_REPO || "siso-os/siso-blocks";
+const REPO = process.env.SISO_BLOCKS_REPO || "siso-os/agency-os";
 const TAG_RE = /^v\d+\.\d+\.\d+$/;
 
 class Fail extends Error {}

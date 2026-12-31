@@ -27,10 +27,10 @@ Fourteen blocks and packages, plus `packs/`:
 
 | Folder | Role |
 |---|---|
-| `bos` | Full Agency OS workspace and UI kit: 13 colour looks, 16 ready-made business templates, 311 catalogued parts, and CLI tools (`new-os.mjs`, `parts.mjs`, `module.mjs`). |
+| `bos` | Full Agency OS workspace and UI kit: 13 colour looks, 16 ready-made business templates, 332 catalogued parts, and CLI tools (`new-os.mjs`, `parts.mjs`, `module.mjs`). |
 | `ui` | Shared React primitives (shells, tables, forms, charts, tokens, EN/VI copy). |
 | `host` | Contract between server blocks and a host (`ServerBlock`, `BlockHost`, Postgres migrations, testkit). |
-| `shelf` | 42 open-source UI and chart libraries vendored with their licences and adapted to `--sys-*` tokens. |
+| `shelf` | 40 open-source UI and chart libraries vendored with their licences and adapted to `--sys-*` tokens. |
 | `docs` | Documents block wrapping the official AFFiNE image by digest with host sign-in. |
 | `sso` | Role-based OIDC and Caddy sign-in bridge for sidecar apps. |
 | `chat` | Team chat block backed by the official Buzz relay image and Valkey 8 (BSD-3-Clause). |
@@ -41,6 +41,8 @@ Fourteen blocks and packages, plus `packs/`:
 | `people` | Directory and role-map view over the host's user store. |
 | `ui-kit` | Framework-free stylesheet and script kit for server-rendered pages. |
 | `watch` | Standalone Cloudflare Worker uptime monitor with 90-day bars, durable alert outbox, and `/beat/<WORD>` heartbeat (off until configured). |
+
+Two things other pages speak of are not in this repository yet: the Library (`data-os`), which finds a file by the words inside it, and the pack for Vietnam (`pack-vn-sea`). An app made here works without them.
 
 ## Take one part
 
@@ -62,7 +64,6 @@ node bos/bin/parts.mjs take <library:id> src/taken
 ```sh
 node bos/bin/module.mjs check
 npm run typecheck
-node bin/tenant-guard.mjs
 ```
 
 ## Contributing and security
