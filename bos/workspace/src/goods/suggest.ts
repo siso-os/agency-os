@@ -1,6 +1,6 @@
 // origin: a partner's screen, taken over as code and set on the box.
 // What an empty box most likely says, read off the products beside it, and why. It fills nothing in by itself: somebody takes it, or does not.
-import { minorDigits } from '@siso-blocks/bos'
+import { minorDigits, parseDecimal, roundHalfUpDiv } from '@siso-blocks/bos'
 import type { Field } from '../base/model.ts'
 import { fold } from '../base/fold.ts'
 import { costOf } from '../stock/shelf.ts'
@@ -30,7 +30,15 @@ function most(list: { said: string; near: number }[], part = .6): string | undef
   const top = [...sum].sort((a, z) => z[1] - a[1])[0]
   return top && top[1] / all >= part ? top[0] : undefined
 }
-const middle = (list: number[]) => [...list].sort((a, z) => a - z)[Math.floor(list.length / 2)]
+interface Ratio { num: bigint; den: bigint }
+const decimalOf = (value: number): { value: bigint; scale: bigint } | undefined => {
+  if (!Number.isFinite(value) || value <= 0) return undefined
+  try { return parseDecimal(value, { maxDecimals: 18 }) } catch { return undefined }
+}
+const middleRatio = (list: Ratio[]): Ratio => [...list].sort((a, z) => {
+  const diff = a.num * z.den - z.num * a.den
+  return diff < 0n ? -1 : diff > 0n ? 1 : 0
+})[Math.floor(list.length / 2)]!
 /** The code after the last one that begins like the others of this brand and group: TAVPN0009 after TAVPN0008. */
 export function nextCode(all: Thing[], one: Thing): { code: string; after: string } | undefined {
   const parts = (each: Thing) => /^(.*?)(\d{2,8})$/.exec(each.code.split(/[,;]/)[0]!.trim()), taken = new Set(all.flatMap((each) => each.codes))
@@ -64,9 +72,28 @@ export function guessesFor(all: Thing[], one: Thing): Guess[] {
   if (one.missing.includes('code')) { const next = nextCode(all, one); add(sell.code, next?.code, 'next', 'code', next?.after) }
   const cost = costOf(table), paid = cost && row.values[cost.id]
   if (one.missing.includes('price') && typeof paid === 'number' && paid > 0) {
+    const paidDec = decimalOf(paid)
     // What the group adds to what it pays: nothing is said of a group with fewer than three prices.
-    const adds = all.flatMap((each) => { const own = each.row.values[cost!.id], price = each.row.values[sell.price]; return each.table.id === table.id && each.group === one.group && typeof own === 'number' && own > 0 && typeof price === 'number' && price > 0 ? [price / own] : [] }), by = adds.length >= 3 ? middle(adds) : undefined
-    if (by) { const whole = minorDigits(one.currency) === 0, price = whole ? Math.round(paid * by / 1000) * 1000 : Math.max(0, Math.ceil(paid * by) - .1); add(sell.price, String(price), 'usual', 'price', String(Math.round((by - 1) * 100)), Math.round(price * 100) / 100) }
+    const adds: Ratio[] = paidDec ? all.flatMap((each) => {
+      if (each.table.id !== table.id || each.group !== one.group) return []
+      const own = each.row.values[cost!.id], price = each.row.values[sell.price]
+      if (typeof own !== 'number' || typeof price !== 'number') return []
+      const ownDec = decimalOf(own), priceDec = decimalOf(price)
+      return ownDec && priceDec ? [{ num: priceDec.value * ownDec.scale, den: priceDec.scale * ownDec.value }] : []
+    }) : []
+    const by = adds.length >= 3 ? middleRatio(adds) : undefined
+    if (by && paidDec) {
+      const targetNum = paidDec.value * by.num, targetDen = paidDec.scale * by.den
+      const markupPct = roundHalfUpDiv((by.num - by.den) * 100n, by.den).toString()
+      if (minorDigits(one.currency) === 0) {
+        const rounded = roundHalfUpDiv(targetNum, targetDen * 1000n) * 1000n
+        add(sell.price, rounded.toString(), 'usual', 'price', markupPct, Number(rounded))
+      } else {
+        const ceilWhole = (targetNum + targetDen - 1n) / targetDen
+        const says = `${ceilWhole - 1n}.9`
+        add(sell.price, says, 'usual', 'price', markupPct, Number(says))
+      }
+    }
   }
   for (const id of [...(sell.facts ?? []), sell.tax]) if (id && at(id) && at(id)!.type !== 'check' && !textIn(table, row, id) && row.values[id] !== 0) alike(id)
   if (one.missing.includes('words')) { const facts = (sell.facts ?? []).map((id) => textIn(table, row, id)).filter(Boolean); if (facts.length) add(sell.words, `${one.name}${one.brand ? `, ${one.brand}` : ''}. ${facts.join('. ')}.`, 'facts', 'words') }
