@@ -12,8 +12,31 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
+  # The same files are not tested twice. A pull request is tried here before it is merged; when main then gets exactly those files and that run was green
+  # in the last day, this one only says so. Anything else, and a question GitHub does not answer, runs all of it.
+  known:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    permissions:
+      actions: read
+    outputs:
+      green: ${{ steps.look.outputs.green }}
+    steps:
+      - id: look
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TREE: ${{ github.event.head_commit.tree_id }}
+        run: |
+          green=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?event=push&status=success&per_page=100" \
+            --jq '[.workflow_runs[] | select(.conclusion == "success" and .head_commit.tree_id == env.TREE and (.created_at | fromdate) > (now - 86400))][0].html_url // ""') || green=''
+          echo "green=$green" >> "$GITHUB_OUTPUT"
+          echo "${green:-Not seen before: everything runs}" >> "$GITHUB_STEP_SUMMARY"
+
   # 24.04 by name: it has PostgreSQL 16, which ubuntu-latest (26.04 now) neither has nor can install.
   types:
+    needs: known
+    if: needs.known.outputs.green == ''
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     strategy:
@@ -32,6 +55,8 @@ jobs:
       - run: node_modules/.bin/tsc -p "${{ matrix.config }}" --noEmit
 
   tests:
+    needs: known
+    if: needs.known.outputs.green == ''
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     strategy:
@@ -90,6 +115,8 @@ jobs:
           JS
 
   screens:
+    needs: known
+    if: needs.known.outputs.green == ''
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -138,6 +165,8 @@ jobs:
             SHA256SUMS
 
   workspace:
+    needs: known
+    if: needs.known.outputs.green == ''
     runs-on: ubuntu-24.04
     # One file alone (a client app's whole check) takes six minutes. At 10 a part that had passed everything was cut off two seconds later (31 Dec 2026).
     timeout-minutes: 20
@@ -182,9 +211,13 @@ jobs:
         env:
           PART: ${{ matrix.part }}
           CLIENT_CHECK_MODULES: ${{ github.workspace }}/node_modules
+          # The first version of this repository: a test makes an app from it and gives it today's update. A copy without this history leaves that test out.
+          FIRST_PUBLIC: ${{ github.repository == 'siso-os/agency-os' && '6282b9149c077f2241972c71a0f8087181134a77' || '' }}
         run: npm test -- --project blocks bos/test/ bos/workspace/src/ --shard="$PART/12" --maxWorkers=2
 
   workspace-build:
+    needs: known
+    if: needs.known.outputs.green == ''
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -205,11 +238,11 @@ jobs:
 
   all:
     if: always()
-    needs: [types, tests, screens, workspace, workspace-build]
+    needs: [known, types, tests, screens, workspace, workspace-build]
     runs-on: ubuntu-24.04
     timeout-minutes: 1
     steps:
-      - name: Require every job and matrix part to succeed
+      - name: Require every job and matrix part to succeed, here or in the run that tested the same files
         env:
           RESULTS: ${{ toJSON(needs) }}
-        run: jq -e 'all(.[]; .result == "success")' <<< "$RESULTS"
+        run: jq -e '.known.result == "success" and ((.known.outputs.green // "") != "" or all(.[]; .result == "success"))' <<< "$RESULTS"

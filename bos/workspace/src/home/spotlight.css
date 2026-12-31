@@ -14,6 +14,7 @@
   .ws-first-stage .ws-first-one {
     display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: stretch; padding: 24px 4%;
     border-radius: var(--sys-radius-sheet); background: color-mix(in oklab, var(--sys-action) 11%, var(--sys-surface));
+    color: var(--sys-ink); text-shadow: none; /* An older Home lays this card on its picture, whose words are white. */
   }
   /* A sign needs its own width, not half the card: the words begin beside it. */
   .ws-first-stage .ws-first-one:not([data-stock]) { grid-template-columns: minmax(132px, auto) minmax(0, 1fr); }

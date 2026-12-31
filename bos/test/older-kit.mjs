@@ -7,6 +7,15 @@ export const OLDER_KIT = process.env.CLIENT_CHECK_OLDER ?? '43d7a3ede3e'
 /** The kit, and what lies beside it: the Library and the Vietnamese keyboard. */
 export const OLDER_FOLDERS = [basename(resolve(import.meta.dirname, '../..')), 'data-os', 'pack-vn-sea'].map((one) => `packages/${one}`)
 
+/** The public copy has a history of its own: its check machines name its first version here, the oldest kit an app can have from it. They hold the newest only, so it is fetched, once. */
+export const FIRST_PUBLIC = process.env.FIRST_PUBLIC || undefined
+export function fetchFirstPublic(root) {
+  const git = (...args) => spawnSync('git', ['-C', root, ...args], { encoding: 'utf8', maxBuffer: 64 << 20, timeout: 120_000 })
+  if (git('archive', '-o', '/dev/null', FIRST_PUBLIC).status === 0) return
+  const done = git('fetch', '--quiet', '--no-tags', '--no-write-fetch-head', '--depth=1', 'origin', FIRST_PUBLIC)
+  if (done.status !== 0) throw new Error(`the first public version could not be fetched: ${(done.stderr || String(done.error ?? '')).trim().slice(-300)}`)
+}
+
 /** Brings what this checkout lacks of those folders at that commit, in one fetch. The login (GH_TOKEN) is passed to git's child only, never written down. */
 export function fetchOlderKit(root, { commit = OLDER_KIT, folders = OLDER_FOLDERS, env = process.env } = {}) {
   const git = (args, more = {}) => {

@@ -66,7 +66,8 @@ button.ws-ask svg[data-ask] { inline-size: 22px; block-size: 22px; }
   [data-horizon]:not([data-horizon=home]) .bos-notch-page { border-radius: var(--sys-radius-sheet) !important; }
   [data-horizon='home'] .bos-notch-row { --bar: 74px; }
   .ws-sky > svg { block-size: 170px; mask-image: linear-gradient(black, transparent); }
-  [data-horizon='home'] .ws-home { display: grid; grid-template-rows: auto minmax(240px, 1fr); }
+  /* The opening is never made lower than what stands in it: too much for one screen scrolls, and the sheet does not slide over it. */
+  [data-horizon='home'] .ws-home { display: grid; grid-template-rows: max-content minmax(240px, 1fr); }
   [data-horizon='home'] .ws-home > .ws-horizon-agenda { border-radius: var(--sys-radius-sheet); padding: 0; overflow: auto; }
   .ws-horizon-agenda > .ws-home-in { margin: 0; padding: 16px; gap: 20px; }
   .ws-horizon-opening .ws-ground { overflow: hidden; }

@@ -1,0 +1,107 @@
+// origin: siso build. The first page of the day: a picture, your name, the pages you were in standing over its edge, and under
+// them only what is yours: today, what waits for you, and how the work moves.
+import { Suspense, useMemo, type ReactNode } from 'react'
+import { ArrowRight, AtSign, CalendarDays, Check, MessageCircle, Newspaper, Plus, Search, Zap } from 'lucide-react'
+import { getLocale, intlLocale } from '@siso-blocks/ui'
+import { GROUNDS, useNow } from '@siso-blocks/bos'
+import { Who } from '../agents/face.tsx'
+import { useAll, useBox, useHouse, useMe, usePeople } from '../base/box.ts'
+import { Glyph, TONE } from '../base/glyph.tsx'
+import { hrefOf, rowName } from '../base/links.ts'
+import { Faces, Ground, groundSide } from '../base/parts.tsx'
+import { clock, dayStart, daysTo, go, keyed, to, when, words } from '../base/words.ts'
+import { late } from '../base/late.ts'
+import { usePhone } from '../base/turn.ts'
+import { isBase } from '../base/bar.ts'
+import { PersonalHome } from '../yours/home.tsx'
+import { Asks } from './asks.tsx'
+import { First } from './first.tsx'
+import { Now } from './now.tsx'
+import { Empty, Readable } from '../base/reading.tsx'
+import { hrefOn, useHas, useNeeds } from '../modules.tsx'
+import { comingOn } from '../wins/road.ts'
+import { dueFor } from './due.ts'
+import { bookedToday } from './today.ts'
+import { sellsHere, useToday } from '../today/is.ts'
+import { timesIn } from '../calendar/times.ts'
+import { daysOn } from '../time/hours.ts'
+import { DocCard } from '../docs/card.tsx'
+import { live, makeDoc } from '../docs/pages.ts'
+import { YourPeople } from '../people/mine.tsx'
+import { foremost, TableCard } from '../tables/card.tsx'
+import { Bar } from '../tables/fields.tsx'
+import { dayWords, isDone, list, num, optionOf, setValue } from '../fields/values.ts'
+
+const HomeCards = late(() => import('./cards.tsx')), ShopBest = late(() => import('./shop.tsx').then(({ ShopBest }) => ({ default: ShopBest })))
+const StepsHere = late(() => import('../wins/here.tsx')), BeginHere = late(() => import('../ready/here.tsx')), TodayHere = late(() => import('../today/today.tsx')), GoalsHere = late(() => import('../numbers/here.tsx')), TourHere = late(() => import('../tour/here.tsx'))
+const useT = words(
+  { first: 'Needs you', night: 'Still up', morning: 'Good morning', noon: 'Good afternoon', evening: 'Good evening', find: 'Find anything, or start something', today: 'Today', free: 'Nothing in the calendar today.', calendar: 'Calendar', yours: 'Coming up', all: 'My day', clear: 'Nothing else has a day yet.', moves: 'How it moves', news: 'For you', quiet: 'No news for you.', now: 'now', page: 'New page', done: 'Done', late: 'late', due: 'by', of: 'of', still: 'to go' },
+  { first: 'Cần bạn', night: 'Khuya rồi', morning: 'Chào buổi sáng', noon: 'Chào buổi chiều', evening: 'Chào buổi tối', find: 'Tìm hoặc tạo mới', today: 'Hôm nay', free: 'Hôm nay lịch trống.', calendar: 'Lịch', yours: 'Việc sắp tới', all: 'Xem hết', clear: 'Chưa có việc nào khác có ngày.', moves: 'Tiến độ', news: 'Cho bạn', quiet: 'Chưa có tin mới.', now: 'bây giờ', page: 'Trang mới', done: 'Xong', late: 'trễ', due: 'hạn', of: 'trên', still: 'còn lại' },
+)
+/** Where things are sold, the first page is the day's: its figures, and what waits. */
+export default function Home() { return useToday() ? <><Suspense fallback={null}><TodayHere first={<PersonalHome needs={<First />} />} /></Suspense><Suspense fallback={null}><TourHere /></Suspense></> : <Mine /> }
+function Mine() {
+  const box = useBox(), t = useT(), house = useHouse(), me = useMe(), people = usePeople(), now = useNow(60_000), hour = new Date(now).getHours(), has = useHas()
+  const docs = useAll('doc'), rows = useAll('row'), tables = useAll('table'), notices = useAll('notice'), goals = useAll('goal'); useAll('day')
+  const lately = useMemo(() => live(docs).sort((a, z) => Number(!!z.star) - Number(!!a.star) || z.at - a.at).slice(0, 4), [docs]), needs = useNeeds(), due = useMemo(() => { const said = new Set(needs.yours.map((one) => one.href)); return dueFor(tables, rows, me.id).filter(({ row }) => !said.has(hrefOf(box, { of: 'row', id: row.id }))) }, [box, tables, rows, me.id, needs])
+  const first = useMemo(() => foremost(tables, rows, 4 - lately.length), [tables, rows, lately])
+  // Nothing is kept here yet: the first page asks what the business is. With its places at the side the page stands on white, and the search is beside it.
+  const fresh = me.access === 'owner' && tables.length < 2 && !rows.length, plain = house.frame === 'side', sells = sellsHere(box)
+  const today = timesIn(box, dayStart(now), daysOn(dayStart(now), 1)).filter((one) => one.people.includes(me.id) && one.says?.[me.id] !== 'no'), booked = useMemo(() => bookedToday(tables, rows, now), [tables, rows, now]), mine = notices.filter((one) => one.to === me.id && !one.read).sort((a, z) => z.at - a.at).slice(0, 5)
+  const moves = tables.flatMap((table) => { const percent = table.fields.find((one) => one.type === 'percent'), state = table.fields.find((one) => one.type === 'choice'), who = table.fields.find((one) => one.type === 'person'), date = table.fields.filter((one) => one.type === 'date').at(-1); return percent ? rows.filter((row) => row.table === table.id && !row.bin && !isDone(table, row) && num(row.values[percent.id]) > 0).map((row) => ({ table, row, part: num(row.values[percent.id]), state: optionOf(state, state && row.values[state.id]), who: who ? list(row.values[who.id]) : [], due: date ? row.values[date.id] : undefined })) : [] }).sort((a, z) => z.part - a.part).slice(0, 5)
+  const horizon = usePhone() && isBase(house)
+  if (fresh) return <div className="ws-home ws-rise">{horizon ? <Opening /> : null}<Suspense fallback={null}><BeginHere /><PersonalHome needs={null} /></Suspense></div>
+  const cards = <>
+      <Suspense fallback={null}><TourHere /></Suspense>
+      {sells || house.front?.length ? <Suspense fallback={<div className="ws-cards ws-lately ws-sc-wait" aria-hidden="true"><i /><i /><i /><i /></div>}><HomeCards /></Suspense> : <div className="ws-cards ws-lately">{lately.map((one) => <DocCard key={one.id} doc={one} />)}{first.map((one) => <TableCard key={one.id} table={one} rows={rows.filter((row) => row.table === one.id && !row.bin)} />)}{has('docs') && lately.length + first.length < 4 ? <button type="button" onClick={() => go('docs', makeDoc(box).id)}><Plus aria-hidden="true" />{t.page}</button> : null}</div>}
+  </>
+  const coming = comingOn(box, 0, 0).length > 0
+  const extras = <>
+        {coming ? <Readable><Suspense fallback={null}><StepsHere /></Suspense></Readable> : null}
+        {sells ? <Readable><Suspense fallback={null}><ShopBest /></Suspense></Readable> : null}
+  </>
+  const day = (
+      <div className="ws-home-in">
+        {horizon ? null : extras}
+        <section aria-labelledby="ws-today"><h2 id="ws-today"><CalendarDays aria-hidden="true" />{t.today}{has('calendar') ? <a href={to('calendar')}>{t.calendar}<ArrowRight aria-hidden="true" /></a> : null}</h2>
+          {today.length || booked.length ? <ol className="ws-day-list">{[
+            ...today.map((one) => { const on = one.start <= now && one.end > now, past = one.end <= now, body = <><b>{one.title}</b><small>{on ? `${t.now} · ` : ''}{one.place}</small></>; return { at: one.all ? 0 : one.start, row: <li key={one.id} data-on={on || undefined} data-past={past || undefined} style={TONE[one.tone]}><time>{one.all ? '' : clock(one.start)}</time><i />{has('calendar') ? <a href={to('calendar', one.id)}>{body}</a> : <div>{body}</div>}<Faces ids={one.people.filter((id) => id !== me.id)} size={24} most={3} /></li> } }),
+            ...booked.map(({ table, row, at, hour, rows: of, people: on, tone, done }) => { const body = <><b>{rowName(box, row.id)}</b><small>{of.map((id) => rowName(box, id)).filter(Boolean).join(', ') || on.map((id) => people.get(id)?.name).filter(Boolean).join(', ') || table.name}</small></>; return { at: hour ? at : 0, row: <li key={row.id} data-past={done || undefined} style={TONE[tone]}><time>{hour ? clock(at) : ''}</time><i />{has('tables') ? <a href={hrefOf(box, { of: 'row', id: row.id })}>{body}</a> : <div>{body}</div>}<Faces ids={on.filter((id) => id !== me.id)} size={24} most={3} /></li> } }),
+          ].sort((a, z) => a.at - z.at).map((one) => one.row)}</ol> : <Empty>{t.free}</Empty>}</section>
+        <section aria-labelledby="ws-yours"><h2 id="ws-yours"><Check aria-hidden="true" />{t.yours}{due.length ? <small>{due.length}</small> : null}{has('day') ? <a href={to('day')}>{t.all}<ArrowRight aria-hidden="true" /></a> : null}</h2>
+          {due.length ? <ul className="ws-due">{due.slice(0, 6).map(({ table, row, done, at }) => { const off = daysTo(at), body = <>{rowName(box, row.id)}<small><Glyph icon={table.icon} size={14} />{table.name}</small></>; return <li key={row.id}><button type="button" className="ws-tick" aria-label={`${t.done}: ${rowName(box, row.id)}`} onClick={() => setValue(box, row, done.field.id, done.done.id)} />{has('tables') ? <a href={hrefOf(box, { of: 'row', id: row.id })}>{body}</a> : <span>{body}</span>}<time data-late={off < 0 || undefined}>{off < 0 ? `${-off} d ${t.late}` : when(at + (off === 0 ? 0 : 43_200_000)).replace(/^\d\d:\d\d.*$/, t.today)}</time></li> })}</ul> : <Empty>{t.clear}</Empty>}</section>
+        <section aria-labelledby="ws-news"><h2 id="ws-news"><AtSign aria-hidden="true" />{t.news}</h2>
+          {mine.length ? <ul className="ws-for">{mine.map((one) => { const by = people.get(one.by), href = hrefOf(box, one.on), body = <>{one.via ? <i className="ws-via" aria-hidden="true">{one.on?.of === 'paper' ? <Newspaper /> : <Zap />}</i> : <Who person={by} size={34} />}<span>{one.via || one.by === me.id ? null : <b>{by?.name} </b>}{one.words}</span><time>{when(one.at)}</time></>; return <li key={one.id}>{hrefOn(box, href, me) ? <a href={href} onClick={() => box.quietly(() => box.patch('notice', one.id, { read: true }))}>{body}</a> : <div onClick={() => box.quietly(() => box.patch('notice', one.id, { read: true }))}>{body}</div>}</li> })}</ul> : <Empty>{t.quiet}</Empty>}</section>
+        {has('numbers') && goals.some((one) => !one.won) ? <Readable><Suspense fallback={null}><GoalsHere /></Suspense></Readable> : null}
+        <Readable><YourPeople of={me} /></Readable>
+        {moves.length ? <section aria-labelledby="ws-moves" data-wide=""><h2 id="ws-moves"><MessageCircle aria-hidden="true" />{t.moves}</h2>
+          <ul className="ws-moves">{moves.map(({ row, part, state, who, due: by }) => { const body = <><b>{rowName(box, row.id)}</b><Bar value={part} tone={state?.tone === 'crit' || state?.tone === 'warn' ? state.tone : undefined} /><em>{part}%</em><span>{state ? <span className="ws-tag" data-dot="" style={TONE[state.tone]}>{state.label}</span> : null}{by ? <small>{t.due} {dayWords(by)}</small> : null}</span><Faces ids={who} size={24} most={3} /></>; return <li key={row.id}>{has('tables') ? <a href={hrefOf(box, { of: 'row', id: row.id })}>{body}</a> : <div>{body}</div>}</li> })}</ul></section> : null}
+        {horizon ? <><Readable name={t.first}><Asks /></Readable>{extras}</> : null}
+      </div>
+  )
+  if (horizon) return <div className="ws-home ws-rise"><PersonalHome hero={(control) => <Opening control={control} />} sheet="ws-horizon-agenda" needs={null} day={day} pages={cards} /></div>
+  return (
+    <div className="ws-home ws-rise">
+      <PersonalHome hero={(control) => <section className="ws-hero" data-landscape={!plain && GROUNDS.some((one) => one.name === house.ground && one.landscape) || undefined} data-plain={plain || undefined} data-side={house.ground.startsWith('drawn:') ? 'dark' : groundSide(house.ground)}>
+        {plain ? null : <Ground cover={house.ground} deep greeting={isBase(house) && !house.groundChosen} />}
+        <div><time>{new Intl.DateTimeFormat(intlLocale(getLocale()), { weekday: 'long', day: 'numeric', month: 'long' }).format(now)}</time><div className="ws-personal-greeting"><h1>{hour < 5 ? t.night : hour < 12 ? t.morning : hour < 18 ? t.noon : t.evening}{/^(You|Bạn)$/.test(me.name) ? '' : `, ${me.name.split(' ')[0]}`}</h1>{control}</div>
+          {plain ? null : <button type="button" className="ws-hero-find" onClick={() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }))}><Search aria-hidden="true" /><span>{t.find}</span><kbd aria-hidden="true">{keyed('K')}</kbd></button>}<Now /></div>
+      </section>} needs={<Readable name={t.first}><First /><Asks /></Readable>} pages={cards} day={day} />
+    </div>
+  )
+}
+
+// Open the work for review. No decision is made from a single tap on the greeting.
+const useOpening = words({ review: 'Review' },
+  { review: 'Xem lại' })
+function Opening({ control }: { control?: ReactNode }) {
+  const house = useHouse(), me = useMe(), t = useT(), label = useOpening(), now = useNow(60_000)
+  const hour = new Date(now).getHours(), name = me.name.trim().split(/\s+/)[0]
+  return <section className="ws-horizon-opening" data-verify="greeting">
+    <Ground cover={house.ground} deep greeting={!house.groundChosen} />
+    <div>
+      <div className="ws-personal-greeting"><h1>{hour < 5 ? t.night : hour < 12 ? t.morning : hour < 18 ? t.noon : t.evening}{name && !/^(You|Bạn)$/.test(name) ? <>, <em>{name}</em></> : null}</h1>{control}</div>
+      <Readable name={t.first}><First opening review={label.review} /></Readable>
+    </div>
+  </section>
+}
