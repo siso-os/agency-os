@@ -15,9 +15,12 @@ const drawings = [
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true" style="border-radius:50%;overflow:hidden"><circle cx="32" cy="32" r="32" fill="var(--tint)"/><circle cx="31" cy="25" r="19" fill="var(--ink)"/><circle cx="14" cy="35" r="6" fill="var(--ink)"/><circle cx="13" cy="43" r="6" fill="var(--ink)"/><circle cx="12" cy="51" r="5" fill="var(--ink)"/><circle cx="49" cy="35" r="6" fill="var(--ink)"/><circle cx="50" cy="43" r="6" fill="var(--ink)"/><circle cx="51" cy="51" r="5" fill="var(--ink)"/><path d="M5 67Q7 50 28 49H37Q56 49 60 67Z" fill="var(--tint-2)"/><path d="M26 42H38V51Q32 61 26 51Z" fill="var(--sheet)"/><circle cx="17" cy="32" r="4" fill="var(--sheet)"/><circle cx="47" cy="32" r="4" fill="var(--sheet)"/><path d="M16 29Q16 13 32 13T48 29Q48 47 32 47T16 29" fill="var(--sheet)"/><path d="M14 29Q13 7 32 7T49 28Q38 23 32 15Q27 24 14 29" fill="var(--ink)"/><path d="M23 31q2-3 5 0M36 31q2-3 5 0" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round"/><path d="M32 31l-1 4h2" fill="none" stroke="var(--ink)" stroke-width="1.1" stroke-linecap="round"/><path d="M28 38q4 4 8-1" fill="none" stroke="var(--ink)" stroke-width="1.7" stroke-linecap="round"/><path d="M22 51q10 18 20 0" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round"/></svg>`,
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true" style="border-radius:50%;overflow:hidden"><circle cx="32" cy="32" r="32" fill="var(--tint-2)"/><path d="M5 67Q7 50 28 49H37Q56 49 60 67Z" fill="var(--ink)"/><path d="M26 42H38V51Q32 61 26 51Z" fill="var(--tint)"/><circle cx="17" cy="32" r="4" fill="var(--tint)"/><circle cx="47" cy="32" r="4" fill="var(--tint)"/><path d="M16 28Q16 13 32 13T48 28Q48 43 32 48Q16 46 16 28" fill="var(--tint)"/><path d="M16 30Q9 9 31 8Q50 6 50 29Q41 26 37 17Q30 22 18 20Z" fill="var(--sheet)"/><path d="M17 29L17 23M48 29L47 25" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round"/><circle cx="26" cy="30" r="1.65" fill="var(--ink)"/><circle cx="38" cy="30" r="1.65" fill="var(--ink)"/><g fill="none" stroke="var(--ink)" stroke-width="1.6"><circle cx="25" cy="30" r="5"/><circle cx="39" cy="30" r="5"/><path d="M30 30q2-2 4 0"/></g><path d="M32 31l-1 4h2" fill="none" stroke="var(--ink)" stroke-width="1.1" stroke-linecap="round"/><path d="M28 38q4 4 8-1" fill="none" stroke="var(--ink)" stroke-width="1.7" stroke-linecap="round"/><path d="M18 55l4 9M47 55l-5 9" fill="none" stroke="var(--tint-2)" stroke-width="2.4" stroke-linecap="round"/></svg>`,
 ]
+// As many pairs as drawings: with the pair chosen apart from the drawing, two people beside each other seldom look the same.
 const palettes = [
   ['#ffd2a5', '#8ebbee'], ['#e7a275', '#ffe1a4'], ['#bd7757', '#ffbb9d'],
   ['#f7bb94', '#b0dcd4'], ['#a5644a', '#d3c4ff'], ['#ffdab8', '#ffa580'],
+  ['#ffd2a5', '#d3c4ff'], ['#e7a275', '#b0dcd4'], ['#bd7757', '#ffe1a4'],
+  ['#f7bb94', '#8ebbee'], ['#a5644a', '#ffbb9d'], ['#ffdab8', '#b0dcd4'],
 ]
 /** What the drawn faces wear in one business. Nothing said: they are as they were drawn. */
 export interface FaceDress {
@@ -50,11 +53,12 @@ const badge = ({ shirt, on, logo, letter }: NonNullable<FaceDress['uniform']>) =
   ? `<rect x="37.5" y="51.5" width="9" height="9" rx="2.4" fill="#fff"/><image href="${safe(logo)}" x="38.6" y="52.6" width="6.8" height="6.8"/>`
   : letter ? `<rect x="37.5" y="51.5" width="9" height="9" rx="2.4" fill="${on}"/><text x="42" y="58.6" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="700" font-size="7.4" fill="${shirt}">${safe(letter)}</text>` : '')
 type Drawn = { url: string; ground: string }
-function draw(index: number, dress: FaceDress, ours: boolean): Drawn {
-  const [skin, sky] = palettes[index % palettes.length]!, { grounds, uniform } = dress
+function draw(index: number, pair: number, behind: number, dress: FaceDress, ours: boolean): Drawn {
+  // Some drawings have their skin in the second colour, or what stands behind it in the first. A face never gets the colour of the sky, nor a wall that of skin.
+  const [skin, sky] = /26 51Z" fill="var\(--tint-2\)"|<circle cx="32" cy="32" r="32" fill="var\(--tint\)"/.test(drawings[index]!) ? [palettes[pair]![1], palettes[pair]![0]] : palettes[pair]!, { grounds, uniform } = dress
   const plain = (words: string) => words.replaceAll('var(--ink)', '#111d36').replaceAll('var(--sheet)', '#fff6e2').replaceAll('var(--tint)', skin!).replaceAll('var(--tint-2)', sky!)
   let svg = drawings[index]!, ground = plain(svg.match(/<circle [^>]*fill="([^"]+)"/)?.[1] ?? sky!)
-  if (grounds?.length) { ground = grounds[index % grounds.length]!; svg = svg.replace(/(<circle [^>]*fill=")[^"]+/, `$1${ground}`) }
+  if (grounds?.length) { ground = grounds[behind]!; svg = svg.replace(/(<circle [^>]*fill=")[^"]+/, `$1${ground}`) }
   if (uniform && ours) {
     const at = svg.indexOf(SHIRT) + SHIRT.length
     svg = (svg.slice(0, at) + uniform.shirt + svg.slice(svg.indexOf('"', at))).replace(/<\/svg>$/, `${badge(uniform)}</svg>`)
@@ -69,8 +73,10 @@ function lettered(name: string): Drawn {
 const made = new WeakMap<FaceDress, Map<string, Drawn>>()
 function faceOf(name: string, dress: FaceDress): Drawn {
   let all = made.get(dress); if (!all) made.set(dress, all = new Map())
-  const index = hashOf(name) % drawings.length, ours = !dress.letters && !!dress.uniform && !!dress.ours?.(name), key = dress.letters ? name : `${index}${ours ? '+' : ''}`
-  let one = all.get(key); if (!one) all.set(key, one = dress.letters ? lettered(name) : draw(index, dress, ours))
+  // Three choices out of one name, none of which says anything of another.
+  const hash = hashOf(name), index = hash % drawings.length, pair = Math.floor(hash / 12) % palettes.length, behind = Math.floor(hash / 144) % (dress.grounds?.length || 1)
+  const ours = !dress.letters && !!dress.uniform && !!dress.ours?.(name), key = dress.letters ? name : `${index} ${pair} ${behind}${ours ? '+' : ''}`
+  let one = all.get(key); if (!one) all.set(key, one = dress.letters ? lettered(name) : draw(index, pair, behind, dress, ours))
   return one
 }
 

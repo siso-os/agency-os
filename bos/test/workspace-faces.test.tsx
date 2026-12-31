@@ -21,9 +21,11 @@ it('stays as it was drawn until somebody chooses otherwise', () => {
 })
 
 it('draws no beard: a name cannot tell who has one', () => {
-  const all = new Set(Array.from({ length: 400 }, (_, i) => read(portraitOf(`Somebody ${i}`)))); expect(all.size).toBe(12)
-  // A mouth drawn pale can only be seen on a beard; each of the twelve has its mouth in ink, straight on the skin.
+  const all = new Set(Array.from({ length: 400 }, (_, i) => read(portraitOf(`Somebody ${i}`)))); expect(new Set([...all].map((face) => face.replace(/#[0-9a-f]{6}/g, ''))).size).toBe(12)
+  // A mouth drawn pale can only be seen on a beard; each of them has its mouth in ink, straight on the skin.
   for (const face of all) expect(face.match(/stroke="([^"]+)" stroke-width="1\.7"/)?.[1]).toBe('#111d36')
+  // Skin is skin: the colour of a sky or a wall stands behind a face, never on it.
+  for (const face of all) expect(['#ffd2a5', '#e7a275', '#bd7757', '#f7bb94', '#a5644a', '#ffdab8', '#fff6e2']).toContain(face.match(/26 51Z" fill="([^"]+)"/)?.[1])
 })
 
 it('puts the business\u2019s own people in its shirt with its mark, and leaves a customer theirs', () => {
@@ -37,6 +39,11 @@ it('wears the logo when it can be carried in the picture, else the first letter'
   for (const logo of [{ ...star, url: '/logo/gold.webp' }, { ...star, reads: 'dark' as const }, { ...star, url: `data:image/png;base64,${'A'.repeat(30_000)}` }]) {
     const face = read(portraitOf('Mateo Rossi', faceDress({ ...house, logo }, ours))); expect(face).not.toContain('<image'); expect(face).toContain('>N</text>')
   }
+})
+
+it('tells people apart: sixty names, far more faces than there are drawings, and the same one for a name each time', () => {
+  const first = ['Ada', 'Lena', 'Maya', 'Ruben', 'Paul', 'Sofia', 'Nora', 'Hugo', 'Mateo', 'Linh'], last = ['Bright', 'Fischer', 'Okafor', 'Falk', 'Stern', 'Trần'], names = first.flatMap((one) => last.map((two) => `${one} ${two}`))
+  for (const dress of [undefined, faceDress(house, ours)]) { const faces = names.map((one) => portraitOf(one, dress)); expect(new Set(faces).size).toBeGreaterThan(40); expect(names.map((one) => portraitOf(one, dress))).toEqual(faces) }
 })
 
 it('writes two letters, and nothing a name says gets into the picture as more than letters', () => {
