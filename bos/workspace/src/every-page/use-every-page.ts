@@ -19,7 +19,8 @@ export function useEveryPage(at: string, round: Round) {
   // The page after this one is there before it is asked for.
   const after = stops[here + 1]?.module.page as { ready?: () => Promise<unknown> } | undefined
   useEffect(() => { const wait = setTimeout(() => { void after?.ready?.().catch(() => {}) }, 400); return () => clearTimeout(wait) }, [after])
+  const to = (id: string) => go(id, ...(round.start?.[id] ?? []))
   const rest = useMemo(() => (round.next ? restOf(every, stops) : []), [round, every, stops]), before = round.before ?? 0
-  const on = here + 1 < stops.length ? { label: stops[here + 1]!.label, run: () => go(stops[here + 1]!.id) } : rest.length ? { label: round.next!.label, run: () => { location.href = round.next!.href(rest, before + stops.length) } } : undefined
-  return { chapters, stop: stops[here], away: found < 0, seen, on, back: here > 0 ? () => go(stops[here - 1]!.id) : undefined, n: before + here + 1, of: before + stops.length + rest.length, lang, end: endRound } as const
+  const on = here + 1 < stops.length ? { label: stops[here + 1]!.label, run: () => to(stops[here + 1]!.id) } : rest.length ? { label: round.next!.label, run: () => { location.href = round.next!.href(rest, before + stops.length) } } : undefined
+  return { chapters, stop: stops[here], away: found < 0, seen, on, back: here > 0 ? () => to(stops[here - 1]!.id) : undefined, n: before + here + 1, of: before + stops.length + rest.length, lang, end: endRound } as const
 }

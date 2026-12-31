@@ -17,7 +17,7 @@ export function Pages({ open, onClose, it, round }: { open: boolean; onClose: ()
     {guide ? <ol className="ws-every-steps" aria-label={t.steps}>{guide.steps.map((step) => <li key={step}>{step}</li>)}</ol> : null}
     <footer>{round.other ? <Button variant="outline" onClick={() => { location.href = round.other!.href() }}><Languages aria-hidden="true" /><span lang={round.other.lang}>{round.other.label}</span></Button> : null}<Button variant="ghost" onClick={() => { onClose(); it.end() }}><X aria-hidden="true" />{t.end}</Button></footer>
     <h3>{t.all}</h3>
-    {chapters.map((one) => <section key={one.name}><h4>{one.name}</h4><ul>{one.stops.map(({ id, label, line, module }) => <li key={id}><a href={to(id)} aria-current={id === stop.id ? 'page' : undefined} onClick={onClose}>
+    {chapters.map((one) => <section key={one.name}><h4>{one.name}</h4><ul>{one.stops.map(({ id, label, line, module }) => <li key={id}><a href={to(id, ...(round.start?.[id] ?? []))} aria-current={id === stop.id ? 'page' : undefined} onClick={onClose}>
       <PagePicture id={id} icon={module.icon} size={28} /><span><b>{label}</b><small>{line}</small></span>{seen.has(id) ? <Check role="img" aria-label={t.seen} /> : null}</a></li>)}</ul></section>)}
   </div> : null}</Sheet>
 }

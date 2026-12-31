@@ -31,6 +31,10 @@ describe('the round through every page', () => {
     expect(stops(chaptersOf([], every, { only: rest }, 'en')).map((one) => one.id)).toEqual(rest)
     expect(rest.at(-1)).toBe('haravan')
   })
+  it('leaves a page that stands empty here for the example that has it full, and shows it once', () => {
+    const first = stops(chaptersOf(every, every, { all: true, leave: ['help', 'hiring'] }, 'en')).map((one) => one.id), rest = restOf(every, stops(chaptersOf(every, every, { all: true, leave: ['help', 'hiring'] }, 'en')))
+    expect(first).not.toContain('help'); expect([...rest].sort()).toEqual(['help', 'hiring']); expect([...first, ...rest].sort()).toEqual(ids)
+  })
   it('leaves out what stands in no menu in somebody’s own house, but for papers and settings', () => {
     const mine = stops(chaptersOf(every, every, {}, 'en')).map((one) => one.id), aside = every.filter((one) => one.aside).map((one) => one.id)
     expect(aside.filter((id) => mine.includes(id)).sort()).toEqual(['paper', 'settings'])

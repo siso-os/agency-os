@@ -7,6 +7,10 @@ export interface Round {
   only?: string[]
   /** How many went before, in another example. */
   before?: number
+  /** Pages that stand empty here, and full in the next example: they are left for it. */
+  leave?: string[]
+  /** Where a page opens that has nothing to show by itself, such as one of its papers. */
+  start?: Record<string, string[]>
   /** Also the pages that stand in no menu. */
   all?: boolean
   /** Another example, for the pages this one has no use for. */
