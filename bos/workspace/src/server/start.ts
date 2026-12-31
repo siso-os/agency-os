@@ -57,6 +57,7 @@ import { openPhotos } from './photos.ts'
 import { openPost, openReach } from './reach.ts'
 import { PLACES, alone, front, fromIts, toIts, appBehind, thisBuild } from './front.ts'
 import { wireOf, type OwnDoor } from './own.ts'
+import { holderOf, pageAsked } from '../base/holder.ts'
 import { serve, type Served, type Serving } from './server.ts'
 import { ownerOf } from './sight.ts'
 import { LEAST_KEY } from './seal.ts'
@@ -213,8 +214,10 @@ export const pages = (folder: string): Handle => async (request) => {
 export const answering = (os: Pick<Served, 'fetch' | 'shopHere'> & { box: Pick<Box, 'all'> }, own: Own, shown: Handle, address?: string): Handle => async (request, from) => {
   if (process.env.FOLLOW_VERSION && new URL(request.url).pathname === '/health' && new URL(request.url).searchParams.has('version'))
     return Response.json({ ...thisBuild(), version: process.env.FOLLOW_VERSION, shop: !!mainShop(os.box)?.on }, { headers: { 'cache-control': 'no-store' } })
+  const holder = holderOf((name) => process.env[name]), page = holder && request.method === 'GET' ? new URL(request.url) : null
+  if (page && page.pathname !== '/' && page.searchParams.has('embed') && !/\.\w+$/.test(page.pathname)) { const to = pageAsked(page.pathname + page.search); if (to) return new Response(null, { status: 302, headers: { location: to, 'cache-control': 'no-store' } }) }
   const { said, its } = await front(request, own, { others: (one) => os.fetch(one, from), shown: (one) => shown(one, from), shopHere: os.shopHere }), { headers } = said
-  const ours = its ? [] : [['x-content-type-options', 'nosniff'], ['referrer-policy', 'no-referrer'], ['x-frame-options', 'DENY'], ['cross-origin-opener-policy', alone(own)], ['content-security-policy', policyFor()]]
+  const ours = its ? [] : [['x-content-type-options', 'nosniff'], ['referrer-policy', 'no-referrer'], ...(holder ? [] : [['x-frame-options', 'DENY']]), ['cross-origin-opener-policy', alone(own)], ['content-security-policy', holder ? policyFor().replace("frame-ancestors 'none'", `frame-ancestors ${holder.by.join(' ')}`) : policyFor()]]
   for (const [name, value] of [...ours, ...(address?.startsWith('https:') ? [['strict-transport-security', 'max-age=31536000']] : [])] as [string, string][]) if (!headers.has(name)) headers.set(name, value)
   return said
 }

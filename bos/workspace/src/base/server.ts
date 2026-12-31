@@ -1,6 +1,7 @@
 // origin: siso build. A workspace kept on a server (server/server.ts), as a page reads and writes it. Edits go up one step at a time,
 // everybody's come down one numbered stream, and an edit of yours counts as sent once the stream has come past it: so all that came
 // before it lies under it, all that came after lies over it, and every page ends up the same.
+import type { Holder } from './holder.ts'
 import { fill, type Opening, type OpeningView, type RecentOrder } from './opening.ts'
 export type { RecentOrder } from './opening.ts'
 import { mayStandAlone, served } from './alone.ts'
@@ -28,7 +29,7 @@ const QUIET = 50_000
 /** A line that comes back within this was never away. */
 const GRACE = 8_000
 const AGAIN = 3_000, MODE = 'ws-mode'
-export interface Hello { workspace: 1; /** Who is signed in here. */ who: string | null; /** Signed in, and the second step this house asks for is not on yet. */ step?: boolean; ask: boolean; /** It signs people in itself, with links. */ doors: boolean; /** A demo: any seat may be taken. */ seats?: boolean; /** Somebody here has a password. */ words?: boolean; /** Mounted country pack capabilities, absent when no country pack is active. */ pack?: PackSummary; house: Pick<House, 'name' | 'mark' | 'line' | 'look' | 'mode' | 'lang' | 'ground'> }
+export interface Hello { workspace: 1; /** Who is signed in here. */ who: string | null; /** Signed in, and the second step this house asks for is not on yet. */ step?: boolean; ask: boolean; /** It signs people in itself, with links. */ doors: boolean; /** A demo: any seat may be taken. */ seats?: boolean; /** Somebody here has a password. */ words?: boolean; /** Mounted country pack capabilities, absent when no country pack is active. */ pack?: PackSummary; /** Another app may show these pages inside its own (holder.ts). */ held?: Holder; house: Pick<House, 'name' | 'mark' | 'line' | 'look' | 'mode' | 'lang' | 'ground'> }
 
 declare global { interface ImportMetaEnv { DEV: boolean; PROD: boolean; MODE: string } interface ImportMeta { readonly env: ImportMetaEnv } }
 // Only a development build may offer a browser book. Missing build flags fail closed too.

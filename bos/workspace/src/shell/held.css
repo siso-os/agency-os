@@ -1,0 +1,9 @@
+/* A page of ours inside another app (held.tsx): no menu, no bar and no edge of our own, so it stands on the ground of the app round it. */
+@layer app {
+  .ws-within { --notch-clear: 0px; container: bos-notch / inline-size; position: fixed; inset: 0 0 var(--kb, 0px); display: flex; flex-direction: column; overflow: clip; background: var(--sys-surface); color: var(--sys-ink); }
+  .ws-within-back { flex: none; padding: 8px 8px 0; } .ws-within-back button { display: inline-flex; align-items: center; gap: 4px; min-block-size: 44px; padding: 0 12px 0 6px; border: 0; border-radius: var(--sys-radius-control); background: none; color: var(--sys-ink-muted); font: var(--sys-weight-strong) var(--sys-text-md)/1 var(--sys-font-body); } .ws-within-back svg { inline-size: 20px; block-size: 20px; }
+  .ws-within-end { position: absolute; z-index: 6; inset-block-start: 12px; inset-inline-end: 12px; }
+}
+@layer overrides {
+  .ws-within .ws-within-page { --sys-canvas: var(--sys-surface); --notch-clear: 0px; flex: 1; min-block-size: 0; margin: 0; padding: 0; border-radius: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); overflow: clip; background: var(--bos-page, var(--sys-canvas)); }
+}

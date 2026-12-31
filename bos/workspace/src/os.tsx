@@ -6,7 +6,7 @@ import { useHoldSpace } from './ask/use-hold-space.ts'
 import { PlacesBar } from './own/places-bar.tsx'
 import { ContactMarks } from './base/bust.tsx'
 import { PagePicture, useFamily } from './base/art.tsx'
-import { Suspense, useContext, useMemo, useRef, useState, type ComponentProps, type ReactNode } from 'react'
+import { Suspense, useCallback, useContext, useMemo, useRef, useState, type ComponentProps, type ReactNode } from 'react'
 import { Bell, CloudOff, Eye, Flag, History, LifeBuoy, LogOut, MessagesSquare, RotateCcw, Search, Settings, SlidersHorizontal, Smartphone, UserRound, UsersRound } from 'lucide-react'
 import { Button, Dialog, DialogContent, DialogTitle, SkeletonText, Tips, ToastProvider, useToast } from '@siso-blocks/bos/ui'
 import { ClockContext, DaySky, Face, LogoMark, NotchFrame, groundOf, movePlace, placeIcon, isWord, squareOf, useAfter, useListen, type AccountMenuProps, type Availability, onFrame } from '@siso-blocks/bos'
@@ -14,6 +14,7 @@ import type { SceneryName } from '@siso-blocks/bos/scenery'
 import { Who } from './agents/face.tsx'
 import { TurnIcon } from './base/art.tsx'
 import { NotHere } from './base/nothing.tsx'
+import { useHeld, useSought, useTold } from './base/held.ts'
 import { Box, BoxContext, useAll, useBox, useHouse, useKept, useMe, usePeople, useSaving } from './base/box.ts'
 import { ownUndo, undoSays } from './base/own-undo.ts'
 import { Catch } from './base/catch.tsx'
@@ -72,7 +73,7 @@ import './shell/horizon.css'
 const Door = late(() => import('./door.tsx').then((all) => ({ default: all.Door })), 'large'), LetIn = late(() => import('./apps/ask.tsx'), 'large'), Own = late(() => import('./talent/space.tsx'), 'large'), Jot = late(() => import('./mine/jot.tsx').then((all) => ({ default: all.Jot }))), Say = late(() => import('./snags/say.tsx').then((all) => ({ default: all.Say })))
 // The other frame. A house that wears it has it before the first draw (openWorkspace).
 const TourHere = late(() => import('./tour/here.tsx')), RoundBar = late(() => import('./every-page/bar.tsx'), 'large'), HowHere = late(() => import('./every-page/how-here.tsx'))
-const SideFrame = late(() => import('./shell/side.tsx'), 'large'), Me = late(() => import('./shell/me.tsx')), DeptSwitch = late(() => import('./departments/switch.tsx'))
+const HeldFrame = late(() => import('./shell/held.tsx'), 'large'), SideFrame = late(() => import('./shell/side.tsx'), 'large'), Me = late(() => import('./shell/me.tsx')), DeptSwitch = late(() => import('./departments/switch.tsx'))
 const Stay = late(() => import('./own/stay.tsx'), 'large'), WayOut = late(() => import('./own/way-out.tsx'), 'large'), Sky = late(() => import('./shell/sky.tsx').then((all) => ({ default: all.Sky })))
 const Dress = late(() => import('./dress/host.tsx'))
 const FaceCards = late(() => import('./people/card.tsx')), WinNews = late(() => import('./wins/news.tsx')), Night = late(() => import('./inbox/night.tsx')), Twice = late(() => import('./proof/again.tsx')), Call = late(() => import('./voice/foot.tsx')), Point = late(() => import('./ways/point.tsx')), Again = late(() => import('./live/again.tsx')), LeftBehind = late(() => import('./sync/left.tsx')), Leaving = late(() => import('./sync/leaving.tsx').then((all) => ({ default: all.Leaving }))), Past = late(() => import('./then/bar.tsx')), AsBar = late(() => import('./roles/bar.tsx')), ViewAsPicker = late(() => import('./roles/picker.tsx').then((all) => ({ default: all.ViewAsPicker }))), Palette = late(() => import('./find.tsx')), BesideTalk = late(() => import('./talk/beside.tsx').then((all) => ({ default: all.Beside }))), Helper = late(() => import('./home/helper.tsx').then((all) => ({ default: all.Helper })))
@@ -161,6 +162,8 @@ function Shell({ pressed, stands: standsAt, outlined, modules, ownIds = OWN, as,
   const askAt = useRef<HTMLButtonElement>(null), turnAsk = () => { setBeside(beside === 'helper' ? null : 'helper'); if (beside === 'helper') askAt.current?.focus({ preventScroll: true }) }
   const reply = useReply(box, beside === 'helper')
   useHoldSpace(() => setBeside('helper'), !alone)
+  // Another app draws the menu and the bar round this page: it is told what stands here, and its search key opens ours.
+  const held = useHeld(); useTold(called, here?.label, standsAt); useSought(useCallback(() => setFinding(true), []))
   // On a phone: the way back out of what was stepped into, named after where it leads.
   const covered = useCovered(), deep = phone ? level([at, ...path]) || (covered ? 1 : 0) : 0, was = useBefore(standsAt, pressed), from = deep ? was : undefined, up = here?.aside ? 'home' : at, [last] = from ? partsOf(from.hash) : [up], back = deep ? { label: modules.find((one) => one.id === (last ?? 'home'))?.label ?? t.home, onBack: () => stepBack(main.current?.querySelector('a[data-up]')?.getAttribute('href') ?? to(up)) } : undefined
   const personal = usePersonal()
@@ -203,7 +206,7 @@ function Shell({ pressed, stands: standsAt, outlined, modules, ownIds = OWN, as,
         {waiting}
         {presence}
   </>
-  const horizon = isBase(house) && !alone
+  const horizon = isBase(house) && !alone && !held
   const low = horizon && phone
   // What Customize has to know of it: how it comes, how many stand in front, and whether the others lie under one another.
   const arranges = { usual: menu.usual, front: phone ? (atSide || horizon ? 3 : 4) : atSide ? menu.daily : fit, under: atSide && !phone && !menu.daily, flat: menu.daily > 0, dept: atSide ? undefined : dept }
@@ -253,6 +256,7 @@ function Shell({ pressed, stands: standsAt, outlined, modules, ownIds = OWN, as,
   </>
   // Whose eyes it is seen through, or that only a few see it yet, stands over all of it.
   const few = !as && here && house.trial?.[here.id] && me.access === 'owner' ? here : undefined, over = (frame: ReactNode) => <div className="ws-over ws-skied" data-horizon={horizon ? at : undefined} data-open-at={alone ? undefined : at}><span role="status" className="sr-only">{reply ? t.answered : null}</span>{horizon ? <Suspense fallback={null}><Sky place={at} /></Suspense> : null}{as || few ? <Suspense fallback={null}><AsBar as={as} page={few} /></Suspense> : null}{frame}{round ? <Suspense fallback={null}><RoundBar at={at} round={round} /></Suspense> : null}</div>
+  if (held) return over(<HeldFrame back={back} end={waiting}>{inside}</HeldFrame>)
   if (house.frame === 'side') return over(<Suspense fallback={null}><SideFrame {...said} deep={house.side === 'deep'} daily={menu.daily} alone={alone} account={account} onFind={() => setFinding(true)} onWrong={() => askWhat(true)} ask={{ reply, open: beside === 'helper', onToggle: turnAsk }} end={<div className="ws-end">{now}<News needs={waits.needs} /></div>}>{inside}</SideFrame></Suspense>)
   return over(
     <NotchFrame className={alone ? 'ws ws-alone' : 'ws'} page={block?.alone ? 'div' : 'main'} bleed frame={house.frame} {...said} onFit={setFit}

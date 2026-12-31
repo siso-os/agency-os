@@ -73,6 +73,7 @@ import { isOn } from '../own/block.ts'
 import { openSeal } from './seal.ts'
 import { openVault } from './vault.ts'
 import { openZalo } from './zalo.ts'
+import { holderOf, pageAsked } from '../base/holder.ts'
 import { sessions as accountSessions, type AccountsHost } from '../accounts/sessions.ts'
 import { seesCosts } from '../profit/earned.ts'
 import { openLogins } from './vault-logins.ts'
@@ -570,6 +571,7 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
   const outways = () => Object.entries(ownDoors ?? {}).flatMap(([name, { outways: theirs }]) => (theirs && isOn(box.one('house', 'house')!, name) ? theirs(() => vault.get(`own-${name}`)).map((one): Outway => ({ id: `${name}.${one.id}`, name: one.name, sendFields: one.sendFields?.bind(one), send: (offer, signal) => one.send(offer, signal), readBack: (code, signal) => one.readBack(code, signal) })) : []))
   const stalls = openStalls({ keep, box, inTurn, ways: outways, blocked: () => !!paused?.() || isZeroEgress(setting) })
   const feeds = openFeeds({ box, reach, inTurn }), outsideNews = openNews({ box, reach, inTurn, zero: () => isZeroEgress(setting) }), lists = openLists({ box, reach, inTurn, keep, env: setting, fetch: way }), rates = openRates({ box, reach, inTurn, countryPack }), outLink = address ? (key: string) => `${address.replace(/\/$/, '')}/o/${key}` : undefined
+  const holder = holderOf((name) => env?.(name))
   const seal = openSeal(sealWith), vault = await openVault({ keep, seal, env, fetch: way, own: Object.fromEntries(Object.entries(ownDoors ?? {}).flatMap(([name, { keys }]) => (keys ? [[name, keys]] : []))) }), ways = await openWays({ keep, here: box, doors, seal, say, changed: async (person) => { await apps.gone(person); await chats?.gone(person); await endApps([]) }, house: () => box.one('house', 'house')!.name, tell: (to, words) => { void inTurn(async () => { box.put('notice', { id: newId(), to, by: to, at: Date.now(), words }); await box.settled() }).catch((error) => console.error(error)) } }), waysIn = waysApi(ways, doors, async (request, cookie) => { const now = await doors.session(new Request(request.url, { headers: { cookie } })); if (now) sure!.holds(now.id, now.person) }, (person, by) => link(person, by))
   const zalo = openZalo({ vault, secrets: keep.secrets, way })
   if (provider?.login) await doors.restoreApps(providers[0]![0], provider.login, seal)
@@ -1526,7 +1528,9 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
     // What anybody may open there is asked for by strangers too, and by machines that say nothing of where they are.
     if (!whole && behind && under(ownDoors![behind]!.whole!.open, `/api${path}`)) return api(request, `/own/${behind}/api${path}`, from)
     const reads = method === 'GET' || (whole && method === 'HEAD')
-    if ((reads ? block && isLine(request) : !free) && !ours(request)) throw new No(403, say('That came from another site.', 'Yêu cầu này đến từ trang khác.'))
+    // The app that shows our pages inside its own sends its people in from there, so that one address hears from it and from nobody else.
+    const arrives = !!holder && is('POST', '/door/held')
+    if (arrives ? !holder.by.includes(request.headers.get('origin') ?? '') : (reads ? block && isLine(request) : !free) && !ours(request)) throw new No(403, say('That came from another site.', 'Yêu cầu này đến từ trang khác.'))
     const calendar = async (whose: Parameters<typeof calendarResponse>[2]) => {
       const who = whose.who ?? (whose.key && KEY.test(whose.key) ? box.all('feed').find(one => one.subscription === whose.key)?.id : undefined)
       const person = box.one('person', who)
@@ -1547,9 +1551,13 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
     }
     const session = host ? null : await doors.session(request), known = host ? await host(request) : session?.person, found = known ? box.one('person', known) : undefined, me = found?.left ? undefined : found
     const fresh = session?.cookie ? { 'set-cookie': session.cookie } : undefined
-    if (is('GET', '/hello')) { const { name, mark, line, look, mode, lang, ground, logo, letters, frame, icons } = box.one('house', 'house')!; const canAsk = Boolean(ask || (await atwork?.hasModel())), bare = await stepless(session?.person, session?.id), who = bare ? null : me?.id ?? null, packInfo = who ? pack.summary() : undefined; return json({ workspace: 1, who, ...(bare ? { step: true } : {}), ask: canAsk, doors: !host, ...(!host && (provider || await ways.any()) ? { words: true } : {}), ...(demo ? { seats: true } : {}), ...(packInfo ? { pack: packInfo } : {}), house: { name, mark, line, look, mode, lang, ground, logo, letters, frame, icons } }, 200, fresh) }
-    if (provider?.login && is('POST', '/door/word')) {
-      const { name, word, code } = await parsed(request)
+    if (is('GET', '/hello')) { const { name, mark, line, look, mode, lang, ground, logo, letters, frame, icons } = box.one('house', 'house')!; const canAsk = Boolean(ask || (await atwork?.hasModel())), bare = await stepless(session?.person, session?.id), who = bare ? null : me?.id ?? null, packInfo = who ? pack.summary() : undefined; return json({ workspace: 1, who, ...(bare ? { step: true } : {}), ask: canAsk, doors: !host, ...(!host && (provider || await ways.any()) ? { words: true } : {}), ...(demo ? { seats: true } : {}), ...(packInfo ? { pack: packInfo } : {}), ...(holder ? { held: holder } : {}), house: { name, mark, line, look, mode, lang, ground, logo, letters, frame, icons } }, 200, fresh) }
+    if (arrives && !provider?.login?.held) return json({ why: 'There is nothing here.' }, 404)
+    if (provider?.login && (arrives || is('POST', '/door/word'))) {
+      const form = arrives ? new URLSearchParams(new TextDecoder().decode(await bodyOf(request, 8_192) ?? undefined)) : null
+      const { name, word, code } = form ? {} as Record<string, unknown> : await parsed(request)
+      // Whoever does not get in this way stands at our own door, on the page they asked for.
+      const onward = (cookies: string[] = []) => { const headers = new Headers({ location: pageAsked(form?.get('next') ?? '/') ?? '/?embed=app', 'cache-control': 'no-store' }); for (const one of cookies) headers.append('set-cookie', one); return new Response(null, { status: 303, headers }) }
       // This client treats 401 as an expired session and automatically retries it.
       const deny = (status: number) => json({ why: status === 503 ? unavailable()
         : status === 403 ? say('Your workspace access is closed. Ask the owner.', 'Bạn không còn quyền vào không gian làm việc này. Hãy hỏi chủ.')
@@ -1557,23 +1565,27 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
         : status === 429
         ? say('Too many tries. Try again later.', 'Thử quá nhiều lần. Vui lòng thử lại sau.')
         : say('That name and password do not fit.', 'Tên và mật khẩu không khớp.') }, status === 401 ? 403 : status)
-      if (typeof name !== 'string' || typeof word !== 'string') return deny(401)
+      const comes = form ? await provider.login.held!(form.get('token') ?? '') : null
+      if (typeof comes === 'number') return onward()
+      if (!comes && (typeof name !== 'string' || typeof word !== 'string')) return deny(401)
       const challenge = /(?:^|;\s*)bosChallenge=([a-f0-9-]+)/.exec(request.headers.get('cookie') ?? '')?.[1]
-      const attempt = await ways.appTry(name, from)
-      if (attempt.wait) return deny(429)
+      const attempt = comes ? null : await ways.appTry(name as string, from)
+      if (attempt?.wait) return deny(429)
       const config = provider.login.config
-      const ticket = await provider.login(name, word, typeof code === 'string' ? code : '', challenge, from, request)
+      const ticket = comes ?? await provider.login(name as string, word as string, typeof code === 'string' ? code : '', challenge, from, request)
       if (typeof ticket === 'object' && 'challenge' in ticket) {
-        attempt.back()
+        attempt?.back()
         const secure = request.url.startsWith('https:') ? '; Secure' : ''
         return json({ code: true }, 200, { 'set-cookie': `bosChallenge=${ticket.challenge}; HttpOnly; Path=/api/door/word; SameSite=Strict; Max-Age=300${secure}` })
       }
       if (typeof ticket === 'number') {
-        if (ticket === 503) attempt.back()
+        if (ticket === 503) attempt?.back()
         return deny(ticket)
       }
-      attempt.right()
+      attempt?.right()
+      const says = ticket.is, jobs = says ? says.jobs.flatMap((job) => box.all('role').find((one) => one.name.toLowerCase() === job.toLowerCase()) ?? []) : []
       const result = await inTurn(async () => {
+        if (says && !says.owner && !jobs.length) return deny(403)
         const prefix = 'app-person/' + encodeURIComponent(providers[0]![0]) + '/'
         const key = prefix + encodeURIComponent(ticket.username), pending = 'pending/' + key
         const linked = await keep.secrets.get(key)
@@ -1599,6 +1611,10 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
           await keep.secrets.put(key, id)
           await keep.secrets.take(pending)
         }
+        if (says) {
+          const was = box.one('person', id)!, now = { ...was, name: says.name || was.name, email: says.email, role: jobs[0]?.name ?? says.jobs[0] ?? was.role, access: says.owner || owner ? 'owner' as const : 'member' as const, roles: [...new Set(jobs.map((one) => one.id))] }
+          if (!was.left && JSON.stringify(now) !== JSON.stringify(was)) { box.put('person', now); await box.settled() }
+        }
         const person = box.one('person', id)
         if (!person || person.left || person.agent || person.access === 'guest') return deny(403)
         if (session) await doors.leave(request)
@@ -1614,7 +1630,7 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
         return response
       })
       if (!result.ok) ticket.leave()
-      return result
+      return form ? onward(result.ok ? result.headers.getSetCookie() : []) : result
     }
     if (!host && is('POST', '/door/word')) return waysIn.enter(request, await parsed(request), from)
     if (!host && is('POST', '/door/ask')) {

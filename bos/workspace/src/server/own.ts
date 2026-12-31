@@ -32,7 +32,8 @@ export { door, type Door, type GetKeys, type OwnBridge, type OwnBridgeLive, type
 export interface Whole {
   /** Optional back channel for a one-use handoff, never a browser login. */
   redeem?(request: Request, others: (request: Request) => Promise<Response>): Promise<Response>
-  login?: ReturnType<typeof import('./app-login.ts').appLogin>
+  /** `held`: somebody who is in already at the app that shows our pages inside its own comes in with a word it signed, once. */
+  login?: ReturnType<typeof import('./app-login.ts').appLogin> & { held?(word: string): Promise<import('./app-login.ts').Ticket | number> }
   open: string[]
   wire(request: Request, who: Who | null, sessionCookie?: string): Promise<Wire | Response>
 }

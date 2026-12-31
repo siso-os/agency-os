@@ -9,6 +9,7 @@ import { mayStandAlone, standAlone } from './base/alone.ts'
 import { Box } from './base/box.ts'
 import type { Held, House, Source } from './base/model.ts'
 import { reachServer, serverSource, type RecentOrder } from './base/server.ts'
+import { hold } from './base/held.ts'
 import { OpeningFrame, Workspace, openWorkspace, type WorkspaceProps } from './os.tsx'
 import { wear } from './wear.ts'
 
@@ -17,6 +18,7 @@ const OpeningToday = lazy(() => import('./today/today.tsx').then(({ OpeningToday
 /** `browser` is only asked for where no server answers, so a page that has one never loads what it does without. */
 export async function begin(root: HTMLElement, browser: Source | (() => Promise<Source>), first: () => Held | Promise<Held>, more: Omit<WorkspaceProps, 'box'> = {}) {
   const page = createRoot(root), lang = document.documentElement.lang, hello = await reachServer((why) => page.render(<StateNotice kind="offline" title={why ?? (lang === 'vi' ? 'Chưa kết nối được máy chủ. Đang thử lại.' : 'The server does not answer. Trying again.')} />))
+  hold(hello?.held)
   if (!hello && mayStandAlone() === 'ask') await new Promise<void>((chosen) => page.render(<Alone vi={lang === 'vi'} onChoose={() => { standAlone(); chosen() }} />))
   let opening: React.ReactNode = null, recent = false
   function show(screen: React.ReactNode) {

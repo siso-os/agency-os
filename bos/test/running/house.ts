@@ -17,8 +17,8 @@ export interface House { os: Served; at: string; get(path: string, more?: Record
 export const doorOf = (open: ReturnType<typeof running>): OwnDoor => ({ open, whole: open.whole })
 const start = bare({ name: 'Team', lang: 'en', at: 1 } as never), plain: Record<string, string> = { '/': 'our page' }
 /** `pages`: what is built of ours, by its address. */
-export async function house(own: Record<string, OwnDoor>, pages = plain): Promise<House> {
-  const folder = mkdtempSync(join(tmpdir(), 'running-')), os = await serve({ keep: sqliteKeep(folder), seal: 'isolated test fixture only'.repeat(2), first: () => start, own })
+export async function house(own: Record<string, OwnDoor>, pages = plain, /** Its settings. */ env?: (name: string) => string | undefined): Promise<House> {
+  const folder = mkdtempSync(join(tmpdir(), 'running-')), os = await serve({ keep: sqliteKeep(folder), seal: 'isolated test fixture only'.repeat(2), first: () => start, own, ...(env ? { env } : {}) })
   const handle = answering(os, own, async (request) => { const { pathname } = new URL(request.url), said = pages[pathname]; return said === undefined ? new Response('nothing', { status: 404 }) : request.method === 'GET' ? new Response(said, { headers: { 'content-type': pathname.endsWith('.js') ? 'text/javascript' : 'text/html; charset=utf-8' } }) : new Response(null, { status: 405 }) })
   const server = createServer(onNode(handle)); server.on('upgrade', onLine((request, from) => os.fetch(request, from), own)); await new Promise<void>((done) => server.listen(0, '127.0.0.1', done))
   const at = `http://127.0.0.1:${(server.address() as AddressInfo).port}`

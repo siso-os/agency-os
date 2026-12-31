@@ -14,7 +14,11 @@ export interface AppLogin {
   who?: string
 }
 export interface Account { username: string; cookie: string; confirmed: number; expires?: number }
+/** Who somebody is, as an app that shows our pages inside its own says it of its own staff (`../base/holder.ts`), signed with the key both have. What
+ *  a job opens is decided here: `jobs` are names of roles of this house, the first is what they are called, and one it does not have opens nothing. */
+export interface Vouched { name: string; email: string; jobs: string[]; owner: boolean }
 export interface Ticket extends Account {
+  is?: Vouched
   cookies: string[]
   check(quick?: boolean): Promise<boolean | undefined>
   leave(): void

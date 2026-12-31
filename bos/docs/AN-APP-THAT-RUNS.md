@@ -148,3 +148,31 @@ To try the buttons on one page yourself, run `npm run check:press -- --page <nam
 app's pages. `src/own/hold.ts` keeps the two address bars as one, `src/own/where.ts` knows which place has which address,
 `src/own/stay.tsx` is the frame. Tests: `bos/test/workspace-running*.test.ts`, with a small app in `bos/test/running/`. Online
 (`siso online`) it works the same: the app must be reachable from there.
+
+## The other way round: our pages inside that app
+
+An app people know well can keep its menu, its bar and its sign-in, and show pages of this workspace inside its own frame. Then nobody learns a new place:
+the rota is one more row in the menu they have.
+
+    HELD_BY=https://app.example.com        who may show our pages, whole origins with commas between them; nobody else can frame one
+    HELD_AS=desk.app.v1/agency             what the messages between the two are called, and what that app calls us
+
+Both have to be one site for a browser (`app.example.com` and `agency.example.com`), or a session in the frame gets no cookie. That app opens
+`https://agency.example.com/rota?embed=desk`; here only the page is drawn, with no menu, no bar and no edge, in that app's day or night. Its bar says the page's
+name, its address is the page's own, and its back button takes one step.
+
+**Its people come in with one word.** It posts a form to `/api/door/held` with `token`, a word it signed, and `next`, the page. The business's own door reads it:
+
+```ts
+// own/desk/server.ts
+const login = Object.assign(appLogin(home, config), { async held(word: string) {
+  const said = read(word)                      // signed with the key both have, for us, a minute old at most, and never seen before
+  if (!said) return 401
+  return { username: said.email, cookie: `held:${said.id}`, confirmed: Date.now(), cookies: [], leave() {},
+    is: { name: said.name, email: said.email, jobs: said.roles, owner: false },
+    check: () => stillIn(said.id) }            // asked again and again while they are here: false puts them out, undefined is "no answer"
+} })
+```
+
+`jobs` are names of roles of this house. What a role opens is decided here, and somebody none of whose jobs is a role here does not come in. A person is one
+person: found by that sign-in only, because an e-mail here is what somebody wrote on themselves. Without `HELD_BY` none of this is there. The look for it goes in `own/look.css` under `[data-held]`.
