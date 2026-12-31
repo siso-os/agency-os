@@ -1,0 +1,34 @@
+{
+  "name": "@siso-blocks/sheets",
+  "version": "0.5.1",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Block: Sheets (the Airtable replacement). Server: src/server.ts; web: web/index.tsx.",
+  "exports": {
+    ".": "./src/server.ts",
+    "./web": "./web/index.tsx",
+    "./demo": "./src/demo.ts"
+  },
+  "dependencies": {
+    "@glideapps/glide-data-grid": "6.0.4-alpha24",
+    "@siso-blocks/host": "0.2.1",
+    "@siso-blocks/ui": "0.6.0",
+    "@univerjs/core": "1.4.0",
+    "@univerjs/engine-formula": "1.4.0",
+    "@univerjs/sheets": "1.4.0",
+    "@univerjs/sheets-formula": "1.4.0",
+    "hono": "4.13.16",
+    "lodash": "4.18.1",
+    "marked": "16.4.2",
+    "pg": "8.23.1",
+    "react-responsive-carousel": "3.2.23",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
+    "zod": "4.6.7"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "react-dom": ">=18",
+    "lucide-react": ">=1"
+  }
+}

@@ -1,0 +1,15 @@
+/* origin: siso build. The views of a list, whole ones only (views.tsx). */
+@layer app {
+  .ws-whole { display: grid; min-inline-size: 0; max-inline-size: 100%; }
+  /* As wide as all the views together, and no higher than nothing: with it the strip takes the room it would need, and gets it back when the page grows. */
+  .ws-whole-room { min-inline-size: 0; block-size: 0; overflow: hidden; } .ws-whole-room > i { display: block; block-size: 0; }
+  .ws-whole-row { display: flex; align-items: center; gap: 6px; min-inline-size: 0; } .ws-whole-row > .kit-segmented { flex: 0 0 auto; }
+  /* A view that waits is held at the end of the strip, so what is too wide of it goes over the start, where nothing scrolls and nothing fades. */
+  .ws-whole-row > .kit-segmented > div { position: relative; } .ws-whole-row > .kit-segmented button[data-over] { position: absolute; inset-block-start: 0; inset-inline-end: 0; visibility: hidden; }
+  .ws-whole-row > [data-more-menu] { flex: none; }
+  @media (max-width: 767.98px) {
+    .ws-whole-row > [data-more-menu] { inline-size: 44px; block-size: 44px; }
+    /* It asks for no room of its own, so the filter stays beside it in every frame. */
+    .dk-tools > :has(> .ws-whole) { flex: 1 1 0; }
+  }
+}

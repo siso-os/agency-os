@@ -1,0 +1,1 @@
+{"on":"2026-12-30","what":"The cards of an order have round corners like every other card","why":"It asked for a corner that does not exist, so it was square.","seal":"a40b0e196e051bfb","repair":"b753622576ead885","base":"e82f59de9c9c456a","was":{"orders.css":"f9ff861cde7345ea5e55a5b0d3877c8a72940c1f6e87b1fcfeee678ac89e591d"}}

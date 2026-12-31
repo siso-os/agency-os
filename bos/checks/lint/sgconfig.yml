@@ -1,0 +1,9 @@
+# Bedrock's lint rules that fit a business's app, run by `npm run check` (ast-grep, a ready-built program from npm: no Rust needed).
+# The rules are Bedrock's own, laid from the pinned release by `node bin/platform.mjs lay bedrock` and checked by their sha256: change them there.
+#   SCAR-043 a default parameter that mints a random idempotency key    SCAR-044 Math.random() making money or a metric
+#   SCAR-045 a constant idempotency key
+# They read TypeScript and JavaScript (.ts, .mts, .mjs, .js); a .tsx file is not read by them.
+ruleDirs:
+  - rules
+languageGlobs:
+  typescript: ["*.mjs", "*.cjs", "*.js", "*.mts", "*.cts"]

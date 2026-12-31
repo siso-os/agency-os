@@ -1,0 +1,1 @@
+{"on":"2026-12-30","what":"The bar of a goal that is reached is green and not empty","why":"It asked for a colour that does not exist, so a goal that was reached looked like one not begun.","seal":"6c4b5be3cb158e99","repair":"8f10e8b266ebf15d","base":"eab06ec89d7133ae","was":{"page.css":"5dc00b430446d69b08194cc607c2e15f8d3d8f2cb315f45e5d588a37a4d3551b"}}

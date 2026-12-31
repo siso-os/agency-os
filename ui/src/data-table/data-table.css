@@ -1,0 +1,134 @@
+/* uihub: arc:sortable-data-table. Arc's table look on the --sys roles: hairline rows, a quiet sticky header. */
+@layer kit {
+.kit-dt { display: grid; gap: 8px; min-width: 0; }
+.kit-dt-scroll { overflow: auto; border: 1px solid var(--sys-line); border-radius: var(--sys-radius-surface); background: var(--sys-surface); overscroll-behavior-x: contain; }
+/* The whole table fits: the page scrolls it, and its head stays at the top of the page. The sums stay at the foot of the table, where they were. */
+.kit-dt-scroll[data-fits] { overflow: clip; } .kit-dt-scroll[data-fits] tfoot td { position: static; }
+.kit-dt-scroll:focus-visible { outline: 2px solid var(--sys-focus); outline-offset: 2px; }
+.kit-dt-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--sys-text-sm); }
+.kit-dt-table th {
+  position: sticky; top: var(--kit-dt-top, 0px); z-index: 2; height: 40px; padding: 0 12px; text-align: left; white-space: nowrap;
+  background: var(--sys-surface-sunken); border-bottom: 1px solid var(--sys-line); color: var(--sys-ink-muted); font-weight: 500;
+}
+.kit-dt-table td { --cell-base: var(--sys-surface); --cell-fill: var(--cell-base); background-color: var(--cell-fill); padding: 0 12px; height: var(--sys-row, 44px); white-space: nowrap; border-bottom: 1px solid var(--sys-line-faint); vertical-align: middle; }
+.kit-dt[data-density="comfortable"] .kit-dt-table td { height: 52px; }
+.kit-dt-table [data-numeric] { text-align: right; font-variant-numeric: tabular-nums; }
+.kit-dt-table th[data-numeric] .kit-dt-sort { flex-direction: row-reverse; }
+.kit-dt-row { transition: background-color var(--sys-dur-fast) var(--sys-ease-standard); }
+@media (hover: hover) and (pointer: fine) {
+  .kit-dt-row:hover > td { --cell-fill: color-mix(in oklab, var(--sys-surface-sunken) 60%, var(--sys-surface)); }
+  .kit-dt-row[data-opens]:hover .kit-dt-open { text-decoration-color: currentColor; }
+}
+.kit-dt-row[data-opens] { cursor: pointer; }
+.kit-dt-row[data-open] > td, .kit-dt-row[data-active] > td { --cell-fill: var(--sys-surface-sunken); }
+.kit-dt-row[data-active] td:first-child { box-shadow: inset 2px 0 0 var(--sys-action-mark); }
+.kit-dt-sort {
+  display: inline-flex; align-items: center; gap: 4px; margin: 0 -6px; padding: 4px 6px; border: 0; border-radius: 6px;
+  background: transparent; color: inherit; font: inherit; cursor: pointer;
+}
+.kit-dt-sort:hover { color: var(--sys-ink); background: var(--sys-surface-hover); }
+.kit-dt-sort:focus-visible, .kit-dt-chevron:focus-visible, .kit-dt-open:focus-visible, .kit-dt-link:focus-visible { outline: 2px solid var(--sys-focus); outline-offset: 1px; }
+th[aria-sort] .kit-dt-sort { color: var(--sys-ink); }
+.kit-dt-sort-idle { opacity: .45; }
+.kit-dt-select { width: 40px; padding: 0 0 0 8px !important; }
+.kit-dt-tick { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; cursor: pointer; }
+.kit-dt-tick:hover { background: var(--sys-surface-hover); }
+.kit-dt-tick input { width: 16px; height: 16px; margin: 0; accent-color: var(--sys-action); cursor: pointer; }
+.kit-dt-row[data-ticked] > td { background: color-mix(in oklab, var(--sys-action) 7%, transparent); }
+@media (max-width: 640px) { .kit-dt-select { display: none !important; } }
+.kit-dt-expand { width: 40px; padding: 0 0 0 8px !important; }
+.kit-dt-chevron {
+  display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 6px;
+  background: transparent; color: var(--sys-ink-muted); cursor: pointer;
+}
+.kit-dt-chevron:hover { background: var(--sys-surface-hover); color: var(--sys-ink); }
+.kit-dt-chevron svg { transition: transform var(--sys-dur-fast) var(--sys-ease-out); }
+.kit-dt-chevron[aria-expanded="true"] svg { transform: rotate(90deg); }
+.kit-dt-open {
+  display: inline; padding: 0; border: 0; background: transparent; color: var(--sys-action-ink); font: inherit; font-weight: 500;
+  text-align: left; cursor: pointer; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 3px;
+}
+.kit-dt-open:hover { text-decoration-color: currentColor; }
+.kit-dt-detail > td { height: auto; padding: 0; white-space: normal; background: var(--sys-surface-sunken); }
+.kit-dt-detail-inner { padding: 12px 16px 14px 48px; }
+.kit-dt-state > td { height: auto; padding: 10px 12px; white-space: normal; }
+.kit-dt-table tfoot td { position: sticky; bottom: 0; height: 42px; background: var(--sys-surface); border-top: 1px solid var(--sys-line-strong); border-bottom: 0; font-weight: 600; }
+.kit-dt-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.kit-dt-count { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); font-variant-numeric: tabular-nums; }
+.kit-dt-link { padding: 4px 8px; border: 1px solid var(--sys-line-strong); border-radius: var(--sys-radius-control); background: var(--sys-surface); color: var(--sys-ink); font: inherit; font-size: var(--sys-text-sm); font-weight: 500; cursor: pointer; }
+.kit-dt-link:hover { background: var(--sys-surface-sunken); }
+/* The first column stays while a wide table scrolls sideways. It needs its own ground: a see-through cell lets the others
+   show under it. The tick and chevron columns before it stay too, 40 px each. */
+@media (min-width: 480px) {
+  .kit-dt[data-sticky] [data-lead], .kit-dt[data-sticky] .kit-dt-select, .kit-dt[data-sticky] .kit-dt-expand { position: sticky; left: 0; z-index: 1; background: var(--sys-surface); }
+  .kit-dt[data-sticky] thead :is([data-lead], .kit-dt-select, .kit-dt-expand) { z-index: 3; background: var(--sys-surface-sunken); }
+  .kit-dt[data-sticky] tfoot :is([data-lead], .kit-dt-select, .kit-dt-expand) { z-index: 2; }
+  .kit-dt[data-sticky][data-before="1"] [data-lead] { left: 40px; }
+  .kit-dt[data-sticky][data-before="2"] [data-lead] { left: 80px; }
+  .kit-dt[data-sticky][data-before="2"] .kit-dt-expand { left: 40px; }
+  .kit-dt[data-sticky] .kit-dt-cell[data-lead] { box-shadow: inset -1px 0 0 var(--sys-line-faint); }
+  .kit-dt[data-sticky] .kit-dt-row:hover > :is([data-lead], .kit-dt-select, .kit-dt-expand) { background: color-mix(in oklab, var(--sys-surface-sunken) 60%, var(--sys-surface)); }
+  .kit-dt[data-sticky] .kit-dt-row:is([data-open], [data-active]) > :is([data-lead], .kit-dt-select, .kit-dt-expand) { background: var(--sys-surface-sunken); }
+}
+/* The phone card's label and value boxes: no box at all from 480 px up, so the table draws exactly as before. */
+.kit-dt-label, .kit-dt-by { display: none; }
+.kit-dt-value { display: contents; }
+/* Phones: each row a card (title, then "header: value" lines, or the places its columns take), the sortable headers as
+   chips; no sideways scroll. */
+@media (max-width: 479.98px) {
+  .kit-dt-table, .kit-dt-table thead, .kit-dt-table tbody, .kit-dt-table tfoot, .kit-dt-table tr, .kit-dt-table td { display: block; }
+  .kit-dt-table td { height: auto; }
+  .kit-dt-table thead tr { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 6px 12px; background: var(--sys-surface-sunken); border-bottom: 1px solid var(--sys-line); }
+  .kit-dt-table th { position: static; height: 44px; display: flex; align-items: center; padding: 0 6px; border: 0; background: transparent; }
+  /* A sort chip is a finger's target here: 44 px each way (WCAG 2.5.5). */
+  .kit-dt-table .kit-dt-sort { min-width: 44px; min-height: 44px; }
+  .kit-dt-table .kit-dt-open { display: inline-flex; align-items: center; min-height: 44px; }
+  .kit-dt-table th:not([data-sortable]), .kit-dt-table thead:not(:has(th[data-sortable])) { display: none; }
+  .kit-dt-row { position: relative; display: grid; gap: 4px; padding: 10px 12px; border-bottom: 1px solid var(--sys-line-faint); }
+  .kit-dt-row[data-active] { box-shadow: inset 2px 0 0 var(--sys-action-mark); }
+  .kit-dt-row[data-active] td:first-child { box-shadow: none; }
+  .kit-dt-table .kit-dt-cell, .kit-dt-table tfoot td { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; height: auto; padding: 0; border: 0; white-space: normal; text-align: right; }
+  .kit-dt-table .kit-dt-cell[data-lead] { justify-content: flex-start; text-align: left; font-weight: 500; color: var(--sys-ink); }
+  .kit-dt-row:has(> .kit-dt-expand) .kit-dt-cell[data-lead] { padding-right: 40px; }
+  .kit-dt-row > .kit-dt-expand { position: absolute; top: 4px; right: 4px; width: auto; height: auto; padding: 0 !important; border: 0; }
+  .kit-dt-label { display: block; flex: none; max-width: 55%; color: var(--sys-ink-muted); text-align: left; }
+  .kit-dt-value { display: block; min-width: 0; overflow-wrap: anywhere; }
+  .kit-dt-table tfoot tr { display: grid; gap: 4px; padding: 10px 12px; border-top: 1px solid var(--sys-line-strong); }
+  .kit-dt-table tfoot td { position: static; font-weight: 600; }
+  .kit-dt-table tfoot td[data-blank], .kit-dt-table tfoot .kit-dt-expand { display: none; }
+  .kit-dt-table [data-priority="2"], .kit-dt-table [data-priority="3"] { display: none; }
+  /* A phone row (a table whose columns take places, `Column.phone`): the title and its 'end' value on one line, each
+     'sub' a muted line under it, no header labels. A placed cell shows whatever its priority; an empty one takes no room;
+     a second 'end' gets its own line at the right. With a chevron the row keeps its corner free. */
+  .kit-dt-table .kit-dt-row[data-phone-row] { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: 12px; row-gap: 2px; }
+  .kit-dt-row[data-phone-row] > .kit-dt-cell { grid-column: 1 / -1; }
+  .kit-dt-row[data-phone-row] > .kit-dt-cell[data-lead] { grid-column: 1; grid-row: 1; min-width: 0; }
+  .kit-dt-table .kit-dt-row[data-phone-row]:has(> .kit-dt-expand) { padding-right: 48px; }
+  .kit-dt-table .kit-dt-row[data-phone-row]:has(> .kit-dt-expand) > .kit-dt-cell[data-lead] { padding-right: 0; }
+  .kit-dt-table .kit-dt-cell[data-phone] { display: block; min-width: 0; }
+  .kit-dt-table .kit-dt-cell[data-phone]:empty { display: none; }
+  .kit-dt-row > .kit-dt-cell[data-phone="end"] { grid-column: 2; grid-row: 1; white-space: nowrap; text-align: right; }
+  .kit-dt-row > .kit-dt-cell[data-phone="end"] ~ .kit-dt-cell[data-phone="end"] { grid-column: 1 / -1; grid-row: auto; }
+  .kit-dt-row > .kit-dt-cell[data-phone="sub"] { text-align: left; color: var(--sys-ink-muted); overflow-wrap: anywhere; }
+  /* Loading rows as phone cards too: two bars (the first two cells) in a row about a phone row's height. Without this
+     every cell stacks inside the skeleton row's fixed height and the bars run over each other. */
+  .kit-dt-table[aria-busy] tbody tr { display: grid; align-content: center; gap: 8px; height: auto !important; padding: 12px 0; border-bottom: 1px solid var(--sys-line-faint); }
+  .kit-dt-table[aria-busy] tbody td { height: auto; border: 0; }
+  .kit-dt-table[aria-busy] tbody td:nth-child(n + 3) { display: none; }
+}
+@media (max-width: 900px) { .kit-dt-table [data-priority="3"] { display: none; } }
+@media (max-width: 640px) { .kit-dt-table [data-priority="2"] { display: none; } .kit-dt-detail-inner { padding-left: 16px; } .kit-dt-chevron { width: 36px; height: 36px; } }
+/* `phoneSort="list"`: one 44 px icon button instead of the chips, a finger's target high (WCAG 2.5.5). */
+@media (max-width: 479.98px) {
+  .kit-dt[data-phone-sort="list"] .kit-dt-table thead { display: none; }
+  .kit-dt-by { display: flex; align-items: center; justify-content: flex-end; gap: 6px; min-height: 44px; padding-bottom: 12px; }
+  .kit-dt-by > label { position: relative; display: grid; place-items: center; width: 44px; height: 44px; flex: none; border: 1px solid var(--sys-edge); border-radius: var(--sys-radius-control); background: var(--sys-control) padding-box; box-shadow: var(--sys-shadow-control); color: var(--sys-ink); cursor: pointer; }
+  .kit-dt-by[data-sorted] > label { border-color: var(--sys-action-mark); color: var(--sys-action-ink); }
+  .kit-dt-by select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; appearance: none; border: 0; background: none; font-size: 16px; cursor: pointer; }
+  .kit-dt-by label > svg { pointer-events: none; color: inherit; }
+  .kit-dt-by .kit-dt-turn { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border: 1px solid var(--sys-action-mark); border-radius: var(--sys-radius-control); background: var(--sys-surface); color: var(--sys-action-ink); }
+}
+@media (prefers-reduced-motion: reduce) { .kit-dt-chevron svg, .kit-dt-row { transition: none; } }
+}
+/* Inside the table frame the notice drops its own frame (no box in a box). */
+@layer kit { .kit-dt-state .kit-notice { border: 0; } }

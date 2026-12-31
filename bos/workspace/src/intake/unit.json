@@ -1,0 +1,10 @@
+{
+  "id": "intake",
+  "name": "Public intake links",
+  "what": "Accept tokened public form submissions into tables under a per-hour rate limit",
+  "door": [],
+  "needs": [],
+  "versions": [
+
+  ]
+}

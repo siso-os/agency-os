@@ -1,0 +1,151 @@
+@import "./print.css";
+@layer overrides {
+  /* The kit's drawer veils the page with the ink, which is pale in the dark: the page behind went lighter than the drawer. */
+  .dw::backdrop { background: var(--sys-scrim); }
+  /* A money box the same, in a drawer too (the kit draws it there as a grey block with a line under it, beside boxes that
+     have an edge). Its shell is the div after the label. */
+  .kit-money-input > div:not([data-disabled]) > label + div { border: 1px solid var(--sys-line-strong); border-radius: var(--sys-radius-control); background: var(--sys-field); box-shadow: var(--sys-shadow-cut); }
+  .kit-money-input > div:not([data-disabled]) > label + div[data-focused] { border-color: var(--sys-focus); box-shadow: none; outline: 3px solid var(--sys-band); outline-offset: 0; }
+  .kit-money-input > div:not([data-disabled]) > label + div[data-invalid] { border-color: var(--sys-crit); }
+  /* A drawer's first label stands clear of the line above it. */
+  .dw-body { padding-top: 16px; }
+  /* A plain list of choices the same, and on a desk as tall as the box beside it (a thumb's 44 px stays on a phone). */
+  select.border-border:not(:disabled) { border-color: var(--sys-line-strong); background-color: var(--sys-field); }
+  @media (min-width: 768px) { select:is(.min-h-11, .min-h-9) { min-height: 32px; } }
+  /* The bar's "…" on a phone: as quiet as the buttons beside it. In a list head, Filter is a 44 px icon button matching Sort, with a dot when active. */
+  @media (max-width: 767.98px) {
+    [data-slot="input"], [data-slot="textarea"], .kit-search input { font-size: 16px; }
+    .dk-bar-actions [data-more-menu].kit-button-edge { width: 44px; height: 44px; border-color: transparent; background-color: transparent; box-shadow: none; color: var(--sys-ink-muted); }
+    :is(.dk-tools, .bos-list-bar) [data-filter-menu] { position: relative; flex: none; inline-size: 44px; block-size: 44px; min-inline-size: 44px; min-block-size: 44px; padding: 0; justify-content: center; gap: 0; border-color: var(--sys-edge); border-radius: var(--sys-radius-control); background-color: var(--sys-control); }
+    :is(.dk-tools, .bos-list-bar) [data-filter-menu][data-on] { border-color: var(--sys-action-mark); color: var(--sys-action-ink); }
+    :is(.dk-tools, .bos-list-bar) [data-filter-menu] :is(.dk-more-word, .ds-more-word) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    :is(.dk-tools, .bos-list-bar) [data-filter-menu] :is(.dk-more-n, .ds-more-n) { position: absolute; top: 8px; right: 8px; inline-size: 8px; block-size: 8px; min-width: 0; padding: 0; font-size: 0; line-height: 0; color: transparent; }
+  }
+}
+/* origin: siso build. Room for the work: the released kit's bands, drawn at the height of what they say. Values are the kit's
+   roles; nothing here changes what a part does. In the app layer, so a page's own utilities still win.
+     .dk-page      a screen's root: one gutter, one gap, the whole width (a table never sits in a narrow column).
+     .dk-tools     the one line between the bar and the work: search, at most one set of segments, "Lọc", then a gap.
+     .dk-split     a list and what is picked in it, side by side from 1000 px. */
+@layer app {
+  /* A tick and a round choice in the app's own colour, not the browser's blue. */
+  input:is([type="checkbox"], [type="radio"]) { accent-color: var(--sys-action); }
+  .dk-page { display: grid; min-width: 0; gap: 12px; padding: 12px 16px 24px; }
+  .dk-page > * { min-width: 0; }
+  .dk-tools { display: flex; min-width: 0; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .dk-tools > .kit-search { flex: 0 1 340px; }
+  .dk-tools-gap { flex: 1 1 0; }
+  .dk-split { display: grid; min-width: 0; gap: 12px; }
+  @media (min-width: 1000px) {
+    .dk-split { grid-template-columns: minmax(300px, 400px) minmax(0, 1fr); align-items: start; }
+    .dk-split > :last-child { position: sticky; top: 60px; max-height: calc(100svh - 72px); overflow-y: auto; }
+  }
+  @media (max-width: 767.98px) {
+    .dk-page { padding: 10px 12px 20px; }
+    /* Two lines on a phone: search across line 1; segments scrolling sideways under a soft fade beside 44 px Filter and Sort buttons on line 2; 12 px before the first row. */
+    .dk-tools { gap: 8px; }
+    .dk-tools > .kit-search { flex: 1 0 100%; min-width: 0; order: 0; }
+    .dk-tools > :is(.kit-segmented, :has(> .kit-segmented)) { order: 1; flex: 1 1 0; min-width: 0; max-width: none; display: flex; overflow: visible; }
+    .dk-tools > [data-filter-menu] { order: 2; }
+    .dk-tools > :not(.kit-search):not(.kit-segmented):not(:has(> .kit-segmented)):not([data-filter-menu]):not(.dk-tools-gap) { order: 2; }
+    .dk-tools > .dk-tools-gap { display: none; }
+    :has(> .dk-tools + .desk-dt), :has(> .dk-tools + * > .desk-dt) { display: grid; row-gap: 12px !important; }
+    .dk-tools:has(+ .desk-dt), .dk-tools:has(+ * > .desk-dt) { margin-block-end: 0 !important; }
+    .dk-tools + .desk-dt, .dk-tools + :has(> .desk-dt) { margin-block-start: 0 !important; }
+    .dk-tools:has(+ .desk-dt .kit-dt-by) > [data-filter-menu], .dk-tools:has(+ * > .desk-dt .kit-dt-by) > [data-filter-menu] { margin-inline-end: 52px; }
+    .dk-tools:has(+ .desk-dt .kit-dt-by[data-sorted]) > [data-filter-menu], .dk-tools:has(+ * > .desk-dt .kit-dt-by[data-sorted]) > [data-filter-menu] { margin-inline-end: 102px; }
+    .dk-tools:not(:has(> [data-filter-menu])):has(+ .desk-dt .kit-dt-by):has(> :not(.kit-search):not(.dk-tools-gap)) > :is(:last-child, :has(+ .dk-tools-gap:last-child)):not(.kit-search):not(.dk-tools-gap),
+    .dk-tools:not(:has(> [data-filter-menu])):has(+ * > .desk-dt .kit-dt-by):has(> :not(.kit-search):not(.dk-tools-gap)) > :is(:last-child, :has(+ .dk-tools-gap:last-child)):not(.kit-search):not(.dk-tools-gap) { margin-inline-end: 52px; }
+    .dk-tools:not(:has(> [data-filter-menu])):has(+ .desk-dt .kit-dt-by[data-sorted]):has(> :not(.kit-search):not(.dk-tools-gap)) > :is(:last-child, :has(+ .dk-tools-gap:last-child)):not(.kit-search):not(.dk-tools-gap),
+    .dk-tools:not(:has(> [data-filter-menu])):has(+ * > .desk-dt .kit-dt-by[data-sorted]):has(> :not(.kit-search):not(.dk-tools-gap)) > :is(:last-child, :has(+ .dk-tools-gap:last-child)):not(.kit-search):not(.dk-tools-gap) { margin-inline-end: 102px; }
+    .dk-tools:has(> :not(.kit-search):not(.dk-tools-gap)) + .desk-dt:has(.kit-dt-by) .kit-dt-scroll, .dk-tools:has(> :not(.kit-search):not(.dk-tools-gap)) + * > .desk-dt:has(.kit-dt-by) .kit-dt-scroll { overflow: visible; }
+    .dk-tools:has(> :not(.kit-search):not(.dk-tools-gap)) + .desk-dt .kit-dt-by, .dk-tools:has(> :not(.kit-search):not(.dk-tools-gap)) + * > .desk-dt .kit-dt-by { position: absolute; inset-block-start: -56px; inset-inline-end: 0; z-index: 2; padding: 0; }
+    .dk-tools:has(.kit-segmented):has(> :not(.kit-search):not(.dk-tools-gap)) + .desk-dt .kit-dt-by, .dk-tools:has(.kit-segmented):has(> :not(.kit-search):not(.dk-tools-gap)) + * > .desk-dt .kit-dt-by { inset-block-start: -60px; }
+  }
+
+  /* Figures: one line, the number then its name. */
+  .kit-statband .st-tile { flex-flow: row wrap; align-content: center; align-items: baseline; gap: 0 8px; min-height: 42px; padding: 6px 14px; }
+  .kit-statband .st-value { font-size: var(--sys-text-lg); font-variant-numeric: tabular-nums; }
+  .kit-statband .st-label { font-size: var(--sys-text-xs); }
+
+  /* A table stands on the page itself: no frame, no filled head, one hairline under a row, and a row as tall as two lines and a face
+     need. What the pointer is on reaches a little past the words on both sides. The name that opens a row is ink, purple only
+     while it is pointed at. */
+  @media (min-width: 768px) {
+    .desk-dt .kit-dt-scroll { margin-inline: -12px; padding-inline: 12px; border: 0; border-radius: 0; background: none; }
+    .desk-dt .kit-dt-table { font-size: var(--sys-text-md); }
+    .desk-dt .kit-dt-table th, .desk-dt .kit-dt[data-sticky] thead :is([data-lead], .kit-dt-select, .kit-dt-expand) { height: 38px; background: var(--sys-surface); font-size: var(--sys-text-sm); }
+    .desk-dt .kit-dt-table td { height: calc(62px * var(--sys-air, 1)); border-color: var(--sys-line); }
+    .desk-dt .kit-dt-table tfoot td { height: 48px; }
+    .desk-dt .kit-dt-table :is(th, td):first-child { padding-left: 0 !important; } .desk-dt .kit-dt-table :is(th, td):last-child { padding-right: 0; }
+    .desk-dt .kit-dt-table tr:is(.kit-dt-row:hover, [data-open], [data-active]) > td:first-child { box-shadow: -12px 0 0 var(--dt-on); } .desk-dt .kit-dt-table tr:is(.kit-dt-row:hover, [data-open], [data-active]) > td:last-child { box-shadow: 12px 0 0 var(--dt-on); }
+    .desk-dt .kit-dt-row { --dt-on: var(--sys-surface-hover); } .desk-dt .kit-dt-row:is(:hover, [data-open], [data-active]) { background: var(--dt-on); } .desk-dt .kit-dt-row:is([data-open], [data-active]) { --dt-on: var(--sys-action-tint); }
+    /* Many columns: lower rows and less air between them, so it stands whole on a laptop. */
+    .dk-wide .kit-dt-table td { height: calc(52px * var(--sys-air, 1)); }
+    /* Compact numeric and trailing action columns so narrow values never eat wide blank horizontal bands. */
+    .desk-dt .kit-dt-table :is(th, td)[data-numeric] { width: 1%; white-space: nowrap; }
+    .desk-dt .kit-dt-table td:last-child:has(.ws-sale-do, .so-next, [data-row-go]) { width: 1%; white-space: nowrap; }
+    /* Close desktop spacing: keep readable two-line rows while trimming slack vertical padding. */
+    [data-spacing='close'] .desk-dt .kit-dt-table th, [data-spacing='close'] .desk-dt .kit-dt[data-sticky] thead :is([data-lead], .kit-dt-select, .kit-dt-expand) { height: 34px; }
+    [data-spacing='close'] .desk-dt .kit-dt-table td { height: 52px; }
+    .desk-dt .kit-dt-table :is(th, td) label:has(> input[type="checkbox"]) { display: inline-flex; min-inline-size: 24px; min-block-size: 24px; align-items: center; justify-content: center; }
+  }
+  @media (max-width: 767.98px) {
+    .desk-dt .kit-dt-scroll { border: 0; border-radius: 0; background: none; } .desk-dt .kit-dt-table thead tr { padding-inline: 0; background: none; }
+    .desk-dt .kit-dt-table .kit-dt-row { padding: 13px 0; border-color: var(--sys-line); }
+  }
+  .kit-tabs-list[data-one] { display: none; }
+
+  @media (min-width: 768px) { .dk-wide .kit-dt-table :is(th, td) { padding-inline: 8px; } }
+  .kit-dt-open { color: var(--sys-ink); font-weight: 600; }
+  .kit-dt-open:hover, .desk-dt[data-opens] .kit-dt-row:hover .kit-dt-open { color: var(--sys-action-ink); }
+  .desk-dt[data-opens] .kit-dt-row { cursor: pointer; } /* a click anywhere on it opens it (data-table.tsx, rule 5) */
+  .kit-dt-sort-idle { opacity: 0; }
+  th:is(:hover, :focus-within) .kit-dt-sort-idle { opacity: .6; }
+  @media (max-width: 767.98px) { .kit-dt-sort-idle { opacity: .45; } }
+
+  /* The column filter: an icon at the end of the table's own head until it is open or a filter is on. */
+  .desk-dt { position: relative; }
+  .desk-dtf[data-quiet] { position: absolute; top: 5px; right: 5px; z-index: 3; }
+  .desk-dtf[data-quiet] .desk-dtf-toggle { display: grid; width: 26px; height: 26px; place-items: center; padding: 0; border-color: transparent; background: var(--sys-surface-sunken); color: var(--sys-ink-muted); }
+  .desk-dtf[data-quiet] .desk-dtf-toggle:hover { border-color: var(--sys-line-strong); background: var(--sys-surface); color: var(--sys-ink); }
+  .desk-dtf[data-quiet] .desk-dtf-toggle span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .desk-dtf:not([data-quiet]) .desk-dtf-toggle { display: inline-flex; align-items: center; gap: 6px; }
+  .desk-dtf[data-quiet] + .kit-dt .kit-dt-table thead tr > :last-child { padding-right: 40px; }
+  @media (max-width: 767.98px) {
+    .desk-dtf[data-quiet] { top: 1px; right: 1px; }
+    .desk-dtf[data-quiet] .desk-dtf-toggle { width: 44px; height: 44px; border-radius: 0 var(--sys-radius-surface) 0 0; }
+    .desk-dtf[data-quiet] + .kit-dt .kit-dt-table thead tr { padding-right: 56px; }
+    .desk-dt:not(:has(th[data-sortable])) .desk-dtf[data-quiet] { position: static; }
+    /* On a phone the head is only the ways to sort: one line that scrolls sideways, and none above a handful of rows. */
+    .desk-dt .kit-dt-table thead tr { flex-wrap: nowrap; gap: 0 12px; padding-block: 0; overflow-x: auto; scrollbar-width: none; }
+    .desk-dt .kit-dt-table thead th { flex: none; }
+    .desk-dt[data-few] .kit-dt-table thead { display: none; }
+    /* A list runs with the page (one scroll, not a box that scrolls inside it), and a long name stops before the value at its right. */
+    .desk-dt .kit-dt-scroll { max-height: none !important; }
+    .desk-dt .kit-dt-row[data-phone-row] > [data-lead] .kit-dt-open { max-width: 100%; }
+    /* A row's own button ([data-row-go] around it) stands beside the small line, not on a line of its own. */
+    .desk-dt .kit-dt-table .kit-dt-row[data-phone-row] > .kit-dt-cell:has([data-row-go]) { grid-column: 2; grid-row: 2; align-self: center; }
+    .desk-dt .kit-dt-table .kit-dt-row[data-phone-row]:has(> .kit-dt-cell [data-row-go]) > .kit-dt-cell[data-phone="sub"] { grid-column: 1; grid-row: 2; align-self: center; }
+    /* A chip says its own word. In a column without a place it stands at the right beside the small line: no column name before it, no line of its own. */
+    .desk-dt .kit-dt-table .kit-dt-row[data-phone-row] > .kit-dt-cell:not([data-lead], [data-phone]):has(> .kit-dt-value > .sb:only-child) { grid-column: 2; justify-content: flex-end; align-self: end; }
+    .desk-dt .kit-dt-table .kit-dt-row[data-phone-row] > .kit-dt-cell:not([data-lead], [data-phone]):has(> .kit-dt-value > .sb:only-child) > .kit-dt-label { display: none; }
+    .desk-dt .kit-dt-table .kit-dt-row[data-phone-row]:has(> .kit-dt-cell:not([data-lead], [data-phone]) > .kit-dt-value > .sb:only-child) > .kit-dt-cell[data-lead] { grid-row: 1 / span 2; align-self: start; }
+    /* A number to tap is a finger tall; its line gives that height back, so a row stays two or three lines high. */
+    .desk-dt .kit-dt-row[data-phone-row] > [data-phone]:has(> * > a[href^="tel:"]) { margin-block: -9px; }
+    /* A table whose first column is a tick: the tick stands at the row's left, and the cell after it is the row's title. */
+    .desk-dt .kit-dt-table .kit-dt-row[data-phone-row]:has(> [data-lead] input[type="checkbox"]) { padding-left: 40px; }
+    .desk-dt .kit-dt-table .kit-dt-row[data-phone-row] > [data-lead]:has(input[type="checkbox"]) { position: absolute; top: 5px; left: -10px; grid-area: auto; }
+    .desk-dt .kit-dt-table .kit-dt-row[data-phone-row] > [data-lead]:has(input[type="checkbox"]) label { display: inline-flex; min-inline-size: 44px; min-block-size: 44px; align-items: center; justify-content: center; }
+    .desk-dt .kit-dt-table .kit-dt-row[data-phone-row] > [data-lead]:has(input[type="checkbox"]) + .kit-dt-cell { grid-column: 1; grid-row: 1; color: var(--sys-ink); font-weight: 500; }
+    /* The phone sort select fills the full 44x44 border-box of its icon button rather than only the 42x42 inner padding-box. */
+    .desk-dt .kit-dt-by select { inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px); }
+  }
+
+  /* A widget's head and a notice take the room of their words. */
+  .kit-widget { gap: 8px; padding: 12px 14px; }
+  .kit-widget-title h3 { font-size: var(--sys-text-md); }
+  .kit-notice { min-height: 38px; padding: 6px 12px; }
+  /* On a phone the words keep a readable line; a button that leaves them less than that goes under them. */
+  @media (max-width: 640px) { .kit-notice-text { flex-basis: 14rem; } }
+}

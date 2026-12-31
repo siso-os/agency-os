@@ -1,0 +1,11 @@
+{
+  "id": "parts/taken-art",
+  "name": "Taken art",
+  "what": "Pictures from open libraries, taken in by one command, with where each came from.",
+  "door": ["stills.ts"],
+  "needs": [],
+  "versions": [
+    {"n":1,"on":"2026-12-24","what":"Fifty-eight pictures, each with its licence written down","why":"So it is always known whether we may use one","at":"3310450d088","seal":"d33c30e81b770de8"},
+    {"n":2,"on":"2026-12-25","what":"Clay objects on a plain colour, one small file each; Taught the art checker to recognize unit version files","why":"For covers and empty places","seal":"e7dce36355046e53"}
+  ]
+}

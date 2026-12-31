@@ -1,0 +1,10 @@
+{
+  "id": "ui/status-badge",
+  "name": "Status",
+  "what": "A dot and a word: how something stands.",
+  "door": ["status-badge.tsx"],
+  "needs": [],
+  "versions": [
+    {"n":1,"on":"2026-11-15","what":"A dot and a word","at":"825de25b171","seal":"95681d9cfe02a24f"}
+  ]
+}

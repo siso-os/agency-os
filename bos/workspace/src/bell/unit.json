@@ -1,0 +1,10 @@
+{
+  "id": "bell",
+  "name": "Bell",
+  "what": "Shows how many items need your answer and lists new notices",
+  "door": ["bell.tsx", "quiet.ts"],
+  "needs": ["agents", "base", "calendar", "home", "parts/ui", "talk"],
+  "versions": [
+    {"n":1,"on":"2026-12-25","what":"Shows how many items need your answer and lists new notices; The phone's headings stand in our own letters, and a name is said once","seal":"2a881148116ede4c"}
+  ]
+}

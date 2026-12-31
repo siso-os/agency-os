@@ -1,0 +1,1 @@
+{"on":"2026-12-30","what":"toMissing(name) opens the fold, brings the first empty field to the middle and puts the cursor in it","why":"A press on a button that has to wait should take a person to the reason","seal":"5231cc85a86bcf31","base":"72817ff606d6a29f","was":{"to-missing.ts":null}}

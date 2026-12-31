@@ -1,0 +1,1 @@
+{"on":"2026-12-27","what":"Show supplier cost difference inline on phone rows when visible to the viewer","why":"The vs-cost column was hidden below md on mobile","seal":"169b5dda946d06e0","repair":"d9e40f917571e02e","base":"d9e40f917571e02e","was":{"parts.tsx":"f7080e3d1f7143bc858734078f84e3bd1d58cb4ee5de1d85b56f23f25a944caa"}}

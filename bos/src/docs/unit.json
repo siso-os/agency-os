@@ -1,0 +1,10 @@
+{
+  "id": "parts/docs",
+  "name": "Document parts",
+  "what": "Lines of an invoice, its totals, its story, and what changed between two versions.",
+  "door": ["catalogue.ts", "demos.tsx", "index.ts", "money-math.ts", "words.ts"],
+  "needs": ["parts/core", "ui/button", "ui/format", "ui/i18n", "ui/money", "ui/quantity", "ui/region", "ui/state-notice"],
+  "versions": [
+    {"n":1,"on":"2026-12-23","what":"A line editor, totals, a story and a comparison; Decimals of a currency come from the one table","why":"Every business writes papers with lines","seal":"db603e39ae42c1e9"}
+  ]
+}

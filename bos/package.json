@@ -1,0 +1,63 @@
+{
+  "name": "@siso-blocks/bos",
+  "version": "0.2.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Agency OS on the kit: a frame, pages, business parts (money, documents, stock, people, customers, operations, analytics, agents, a game layer), icons and drawings, with every edge-case state as a prop, Vietnamese and English words, in any currency the host's region names. Source only, like the kit: a host's bundler reads it by path.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./kit.css": "./kit.css",
+    "./vite": "./vite.mjs",
+    "./bank": "./src/bank.ts",
+    "./catalogue": "./src/catalogue.ts",
+    "./icons": "./src/icons/index.ts",
+    "./icons/marks": "./src/icons/marks.tsx",
+    "./ui": "./src/ui/index.ts",
+    "./desk": "./src/desk/index.ts",
+    "./marks": "./src/marks/index.ts",
+    "./awards": "./src/awards/index.ts",
+    "./crew": "./src/crew/index.ts",
+    "./grounds": "./src/grounds/index.ts",
+    "./icon-moves": "./src/icon-moves/index.ts",
+    "./moments": "./src/moments/index.ts",
+    "./rooms": "./src/rooms/index.ts",
+    "./scenery": "./src/scenery/index.ts",
+    "./scenery/deck": "./src/scenery/deck.tsx",
+    "./scenery/worlds": "./src/scenery/worlds.ts",
+    "./cards": "./src/scenery/living-door.ts",
+    "./living": "./src/scenery/living-picture.tsx",
+    "./papercut": "./src/papercut/index.ts",
+    "./papercut/cuts": "./src/papercut/cuts.ts",
+    "./sounds": "./src/sounds/index.ts",
+    "./stage": "./src/stage/index.ts",
+    "./stills": "./src/taken-art/stills.ts",
+    "./looks.css": "./src/frame/looks.css",
+    "./fonts.css": "./src/frame/fonts.css",
+    "./icon-moves.css": "./src/icon-moves/icon-moves.css"
+  },
+  "sideEffects": [
+    "*.css",
+    "./src/desk/index.ts"
+  ],
+  "dependencies": {
+    "@cantoo/pdf-lib": "2.11.1",
+    "@expo-google-fonts/be-vietnam-pro": "0.4.1",
+    "@fontsource-variable/bricolage-grotesque": "5.3.2",
+    "@fontsource-variable/newsreader": "5.3.1",
+    "@fontsource-variable/nunito": "5.3.1",
+    "@fontsource-variable/oswald": "5.3.1",
+    "@fontsource-variable/unbounded": "5.3.1",
+    "@fontsource/be-vietnam-pro": "5.3.1",
+    "@jsquash/jpeg": "1.6.0",
+    "@jsquash/png": "3.1.1",
+    "@jsquash/webp": "1.5.0",
+    "@siso-blocks/ui": "0.6.0",
+    "fontkit": "3.1.1",
+    "lucide-react": "1.24.0"
+  },
+  "peerDependencies": {
+    "react": ">=19",
+    "react-dom": ">=19"
+  }
+}

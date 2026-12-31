@@ -1,0 +1,8 @@
+{
+  "id": "ui/thing",
+  "name": "Thing",
+  "what": "A record that keeps its name and picture when a row grows into a card or opens.",
+  "door": ["thing.tsx"],
+  "needs": ["ui/button", "ui/motion"],
+  "versions": []
+}

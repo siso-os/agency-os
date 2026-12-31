@@ -1,0 +1,131 @@
+// origin: a partner's screen, taken over as code and set on the box. The codes somebody has to say something about, on four heaps: the sure ones, taken all at
+// once from the head of the page; those to look at; those nothing of ours is like; and those that were matched and no longer look right. One press for
+// each answer, on the row or in the drawer that shows both sides, and a tick for many.
+import { useMemo, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { ArrowRight, History, ListChecks, Plus, RotateCcw, Search, Unlink, X } from 'lucide-react'
+import { Button, Input, SearchInput, SearchSelect, SegmentedControl, StateNotice, formatNumber } from '@siso-blocks/bos/ui'
+import { ConfirmDialog, DataTable, Drawer, FilterGroup, FilterMenu, MoreMenu, PickBar, best, useMedia, type DeskColumn } from '@siso-blocks/bos/desk'
+import { useBox } from '../base/box.ts'
+import { Do } from '../base/do.tsx'
+import { rowName } from '../base/links.ts'
+import { go, words } from '../base/words.ts'
+import { codeOf, pictureOf } from '../buying/find.ts'
+import { Top, Two } from '../base/list.tsx'
+import { Nothing } from '../base/nothing.tsx'
+import { Opened } from '../base/opened.tsx'
+import { MakePage, useMakeT } from './making.tsx'
+import type { Chip, How } from './match/score.ts'
+import { RecentMatches } from './recent.tsx'
+import { Same, heapWords, howWords } from './same.tsx'
+import { fill, leftWords, useT, type T } from './say.ts'
+import { nameOf, off } from './sides.tsx'
+import { useAnswers, type Answers } from './use-take.tsx'
+import type { May } from './use.ts'
+import type { Heap, Their, Work } from './work.ts'
+
+const HEAPS = ['sure', 'look', 'none', 'doubt'] as const
+const HEAP_TONE = { sure: 'ok', look: 'warn', none: 'neutral', doubt: 'crit' } as const
+export type Waits = (typeof HEAPS)[number]
+export const heapOf = (at: string | undefined): Waits => HEAPS.find((one) => one === at) ?? 'sure'
+/** What waits for somebody: a line nothing of ours is like only while the supplier has it. */
+export const waitsIn = (work: Work, heap: Waits, out = false) => work.theirs.filter((one) => one.heap === heap && (heap !== 'none' || out || one.here !== false))
+export const waiting = (work: Work) => HEAPS.reduce((sum, heap) => sum + waitsIn(work, heap).length, 0)
+const rowOf = (one: Their) => (one.held && !one.gone ? one.held.row : one.found?.row)
+/** Why it is offered, or what is wrong with it, in two or three words. */
+function whyOf(t: T, one: Their): string {
+  if (one.heap === 'doubt') return one.gone ? t.goneRow : fill(t.differs, { list: off(one.points).map((each) => nameOf(t, each)).join(', ') })
+  return !one.found ? '' : one.found.how === 'name' ? fill(t.likeN, { n: one.found.score }) : howWords(t, one.found.how)
+}
+interface Mine { name: string; code: string; picture: string }
+type Open = (one: Their, pick?: boolean) => void
+function columnsFor(t: T, heap: Waits, may: May, ours: (row: string) => Mine, answers: Answers, open: Open): DeskColumn<Their>[] {
+  const press = (does: () => void) => (event: { stopPropagation: () => void }) => { event.stopPropagation(); does() }
+  const mine = (one: Their) => { const row = rowOf(one); return row ? ours(row) : null }
+  return [
+    { id: 'line', header: t.theirLine, phone: 'sub', value: (one) => one.line.name, cell: (one) => <Two top={one.line.name || one.code} under={`${one.code} · ${one.who}`} /> },
+    ...(heap === 'none' ? [] : [
+    { id: 'ours', header: t.ourLine, phone: 'sub', value: (one) => mine(one)?.name ?? null, cell: (one) => { const at = mine(one); return at ? <Two picture={at.picture} top={at.name} under={<>{at.code}<span className={`ws-work-thin${one.heap === 'doubt' ? ' text-crit' : ''}`}> · {whyOf(t, one)}</span></>} /> : <span className="text-muted-foreground">{t.goneRow}</span> } },
+    { id: 'why', header: t.why, priority: 3, value: (one) => whyOf(t, one), cell: (one) => <span className={one.heap === 'doubt' ? 'text-crit' : 'text-muted-foreground'}>{whyOf(t, one)}</span> }] satisfies DeskColumn<Their>[]),
+    { id: 'left', header: t.left, numeric: true, priority: 3, phone: 'end', width: '7rem', value: (one) => one.line.left ?? null, cell: (one) => (one.here === false ? <span className="text-muted-foreground">{t.out}</span> : one.old ? <span className="text-warn">{t.askFrom}</span> : leftWords(t, one.line)) },
+    ...(may.write ? [{
+      id: 'does', header: '', sortable: false, width: '9.5rem', phone: 'sub', cell: (one) => (
+        <span className="ws-sup-does">
+          {heap === 'none' ? <Button size="sm" variant="ghost" className="ws-sup-quiet" onClick={press(() => open(one, true))}>{t.pickFor2}</Button>
+            : heap === 'doubt' ? (one.gone ? <Button size="sm" variant="ghost" className="ws-sup-quiet" onClick={press(() => open(one, true))}>{t.other}</Button> : <Button size="sm" variant="ghost" className="ws-sup-quiet" onClick={press(() => answers.right([one]))}>{t.isRight}</Button>)
+              : <Button size="sm" variant="ghost" className="ws-sup-quiet" onClick={press(() => answers.yes([one]))}>{t.take}</Button>}
+          <span onClick={(event) => event.stopPropagation()} role="presentation"><MoreMenu label={fill(t.moreFor, { n: one.code })} items={[
+            heap !== 'none' && !one.gone && { id: 'other', label: t.other, icon: <Search aria-hidden="true" />, onSelect: () => open(one, true) }, heap !== 'doubt' && { id: 'make', label: t.make, icon: <Plus aria-hidden="true" />, onSelect: () => answers.create([one]) },
+            heap !== 'none' && !one.gone && (one.held ? { id: 'no', label: t.undo, icon: <Unlink aria-hidden="true" />, separated: true, onSelect: () => answers.no(one, one.held!.row) } : { id: 'no', label: t.refuse, icon: <X aria-hidden="true" />, separated: true, onSelect: () => answers.no(one, one.found!.row) }),
+          ]} /></span>
+        </span>
+      ),
+    }] satisfies DeskColumn<Their>[] : []),
+  ]
+}
+const useBulkT = words({
+  recent: 'Recent matches', refuseN: 'Refuse ({n})', refuseAsk: 'Refuse {n} matches?', reason: 'Reason', reasonHint: 'Why are these not the same product?', undoRun: 'Undo {n} matched',
+}, {
+  recent: 'Vừa khớp', refuseN: 'Từ chối ({n})', refuseAsk: 'Từ chối {n} gợi ý khớp?', reason: 'Lý do', reasonHint: 'Vì sao không phải cùng sản phẩm?', undoRun: 'Hoàn tác {n} mã vừa khớp',
+})
+export function Codes({ work, may, heap, head, seller, setSeller, open, onOpen, onClose }: { work: Work; /** Whose codes, or everybody's: another tab may have asked for one. */ seller: string; setSeller: (to: string) => void; may: May; heap: Waits; /** The end of the page's first row: what is done there counts what is shown here. */ head: HTMLElement | null; /** The code whose two sides are shown. */ open?: string; onOpen: (key: string) => void; onClose: () => void }) {
+  const box = useBox(), t = useT(), bt = useBulkT(), m = useMakeT(), wide = useMedia('(min-width: 768px)'), [asked, setAsked] = useState(''), [how, setHow] = useState<How | ''>(''), [out, setOut] = useState(false), [picked, setPicked] = useState<ReadonlySet<string>>(new Set()), [search, setSearch] = useState(false), [sure, setSure] = useState<'take' | 'refuse' | null>(null), [refuseNote, setRefuseNote] = useState(''), [refuseChips, setRefuseChips] = useState<Chip[]>([]), [recentOpen, setRecentOpen] = useState(false), [making, setMaking] = useState<readonly Their[] | null>(null)
+  const answers = useAnswers(work), ours = useMemo(() => { const had = new Map<string, Mine>(); return (row: string) => { let one = had.get(row); if (!one) had.set(row, one = { name: rowName(box, row), code: codeOf(box, row), picture: pictureOf(box, row) }); return one } }, [box, work])
+  const q = asked.trim(), narrow = (all: Their[], skip = false) => { const some = all.filter((one) => (!seller || one.seller === seller) && (skip || !how || one.found?.how === how)); return q ? best(q, some, (one) => { const row = rowOf(one), at = row ? ours(row) : undefined; return { label: `${one.line.name} ${at?.name ?? ''}`, codes: [one.code, one.line.bars, one.line.model, at?.code] } }) : some }
+  const heaps = Object.fromEntries(HEAPS.map((one) => [one, narrow(waitsIn(work, one, out), one !== heap)])) as Record<Waits, Their[]>, rows = heaps[heap], next = HEAPS.find((one) => one !== heap && heaps[one].length), hows = (['barcode', 'model', 'code', 'name'] as const).map((value) => ({ value, label: howWords(t, value), count: waitsIn(work, heap).filter((one) => one.found?.how === value).length })).filter((one) => one.count)
+  const ticked = rows.filter((one) => picked.has(one.key)), all = () => setPicked(new Set(rows.map((one) => one.key))), none = () => setPicked(new Set()), show: Open = (one, pick = false) => { setSearch(pick); onOpen(one.key) }, one = open ? work.byKey.get(open) : undefined, [last, setLast] = useState(one)
+  if (one && one !== last) setLast(one)
+  const takes = may.write && heap === 'sure' && rows.length ? fill(t.takeAll, { n: formatNumber(rows.length) }) : ''
+  const columns = columnsFor(t, heap, may, ours, answers, show), clear = () => { setAsked(''); setSeller(''); setHow(''); setOut(false) }, turn = (to: string) => { none(); setHow(''); go('supply', 'codes', to) }
+  const tick: DeskColumn<Their> = { id: 'pick', width: '2.5rem', sortable: false, header: <input type="checkbox" className="size-4 align-middle" aria-label={t.tickAll} disabled={!rows.length} checked={rows.length > 0 && rows.every((each) => picked.has(each.key))} onChange={(event) => (event.target.checked ? all() : none())} />,
+    cell: (each) => <label className="ws-sup-pick" onClick={(event) => event.stopPropagation()}><input type="checkbox" className="size-5 md:size-4" aria-label={fill(t.tickOf, { n: each.code })} checked={picked.has(each.key)} onChange={(event) => { const to = new Set(picked); if (event.target.checked) to.add(each.key); else to.delete(each.key); setPicked(to) }} /></label> }
+  const parts = HEAPS.map((id) => { const n = waitsIn(work, id).length; return { id, sum: n, shown: formatNumber(n), says: { sure: t.pSure, look: t.pLook, none: t.pNone, doubt: t.pDoubt }[id], tone: HEAP_TONE[id], go: () => { clear(); turn(id) } } }), left = parts.reduce((n, one) => n + one.sum, 0), narrowed = !!(q || seller || how)
+  const whose = <SearchSelect label={t.supplier} value={seller || null} placeholder={t.allSellers} onValueChange={(to) => setSeller(to ?? '')} options={work.sellers.map((each) => ({ value: each.id, label: each.name, meta: formatNumber(waitsIn(work, heap, out).filter((it) => it.seller === each.id).length) }))} />
+  return (
+    <section className="ws-sup-view ws-work-ticks">
+      {head && takes && wide ? createPortal(<Do icon={<ListChecks aria-hidden="true" />} label={takes} onClick={() => answers.yes(rows)} />, head) : null}
+      {head && may.write && wide && heap === 'none' && rows.length && !ticked.length ? createPortal(<Do icon={<Plus aria-hidden="true" />} label={fill(t.newN, { n: formatNumber(rows.length) })} onClick={() => setMaking(rows)} />, head) : null}
+      {left ? <Top figure={formatNumber(left)} says={left === 1 ? t.codesWaitOne : t.codesWait} parts={parts} /> : null}
+      <div className="dk-tools ws-work-line" role="group" aria-label={t.find}>
+        <SearchInput value={asked} onValueChange={setAsked} label={t.searchCodes} placeholder={t.searchCodes} />
+        <span className="ws-work-slide"><SegmentedControl label={t.heap} value={heap} onValueChange={turn} options={HEAPS.filter((value) => value === heap || value === 'sure' || heaps[value].length).map((value) => ({ value, label: `${heapWords(t, value)} ${formatNumber(heaps[value].length)}` }))} /></span>
+        <FilterMenu count={Number(!!how) + Number(out) + Number(!!seller)} onClear={() => { setHow(''); setOut(false); setSeller('') }}>
+          <div className="grid gap-3">{whose}{hows.length ? <FilterGroup name={t.why} options={hows} value={how} onValueChange={(to) => setHow(to as How | '')} /> : null}<label className="ws-sup-tick"><input type="checkbox" checked={out} onChange={(event) => setOut(event.target.checked)} />{t.withOut}</label></div>
+        </FilterMenu>
+        {may.write ? <Button size="sm" variant="outline" onClick={() => setRecentOpen(true)}><History aria-hidden="true" />{bt.recent}</Button> : null}
+      </div>
+      {answers.lastBatch ? (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[var(--sys-line)] px-3 py-2 text-sm">
+          <span>{fill(t.matchedN, { n: formatNumber(answers.lastBatch.count) })}</span>
+          <Button size="sm" variant="outline" onClick={() => answers.undoBatch(answers.lastBatch!.id)}><RotateCcw className="size-3.5" aria-hidden="true" />{fill(bt.undoRun, { n: formatNumber(answers.lastBatch.count) })}</Button>
+        </div>
+      ) : null}
+      {rows.length ? <DataTable<Their> label={heapWords(t, heap)} columns={may.write ? [tick, ...columns] : columns} openIn="line" rows={rows} rowKey={(each) => each.key} columnFilters={false} maxHeight="none" pageSize={50} state="ready" onOpen={(each) => show(each)} activeKey={open ?? null} />
+        : narrowed ? <StateNotice kind="no-results" title={t.noMatch} action={<Button variant="outline" size="sm" onClick={clear}>{t.clear}</Button>} />
+          : <Nothing under scene="all-done" title={heap === 'sure' ? t.heapSure : t.allDone} {...(!next ? { line: t.allDoneWhy } : heap === 'sure' ? { line: t.heapSureWhy } : {})}>{next ? <Button variant="outline" size="sm" onClick={() => turn(next)}>{fill(t.toHeap, { name: heapWords(t, next) })} {formatNumber(heaps[next].length)}<ArrowRight aria-hidden="true" /></Button> : null}</Nothing>}
+      {takes && !wide && !ticked.length ? <div className="ws-sup-all"><Button onClick={() => answers.yes(rows)}>{takes}</Button></div> : null}
+      <PickBar count={ticked.length} says={fill(t.tickedN, { n: formatNumber(ticked.length) })} total={rows.length} onAll={all} onNone={none} className="ws-sup-picked">
+        {heap === 'none' ? <Button onClick={() => setMaking(ticked)}>{fill(t.newN, { n: formatNumber(ticked.length) })}</Button> : heap === 'doubt' ? <Button onClick={() => { answers.right(ticked); none() }}>{fill(t.rightN, { n: formatNumber(ticked.length) })}</Button>
+          : <>
+            <Button variant="outline" onClick={() => { setRefuseNote(''); setRefuseChips([]); setSure('refuse') }}>{fill(bt.refuseN, { n: formatNumber(ticked.length) })}</Button>
+            <Button onClick={() => { if (heap === 'look') return setSure('take'); answers.yes(ticked); none() }}>{fill(t.takeN, { n: formatNumber(ticked.length) })}</Button>
+          </>}
+      </PickBar>
+      <ConfirmDialog open={sure === 'take'} onOpenChange={(to) => { if (!to) setSure(null) }} title={fill(t.lookAsk, { n: formatNumber(ticked.length) })} description={t.lookWhy} cancelLabel={t.cancel} confirmLabel={t.take} onConfirm={() => { answers.yes(ticked, undefined, true); setSure(null); none() }} />
+      <ConfirmDialog open={sure === 'refuse'} onOpenChange={(to) => { if (!to) setSure(null) }} title={fill(bt.refuseAsk, { n: formatNumber(ticked.length) })} description={t.wrongHint} cancelLabel={t.cancel} confirmLabel={t.refuseDo} onConfirm={() => { if (!refuseChips.length && !refuseNote.trim()) return; answers.noMany(ticked, refuseChips, refuseNote.trim()); setSure(null); none() }}>
+        <div className="grid gap-3 pt-2">
+          <div className="flex flex-wrap gap-2">
+            {([['colour', t.chipColour], ['size', t.chipSize], ['kind', t.chipKind], ['model', t.chipModel], ['brand', t.chipBrand]] as const).map(([chip, label]) => (
+              <Button key={chip} size="sm" variant={refuseChips.includes(chip) ? 'default' : 'outline'} onClick={() => setRefuseChips(refuseChips.includes(chip) ? refuseChips.filter((c) => c !== chip) : [...refuseChips, chip])}>{label}</Button>
+            ))}
+          </div>
+          <Input aria-label={bt.reason} placeholder={bt.reasonHint} value={refuseNote} onChange={(e) => setRefuseNote(e.target.value)} />
+        </div>
+      </ConfirmDialog>
+      <Drawer open={recentOpen} onClose={() => setRecentOpen(false)} title={bt.recent} closeLabel={t.close}>{recentOpen ? <RecentMatches /> : null}</Drawer>
+      {answers.asks}
+      <Opened open={!!making} onClose={() => setMaking(null)} title={m.title}>{making ? <MakePage picked={making} work={work} onCancel={() => setMaking(null)} onDone={(made, matched) => { answers.did(made, matched); setMaking(null); none() }} /> : null}</Opened>
+      <Drawer open={!!one} onClose={onClose} title={t.same} description={last ? `${last.code} · ${last.who}` : undefined} closeLabel={t.close}>{last ? <Same key={`${last.key} ${search}`} one={last} work={work} may={may} onDone={onClose} picking={search} /> : null}</Drawer>
+    </section>
+  )
+}

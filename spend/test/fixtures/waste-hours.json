@@ -1,0 +1,16 @@
+{
+ "machine": "laptop-test",
+ "at": "2026-11-14T11:30:05Z",
+ "from": "2026-11-14T08:30:00Z",
+ "to": "2026-11-14T11:30:00Z",
+ "rows": [
+  {"hour": "2026-11-14T08:00:00Z", "client": "", "key": "seat-one", "kind": "thread", "who": "Owner A", "calls": 1, "usd_micro": 100000, "big_micro": 10000, "cold_micro": 0, "fetch_micro": 0, "opsub_micro": 0},
+  {"hour": "2026-11-14T09:00:00Z", "client": "", "key": "seat-one", "kind": "thread", "who": "Owner A", "calls": 10, "usd_micro": 4000000, "big_micro": 1500000, "cold_micro": 0, "fetch_micro": 200000, "opsub_micro": 0},
+  {"hour": "2026-11-14T09:00:00Z", "client": "", "key": "seat-one", "kind": "thread", "who": "Owner B", "calls": 5, "usd_micro": 2000000, "big_micro": 250000, "cold_micro": 0, "fetch_micro": 0, "opsub_micro": 900000},
+  {"hour": "2026-11-14T09:00:00Z", "client": "Alpha", "key": "", "kind": "house", "who": "", "calls": 7, "usd_micro": 3000000},
+  {"hour": "2026-11-14T10:00:00Z", "client": "", "key": "seat-two", "kind": "thread", "who": "Owner A", "calls": 3, "usd_micro": 1000000, "big_micro": 500000, "cold_micro": 300000, "fetch_micro": 0, "opsub_micro": 0},
+  {"hour": "2026-11-14T10:00:00Z", "client": "", "key": "seat-one", "kind": "run", "who": "a tool in /tmp", "calls": 20, "usd_micro": 1234567, "big_micro": 0, "cold_micro": 0, "fetch_micro": 100000, "opsub_micro": 600000},
+  {"hour": "2026-11-14T10:00:00Z", "client": "Beta", "key": "", "kind": "house", "who": "", "calls": 2, "usd_micro": 999999},
+  {"hour": "2026-11-14T11:00:00Z", "client": "", "key": "seat-two", "kind": "run", "who": "a run in ~/x, not named", "calls": 1, "usd_micro": 5}
+ ]
+}

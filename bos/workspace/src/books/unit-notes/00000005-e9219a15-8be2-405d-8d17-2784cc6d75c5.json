@@ -1,0 +1,1 @@
+{"on":"2026-12-27","what":"Emit empty cell for non-finite numbers in xlsx export","why":"So NaN and Infinity do not produce corrupt Excel XML","seal":"49029e9a96411f6c","base":"646a07e9eb03fa89","was":{"xlsx.ts":"01bc756322fdec523bf7bcdc6161d13014d710496a5cb56a6f73d568727433c6"}}

@@ -1,0 +1,12 @@
+{
+  "id": "keys",
+  "name": "Keys of services",
+  "what": "Outside services the business uses, each connected with a key that is tried, sealed and never shown again.",
+  "door": ["index.ts", "keys.tsx", "services.ts"],
+  "needs": ["base", "inbox", "parts/ui"],
+  "versions": [
+    {"n":1,"on":"2026-12-24","what":"Paste a key once; it is tried and sealed","why":"A key belongs in a safe place, not in a message","at":"c320dd3ff8e","seal":"3c7ae540042601d1"},
+    {"n":2,"on":"2026-12-25","what":"A key that works says so with a small sign; Repaired external link safety attributes on the keys setup page","why":"To be sure without trying it again","seal":"ff85ac09ec929237"},
+    {"n":3,"on":"2026-12-25","what":"Add Stripe card payments and Google Calendar OAuth setup with copyable callback/webhook URLs; Stripe is told to send two more events: money that arrives later, and refunds the bank did not take; Ask for full-access Resend key for both sending and reading incoming mail; Model services beside the others in Connected apps","seal":"4fb116dd0b8b3405"}
+  ]
+}

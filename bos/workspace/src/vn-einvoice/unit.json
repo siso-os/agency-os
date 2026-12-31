@@ -1,0 +1,10 @@
+{
+  "id": "vn-einvoice",
+  "name": "Vietnam e-invoice & MST registry",
+  "what": "Validate Vietnam MST tax codes, cache tax-registry lookups, and manage Circular 78 T-VAN e-invoice issuance",
+  "door": ["index.ts"],
+  "needs": [],
+  "versions": [
+
+  ]
+}

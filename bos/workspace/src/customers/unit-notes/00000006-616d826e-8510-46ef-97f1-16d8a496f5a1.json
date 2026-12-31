@@ -1,0 +1,1 @@
+{"on":"2026-12-27","what":"Validate reward terms and running balance on non-owner coupon mints and protect owner-granted cancellations","why":"Stop forged unbacked coupons","seal":"36929776b0433a42","repair":"4c3b645b7b2420e3","base":"4c3b645b7b2420e3","was":{"coupons.ts":"215b34dc3523c854036e977a32bf7f70eda5dc24ffb95fb582d4cbef0519fc54"}}

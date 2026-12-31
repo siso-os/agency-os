@@ -1,0 +1,1 @@
+{"on":"2026-12-27","what":"Use exact lineSum instead of float Math.round(price * count) in offset papersOf","why":"So fractional quantities on offset bills match billSum exactly","seal":"51b670fd5da138ad","base":"ea93aaac9f868cbd","was":{"offset.ts":"bd31f8f4c66704cc2a3418797df38b62363b7edcd791006a5f7f4dd1445aeb2e"}}

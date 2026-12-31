@@ -1,0 +1,11 @@
+{
+  "id": "ui/money",
+  "name": "Money input",
+  "what": "Type an amount of money, or show one, in the business's own currency.",
+  "door": ["money.tsx"],
+  "needs": ["ui/arc", "ui/format", "ui/i18n", "ui/region"],
+  "versions": [
+    {"n":1,"on":"2026-11-15","what":"Type a sum with its marks set for you","at":"b7fc184ef82","seal":"0d93fc2600a3657e"},
+    {"n":2,"on":"2026-12-23","what":"Any currency, with or without small coins","why":"The kit is used in more than one country","at":"c8006e94ff0","seal":"f271026ae94c6d55"}
+  ]
+}

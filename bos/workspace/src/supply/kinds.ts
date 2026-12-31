@@ -1,0 +1,62 @@
+// origin: siso build. The kinds of data Supplier stock keeps (`supply`, `pair`) and the tiny facts the first page needs.
+import { defineModuleKinds, kind } from '../base/kind.ts'
+import type { HoldReason } from '../shop-rules/index.ts'
+
+/** One supplier's own list of what they have and what they ask for it (`supply/`): a file somebody put in, or an address that is read each morning.
+ *  What it said the last time it could be read stays, with when that was. Which of our things a line is stands in `Pair`. */
+export interface HeldPrice { id: string; readId: string; code: string; name: string; /** The cost in use. Left out: there is none yet. */ was?: number; /** Its money, where the new one is in another. */ wasCurrency?: string; now: number; currency: string; /** Left out: nothing to measure it against. */ deltaPct?: number; status: 'pending' | 'accepted' | 'kept_old' | 'superseded'; decidedBy?: string; decidedAt?: number
+  /** Why it waits (`shop-rules/price-swing.ts`), and the limit it was measured with, in hundredths of one percent. */ hold?: HoldReason; limit?: number
+  /** Who brought the list in, and whoever stands behind it: who set up the address, or whom the agent works for. Neither may answer it. */ by?: string; fed?: string; at?: number; /** Why it was let through, or not. */ reason?: string }
+export interface Stopped { code: string; name: string; price?: number; currency: string; stoppedSince: number }
+export interface Supply {
+  /** Purchases since the supplier's last read, linked by code. Server only. */
+  reservations?: { code: string; buy: string; at: number }[]
+  originals?: import('./archive.ts').Original[]
+  fileEvent?: { kind: 'supply_file_downloaded' | 'supply_file_mapped'; id: string; by: string; at: number; file: string }
+  priceHoldPct?: number; missingHoldPct?: number; heldPrices?: HeldPrice[]; heldPriceCount?: number; stopped?: Stopped[]
+  id: string; name: string; /** Whose list: the row they are. */ seller: string; way: 'file' | 'link'; url?: string; currency: string; /** Which heading each part of a line stands under, once somebody said so. */ map?: SupplyMap
+  /** It only says prices, never how many there are. */ prices?: boolean; /** Not looked at any more. */ off?: boolean; /** So many days after it was read it is old. Left out, never. */ days?: number
+  lines: SupplyLine[]; /** When it was last read well. */ read?: number; reads: SupplyRead[]; changes: SupplyChange[]; /** Somebody asked for it to be read now. */ ask?: number; by: string; at: number
+  /** It comes by itself, each morning or whenever it is sent: off until a person switches it on (`supply/hold.ts`). */ daily?: boolean; /** The end of the address it can be sent to, by a mail service or their own machine. */ drop?: string
+  /** Who last set the address it comes from, or is sent to. Server only. */ feedBy?: string; /** What came last and looked wrong: it changes nothing until somebody says so. */ held?: SupplyHeld; /** How its lines become things of ours: the price, and whether their pictures may be used (`supply/make.ts`). */ makes?: SupplyMakes }
+export interface SupplyHeld { id: string; at: number; by: string; lines: SupplyLine[]; map: SupplyMap; currency: string; file?: string; odd?: number; prices?: true }
+/** Their price and so much on top, in hundredths of one percent and in cents, then up to the next price that ends so: 90 is 4.90. */
+export interface SupplyMakes { percent?: number; plus?: number; end?: number; pictures?: true }
+export type SupplyPart = 'code' | 'name' | 'bars' | 'model' | 'brand' | 'group' | 'colour' | 'size' | 'unit' | 'pack' | 'left' | 'state' | 'price' | 'sell' | 'due' | 'note' | 'picture' | 'video' | 'link' | 'origin' | 'warranty'
+export type SupplyMap = Partial<Record<SupplyPart, string>>
+/** `left` how many they have, when they say a number; `has`, when they only say whether; `said`, their own words for it. Prices are in whole cents of the list. */
+export interface SupplyLine { seenAt?: number; code: string; name: string; bars?: string; model?: string; brand?: string; group?: string; colour?: string; size?: string; unit?: string; pack?: number; left?: number; has?: boolean; said?: string; price?: number; sell?: number; due?: string; note?: string; /** Where their picture of it stands. */ picture?: string; section?: string; video?: string; link?: string; origin?: string; warranty?: string; /** Their code, where several colours have the same one: `code` has the colour behind it then. */ of?: string; /** The same code in the same colour stood there again, and said something else. */ twice?: true }
+export interface SupplyRead { fileId?: string; replaceList?: boolean; id: string; at: number; by: string; many: number; file?: string; /** Lines that could not be read whole. */ odd?: number; wrong?: string; /** It was held, and somebody has answered it. */ no?: true }
+export interface SupplyChange { id: string; at: number; code: string; name: string; what: 'new' | 'gone' | 'back' | 'out' | 'left' | 'price' | 'due'; was?: number | string; now?: number | string }
+export interface Pair { id: string; seller: string; code: string; steps: PairStep[]; by: string; at: number }
+/** `held`: it is this thing. `kept`: looked at again, and it is. `refused`: it is not. `off`: no longer. `how` and `score` say what it was taken on. `batch` groups one bulk run so it can be undone together. */
+export interface PairStep { id: string; to: 'held' | 'kept' | 'refused' | 'off'; row: string; by: string; at: number; how?: 'hand' | 'barcode' | 'model' | 'code' | 'name'; score?: number; /** What was wrong about it. */ why?: ('colour' | 'size' | 'kind' | 'model' | 'brand')[]; batch?: string; note?: string; undoes?: string }
+
+export const supply = defineModuleKinds({
+  id: 'supply',
+  source: ({ get, raw }) => ({
+    supplierShortage: () => get('/modules/supply/shortage'),
+    supplierFiles: (body) => raw('/modules/supply/files', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
+    supplierMatches: (body) => raw('/modules/supply/matches', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
+  }),
+  page: { group: 'shelf', after: 'buying' },
+  kinds: {
+    supply: kind<Supply>('rows'),
+    pair: kind<Pair>('rows'),
+  },
+})
+
+declare module '../base/kind.ts' {
+  interface HouseFields {
+    /** What we have none of is sold while a supplier has it, by their list of today (`supply/sells.ts`). Off unless somebody says so. */ sellsTheirs?: true
+    /** How many days recent supplier matches stay in the quick-undo list (`supply/bulk.ts`). Default 7. */ matchRecentDays?: number
+  }
+  interface RowFields {
+    /** Sold while only a supplier has it, or never: said on the product, and it beats every rule (`supply/sells.ts`). */ theirs?: 'always' | 'never'
+  }
+  interface SourceFields {
+    supplierShortage?(): Promise<{ order: string; row: string; n: number }[]>
+    supplierFiles?(body: object): Promise<Response>
+    supplierMatches?(body: object): Promise<Response>
+  }
+}

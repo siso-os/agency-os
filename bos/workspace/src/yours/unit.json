@@ -1,0 +1,12 @@
+{
+  "id": "yours",
+  "name": "Make this mine",
+  "what": "Keep personal views, live order questions, Home arrangement and appearance with each person",
+  "door": ["choices.ts", "home.tsx", "index.ts", "queue.tsx", "table-prefs.ts", "use-personal.ts"],
+  "needs": ["base", "calendar", "numbers", "order-rules", "orders", "parts/desk", "parts/ui", "roles"],
+  "versions": [
+    {"n":1,"on":"2026-12-26","what":"Keep personal views, live order questions, Home arrangement and appearance with each person","seal":"d43012bb625d6ff6"},
+    {"n":2,"on":"2026-12-26","what":"Show each pin as a single block, move its choices into one menu and put untimed orders together; Home arranged by its person, inside the one phone look; Home arranged by its person, inside the one phone look","seal":"b6470d28cf7d50e4"},
+    {"n":3,"on":"2026-12-27","what":"Add server-validated per-person saved filters and chosen columns","why":"Filters and column choices persist on the server per person and layer with role defaults","seal":"d4192e481913dd07"}
+  ]
+}

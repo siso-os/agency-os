@@ -1,0 +1,45 @@
+/* origin: siso build (Arc filter-toolbar and search-field looks on the --sys roles). */
+@layer kit {
+.kit-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.kit-toolbar-spacer { flex: 1 1 0; min-width: 0; }
+.kit-search {
+  position: relative; display: flex; align-items: center; gap: 8px; flex: 1 1 190px; max-width: 360px; min-width: 0;
+  min-height: var(--sys-control-md); padding: 0 8px 0 10px; border: 1px solid var(--sys-line-strong);
+  border-radius: var(--sys-radius-control); background: var(--sys-field); box-shadow: var(--sys-shadow-cut); outline: 0 solid transparent;
+  transition: border-color var(--sys-dur-fast) var(--sys-ease-out), outline-width 120ms var(--sys-ease-out);
+}
+.kit-search:hover { border-color: var(--sys-ink-muted); }
+.kit-search:focus-within { border-color: var(--sys-focus); outline: 3px solid var(--sys-band); outline-offset: 0; }
+.kit-search-icon { flex: none; color: var(--sys-ink-muted); }
+/* The field takes the tap over the shell's whole height: the input stretches across it and over its 1 px border (36 px,
+   44 px under 640 px), and the shell keeps its size. */
+.kit-search input { flex: 1; align-self: stretch; box-sizing: border-box; min-width: 0; margin-block: -1px; padding-block: 0; border: 0; outline: 0; background: transparent; color: var(--sys-ink); font: inherit; font-size: var(--sys-text-sm); }
+.kit-search input::placeholder { color: var(--sys-ink-muted); }
+.kit-search input::-webkit-search-cancel-button { display: none; }
+/* The "/" hint takes the field's own type step: at the kit's 12 px it was a fourth size in a band of 13, 15 and 24 px
+   (a partner's point of sale, 15 Nov). */
+.kit-search .kit-search-kbd { font-size: var(--sys-text-sm); }
+.kit-search-clear { display: grid; place-items: center; width: 24px; height: 24px; flex: none; padding: 0; border: 0; border-radius: var(--sys-radius-chip); background: transparent; color: var(--sys-ink-muted); cursor: pointer; }
+.kit-search-clear:hover { background: var(--sys-surface-sunken); color: var(--sys-ink); }
+.kit-search-clear:focus-visible { outline: 2px solid var(--sys-focus); outline-offset: 1px; }
+/* The clear button's room while the field is empty (the "/" hint sits in it): the shell is as wide typed as empty. */
+.kit-search-end { display: grid; place-items: center; flex: none; min-width: 24px; min-height: 24px; }
+@media (max-width: 640px) {
+  /* A row with a search wraps under it (the search takes the whole line), and what follows starts at the left edge: a
+     spacer there was an empty gap before the wrapped buttons. A row with no search keeps it. */
+  .kit-toolbar:has(> .kit-search) > .kit-toolbar-spacer { display: none; }
+  .kit-search { flex-basis: 100%; max-width: none; }
+  .kit-search input { font-size: 16px; }
+  /* 44 px each way for a finger, inside the 44 px shell: it covers the shell's border and its 8 px right padding, and
+     its 10 px clear border keeps the hover square, the focus ring and the X where they were. */
+  .kit-search-clear {
+    box-sizing: border-box; width: 44px; height: 44px; margin: -1px -9px -1px 0;
+    border: 10px solid transparent; border-radius: var(--sys-radius-surface); background-clip: padding-box;
+  }
+  .kit-search-clear:focus-visible { outline-offset: -9px; }
+  /* The phone's clear button is 44 px with 9 px over the shell's padding: 35 px of the row. */
+  .kit-search-end { min-width: 35px; }
+  .kit-search-kbd { display: none; }
+  .kit-search-end:not(:has(.kit-search-clear)) { display: none; }
+}
+}

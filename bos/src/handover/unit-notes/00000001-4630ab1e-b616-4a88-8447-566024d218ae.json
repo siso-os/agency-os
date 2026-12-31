@@ -1,0 +1,1 @@
+{"on":"2026-12-30","what":"The sum in a limit has the size of the box it stands in","why":"It asked for a size that does not exist, so it was drawn as large as a sum that stands alone.","seal":"17e23fa519a87f13","repair":"2e7b53a092198d6b","base":"2e7b53a092198d6b","was":{"handover.css":"be51fd83eec6e68761d88fba2c8e16542473df39fc23c1e6d337f800f55f13b8"}}

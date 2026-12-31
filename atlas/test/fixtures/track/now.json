@@ -1,0 +1,13 @@
+{
+ "at": "2026-11-15T09:58:00Z",
+ "lanes": { "state": "ok", "rows": [
+  { "state": "builder", "name": "catalogue", "text": "the tile catalogue's filters, in review" },
+  { "state": "held", "name": "bookings", "text": "paused until the showroom's hours are known" },
+  { "state": "builder", "text": "a row with no name is left out" }
+ ] },
+ "threads": { "state": "ok", "total": 5, "byState": { "running": 1, "completed": 3, "failed": 1 }, "rows": [
+  { "title": "Catalogue filters", "state": "running", "at": "2026-11-15T09:55:00Z" },
+  { "title": "Bookings calendar", "state": "failed", "at": "2026-11-15T08:10:00Z" }
+ ] },
+ "paperclip": { "state": "not_yet" }
+}

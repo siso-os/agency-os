@@ -1,0 +1,16 @@
+{
+  "id": "parts/loved",
+  "name": "Loved parts",
+  "what": "The parts people remember: menus, dock, top bar, cards for a balance, an aim or news, repeats and countdowns.",
+  "door": ["account-menu.tsx", "catalogue.ts", "demos.tsx", "index.ts", "words.ts"],
+  "needs": ["parts/art", "parts/core", "parts/game", "parts/hooks", "parts/icons", "parts/pictures", "ui/button", "ui/date", "ui/format", "ui/i18n", "ui/input", "ui/kbd", "ui/menu", "ui/region", "ui/segmented-control"],
+  "versions": [
+    {"n":1,"on":"2026-12-23","what":"Cards, a dock, a menu and a top bar","why":"So a page has something to like","at":"29976ee4e99","seal":"ebd2c55462a87866"},
+    {"n":2,"on":"2026-12-24","what":"A bar at the thumb, for a phone","why":"So the workspace feels like an app on a phone","at":"a3c0d6fda58","seal":"15a755d4408db3ee"},
+    {"n":3,"on":"2026-12-24","what":"A cleaner top bar, and tabs that can be swiped","why":"It had to fit more places","at":"d8ae0227af1","seal":"f0181640fc56d6b6"},
+    {"n":4,"on":"2026-12-25","what":"Faces of a team in one row, and a top bar in the colour of the look; Support department switching in the top bar and align balance digits; The open tab's shape stands behind its place again when the letters come late and move the row","why":"For the frame, which became dark again","seal":"9d0ec97030b3bbf2"},
+    {"n":5,"on":"2026-12-26","what":"Use larger marks only for open menus and keep More inside the window and measure again after leaving the phone layout","seal":"963cd2fce50b0e09"},
+    {"n":6,"on":"2026-12-26","what":"The mark and the dot by the place wear the second colour; the menu opens to its own side","why":"The second colour was picked and seen nowhere","seal":"31a58ab844a8323a"},
+    {"n":7,"on":"2026-12-26","what":"Add compact thumb navigation, drawn places, press moves and sheet drag feedback; The first page brings only what it draws","why":"Keep chosen places close and respect reduced motion.","seal":"221a3e289c4d3304"}
+  ]
+}

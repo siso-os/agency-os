@@ -1,0 +1,25 @@
+{
+  "name": "@siso-blocks/sso",
+  "version": "0.3.1",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Block: sign in with the host for the open-source tools beside it (listmonk, Postiz, Paperless-ngx: OIDC; changedetection.io, Mailpit: Caddy forward_auth).",
+  "exports": {
+    ".": "./src/server.ts",
+    "./web": "./web/SsoBridge.tsx"
+  },
+  "dependencies": {
+    "@siso-blocks/host": "0.2.1",
+    "hono": "4.13.16",
+    "pg": "8.23.1"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  }
+}

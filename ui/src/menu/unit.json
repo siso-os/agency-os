@@ -1,0 +1,11 @@
+{
+  "id": "ui/menu",
+  "name": "Menu",
+  "what": "A menu that drops from a button.",
+  "door": ["action-menu.tsx", "menu.tsx"],
+  "needs": [],
+  "versions": [
+    {"n":1,"on":"2026-11-15","what":"A list of things to do under a button","at":"825de25b171","seal":"c8ce49f09bc6f94f"},
+    {"n":2,"on":"2026-12-25","what":"Opens softly, and can turn back half way","seal":"5e80f5ccad2e3bb5"}
+  ]
+}

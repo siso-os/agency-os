@@ -1,0 +1,9 @@
+# The Atlas block's Caddy route, imported inside the host's site block (e.g. import /etc/caddy/blocks/atlas/block.caddy).
+# The api draws the Atlas pages, not the host's web app: /b/atlas, /b/atlas/run, /b/atlas/run/<day> and their files
+# under /b/atlas/assets/. A site block that ends in its web app's fallback (try_files {path} /index.html) answers
+# /b/atlas with that app's own not-found screen unless this route is in it. Caddy runs a handle with a path before a
+# handle with none, so the import can sit anywhere in the site block. The JSON (/api/b/atlas/*) goes with the host's
+# other /api routes.
+handle /b/atlas* {
+	reverse_proxy api:3001
+}

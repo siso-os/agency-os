@@ -1,0 +1,22 @@
+/* The Tailwind theme keys both apps read from the same --sys role (LANE-6-UI.md section 1), made by
+   ui/tools/token-codemod.ts from both apps' keys on 14 Oct 2026: edit it here. Each app's Tailwind entry keeps its own
+   @theme for the rest. */
+@theme inline {
+  --color-info: var(--sys-info);
+  --color-background: var(--sys-canvas);
+  --color-foreground: var(--sys-ink);
+  --color-card: var(--sys-surface);
+  --color-card-foreground: var(--sys-ink);
+  --color-popover: var(--sys-surface-raised);
+  --color-popover-foreground: var(--sys-ink);
+  --color-secondary-foreground: var(--sys-ink);
+  --color-muted-foreground: var(--sys-ink-muted);
+  --color-destructive: var(--sys-crit);
+  --color-border: var(--sys-line);
+  --color-ring: var(--sys-focus);
+  --color-chart-1: var(--sys-series-1);
+  --color-chart-2: var(--sys-series-2);
+  --color-chart-3: var(--sys-series-3);
+  --color-chart-4: var(--sys-series-4);
+  --color-chart-5: var(--sys-series-5);
+}

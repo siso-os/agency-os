@@ -1,0 +1,14 @@
+{
+  "id": "ready",
+  "name": "Start a business",
+  "what": "Businesses that stand ready to try and take: tables, checklists, rows and colours for one trade.",
+  "door": ["at.ts", "here.tsx", "list.ts", "open.ts", "ready.tsx", "table.tsx"],
+  "needs": ["agents", "base", "docs", "fields", "hands", "parts/frame", "parts/pictures", "ui/button", "ui/state-notice", "ui/switch", "ui/toast", "website"],
+  "versions": [
+    {"n":1,"on":"2026-12-23","what":"A wall of businesses to walk into, taken with one press","why":"To see it full before beginning with nothing","at":"c2721e9109e","seal":"96824ba3a5a4dc67"},
+    {"n":2,"on":"2026-12-23","what":"Each arrives with a front page, bookings and first steps","why":"So there is something to show and something to do on the first day","at":"fb9294c4838","seal":"5c2fbdd7fe61c1a1","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":3,"on":"2026-12-25","what":"An empty business is asked one thing: what is your business?","why":"One question is easier than ten","at":"d8ae0227af1","seal":"54caa80dd82c978e","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":4,"on":"2026-12-25","what":"Businesses under drawn covers, and a welcome when one is taken; Repaired empty house detection when optional modules are listed; updated imports after module cuts","why":"The first minute should feel like moving in","seal":"72d2038a8122e6c9","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":5,"on":"2026-12-26","what":"Give each trade a landscape and keep the picture its owner chose; replace realistic example phone fixtures with RFC-safe drama numbers","seal":"12e362b56b265ba2"}
+  ]
+}

@@ -1,0 +1,1 @@
+{"on":"2026-12-30","what":"Reverse selected prices from an existing batch","why":"Check every inverse against the original batch and current price rules","seal":"54072f855f5192d0","base":"27e60d886a03080a","was":{"batch.ts":"0d5e478428f6eb2830f68eeecc839ebec73bf5d1669e5de971636954e29e794a"}}

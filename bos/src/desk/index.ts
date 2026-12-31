@@ -1,0 +1,22 @@
+// origin: siso build. The desk: the parts a screen people work in all day is assembled from. Dense, one job a screen, the work high up,
+// quiet when all is well. Four stand in for the kit's own of the same name: Drawer, TabPanel, Tabs and DataTable know a refusal and a phone.
+// How a screen is made of them: ../../docs/DESK.md. Imported from '@siso-blocks/bos/desk', never through the bank's front door.
+import './screen/dense.css'
+import './screen/print.css'
+import './screen/scroll-rows.css'
+import './screen/stat-band-row.css'
+export { DESK_MESSAGES, deskT, useDeskT, type DeskKey } from './screen/words.ts'
+export { LAYER_MESSAGES } from './screen/layer-words.ts'
+export { LoadFailed, RefusalRegion, RefusalScope, RefusedNotice } from './screen/refusal.tsx'
+export { Failed, type Loadable } from './screen/load.tsx'
+export { Drawer, TabPanel } from './screen/regions.tsx'
+export { ConfirmDialog } from './screen/confirm.tsx'
+export { Tabs } from './screen/tabs.tsx'
+export { DataTable, isRefusal, type DeskColumn, type DeskTableProps } from './screen/data-table.tsx'
+export { setTableOwner, useTableSort, type ColumnFilterState, type TableMemory } from './screen/table-memory.ts'
+export { StatBand } from './screen/stat-band.tsx'
+export { HelpField, HelpNote, PageBarProvider, PageHead, usePageBar, type PageBar } from './screen/page-bar.tsx'
+export { FilterGroup, FilterMenu, MoreMenu, type FilterOption, type MoreItem } from '../parts/more.tsx'
+export { WatchList, WatchRow, type WatchRowProps } from '../parts/watch-list.tsx'
+export { Switch, SwitchRow, type SwitchProps, type SwitchRowProps } from './screen/switch.tsx'
+export * from './parts/index.ts'

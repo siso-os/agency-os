@@ -1,0 +1,1 @@
+{"on":"2026-12-27","what":"Scale Rolling amounts by currency minorDigits","why":"So zero-decimal currencies like VND and JPY are not shown 100x too small on live updates","seal":"44ff53c691a94051","base":"bd23b9be771ffe9e","was":{"today.tsx":"9e50e3309f228e70724da8468e5a2e0d7ce4ba5567dd0a24a3707020da4e2912"}}

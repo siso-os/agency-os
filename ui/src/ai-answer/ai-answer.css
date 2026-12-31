@@ -1,0 +1,75 @@
+/* uihub: easyui:ai-response. An assistant's answer on the --sys roles. Flat: it sits in a chat column, a Widget or a
+   drawer, so it draws no frame of its own; two type sizes (13 the answer, 12 the quiet lines). */
+@layer kit {
+.aa { display: grid; gap: 8px; min-width: 0; font-size: var(--sys-text-sm); line-height: 1.55; color: var(--sys-ink); }
+.aa-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.aa-spark { color: var(--sys-action-ink); }
+.aa-author { font-weight: 600; }
+.aa-quiet { color: var(--sys-ink-muted); font-size: var(--sys-text-xs); }
+.aa-time { margin-left: auto; font-variant-numeric: tabular-nums; }
+.aa-tools { display: grid; gap: 6px; justify-items: start; }
+.aa-chip {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 10px; border: 0; border-radius: 999px;
+  background: var(--sys-surface-sunken); color: var(--sys-ink-muted); font: inherit; font-size: var(--sys-text-xs); cursor: pointer;
+  transition: color 140ms var(--sys-ease-standard);
+}
+.aa-chip:hover { color: var(--sys-ink); }
+.aa-chip:focus-visible { outline: 2px solid var(--sys-focus); outline-offset: 2px; }
+.aa-chevron { transition: transform 180ms var(--sys-ease-standard); }
+.aa-chip[aria-expanded="true"] .aa-chevron { transform: rotate(180deg); }
+.aa-tool-list { display: grid; gap: 2px; margin: 0; padding: 0 0 0 12px; list-style: none; font-size: var(--sys-text-xs); }
+.aa-tool-list li { display: flex; flex-wrap: wrap; gap: 4px 8px; }
+.aa-tool-name { font-family: var(--sys-font-mono); }
+.aa-tool-failed { color: var(--sys-crit-ink); font-weight: 600; }
+.aa-body { min-width: 0; overflow-wrap: anywhere; }
+.aa-body p, .aa-body ul, .aa-body ol { margin: 0 0 8px; }
+.aa-body > :last-child { margin-bottom: 0; }
+.aa-body ul { padding-left: 18px; list-style: disc; }
+.aa-body ol { padding-left: 20px; list-style: decimal; }
+.aa-body li + li { margin-top: 2px; }
+.aa-body strong, .aa-heading { font-weight: 600; }
+.aa-body code { font-family: var(--sys-font-mono); font-size: var(--sys-text-xs); }
+.aa-table { max-width: 100%; margin: 0 0 8px; overflow-x: auto; }
+.aa-table:focus-visible { outline: 2px solid var(--sys-focus); outline-offset: 2px; }
+.aa-table table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.aa-table th, .aa-table td { padding: 6px 12px 6px 0; border-bottom: 1px solid var(--sys-line); text-align: left; vertical-align: top; }
+/* A code (SKU, invoice) stays whole: break only at spaces; a table too wide for a phone scrolls in .aa-table. */
+.aa-table td { overflow-wrap: normal; }
+.aa-table th { color: var(--sys-ink-muted); font-size: var(--sys-text-xs); font-weight: 500; white-space: nowrap; }
+.aa-table tbody tr:last-child td { border-bottom: 0; }
+.aa-table td[data-figure] { text-align: right; white-space: nowrap; }
+.aa-table th:last-child, .aa-table td:last-child { padding-right: 0; }
+.aa-caret { display: inline-block; width: 2px; height: 1.1em; margin-left: 2px; vertical-align: text-bottom; background: var(--sys-action); animation: aa-blink 1s steps(1) infinite; }
+@keyframes aa-blink { 50% { opacity: 0; } }
+/* A word that is new comes up where it will stay: only its strength changes, so the line never moves. */
+.aa-w { animation: aa-settle 170ms var(--sys-ease-out) backwards; }
+@keyframes aa-settle { from { opacity: 0; } }
+.aa-wait { margin: 0; color: var(--sys-ink-muted); }
+.aa-error { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; color: var(--sys-crit-ink); }
+.aa-error p { margin: 0; }
+.aa-link {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 28px; padding: 0 8px; border: 0; border-radius: var(--sys-radius-control);
+  background: transparent; color: var(--sys-action-ink); font: inherit; font-weight: 500; cursor: pointer;
+}
+.aa-link:hover { background: var(--sys-action-tint); }
+.aa-link:focus-visible { outline: 2px solid var(--sys-focus); outline-offset: 1px; }
+.aa-sources { display: grid; gap: 2px; }
+.aa-sources p { margin: 0; }
+.aa-sources ol { margin: 0; padding-left: 20px; list-style: decimal; font-size: var(--sys-text-xs); }
+.aa-sources a { color: var(--sys-action-ink); text-underline-offset: 3px; }
+.aa-actions { display: flex; align-items: center; gap: 2px; }
+.aa-icon {
+  display: inline-grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: var(--sys-radius-control);
+  background: transparent; color: var(--sys-ink-muted); cursor: pointer; transition: background-color 140ms var(--sys-ease-standard), color 140ms var(--sys-ease-standard);
+}
+.aa-icon:hover { background: var(--sys-surface-hover); color: var(--sys-ink); }
+.aa-icon:active { background: var(--sys-surface-sunken); }
+.aa-icon:focus-visible { outline: 2px solid var(--sys-focus); outline-offset: 1px; }
+.aa-icon[aria-pressed="true"] { background: var(--sys-action-tint); color: var(--sys-action-ink); }
+.aa-said { margin-left: 6px; }
+@media (pointer: coarse), (max-width: 640px) { .aa-icon { width: 44px; height: 44px; } .aa-chip, .aa-link { min-height: 44px; } }
+@media (prefers-reduced-motion: reduce) {
+  .aa-caret, .aa-w { animation: none; }
+  .aa-chevron, .aa-chip, .aa-icon { transition: none; }
+}
+}

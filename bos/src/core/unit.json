@@ -1,0 +1,10 @@
+{
+  "id": "parts/core",
+  "name": "Core",
+  "what": "What all parts share: states, words in two languages, days, and the first frame.",
+  "door": ["ai-funding.ts", "entry.ts", "fixtures.ts", "frame.tsx", "i18n.ts", "pause.ts", "say.ts", "types.ts"],
+  "needs": ["parts/access", "parts/account", "parts/ai", "parts/analytics", "parts/backdrops", "parts/boards", "parts/charts", "parts/control", "parts/customers", "parts/docs", "parts/forms", "parts/game", "parts/grid", "parts/handover", "parts/lively", "parts/loved", "parts/money", "parts/moves", "parts/ops", "parts/pages", "parts/people", "parts/profile", "parts/shop", "parts/stock", "parts/together", "ui/button", "ui/format", "ui/i18n", "ui/state-notice"],
+  "versions": [
+    {"n":1,"on":"2026-12-23","what":"States as props: loading, empty, broken, offline, not allowed; Called Agency OS in its words","why":"So no screen has to invent its own","seal":"239bb36be48b01f7"}
+  ]
+}

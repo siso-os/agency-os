@@ -1,0 +1,28 @@
+/* The receipt printer on the counter: what comes out of it, and beside it how. */
+.ws-roll.ws-roll { inline-size: min(54rem, 100dvw - 32px); max-inline-size: none; max-block-size: calc(100dvh - 32px); overflow: auto; }
+.ws-roll-in { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 0 28px; }
+.ws-roll figure { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-content: start; min-inline-size: 0; margin: 0; }
+.ws-roll figcaption, .ws-roll-ways > span, .ws-roll-field > span { color: var(--sys-ink-soft, inherit); }
+.ws-roll-paper { justify-self: center; box-sizing: border-box; max-inline-size: 100%; max-block-size: min(60dvh, 34rem); padding: 14px 10px; border: 1px solid var(--sys-line); background: var(--sys-surface); overflow: auto; }
+/* 58 and 80 mm beside each other look as they do in the hand. */
+.ws-roll-paper[data-paper='58mm'] { inline-size: 17rem; }
+.ws-roll-paper[data-paper='80mm'] { inline-size: 23.5rem; }
+.ws-roll-paper canvas:not([hidden]) { display: block; inline-size: 100%; block-size: auto; }
+.ws-roll-paper pre { margin: 0; font: var(--sys-weight-body) var(--sys-text-xs)/1.5 var(--sys-font-mono); white-space: pre; }
+.ws-roll-paper[data-paper='58mm'] pre { inline-size: 32ch; }
+.ws-roll-paper[data-paper='80mm'] pre { inline-size: 48ch; }
+.ws-roll-paper span[data-middle] { display: block; text-align: center; white-space: pre-wrap; }
+.ws-roll-paper span[data-strong] { font-weight: var(--sys-weight-display); }
+.ws-roll section { display: grid; gap: 14px; align-content: start; min-inline-size: 0; }
+.ws-roll-field { display: grid; gap: 6px; }
+.ws-roll-field select { inline-size: 100%; min-block-size: 44px; }
+.ws-roll-tick { display: flex; align-items: center; gap: 10px; min-block-size: 44px; }
+.ws-roll-note { margin: 0; color: var(--sys-ink-soft, inherit); }
+.ws-roll-ways { display: flex; flex-wrap: wrap; gap: 8px; }
+.ws-roll-ways > span { inline-size: 100%; }
+@media (max-width: 640px) {
+  .ws-roll.ws-roll { inline-size: 100dvw; block-size: 100dvh; max-block-size: none; border-radius: 0; }
+  .ws-roll-in { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  /* So low that every button under it stands on the glass: one that is cut off at the edge is not found. */
+  .ws-roll-paper { max-block-size: 36dvh; }
+}

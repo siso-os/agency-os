@@ -1,0 +1,20 @@
+// origin: siso build. The grounds a page has before it has a photo: six drawings, flat, in the colours of its look. Text only, so the
+// server draws them as well.
+const A = 'var(--sys-action)', mix = (part: number, into = 'var(--sys-surface)') => `color-mix(in oklab, ${A} ${part}%, ${into})`, B = 'light-dark(oklch(.8 .12 var(--look-s2, 70)), oklch(.62 .11 var(--look-s2, 70)))', D = 'light-dark(color-mix(in oklab, var(--sys-action) 62%, #0b0d12), color-mix(in oklab, var(--sys-action) 34%, #0b0d12))', L = 'light-dark(color-mix(in oklab, var(--sys-action) 13%, #fff), color-mix(in oklab, var(--sys-action) 20%, #101218))'
+const each = <T,>(many: number, draw: (n: number) => T) => Array.from({ length: many }, (_, n) => draw(n))
+const wave = (y: number, high: number, wide: number, off: number) => { let d = `M0 ${y}`; for (let x = 0; x < 1200; x += wide) d += ` q${wide / 4} ${(x / wide + off) % 2 ? high : -high} ${wide / 2} 0 t${wide / 2} 0`; return `${d} V800 H0Z` }
+const DRAW: Record<string, () => string> = {
+  hills: () => `<rect width="1200" height="800" fill="${L}"/><circle cx="840" cy="250" r="150" fill="${B}"/><path d="${wave(420, 120, 1200, 0)}" fill="${mix(38)}"/><path d="${wave(540, 90, 800, 1)}" fill="${mix(68)}"/><path d="${wave(660, 70, 1200, 1)}" fill="${D}"/>`,
+  tiles: () => `<rect width="1200" height="800" fill="${mix(20)}"/>${each(24, (n) => { const x = (n % 6) * 200, y = Math.floor(n / 6) * 200, turn = [0, 1, 2, 3, 1, 3, 2, 0, 2, 1, 0, 3][(n * 7 + Math.floor(n / 6)) % 12]!, fill = [A, mix(48), B, D][(n * 5 + Math.floor(n / 6) * 2) % 4]; return `<g transform="translate(${x} ${y}) rotate(${turn * 90} 100 100)">${n % 5 === 3 ? `<circle cx="100" cy="100" r="62" fill="${fill}"/>` : `<path d="M0 0H200A200 200 0 0 1 0 200Z" fill="${fill}"/>`}</g>` }).join('')}`,
+  arcs: () => `<rect width="1200" height="800" fill="${D}"/>${each(7, (n) => `<circle cx="1010" cy="800" r="${880 - n * 124}" fill="${[mix(78), mix(56), B, mix(30), A, L, D][n]}"/>`).join('')}`,
+  sun: () => `<rect width="1200" height="800" fill="${A}"/><circle cx="600" cy="470" r="330" fill="${B}"/>${each(8, (n) => `<rect y="${470 + n * 44}" width="1200" height="${8 + n * 5}" fill="${A}"/>`).join('')}`,
+  leaves: () => `<rect width="1200" height="800" fill="${L}"/>${each(40, (n) => { const x = (n % 8) * 160 - 40, y = Math.floor(n / 8) * 170 - 20; return `<path transform="translate(${x + (Math.floor(n / 8) % 2) * 80} ${y}) rotate(${n % 2 ? 90 : 0} 70 70)" d="M0 140V60A60 60 0 0 1 60 0H140V80A60 60 0 0 1 80 140Z" fill="${[A, mix(46), D, mix(26), B][(n * 3 + Math.floor(n / 8)) % 5]}"/>` }).join('')}`,
+  paper: () => `<rect width="1200" height="800" fill="${mix(28)}"/><path d="M-60 520C160 300 300 640 560 440S900 120 1260 300V860H-60Z" fill="${A}"/><circle cx="260" cy="230" r="170" fill="${B}"/><path d="M620 860C640 600 900 560 1000 420S1200 380 1260 420V860Z" fill="${D}"/><path d="M700 60h300a90 90 0 0 1 0 180H700a90 90 0 0 1 0-180Z" fill="${L}"/>`,
+}
+export const DRAWINGS = Object.keys(DRAW)
+export const drawing = (name = 'hills') => `<svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${(DRAW[name] ?? DRAW.hills!)()}</svg>`
+const icon = (d: string) => `<svg class="ws-o-i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`
+export const ICON = {
+  save: icon('<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>'),
+  on: icon('<path d="M5 12h14M13 6l6 6-6 6"/>'), back: icon('<path d="M19 12H5M11 6l-6 6 6 6"/>'), yes: icon('<path d="M5 12.5l4.5 4.5L19 7.5"/>'), clip: icon('<path d="M20 11.5l-8.2 8a5 5 0 0 1-7-7.1l8.5-8.3a3.4 3.4 0 0 1 4.8 4.8l-8.4 8.2a1.7 1.7 0 0 1-2.4-2.4l7.6-7.4"/>'),
+  phone: icon('<path d="M6 3h3l1.7 4.6-2.2 1.6a12 12 0 0 0 6.3 6.3l1.6-2.2L21 15v3a3 3 0 0 1-3.2 3A16 16 0 0 1 3 6.2 3 3 0 0 1 6 3Z"/>'), pin: icon('<path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.4"/>'), mail: icon('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7.5l8 6 8-6"/>'), days: icon('<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/>') }

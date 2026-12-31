@@ -1,0 +1,20 @@
+/* origin: siso build. Money in đồng: tabular figures so columns line up. */
+@layer kit {
+.kit-money { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.kit-money[data-tone="auto"][data-polarity="neg"] { color: var(--sys-crit-ink); }
+.kit-money[data-tone="auto"][data-polarity="pos"] { color: var(--sys-ok-ink); }
+.kit-money[data-tone="muted"], .kit-money[data-polarity="zero"][data-tone="auto"] { color: var(--sys-ink-muted); }
+.kit-money[data-hidden] { color: var(--sys-ink-muted); letter-spacing: .12em; }
+.kit-money-input { min-width: 0; }
+/* In a row of a table (its label hidden) the field is as tall as the stepper beside it, not the one big amount of a page. */
+.kit-money-input[data-row] { --money-input-height: 36px; --money-input-size: var(--sys-text-sm); --money-input-pad: 0 10px; --money-input-radius: var(--sys-radius-control); --money-input-font: var(--sys-font-body); }
+@media (pointer: coarse) and (max-width: 640px) { .kit-money-input[data-row] { --money-input-height: 44px; --money-input-size: 16px; } }
+/* compact: the height, type and label of a plain Input, so a money box stands in a row beside one. On a phone 44 px for a
+   finger, and 16 px type or iOS zooms the page on focus. The shell is the div after the label. */
+.kit-money-input[data-compact] { --money-input-height: 32px; --money-input-size: var(--sys-text-sm); --money-input-font: var(--sys-font-body); --money-input-weight: 400; }
+@media (max-width: 639.98px) { .kit-money-input[data-compact] { --money-input-height: 44px; --money-input-size: 16px; } }
+.kit-money-input[data-compact] > div > label { margin-bottom: .25rem; color: var(--sys-ink-muted); font-weight: 400; }
+.kit-money-input[data-compact] > div > label + div { padding: 0 10px; border-radius: var(--sys-radius-control); background: color-mix(in oklab, var(--sys-line-strong) 30%, transparent); }
+/* Ours, not Arc's: a money column right-aligns its amounts. `safe` keeps a long amount starting at the left edge, where fit-to-width scales it. */
+.kit-money-input[data-align="end"] > div > label + div > div:first-child { justify-content: safe flex-end; }
+}

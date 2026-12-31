@@ -1,0 +1,105 @@
+/* origin: siso build. The one thing to do now, and all that needs this person after it (./first.tsx, ./asks.tsx).
+     .ws-home-first   the white sheet over the edge of the picture: both stand in it.
+     .ws-first        the one thing: a face, a sentence in large type, why, one button.
+     .ws-heaps        the rest: a heap for each who asks (.ws-heap), its face at the start and its rows beside it; what does not fit in one line (.ws-heap-rest).
+     .ws-needrow          one row of it, on every page that shows one.   .ws-atwork   what agents have in hand. */
+@layer app {
+.ws-home-quiet > .ws-none { max-inline-size: none; padding-block: 0; }
+.ws-hero[data-landscape] > .ws-ground { background: var(--look-deep); }
+.ws-hero[data-landscape] :is(h1, .ws-hero-says) { max-inline-size: 51%; overflow-wrap: anywhere; }
+@media (max-width: 880px) {
+  .ws-hero[data-landscape] > .ws-ground > img { object-position: 69% 50% !important; }
+  .ws-hero[data-landscape] :is(h1, .ws-hero-says) { max-inline-size: 100%; }
+}
+.ws-home-first { position: relative; box-sizing: border-box; inline-size: calc(100% - var(--pad) * 2); max-inline-size: 1320px; margin-inline: auto; margin-block-start: -52px; padding: 26px 28px 14px; border-radius: var(--sys-radius-sheet, 24px); background: var(--sys-surface); box-shadow: 0 0 0 1px var(--sys-line-faint, var(--sys-line)), 0 18px 50px -30px color-mix(in srgb, var(--sys-shade) 40%, transparent); }
+.ws-hero[data-plain] + .ws-home-first { margin-block-start: 0; padding-inline: 0; box-shadow: none; }
+.ws-first { padding-block-end: 12px; } .ws-first-one { display: grid; grid-template-columns: minmax(36px, auto) minmax(0, 1fr) auto; align-items: center; gap: 20px 13px; }
+.ws-first h2 { max-inline-size: 34ch; font-size: var(--sys-text-3xl); font-weight: var(--sys-weight-display); line-height: 1.2; letter-spacing: -.02em; text-wrap: balance; overflow-wrap: anywhere; }
+.ws-first h2 a { color: inherit; text-decoration: none; } .ws-first h2 a:hover { color: var(--sys-action-ink); }
+.ws-first-why { margin-block-start: 6px !important; color: var(--sys-ink-muted); font-size: var(--sys-text-md); text-wrap: pretty; } .ws-first-why a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.ws-first:is([data-rank='harm'], [data-rank='loss']) .ws-first-why, .ws-needrow[data-rank='loss'] small:not(:has(time)), .ws-needrow[data-rank='loss'] small > span { color: var(--sys-crit-ink); font-weight: var(--sys-weight-strong); }
+.ws-first-one > :first-child:not([data-warns]) { justify-items: start; }
+.ws-first[data-calm] { display: flex; align-items: center; gap: 22px; }
+.ws-first-missing { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-block-start: 12px !important; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+.ws-needs, .ws-atwork { margin-block-start: 14px; } .ws-needs > h2, .ws-atwork > h2 { display: flex; align-items: center; gap: 9px; margin-block-end: 4px !important; font-size: var(--sys-text-md); font-weight: var(--sys-weight-display); } .ws-needs > h2 small, .ws-atwork > h2 small { color: var(--sys-ink-muted); font: var(--sys-weight-strong) var(--sys-text-md)/1 var(--sys-font-body); font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.ws-heaps { margin-block-start: 16px; outline: none; } .ws-heaps > h2 { display: flex; align-items: baseline; gap: 9px; margin-block-end: 6px !important; font-size: var(--sys-text-md); font-weight: var(--sys-weight-display); } .ws-heaps > h2 small { color: var(--sys-ink-muted); font: var(--sys-weight-strong) var(--sys-text-md)/1 var(--sys-font-body); font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.ws-heap { display: grid; grid-template-columns: 216px minmax(0, 1fr); gap: 0 20px; padding-block: 6px; border-block-start: var(--hair, 1px solid var(--sys-line)); }
+.ws-heap > header { display: flex; align-items: flex-start; gap: 12px; padding-block: 8px; min-inline-size: 0; } .ws-heap > header > div { min-inline-size: 0; display: grid; justify-items: start; }
+.ws-heap h3 { margin: 0; max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; font-size: var(--sys-text-md); font-weight: var(--sys-weight-display); line-height: 1.3; } .ws-heap > header:not(:has(small)) { align-items: center; } .ws-heap header small { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); font-variant-numeric: tabular-nums; } .ws-heap-all { margin-block-start: 9px; }
+.ws-heap-face { flex: none; display: flex; align-items: center; justify-content: flex-start; inline-size: 40px; } .ws-heap-face[data-many] { inline-size: auto; } .ws-heap-face[data-many] > * + * { margin-inline-start: -12px; } .ws-heap-face[data-many] > * { border-radius: 50%; box-shadow: 0 0 0 2px var(--sys-surface); } .ws-heap header .ws-heap-face[data-many='2'] { inline-size: 48px; } .ws-heap header .ws-heap-face[data-many='3'] { inline-size: 66px; }
+.ws-needrow { position: relative; min-inline-size: 0; } .ws-needrow-in { display: flex; align-items: center; gap: 6px 14px; min-block-size: calc(52px * var(--sys-air, 1)); border-radius: var(--sys-radius-field); }
+.ws-needrow-in > a { flex: 1; min-inline-size: 0; display: flex; align-items: center; gap: 13px; padding-block: 6px; color: inherit; text-decoration: none; } .ws-needrow-in > a > span:last-child { flex: 1; min-inline-size: 0; display: grid; gap: 1px; } .ws-needrow-in > a > .ws-ask-face { flex: none; }
+.ws-needrow-in b, .ws-needrow-in small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ws-needrow-in b { font-weight: var(--sys-weight-strong); } .ws-needrow-in small { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); } .ws-needrow-in > a:hover b { color: var(--sys-action-ink); }
+.ws-needrow-in > strong { flex: none; font-weight: var(--sys-weight-strong); font-variant-numeric: tabular-nums; }
+.ws-needrow-in > time { flex: none; min-inline-size: 86px; text-align: end; } .ws-needrow-in > time, .ws-atwork time { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); font-variant-numeric: tabular-nums; } .ws-needrow-in > time[data-late] { color: var(--sys-crit-ink); }
+.ws-needrow-says { flex: none; display: flex; align-items: center; justify-content: flex-end; gap: 4px; } .ws-heap .ws-needrow-says { min-inline-size: 172px; } .ws-first .ws-needrow-says { gap: 8px; }
+.ws-needrow-says svg { stroke-dasharray: 24; } .ws-needrow-says .ws-turns { stroke-dasharray: none; }
+/* Something they have may be lost: the way out of it is as dark as the words, and never the colour of a brand, which may be the one that says all is well. */
+.ws-first[data-rank='loss'] [data-say='yes']:not([aria-disabled]) { border-color: transparent !important; background: var(--sys-ink) !important; color: var(--sys-surface) !important; } .ws-first[data-rank='loss'] [data-say='yes']:not([aria-disabled]):is(:hover, :active) { background: color-mix(in oklab, var(--sys-ink) 84%, var(--sys-surface)) !important; }
+/* What is being made is not made: the button that was pressed stays grey until it is, in every look. */
+[data-rank='loss'] :is([data-said], .ws-needrow-in):not([data-over]) .ws-needrow-says > [aria-disabled], [data-rank='loss'][data-said] .ws-needrow-says > [data-say] { background: var(--sys-surface-sunken) !important; color: var(--sys-ink) !important; }
+.ws-priority[data-rank='loss'] p { max-inline-size: 76%; } .ws-priority p > svg { display: inline-block; inline-size: 18px; block-size: 18px; margin-inline-end: 8px; vertical-align: -3px; color: oklch(from var(--sys-crit) max(.8, l) min(.13, c) h); } .ws-priority p > small { display: block; margin-block-start: 6px; font-size: var(--sys-text-sm); }
+.ws-priority .ws-needrow-says { justify-content: flex-start; } .ws-priority .ws-needrow-says > button { min-block-size: 48px; padding-inline: 21px; border: 0 !important; border-radius: var(--sys-radius-sheet); box-shadow: none !important; background: var(--sys-sheen) !important; color: var(--ws-night) !important; font-size: var(--sys-text-md); font-weight: var(--sys-weight-display); text-shadow: none; }
+.ws-priority .ws-needrow-says > [aria-disabled] { background: color-mix(in oklab, var(--ws-night) 72%, var(--sys-sheen)) !important; color: var(--sys-sheen) !important; }
+/* Under the finger before it is let go. */
+:is(.ws-needrow, .ws-first) [data-say]:not([aria-disabled]):active { background: var(--sys-action-tint) !important; color: var(--sys-action-ink) !important; transition-duration: 0s !important; }
+[data-said] .ws-needrow-says > [data-say], [data-over] .ws-needrow-says > [data-say] { border-color: transparent !important; background: var(--sys-action-tint) !important; color: var(--sys-action-ink) !important; box-shadow: none !important; cursor: default; } [data-said='no'] .ws-needrow-says > [data-say], .ws-needrow-says > [data-say='no'][aria-disabled] { background: var(--sys-surface-sunken) !important; color: var(--sys-ink) !important; }
+/* Answered: the question steps back, and its place is kept until it has gone. */
+.ws-needrow-in > :is(a, strong, time), .ws-first-one > :not(.ws-needrow-says) { transition: opacity 160ms linear; } :is([data-said], [data-over]) > .ws-needrow-in > :is(a, strong, time), .ws-first-one:is([data-said], [data-over]) > :not(.ws-needrow-says) { opacity: .56; }
+.ws-heap-all[data-spent] { opacity: .4; }
+.ws-needrow-under { display: none; }
+.ws-heap-more, .ws-heap-rest, .ws-needs-all { border: 0; background: none; color: var(--sys-ink-muted); font: var(--sys-weight-strong) var(--sys-text-sm)/1.3 var(--sys-font-body); text-align: start; cursor: pointer; } .ws-heap-more, .ws-needs-all { display: inline-flex; align-items: center; gap: 5px; min-block-size: 36px; padding: 0; } .ws-heap-more svg, .ws-heap-rest svg { inline-size: 16px; block-size: 16px; transition: rotate 160ms var(--sys-ease-out); } .ws-heap-more[aria-expanded='true'] svg { rotate: 180deg; }
+.ws-heap-rest { display: flex; align-items: center; gap: 12px; inline-size: 100%; min-block-size: 52px; padding: 6px 0; border-block-start: var(--hair, 1px solid var(--sys-line)); font-weight: var(--sys-weight-body); } .ws-heap-rest > span:nth-child(2) { flex: 1; min-inline-size: 0; } .ws-heap-rest b { color: var(--sys-ink); font-weight: var(--sys-weight-strong); } .ws-heap-rest i { flex: none; display: inline-flex; align-items: center; gap: 5px; font-style: normal; font-weight: var(--sys-weight-strong); }
+:is(.ws-heap-more, .ws-heap-rest, .ws-needs-all):hover, .ws-heap-rest:hover b { color: var(--sys-action-ink); }
+:is(.ws-heap-more, .ws-heap-rest, .ws-needs-all, .ws-needrow-in > a):focus-visible { outline: 2px solid var(--sys-focus); outline-offset: 2px; border-radius: var(--sys-radius-field); }
+.ws-first-edge { z-index: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  :is(.ws-needrow, .ws-first) [data-say] { transition: background-color 80ms linear, color 80ms linear, opacity 120ms linear; }
+  [data-over] > .ws-needrow-in [data-say] svg, .ws-first-one[data-over] [data-say] svg { animation: ws-tick 160ms var(--sys-ease-out); } @keyframes ws-tick { from { stroke-dashoffset: 24; } }
+}
+/* A row with nobody beside it: My day, the bell. */
+.ws-needs ul { margin: 0; padding: 0; list-style: none; } .ws-needrow-alone { border-block-start: var(--hair, 1px solid var(--sys-line)); } .ws-needrow-alone .ws-needrow-in { min-block-size: calc(60px * var(--sys-air, 1)); }
+.ws-atwork { padding-block-start: 10px; } .ws-atwork a { display: flex; align-items: center; gap: 12px; min-block-size: 44px; color: var(--sys-ink-muted); text-decoration: none; } .ws-atwork a:hover b { color: var(--sys-action-ink); } .ws-atwork b { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--sys-weight-body); color: var(--sys-ink); }
+/* The first line never comes from see-through: a movement begins only with the browser's next whole picture, and until then it would be an empty place. */
+@media (prefers-reduced-motion: no-preference) { .ws-turns { animation: ws-turns 900ms linear infinite; } @keyframes ws-turns { to { rotate: 360deg; } } .ws-first-one[data-next] { animation: ws-first-up 240ms var(--sys-ease-out); } @keyframes ws-first-up { from { transform: translateY(14px); } } }
+@media (max-width: 767.98px) {
+  .ws-hero:has(+ .ws-home-first) { min-block-size: 0; } .ws-hero:has(+ .ws-home-first) > div { padding-block: 14px 48px; } .ws-hero:has(+ .ws-home-first) h1 { margin-block: 4px 12px !important; } .ws-hero:has(+ .ws-home-first) .ws-hero-says { margin-block-start: 10px !important; }
+  .ws-home-first { inline-size: calc(100% - 24px); margin-block-start: -34px; padding: 14px 16px 8px; border-radius: var(--sys-radius-panel); }
+  .ws-first { padding-block-end: 8px; } .ws-first-one { grid-template-columns: minmax(0, 1fr) auto; gap: 10px 14px; } .ws-first-one > :first-child:not(:has(img)) { display: none; } .ws-first-one > :first-child:has(img) { grid-column: 1 / -1; } .ws-first h2 { font-size: var(--sys-text-2xl); } .ws-first-one > :last-child { min-block-size: 44px; }
+  .ws-first-one > .ws-needrow-says { grid-column: 1 / -1; justify-content: stretch; } .ws-first-one > .ws-needrow-says > * { flex: 1; min-block-size: 44px; }
+  .ws-heaps { margin-block-start: 10px; }
+}
+/* Wherever there is less room than a hand and a half: a phone, the bell, a card. One line of answers under the thumb, and a row that can be pushed. */
+.ws-heaps, .ws-needs ul { container: asks / inline-size; }
+/* On a tablet whoever asks stands above what they ask, and the words take a second line before they are cut. */
+@container asks (max-width: 860px) {
+  .ws-heap { grid-template-columns: minmax(0, 1fr); padding-block: 8px 10px; } .ws-heap > header { align-items: center; padding-block: 4px 2px; } .ws-heap > header > div { flex: 1; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 10px; } .ws-heap header small { grid-column: 1; } .ws-heap-all { grid-column: 2; grid-row: 1 / span 2; margin: 0; min-block-size: 40px; }
+  .ws-needrow-in b { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+}
+@container asks (max-width: 620px) {
+  .ws-needrow-in { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 10px; padding-block: 5px; background: var(--sys-surface); transform: translateX(var(--by, 0)); } .ws-needrow-in > a { padding-block: 4px; } .ws-needrow-in b { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .ws-needrow-in small { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 18px; } .ws-needrow-in small > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; min-inline-size: 0; overflow: hidden; white-space: normal; text-wrap: pretty; } .ws-needrow-in small :is(strong, time) { flex: none; } .ws-needrow-in small > strong { color: var(--sys-ink); font-weight: var(--sys-weight-strong); font-variant-numeric: tabular-nums; } .ws-needrow-in small > time { font-variant-numeric: tabular-nums; } .ws-needrow-in small > * + time { position: relative; } .ws-needrow-in small > * + time::before { content: '·'; position: absolute; inset-inline-start: -11px; } .ws-needrow-in small > time[data-late] { color: var(--sys-crit-ink); }
+  /* A sum with words to it: the words get a line of their own, or the one that says who is late is cut before it says so. */
+  .ws-needrow-in small > strong + span { order: 1; flex: 1 0 100%; }
+  /* A long answer goes under the words, never over them: beside them only while they keep 200 px. */
+  :is(.ws-needs, .ws-bell-all) .ws-needrow:not([data-rank='loss']) > .ws-needrow-in { display: flex; flex-wrap: wrap; } :is(.ws-needs, .ws-bell-all) .ws-needrow:not([data-rank='loss']) > .ws-needrow-in > a { flex: 1 1 200px; } :is(.ws-needs, .ws-bell-all) .ws-needrow:not([data-rank='loss']) > .ws-needrow-in > .ws-needrow-says { flex: none; margin-inline-start: auto; }
+  /* What is at stake is said in whole lines, with its button under them. */
+  .ws-needrow[data-rank='loss'] > .ws-needrow-in { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-block-end: 12px; }
+  .ws-heap .ws-needrow-says, .ws-needrow-says { grid-column: 2; min-inline-size: 0; gap: 2px; } .ws-needrow-says > * { min-block-size: 44px; } .ws-needrow [data-say='no'] { min-inline-size: 44px; padding-inline: 0; } .ws-needrow [data-say='no'] > span { display: none; } .ws-needrow-says > [data-undo] { padding-inline: 10px; }
+  .ws-needrow[data-rank='loss'] .ws-needrow-says { grid-column: 1; justify-content: flex-start; } .ws-needrow[data-rank='loss'] > .ws-needrow-in:has(> a > .ws-ask-face) > .ws-needrow-says { margin-inline-start: 49px; }
+  .ws-needrow-under { position: absolute; inset: 2px 0; display: flex; justify-content: space-between; align-items: center; padding-inline: 18px; border-radius: var(--sys-radius-field); visibility: hidden; } .ws-needrow-under b { opacity: 0; } .ws-needrow[data-push] .ws-needrow-under { visibility: visible; } .ws-needrow[data-push='on'] .ws-needrow-under { background: var(--sys-action-tint); color: var(--sys-action-ink); } .ws-needrow[data-push='more'] .ws-needrow-under { background: var(--sys-surface-sunken); color: var(--sys-ink); } .ws-needrow[data-push='on'] .ws-needrow-under b:first-child, .ws-needrow[data-push='more'] .ws-needrow-under b + b { opacity: 1; }
+  .ws-needrow[data-push='on'][data-far] .ws-needrow-under { background: var(--sys-action); color: var(--sys-ink-on-action); } .ws-needrow[data-push='more'][data-far] .ws-needrow-under { background: var(--sys-ink); color: var(--sys-surface); } .ws-needrow[data-home] .ws-needrow-in { transition: transform 220ms var(--sys-ease-out); }
+  .ws-heap-more, .ws-heap-rest { min-block-size: 44px; } .ws-heap-rest > i { font-size: 0; gap: 0; }
+}
+/* What is on now, in Today: its coloured box reaches 10 px further out on both sides, and all that stands in it stays on the lines of the other rows. */
+[data-horizon='home'] .ws-day-list li[data-on] { padding-inline: 10px; }
+[data-horizon='home'] .ws-day-list li[data-on] + li a, [data-horizon='home'] .ws-day-list li + li[data-on] a { border-block-start-color: transparent; }
+}
+
+@layer app {
+.ws-need-choices { display: flex; flex-wrap: wrap; gap: 6px; padding-block-end: 10px; }
+.ws-need-choices a { display: inline-flex; align-items: center; justify-content: center; padding-inline: 10px; min-block-size: 34px; border: 1px solid var(--sys-line-strong); border-radius: var(--sys-radius-control); color: var(--sys-ink); font-weight: var(--sys-weight-strong); font-size: var(--sys-text-sm); text-decoration: none; }
+.ws-need-choices a:hover, .ws-need-choices a:focus-visible { background: var(--sys-action-tint); color: var(--sys-action-ink); }
+.ws-needrow:has(.ws-need-choices) .ws-needrow-in b { white-space: normal; overflow-wrap: anywhere; }
+@media (max-width: 620px) { .ws-need-choices a { flex: 1 1 auto; min-block-size: 44px; } }
+}

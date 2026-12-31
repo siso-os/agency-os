@@ -1,0 +1,5 @@
+/* origin: siso build. Hides Arc number-field's head row (label + limit note) visually when the label is hidden. */
+@layer kit {
+.kit-qty { min-width: 0; }
+.kit-qty[data-hide-label] > div > :first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}

@@ -1,0 +1,8 @@
+import '../workspace/src/goods/specs.test.ts'
+import '../workspace/src/goods/offers.test.ts'
+import '../workspace/src/goods/matrix.test.ts'
+import '../workspace/src/goods/gaps.test.ts'
+import '../workspace/src/goods/spec-write.test.ts'
+import '../workspace/src/goods/runs.test.ts'
+import '../workspace/src/goods/runs-server.test.ts'
+import '../workspace/src/goods/split.test.ts'

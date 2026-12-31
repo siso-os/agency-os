@@ -1,0 +1,10 @@
+{
+  "id": "parts/profile",
+  "name": "Profiles",
+  "what": "A person's page, the directory, teams, who leads whom, and changing one's photo.",
+  "door": ["catalogue.ts", "demos.tsx", "index.ts", "words.ts"],
+  "needs": ["parts/art", "parts/core", "parts/game", "parts/hooks", "ui/button", "ui/data-table", "ui/dialog", "ui/field", "ui/format", "ui/hover-card", "ui/i18n", "ui/input", "ui/region", "ui/save-bar", "ui/segmented-control", "ui/textarea", "ui/timeline", "ui/toolbar"],
+  "versions": [
+    {"n":1,"on":"2026-12-23","what":"Seven parts for who somebody is; Hid file picker inputs inside the photo editor; Called Agency OS in its words; replace realistic example phone fixtures with RFC-safe drama numbers","why":"So a team can find each other","seal":"77adfa8fb2d1d2fe"}
+  ]
+}

@@ -1,0 +1,16 @@
+@layer app {
+.ws-message-work { display: grid; gap: 3px; min-inline-size: 0; margin-block-start: 4px; }
+.ws-message-work :is(a, button), .ws-task-source > a:first-child { display: inline-flex; align-items: center; gap: 7px; justify-self: start; min-block-size: 32px; border: 0; padding: 0; background: none; cursor: pointer; color: var(--sys-action-mark); text-decoration: none; font-size: var(--sys-text-sm); overflow-wrap: anywhere; }
+.ws-message-work :is(a, button):hover, .ws-task-source > a:first-child:hover { text-decoration: underline; }
+.ws-message-work svg, .ws-task-source > a:first-child svg { flex: none; width: 16px; height: 16px; }
+.ws-message-work [data-done] { color: var(--sys-ink-muted); }
+.ws-message-work [data-done] svg { color: var(--sys-ok-ink); }
+li > div:has(> .ws-message-work) { flex-wrap: wrap; }
+li > div > .ws-message-work { order: 2; flex-basis: 100%; }
+.ws-task-source { padding: 12px 14px; margin: 8px 0; border-radius: var(--sys-radius-field); background: var(--sys-surface-sunken); }
+.ws-task-source[data-still] { margin-block-start: 0; }
+.ws-task-source[data-still] blockquote { max-block-size: 5lh; overflow-y: auto; color: var(--sys-ink-muted); }
+.ws-task-source[data-still] img { max-block-size: 88px; inline-size: auto; }
+.ws-task-source blockquote { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }
+.ws-task-source img { max-inline-size: 100%; max-block-size: 210px; border-radius: var(--sys-radius-control); }
+}

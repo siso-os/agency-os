@@ -1,0 +1,1 @@
+{"on":"2026-12-27","what":"Query binned rows directly from SQLite during recycle-bin indexing","why":"Avoid materializing every row into memory at startup","seal":"1876ec66efe8cead","base":"be7d4ebdf14ae814","was":{"recovery.ts":"1150e241f7ce77072e4b543acfa46948f74ce2ad561729f25d88a0e2ecb9835f"}}

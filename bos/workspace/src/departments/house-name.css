@@ -1,0 +1,43 @@
+/* origin: siso build. The business in the top edge: the switcher's button, and what stands in its place until the switcher has come. */
+@layer app {
+  .dp-switch-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-block-size: 36px;
+    max-inline-size: 220px;
+    padding: 4px 10px 4px 4px;
+    border: 0;
+    border-radius: var(--sys-radius-field);
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  .dp-switch-btn:hover { background: color-mix(in oklab, currentColor 10%, transparent); }
+  .dp-switch-btn:focus-visible { outline: 2px solid var(--sys-focus); outline-offset: 2px; }
+  .dp-switch-icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    inline-size: 28px;
+    block-size: 28px;
+    border-radius: var(--sys-radius-control);
+    background: color-mix(in oklab, currentColor 12%, transparent);
+  }
+  .dp-switch-word { flex: none; display: grid; place-items: center; block-size: 28px; padding-inline: 4px 2px; }
+  .dp-switch-label {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: var(--sys-weight-display);
+  }
+  .dp-switch-chev {
+    flex: none;
+    inline-size: 14px;
+    block-size: 14px;
+    opacity: 0.72;
+  }
+  @container bos-notch (max-width: 560px) { .dp-switch-btn { min-block-size: 44px; } }
+}

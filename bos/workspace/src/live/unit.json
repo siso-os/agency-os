@@ -1,0 +1,12 @@
+{
+  "id": "live",
+  "name": "Who is here",
+  "what": "Who else, person or agent, is on the same page at this moment, and what they are working on.",
+  "door": ["again.tsx", "api.ts", "here.tsx", "lamp.ts", "live.ts", "marks.tsx", "round.tsx"],
+  "needs": ["agents", "base", "bell", "desk", "docs", "fields", "parts/art", "parts/hooks", "server", "settings", "stickers", "talk", "ui/button", "voice"],
+  "versions": [
+    {"n":1,"on":"2026-12-23","what":"See everybody, and every agent, where they are working","why":"So two people do not change the same thing without knowing","at":"0d1c6fc65a1","seal":"0bf13cab449d947d"},
+    {"n":2,"on":"2026-12-24","what":"Come in again without losing what was typed","why":"Being signed out should cost nobody their work","at":"62f2d88d219","seal":"837425e8549f3b10"},
+    {"n":3,"on":"2026-12-25","what":"One scale of sizes and our own two-tone icons, by day and by night; Switched helper imports to lighter door files; updated imports after module cuts","why":"To keep late helpers off the first page","seal":"a05a3bc1abcde514"}
+  ]
+}

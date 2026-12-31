@@ -1,0 +1,15 @@
+/* Inline save status for long-typing editors and record fields. */
+@layer app {
+  .ws-save-state { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 2px 8px; border-radius: 99px; font-size: var(--sys-text-xs); line-height: 1.4; max-inline-size: 100%; }
+  .ws-save-state[data-state="saving"] { padding-inline: 0; color: var(--sys-ink-muted); }
+  .ws-save-state[data-state="retrying"] { background: var(--sys-warn-tint); color: var(--sys-warn-ink); }
+  .ws-save-state[data-state="failed"] { background: var(--sys-crit-tint); color: var(--sys-crit-ink); }
+  .ws-save-state > svg { flex: none; }
+  .ws-save-state > span { min-inline-size: 0; overflow-wrap: anywhere; }
+  .ws-save-state > button { display: inline-flex; align-items: center; gap: 4px; min-block-size: 26px; padding: 2px 8px; border: 1px solid currentColor; border-radius: 99px; background: transparent; color: inherit; font: inherit; font-weight: var(--sys-weight-strong); cursor: pointer; }
+  .ws-save-state > button:hover { background: color-mix(in oklab, currentColor 12%, transparent); }
+  .ws-save-state > button:focus-visible { outline: 2px solid var(--sys-focus); outline-offset: 2px; }
+  @media (max-width: 767.98px) {
+    .ws-save-state > button { min-block-size: 36px; padding-inline: 10px; }
+  }
+}

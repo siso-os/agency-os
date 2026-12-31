@@ -1,0 +1,1 @@
+{"on":"2026-12-30","what":"A finished sale no longer says that the invoice service did not answer before anybody asked it","why":"The line stood on every finished sale of a shop that corrects sold invoices, and frightened its staff","seal":"24e24dfea88d3186","base":"e44d5278d3875f9d","was":{"sold.tsx":"cd79890b484e35d960363d49406ba4c4da81b54c2e35ef2a6b93becebf5e2123"}}

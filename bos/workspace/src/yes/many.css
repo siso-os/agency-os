@@ -1,0 +1,7 @@
+/* origin: siso build. Several answers in one go: a row each on the bare sheet. */
+@layer app {
+  .ym-form { display: grid; align-content: start; gap: 16px; } .ym-form ul { margin: 0; padding: 0; list-style: none; } .ym-form li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px 14px; padding-block: 16px; border-block-end: var(--hair); } .ym-form li > :is(input, p, .kit-input) { grid-column: 1 / -1; }
+  .ym-form b { display: block; font-weight: var(--sys-weight-display); font-size: var(--sys-text-md); line-height: 1.35; } .ym-form small { display: block; margin-block-start: 2px; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+  .ym-form p { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--sys-ink-muted); line-height: 1.45; } .ym-form p > svg { flex: none; inline-size: 16px; color: var(--sys-ok-ink); } .ym-form p:is([data-is='moved'], [data-is='stuck']) { color: var(--sys-warn-ink); } .ym-form > .ws-quiet { justify-self: start; }
+  @media (max-width: 640px) { .ym-form li { grid-template-columns: minmax(0, 1fr); } .ym-form input:not([type='radio']) { min-block-size: 44px; font-size: 16px; } .ym-form > .ws-quiet { min-block-size: 44px; } }
+}

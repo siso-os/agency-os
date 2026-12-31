@@ -1,0 +1,58 @@
+/* origin: workspace. Only the new controls and queue layouts. */
+@layer app {
+  .ws-personal-piece { min-inline-size: 0; margin: 20px auto; inline-size: 100%; }
+  .ws-home > .ws-personal-piece { inline-size: calc(100% - var(--pad) * 2); max-inline-size: 1320px; }
+  .ws-personal-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .ws-personal-tools[data-inline] { margin-inline-start: auto; flex-wrap: nowrap; }
+  .ws-personal-icon { inline-size: var(--sys-control-md); min-inline-size: var(--sys-control-md); padding-inline: 0; justify-content: center; }
+  @media (max-width: 1180px) { .ws-personal-tools[data-inline] { margin-inline-start: 0; } }
+  .ws-personal-tools > :is(h3, span) { margin: 0; margin-inline-end: auto; overflow-wrap: anywhere; }
+  .ws-personal-form, .ws-personal-queue { display: grid; min-inline-size: 0; gap: 14px; }
+  .ws-personal-form { grid-template-columns: minmax(0, 1fr); overflow: auto; max-block-size: min(62dvh, calc(100dvh - 190px)); overflow-wrap: anywhere; padding: 3px; }
+  .ws-personal-form > label { display: grid; gap: 6px; }
+  .ws-personal-form :is(select, input) { font-size: 16px; min-inline-size: 0; inline-size: 100%; color: inherit; background: var(--sys-surface-sunken); border-radius: var(--sys-radius-control); min-block-size: 44px; padding-inline: 10px; }
+  .ws-personal-board { min-inline-size: 0; display: flex; flex-direction: column; }
+  .ws-personal-board > div { display: flex; align-items: center; block-size: 56px; border-block-end: 1px solid var(--sys-line); }
+  .ws-personal-board > div[data-held] { background: var(--sys-surface-sunken); }
+  .ws-personal-board button:first-child { flex: 1; min-inline-size: 0; text-align: start; display: flex; gap: 8px; align-items: center; touch-action: none; cursor: grab; }
+  .ws-personal-board button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ws-personal-board button { min-block-size: 44px; min-inline-size: 44px; }
+  .ws-personal-board button > svg { flex: none; }
+  .ws-personal-greeting { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  @media (max-width: 520px) {
+    .ws-hero .ws-personal-greeting h1 { font-size: clamp(24px, 7vi, 32px); }
+  }
+  .ws-personal-fold > summary { display: flex; align-items: center; gap: 8px; list-style: none; cursor: pointer; } .ws-personal-fold > summary::-webkit-details-marker { display: none; }
+  .ws-personal-fold > summary > svg { flex: none; inline-size: 16px; block-size: 16px; transition: rotate 120ms; } .ws-personal-fold[open] > summary > svg { rotate: 90deg; } @media (prefers-reduced-motion: reduce) { .ws-personal-fold > summary > svg { transition: none; } }
+  .ws-personal-tools h3 { font-size: var(--sys-text-xl); font-weight: var(--sys-weight-display); line-height: 1.3; flex: 1; min-inline-size: 0; }
+  .ws-personal-tools h3 small { font-size: var(--sys-text-md); color: var(--sys-ink-muted); margin-inline-start: 6px; }
+  .ws-personal-records { display: grid; list-style: none; gap: 12px; margin: 0; padding: 0; }
+  .ws-personal-records[data-view=tickets] { grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); }
+  .ws-personal-record { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'time what' 'who what' 'state state' 'next next'; align-items: center; gap: 10px; padding: 16px; min-inline-size: 0; border: 1px solid var(--sys-line); border-radius: var(--sys-radius-panel); }
+  .ws-personal-record[data-selected] { outline: 2px solid var(--sys-action-ink); }
+  .ws-personal-record time { grid-area: time; font-weight: var(--sys-weight-display); font-size: var(--sys-text-xl); font-variant-numeric: tabular-nums; }
+  .ws-personal-record time small, .ws-personal-state .ws-sale-n { font-weight: var(--sys-weight-body); font-size: var(--sys-text-sm); color: var(--sys-ink-muted); }
+  .ws-personal-who { grid-area: who; display: flex; align-items: center; min-inline-size: 0; }
+  .ws-personal-who > button { min-inline-size: 0; text-align: start; overflow-wrap: anywhere; }
+  .ws-personal-who > label { display: grid; place-items: center; min-inline-size: 44px; min-block-size: 44px; }
+  .ws-personal-what { grid-area: what; max-inline-size: 88px; overflow: hidden; }
+  .ws-personal-what .ws-sale-words { max-inline-size: 100%; }
+  .ws-personal-what .ws-sale-things > :not(:first-child) { display: none; }
+  .ws-personal-what .ws-sale-things > .gd-pic { inline-size: 88px; }
+  .ws-personal-state { grid-area: state; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: var(--sys-text-sm); }
+  .ws-personal-state .ws-sale-at { min-inline-size: 0; }
+  .ws-personal-state .ws-sale-at small { display: block; }
+  .ws-personal-state .ws-sale-at, .ws-personal-state .ws-sale-at small { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .ws-personal-record .ws-sale-do { grid-area: next; }
+  .ws-personal-records[data-view=timeline] { gap: 0; }
+  [data-view=timeline] .ws-personal-record { grid-template-columns: 6rem minmax(0, 1fr) auto minmax(0, 1fr) auto; grid-template-areas: 'time who what state next'; padding-inline: 0; border-width: 0 0 1px; border-radius: 0; }
+  [data-view=timeline] .ws-personal-what .gd-pic { inline-size: 50px; }
+  [data-view=timeline] time small { display: block; }
+  .ws-personal-now, .ws-personal-untimed { padding-block: 8px; font-weight: var(--sys-weight-display); }
+  .ws-personal-now { display: flex; align-items: center; gap: 8px; color: var(--sys-action-ink); }
+  .ws-personal-now::after { content: ''; flex: 1; block-size: 1px; background: currentColor; }
+  @media (max-width: 960px) {
+    [data-view=timeline] .ws-personal-record { grid-template-columns: 4rem minmax(0, 1fr) auto; grid-template-areas: 'time who what' '. state state' '. next next'; }
+    .ws-personal-record .ws-sale-do button { min-block-size: 44px; }
+  }
+}

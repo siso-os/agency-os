@@ -1,0 +1,13 @@
+/* The kit's classes for a host's Tailwind 4: import this file after `@import "tailwindcss";`, by its path from the
+   host's stylesheet (`@import "../../../blocks/ui/css/sources.css";`). Each @source below is relative to this file,
+   so the lines hold wherever the release sits. Tailwind skips a git-ignored folder unless an @source names that folder
+   itself, and a partner keeps the release in a git-ignored blocks/ folder: naming blocks/ alone finds nothing. So the
+   kit's src and each block's web folder that holds a screen are named one by one. A named folder that is not there (a
+   block the host did not fetch) finds nothing and breaks nothing. A partner's own block is not here: its stylesheet
+   names that block's web folder (../README.md, "Partner versions"). */
+@source "../src";
+@source "../../chat/web";
+@source "../../docs/web";
+@source "../../host/web";
+@source "../../sheets/web";
+@source "../../sso/web";

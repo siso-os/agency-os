@@ -1,0 +1,10 @@
+{
+  "id": "shadow-sync",
+  "name": "Daily shadow sync & parity diff",
+  "what": "Schedule daily side-by-side shadow sync runs with VND-exact bigint parity diff and N-day cutover gating",
+  "door": ["index.ts"],
+  "needs": ["base"],
+  "versions": [
+
+  ]
+}

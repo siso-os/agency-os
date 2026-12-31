@@ -1,0 +1,8 @@
+/* uihub: siso:scan-button */
+@layer kit {
+  .kit-scan-panel { display: grid; gap: 12px; min-width: 0; }
+  .kit-scan-panel video { display: block; width: 100%; max-height: 40vh; aspect-ratio: 4 / 3; object-fit: contain; background: var(--sys-surface-sunken); border-radius: var(--sys-radius-control); }
+  .kit-scan-panel p { margin: 0; font-size: var(--sys-text-sm); }
+  .kit-scan-manual { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+  .kit-scan-manual label { display: grid; gap: 4px; flex: 1 1 180px; font-size: var(--sys-text-sm); }
+}

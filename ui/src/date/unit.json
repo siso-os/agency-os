@@ -1,0 +1,10 @@
+{
+  "id": "ui/date",
+  "name": "Date",
+  "what": "Pick a day, or a span of days.",
+  "door": ["date-box.tsx", "date.tsx", "say-date.ts", "time-box.tsx"],
+  "needs": ["ui/arc", "ui/i18n"],
+  "versions": [
+    {"n":1,"on":"2026-11-15","what":"One day, or from one to another","at":"2a44676c4ca","seal":"61f72630d3892390"}
+  ]
+}

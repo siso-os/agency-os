@@ -1,0 +1,1 @@
+{"on":"2026-12-30","what":"The transfer code of an invoice asks for that invoice and carries its number","why":"It asked for the whole order beside an invoice for half of it, so a customer who paid by the code paid too much","seal":"858a91c2fc4ae28c","base":"997fbd29807c3830","was":{"transfer-qr.tsx":"bc5dbf88ee2a6e31b06f065c99290fdba8cf79764a3c03a9ccd536f5999cf51e"}}

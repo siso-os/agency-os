@@ -1,0 +1,13 @@
+{
+  "id": "chatorder",
+  "name": "Order from a chat",
+  "what": "Writes an order while talking to a customer: who, what, and how it closes.",
+  "door": ["chatorder.tsx"],
+  "needs": ["base", "came", "customers", "doors", "fields", "inbox", "money", "order-rules", "parts/desk", "till", "trade", "ui/button", "ui/input", "ui/quantity", "ui/segmented-control", "ui/status-badge", "ui/textarea", "ui/toast"],
+  "versions": [
+    {"n":1,"on":"2026-12-24","what":"What a customer writes becomes the lines of an order","why":"Many customers order in messages, not in forms","at":"62f2d88d219","seal":"8de0268b9180e553","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":2,"on":"2026-12-25","what":"Name, number, address and wishes read from the talk, as a proposal to take over","why":"So nothing is typed twice","at":"311ad885b35","seal":"8d2f659eacd2d545","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":3,"on":"2026-12-25","what":"One scale of sizes and our own two-tone icons, by day and by night; updated imports after module cuts","why":"So every page looks like part of one app","seal":"a248cd02dcf764af","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":4,"on":"2026-12-27","what":"Fill a customer from chat only for a unique match","why":"A shared number can point to several buyers","seal":"f4d45fbdfc934e6e"}
+  ]
+}

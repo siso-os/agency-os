@@ -1,0 +1,6 @@
+/* origin: siso build. The Haravan page: a few plain facts, one under the other. */
+@layer app {
+  .hrv-facts { display: grid; margin: 0; } .hrv-facts > div { display: grid; gap: 4px; padding-block: 12px; } .hrv-facts > div + div { border-block-start: 1px solid var(--sys-line-faint, var(--sys-line)); }
+  .hrv-facts dt { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); } .hrv-facts dd { margin: 0; overflow-wrap: anywhere; }
+  .hrv-acts { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0 0; }
+}

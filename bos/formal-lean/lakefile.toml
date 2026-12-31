@@ -1,0 +1,12 @@
+name = "agency_rules"
+version = "0.1.0"
+defaultTargets = ["AgencyRules", "compare_rules"]
+
+[[lean_lib]]
+name = "AgencyRules"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_exe]]
+name = "compare_rules"
+root = "CompareMain"
+moreLeanArgs = ["-DwarningAsError=true"]

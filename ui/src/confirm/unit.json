@@ -1,0 +1,10 @@
+{
+  "id": "ui/confirm",
+  "name": "Ask first",
+  "what": "Ask before a step that cannot be taken back.",
+  "door": ["confirm.tsx"],
+  "needs": ["ui/button", "ui/dialog", "ui/format", "ui/i18n", "ui/input", "ui/textarea"],
+  "versions": [
+    {"n":1,"on":"2026-11-15","what":"A question that says what will happen","at":"825de25b171","seal":"9f1d0212b46f81c5"}
+  ]
+}

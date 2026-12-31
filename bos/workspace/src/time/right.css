@@ -1,0 +1,9 @@
+/* origin: siso build. A day put right: a short form, and under the hours that hold what stood before, struck out. */
+@layer app {
+  .tr-form { display: grid; align-content: start; gap: 20px; } .tr-form > footer { display: flex; gap: 10px; } .tr-form p { margin: 0; color: var(--sys-ink-muted); line-height: 1.5; } .tr-form fieldset { margin: 0; padding: 0; border: 0; } .tr-form legend { padding: 0 0 4px; font-size: var(--sys-text-sm); font-weight: var(--sys-weight-strong); }
+  .tr-form fieldset label, .tr-gone { display: flex; align-items: center; gap: 12px; min-block-size: 48px; cursor: pointer; font-variant-numeric: tabular-nums; } .tr-form fieldset label { border-block-end: 1px solid var(--sys-line-faint, var(--sys-line)); } .tr-form fieldset input { inline-size: 18px; block-size: 18px; margin: 0; accent-color: var(--sys-action); }
+  .tr-gone input { inline-size: 18px; block-size: 18px; margin: 0; accent-color: var(--sys-action); }
+  .tr-hours { display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: end; gap: 12px; } .tr-had { display: grid; gap: 6px; }
+  .tr-before { display: block; line-height: 1.45; text-wrap: pretty; font-size: var(--sys-text-sm); color: var(--sys-ink-muted); } .tr-before s { font-variant-numeric: tabular-nums; } .tr-before span { margin-inline-start: 4px; }
+  @media (max-width: 640px) { .tr-hours { grid-template-columns: 1fr 1fr; } .tr-form input:not([type='radio'], [type='checkbox']) { min-block-size: 44px; font-size: 16px; } }
+}

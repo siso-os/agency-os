@@ -1,0 +1,11 @@
+{
+  "id": "ui/command",
+  "name": "Quick search",
+  "what": "Jump to anything by typing: a search over the whole page that opens with a key.",
+  "door": ["arc.tsx"],
+  "needs": ["ui/format", "ui/i18n"],
+  "versions": [
+    {"n":1,"on":"2026-11-15","what":"Search over the page, all with the keyboard","seal":"77a2a55b1fe06ae3"},
+    {"n":2,"on":"2026-12-26","what":"Give pictures in search results their own 28 pixel space","seal":"7662211d135b5b7b"}
+  ]
+}

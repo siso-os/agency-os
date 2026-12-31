@@ -1,0 +1,6 @@
+/* origin: siso build. Beside an order: its parcel, and what a marketplace keeps (./on-order.tsx). The page of an order never loads the styles of Delivery. */
+@layer app {
+  .ws-dlv-with ul { margin: 0 0 8px; padding: 0; list-style: none; } .ws-dlv-with li a { display: grid; min-block-size: 44px; align-content: center; gap: 3px; color: var(--sys-ink); } .ws-dlv-with li a:hover small { color: var(--sys-action-ink); } .ws-dlv-with small { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+  .ws-dlv-with dl { display: grid; gap: 7px; margin: 12px 0 0; } .ws-dlv-with dl > div { display: flex; justify-content: space-between; gap: 16px; } .ws-dlv-with dt { color: var(--sys-ink-muted); } .ws-dlv-with dd { margin: 0; font-variant-numeric: tabular-nums; } .ws-dlv-with [data-all] { padding-block-start: 9px; border-block-start: 1px solid var(--sys-line); font-weight: var(--sys-weight-display); } .ws-dlv-with [data-all] dt { color: inherit; }
+  .ws-dlv-with > p { margin: 0; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+}

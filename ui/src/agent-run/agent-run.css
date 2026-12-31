@@ -1,0 +1,61 @@
+/* uihub: easyui:ai-agent-activity. An agent's run, one line per step on one rail, on the --sys roles. Flat: it sits
+   inside whatever frame holds it (a Widget, a drawer), so nothing here draws a box. */
+@layer kit {
+.ar { display: grid; gap: 8px; min-width: 0; font-size: var(--sys-text-sm); line-height: 1.45; }
+.ar-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.ar-title { font-weight: 600; }
+.ar-count { color: var(--sys-ink-muted); font-size: var(--sys-text-xs); font-variant-numeric: tabular-nums; }
+.ar-tools { display: inline-flex; gap: 2px; margin-left: auto; }
+.ar-link {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 28px; padding: 0 8px; border: 0; border-radius: var(--sys-radius-control);
+  background: transparent; color: var(--sys-action-ink); font: inherit; font-weight: 500; cursor: pointer;
+}
+.ar-link:hover { background: var(--sys-action-tint); }
+.ar-link:focus-visible { outline: 2px solid var(--sys-focus); outline-offset: 1px; }
+.ar-list { margin: 0; padding: 0; list-style: none; }
+.ar-step { position: relative; display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; padding-bottom: 4px; }
+/* The rail: a 1 px line from one mark to the next. */
+.ar-step:not(:last-child)::before { content: ""; position: absolute; left: 10.5px; top: 26px; bottom: -2px; width: 1px; background: var(--sys-line); }
+.ar-mark { display: grid; place-items: center; width: 22px; height: 22px; margin-top: 7px; border-radius: 50%; background: var(--sys-surface-sunken); color: var(--sys-ink-muted); }
+.ar-mark[data-status="done"] { background: var(--sys-ok-tint); color: var(--sys-ok); }
+.ar-mark[data-status="running"] { background: var(--sys-action-tint); color: var(--sys-action-ink); }
+.ar-mark[data-status="failed"] { background: var(--sys-crit-tint); color: var(--sys-crit); }
+.ar-spin { animation: ar-turn 900ms linear infinite; }
+@keyframes ar-turn { to { transform: rotate(360deg); } }
+.ar-main { min-width: 0; }
+.ar-row {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; width: 100%; min-height: 36px; padding: 6px 8px; margin-left: -8px;
+  border: 0; border-radius: var(--sys-radius-control); background: transparent; color: inherit; font: inherit; text-align: left;
+}
+button.ar-row { cursor: pointer; transition: background-color 140ms var(--sys-ease-standard); }
+button.ar-row:hover { background: var(--sys-surface-hover); }
+button.ar-row:focus-visible { outline: 2px solid var(--sys-focus); outline-offset: -2px; }
+.ar-copy { display: grid; min-width: 0; }
+.ar-step-title { font-weight: 500; overflow-wrap: anywhere; }
+.ar-step[data-status="waiting"] .ar-step-title, .ar-step[data-status="skipped"] .ar-step-title { color: var(--sys-ink-muted); font-weight: 400; }
+.ar-step[data-status="failed"] .ar-step-title { color: var(--sys-crit-ink); }
+.ar-detail { color: var(--sys-ink-muted); overflow-wrap: anywhere; }
+.ar-meta { display: inline-flex; align-items: center; gap: 6px; padding-top: 1px; color: var(--sys-ink-muted); font-size: var(--sys-text-xs); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ar-chevron { transition: transform 180ms var(--sys-ease-standard); }
+.ar-step[data-open] .ar-chevron { transform: rotate(180deg); }
+.ar-body { display: grid; gap: 8px; padding: 2px 0 10px; animation: ar-open 180ms var(--sys-ease-out) both; }
+@keyframes ar-open { from { opacity: 0; transform: translateY(-3px); } }
+.ar-block { display: grid; gap: 3px; min-width: 0; }
+.ar-block-label { margin: 0; color: var(--sys-ink-muted); font-size: var(--sys-text-xs); }
+.ar-pre {
+  margin: 0; padding: 8px 10px; border-radius: var(--sys-radius-control); background: var(--sys-surface-sunken);
+  font-family: var(--sys-font-mono); font-size: var(--sys-text-xs); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 16rem; overflow: auto;
+}
+.ar-error { margin: 0; color: var(--sys-crit-ink); }
+.ar-empty { margin: 0; color: var(--sys-ink-muted); }
+.ar-skeleton { min-height: 40px; align-items: center; }
+.ar-skeleton span { display: block; border-radius: 6px; background: var(--sys-surface-sunken); animation: ar-wait 1.4s var(--sys-ease-standard) infinite alternate; }
+.ar-skeleton span:first-child { width: 22px; height: 22px; border-radius: 50%; }
+.ar-skeleton span:last-child { height: 12px; width: 60%; }
+@keyframes ar-wait { to { opacity: .55; } }
+@media (pointer: coarse), (max-width: 640px) { .ar-row { min-height: 44px; } .ar-link { min-height: 44px; } }
+@media (prefers-reduced-motion: reduce) {
+  .ar-spin, .ar-skeleton span, .ar-body { animation: none; }
+  .ar-chevron, button.ar-row { transition: none; }
+}
+}

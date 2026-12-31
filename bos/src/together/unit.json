@@ -1,0 +1,10 @@
+{
+  "id": "parts/together",
+  "name": "Working together",
+  "what": "Inbox, calendar, team chat, writing a message, notices, files and a feed, as finished parts.",
+  "door": ["catalogue.ts", "demos.tsx", "index.ts", "shared.tsx", "words.ts"],
+  "needs": ["parts/art", "parts/core", "parts/game", "parts/hooks", "parts/loved", "ui/button", "ui/format", "ui/i18n", "ui/status-badge"],
+  "versions": [
+    {"n":1,"on":"2026-12-23","what":"Seven pages a team works in","why":"These are open all day in any business","at":"29976ee4e99","seal":"cc7e822191fe1e93"}
+  ]
+}

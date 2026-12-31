@@ -1,0 +1,5 @@
+/* origin: siso build. The face of what waits (./face.tsx), as large as it is asked for, wherever it stands. */
+@layer app {
+  .ws-ask-face[data-warns] { background: var(--sys-crit-tint); color: var(--sys-crit-ink); }
+  .ws-ask-face { display: grid; flex: none; place-items: center; inline-size: var(--s); block-size: var(--s); border-radius: 50%; } .ws-ask-face > .gd-pic { inline-size: var(--s); block-size: var(--s); border-radius: calc(var(--s) * .27); }
+}

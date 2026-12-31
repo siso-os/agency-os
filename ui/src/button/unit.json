@@ -1,0 +1,11 @@
+{
+  "id": "ui/button",
+  "name": "Button",
+  "what": "A button: the page's one main action, quieter ones, and icon-only ones.",
+  "door": ["button.tsx"],
+  "needs": [],
+  "versions": [
+    {"n":1,"on":"2026-11-15","what":"One main button, quieter ones, and icons","at":"461f8d47f32","seal":"6facc79bb65da2bc"},
+    {"n":2,"on":"2026-11-16","what":"Tall enough for a thumb on a phone, whatever its size","at":"ad050d293b8","seal":"278585dcaf781f6e"}
+  ]
+}

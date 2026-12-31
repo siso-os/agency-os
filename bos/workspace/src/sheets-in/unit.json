@@ -1,0 +1,11 @@
+{
+  "id": "sheets-in",
+  "name": "Sheets in",
+  "what": "Reading spreadsheets (XLSX/CSV) into workspace tables",
+  "door": ["again.ts", "bring.ts", "into.ts", "shopfile.ts", "study.ts", "xlsx.ts"],
+  "needs": ["base", "fields", "goods", "parts/forms", "parts/money"],
+  "versions": [
+    {"n":1,"on":"2026-12-25","what":"Reading spreadsheets (XLSX/CSV) into workspace tables; updated imports after module cuts; replace realistic example phone fixtures with RFC-safe drama numbers","seal":"b3409ecd367371c0"},
+    {"n":2,"on":"2026-12-27","what":"Read a supplier's joined headings, and keep long numbers whole, each only when asked; Guard table CSV exports using shared formula-safe helper","why":"Prevent spreadsheet formula execution while keeping signed numbers","seal":"2dd5f84f18d865f0"}
+  ]
+}

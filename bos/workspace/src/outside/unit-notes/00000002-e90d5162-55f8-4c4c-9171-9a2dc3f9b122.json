@@ -1,0 +1,1 @@
+{"on":"2026-12-27","what":"Add public HTML renderers for parcel tracking (/d), site-readiness upload (/s), and customer self-service page (/k)","why":"Serve clean allowlisted external views without exposing internal records","seal":"7a1ece14320d5192","base":"63e5a92390ee7c59","was":{"customer-page.ts":null,"parcel.ts":null,"site-check.ts":null}}

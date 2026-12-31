@@ -1,0 +1,19 @@
+{
+  "name":"Common Ground", "logo":"common-ground", "lang":"vi",
+  "colours":{"surface": ["#f8f6e9", "#102d23"], "ink": ["#184635", "#f7f3df"], "action-ink": ["#a53f13", "#ffac73"]},
+  "nav":[{"label":"Thực đơn","target":"menu"},{"label":"Giờ mở cửa","target":"visit"},{"label":"Hỏi đáp","target":"questions"}],
+  "sections":[
+    {"kind":"opening","v":1,"id":"home","plan":"wide","title":"Cà phê sớm.","emphasis":"Bánh còn ấm.",
+      "line":"Từ bảy giờ sáng, mẻ bánh đầu tiên đã ra lò. Ghé ngồi bên cửa sổ, nhìn phố thức dậy.",
+      "action":{"label":"Xem thực đơn","target":"menu"},
+      "photo":{"asset":"ground-milk","alt":"Rót sữa nóng vào tách cà phê bên cửa sổ"},"inset":{"asset":"ground-pastry","alt":"Bánh cuộn bạch đậu khấu vừa ra lò"},"caption":"Bảy giờ sáng, góc quầy quen"},
+    {"kind":"prices","v":1,"id":"menu","title":"Thực đơn sáng","photo":{"asset":"ground-bread","alt":"Ổ bánh mì men tự nhiên trên thớt gỗ"},"rows":[
+      {"label":"Cà phê đen","detail":"30.000 ₫"},{"label":"Bạc xỉu","detail":"38.000 ₫"},{"label":"Cà phê sữa yến mạch","detail":"48.000 ₫"},{"label":"Bánh cuộn bạch đậu khấu","detail":"45.000 ₫"},{"label":"Bánh mì nướng bơ mật ong","detail":"55.000 ₫"}]},
+    {"kind":"hours","v":1,"id":"visit","title":"Ghé quán chơi","place":"Quảng trường Mây Mơ, Thành phố Ví Dụ","photo":{"asset":"ground-front","alt":"Mặt tiền quán dưới tán cây, cửa gỗ mở rộng"},"rows":[{"label":"Thứ Hai đến thứ Sáu","detail":"07:00 – 17:00"},{"label":"Thứ Bảy và Chủ nhật","detail":"08:00 – 18:00"}]},
+    {"kind":"questions","v":1,"id":"questions","title":"Bạn muốn hỏi gì?","rows":[
+      {"label":"Quán có chỗ ngồi ngoài trời không?","detail":"Có một khoảng sân nhỏ dưới bóng cây phía sau quán. Bạn cứ đi thẳng qua quầy bánh nhé."},
+      {"label":"Mình có thể mang theo cốc riêng không?","detail":"Được chứ. Đưa cốc cho chúng mình khi gọi món nhé."},
+      {"label":"Quán có bán bánh mì nguyên ổ không?","detail":"Có, từ tám giờ mỗi sáng cho đến khi hết bánh."}]},
+    {"kind":"closing","v":1,"id":"end","title":"Hẹn bạn sáng mai.","action":{"label":"Lên đầu trang","target":"home"}}
+  ]
+}

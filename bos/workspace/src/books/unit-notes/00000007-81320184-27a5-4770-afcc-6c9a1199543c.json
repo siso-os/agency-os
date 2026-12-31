@@ -1,0 +1,1 @@
+{"on":"2026-12-27","what":"Align prepaid write-off balance with effective date, validate funding bill, and use exact lineSum in papersOf","why":"Prevent erased months and rounding drift","seal":"be287f469963b0c2","repair":"be690db5ec501ae9","base":"be690db5ec501ae9","was":{"prepaid.ts":"6dd6fef3f0c0b25c66e7fb125546ddb5e68fdf2555e00ba3cce79a665ecb38f7"}}

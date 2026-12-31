@@ -1,0 +1,39 @@
+/* origin: a partner's screen, taken over as code and set on the box. The frame buying and suppliers share, on the desk's own parts:
+     .ws-work       beside .dk-page: room under the last row for a button at the foot of a phone.
+     .ws-work-line  beside .dk-tools: from 768 px the line never breaks in two; the search gives way first, then .ws-work-slide scrolls.
+     .ws-sides      two sides of one thing, fact by fact: theirs, ours, and whether they agree. */
+@layer app {
+  .ws-sides { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: var(--sys-text-sm); line-height: 1.35; }
+  .ws-sides :is(th, td) { padding: 9px 10px 9px 0; text-align: left; vertical-align: top; overflow-wrap: anywhere; font-weight: var(--sys-weight-body); }
+  .ws-sides th:first-child { width: 92px; padding-left: 0; color: var(--sys-ink-muted); font-size: var(--sys-text-xs); line-height: 1.6; }
+  .ws-sides :is(th, td).ws-sides-mark { width: 24px; padding-right: 8px; text-align: right; }
+  .ws-sides thead th { color: var(--sys-ink-muted); font-size: var(--sys-text-xs); }
+  .ws-sides tbody { border-top: 1px solid var(--sys-line-faint, var(--sys-line)); }
+  .ws-sides tbody[data-is="off"] { background: var(--sys-crit-tint); }
+  .ws-sides tbody[data-is="off"] :is(th, td) { color: var(--sys-crit-ink); font-weight: var(--sys-weight-display); }
+  .ws-sides .ws-sides-note td { padding-top: 0; color: var(--sys-ink-muted); font-size: var(--sys-text-xs); font-weight: var(--sys-weight-body) !important; }
+  .ws-work-picked { flex-wrap: wrap; }
+  @media (min-width: 768px) {
+    .ws-work-line { flex-wrap: nowrap; }
+    .ws-work-line > * { flex: none; }
+    .ws-work-line > .kit-search { flex: 1 1 200px; min-width: 130px; max-width: 340px; }
+    .ws-work-line > .dk-tools-gap { flex: 1 1 0; }
+    .ws-work-line > .ws-work-slide { flex: 0 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  }
+  /* A tablet beside the side bar: the views take a line of their own, and the name of a row always has room to be read. */
+  @media (min-width: 768px) { .ws-work .kit-dt-table .ws-faced { min-inline-size: 190px; } }
+  @media (min-width: 901px) { .ws-work-thin { display: none; } } /* said under the name only where its own column stepped aside */
+  @media (min-width: 768px) and (max-width: 999.98px) {
+    .ws-work-line { flex-wrap: wrap; } .ws-work-line > .ws-work-slide { flex: 0 0 auto; max-width: 100%; }
+    .ws-work .kit-dt-table .ws-faced { min-inline-size: 158px; gap: 10px; }
+    .ws-work .kit-dt-table :is(th, td) { inline-size: auto !important; padding-inline: 0 10px !important; } .ws-work .kit-dt-table :is(th, td):last-child { padding-inline-end: 0 !important; }
+  }
+  @media (max-width: 767.98px) {
+    .ws-work { padding-bottom: 40px; }
+    .ws-work-foot > .kit-pagehead-actions { position: fixed; inset: auto 0 var(--kit-tabbar-top, 0px); z-index: 20; display: flex; align-items: center; gap: 8px; margin: 0; padding: 8px 12px; border-top: 1px solid var(--sys-line); background: var(--sys-surface); }
+    .ws-work-foot > .kit-pagehead-actions > [data-slot="button"] { flex: 1 1 auto; min-height: 48px; }
+    .ws-work-line > .ws-work-slide { order: 1; flex: 1 1 0; min-width: 0; max-width: none; display: flex; overflow: visible; }
+    .ws-work-line > .ws-work-long, .ws-work-line > .ws-work-slide.ws-work-long { flex: 1 0 100%; min-width: 0; }
+  }
+  [data-jump-hit] { outline: 2px solid var(--sys-focus); outline-offset: 2px; border-radius: var(--sys-radius-surface); }
+}

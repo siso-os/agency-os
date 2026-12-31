@@ -1,0 +1,16 @@
+/* origin: siso build. */
+@layer kit {
+/* align-content: start: in a row beside a taller neighbour the field is stretched, and its label, box and help spread
+   over the extra height; an error line appearing used that space and the box jumped up (16 px on a plan
+   form's cost rate). Its parts stack from the top. */
+.kit-field { display: grid; gap: 6px; min-width: 0; align-content: start; }
+/* A native select is as wide as its longest option: one long name (an account with its role) drew it past the
+   phone's edge, cut by the page. It stays inside its field; the list still opens wide. */
+.kit-field > select { min-width: 0; max-width: 100%; }
+.kit-field-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.kit-field-label { font-size: var(--sys-text-sm); font-weight: 500; color: var(--sys-ink); }
+.kit-field-mark { color: var(--sys-ink-muted); font-weight: 400; font-size: var(--sys-text-xs); }
+.kit-field-help, .kit-field-error { margin: 0; font-size: var(--sys-text-xs); line-height: 1.45; overflow-wrap: anywhere; }
+.kit-field-help { color: var(--sys-ink-muted); }
+.kit-field-error { color: var(--sys-crit-ink); font-weight: 500; }
+}

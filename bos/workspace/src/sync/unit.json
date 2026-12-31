@@ -1,0 +1,10 @@
+{
+  "id": "sync",
+  "name": "Local-first sync & sovereign switchback",
+  "what": "Workspace-wide local-first offline mutation outbox, deterministic conflict resolution, and PDPL 2026 zero-egress switchback verification",
+  "door": ["kept.ts", "left.tsx", "leaving.tsx"],
+  "needs": ["base", "ui/button", "ui/dialog", "ui/toast"],
+  "versions": [
+
+  ]
+}

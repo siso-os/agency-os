@@ -1,0 +1,1 @@
+{"on":"2026-12-27","what":"Use shared --sys-shade and --sys-sheen tokens in CSS","why":"Follow single-file look overrides without changing default pixels","seal":"62080e20a781b244","repair":"b59d542cc68915e4","base":"b59d542cc68915e4","was":{"prices.css":"f8ceab132b8bf6674de34aee4d9979456137bcf57006043a0fd367749767372f"}}

@@ -1,0 +1,8 @@
+{
+  "name": "@siso-blocks/ui-kit",
+  "version": "0.2.1",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "The UI kit: siso.css, siso.js and the page check. The files are added at release; only this file and test/pagecheck.test.ts live here."
+}

@@ -1,0 +1,14 @@
+{
+  "id": "flow",
+  "name": "Cases",
+  "what": "Work that goes from hand to hand through steps: whose turn it is, what is late, and what happened.",
+  "door": ["ready.ts", "late.ts", "from-thread.tsx"],
+  "needs": ["agents", "base", "checks", "hatch", "own", "parts/desk", "parts/hooks", "people", "profit", "ui/button", "ui/format", "ui/i18n", "ui/segmented-control", "ui/state-notice", "ui/switch", "ui/toast", "ui/toolbar"],
+  "versions": [
+    {"n":1,"on":"2026-12-24","what":"Steps written down once, and every case on its way through them","why":"So work does not get lost between two people","at":"fb9294c4838","seal":"8e865a504a2dd17f","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":2,"on":"2026-12-25","what":"A case remembers who had it, and always has somebody next","why":"So it goes on when somebody is away","at":"d8ae0227af1","seal":"2938a9313bf6e308","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":3,"on":"2026-12-25","what":"One scale of sizes and our own two-tone icons, by day and by night; Moved its setup and server files into its own folder; updated imports after module cuts; Shared NotHere state and two-line phone toolbar","why":"So every page looks like part of one app","seal":"d6a6e3977ca94a2e","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":4,"on":"2026-12-27","what":"Pin case decisions to attempts and keep personal answers with the step; Flag older versions, link directly to a case and filter work awaiting approval; Expose scoped case summaries through the existing door","why":"Other pages need status without private data","seal":"5d7ca1d06fc9f6ea"},
+    {"n":5,"on":"2026-12-27","what":"Let a timed step notify a person and hand over overdue work once per attempt; Use the existing approval queue and pin both actions to the displayed attempt","why":"A second review must never receive an answer from the first","seal":"b2af3bb8523aa2fc"}
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  // tsconfig.web.json checks the tests listed under "exclude". Together they need 3.8 GB, split about 3.1 GB each, and the CI runners throttle at 3.5 GB.
+  // Keep that list the same in both files. A test that imports an untyped .mjs stays here, where bos/bin/scripts.d.ts is.
+  "extends": "./tsconfig.web.json",
+  "compilerOptions": { "types": ["node"] },
+  "include": ["ui/src/css.d.ts", "bos/bin/scripts.d.ts", "ui/test/**/*.ts", "ui/test/**/*.tsx", "bos/test/**/*.ts", "sheets/test/web/**/*.ts", "sheets/test/web/**/*.tsx", "chat/test/web/**/*.tsx", "docs/test/web/**/*.tsx"],
+  "exclude": ["bos/test/workspace-a*.ts", "bos/test/workspace-b*.ts", "bos/test/workspace-d*.ts", "bos/test/workspace-e*.ts", "bos/test/workspace-g*.ts", "bos/test/workspace-h*.ts", "bos/test/workspace-i*.ts", "bos/test/workspace-j*.ts", "bos/test/workspace-k*.ts", "bos/test/workspace-l*.ts", "bos/test/workspace-m*.ts", "bos/test/workspace-n*.ts", "bos/test/workspace-p*.ts", "bos/test/workspace-q*.ts", "bos/test/workspace-t*.ts", "bos/test/workspace-u*.ts", "bos/test/workspace-y*.ts"]
+}

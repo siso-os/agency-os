@@ -1,0 +1,8 @@
+{
+  "id": "ui/number",
+  "name": "Interactive number",
+  "what": "A figure, split and daily chart that select the same records.",
+  "door": ["number.tsx"],
+  "needs": ["ui/i18n", "ui/touch"],
+  "versions": []
+}

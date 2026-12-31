@@ -1,0 +1,1 @@
+{"on":"2026-12-27","what":"Printing a page lives beside the page itself","why":"Its own file had one caller","seal":"0e2b8c2fe261c30e","repair":"880ca82a91cf1627","base":"880ca82a91cf1627","was":{"doc.tsx":"f4d6956a25510973db6a91d3b298bb16b9e924fd882ba9ebe10a7d0cd2a86424","print.ts":"9d95f80b63f4f81896c517df313debbc55708476028cccbd593b7f4282a73e4a"}}

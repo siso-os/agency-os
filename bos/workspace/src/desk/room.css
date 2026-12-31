@@ -1,0 +1,210 @@
+/* origin: siso build. A little theatre, 390 by 510. All footprints share one plane. */
+.ds-room {
+  position: fixed; inset: 0; z-index: 2147483000; height: 100dvh; overflow: hidden; outline: none;
+  background: var(--ds-slate); color: var(--ds-cream);
+  font: var(--sys-weight-strong) var(--sys-text-md)/1.4 var(--sys-font-body, sans-serif);
+}
+
+.ds-inside { position: relative; }
+.ds-room button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: none; background: none; color: inherit; font: inherit; cursor: pointer; padding: 0; }
+.ds-room button, .ds-pick, .ds-pick * { -webkit-tap-highlight-color: transparent; }
+.ds-room .ds-pick:active { background: transparent; }
+.ds-room button:focus-visible { outline: 3px solid var(--ds-honey); outline-offset: 2px; }
+.ds-room :is(header, footer) { display: flex; align-items: center; padding: 6px 12px 6px 20px; justify-content: space-between; }
+.ds-room :is(h2,h3,p) { margin: 0; color: inherit; }
+.ds-room :is(h2,h3) { font: var(--sys-weight-display) var(--sys-text-xl)/1.25 var(--sys-font-display, sans-serif); letter-spacing: -.025em; }
+.ds-room :is(header,footer) button, .ds-panel > button { min-width: 44px; min-height: 44px; border-radius: var(--sys-radius-full, 25px); }
+.ds-room :is(header,footer) svg { width: 20px; height: 20px; }
+.ds-room footer { padding: 14px 12px 8px; gap: 12px; justify-content: center; }
+.ds-room footer button, .ds-panel > button { padding: 0 18px; background: color-mix(in srgb, var(--ds-white) 7%, transparent); border: 1px solid color-mix(in srgb, var(--ds-white) 10%, transparent); }
+.ds-room :is(header,footer) button:hover { background: color-mix(in srgb, var(--ds-white) 13%, transparent); }
+.ds-room p { font-size: var(--sys-text-xs, 13px); line-height: 1.4; text-align: center; padding: 2px 12px 16px; color: var(--ds-cream); }
+.ds-stage {
+  position: relative; width: 100%; height: 100dvh; overflow: hidden; container-type: size; isolation: isolate;
+  background: var(--ds-slate); user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+}
+.ds-stage { --u: min(.25641026cqw, .19607843dvh); }
+.ds-stage *, .ds-stage *::after, .ds-stage *::before { box-sizing: border-box; }
+.ds-stage img { -webkit-user-drag: none; }
+.ds-wall, .ds-wood, .ds-light, .ds-stage::after { position: absolute; inset: 0; pointer-events: none; }
+.ds-wall {
+  background: repeating-linear-gradient(90deg, transparent 0 15cqw, color-mix(in srgb, var(--ds-umber) 14%, transparent) 15.3cqw, color-mix(in srgb, var(--ds-parchment) 7%, transparent) 15.6cqw, transparent 16cqw),
+    radial-gradient(ellipse at 60% 44%, var(--ds-sage), var(--ds-teal) 73%, var(--ds-pine));
+}
+.ds-stage::after { content: ''; background: url('./paper.webp') repeat; background-size: 51cqw; mix-blend-mode: overlay; opacity: .26; z-index: 610; }
+.ds-window {
+  position: absolute; top: 3%; left: 50%; translate: -50% 0; width: min(60%, 64dvh); height: 54%;
+  filter: drop-shadow(-1.1cqw 1.6cqw .5cqw color-mix(in srgb, var(--ds-umber) 53%, transparent));
+}
+.ds-window::after { content: ''; position: absolute; inset: 0; background: url('./props/window.webp') center/100% 100%; }
+.ds-shelf::after {
+  content: ''; position: absolute; inset: 99% -11% auto; height: 4.3cqw; border-radius: var(--sys-radius-xs, 2px); background: linear-gradient(color-mix(in srgb, var(--ds-parchment) 24%, transparent) 18%, color-mix(in srgb, var(--ds-oak) 45%, transparent) 19%, color-mix(in srgb, var(--ds-walnut) 59%, transparent)), url('./oak.webp') center/cover;
+  box-shadow: var(--sys-shadow-desk-shelf);
+}
+.ds-view { position: absolute; inset: 9% 16% 10%; overflow: hidden; border-radius: 50% 50% 0 0 / 34% 34% 0 0; }
+.ds-view img { width: 100%; height: 100%; object-fit: cover; object-position: 98% 50%; }
+.ds-view::after { content: ''; position: absolute; inset: 0; box-shadow: var(--sys-shadow-desk-pane); border-radius: inherit; }
+.ds-shelf { position: absolute; left: 8%; top: 11%; width: min(25%, 30dvh); display: flex; justify-content: center; }
+.ds-shelf button { width: 50%; aspect-ratio: 1; position: relative; }
+.ds-shelf::after { inset-inline: -5%; height: calc(12 * var(--u)); }
+.ds-wood { top: 58%; background: linear-gradient(color-mix(in srgb, var(--ds-walnut) 66%, transparent), transparent 25%, color-mix(in srgb, var(--ds-walnut) 30%, transparent) 95%, var(--ds-flame) 96%, var(--ds-oak) 97%), url('./oak.webp') center/100% 100%; border-top: .65cqw solid var(--ds-walnut); }
+.ds-light { background: radial-gradient(ellipse at 50% 27%, transparent 18%, color-mix(in srgb, var(--ds-midnight) 21%, transparent) 58%, color-mix(in srgb, var(--ds-midnight) 53%, transparent)); }
+.ds-stage[data-dark=true] .ds-light { background: radial-gradient(ellipse at 50% 29%, transparent 12%, color-mix(in srgb, var(--ds-midnight) 65%, transparent) 56%, color-mix(in srgb, var(--ds-midnight) 80%, transparent)); }
+.ds-light::after {
+  content: ''; position: absolute; inset: 0; opacity: 0;
+  background: radial-gradient(ellipse calc(225 * var(--u)) 25% at var(--pool) var(--depth), color-mix(in srgb, var(--ds-honey) 93%, transparent), color-mix(in srgb, var(--ds-flame) 73%, transparent) 40%, color-mix(in srgb, var(--ds-flame) 13%, transparent) 90%, transparent),
+    radial-gradient(ellipse calc(180 * var(--u)) 38% at var(--sx) var(--sy), color-mix(in srgb, var(--ds-flame) 73%, transparent), transparent 86%);
+}
+.ds-light { mix-blend-mode: multiply; }
+.ds-stage[data-lit=true] .ds-light { mix-blend-mode: normal; background: radial-gradient(ellipse calc(285 * var(--u)) 48% at var(--pool) var(--depth), transparent 14%, color-mix(in srgb, var(--ds-slate) 31%, transparent) 61%, color-mix(in srgb, var(--ds-midnight) 50%, transparent)); }
+.ds-stage[data-lit=true] .ds-light::after { opacity: .72; mix-blend-mode: soft-light; }
+.ds-beam {
+  pointer-events: none; position: absolute; inset: 0; opacity: 0;
+  background: radial-gradient(ellipse calc(105 * var(--u)) calc(98 * var(--u)) at var(--sx) var(--sy), color-mix(in srgb, var(--ds-honey) 27%, transparent), color-mix(in srgb, var(--ds-honey) 8%, transparent) 54%, transparent 80%);
+}
+.ds-stage[data-lit=true] .ds-beam { opacity: .8; }
+.ds-stage[data-dark=false] .ds-light {
+  background: radial-gradient(ellipse at 50% 39%, transparent 38%, color-mix(in srgb, var(--ds-slate) 29%, transparent));
+  mix-blend-mode: normal;
+}
+.ds-stage[data-dark=false] .ds-wood::after {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse 45% 88% at 48% 0, color-mix(in srgb, var(--ds-parchment) 76%, transparent), color-mix(in srgb, var(--ds-honey) 13%, transparent) 81%, transparent);
+  clip-path: polygon(39% 0, 48% 0, 42% 100%, 12% 100%, 39% 0, 51% 0, 64% 0, 80% 100%, 46% 100%, 51% 0);
+}
+.ds-stage[data-dark=false] .ds-wall { background-color: var(--ds-linen); background-blend-mode: soft-light; }
+.ds-shade, .ds-piece { position: absolute; translate: -50% -100%; }
+.ds-shade { pointer-events: none; }
+.ds-shade i, .ds-shade b { position: absolute; display: block; transform-origin: center bottom; }
+.ds-shade i { inset: 78% -5% -6%; background: radial-gradient(ellipse, color-mix(in srgb, var(--ds-umber) 80%, transparent), color-mix(in srgb, var(--ds-umber) 55%, transparent) 40%, transparent 72%); }
+.ds-shade b { inset: 0; background: linear-gradient(to top, color-mix(in srgb, var(--ds-umber) 61%, transparent), color-mix(in srgb, var(--ds-walnut) 24%, transparent)); mask-size: 100% 100%; }
+.ds-pick, .ds-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ds-stage[data-mine=true] .ds-pick { touch-action: none; cursor: grab; }
+.ds-piece[data-held=true] .ds-pick { cursor: grabbing; }
+.ds-art { display: block; pointer-events: none; filter: brightness(var(--brightness)) drop-shadow(-.35cqw .6cqw .18cqw color-mix(in srgb, var(--ds-umber) 49%, transparent)); transform-origin: 50% 70%; }
+.ds-art > img, .ds-art > svg, .ds-art > .lv { height: 100%; width: 100%; display: block; }
+.ds-stage[data-lit=true] .ds-art { filter: brightness(var(--brightness)) sepia(.16) drop-shadow(.3cqw .45cqw .12cqw color-mix(in srgb, var(--ds-walnut) 48%, transparent)); }
+.ds-bulb { position: absolute; inset: 0; opacity: 0; }
+.ds-stage[data-lit=true] .ds-bulb { opacity: 1; }
+.ds-art[data-roll=true] { scale: -1 1; }
+.ds-eye { position: absolute; inset: 0; opacity: 0; }
+.ds-stage[data-lit=true] .ds-eye { animation: ds-peek 1.65s both; }
+@keyframes ds-peek { 0%, 100% { opacity: 0; } 9%, 77% { opacity: 1; } }
+.ds-frame { display: block; width: 100%; height: 100%; padding: 21% 20%; background-size: 100% 100%; overflow: hidden; rotate: 4deg; }
+.ds-frame > * { width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
+.ds-plant { position: absolute; bottom: 79%; left: -50%; width: 200%; height: calc(200 * var(--u)); pointer-events: none; filter: brightness(var(--brightness)); }
+.ds-plant button { position: absolute; width: 50%; height: 50%; pointer-events: auto; transform-origin: center bottom; }
+.ds-plant button :is(i,b) { position: absolute; inset: 23% 2% 4% 0; border-radius: 100% 0; background: linear-gradient(149deg, var(--ds-bud) 48%, var(--ds-fern) 49%); box-shadow: var(--sys-shadow-desk-leaf); }
+.ds-plant button b { background: var(--ds-vein); height: 3%; top: 59%; rotate: -33deg; box-shadow: none; }
+.ds-note { display: block; width: 100%; height: 100%; background: var(--ds-honey); rotate: -9deg; padding: calc(7 * var(--u)); color: var(--ds-oak); font: italic calc(11 * var(--u))/1.24 Georgia,serif; overflow: hidden; overflow-wrap: anywhere; }
+.ds-steam { position: absolute; width: 40%; height: 65%; left: 22%; bottom: 88%; }
+.ds-steam i { position: absolute; width: 40%; height: 80%; left: 15%; border-left: .55cqw solid color-mix(in srgb, var(--ds-cream) 53%, transparent); border-radius: 50%; rotate: -8deg; }
+.ds-steam i + i { left: 54%; top: 18%; rotate: 16deg; }
+.ds-overlay { position: absolute; z-index: 800; inset: 0; display: grid; align-items: end; background: color-mix(in srgb, var(--ds-midnight) 40%, transparent); }
+.ds-panel { background: var(--ds-slate); border-radius: var(--sys-radius-xl, 22px) var(--sys-radius-xl, 22px) 0 0; padding: 6px 16px 20px; max-height: 80dvh; overflow: auto; width: min(100%, 510px); margin: auto auto 0; }
+.ds-panel header { padding-inline: 0; }
+.ds-panel textarea, .ds-panel blockquote { background: var(--ds-parchment); color: var(--ds-walnut); border: 0; border-radius: var(--sys-radius-xs, 3px); padding: 18px; font: var(--sys-weight-strong) var(--sys-text-lg)/1.5 var(--sys-font-body, sans-serif); margin: 0 0 12px; width: 100%; overflow-wrap: anywhere; }
+.ds-panel textarea { height: 120px; resize: vertical; }
+.ds-panel blockquote b { display: block; margin-top: 8px; font-size: var(--sys-text-sm, 14px); }
+.ds-panel button:disabled { opacity: .45; }
+.ds-tray { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; margin-bottom: 12px; }
+.ds-tray button { aspect-ratio: 1; position: relative; padding: 6px; border-radius: var(--sys-radius-md, 12px); background: color-mix(in srgb, var(--ds-white) 5%, transparent); overflow: hidden; }
+.ds-tray button > :is(img,.lv,.ds-frame) { width: 100%; height: 100%; object-fit: contain; }
+.ds-tray button > svg { position: absolute; right: 3px; bottom: 3px; background: var(--ds-pine); border-radius: 50%; padding: 3px; }
+@media (prefers-reduced-motion: no-preference) {
+  .ds-piece[data-held=true] { transform: translateY(calc(-18 * var(--u))) rotate(var(--tilt)) scale(1.09); transition: transform 80ms ease-out; }
+  .ds-piece[data-held=false] { transition: transform 235ms cubic-bezier(.28,1.65,.47,1); }
+  .ds-art, .ds-plant, .ds-light::after, .ds-bulb, .ds-beam { transition: opacity 170ms ease-out, filter 170ms ease-out, scale 230ms ease; }
+  .ds-steam i { animation: ds-steam 3.2s ease-out infinite; }
+  .ds-steam i + i { animation-delay: -1.6s; }
+  .ds-plant button i { animation: ds-unfold 320ms ease-out; transform-origin: left bottom; }
+}
+@keyframes ds-unfold { from { scale: .2; } }
+@keyframes ds-steam { 0% { translate: 0 30%; opacity: 0; } 30% { opacity: .65; } 100% { translate: -25% -32%; opacity: 0; } }
+
+.ds-shade::before { content: ''; position: absolute; inset: 82% 1% -7%; background: radial-gradient(ellipse, var(--ds-umber) 8%, color-mix(in srgb, var(--ds-umber) 73%, transparent) 39%, transparent 72%); }
+.ds-shade[data-cast=lamp]::before { right: 32%; }
+.ds-shade[data-cast=mug]::before { right: 24%; }
+.ds-shade[data-raised=true]::before { opacity: .18; }
+.ds-shade[data-raised=true] b { translate: 0 2.8cqw; opacity: .6; }
+.ds-edge { position: absolute; inset: 0; mask-size: 100% 100%; background: linear-gradient(var(--side), color-mix(in srgb, var(--ds-denim) 22%, transparent), transparent 38%, color-mix(in srgb, var(--ds-midnight) 24%, transparent)); }
+.ds-stage[data-lit=true] .ds-edge { background: linear-gradient(var(--side), color-mix(in srgb, var(--ds-parchment) 38%, transparent), transparent 38%, color-mix(in srgb, var(--ds-umber) 40%, transparent)); }
+.ds-stage[data-dark=true][data-lit=false] .ds-view { filter: brightness(1.28); }
+.ds-piece[data-piece=lamp] .ds-art { filter: brightness(var(--brightness)) drop-shadow(-.15cqw .4cqw .15cqw color-mix(in srgb, var(--ds-umber) 46%, transparent)); }
+.ds-stage[data-lit=true] .ds-piece[data-piece=lamp] .ds-art { filter: brightness(1.06); }
+@media (prefers-reduced-motion: no-preference) {
+  .ds-shade::before, .ds-shade b { transition: opacity 160ms ease; }
+}
+.ds-shade:is([data-cast=books], [data-cast=dormouse]) b { transform-origin: center 79%; }
+.ds-shade:is([data-cast=books], [data-cast=dormouse])::before { inset: 66% 0 -4%; }
+.ds-shade[data-cast=books]::before { rotate: 6deg; }
+.ds-shade[data-cast=dormouse]::before { rotate: 15deg; }
+.ds-shade[data-cast=dormouse] i { bottom: 4%; }
+.ds-shade[data-cast=books] i { bottom: 5%; }
+.ds-award { text-align: center; }
+.ds-award .aw-turning { --aw-turning: min(70vw, 36dvh, 360px); margin: auto; }
+.ds-award .aw-turning-flip { min-height: 44px; }
+.ds-room .ds-name, .ds-room .ds-tools { position: absolute; inset-inline: 0; z-index: 700; color: var(--ds-cream); }
+.ds-room .ds-name { top: max(8px, env(safe-area-inset-top)); padding: 0 16px 0 24px; }
+.ds-room .ds-name h2 { font-size: var(--sys-text-md, 15px); font-weight: var(--sys-weight-strong, 600); text-shadow: var(--sys-shadow-desk-title); }
+.ds-room .ds-name button, .ds-room .ds-tools button { background: color-mix(in srgb, var(--ds-slate) 93%, transparent); border: 1px solid color-mix(in srgb, var(--ds-parchment) 32%, transparent); }
+.ds-room .ds-tools { bottom: max(10px, env(safe-area-inset-bottom)); justify-content: flex-start; padding: 0 16px; pointer-events: none; }
+.ds-room .ds-tools button { pointer-events: auto; flex-shrink: 0; }
+.ds-room .ds-tools p { padding: 0; color: var(--ds-cream); text-shadow: var(--sys-shadow-desk-hint); }
+.ds-room .ds-tools p:not(:empty) { background: color-mix(in srgb, var(--ds-umber) 65%, transparent); border-radius: var(--sys-radius-lg, 16px); padding: 5px 10px; }
+.ds-piece[data-piece=takeaway] .ds-steam { bottom: 87%; left: 33%; }
+.ds-piece:is([data-piece=note],[data-piece=takeaway]) .ds-pick { cursor: pointer; }
+@container (max-aspect-ratio: 1/1) {
+  .ds-window { left: 60%; width: min(82%, 53dvh); top: 8%; height: 45%; }
+  .ds-shelf { left: 2%; top: 17%; width: 22%; }
+}
+@media (pointer: coarse), (max-width: 640px) { .ds-tools p span { display: none; } }
+@media (prefers-reduced-motion: reduce) { .ds-stage[data-lit=true] .ds-eye { animation: none; } }
+.ds-stage[data-dark=true][data-lit=true] .ds-light {
+  background: radial-gradient(ellipse calc(260 * var(--u)) 42% at var(--pool) var(--depth), transparent 11%, color-mix(in srgb, var(--ds-slate) 30%, transparent) 62%, color-mix(in srgb, var(--ds-midnight) 63%, transparent));
+}
+.ds-stage[data-dark=true][data-lit=true] .ds-light::after { opacity: .95; }
+.ds-stage[data-dark=true] .ds-window { filter: drop-shadow(-1dvh 1dvh .55dvh color-mix(in srgb, var(--ds-umber) 53%, transparent)) brightness(1.24); }
+.ds-window { pointer-events: none; }
+.ds-room .ds-tools { bottom: max(1.2dvh, env(safe-area-inset-bottom)); }
+.ds-plant > svg { width: 100%; height: 100%; }
+.ds-plant button:nth-child(3n) i { background: linear-gradient(149deg,var(--ds-bud) 48%,var(--ds-moss) 49%); }
+.ds-plant button:nth-child(3n+1) i { background: linear-gradient(149deg,var(--ds-bud) 48%,var(--ds-fern) 49%); }
+.ds-plant button:focus-visible { z-index: 2; }
+.ds-seed { position: absolute; left: 46%; bottom: -2%; width: 9%; height: 5%; rotate: -20deg; border-radius: 80% 10% 65% 35%; background: var(--ds-straw); box-shadow: var(--sys-shadow-desk-seed); }
+.ds-seed i { position: absolute; width: 30%; height: 485%; left: 180%; bottom: -40%; background: var(--ds-straw); border-radius: var(--sys-radius-xs, 2px); rotate: 28deg; box-shadow: var(--sys-shadow-desk-stick); }
+.ds-seed i::after { content: ''; position: absolute; top: 2%; left: -210%; width: 520%; height: 28%; background: var(--ds-parchment); box-shadow: var(--sys-shadow-desk-sign); }
+.ds-shelf button::after { content: ''; position: absolute; bottom: -1%; width: 63%; height: 11%; border-radius: 50%; background: color-mix(in srgb, var(--ds-umber) 52%, transparent); }
+.ds-shelf button > span { position: relative; z-index: 1; translate: 0 8%; }
+
+.ds-office { position: relative; height: 100dvh; overflow: hidden; touch-action: none; }
+.ds-row { width: 100%; height: 100%; position: relative; margin: auto; }
+.ds-bay { width: 100%; position: absolute; top: 0; }
+.ds-room .ds-name { justify-content: center; gap: 8px; padding-inline: 12px; }
+.ds-room :is(.ds-name,.ds-bay) h2 { display: flex; align-items: center; justify-content: center; gap: 9px; min-width: 0; text-align: left; }
+.ds-room h2 > span:last-child, .ds-room h2 small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ds-room h2 small { margin-top: 2px; color: var(--ds-parchment); font: var(--sys-weight-strong) var(--sys-text-xs)/1.2 var(--sys-font-body); }
+.ds-room .ds-stage[data-ready=false] :is(.ds-piece,.ds-shade) { visibility: hidden; }
+.ds-room .ds-name button:last-child { margin-inline-start: auto; }
+.ds-room .ds-name button:disabled { visibility: hidden; }
+.ds-room .ds-bay h2 { position: absolute; inset-inline: 0; top: 12px; padding-inline: 60px; text-shadow: var(--sys-shadow-desk-title); font-size: var(--sys-text-md); }
+.ds-room .ds-enter { position: absolute; inset: 0; width: 100%; display: none; }
+.ds-room p.ds-start { position: absolute; left: 50%; top: 70%; translate: -50% 0; background: var(--ds-parchment); color: var(--ds-umber); padding: 16px; rotate: -4deg; font-size: var(--sys-text-md); box-shadow: var(--sys-shadow-desk-shelf); }
+.ds-room .ds-tools button[aria-label] { padding: 0; }
+.ds-room .ds-hand { position: relative; margin-inline-start: 44px; padding-left: 32px; }
+.ds-hand > img, .ds-hand .ds-note { position: absolute; width: 52px; height: auto; left: -36px; bottom: 0; rotate: -9deg; }
+.ds-hand .ds-note { width: 60px; height: 50px; overflow: hidden; inset: auto auto 0 -38px; font-size: var(--sys-text-xs); }
+.ds-hand:disabled { cursor: default; }
+@media (min-width: 1100px) {
+  .ds-office[data-count="3"] .ds-row { width: calc(100% / 3); }
+  .ds-office[data-count="3"] .ds-enter { display: block; }
+  .ds-office[data-count="3"] .ds-name { justify-content: center; }
+  .ds-office[data-count="3"] .ds-name button:last-child { position: absolute; right: 16px; }
+  .ds-office[data-count="3"] + .ds-tools { inset-inline: 33.333%; justify-content: center; }
+  .ds-office[data-count="3"] .ds-bay::after { content: ''; position: absolute; inset: 0 auto 0 0; width: 1%; background: linear-gradient(90deg, var(--ds-umber), var(--ds-bark), var(--ds-walnut)); pointer-events: none; }
+}
+@media (max-width: 1099px) { .ds-bay:not([data-centre=true]) h2 { display: none; } }
+.ds-room .ds-hand .ds-note { padding: 6px; }
+
+.ds-room .ds-bay[data-centre=true] h2 { display: none; }
+.ds-portrait { display: grid; place-items: center; flex: none; width: 36px; aspect-ratio: 1; border-radius: 50%; background: var(--ds-bark) center/cover; }

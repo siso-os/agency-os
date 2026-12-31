@@ -1,0 +1,57 @@
+/* origin: siso build. After the sale: white, a hairline between rows. A visit is a page for one hand: large lines, the button at the thumb. */
+@layer app {
+  .ws-aft-said { margin: 0; font-size: var(--sys-text-lg); line-height: 1.5; overflow-wrap: anywhere; white-space: pre-line; }
+  .ws-aft-says { margin: 0; }
+  .ws-aft-cover { color: var(--sys-ink-muted); font-weight: var(--sys-weight-display); } .ws-aft-cover[data-yes] { color: var(--sys-ok-ink); }
+  .ws-aft-lies { inline-size: 100%; min-block-size: 32px; padding: 0; border: 0; border-block-end: 1px solid transparent; background: none; color: var(--sys-ink); font: inherit; } .ws-aft-lies::placeholder { color: var(--sys-ink-muted); } .ws-aft-lies:is(:hover, :focus) { border-color: var(--sys-line); outline: none; }
+  .ws-aft-sum { display: flex; align-items: baseline; justify-content: space-between; margin: 0; padding-block: 10px; gap: 16px; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); } .ws-aft-sum b { color: var(--sys-ink); font-size: var(--sys-text-md); font-variant-numeric: tabular-nums; }
+  .ws-aft-end { display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; } [data-out] > .ds-line { color: var(--sys-ink-muted); text-decoration: line-through; }
+  .ws-aft-go { display: flex; min-block-size: 44px; align-items: center; gap: 10px; color: var(--sys-action-ink); font-weight: var(--sys-weight-display); } .ws-aft-go svg { inline-size: 18px; block-size: 18px; flex: none; } .ws-aft-go b { margin-inline-start: auto; font-variant-numeric: tabular-nums; }
+  .ws-aft-ask { padding-block-start: 16px; border-block-start: 1px solid var(--sys-line); }
+  .ws-aft-line { display: grid; grid-template-columns: minmax(0, 1fr) 5.5rem 9rem; align-items: end; gap: 10px; }
+  .ws-aft-taken { display: flex; min-block-size: 44px; align-items: center; justify-content: space-between; gap: 12px; border-block-end: 1px solid var(--sys-line); }
+  .ws-aft-times { display: grid; grid-template-columns: minmax(0, 1fr) 8rem 8rem; align-items: end; gap: 12px; }
+  .ws-aft-short { display: block; max-inline-size: 36ch; white-space: normal; overflow-wrap: anywhere; }
+  .ws-aft-stand { display: grid; justify-items: start; gap: 2px; } .ws-aft-stand small { display: none; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+
+
+  /* the care that is due */
+  .ws-aft-care { margin: 0; padding: 0; list-style: none; } .ws-aft-care > li { display: grid; min-block-size: calc(68px * var(--sys-air, 1)); align-items: center; padding-block: 10px; gap: 18px; grid-template-columns: minmax(0, 1fr) auto minmax(14rem, auto); } .ws-aft-care > li + li { border-block-start: 1px solid var(--sys-line-faint, var(--sys-line)); } .ws-aft-care > li > :last-child { justify-self: end; }
+  .ws-aft-when { display: grid; justify-items: end; gap: 1px; font-variant-numeric: tabular-nums; } .ws-aft-when b { font-weight: var(--sys-weight-display); } .ws-aft-when small { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+  .ws-aft-ring { display: grid; inline-size: 40px; block-size: 40px; border-radius: 50%; color: var(--sys-action-ink); place-items: center; } .ws-aft-ring:hover { background: var(--sys-surface-sunken); } .ws-aft-ring:focus-visible { outline: 2px solid var(--sys-focus); outline-offset: 2px; } .ws-aft-ring svg { inline-size: 18px; block-size: 18px; }
+
+  /* one piece */
+  .ws-aft-life { display: grid; max-inline-size: 860px; gap: 24px; } .ws-aft-life > header { display: grid; align-items: start; gap: 26px; grid-template-columns: 180px minmax(0, 1fr); } .ws-aft-life > header .gd-pic { inline-size: 100%; block-size: auto; aspect-ratio: 1; }
+  .ws-aft-life dl { display: grid; margin: 0; } .ws-aft-life dl > div { display: grid; align-items: baseline; padding-block: 13px; gap: 14px; grid-template-columns: 9rem minmax(0, 1fr); } .ws-aft-life dl > div + div { border-block-start: 1px solid var(--sys-line-faint, var(--sys-line)); } .ws-aft-life dt { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+  .ws-aft-life dd { display: flex; flex-wrap: wrap; margin: 0; gap: 2px 14px; } .ws-aft-life dd b { font-size: var(--sys-text-lg); font-weight: var(--sys-weight-display); } .ws-aft-life dd > :is(span, a) { align-self: center; } .ws-aft-life a { color: var(--sys-action-ink); } .ws-aft-life p { margin: 0; }
+
+  /* a visit, in one hand */
+  .ws-aft-visit > header { display: grid; gap: 14px; } .ws-aft-visit > header address { display: grid; font-style: normal; gap: 2px; } .ws-aft-visit > header address b { font-size: var(--sys-text-lg); } .ws-aft-visit > header address span { color: var(--sys-ink-muted); overflow-wrap: anywhere; }
+  .ws-aft-visit > header nav { display: flex; flex-wrap: wrap; align-items: center; padding-block-end: 16px; gap: 10px; } .ws-aft-visit > header nav > a { display: inline-flex; min-block-size: 44px; align-items: center; padding-inline: 16px; border: 1px solid var(--sys-line); border-radius: 999px; gap: 8px; color: var(--sys-ink); font-weight: var(--sys-weight-display); } .ws-aft-visit > header nav svg { inline-size: 18px; block-size: 18px; } .ws-aft-visit > header nav > span { margin-inline-start: auto; }
+  .ws-aft-work { display: grid; min-inline-size: 0; padding-block: 20px; gap: 20px; } .ws-aft-work > * { min-inline-size: 0; } .ws-aft-work p { margin: 0; }
+  .ws-aft-off { display: flex; align-items: center; margin: 0 0 12px; gap: 10px; color: var(--sys-warn-ink); font-weight: var(--sys-weight-display); } .ws-aft-off svg { inline-size: 18px; block-size: 18px; flex: none; }
+  .ws-aft-sign { margin: 0; } .ws-aft-sign img { display: block; inline-size: min(100%, 320px); block-size: auto; border-radius: var(--sys-radius-field); background: var(--sys-sheen); } .ws-aft-sign figcaption { margin-block-start: 6px; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+  .ws-aft-visit > footer > span { margin-inline-end: auto; color: var(--sys-ink-muted); }
+
+  /* claims Kanban board (desktop; stacks on phone) and repair rates */
+  .ws-aft-board { display: grid; grid-template-columns: repeat(6, minmax(180px, 1fr)); gap: 12px; overflow-x: auto; padding-block-end: 8px; }
+  .ws-aft-lane { display: grid; align-content: start; gap: 8px; padding: 10px; border-radius: var(--sys-radius-surface); background: var(--sys-surface-sunken); min-inline-size: 0; }
+  .ws-aft-lane h3 { display: flex; justify-content: space-between; align-items: baseline; margin: 0; font-size: var(--sys-text-sm); font-weight: var(--sys-weight-display); color: var(--sys-ink-muted); }
+  .ws-aft-lane ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .ws-aft-card { display: grid; gap: 4px; inline-size: 100%; padding: 10px 12px; border: 1px solid var(--sys-line); border-radius: var(--sys-radius-field); background: var(--sys-surface); color: inherit; text-align: start; font: inherit; cursor: pointer; }
+  .ws-aft-card b { font-weight: var(--sys-weight-display); }
+  .ws-aft-card small { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+  .ws-aft-card footer { display: flex; justify-content: space-between; gap: 8px; margin-block-start: 4px; font-size: var(--sys-text-sm); }
+  .ws-aft-rates { display: grid; gap: 8px; } .ws-aft-rate-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ws-aft-rules-sec { display: grid; gap: 10px; padding-block-start: 14px; border-block-start: 1px solid var(--sys-line); }
+  .ws-aft-rule-row { display: grid; gap: 8px; padding: 10px; border: 1px solid var(--sys-line); border-radius: var(--sys-radius-field); }
+
+  @media (max-width: 767.98px) {
+    .ws-aft-board { grid-template-columns: minmax(0, 1fr); }
+    .ws-aft-line { grid-template-columns: minmax(0, 1fr) 9rem; } .ws-aft-line > :first-child { grid-column: 1 / -1; } .ws-aft-times { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ws-aft-times > :first-child { grid-column: 1 / -1; }
+    .ws-aft-visit > footer:not([data-done]) > [aria-haspopup] { min-inline-size: 48px; min-block-size: 48px; flex: none; }
+    .ws-aft-stand { justify-items: end; } .ws-aft-stand small { display: block; } .ws-aft-lies { min-block-size: 44px; font-size: 16px; }
+    .ws-aft-care > li { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 14px; } .ws-aft-care > li > :last-child { grid-column: 1 / -1; justify-self: stretch; justify-content: flex-start; padding-inline-start: 56px; } .ws-aft-care button, .ws-aft-ring { min-block-size: 44px; min-inline-size: 44px; }
+    .ws-aft-life > header { gap: 16px; grid-template-columns: minmax(0, 1fr); } .ws-aft-life > header .gd-pic { inline-size: 120px; } .ws-aft-life dl > div { gap: 4px; grid-template-columns: minmax(0, 1fr); }
+  }
+}

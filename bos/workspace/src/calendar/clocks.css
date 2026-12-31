@@ -1,0 +1,4 @@
+/* origin: siso build. Another clock under ours: one line to each, and a word when they sleep. */
+@layer app {
+  .ws-clocks { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; } .ws-clocks li { display: flex; align-items: flex-start; gap: 10px; color: var(--sys-ink-muted); font-size: var(--sys-text-md); line-height: 1.4; } .ws-clocks b { color: var(--sys-ink); font-weight: var(--sys-weight-display); font-variant-numeric: tabular-nums; } .ws-clocks svg { flex: none; inline-size: 18px; block-size: 18px; margin-block-start: 1px; } .ws-clocks small { display: block; font-size: var(--sys-text-sm); } .ws-clocks [data-night] svg, .ws-clocks [data-night] small:first-of-type { color: var(--sys-warn-ink); }
+}

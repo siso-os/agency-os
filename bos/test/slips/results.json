@@ -1,0 +1,678 @@
+{
+ "measured": "2026-12-28",
+ "completed": 20,
+ "total": 20,
+ "noticed": 15,
+ "slipped": [
+  "screens-blank-phone",
+  "screens-button-noop",
+  "screens-dialog-stuck",
+  "screens-wrong-total",
+  "speed-reads-every-row"
+ ],
+ "doubtful": [
+  "saves-lost-second-tab"
+ ],
+ "results": [
+  {
+   "id": "money-tax-rounding",
+   "category": "money",
+   "file": "bos/workspace/src/base/order-sum.ts",
+   "line": 27,
+   "label": "Tax-inclusive VAT & half-up rounding truncated",
+   "importingTestsTotal": 452,
+   "stage0Count": 2,
+   "stage1Count": 2,
+   "stage2Count": 444,
+   "noticed": true,
+   "stage": "expected",
+   "ms": 19946,
+   "stage0": {
+    "files": 2,
+    "tests": 130,
+    "baselineFailed": 0,
+    "newFailed": 7
+   },
+   "stage1": null,
+   "stage2": null,
+   "nodeTests": null,
+   "noticedBy": [
+    {
+     "test": "bos/test/workspace-orders.test.ts::what an order comes to tax on top, half a cent up",
+     "reason": "AssertionError: expected [ 1050, 52, 1102 ] to deeply equal [ 1050, 53, 1103 ]"
+    },
+    {
+     "test": "bos/test/workspace-orders.test.ts::what an order comes to tax in the price",
+     "reason": "AssertionError: expected [ 960, 240, 1200 ] to deeply equal [ 1000, 200, 1200 ]"
+    },
+    {
+     "test": "bos/test/workspace-orders.test.ts::what an order comes to tax in a price that does not divide",
+     "reason": "AssertionError: expected [ 810, 190, 1000 ] to deeply equal [ 840, 160, 1000 ]"
+    },
+    {
+     "test": "bos/test/workspace-orders.test.ts::what an order comes to a rate with a part",
+     "reason": "AssertionError: expected [ 10000, 887, 10887 ] to deeply equal [ 10000, 888, 10888 ]"
+    },
+    {
+     "test": "bos/test/workspace-orders.test.ts::what an order comes to one rate is rounded once, not for each line",
+     "reason": "AssertionError: expected [ 99, 9, 108 ] to deeply equal [ 99, 10, 109 ]"
+    }
+   ]
+  },
+  {
+   "id": "money-part-refund",
+   "category": "money",
+   "file": "bos/workspace/src/till/acts.ts",
+   "line": 118,
+   "label": "Partial return refund ignores earlier returns on same order",
+   "importingTestsTotal": 48,
+   "stage0Count": 1,
+   "stage1Count": 8,
+   "stage2Count": 40,
+   "noticed": true,
+   "stage": "expected",
+   "ms": 15936,
+   "stage0": {
+    "files": 1,
+    "tests": 90,
+    "baselineFailed": 0,
+    "newFailed": 5
+   },
+   "stage1": null,
+   "stage2": null,
+   "nodeTests": null,
+   "noticedBy": [
+    {
+     "test": "bos/test/workspace-till.test.ts::the till exam 35: One of three at a third each, and then the others",
+     "reason": "AssertionError: expected [ …(3) ] to deeply equal []"
+    },
+    {
+     "test": "bos/test/workspace-till.test.ts::the till exam 36: Goes back to the card first, then cash",
+     "reason": "AssertionError: expected [ …(3) ] to deeply equal []"
+    },
+    {
+     "test": "bos/test/workspace-till.test.ts::the till exam is one day on two tills, all of it in one book",
+     "reason": "AssertionError: expected [ …(3) ] to deeply equal []"
+    },
+    {
+     "test": "bos/test/workspace-till.test.ts::on a server commits the refund and replacement once and rejects a changed replay",
+     "reason": "AssertionError: expected [ [ 'in', 560 ], [ 'in', 310 ], …(1) ] to deeply equal [ Array(3) ]"
+    },
+    {
+     "test": "bos/test/workspace-till.test.ts::what an agent reads is the day, its takings and its drawer",
+     "reason": "AssertionError: expected { sum: +0, worth: 280, parts: [] } to match object { sum: 280 }"
+    }
+   ]
+  },
+  {
+   "id": "money-two-currencies",
+   "category": "money",
+   "file": "bos/workspace/src/pay/abroad.ts",
+   "line": 18,
+   "label": "Two-currency conversion drops minor-unit scaling (0-digit VND vs 2-digit USD)",
+   "importingTestsTotal": 452,
+   "stage0Count": 2,
+   "stage1Count": 6,
+   "stage2Count": 440,
+   "noticed": true,
+   "stage": "expected",
+   "ms": 11010,
+   "stage0": {
+    "files": 2,
+    "tests": 60,
+    "baselineFailed": 0,
+    "newFailed": 1
+   },
+   "stage1": null,
+   "stage2": null,
+   "nodeTests": null,
+   "noticedBy": [
+    {
+     "test": "bos/test/workspace-landed.test.ts::in another money turns money without cents both ways, exactly",
+     "reason": "AssertionError: expected 2700000 to be 27000 // Object.is equality"
+    }
+   ]
+  },
+  {
+   "id": "stock-sold-twice",
+   "category": "stock",
+   "file": "bos/workspace/src/till/acts.ts",
+   "line": 54,
+   "label": "Serialized item already sold can be sold a second time at the till",
+   "importingTestsTotal": 48,
+   "stage0Count": 1,
+   "stage1Count": 10,
+   "stage2Count": 40,
+   "noticed": true,
+   "stage": "expected",
+   "ms": 5311,
+   "stage0": {
+    "files": 1,
+    "tests": 90,
+    "baselineFailed": 0,
+    "newFailed": 1
+   },
+   "stage1": null,
+   "stage2": null,
+   "nodeTests": null,
+   "noticedBy": [
+    {
+     "test": "bos/test/workspace-till.test.ts::on a server commits the refund and replacement once and rejects a changed replay",
+     "reason": "AssertionError: expected [ [ 'in', 560 ], [ 'in', 310 ], …(1) ] to deeply equal [ Array(3) ]"
+    }
+   ]
+  },
+  {
+   "id": "stock-return-no-restock",
+   "category": "stock",
+   "file": "bos/workspace/src/order-rules/acts.ts",
+   "line": 39,
+   "label": "Customer return skips putting returned items back onto the shelf",
+   "importingTestsTotal": 452,
+   "stage0Count": 2,
+   "stage1Count": 32,
+   "stage2Count": 414,
+   "noticed": true,
+   "stage": "expected",
+   "ms": 9560,
+   "stage0": {
+    "files": 2,
+    "tests": 151,
+    "baselineFailed": 0,
+    "newFailed": 2
+   },
+   "stage1": null,
+   "stage2": null,
+   "nodeTests": null,
+   "noticedBy": [
+    {
+     "test": "bos/test/workspace-orders.test.ts::what an order takes off the shelf takes them from the batch that goes first, back to it, and not from a batch that has not that many",
+     "reason": "AssertionError: expected 22 to be 24 // Object.is equality"
+    },
+    {
+     "test": "bos/test/workspace-orders.test.ts::what an order takes off the shelf goes back on it only when somebody says so",
+     "reason": "AssertionError: expected 17 to be 19 // Object.is equality"
+    }
+   ]
+  },
+  {
+   "id": "stock-negative-count",
+   "category": "stock",
+   "file": "bos/workspace/src/stock/goods.ts",
+   "line": 92,
+   "label": "Stock issue ignores available count and allows negative inventory when disallowed",
+   "importingTestsTotal": 452,
+   "stage0Count": 1,
+   "stage1Count": 21,
+   "stage2Count": 426,
+   "noticed": true,
+   "stage": "expected",
+   "ms": 8141,
+   "stage0": {
+    "files": 1,
+    "tests": 84,
+    "baselineFailed": 0,
+    "newFailed": 1
+   },
+   "stage1": null,
+   "stage2": null,
+   "nodeTests": null,
+   "noticedBy": [
+    {
+     "test": "bos/test/workspace-lots.test.ts::deliveries and sales work the same for a thing that is only counted",
+     "reason": "AssertionError: expected { ok: true, …(2) } to deeply equal { ok: false, why: 'few', free: 6 }"
+    }
+   ]
+  },
+  {
+   "id": "roles-seller-sees-cost",
+   "category": "roles",
+   "file": "bos/workspace/src/roles/rights.ts",
+   "line": 72,
+   "label": "Seller sees derived formula/margin column referencing hidden cost price",
+   "importingTestsTotal": 452,
+   "stage0Count": 2,
+   "stage1Count": 3,
+   "stage2Count": 443,
+   "noticed": true,
+   "stage": "expected",
+   "ms": 30516,
+   "stage0": {
+    "files": 2,
+    "tests": 149,
+    "baselineFailed": 0,
+    "newFailed": 1
+   },
+   "stage1": null,
+   "stage2": null,
+   "nodeTests": null,
+   "noticedBy": [
+    {
+     "test": "bos/test/workspace-roles.test.ts::every way out gives the owner the marker and somebody with the role never",
+     "reason": "AssertionError: expected '200 [[\"cache-control\",\"no-store\"],[\"c…' not to contain '\"id\":\"margin\"'"
+    }
+   ]
+  },
+  {
+   "id": "roles-cross-company",
+   "category": "roles",
+   "file": "bos/workspace/src/server/pg-store/paging.ts",
+   "line": 31,
+   "label": "One company (tenant_id) can read another company records in paged store",
+   "importingTestsTotal": 3,
+   "stage0Count": 2,
+   "stage1Count": 1,
+   "stage2Count": 0,
+   "noticed": true,
+   "stage": "expected",
+   "ms": 1231,
+   "stage0": {
+    "files": 2,
+    "tests": 33,
+    "baselineFailed": 2,
+    "newFailed": 1
+   },
+   "stage1": null,
+   "stage2": null,
+   "nodeTests": null,
+   "noticedBy": [
+    {
+     "test": "bos/test/pg-store/conformance.test.ts::SQLite Run scopes counts, tied sort keys, both directions, stale and invalid cursors, edits and deletes",
+     "reason": "AssertionError: expected { kind: 'invoice', id: 'a', …(3) } to be null"
+    }
+   ]
+  },
+  {
+   "id": "roles-removed-person",
+   "category": "roles",
+   "file": "bos/workspace/src/server/doors.ts",
+   "line": 53,
+   "label": "Removed employee (person.left) still gets in with existing session or link",
+   "importingTestsTotal": 157,
+   "stage0Count": 2,
+   "stage1Count": 1,
+   "stage2Count": 154,
+   "noticed": true,
+   "stage": "expected",
+   "ms": 32867,
+   "stage0": {
+    "files": 2,
+    "tests": 151,
+    "baselineFailed": 0,
+    "newFailed": 1
+   },
+   "stage1": null,
+   "stage2": null,
+   "nodeTests": null,
+   "noticedBy": [
+    {
+     "test": "bos/test/workspace-server.test.ts::who answers to whom whoever leaves is out at once, by whoever is above them, and what they did stays",
+     "reason": "AssertionError: expected 200 not to be 200 // Object.is equality"
+    }
+   ]
+  },
+  {
+   "id": "saves-lost-second-tab",
+   "category": "saves",
+   "file": "bos/workspace/src/base/box.ts",
+   "line": 307,
+   "label": "Unsaved local edits on a second tab are dropped when another tab edit arrives",
+   "importingTestsTotal": 452,
+   "stage0Count": 2,
+   "stage1Count": 278,
+   "stage2Count": 168,
+   "noticed": true,
+   "stage": "direct",
+   "ms": 958201,
+   "stage0": {
+    "files": 2,
+    "tests": 146,
+    "baselineFailed": 0,
+    "newFailed": 0
+   },
+   "stage1": {
+    "files": 278,
+    "tests": 4806,
+    "baselineFailed": 43,
+    "newFailed": 4
+   },
+   "stage2": null,
+   "nodeTests": null,
+   "noticedBy": [
+    {
+     "test": "bos/test/workspace-offsite.test.ts::new business, update, build and start with and without BACKUP_STATUS builds, type-checks, and starts cleanly both without and with BACKUP_STATUS using a folder on disk",
+     "reason": "AssertionError: expected 'node_modules/.cache/offsite-2913565/b…' to be '' // Object.is equality"
+    },
+    {
+     "test": "bos/test/workspace-pending.test.ts::replays edits in step order, then removes just the refused and acknowledged edits",
+     "reason": "AssertionError: expected { id: 'x', table: 't', order: 2, …(4) } to deeply equal { id: 'x', table: 't', order: 1, …(4) }"
+    },
+    {
+     "test": "bos/test/workspace-pending.test.ts::receiving one row never inspects unrelated edits in a 2,000-step queue",
+     "reason": "AssertionError: expected 'remote' to be 'local' // Object.is equality"
+    },
+    {
+     "test": "bos/test/workspace-together.test.ts::two people on one thing ends on the same words on both sides when they change the same part",
+     "reason": "AssertionError: expected 'Bob’s' to be 'Ann’s' // Object.is equality"
+    }
+   ]
+  },
+  {
+   "id": "saves-overwritten-older",
+   "category": "saves",
+   "file": "bos/workspace/src/base/safe-save.ts",
+   "line": 192,
+   "label": "Older remote snapshot overwrites newer unsaved local edits in safe-save",
+   "importingTestsTotal": 50,
+   "stage0Count": 1,
+   "stage1Count": 1,
+   "stage2Count": 49,
+   "noticed": true,
+   "stage": "expected",
+   "ms": 11761,
+   "stage0": {
+    "files": 1,
+    "tests": 12,
+    "baselineFailed": 0,
+    "newFailed": 4
+   },
+   "stage1": null,
+   "stage2": null,
+   "nodeTests": null,
+   "noticedBy": [
+    {
+     "test": "bos/test/workspace-safe-save.test.ts::createSafeSave: every learned rule gives every save its own fresh key so repeating a value after a lost reply and remote edit is never dropped",
+     "reason": "AssertionError: expected 'theirs' to be 'mine' // Object.is equality"
+    },
+    {
+     "test": "bos/test/workspace-safe-save.test.ts::createSafeSave: every learned rule keeps typed text on failure, retries automatically on backoff/online, and flushes on pagehide",
+     "reason": "AssertionError: expected true to be false // Object.is equality"
+    },
+    {
+     "test": "bos/test/workspace-safe-save.test.ts::Busy place #1: Docs editor (keeping.ts) keeps typed words when the server refuses, reports plainly, retries with a new key, and flushes on pagehide",
+     "reason": "AssertionError: expected true to be false // Object.is equality"
+    },
+    {
+     "test": "bos/test/workspace-safe-save.test.ts::Busy place #2: Table Record long-text field (tables/fields.tsx) autosaves while typing, keeps typed text on failure with a plain retry button, and saves on retry with a fresh key",
+     "reason": "AssertionError: expected true to be false // Object.is equality"
+    }
+   ]
+  },
+  {
+   "id": "screens-blank-phone",
+   "category": "screens",
+   "file": "bos/workspace/src/orders/list.tsx",
+   "line": 74,
+   "label": "Orders page renders blank on phone viewports while desktop renders normally",
+   "importingTestsTotal": 47,
+   "stage0Count": 3,
+   "stage1Count": 5,
+   "stage2Count": 45,
+   "noticed": false,
+   "stage": "none",
+   "ms": 28865,
+   "stage0": {
+    "files": 3,
+    "tests": 48,
+    "baselineFailed": 0,
+    "newFailed": 0
+   },
+   "stage1": {
+    "files": 5,
+    "tests": 17,
+    "baselineFailed": 0,
+    "newFailed": 0
+   },
+   "stage2": null,
+   "nodeTests": null,
+   "noticedBy": []
+  },
+  {
+   "id": "screens-button-noop",
+   "category": "screens",
+   "file": "bos/workspace/src/orders/bill.tsx",
+   "line": 48,
+   "label": "Record payment button on open bill does nothing when clicked",
+   "importingTestsTotal": 41,
+   "stage0Count": 2,
+   "stage1Count": 0,
+   "stage2Count": 41,
+   "noticed": false,
+   "stage": "none",
+   "ms": 14595,
+   "stage0": {
+    "files": 2,
+    "tests": 141,
+    "baselineFailed": 0,
+    "newFailed": 0
+   },
+   "stage1": null,
+   "stage2": null,
+   "nodeTests": null,
+   "noticedBy": []
+  },
+  {
+   "id": "screens-dialog-stuck",
+   "category": "screens",
+   "file": "bos/workspace/src/os.tsx",
+   "line": 215,
+   "label": "Workspace search (Finder) dialog omits onOpenChange so Escape and backdrop cannot close it",
+   "importingTestsTotal": 6,
+   "stage0Count": 2,
+   "stage1Count": 4,
+   "stage2Count": 3,
+   "noticed": false,
+   "stage": "none",
+   "ms": 78082,
+   "stage0": {
+    "files": 2,
+    "tests": 41,
+    "baselineFailed": 0,
+    "newFailed": 0
+   },
+   "stage1": {
+    "files": 4,
+    "tests": 98,
+    "baselineFailed": 0,
+    "newFailed": 0
+   },
+   "stage2": null,
+   "nodeTests": null,
+   "noticedBy": []
+  },
+  {
+   "id": "screens-wrong-total",
+   "category": "screens",
+   "file": "bos/workspace/src/orders/bill.tsx",
+   "line": 40,
+   "label": "Open bill screen displays wrong total (double-subtracts discount) while stored total is right",
+   "importingTestsTotal": 41,
+   "stage0Count": 2,
+   "stage1Count": 0,
+   "stage2Count": 41,
+   "noticed": false,
+   "stage": "none",
+   "ms": 9075,
+   "stage0": {
+    "files": 2,
+    "tests": 141,
+    "baselineFailed": 0,
+    "newFailed": 0
+   },
+   "stage1": null,
+   "stage2": null,
+   "nodeTests": null,
+   "noticedBy": []
+  },
+  {
+   "id": "time-day-wrong-tz",
+   "category": "time",
+   "file": "bos/workspace/src/calendar/clock.ts",
+   "line": 24,
+   "label": "Business day boundary computed in UTC instead of business time zone",
+   "importingTestsTotal": 452,
+   "stage0Count": 3,
+   "stage1Count": 10,
+   "stage2Count": 436,
+   "noticed": true,
+   "stage": "expected",
+   "ms": 13490,
+   "stage0": {
+    "files": 3,
+    "tests": 58,
+    "baselineFailed": 0,
+    "newFailed": 2
+   },
+   "stage1": null,
+   "stage2": null,
+   "nodeTests": null,
+   "noticedBy": [
+    {
+     "test": "bos/test/workspace-calendar-sources.test.ts::one calendar includes the last local date, never a touching instant, and anchors months to the house clock",
+     "reason": "AssertionError: expected { from: 1790787600000, …(1) } to deeply equal { from: 1793466000000, …(1) }"
+    },
+    {
+     "test": "bos/test/workspace-calendar-sources.test.ts::one calendar redacts leave, excludes private events and money, and applies shift and leave switches before export",
+     "reason": "AssertionError: expected 'BEGIN:VCALENDAR\\r\\nVERSION:2.0\\r\\nPRO…' to contain 'DTEND;VALUE=DATE:20261116'"
+    }
+   ]
+  },
+  {
+   "id": "time-month-closes-twice",
+   "category": "time",
+   "file": "bos/workspace/src/profit/closing.ts",
+   "line": 43,
+   "label": "Already-closed accounting month can be asked and closed a second time",
+   "importingTestsTotal": 380,
+   "stage0Count": 2,
+   "stage1Count": 8,
+   "stage2Count": 373,
+   "noticed": true,
+   "stage": "direct",
+   "ms": 38714,
+   "stage0": {
+    "files": 2,
+    "tests": 8,
+    "baselineFailed": 0,
+    "newFailed": 0
+   },
+   "stage1": {
+    "files": 8,
+    "tests": 75,
+    "baselineFailed": 0,
+    "newFailed": 1
+   },
+   "stage2": null,
+   "nodeTests": null,
+   "noticedBy": [
+    {
+     "test": "bos/test/workspace-profit-rules.test.ts::closing a month only one that is over, and one asks what another agrees to",
+     "reason": "AssertionError: expected { id: '2026-08', state: 'asked', …(5) } to be 'turn' // Object.is equality"
+    }
+   ]
+  },
+  {
+   "id": "speed-reads-every-row",
+   "category": "speed",
+   "file": "bos/workspace/src/server/pg-store/paging.ts",
+   "line": 69,
+   "label": "Paginated list query drops SQL LIMIT and reads every row before slicing in JS",
+   "importingTestsTotal": 3,
+   "stage0Count": 3,
+   "stage1Count": 2,
+   "stage2Count": 0,
+   "noticed": false,
+   "stage": "none",
+   "ms": 26322,
+   "stage0": {
+    "files": 3,
+    "tests": 22,
+    "baselineFailed": 1,
+    "newFailed": 0
+   },
+   "stage1": {
+    "files": 2,
+    "tests": 18,
+    "baselineFailed": 2,
+    "newFailed": 0
+   },
+   "stage2": null,
+   "nodeTests": null,
+   "noticedBy": []
+  },
+  {
+   "id": "updates-old-db-fails",
+   "category": "updates",
+   "file": "bos/workspace/src/server/steps.ts",
+   "line": 55,
+   "label": "Migration runner re-runs step 0 on existing DBs, crashing old databases on open",
+   "importingTestsTotal": 168,
+   "stage0Count": 3,
+   "stage1Count": 23,
+   "stage2Count": 161,
+   "noticed": true,
+   "stage": "expected",
+   "ms": 35508,
+   "stage0": {
+    "files": 3,
+    "tests": 143,
+    "baselineFailed": 0,
+    "newFailed": 5
+   },
+   "stage1": null,
+   "stage2": null,
+   "nodeTests": null,
+   "noticedBy": [
+    {
+     "test": "bos/test/workspace-server.test.ts::keeping it lays two people’s edits of one row together, tells a third who comes late, and loses nothing in a restart",
+     "reason": "Error: duplicate column name: salt"
+    },
+    {
+     "test": "bos/test/workspace-server.test.ts::keeping it writes a change that is sent twice once, and says who and when",
+     "reason": "Error: duplicate column name: salt"
+    },
+    {
+     "test": "bos/test/workspace-server.test.ts::keeping it copies all of it into one file while it runs",
+     "reason": "Error: duplicate column name: salt"
+    },
+    {
+     "test": "bos/test/workspace-server.test.ts::files are there after a restart",
+     "reason": "Error: duplicate column name: salt"
+    },
+    {
+     "test": "bos/test/workspace-server.test.ts::rules run once with nobody looking, and only the one they tell hears of it",
+     "reason": "Error: duplicate column name: salt"
+    }
+   ]
+  },
+  {
+   "id": "agents-acts-unallowed",
+   "category": "agents",
+   "file": "bos/workspace/src/hands/may.ts",
+   "line": 48,
+   "label": "Agent permission gate drops hard block on role/rights/deed mutations",
+   "importingTestsTotal": 452,
+   "stage0Count": 2,
+   "stage1Count": 18,
+   "stage2Count": 428,
+   "noticed": true,
+   "stage": "expected",
+   "ms": 41188,
+   "stage0": {
+    "files": 2,
+    "tests": 138,
+    "baselineFailed": 0,
+    "newFailed": 1
+   },
+   "stage1": null,
+   "stage2": null,
+   "nodeTests": null,
+   "noticedBy": [
+    {
+     "test": "bos/test/workspace-agent-may.test.ts::what an agent may do alone defaults money out, messages to customers, deletes and rights to ask first or never, and blocks self-rights edits",
+     "reason": "AssertionError: expected 'alone' to be 'never' // Object.is equality"
+    }
+   ]
+  }
+ ]
+}

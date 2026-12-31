@@ -1,0 +1,10 @@
+{
+  "id": "reach",
+  "name": "Outreach",
+  "what": "See whom to contact first today, check local hours, and log replies",
+  "door": ["check.ts", "queue.ts", "steps.ts"],
+  "needs": ["base", "calendar", "care", "customers", "fields", "home", "inbox", "parts/desk", "parts/hooks", "people", "ui/button", "ui/input", "ui/menu", "ui/search-select", "ui/segmented-control", "ui/switch", "ui/textarea", "ui/toast"],
+  "versions": [
+    {"n":1,"on":"2026-12-25","what":"See whom to contact first today, check local hours, and log replies; updated imports after module cuts; set dataTransfer on step drag start for Firefox; One calm page for what is not here and soft fade on 390 px segment strip; Rows and corners follow the look a business picked: close, normal or open; sharp, soft or round; replace realistic example phone fixtures with RFC-safe drama numbers","seal":"991fa9f26ffb4c4d","pictures":["desk-light","desk-dark","phone-light","phone-dark"]}
+  ]
+}

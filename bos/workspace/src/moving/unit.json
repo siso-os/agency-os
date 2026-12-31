@@ -1,0 +1,10 @@
+{
+  "id": "moving",
+  "name": "Moving in",
+  "what": "Takes a whole business in from another system out of one file, tries it first, brings later changes across, and can undo it",
+  "door": ["command.ts", "door.ts", "index.ts"],
+  "needs": ["base", "debts", "files", "logins", "order-rules", "roles", "server", "stock", "supply"],
+  "versions": [
+
+  ]
+}

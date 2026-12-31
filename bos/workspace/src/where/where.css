@@ -1,0 +1,4 @@
+/* origin: siso build. What an address is called today, under the field it stands in. */
+@layer app {
+  .ws-where { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; margin: -10px 0 0; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); gap: 4px 12px; } .ws-where b { color: var(--sys-ink); font-weight: var(--sys-weight-display); }
+}

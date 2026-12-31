@@ -1,0 +1,1 @@
+{"on":"2026-12-30","what":"Keep keyboard focus inside the close button","why":"The full focus circle stays visible over the time card.","seal":"86495b4f44fb333f","repair":"cabc4f9665eb6ca0","base":"cabc4f9665eb6ca0","was":{"edge.css":"568ad864464a406200f7fa56bde6d2d5ecf6950d551097ff324eaf7cb4e9d2f6"}}

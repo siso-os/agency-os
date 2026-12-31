@@ -1,0 +1,65 @@
+/* origin: own build. The button that opens the panel, and the layout slots of Home,, strictly on --sys-* tokens. */
+@layer app {
+  .ws-hb-head-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+  }
+
+  .ws-hb-toggle {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    inline-size: 44px;
+    block-size: 44px;
+    margin-inline-end: -6px;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    transition: background-color 120ms, scale 80ms;
+  }
+
+  .ws-hb-toggle:active { scale: .94; }
+
+  /* It is drawn small and pressed large. On a picture it stands on a little of the night, so it is seen over a noon sky too. */
+  .ws-hb-toggle::before {
+    content: '';
+    position: absolute;
+    inline-size: 36px;
+    block-size: 36px;
+    border-radius: 50%;
+    background: color-mix(in oklab, currentColor 9%, transparent);
+    opacity: 0;
+    transition: opacity 120ms, background-color 120ms;
+  }
+
+  :is(.ws-hero:not([data-plain]), .ws-horizon-opening) .ws-hb-toggle::before { background: color-mix(in oklab, var(--look-deep) 42%, transparent); opacity: 1; }
+  :is(.ws-hero:not([data-plain]), .ws-horizon-opening) .ws-hb-toggle:is(:hover, [aria-expanded='true'])::before { background: color-mix(in oklab, var(--look-deep) 72%, transparent); }
+  .ws-hb-toggle:is(:hover, [aria-expanded='true'])::before { opacity: 1; }
+
+  .ws-hb-toggle svg {
+    position: relative;
+    inline-size: 18px;
+    block-size: 18px;
+  }
+
+  @media (prefers-reduced-motion: reduce) { .ws-hb-toggle, .ws-hb-toggle::before { transition: none; } }
+
+  .ws-hb-slot {
+    min-inline-size: 0;
+  }
+
+  /* The one thing to do says itself in large letters wherever its card lies. */
+  .ws-hb-slot .ws-first h2 { display: block; margin: 0 !important; font-size: var(--sys-text-2xl); }
+  .ws-hb-slot .ws-first h2 > a { display: inline; margin: 0; color: inherit; font: inherit; }
+
+  .ws-hb-slot > .ws-lately {
+    margin-block-start: 0;
+    padding-inline: 0;
+    max-inline-size: none;
+  }
+
+}

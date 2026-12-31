@@ -1,0 +1,13 @@
+{
+  "id": "apps",
+  "name": "Connected apps",
+  "what": "Somebody's own AI app at work here in their name: letting it in, what it did, and one press that ends it.",
+  "door": ["apps.tsx", "ask.tsx", "names.ts"],
+  "needs": ["agents", "base", "hands", "keys", "parts/art", "parts/frame", "ui/button", "ui/skeleton", "ui/switch", "ui/toast"],
+  "versions": [
+    {"n":1,"on":"2026-12-25","what":"Let an app in, see what it did for you, shut it out","why":"People already have an AI app of their own and want it to help here","at":"d8ae0227af1","seal":"9e212543b635a1f5","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":2,"on":"2026-12-25","what":"One scale of sizes and our own two-tone icons, by day and by night; updated imports after module cuts","why":"So every page looks like part of one app","seal":"dc43094e875421fb","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":3,"on":"2026-12-26","what":"Show connected model services in Settings > Connected apps; The model services stand in full rows again; Rows and corners follow the look a business picked: close, normal or open; sharp, soft or round","why":"Keep model keys alongside connected apps in the same sealed safe","seal":"25598a42e9172103"},
+    {"n":4,"on":"2026-12-27","what":"Let a dedicated key submit up to 500 products for human fact review with dry runs and batch undo","why":"Outside data needs attribution and current permission checks without giving a tool editing rights","seal":"740051f81b6f3e78"}
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "id": "shell",
+  "name": "Side bar",
+  "what": "What frames every page: the places at the side in their order, and everything about you.",
+  "door": ["horizon.css", "index.ts", "job-menu.ts", "me.tsx", "rows.ts", "side.tsx", "sky.tsx", "use-dept-lens.ts", "use-phone-sheets.ts"],
+  "needs": ["base", "parts/art", "parts/core", "parts/desk", "parts/frame", "parts/loved", "parts/parts", "parts/ui", "ui/i18n", "yours"],
+  "versions": [
+    {"n":1,"on":"2026-12-24","what":"A few main places at the side, each opening what belongs under it","why":"A few places are found faster than forty","at":"2ef10e95dea","seal":"e98b36fa2cc78951","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":2,"on":"2026-12-25","what":"Places can also stand along the top, the ones a shop opens all day first","why":"For the dark frame, which came back","at":"d8ae0227af1","seal":"6e4fd18992561ae1","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":3,"on":"2026-12-25","what":"One scale of sizes and our own two-tone icons, by day and by night","why":"So every page looks like part of one app","seal":"f98266cd5a7bbb88","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":4,"on":"2026-12-25","what":"Add the department switcher lens and hide optional modules until turned on; updated imports after module cuts","why":"To keep the department bundle off the first page","seal":"c6d7f5a5b077343b"},
+    {"n":5,"on":"2026-12-26","what":"Tint the tab frame, join the phone heading to each page and handle sheet dismissal.","why":"Keep desktop tabs in place and leave room for work on small screens.","seal":"0231362ed765a4aa"},
+    {"n":6,"on":"2026-12-26","what":"Align phone filters, order rows, calendar lines and upcoming tasks.","why":"Keep the working list close to the top and soften the dark desktop sheet.","seal":"8a6f4924aa90eabc"},
+    {"n":7,"on":"2026-12-26","what":"Carry the dark blue sheet through the raised Home tab and first card; The first page brings only what it draws; The phone's headings stand in our own letters, and a name is said once; The phone's headings stand in our own letters, and a name is said once","why":"Keep the joined tab and search the same colour in dark mode.","seal":"4b792b19089f2be1"},
+    {"n":8,"on":"2026-12-27","what":"Add role-adaptive daily/More menu curation and phone badge spillover; Sizes and corners on the one scale; A place listed both by the client and by the front row is shown once","why":"the same place could stand twice in the row","seal":"2bf86ddc4f9a35ce"}
+  ]
+}

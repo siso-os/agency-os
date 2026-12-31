@@ -1,0 +1,5 @@
+/* origin: siso build */
+.tr-kettle { display: block; inline-size: 36px; block-size: auto; pointer-events: none; }
+button.tr-open { display: grid; place-items: center; flex: none; inline-size: 44px; block-size: 44px; padding: 0; background: transparent; border: none; cursor: pointer; }
+button.tr-open[data-invited=true] { position: relative; }
+button.tr-open[data-invited=true]::after { content: '+'; position: absolute; top: 0; right: 0; background: var(--ds-honey,var(--sys-paper)); color: var(--ds-umber,var(--sys-ink)); border-radius: 50%; width: 18px; line-height: 18px; }

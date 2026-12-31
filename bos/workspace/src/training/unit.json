@@ -1,0 +1,11 @@
+{
+  "id": "training",
+  "name": "Staff training library",
+  "what": "Publish staff lessons by role and team and track completion by version",
+  "entry": "index.ts",
+  "door": ["index.ts"],
+  "needs": ["base", "parts/ui"],
+  "versions": [
+
+  ]
+}

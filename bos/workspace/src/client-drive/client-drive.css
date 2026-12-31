@@ -1,0 +1,20 @@
+/* origin: siso build. Client drive: whose, which shelf, the files, and one of them with its preview. */
+@layer app {
+  .cd-pick { max-inline-size: 20rem; margin-block-end: var(--sys-space-4); }
+  .cd-named .ws-mark { inline-size: 44px; block-size: 44px; border-radius: var(--sys-radius-control); } /* A photo's lower edge is no line of text: without this the row keeps air under it. */ .kit-dt-open:has(.cd-named) { vertical-align: top; } .cd-named .gd-pic img { object-fit: cover; mix-blend-mode: normal; }
+  .cd-form { display: grid; justify-items: start; gap: var(--sys-space-4); max-inline-size: 36rem; } .cd-form > :not(button) { justify-self: stretch; min-inline-size: 0; } :is(.cd-form, .cd-acts) button { min-block-size: var(--sys-control-lg); } .cd-acts { display: flex; flex-wrap: wrap; gap: var(--sys-space-2); }
+  .cd-wrong { display: grid; gap: var(--sys-space-1); margin: 0; padding: 0; list-style: none; color: var(--sys-crit-ink); overflow-wrap: anywhere; }
+  .cd-one { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); align-items: start; gap: var(--sys-space-4) var(--sys-space-8); }
+  .cd-shown { position: relative; display: grid; place-items: center; min-block-size: 14rem; margin: 0; overflow: hidden; border-radius: var(--sys-radius-panel); background: var(--sys-surface-sunken); } .cd-shown :is(img, video) { display: block; max-inline-size: 100%; max-block-size: 70vh; } .cd-shown audio { inline-size: 90%; } .cd-shown p { color: var(--sys-ink-muted); }
+  .cd-stamp { position: absolute; inset: -20%; display: grid; align-content: space-around; justify-items: center; rotate: -18deg; pointer-events: none; user-select: none; color: var(--sys-surface); font-size: var(--sys-text-lg); font-weight: var(--sys-weight-display); white-space: nowrap; opacity: .62; mix-blend-mode: difference; } .cd-stamp i { font-style: normal; }
+  .cd-look { display: grid; justify-items: start; min-inline-size: 0; } .cd-look > figure { justify-self: stretch; } .cd-open { display: inline-flex; align-items: center; min-block-size: var(--sys-control-lg); color: var(--sys-action-ink); font-weight: var(--sys-weight-display); }
+  .cd-about { display: grid; justify-items: start; gap: var(--sys-space-4); min-inline-size: 0; } .cd-about > :is(dl, ul, form) { justify-self: stretch; } .cd-about dl { display: grid; margin: 0; } .cd-about dl > div { display: grid; grid-template-columns: minmax(6rem, 30%) minmax(0, 1fr); gap: var(--sys-space-3); padding-block: var(--sys-space-3); border-block-end: thin solid var(--sys-line); } .cd-about dt { color: var(--sys-ink-muted); } .cd-about dd { margin: 0; overflow-wrap: anywhere; } .cd-about ul { display: grid; gap: var(--sys-space-2); margin: 0; padding: 0; list-style: none; color: var(--sys-ink-muted); } .cd-about ul:empty { display: none; }
+  .cd-form input:not([type='file'], [type='radio'], [role='combobox']) { min-block-size: var(--sys-control-lg); }
+  /* On a phone a name needs the room: the chip says it short, in the same colour. */
+  .cd-short { display: none; } @media (max-width: 767.98px) { .cd-short { display: inline; } .cd-long { display: none; } }
+  /* The way to sort a long list stands on the line of the tabs, not on a row to itself. */
+  @media (max-width: 767.98px) {
+    .cd-page .ws-tabs:has(+ .desk-dt .kit-dt-by) { margin-inline-end: 52px; } .cd-page .ws-tabs:has(+ .desk-dt .kit-dt-by[data-sorted]) { margin-inline-end: 102px; }
+    .cd-page .ws-tabs + .desk-dt:has(.kit-dt-by) .kit-dt-scroll { overflow: visible; } .cd-page .ws-tabs + .desk-dt .kit-dt-by { position: absolute; inset-block-start: -61px; inset-inline-end: 0; z-index: 2; padding: 0; }
+  }
+}

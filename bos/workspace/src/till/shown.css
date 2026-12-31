@@ -1,0 +1,52 @@
+/* What the customer sees, on a tablet of its own or on the cashier's phone turned round. It is read from an arm's length away. */
+.ws-shown, .ws-shown * { box-sizing: border-box; }
+.ws-shown { container: ws-shown / inline-size; display: flex; flex-direction: column; min-block-size: 100%; background: var(--sys-surface); color: var(--sys-ink); font: var(--sys-weight-body) var(--sys-text-md)/1.45 var(--sys-font-body); }
+.ws-shown :is(h1, p, ul, dl, dd) { margin: 0; padding: 0; }
+.ws-shown h1 { font: var(--sys-weight-display) clamp(1.375rem, 5cqi, 2.25rem)/1.2 var(--sys-font-display); text-wrap: balance; }
+.ws-shown-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-block-size: 64px; padding-inline: 20px; border-block-end: 1px solid var(--sys-line); }
+.ws-shown-top > span { color: var(--sys-ink-soft, inherit); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ws-shown main { display: grid; flex: 1; gap: 20px; align-content: center; inline-size: min(100%, 72rem); margin-inline: auto; padding: 20px; }
+.ws-shown-say, .ws-shown-how, .ws-shown-qr { display: grid; gap: 14px; justify-items: center; text-align: center; }
+.ws-shown-say > p:not([class]) { font-size: var(--sys-text-lg); color: var(--sys-ink-soft, inherit); }
+.ws-shown-how { padding: 20px; border-radius: var(--sys-radius-surface); background: var(--sys-surface-sunken); }
+/* A whole number of pixels for each dot: between them no hair lines, which a camera trips over. */
+.ws-shown-qr svg { inline-size: calc(var(--dots) * 5px); max-inline-size: 100%; block-size: auto; }
+.ws-shown-qr dl { display: grid; gap: 6px; inline-size: min(100%, 24rem); text-align: start; }
+.ws-shown-qr dl div { display: flex; justify-content: space-between; gap: 16px; }
+.ws-shown-qr dt { color: var(--sys-ink-soft, inherit); }
+.ws-shown-qr dd { font-weight: var(--sys-weight-display); font-variant-numeric: tabular-nums; text-align: end; overflow-wrap: anywhere; }
+.ws-shown-sum { display: grid; gap: 16px; align-content: center; min-inline-size: 0; }
+.ws-shown-lines ul { display: grid; list-style: none; }
+.ws-shown-lines li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 14px; align-items: baseline; padding-block: 10px; border-block-end: 1px solid var(--sys-line); }
+.ws-shown-lines li > span { overflow-wrap: anywhere; }
+.ws-shown-lines li[data-more] > span { color: var(--sys-ink-soft, inherit); }
+.ws-shown-lines small { font-size: inherit; color: var(--sys-ink-soft, inherit); font-variant-numeric: tabular-nums; }
+.ws-shown-lines b, .ws-shown-off b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ws-shown-off { display: flex; justify-content: space-between; padding-block-start: 10px; }
+.ws-shown-total, .ws-shown-change { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
+.ws-shown-total > span, .ws-shown-change > span { font-size: var(--sys-text-lg); }
+.ws-shown-total strong { font: var(--sys-weight-display) clamp(2rem, 9cqi, 4rem)/1.1 var(--sys-font-display); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ws-shown-change strong { font: var(--sys-weight-display) clamp(1.5rem, 6cqi, 2.5rem)/1.1 var(--sys-font-display); font-variant-numeric: tabular-nums; }
+.ws-shown-say :is(.ws-shown-total, .ws-shown-change) { flex-direction: column; align-items: center; }
+@container ws-shown (min-width: 46rem) {
+  .ws-shown[data-how] main, main:has(> .ws-shown-sum):has(> :not(.ws-shown-sum)) { grid-template-columns: minmax(18rem, 1fr) minmax(0, 1.25fr); gap: 56px; padding: 32px 40px; align-items: center; }
+  .ws-shown-top { padding-inline: 40px; }
+  .ws-shown main { font-size: var(--sys-text-lg); }
+  .ws-shown-qr svg { inline-size: calc(var(--dots) * 7px); }
+}
+/* Inside the workspace: the glass turned round, the code beside the cashier, and a small picture of what they see. */
+.ws-till-face.ws-till-face { inset: 0; inline-size: 100dvw; block-size: 100dvh; max-inline-size: none; max-block-size: none; margin: 0; padding: 0; gap: 0; border: 0; border-radius: 0; translate: none; transform: none; display: grid; grid-template-rows: minmax(0, 1fr) auto; background: var(--sys-surface); }
+.ws-till-face .ws-till-seen { min-block-size: 0; overflow: auto; }
+.ws-till-seen, .ws-till-seen > .ws-shown { min-block-size: 100%; }
+.ws-till-face-shut { display: flex; align-items: center; justify-content: center; gap: 8px; min-block-size: 56px; padding-block-end: env(safe-area-inset-bottom); border: 0; border-block-start: 1px solid var(--sys-line); background: var(--sys-surface); color: var(--sys-ink); font: inherit; cursor: pointer; }
+.ws-till-face-shut svg { inline-size: 20px; block-size: 20px; }
+.ws-till-code { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px 14px; align-items: center; padding: 14px; border: 1px solid var(--sys-line); border-radius: var(--sys-radius-surface); }
+.ws-till-qr svg { display: block; inline-size: calc(var(--dots) * 3px); max-inline-size: 100%; block-size: auto; }
+.ws-till-code > div { display: grid; gap: 6px; justify-items: start; min-inline-size: 0; overflow-wrap: anywhere; }
+/* The button stands on a line of its own: beside the code there is no room for it on a phone. */
+.ws-till-code > :is(p, button) { grid-column: 1 / -1; margin: 0; }
+.ws-till-code > div strong { font-size: var(--sys-text-lg); font-variant-numeric: tabular-nums; }
+.ws-till-code div p { margin: 0; }
+.ws-till-small { display: grid; gap: 8px; margin: 0; }
+.ws-till-small > figcaption { font-weight: var(--sys-weight-display); }
+.ws-till-small > div { max-block-size: 26rem; overflow: hidden; border: 1px solid var(--sys-line); border-radius: var(--sys-radius-surface); }

@@ -1,0 +1,31 @@
+// origin: siso build. The words of Targets, in both languages.
+import { words } from '../base/words.ts'
+import type { ClientPost } from './kinds.ts'
+import type { PostExclusionReason, TargetErrorCode, TargetPacingStatus } from './model.ts'
+
+export const useT = words(
+  {
+    title: 'Post targets', tabTargets: 'Targets', tabPosts: 'Posts', addTarget: 'Set a target', addPost: 'Add a post',
+    empty: 'No targets yet', emptyLine: 'Say how many posts a client gets this month. Only posts that are really out, and that somebody else has looked at, count.', noAccounts: 'First an account', noAccountsLine: 'A target is for one account of a client. Add it in Post views.', toAccounts: 'Go to accounts', noPosts: 'No posts yet', noPostsLine: 'Add what is planned, then its link when it is out.',
+    out: 'of {n} posts are out in {month}', client: 'Client', account: 'Account', many: 'Posts a month', words: 'Note', forms: 'What counts', any: 'Anything', set: 'Set it', needs: 'Pick the account and say how many.', save: 'Save', remove: 'Take it out', saved: 'Saved',
+    met: 'Reached', ahead: 'Ahead', on_track: 'On track', behind: 'Behind', missed: 'Missed', not_started: 'Not begun',
+    week: 'A week, if there is a weekly goal', day: 'At most a day, if there is a limit', thisWeek: '{a} of {b} this week', dayLimit: 'at most {n} a day', over: 'Already {a} out that day, and the limit is {b}.', anyway: 'Add it anyway', perDay: '{n} a day from here on', left: '{n} to go', counted: 'What counts', notCounted: 'What does not count yet', none: 'Nothing has counted yet.', progress: '{a} of {b}',
+    post: 'Post', state: 'State', form: 'Kind', formpost: 'Post', formvideo: 'Video', formstory: 'Story', formcarousel: 'Set of pictures', draft: 'Draft', scheduled: 'Planned', published: 'Out', retracted: 'Taken down', on: 'Day it went out', link: 'Link to it', linkNeeds: 'A post that is out needs its link.', what: 'What it is about', postNeeds: 'Pick the account and say what it is about.',
+    check: 'I looked: it is out', waitsCheck: 'Waits for a look', checked: 'Looked at by {who}', read: 'Its views were read', takeDown: 'It was taken down', itsOut: 'It is out', gone: 'This target is not here', back: 'Back to targets',
+  },
+  {
+    title: 'Chỉ tiêu bài đăng', tabTargets: 'Chỉ tiêu', tabPosts: 'Bài đăng', addTarget: 'Đặt chỉ tiêu', addPost: 'Thêm bài',
+    empty: 'Chưa có chỉ tiêu', emptyLine: 'Ghi số bài sẽ đăng cho khách trong tháng. Chỉ tính bài đã lên thật và đã có người khác xem lại.', noAccounts: 'Cần có tài khoản trước', noAccountsLine: 'Mỗi chỉ tiêu dành cho một tài khoản của khách. Hãy thêm ở trang Lượt xem bài.', toAccounts: 'Tới danh sách tài khoản', noPosts: 'Chưa có bài nào', noPostsLine: 'Thêm bài dự định đăng, rồi dán đường dẫn khi bài đã lên.',
+    out: 'trên {n} bài đã lên trong {month}', client: 'Khách hàng', account: 'Tài khoản', many: 'Số bài mỗi tháng', words: 'Ghi chú', forms: 'Tính loại nào', any: 'Tất cả', set: 'Đặt chỉ tiêu', needs: 'Chọn tài khoản và ghi số bài.', save: 'Lưu', remove: 'Bỏ', saved: 'Đã lưu',
+    met: 'Đã đạt', ahead: 'Nhanh hơn dự kiến', on_track: 'Đúng tiến độ', behind: 'Đang chậm', missed: 'Không đạt', not_started: 'Chưa bắt đầu',
+    week: 'Mỗi tuần, nếu có chỉ tiêu tuần', day: 'Tối đa một ngày, nếu có giới hạn', thisWeek: 'Tuần này {a} trên {b}', dayLimit: 'tối đa {n} bài một ngày', over: 'Ngày đó đã đăng {a} bài, giới hạn là {b}.', anyway: 'Vẫn thêm', perDay: 'Từ nay mỗi ngày {n} bài', left: 'Còn {n} bài', counted: 'Đã được tính', notCounted: 'Chưa được tính', none: 'Chưa có bài nào được tính.', progress: '{a} trên {b}',
+    post: 'Bài đăng', state: 'Trạng thái', form: 'Loại', formpost: 'Bài viết', formvideo: 'Video', formstory: 'Tin', formcarousel: 'Bộ ảnh', draft: 'Bản nháp', scheduled: 'Đã lên lịch', published: 'Đã lên', retracted: 'Đã gỡ', on: 'Ngày đăng', link: 'Đường dẫn', linkNeeds: 'Bài đã lên cần có đường dẫn.', what: 'Bài nói về gì', postNeeds: 'Chọn tài khoản và ghi bài nói về gì.',
+    check: 'Đã xem: bài đã lên', waitsCheck: 'Chờ người khác xem', checked: '{who} đã xem lại', read: 'Đã ghi được lượt xem', takeDown: 'Bài đã bị gỡ', itsOut: 'Bài đã lên', gone: 'Không có chỉ tiêu này', back: 'Về danh sách chỉ tiêu',
+  },
+)
+export const PACE_TONE = { met: 'ok', ahead: 'ok', on_track: 'info', behind: 'warn', missed: 'crit', not_started: 'quiet' } as const satisfies Record<TargetPacingStatus, string>
+export const POST_TONE = { draft: 'quiet', scheduled: 'info', published: 'ok', retracted: 'crit' } as const satisfies Record<ClientPost['state'], string>
+
+const EN: Partial<Record<TargetErrorCode | PostExclusionReason, string>> = { DUPLICATE_TARGET_SCOPE: 'That account has a target for this month already.', INVALID_TARGET_COUNT: 'A target is a whole number, one or more.', NOT_PUBLISHED_DRAFT: 'Still a draft', NOT_PUBLISHED_SCHEDULED: 'Planned, not out yet', POST_DELETED_OR_RETRACTED: 'Taken down', POST_NOT_VERIFIED: 'Nobody else has looked at it yet', MISSING_EXTERNAL_POST_ID: 'Its link is missing', INVALID_EXTERNAL_URL: 'Its link is not a full https address', CONTENT_KIND_NOT_ALLOWED: 'Another kind than agreed', OUT_OF_WINDOW_BEFORE: 'Went out before this month', OUT_OF_WINDOW_AFTER: 'Went out after this month', FUTURE_PUBLISHED_AT: 'Its day is still to come', DUPLICATE_EXTERNAL_POST: 'The same post again' }
+const VI: Partial<Record<TargetErrorCode | PostExclusionReason, string>> = { DUPLICATE_TARGET_SCOPE: 'Tài khoản này đã có chỉ tiêu cho tháng đó.', INVALID_TARGET_COUNT: 'Chỉ tiêu là số nguyên, từ một trở lên.', NOT_PUBLISHED_DRAFT: 'Còn là bản nháp', NOT_PUBLISHED_SCHEDULED: 'Đã lên lịch, chưa đăng', POST_DELETED_OR_RETRACTED: 'Đã gỡ', POST_NOT_VERIFIED: 'Chưa có người khác xem lại', MISSING_EXTERNAL_POST_ID: 'Thiếu đường dẫn', INVALID_EXTERNAL_URL: 'Đường dẫn phải là địa chỉ https đầy đủ', CONTENT_KIND_NOT_ALLOWED: 'Không đúng loại đã thoả thuận', OUT_OF_WINDOW_BEFORE: 'Đăng trước tháng này', OUT_OF_WINDOW_AFTER: 'Đăng sau tháng này', FUTURE_PUBLISHED_AT: 'Chưa tới ngày đăng', DUPLICATE_EXTERNAL_POST: 'Trùng với bài đã có' }
+export const wrongSays = (code: TargetErrorCode | PostExclusionReason, vi: boolean) => (vi ? VI : EN)[code] ?? (vi ? 'Còn chỗ chưa điền đúng. Hãy xem lại.' : 'Something is not filled in right. Look at it again.')

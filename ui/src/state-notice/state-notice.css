@@ -1,0 +1,18 @@
+/* origin: siso build (Arc empty-state and alert looks on the --sys roles). One line, never a tall card. */
+@layer kit {
+.kit-notice {
+  display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 12px;
+  border: 1px dashed var(--sys-line-strong); border-radius: var(--sys-radius-control);
+  background: transparent; color: var(--sys-ink-muted); font-size: var(--sys-text-sm);
+}
+.kit-notice-icon { flex: none; color: var(--sys-ink-muted); }
+.kit-notice-text { flex: 1; min-width: 0; margin: 0; line-height: 1.45; }
+.kit-notice-text strong { color: var(--sys-ink); font-weight: 500; }
+.kit-notice-action { flex: none; }
+.kit-notice[data-tone="crit"] { border-style: solid; border-color: var(--sys-crit-line); background: var(--sys-crit-tint); }
+.kit-notice[data-tone="crit"] .kit-notice-icon, .kit-notice[data-tone="crit"] strong { color: var(--sys-crit-ink); }
+.kit-notice[data-tone="warn"] { border-style: solid; border-color: var(--sys-warn-line); background: var(--sys-warn-tint); }
+.kit-notice[data-tone="warn"] .kit-notice-icon, .kit-notice[data-tone="warn"] strong { color: var(--sys-warn-ink); }
+.kit-notice[data-tone="warn"] .kit-notice-text, .kit-notice[data-tone="crit"] .kit-notice-text { color: var(--sys-ink); }
+@media (max-width: 640px) { .kit-notice { flex-wrap: wrap; } .kit-notice-action { margin-left: 28px; } }
+}

@@ -1,0 +1,10 @@
+{
+  "id": "storefront-webhooks",
+  "name": "Storefront webhook inventory sync",
+  "what": "Verify HMAC-signed storefront webhooks, apply idempotent inbound stock deltas, and queue coalesced outbound updates",
+  "door": ["index.ts"],
+  "needs": [],
+  "versions": [
+
+  ]
+}

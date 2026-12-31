@@ -1,0 +1,9 @@
+
+/* The kit's look, in this library's names. */
+:root, [data-look] {
+  --cr-color-text-default: var(--sys-ink); --cr-color-text-secondary: var(--sys-ink-muted); --cr-color-text-muted: var(--sys-ink-muted); --cr-color-text-link: var(--sys-action-ink); --cr-color-danger-text: var(--sys-crit-ink); --cr-color-status-failed-fg: var(--sys-crit-ink);
+  --cr-color-bg-surface: var(--sys-surface); --cr-color-bg-raised: var(--sys-surface-raised); --cr-color-bg-subtle: var(--sys-surface-sunken); --cr-color-border-default: var(--sys-line); --cr-color-border-strong: var(--sys-line-strong); --cr-color-accent-bg: var(--sys-action); --cr-color-focus: var(--sys-focus);
+  --cr-color-ink-subtle: color-mix(in oklab, var(--sys-ink) 8%, transparent); --cr-color-signal-bg: var(--sys-warn); --cr-color-signal-fg: var(--sys-surface); --cr-color-signal-line: var(--sys-warn); --cr-color-signal-text: var(--sys-warn-ink);
+  --cr-color-glass-tint: var(--sys-surface); --cr-color-glass-edge: var(--sys-line); --cr-color-glass-highlight: transparent; --cr-shadow-card: var(--sys-shadow-card); --cr-shadow-sheet: var(--sys-shadow-card); --cr-shadow-md: var(--sys-shadow-overlay);
+  --cr-font-family-sans: var(--sys-font-body); --cr-font-family-display: var(--sys-font-display);
+}

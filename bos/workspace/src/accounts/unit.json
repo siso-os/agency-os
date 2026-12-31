@@ -1,0 +1,12 @@
+{
+  "id": "accounts",
+  "name": "Accounts",
+  "what": "Shared logins, subscription renewals, private AI seats and keeper-approved browser access",
+  "door": ["contract.ts", "kinds.ts", "sessions.ts"],
+  "needs": ["base", "logins", "money", "parts/desk", "ui/button", "ui/toolbar"],
+  "versions": [
+    {"n":1,"on":"2026-12-26","what":"Accounts in this workspace","seal":"229fad1183ef3c7f"},
+    {"n":2,"on":"2026-12-26","what":"Show linked subscriptions and AI seats, open a short-lived browser and let keepers approve one unread count; The live screen in hooks of its own; Progress bars show in Firefox too, and the mark of the shops has its bright place","why":"Colleagues can use shared accounts while the vault keeps the password.","seal":"e88bd8edc0b18df5"},
+    {"n":3,"on":"2026-12-27","what":"Show the account keeper's note with the account details","why":"A plan can explain its usage without exposing it in the account list","seal":"08a5a539805c3ae8"}
+  ]
+}

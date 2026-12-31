@@ -1,0 +1,16 @@
+{
+  "id": "deliver",
+  "name": "Deliveries",
+  "what": "What goes out: parcels by their next step, cash held by carriers, and the files carriers and marketplaces send.",
+  "door": ["carriers/adapter.ts", "cells.ts", "collection.ts", "deliver.css", "fleet-no.ts", "on-order.tsx", "parcel.ts", "posting.ts", "say.ts", "took.ts", "track.ts", "use.ts"],
+  "needs": ["after", "bank", "base", "buying", "debts", "docs", "fields", "money", "order-rules", "orders", "outside", "parts/desk", "parts/frame", "parts/hooks", "parts/money", "parts/ui", "print", "roles", "server", "sheets-in", "shop-rules", "till", "where"],
+  "versions": [
+    {"n":1,"on":"2026-12-24","what":"Parcels by the next thing to do, and the money carriers still hold","why":"Cash a carrier collected is still the business's money","at":"d8ae0227af1","seal":"3667a122ba7b9100","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":2,"on":"2026-12-25","what":"One scale of sizes and our own two-tone icons, by day and by night; Keep search and scan on one row on phones and gather module files; updated imports after module cuts; Shared NotHere state and unified phone list head","why":"So more parcels fit on a phone screen","seal":"0651ece2f1dc6240","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":3,"on":"2026-12-26","what":"Place returns beside the parcels due out; Rows and corners follow the look a business picked: close, normal or open; sharp, soft or round","seal":"3cfca698b8fba79c"},
+    {"n":4,"on":"2026-12-27","what":"Separate delivery charges from goods and require a second reviewer for courier differences","why":"Collect the checkout balance once and keep every decision separate from the bank payment","seal":"a141eb5c40a7c8a9"},
+    {"n":5,"on":"2026-12-27","what":"Preview count sheets, confirm changed balances and post only the stock difference","why":"Sales and other counts can change while the team checks the shelves","seal":"3eefe015b1c46e5a"},
+    {"n":6,"on":"2026-12-27","what":"Show and validate the bank settlement date","why":"Payments and courier costs must reach the same day in the cash book","seal":"9c551f0e88f27988"},
+    {"n":7,"on":"2026-12-27","what":"The courier check leaves the bank's own list of what a carrier paid out alone","why":"Money received through the bank was refused as out of date","seal":"14ce28d9049d6a1c"}
+  ]
+}

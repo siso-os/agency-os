@@ -1,0 +1,1 @@
+{"on":"2026-12-30","what":"Mark a date on the split only when it belongs to one segment.","why":"Multiple marks across a sales split hide its proportions.","seal":"f0f23fd142651923","base":"b16544f682827b72","was":{"number.tsx":"c8e7b633f02e0f19d4ee20852694ddd2a1e1682d59376cfacb99d2deb6ee332f"}}

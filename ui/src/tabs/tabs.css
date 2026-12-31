@@ -1,0 +1,47 @@
+/* uihub: arc:tabs. Arc's underline tabs on the --sys roles, driven by Base UI's --active-tab-* variables. */
+@layer kit {
+/* The row scrolls sideways, so the tabs never set the width of what holds them: without this, a grid or flex parent
+   grows to the row's full width (five English tabs: 424 px on a 390 px phone) and every band beside it
+   runs past the screen's edge. */
+.kit-tabs { min-width: 0; }
+.kit-tabs-list { --fade-start: 0px; --fade-end: 0px; position: relative; display: flex; gap: 4px; overflow-x: auto; overscroll-behavior-x: contain; border-bottom: 1px solid var(--sys-line); scrollbar-width: none; scroll-padding-inline: 24px; -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent); mask-image: linear-gradient(to right, transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent); }
+.kit-tabs-list::-webkit-scrollbar { display: none; }
+.kit-tabs-list[data-fade-start] { --fade-start: 24px; }
+.kit-tabs-list[data-fade-end] { --fade-end: 24px; }
+@media (max-width: 640px) {
+  .kit-tabs-list { gap: 2px; }
+  .kit-tabs-tab { padding: 0 9px; white-space: nowrap; }
+}
+@media (max-width: 380px) {
+  .kit-tabs-list { gap: 0; }
+  .kit-tabs-tab { padding: 0 7px; font-size: var(--sys-text-xs); }
+}
+.kit-scroll-x { --fade-start: 0px; --fade-end: 0px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent); mask-image: linear-gradient(to right, transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent); }
+.kit-scroll-x::-webkit-scrollbar { display: none; }
+.kit-scroll-x[data-fade-start] { --fade-start: 20px; }
+.kit-scroll-x[data-fade-end] { --fade-end: 20px; }
+.kit-scroll-y { --fade-top: 0px; --fade-bottom: 0px; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-width: thin; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent); mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent); }
+.kit-scroll-y[data-fade-top] { --fade-top: 16px; }
+.kit-scroll-y[data-fade-bottom] { --fade-bottom: 16px; }
+.kit-tabs-tab {
+  display: inline-flex; align-items: center; gap: 6px; flex: none; min-height: var(--sys-control-md); padding: 0 12px;
+  border: 0; border-radius: var(--sys-radius-control) var(--sys-radius-control) 0 0; background: transparent;
+  color: var(--sys-ink-muted); font: inherit; font-size: var(--sys-text-sm); font-weight: 500; cursor: pointer;
+  transition: color var(--sys-dur-fast) var(--sys-ease-standard), background-color var(--sys-dur-fast) var(--sys-ease-standard);
+}
+.kit-tabs-tab:hover:not([data-active], [data-disabled]) { color: var(--sys-ink); background: linear-gradient(var(--sys-surface-hover), var(--sys-surface-hover)) center 3px / 100% calc(100% - 9px) no-repeat; border-radius: var(--sys-radius-control); }
+.kit-tabs-tab:active:not([data-disabled]) { color: var(--sys-ink); transition-duration: var(--sys-dur-press); }
+.kit-tabs-tab[data-active] { color: var(--sys-ink); }
+.kit-tabs-tab[data-disabled] { color: var(--sys-ink-off); cursor: not-allowed; }
+.kit-tabs-tab:focus-visible { outline: 2px solid var(--sys-focus); outline-offset: -2px; }
+.kit-tabs-count { min-width: 20px; padding: 0 6px; border-radius: 999px; background: var(--sys-surface-sunken); color: var(--sys-ink-muted); font-size: var(--sys-text-xs); font-variant-numeric: tabular-nums; text-align: center; }
+.kit-tabs-tab[data-active] .kit-tabs-count { background: var(--sys-action-tint); color: var(--sys-action-ink); }
+.kit-tabs-indicator {
+  position: absolute; bottom: -1px; left: 0; width: var(--active-tab-width); height: 2px;
+  border-radius: 2px; background: var(--sys-action); transform: translateX(var(--active-tab-left));
+  transition: transform var(--sys-dur-base) var(--sys-ease-out), width var(--sys-dur-base) var(--sys-ease-out);
+}
+.kit-tabs-panel { padding-top: 12px; }
+.kit-tabs-panel:focus-visible { outline: 2px solid var(--sys-focus); outline-offset: 2px; border-radius: 4px; }
+@media (prefers-reduced-motion: reduce) { .kit-tabs-indicator { transition: none; } }
+}

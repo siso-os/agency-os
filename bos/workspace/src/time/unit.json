@@ -1,0 +1,16 @@
+{
+  "id": "time",
+  "name": "Time",
+  "what": "Hours worked: a clock to start, your week, everybody's week, and days off.",
+  "door": ["allow.ts", "holidays.ts", "hours.ts", "parts.tsx", "right-say.ts", "right.ts", "right.tsx", "time.tsx"],
+  "needs": ["agents", "base", "fields", "logins", "money", "parts/art", "parts/hooks", "parts/ui", "pay", "people", "profit", "punch", "tables", "ui/format", "ui/i18n"],
+  "versions": [
+    {"n":1,"on":"2026-12-23","what":"A large clock and a week you can touch","why":"So hours are written down while they are fresh","at":"0d1c6fc65a1","seal":"67d38b625c8fd466","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":2,"on":"2026-12-24","what":"Days off by the rule, half days, and what is left","why":"So nobody has to ask the office","at":"311ad885b35","seal":"ae9b7d4b0b376c01","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":3,"on":"2026-12-25","what":"The hours of a week are handed in and stand","why":"Pay needs hours that no longer move","at":"299913ec6e0","seal":"19f7d9dbe6e133ea","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":4,"on":"2026-12-25","what":"A day put right by whoever leads, with the reason beside it","why":"A clock left running can happen to anybody","at":"d8ae0227af1","seal":"c1adc6b821549859","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":5,"on":"2026-12-25","what":"One scale of sizes and our own two-tone icons, by day and by night; Tightened the phone clock card padding; updated imports after module cuts; Raise phone shift track buttons to 44 px touch height; Add local country public holidays, monthly accrual, carryover cap/expiry, and private sick note upload; Rules for days off stand right in their small window","why":"So the week fits above the fold on a phone","seal":"a31c2e2d6cdc7f66","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":6,"on":"2026-12-26","what":"Start or stop the clock beside the task; Rows and corners follow the look a business picked: close, normal or open; sharp, soft or round","seal":"94e70db47007aa19"},
+    {"n":7,"on":"2026-12-27","what":"Protect the commission breakdown in weekly approvals; Keep an explicit zero break when putting a shift right","why":"So a manager marking 0 break prevents the contracted pause from being deducted from pay","seal":"cccc2e035c742e33"}
+  ]
+}

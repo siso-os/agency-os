@@ -1,0 +1,10 @@
+{
+  "id": "parts/money",
+  "name": "Money parts",
+  "what": "Change to give, another currency, margin, what is paid so far, prices by amount, and exact sums.",
+  "door": ["catalogue.ts", "demos.tsx", "index.ts", "payment-progress.tsx", "words.ts"],
+  "needs": ["parts/core", "ui/button", "ui/format", "ui/i18n", "ui/money", "ui/region"],
+  "versions": [
+    {"n":1,"on":"2026-12-23","what":"Sums that are never a cent off, and five parts on them; Decimals of a currency come from the one table, not from the machine; Called Agency OS in its words","why":"Money must add up","seal":"58428114b0732110"}
+  ]
+}

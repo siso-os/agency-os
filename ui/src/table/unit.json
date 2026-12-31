@@ -1,0 +1,10 @@
+{
+  "id": "ui/table",
+  "name": "Table",
+  "what": "The bare pieces of a table. DataTable does the work.",
+  "door": ["table.tsx"],
+  "needs": [],
+  "versions": [
+    {"n":1,"on":"2026-11-15","what":"Rows, cells and heads without any behaviour","at":"825de25b171","seal":"567650baa236f8a9"}
+  ]
+}

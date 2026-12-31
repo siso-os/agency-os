@@ -1,0 +1,85 @@
+/* origin: siso build (x50-bank). Documents components, --sys roles only. Narrow layouts use container queries so a
+   part stacks in a drawer or a 390 px phone alike. */
+@layer kit {
+.bos-line-remove { display: inline-grid; place-items: center; inline-size: 32px; block-size: 32px; border: 0; border-radius: var(--sys-radius-control); background: transparent; color: var(--sys-ink-muted); cursor: pointer; transition: background var(--sys-dur-fast) var(--sys-ease-out); }
+.bos-line-remove:hover { background: var(--sys-surface-hover); color: var(--sys-crit-ink); }
+.bos-line-remove:active { transform: translateY(1px); }
+
+/* Line editor */
+.bos-lines { container-type: inline-size; display: grid; gap: 8px; }
+.bos-lines-head, .bos-line { display: grid; grid-template-columns: minmax(0, 1fr) 168px 140px 130px 116px 32px; align-items: start; gap: 8px; }
+.bos-lines-head { padding-block-end: 4px; border-block-end: 1px solid var(--sys-line); color: var(--sys-ink-muted); font-size: var(--sys-text-xs); font-weight: 500; align-items: center; }
+.bos-lines-head [data-num], .bos-line [data-num] { text-align: end; justify-self: end; font-variant-numeric: tabular-nums; }
+.bos-line { padding-block: 8px; }
+.bos-line-name { display: grid; gap: 2px; min-width: 0; font-weight: 500; }
+.bos-line-cell { min-width: 0; --number-field-width: 100%; }
+.bos-line-total { font-weight: 600; }
+.bos-lines-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding-block-start: 8px; border-block-start: 1px solid var(--sys-line); }
+.bos-lines-sum { display: inline-flex; align-items: baseline; gap: 8px; font-size: var(--sys-text-md); font-weight: 600; }
+.bos-lines[data-readonly] .bos-lines-head, .bos-lines[data-readonly] .bos-line { grid-template-columns: minmax(0, 1fr) 96px 120px 110px 130px 0; }
+@container (max-width: 600px) {
+  .bos-lines-head { display: none; }
+  .bos-line { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px; row-gap: 6px; }
+  /* Read-only lines have no remove button: two halves (qty | price, then discount | total) under the name, with no
+     44 px column for a figure to spill out of onto its neighbour. */
+  .bos-lines[data-readonly] .bos-line { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); row-gap: 6px; }
+  .bos-lines[data-readonly] .bos-line > span:last-child:empty { display: none; }
+  .bos-line-name { grid-column: 1 / 3; }
+  .bos-line-cell { display: grid; gap: 2px; justify-self: stretch; text-align: start; }
+  .bos-line-cell::before { content: attr(data-label); color: var(--sys-ink-muted); font-size: var(--sys-text-xs); font-weight: 400; }
+  .bos-line .bos-line-remove { grid-column: 3; grid-row: 1; inline-size: 44px; block-size: 44px; }
+  /* An editable line reads qty | price, then discount | total. The 44 px column is the remove button's alone (row 1):
+     the discount used to fall into it, and the money input drew its amount at a fifth of its size to fit (seen at
+     390 px, 16 Nov). The price and the total span the last two columns, so each row is two halves. */
+  .bos-lines:not([data-readonly]) .bos-line > .bos-line-cell:nth-child(3),
+  .bos-lines:not([data-readonly]) .bos-line > .bos-line-total { grid-column: 2 / 4; }
+  /* At 390 px, qty's 44 px tap buttons + unit suffix need their own row so they never overlap price. */
+  .bos-lines:not([data-readonly]) .bos-line > .bos-line-cell:nth-child(2) { grid-column: 1 / 4; }
+  .bos-lines:not([data-readonly]) .bos-line > .bos-line-cell:nth-child(3) { grid-column: 1 / 2; }
+  .bos-lines:not([data-readonly]) .bos-line > .bos-line-cell:nth-child(4) { grid-column: 2 / 4; }
+}
+
+/* Document timeline */
+.bos-tl-wrap { container-type: inline-size; display: grid; gap: 12px; }
+.bos-tl { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.bos-tl-step { position: relative; display: grid; gap: 6px; min-width: 0; padding-block-start: 30px; }
+.bos-tl-step::before { content: ""; position: absolute; inset-block-start: 11px; inset-inline: 0 -8px; block-size: 2px; background: var(--sys-line); }
+.bos-tl-step:last-child::before { inset-inline-end: 50%; }
+.bos-tl-step[data-state="done"]::before { background: var(--sys-ok); }
+.bos-tl-dot { position: absolute; inset-block-start: 0; inset-inline-start: 0; display: grid; place-items: center; inline-size: 24px; block-size: 24px; border: 2px solid var(--sys-line-strong); border-radius: var(--sys-radius-pill); background: var(--sys-surface); color: var(--sys-ink-muted); }
+.bos-tl-step[data-state="done"] .bos-tl-dot { border-color: var(--sys-ok); background: var(--sys-ok-tint); color: var(--sys-ok-ink); }
+.bos-tl-step[data-state="current"] .bos-tl-dot { border-color: var(--sys-action-mark); background: var(--sys-action-tint); color: var(--sys-action-ink); }
+.bos-tl-step[data-state="skipped"] { color: var(--sys-ink-muted); }
+.bos-tl-text { display: grid; gap: 2px; min-width: 0; }
+.bos-tl-label { font-weight: 600; overflow-wrap: anywhere; }
+.bos-tl-step[data-state="todo"] .bos-tl-label { color: var(--sys-ink-muted); font-weight: 500; }
+.bos-tl-note { overflow-wrap: anywhere; }
+/* Isolated terminal list for cancelled/dropped stages so they never mix into the main progress bar. */
+.bos-tl-dropped { display: grid; gap: 8px; margin: 0; padding: 10px 0 0; border-block-start: 1px solid var(--sys-line); list-style: none; }
+.bos-tl-dropped-item { position: relative; display: grid; gap: 2px; min-width: 0; padding-inline-start: 34px; }
+.bos-tl-dropped-item .bos-tl-dot { border-color: var(--sys-crit); background: var(--sys-crit-tint); color: var(--sys-crit-ink); }
+.bos-tl-dropped-item .bos-tl-label { color: var(--sys-crit-ink); }
+@container (max-width: 600px) {
+  .bos-tl { grid-auto-flow: row; grid-auto-columns: auto; gap: 0; }
+  .bos-tl-step { padding-block: 0 16px; padding-inline-start: 36px; }
+  /* Stacked, the numbered dots carry the order: no vertical rule beside the steps (house rule 14: no accent lines). */
+  .bos-tl-step::before { display: none; }
+}
+
+/* Version diff */
+.bos-diff del { text-decoration: line-through; text-decoration-color: var(--sys-crit-line); color: var(--sys-ink-muted); }
+.bos-diff ins { text-decoration: none; font-weight: 500; }
+.bos-diff tbody th .bos-trunc { display: inline-block; max-inline-size: 100%; vertical-align: middle; }
+.bos-diff td { min-inline-size: 8ch; }
+.bos-diff-delta { font-size: var(--sys-text-xs); }
+
+/* Totals */
+.bos-totals-wrap { display: grid; gap: 4px; max-inline-size: 420px; margin-inline-start: auto; }
+.bos-totals { display: grid; gap: 4px; margin: 0; }
+.bos-totals > div { display: flex; justify-content: space-between; gap: 12px; }
+.bos-totals dt { color: var(--sys-ink-muted); }
+.bos-totals dd { margin: 0; text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bos-totals > div[data-strong] { padding-block-start: 6px; border-block-start: 1px solid var(--sys-line); font-weight: 600; font-size: var(--sys-text-md); }
+.bos-totals > div[data-strong] dt { color: var(--sys-ink); }
+.bos-totals-note[data-tone="crit"] { color: var(--sys-crit-ink); }
+}

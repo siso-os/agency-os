@@ -1,0 +1,11 @@
+{
+  "id": "ui/toast",
+  "name": "Toast",
+  "what": "A short word that something was done, gone by itself.",
+  "door": ["toast.tsx"],
+  "needs": ["ui/arc", "ui/i18n", "ui/lib"],
+  "versions": [
+    {"n":1,"on":"2026-11-15","what":"A short word that goes by itself","at":"32864f94726","seal":"7dd11eccfd7a2936"},
+    {"n":2,"on":"2026-12-24","what":"Stands above an open drawer","why":"It was drawn behind it","at":"fd539cccbc6","seal":"329279f3c7c1cc47"}
+  ]
+}

@@ -1,0 +1,22 @@
+/* origin: SISO component library, revision 28ce326f2ae7 packages/ui/packages/siso-blocks/src/source/metric-card/metric-card.module.css (siso-vendor siso:metric-card, 2026-11-07) */
+/* ported 2026-11-07 by packages/ui/scripts/siso-port.mjs: the kit's --sys roles, @layer kit. Wrap it; do not edit it. */
+@layer kit {
+.card { min-width: 0; border: 1px solid var(--sys-line); border-radius: var(--sys-radius-panel); padding: 1.5rem; background: var(--sys-surface); box-shadow: var(--sys-shadow-card); }
+.top { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: 2rem; }
+.top span { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+.top small { display: inline-flex; flex: 0 0 auto; border: 1px solid var(--sys-line); border-radius: var(--sys-radius-pill); padding: 3px 8px; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); font-variant-numeric: tabular-nums; }
+.card p { margin: 1rem 0 0; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); line-height: 1.45; }
+@media (max-width: 380px) { .card { padding: 1rem; } .top { align-items: flex-start; flex-wrap: wrap; margin-bottom: 1.5rem; } }
+/* Text swaps: the outgoing copy is popped out of flow so the wrapper never holds both widths. */
+.swap, .swapBlock { position: relative; max-width: 100%; }
+.swap { display: inline-flex; overflow-x: clip; white-space: nowrap; vertical-align: top; }
+.swapBlock { display: block; }
+.swap > .text { display: inline-block; }
+.swapBlock > .text { display: block; }
+.sizer { position: absolute; top: 0; left: 0; visibility: hidden; white-space: nowrap; pointer-events: none; }
+/* A signed change reads its direction in color as well as sign: a faint tint behind, the color on the text. */
+.top small[data-trend] span { color: inherit; }
+.top small[data-trend] { border-color: transparent; transition: color var(--sys-dur-fast) var(--sys-ease-standard), background-color var(--sys-dur-fast) var(--sys-ease-standard); }
+.top small[data-trend="up"] { background: color-mix(in oklab, var(--sys-ok) 11%, transparent); color: var(--sys-ok); }
+.top small[data-trend="down"] { background: color-mix(in oklab, var(--sys-crit) 11%, transparent); color: var(--sys-crit); }
+}

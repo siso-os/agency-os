@@ -1,0 +1,11 @@
+{
+  "id": "ui/format",
+  "name": "Writing figures",
+  "what": "How money, numbers, dates and spans are written, the same on every page.",
+  "door": ["format.ts", "intl.ts"],
+  "needs": ["ui/i18n", "ui/region"],
+  "versions": [
+    {"n":1,"on":"2026-11-15","what":"Money, numbers and dates written in one place","at":"2a44676c4ca","seal":"8d1822026efd7ecd"},
+    {"n":2,"on":"2026-12-23","what":"Any currency and any country's way of writing","why":"The kit is used in more than one country","at":"62f2d88d219","seal":"cdccd049c43c269c"}
+  ]
+}

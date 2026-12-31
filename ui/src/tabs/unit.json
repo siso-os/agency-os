@@ -1,0 +1,11 @@
+{
+  "id": "ui/tabs",
+  "name": "Tabs",
+  "what": "Views of the same thing, one at a time.",
+  "door": ["tabs.tsx"],
+  "needs": ["ui/format"],
+  "versions": [
+    {"n":1,"on":"2026-11-15","what":"Views in a row, moved with the arrow keys","at":"c8006e94ff0","seal":"44057459e8c5c298"},
+    {"n":2,"on":"2026-12-25","what":"A long row can be pushed sideways and fades at its end; Add horizontal scroll, edge fade, and active item centering on phones","why":"So it shows that there is more","seal":"c35e19cd772d751c"}
+  ]
+}

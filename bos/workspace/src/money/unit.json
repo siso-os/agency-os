@@ -1,0 +1,19 @@
+{
+  "id": "money",
+  "name": "Money",
+  "what": "Invoices out and bills in: what is still coming, what is late, and each paper as it looks.",
+  "door": ["agree.ts", "index.ts", "known.tsx", "moved.ts", "sums.ts", "undo.ts"],
+  "needs": ["agents", "bank", "base", "buying", "cash", "chat", "fields", "hands", "home", "order-rules", "orders", "own", "parts/charts", "parts/desk", "parts/frame", "parts/hooks", "parts/money", "parts/ui", "people", "print", "proof", "repeats", "roles", "time", "today", "trade", "ui/format", "ui/i18n", "ui/region", "where", "yes"],
+  "versions": [
+    {"n":1,"on":"2026-12-23","what":"Invoices and bills, and what is still to come","why":"The first question of every month","at":"955cb42c338","seal":"f6a9261e45cb1452","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":2,"on":"2026-12-24","what":"A deposit counts towards the invoice, and your address is written once for all of them","why":"So what is still open is always the true sum","at":"62f2d88d219","seal":"96336bc09fe9054c","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":3,"on":"2026-12-25","what":"A list like the others: search, one filter, who it is; undo for a payment","why":"So it works like every other page","at":"d8ae0227af1","seal":"f9ed3b2706d3f5ad","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":4,"on":"2026-12-25","what":"One scale of sizes and our own two-tone icons, by day and by night","why":"So every page looks like part of one app","seal":"70f657c4318decff","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":5,"on":"2026-12-25","what":"Add a home card, show which agent changed a bill, and hide unreadable totals; updated imports after module cuts; One calm page for what is not here, deduplicated bill/invoice desk bar, and phone list head; Show automatic reminder trail, dispute/pause controls, and promo discounts on invoices; An invoice can go out again every month, and says so","why":"Unreadable or restricted figures must never display as zero","seal":"ee0b6d22b7641e6f","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":6,"on":"2026-12-26","what":"Show the money illustration before the first bill","seal":"743074c38b5143cf"},
+    {"n":7,"on":"2026-12-26","what":"Use the contact mark on invoices.","why":"Keep firms distinct from individual customers.","seal":"5872dee8235adb8b"},
+    {"n":8,"on":"2026-12-27","what":"Format whole-integer and BigInt minor units via pure BigInt division in minor()","why":"Eliminates float / 10^digits division while keeping minor() as the single workspace minor-unit formatter","seal":"5d4b051006fbdd42"},
+    {"n":9,"on":"2026-12-27","what":"Sync bills filters with URL hash query; Filters keep their own kinds of answer, checked by the type check","why":"The type check found it when the pieces came together","seal":"fc02445530a79099"},
+    {"n":10,"on":"2026-12-27","what":"Bucket monthly payment totals in one pass and reuse bill balances within one projection.","why":"Reduce repeated work when opening a large shop without changing figures or permissions.","seal":"69fdfb44733705a8"}
+  ]
+}

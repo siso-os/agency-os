@@ -1,0 +1,10 @@
+{
+  "id": "ui/drawer",
+  "name": "Drawer",
+  "what": "A panel from the side for a quick look or a short edit.",
+  "door": ["drawer.tsx"],
+  "needs": [],
+  "versions": [
+    {"n":1,"on":"2026-11-15","what":"A panel from the side with a head and a foot","at":"29976ee4e99","seal":"144594135b12bf44"}
+  ]
+}

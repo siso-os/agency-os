@@ -1,0 +1,38 @@
+/* origin: siso build. The frame around the charts: their words take the kit's type, the names under a finger are large enough. */
+@layer kit {
+.bos-plot { position: relative; min-inline-size: 0; inline-size: 100%; margin: 0; container-type: inline-size; }
+.bos-plot-box { position: relative; min-inline-size: 0; }
+.bos-plot-note, .bos-plot-none { margin: 8px 0 0; color: var(--sys-ink-muted); font-size: var(--sys-text-xs); }
+.bos-plot-none { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; font-size: var(--sys-text-sm); }
+.kit-chart-middle b { font: 600 26px/1.1 var(--sys-font-display); font-variant-numeric: tabular-nums; letter-spacing: -.02em; white-space: nowrap; }
+.kit-chart-middle span { color: var(--sys-ink-muted); font-size: var(--sys-text-xs); }
+.kit-chart-name { min-block-size: 28px; border: 0; background: none; font: inherit; color: inherit; border-radius: 6px; }
+.kit-chart-name:focus-visible, .bos-plot svg [role]:focus-visible { outline: 2px solid var(--sys-action-mark); outline-offset: 2px; }
+.kit-chart-said { fill: var(--sys-ink); font: 600 12px var(--sys-font-body); font-variant-numeric: tabular-nums; }
+.kit-chart-said[data-on-ink] { fill: var(--sys-surface); }
+.bos-field { position: relative; }
+.bos-field svg { display: block; overflow: visible; touch-action: pan-y; outline-offset: 4px; border-radius: 6px; }
+.bos-field svg[data-opens] { cursor: pointer; }
+.bos-field svg:focus-visible { outline: 2px solid var(--sys-action-mark); }
+.bos-field text { fill: var(--sys-ink-muted); font: 12px var(--sys-font-body); font-variant-numeric: tabular-nums; }
+.bos-field-line { stroke: var(--sys-line); stroke-dasharray: 3 4; }
+.bos-field-line[data-nought] { stroke: var(--sys-line-strong); stroke-dasharray: none; }
+.bos-field-cross { stroke: var(--sys-ink-muted); stroke-dasharray: 5 5; opacity: .7; }
+.bos-field-dot { fill-opacity: .5; stroke-width: 1.25; transition: fill-opacity 160ms; }
+.bos-field-dot[data-on] { fill-opacity: .95; stroke: var(--sys-ink); stroke-width: 2; }
+.bos-field-box line { stroke: currentColor; stroke-width: 1.5; } .bos-field-box rect { fill: currentColor; fill-opacity: .2; stroke: currentColor; stroke-width: 1.5; } .bos-field-box [data-mid] { stroke-width: 3; } .bos-field-box circle { fill: currentColor; fill-opacity: .6; }
+.bos-field-box, .bos-field-price { transition: opacity 160ms; } .bos-field-box[data-off], .bos-field-price[data-off] { opacity: .42; } .bos-field-box[data-on] rect { fill-opacity: .4; }
+.bos-field-price { color: var(--sys-crit); } .bos-field-price[data-up] { color: var(--sys-ok); }
+.bos-field-price line { stroke: currentColor; stroke-width: 1.25; } .bos-field-price rect { fill: currentColor; stroke: currentColor; stroke-width: 1.25; } .bos-field-price[data-up] rect { fill: var(--sys-surface); }
+.bos-plot-tip { position: absolute; z-index: 2; display: grid; gap: 4px; min-inline-size: 136px; max-inline-size: 220px; padding: 8px 10px; border: 1px solid var(--sys-line); border-radius: 10px; background: var(--sys-surface-raised, var(--sys-surface)); box-shadow: var(--sys-shadow-overlay); font-size: 12px; pointer-events: none; transform: translate(-50%, calc(-100% - 12px)); }
+[dir='rtl'] .bos-plot-tip { transform: translate(50%, calc(-100% - 12px)); }
+.bos-plot-tip[data-under] { transform: translate(-50%, 14px); }
+.bos-plot-tip b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bos-plot-tip span { display: flex; justify-content: space-between; gap: 16px; color: var(--sys-ink-muted); } .bos-plot-tip i { color: var(--sys-ink); font-style: normal; font-weight: 600; font-variant-numeric: tabular-nums; }
+.bos-field-names { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 8px 0 0; padding: 0; list-style: none; font-size: var(--sys-text-xs); color: var(--sys-ink-muted); }
+.bos-field-names li { display: inline-flex; align-items: center; gap: 6px; } .bos-field-names i { inline-size: 8px; block-size: 8px; border-radius: 50%; }
+/* Notes pinned near the edge of the year stay inside the card; time runs left to right in every language. */
+.bos-arc[data-kind='zoom'] { overflow-x: clip; overflow-clip-margin: 6px; direction: ltr; }
+@media (pointer: coarse) { .kit-chart-name { min-block-size: 44px; } }
+@media (prefers-reduced-motion: reduce) { .bos-field-dot, .bos-field-box, .bos-field-price { transition: none; } }
+}

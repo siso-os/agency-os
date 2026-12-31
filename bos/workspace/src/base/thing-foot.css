@@ -1,0 +1,5 @@
+@layer components {
+  /* the rest behind "…" stands last, as in the bar of a list */
+  .ws-thing-do > [data-more-menu] { order: 9; }
+  .ws-thing-note { order: -1; margin: 0; color: var(--sys-ink-muted); font: var(--sys-weight-strong) var(--sys-text-sm)/1.45 var(--sys-font-body); }
+}

@@ -1,0 +1,60 @@
+/* origin: siso build. The pages about parcels: white, a hairline between rows, one figure on top (base/list.css). A drawer holds one parcel, one file, or a form. */
+@layer app {
+  .ws-dlv-part { display: grid; min-inline-size: 0; gap: 18px; padding-block-start: 14px; } .ws-dlv-part > * { min-inline-size: 0; } .ws-dlv-part > .ws-top { margin-block: 0 12px; }
+  .ws-dlv-views { min-inline-size: 0; overflow-x: auto; scrollbar-width: none; }
+  .ws-dlv-sum { font-weight: var(--sys-weight-display); text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ws-dlv-do { display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
+  .ws-dlv-do > [data-slot="button"] { justify-content: center; white-space: nowrap; }
+  .ws-dlv-big { margin: 0; font-size: var(--sys-text-3xl); font-weight: var(--sys-weight-display); letter-spacing: -.02em; line-height: 1.15; font-variant-numeric: tabular-nums; }
+  .ws-dlv-soft { margin: 0; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); } .ws-dlv-soft.text-crit { color: var(--sys-crit-ink); } .ws-dlv-soft.text-warn { color: var(--sys-warn-ink); }
+  .ws-dlv-h, .ws-dlv-back > h2, .ws-dlv-in > h3 { margin: 0 0 6px; font-size: var(--sys-text-sm); font-weight: var(--sys-weight-display); }
+
+  /* what came back: one job in a row */
+  .ws-dlv-back { margin-block-end: 14px; }
+  @media (min-width: 1120px) {
+    .ws-dlv-part:has(> .ws-top + .ws-dlv-back) { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+    .ws-dlv-part:has(> .ws-top + .ws-dlv-back) > :not(.ws-top, .ws-dlv-back) { grid-column: 1 / -1; }
+    .ws-dlv-part:has(> .ws-dlv-back) > .ws-top { align-self: center; column-gap: 20px; }
+  }
+  .ws-dlv-back ul, .ws-dlv-files, .ws-dlv-lines, .ws-dlv-carriers, .ws-dlv-in ul { margin: 0; padding: 0; list-style: none; }
+  .ws-dlv-back li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; min-block-size: calc(66px * var(--sys-air, 1)); align-items: center; gap: 16px; padding-block: 11px; } .ws-dlv-back li + li { border-block-start: 1px solid var(--sys-line-faint, var(--sys-line)); }
+
+  /* the files that were read */
+  .ws-dlv-files { padding-block-start: 8px; } .ws-dlv-files li + li { border-block-start: 1px solid var(--sys-line-faint, var(--sys-line)); }
+  .ws-dlv-files a { display: grid; grid-template-columns: minmax(0, 1fr) auto; min-block-size: 66px; align-items: center; gap: 16px; padding-block: 11px; color: var(--sys-ink); } .ws-dlv-files a:hover b { color: var(--sys-action-ink); }
+  .ws-dlv-end { display: grid; justify-items: end; gap: 1px; font-variant-numeric: tabular-nums; } .ws-dlv-end > b { font-weight: var(--sys-weight-display); white-space: nowrap; } .ws-dlv-end > small { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); } .ws-dlv-end > small.text-warn { color: var(--sys-warn-ink); } .ws-dlv-end > small.text-crit { color: var(--sys-crit-ink); }
+  .ws-dlv-lines li { display: grid; gap: 10px; padding-block: 11px; } .ws-dlv-lines li + li { border-block-start: 1px solid var(--sys-line-faint, var(--sys-line)); }
+  .ws-dlv-lines li > div:first-child { display: flex; align-items: center; gap: 14px; } .ws-dlv-lines li > div:first-child > span:first-child { display: grid; min-inline-size: 0; flex: 1 1 0; gap: 1px; } .ws-dlv-lines b { font-weight: var(--sys-weight-display); overflow-wrap: anywhere; } .ws-dlv-lines a { color: inherit; } .ws-dlv-lines a:hover { color: var(--sys-action-ink); }
+  .ws-dlv-lines li > div > span:first-child > small { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); overflow-wrap: anywhere; }
+
+  /* one parcel */
+  .ws-dlv-facts { display: grid; margin: 0; gap: 9px; } .ws-dlv-facts > div { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 12px; } .ws-dlv-facts dt { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); } .ws-dlv-facts dd { display: flex; margin: 0; flex-wrap: wrap; gap: 2px 12px; overflow-wrap: anywhere; } .ws-dlv-facts dd > span { color: var(--sys-ink-muted); }
+  .ws-dlv-facts button.ws-quiet { min-block-size: 0; padding: 0; color: var(--sys-action-ink); }
+  .ws-dlv-facts a { display: inline-flex; align-items: center; gap: 4px; color: var(--sys-action-ink); } .ws-dlv-facts svg { inline-size: 14px; block-size: 14px; }
+  .ws-dlv-in li { display: flex; min-block-size: calc(56px * var(--sys-air, 1)); align-items: center; justify-content: space-between; gap: 14px; } .ws-dlv-in li + li { border-block-start: 1px solid var(--sys-line-faint, var(--sys-line)); } .ws-dlv-in label { display: flex; min-inline-size: 0; flex: 1 1 0; align-items: center; gap: 14px; padding-block: 8px; cursor: pointer; } .ws-dlv-in input { inline-size: 20px; block-size: 20px; flex: none; margin: 0; accent-color: var(--sys-action); } .ws-dlv-in li > b { font-variant-numeric: tabular-nums; }
+  .ws-dlv-ask { display: grid; min-inline-size: 0; align-content: start; gap: 14px; } .ws-dlv-form { display: flex; flex: 1; flex-direction: column; min-inline-size: 0; gap: 16px; } .ws-dlv-ask > p { margin: 0; } .ws-dlv-ask > [data-slot='button'] { justify-self: start; } .ws-dlv-form > * { min-inline-size: 0; }
+  .ws-dlv-form fieldset { display: grid; min-inline-size: 0; margin: 0; padding: 0; border: 0; gap: 8px; } .ws-dlv-form legend { margin-block-end: 8px; padding: 0; font-size: var(--sys-text-sm); font-weight: var(--sys-weight-strong); } .ws-dlv-form fieldset > small { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+  .ws-dlv-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 14px; }
+  .ws-dlv-two { display: flex; flex-wrap: wrap; gap: 8px; }
+  .ws-dlv-turn { display: flex; min-block-size: 44px; align-items: center; justify-content: space-between; gap: 16px; cursor: pointer; } .ws-dlv-turn > span:first-child { display: grid; } .ws-dlv-turn small { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+  .ws-dlv-carriers li { display: grid; gap: 14px; padding-block: 11px; } .ws-dlv-carriers li + li { border-block-start: 1px solid var(--sys-line-faint, var(--sys-line)); } .ws-dlv-carriers li > div { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+  .ws-dlv-drop { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 20px 16px; border: 1px dashed var(--sys-line-strong, var(--sys-line)); border-radius: var(--sys-radius-surface); cursor: pointer; } .ws-dlv-drop[data-has] { padding-block: 12px; border-style: solid; } .ws-dlv-drop:is(:hover, [data-over], :focus-within) { border-color: var(--sys-action); }
+  .ws-dlv-drop:focus-visible { outline: 2px solid var(--sys-focus); outline-offset: 2px; }
+  @media (prefers-reduced-motion: no-preference) { .ws-dlv-drop { transition: border-color var(--sys-dur-fast) var(--sys-ease-standard); } }
+  .ws-dlv-drop > svg { inline-size: 24px; block-size: 24px; color: var(--sys-ink-muted); } .ws-dlv-drop b { display: block; font-weight: var(--sys-weight-display); overflow-wrap: anywhere; } .ws-dlv-drop small { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); } .ws-dlv-drop > i { display: inline-flex; align-items: center; gap: 6px; color: var(--sys-action-ink); font-size: var(--sys-text-sm); font-style: normal; font-weight: var(--sys-weight-strong); } .ws-dlv-drop > i > svg { inline-size: 16px; block-size: 16px; }
+  /* the shop's own vehicles */
+  .ws-flt { gap: 26px; } .ws-flt-part { display: grid; min-inline-size: 0; gap: 4px; } .ws-flt-part > header { display: flex; min-block-size: 36px; align-items: center; justify-content: space-between; gap: 12px; } .ws-flt-part > header > .ws-dlv-h { margin: 0; } .ws-flt-part > .ws-dlv-files { padding-block-start: 0; } .ws-flt-part > [data-slot='button'] { justify-self: start; }
+  .ws-flt-asks { margin-block-end: 0; } .ws-flt-asks a { min-inline-size: 0; color: var(--sys-ink); } .ws-flt-asks li { grid-template-columns: minmax(0, 1fr) auto; } .ws-flt-asks li > p { grid-column: 1 / -1; }
+  .ws-dlv-in .ws-flt-stops, .ws-flt-papers { margin: 0; padding: 0; list-style: none; } .ws-flt-stops li, .ws-flt-papers li { display: grid; grid-template-columns: minmax(0, 1fr) auto; min-block-size: calc(56px * var(--sys-air, 1)); align-items: center; gap: 4px 14px; padding-block: 8px; } .ws-flt-papers li + li, .ws-flt-stops li + li { border-block-start: 1px solid var(--sys-line-faint, var(--sys-line)); }
+  .ws-flt-stops li > :is(.ws-flt-answer, p), .ws-flt-papers li > .ws-flt-answer { grid-column: 1 / -1; } .ws-flt-answer { display: grid; gap: 10px; padding-block-end: 6px; } .ws-flt-stops .ws-mark b { font-variant-numeric: tabular-nums; } .ws-flt-stops .ws-dlv-do a { color: var(--sys-action-ink); }
+  .ws-flt-add { display: flex; align-items: center; gap: 8px; } .ws-flt-add > :first-child { flex: 1 1 0; min-inline-size: 0; }
+  .ws-flt-know { display: flex; min-block-size: 44px; align-items: center; gap: 12px; cursor: pointer; } .ws-flt-know input { inline-size: 20px; block-size: 20px; flex: none; margin: 0; accent-color: var(--sys-action); }
+  .ws-flt-why { margin: 0; overflow-wrap: anywhere; } .ws-flt-old summary { min-block-size: 44px; align-content: center; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); cursor: pointer; }
+  @media (max-width: 767.98px) {
+    .ws-dlv-part { gap: 10px; padding-block-start: 6px; } .ws-dlv-part > .ws-top { margin-block: 0 4px; } .ws-dlv-part .dk-tools { gap: 8px; }
+    .ws-dlv-foot [aria-haspopup='menu'] { flex: none; inline-size: 44px; } .ws-dlv-form input:not(.sr-only), .ws-dlv-ask input { min-block-size: 44px; }
+    .ws-dlv-back li { grid-template-columns: minmax(0, 1fr) auto; } .ws-dlv-back .ws-sale-things, .ws-dlv-back .ws-sale-words { display: none; }
+    .ws-dlv-facts > div { grid-template-columns: 7.5rem minmax(0, 1fr); } .ws-dlv-facts :is(a, button) { min-block-size: 28px; } .ws-dlv-pair { grid-template-columns: minmax(0, 1fr); } .ws-dlv-do button, .ws-dlv-back button, .ws-dlv-ask button, .ws-dlv-form button { min-block-size: 44px; } .ws-dlv-drop { grid-template-columns: auto minmax(0, 1fr); } .ws-dlv-drop > i { grid-column: 2; }
+    .ws-flt { gap: 18px; } .ws-flt-asks li { grid-template-columns: minmax(0, 1fr); } .ws-flt-asks .ws-dlv-do { justify-content: flex-start; } .ws-flt-stops button, .ws-flt-papers button, .ws-flt-part > header button, .ws-flt-add button { min-block-size: 44px; } .ws-flt-stops .ws-dlv-do :is(a, button) { min-inline-size: 44px; min-block-size: 44px; justify-content: center; }
+  }
+}

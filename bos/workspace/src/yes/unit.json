@@ -1,0 +1,20 @@
+{
+  "id": "yes",
+  "name": "Approvals",
+  "what": "Everything that waits for a yes: who asks, what it is about, and who has to say it.",
+  "door": ["face.tsx", "gate.ts", "held.ts", "hold.ts", "only.ts", "parts.tsx", "queue.ts", "say.ts", "use-yes.ts", "yes.tsx"],
+  "needs": ["agents", "base", "care", "customers", "debts", "fields", "goods", "hands", "home", "logins", "marketing", "money", "order-rules", "parts/desk", "parts/hooks", "parts/money", "parts/ui", "people", "profit", "rules", "tables", "today", "ui/toast"],
+  "versions": [
+    {"n":1,"on":"2026-12-24","what":"What needs a yes first, for people and for agents","why":"So important things are asked before they are done","at":"0d1c6fc65a1","seal":"4159ca034bdc3152","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":2,"on":"2026-12-24","what":"One queue, and the one picked beside it with its lines and money","why":"To see what you say yes to","at":"c320dd3ff8e","seal":"0a4d2cae73700850","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":3,"on":"2026-12-25","what":"A question goes to a team or to people, and every no says why","why":"So one absent person does not hold everybody up","at":"311ad885b35","seal":"b53aa4caf89f8f47","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":4,"on":"2026-12-25","what":"Many of the same kind answered together","why":"Many small ones should not hide the one that matters","at":"d8ae0227af1","seal":"5bec96b2e2222f56","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":5,"on":"2026-12-25","what":"One scale of sizes and our own two-tone icons, by day and by night","why":"So every page looks like part of one app","seal":"01692cd041a3a54d","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":6,"on":"2026-12-25","what":"Share the unified queue, flag unreadable items, and show safety requests; updated imports after module cuts; One calm page for what is not here on missing approval","why":"So unreadable requests never look like an empty queue","seal":"55d20b377d2eba56","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":7,"on":"2026-12-26","what":"Use the requester's photo before the payee mark.","why":"The same person can ask about different bills.","seal":"5a51314a378124a2"},
+    {"n":8,"on":"2026-12-26","what":"Check approved refund terms against the actual payment.","why":"Reject edits to the amount or destination before consuming an approval.","seal":"e964595493c3e012"},
+    {"n":9,"on":"2026-12-27","what":"Require a second owner for financial joins; Read financial join eligibility without loading the join editor; Read only the financial join predicate.","why":"Avoid pulling customer lookups into approvals.","seal":"caedd69f465aa425"},
+    {"n":10,"on":"2026-12-27","what":"Respect warning mode for the trade buyer without bypassing other approval gates","why":"Recheck live trade credit at confirmation and keep owner overrides on the order","seal":"72dbdf51f649517e"},
+    {"n":11,"on":"2026-12-27","what":"Link owners from Approvals rules straight to the one-place agent rules page","why":"Owners looking under Approvals can reach agent action rules directly","seal":"42cdfa713b43a098"}
+  ]
+}

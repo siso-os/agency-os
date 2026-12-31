@@ -1,0 +1,1 @@
+{"on":"2026-12-27","what":"Treat hidden cost columns as hiding supplier prices even on tables without stock.cost","why":"Cost-blind warehouse roles must hide supplier prices consistently","seal":"34dae899327c7632","base":"cb98a1174f72bb7b","was":{"rights.ts":"031739f218ca1c07ccffb1181d0c853ef8b312e25b643b81fe79396a4a1db2c1"}}

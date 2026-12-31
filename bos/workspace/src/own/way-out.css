@@ -1,0 +1,15 @@
+/* The tab at the edge that brings our own places back. What is seen of it lies in the margin every page leaves at its side; what takes the press is wider. */
+@layer app {
+  .ws-way-out { --out: 0; position: fixed; z-index: 40; inset-block-start: var(--down); translate: 0 -50%; box-sizing: border-box; display: grid; align-items: center; inline-size: 16px; block-size: 64px; padding: 0; border: 0; background: none; color-scheme: var(--frame-scheme, dark); color: var(--sys-ink); touch-action: none; cursor: pointer; }
+  .ws-way-out[data-side='left'] { left: 0; justify-items: start; } .ws-way-out[data-side='right'] { right: 0; justify-items: end; }
+  .ws-way-out > span { display: flex; align-items: center; gap: 8px; box-sizing: border-box; inline-size: 9px; block-size: 46px; overflow: hidden; background: var(--bos-frame, var(--sys-surface)); box-shadow: 0 0 0 1px color-mix(in oklab, var(--sys-ink) 22%, transparent); transition: inline-size 160ms var(--sys-ease-out); }
+  .ws-way-out[data-side='left'] > span { border-radius: 0 var(--sys-radius-control) var(--sys-radius-control) 0; padding-inline-start: 0; } .ws-way-out[data-side='right'] > span { border-radius: var(--sys-radius-control) 0 0 var(--sys-radius-control); }
+  .ws-way-out svg { flex: none; inline-size: 18px; block-size: 18px; margin-inline: 11px 0; opacity: 0; transition: opacity 120ms; } .ws-way-out[data-side='right'][aria-expanded='true'] svg { scale: -1 1; }
+  .ws-way-out b { display: none; font: var(--sys-weight-display) var(--sys-text-sm)/1 var(--sys-font-body); white-space: nowrap; }
+  .ws-way-out:is(:hover, :focus-visible, [aria-expanded='true']) > span { inline-size: 40px; } .ws-way-out:is(:hover, :focus-visible, [aria-expanded='true']) svg { opacity: 1; }
+  .ws-way-out:focus-visible { outline: none; } .ws-way-out:focus-visible > span { outline: 2px solid var(--sys-focus); outline-offset: 2px; }
+  .ws-way-out[data-new] > span { inline-size: auto; padding-inline-end: 14px; } .ws-way-out[data-new] svg { opacity: 1; } .ws-way-out[data-new] b { display: block; }
+  @media (pointer: coarse) { .ws-way-out { inline-size: 30px; block-size: 76px; } .ws-way-out:not([aria-expanded='true'], [data-new]) > span { inline-size: 9px; } .ws-way-out:not([aria-expanded='true'], [data-new]) svg { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .ws-way-out > span, .ws-way-out svg { transition: none; } }
+  @media print { .ws-way-out { display: none; } }
+}

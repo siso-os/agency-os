@@ -1,0 +1,32 @@
+// origin: siso build (x50-bank). The gallery's and the test's view of the bank: every entry with its demo.
+import { MONEY_DEMOS } from './money/demos.tsx'
+import { DOCUMENTS_DEMOS } from './docs/demos.tsx'
+import { STOCK_DEMOS } from './stock/demos.tsx'
+import { PEOPLE_DEMOS } from './people/demos.tsx'
+import { CUSTOMERS_DEMOS } from './customers/demos.tsx'
+import { OPERATIONS_DEMOS } from './ops/demos.tsx'
+import { ANALYTICS_DEMOS } from './analytics/demos.tsx'
+import { AI_DEMOS } from './ai/demos.tsx'
+import { GAME_DEMOS } from './game/demos.tsx'
+import { PAGES_DEMOS } from './pages/demos.tsx'
+import { ACCESS_DEMOS } from './access/demos.tsx'
+import { PROFILE_DEMOS } from './profile/demos.tsx'
+import { BACKDROPS_DEMOS } from './backdrops/demos.tsx'
+import { BOARDS_DEMOS } from './boards/demos.tsx'
+import { TOGETHER_DEMOS } from './together/demos.tsx'
+import { ACCOUNT_DEMOS } from './account/demos.tsx'
+import { SHOP_DEMOS } from './shop/demos.tsx'
+import { FORMS_DEMOS } from './forms/demos.tsx'
+import { CONTROL_DEMOS } from './control/demos.tsx'
+import { LOVED_DEMOS } from './loved/demos.tsx'
+import { MOVES_DEMOS } from './moves/demos.tsx'
+import { LIVELY_DEMOS } from './lively/demos.tsx'
+import { CHARTS_DEMOS } from './charts/demos.tsx'
+import { GRID_DEMOS } from './grid/demos.tsx'
+import { HANDOVER_DEMOS } from './handover/demos.tsx'
+import type { BankDemo } from './core/types.ts'
+export { BANK } from './catalogue.ts'
+export const DEMOS: Record<string, BankDemo<any>> = Object.fromEntries(
+  [...MONEY_DEMOS, ...DOCUMENTS_DEMOS, ...STOCK_DEMOS, ...PEOPLE_DEMOS, ...CUSTOMERS_DEMOS, ...OPERATIONS_DEMOS, ...ANALYTICS_DEMOS, ...AI_DEMOS, ...GAME_DEMOS, ...PAGES_DEMOS,
+    ...ACCESS_DEMOS, ...PROFILE_DEMOS, ...BACKDROPS_DEMOS, ...BOARDS_DEMOS, ...TOGETHER_DEMOS, ...ACCOUNT_DEMOS, ...SHOP_DEMOS, ...FORMS_DEMOS, ...CONTROL_DEMOS, ...LOVED_DEMOS, ...MOVES_DEMOS, ...LIVELY_DEMOS, ...CHARTS_DEMOS, ...GRID_DEMOS, ...HANDOVER_DEMOS].map((demo) => [demo.id, demo]),
+)

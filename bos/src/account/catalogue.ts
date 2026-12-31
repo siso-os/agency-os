@@ -1,0 +1,86 @@
+// origin: siso build. The account parts' entries in the bank's catalogue. Plain data and erasable types only.
+import type { BankEntry } from '../core/entry.ts'
+
+const dir = 'bos/src/account'
+export const ACCOUNT_ENTRIES: BankEntry[] = [
+  {
+    id: 'settings-page', name: 'SettingsPage', job: 'account',
+    summary: 'Full settings shell: section rail left, readable single column right, search that jumps straight to a single setting, inline autosave status, locked-by labels, and a list-then-page phone flow.',
+    use_when: ['Business or workspace settings screen', 'Hosting Appearance, BusinessProfile, ApiKeys, or DangerZone inside one navigable place'],
+    avoid_when: ['A single inline preference switch inside a card (use SwitchRow)', 'A sign-in or onboarding step'],
+    origin: 'shape from 7ovr:settings-3 (MIT-0) and hyperblur:app-settings-page, written again on --sys tokens.',
+    files: [`${dir}/settings-page.tsx`, `${dir}/account.css`],
+  },
+  {
+    id: 'plan-page', name: 'PlanPage', job: 'account',
+    summary: 'Current plan, usage meters with days-to-limit forecast at the current pace, side-by-side plan comparison with a Differences-only toggle, monthly/yearly switch, seat stepper, and exact amount due today worked out from data.',
+    use_when: ['Subscription and usage screen for a SaaS or Agency OS workspace', 'Upgrading, downgrading, or adjusting seats with transparent proration and tax data'],
+    avoid_when: ['Marketing pricing page without current usage or seat state', 'Invoice history and card management (use BillingPage)'],
+    origin: 'shape from arc:plan-comparison (MIT) and hyperblur:pricing-usage-calculator (MIT), written again on --sys tokens.',
+    files: [`${dir}/plan-page.tsx`, `${dir}/account.css`],
+  },
+  {
+    id: 'billing-page', name: 'BillingPage', job: 'account',
+    summary: 'Next payment summary, failed-payment banner with deadline and action, drawn payment card, bank transfer with injected QR node, invoice recipients list, and past invoices table with download.',
+    use_when: ['Billing and payment methods page', 'Surfacing an overdue or failed payment with a clear grace deadline'],
+    avoid_when: ['Comparing subscription tiers or forecasting usage (use PlanPage)'],
+    origin: 'shape from 7ovr:settings-3 (MIT-0), written again on --sys tokens.',
+    files: [`${dir}/billing-page.tsx`, `${dir}/account.css`],
+  },
+  {
+    id: 'security-page', name: 'SecurityPage', job: 'account',
+    summary: 'Passkeys and two-step verification, signed-in devices with sign out one or all others, recent sign-ins flagging unusual or failed attempts, and one-time recovery codes requiring saved acknowledgement.',
+    use_when: ['Account security settings', 'Reviewing active devices and suspicious sign-in activity'],
+    avoid_when: ['Credential vault for shared staff logins', 'Initial sign-in form (use access parts)'],
+    origin: 'shape from bollard:session-list idea and workspace security patterns, written fresh on --sys tokens.',
+    files: [`${dir}/security-page.tsx`, `${dir}/account.css`],
+  },
+  {
+    id: 'connections', name: 'Connections', job: 'account',
+    summary: 'External services connected to the business: plain-word reads and changes, working or broken-since status, connect, repair, and remove with confirmation. Custom mark nodes fall back to drawn letter marks.',
+    use_when: ['Integrations and connected apps directory', 'Showing broken syncs that need re-authentication'],
+    avoid_when: ['Developer API keys (use ApiKeys)'],
+    origin: 'siso build on --sys tokens and drawn ServiceMark.',
+    files: [`${dir}/connections.tsx`, `${dir}/account.css`],
+  },
+  {
+    id: 'roles-matrix', name: 'RolesMatrix', job: 'account',
+    summary: 'Arrow-key navigable roles-by-abilities grid with grouped toggles, locked roles/abilities, a See-as-one-person preview, and a pending diff list with SaveBar before committing changes.',
+    use_when: ['Team access control and role editing', 'Previewing effective permissions for one staff member'],
+    avoid_when: ['Simple single-role picker when inviting someone (use InvitePeople)'],
+    origin: 'shape from arc:roles-permissions idea (written fresh) and dresscode:tree-view-permissions, on --sys tokens.',
+    files: [`${dir}/roles-matrix.tsx`, `${dir}/account.css`],
+  },
+  {
+    id: 'api-keys', name: 'ApiKeys', job: 'account',
+    summary: 'Named API keys with scopes, masked preview, last-used date, show-once creation dialog, and zero-downtime replacement with configurable overlap days.',
+    use_when: ['Developer / automation key management inside settings', 'Rotating keys safely without breaking live syncs'],
+    avoid_when: ['End-user OAuth connections (use Connections)'],
+    origin: 'siso build on --sys tokens and kit Dialog/Field.',
+    files: [`${dir}/api-keys.tsx`, `${dir}/account.css`],
+  },
+  {
+    id: 'invite-people', name: 'InvitePeople', job: 'account',
+    summary: 'Bulk email paste parser with per-person or apply-all role assignment, inline invalid flagging, and a pending-invites list with days waiting, resend, and revoke.',
+    use_when: ['Onboarding a team or inviting multiple staff addresses at once'],
+    avoid_when: ['Editing permissions of existing roles (use RolesMatrix)'],
+    origin: 'siso build on --sys tokens.',
+    files: [`${dir}/invite-people.tsx`, `${dir}/account.css`],
+  },
+  {
+    id: 'danger-zone', name: 'DangerZone', job: 'account',
+    summary: 'Leave business, hand over ownership, and close business — each stated plainly with concrete consequences and gated by typed business-name confirmation.',
+    use_when: ['Bottom section of workspace or business settings'],
+    avoid_when: ['Reversible actions (use undo toast instead)'],
+    origin: 'shape from minidev:danger-zone idea, rebuilt on kit ConfirmDialog and --sys tokens.',
+    files: [`${dir}/danger-zone.tsx`, `${dir}/account.css`],
+  },
+  {
+    id: 'business-profile', name: 'BusinessProfile', job: 'account',
+    summary: 'Business name, light/dark marks, brand colour (kit looks), address, tax number, working days, currency and language — mirrored live on a small invoice preview.',
+    use_when: ['Configuring the business identity that appears on invoices, receipts, and customer pages'],
+    avoid_when: ['Personal user profile editing (use profile parts)'],
+    origin: 'shape from goodui:profile-settings (MIT) idea, rebuilt on --sys tokens and kit looks.',
+    files: [`${dir}/business-profile.tsx`, `${dir}/account.css`],
+  },
+]

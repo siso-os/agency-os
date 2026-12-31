@@ -1,0 +1,4 @@
+@import "../../../bos/kit.css";
+@import "../../shelf.css";
+@source "../../vendor";
+#stage { inline-size: min(760px, 100vw - 40px); min-block-size: 440px; margin: 20px; display: flow-root; }

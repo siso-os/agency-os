@@ -1,0 +1,25 @@
+{
+  "id": "orders",
+  "name": "Orders",
+  "what": "Orders, bills, returns and quotes: what has to happen next with each, from the first yes to paid.",
+  "door": ["buy-for-sale.ts", "door.ts", "index.ts", "orders.css", "said.ts", "supplier-sale.ts", "take.tsx", "things.tsx"],
+  "needs": ["after", "agents", "base", "buying", "calendar", "calls", "came", "chat", "chatorder", "customers", "debts", "deliver", "doors", "evening", "fields", "found", "goods", "goods-prices", "hands", "home", "making", "money", "order-rules", "parts/desk", "parts/hooks", "parts/ui", "people", "print", "proof", "retainer", "roles", "server", "stock", "store", "supply", "till", "today", "trade", "ui/format", "ui/toast", "yes", "yours"],
+  "versions": [
+    {"n":1,"on":"2026-12-24","what":"Orders from confirmed to handed over, and who still owes","why":"To know what each order is waiting for","at":"0d1c6fc65a1","seal":"ab5ad580d454d176","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":2,"on":"2026-12-24","what":"Bills, quotes and returns with lists of their own","why":"Each is somebody's daily work","at":"567b4ae4ae3","seal":"18f2b8f3c59678e9","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":3,"on":"2026-12-25","what":"Web orders wait with their goods kept; quotes have versions","why":"So the same thing is never sold twice","at":"299913ec6e0","seal":"86528b819e7d6a35","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":4,"on":"2026-12-25","what":"The one button is the next step","why":"So nobody has to know the order of things by heart","at":"d8ae0227af1","seal":"6c12d14078847919","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":5,"on":"2026-12-25","what":"One scale of sizes and our own two-tone icons, by day and by night","why":"So every page looks like part of one app","seal":"64c49a49b8600ac8","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":6,"on":"2026-12-25","what":"Add a home card, support custom order deposits, and show which agent changed one; split pure order rules into order-rules/; One calm page for what is not here and unified phone list head; Add Kanban sales board view on quotes, forgiving order search, and draft order promo code entry; Lines of a draft that change take their code along; search among orders is quicker; the sales board stands right on a phone; The sales board says each thing once and what next month may bring; Says which shop on the web an order came through; Support set recipe availability and part snapshots on orders; The sales board stands on the shared board","seal":"5a43fbccaea3aedb","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":7,"on":"2026-12-26","what":"Show the parcel illustration before the first order; Rows and corners follow the look a business picked: close, normal or open; sharp, soft or round","seal":"be5c80a2150d3ff9"},
+    {"n":8,"on":"2026-12-26","what":"Shorten today's status and reveal date and time inputs on demand; Home arranged by its person, inside the one phone look; Each person's own things lie in a folder called yours","why":"Keep the next action and the amount together on narrow screens.","seal":"78c2a698b39efea2"},
+    {"n":9,"on":"2026-12-27","what":"Keep a ticket for each parked basket and check live prices on recall","why":"Only its cashier may recall it and every price must still be available","seal":"74454813ec68f068"},
+    {"n":10,"on":"2026-12-27","what":"Record self-approved reductions and reasons with the order","why":"Check staff discounts and prevent unauthorised sales below cost","seal":"c30cd20590fd1988"},
+    {"n":11,"on":"2026-12-27","what":"Offer approval, channel selection and chat text from the quote drawer","why":"Keep each quote conversion unique and refuse expired or unapproved prices","seal":"6fddb724770fbe4b"},
+    {"n":12,"on":"2026-12-27","what":"Link each counter return to its drawer and replacement receipt","why":"Post counter returns and replacement sales in one replayable checkout","seal":"284c2f3cfa62fa7e"},
+    {"n":13,"on":"2026-12-27","what":"Show credit status in the queue and capture the owner's signed approval reason","why":"Recheck live trade credit at confirmation and keep owner overrides on the order","seal":"3d9008e5b7e0a861"},
+    {"n":14,"on":"2026-12-27","what":"Use PhoneCardList on order line items table on phones; Sync sales bills filters with URL hash query","why":"Links to filtered sales bills reopen the same view","seal":"e0e08b98e620efea"},
+    {"n":15,"on":"2026-12-27","what":"Separate delivery charges from goods and require a second reviewer for courier differences; Sizes and corners on the one scale","why":"One look","seal":"0da3280a5855cb6b"},
+    {"n":16,"on":"2026-12-27","what":"Record the ordering colleague and the amount approved by the buying company","why":"Keep spending approval independent of the seller's credit decision","seal":"7934305a6da1bcd6"}
+  ]
+}

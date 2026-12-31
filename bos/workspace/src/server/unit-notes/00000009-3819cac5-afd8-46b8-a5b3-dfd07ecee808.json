@@ -1,0 +1,1 @@
+{"on":"2026-12-27","what":"Restrict person presence and above-only edits to owners and managers above the person","why":"Ordinary members could set the owner's presence to off whenever the target person had no boss","seal":"11f08e955e8948aa","repair":"9a3c956bed223484","base":"9a3c956bed223484","was":{"sight.ts":"1ca033a445da5cfdcf40e3f09207dbe2b8b8d204d997a4a2b707d49fd38a4e81"}}

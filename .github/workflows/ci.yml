@@ -1,0 +1,207 @@
+name: Agency OS
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+permissions:
+  contents: read
+
+jobs:
+  types:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        config: [tsconfig.json, tsconfig.web.json, tsconfig.web-test.json]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: node_modules/.bin/tsc -p "${{ matrix.config }}" --noEmit
+
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [blocks-1, blocks-2, blocks-3, chat]
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ephemeral
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 2s --health-timeout 5s --health-retries 30
+    env:
+      DATABASE_URL_TEST: postgres://postgres:ephemeral@127.0.0.1:5432/postgres
+      TZ: UTC
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: PostgreSQL 16 backup and restore tools
+        run: |
+          if ! test -x /usr/lib/postgresql/16/bin/pg_dump; then
+            sudo apt-get update -qq
+            sudo apt-get install -y postgresql-client-16
+          fi
+      - name: Unit and PostgreSQL 16 suites
+        if: matrix.suite != 'chat'
+        env:
+          SUITE: ${{ matrix.suite }}
+          TESTED_ELSEWHERE: 'bos/**'
+        run: npm test -- --project blocks --shard="${SUITE#blocks-}/3"
+      - name: Chat with Buzz, Valkey and PostgreSQL 16
+        if: matrix.suite == 'chat'
+        env:
+          PG_SERVICE: ${{ job.services.postgres.id }}
+        run: |
+          docker info >/dev/null
+          pg_name=$(docker inspect --format '{{.Name}}' "$PG_SERVICE")
+          export CHAT_TEST_PG_CONTAINER="${pg_name#/}"
+          npm test -- --project chat --maxWorkers=1 --reporter=default --reporter=json --outputFile.json="$RUNNER_TEMP/chat.json"
+          node --input-type=module <<'JS'
+          import { readFileSync } from 'node:fs'
+          const { testResults } = JSON.parse(readFileSync(process.env.RUNNER_TEMP + '/chat.json'))
+          const live = testResults.find(file => file.name.endsWith('/chat/test/live.test.ts'))
+          if (!live?.assertionResults.length || testResults.some(file => file.assertionResults.some(t => t.status !== 'passed'))) {
+            throw Error('Missing live relay tests or skipped chat coverage')
+          }
+          JS
+
+  screens:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Gitleaks on standalone source
+        run: |
+          curl -fsSL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz -o "$RUNNER_TEMP/gitleaks.tar.gz"
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  $RUNNER_TEMP/gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP" gitleaks
+          mkdir "$RUNNER_TEMP/bundle"
+          git archive HEAD | tar -xf - -C "$RUNNER_TEMP/bundle"
+          "$RUNNER_TEMP/gitleaks" dir --redact "$RUNNER_TEMP/bundle"
+      - name: Check public boundary markers
+        run: |
+          printf '{"anywhere":["%s","%s"]}\n' "/home/${GITHUB_ACTOR}/" "/Users/${GITHUB_ACTOR}/" > "$RUNNER_TEMP/registry.json"
+          TENANT_GUARD_REGISTRY="$RUNNER_TEMP/registry.json" node bin/tenant-guard.mjs
+      - run: npm ci --no-audit --no-fund
+      - name: Build all screens and scan the final bytes
+        run: |
+          node bin/screens.mjs
+          for id in chat docs sheets; do
+            test -s "$id/dist/index.html"
+            test -n "$(find "$id/dist/assets" -type f -name '*.js' -size +0c -print -quit)"
+            test -n "$(find "$id/dist/assets" -type f -name '*.css' -size +0c -print -quit)"
+          done
+          cp -r --parents ./*/dist "$RUNNER_TEMP/bundle"
+          "$RUNNER_TEMP/gitleaks" dir --redact "$RUNNER_TEMP/bundle"
+      - name: Bundle source and screens
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          tar -czf agency-os.tar.gz -C "$RUNNER_TEMP/bundle" .
+          sha256sum agency-os.tar.gz > SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: startsWith(github.ref, 'refs/tags/v')
+        with:
+          name: agency-os
+          if-no-files-found: error
+          path: |
+            agency-os.tar.gz
+            SHA256SUMS
+
+  workspace:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    env:
+      TZ: UTC
+      GOMEMLIMIT: 1500MiB
+      ACCOUNTS_BROWSER: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ~/.cache/ms-playwright
+          key: chromium-shell-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}
+      - name: Prepare Chromium and PostgreSQL 16 for disposable test clusters
+        run: |
+          node_modules/.bin/playwright-core install --only-shell chromium
+          chrome=$(node --input-type=module -e "import {fromPlaywright} from './bos/checks/page.mjs'; console.log(fromPlaywright())")
+          test -x "$chrome"
+          "$chrome" --version
+          for key in CHROME_PATH CHROMIUM SCALE_CHROME BEDROCK_CHROMIUM; do
+            echo "$key=$chrome" >> "$GITHUB_ENV"
+          done
+          if ! test -x /usr/lib/postgresql/16/bin/initdb; then
+            sudo apt-get update -qq
+            sudo apt-get install -y postgresql-16
+          fi
+          echo /usr/lib/postgresql/16/bin >> "$GITHUB_PATH"
+      - name: Workspace tests
+        env:
+          PART: ${{ matrix.part }}
+          CLIENT_CHECK_MODULES: ${{ github.workspace }}/node_modules
+        run: npm test -- --project blocks bos/test/ bos/workspace/src/ --shard="$PART/12" --maxWorkers=2
+
+  workspace-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Generate and build a workspace outside the checkout
+        run: |
+          node bos/bin/new-os.mjs "$RUNNER_TEMP/my-shop" --name "Luna Coffee" --as roastery --examples
+          cd "$RUNNER_TEMP/my-shop"
+          npm install --no-audit --no-fund
+          npm run build
+
+  all:
+    if: always()
+    needs: [types, tests, screens, workspace, workspace-build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - name: Require every job and matrix part to succeed
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: jq -e 'all(.[]; .result == "success")' <<< "$RESULTS"

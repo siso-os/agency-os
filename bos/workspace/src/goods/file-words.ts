@@ -1,0 +1,25 @@
+// origin: siso build. The words of many products out of one file.
+import { words } from '../base/words.ts'
+
+export const useFileT = words({
+  addLabels: 'Create these labels with the import. Undo keeps the labels.', groupMismatch: 'Check the product group and its fields.',
+  gaps: 'Missing fields only', table: 'Product table', blanks: 'Fill only blank cells. Returning this sheet never changes a filled field.', existing: 'Use {n}', complete: 'No missing fields on products with a unique code.',
+  title: 'Products from a file', get: 'Get the list as a file', drop: 'Drop your file here', kinds: 'Excel, CSV, or cells you copied', choose: 'Choose a file', rule: 'Each line is found by its code. An empty cell changes nothing. To empty one, write {w}.', word: '[clear]',
+  broken: 'That file cannot be opened. Save it as .xlsx or .csv and try again.', empty: 'There is nothing in that file.', nocode: 'No column with the code. Name one of them “{n}”.', noTable: 'There is no table of products with a code yet.',
+  figure: 'product will change|products will change', nothing: 'Nothing changes: all of it stands there already.', noneRight: 'Nothing changes: look at the lines that are not right.', make: 'new', change: 'changed', same: 'stay as they are', wrong: 'not right, and left out', showDo: 'What it does', showWrong: 'Not right', line: 'Line {n}', none: '—',
+  fresh: 'Make the {n} that is not there yet|Make the {n} that are not there yet', unread: 'Not read: {n}', codeless: '{n} line without a code was left out|{n} lines without a code were left out', more: 'and {n} more',
+  go: 'Bring in {n}', other: 'Another file', moved: 'The products changed meanwhile. Look at it once more.', done: '{n} product brought in|{n} products brought in', undo: 'Undo',
+  past: 'Brought in before', touched: '{n} product|{n} products', back: 'Take it back', wasBack: 'taken back, {n} product|taken back, {n} products', backTitle: 'Take back all of “{n}”?', backLine: '{n} product goes back to what it was.|{n} products go back to what they were.', stays: '{n} stays as it is, because somebody changed or used it since.|{n} stay as they are, because somebody changed or used them since.', backGo: 'Take it back', cancel: 'Leave it', backDone: '{n} product is as it was|{n} products are as they were', today: 'today',
+  twice: 'This code stands in the file twice', shared: 'Two products have this code', unknown: 'No product has this code', binned: 'It was thrown away', nameless: 'A new one needs a name', keeps: '{f} cannot be emptied', number: '{f}: “{s}” is not a number', choice: '{f}: “{s}” is not one of the choices', yesno: '{f}: “{s}” is neither yes nor no', family: 'Say which product it is a kind of', cost: '{f}: {s} is less than it cost', may: '{f} is not yours to change',
+}, {
+  addLabels: 'Tạo các nhãn này khi nhập. Hoàn tác vẫn giữ nhãn.', groupMismatch: 'Kiểm tra nhóm và thông số sản phẩm.',
+  gaps: 'Chỉ tải các ô còn thiếu', table: 'Bảng sản phẩm', blanks: 'Chỉ điền ô trống. Khi nhập lại, các ô đã có dữ liệu sẽ được giữ nguyên.', existing: 'Dùng {n}', complete: 'Các sản phẩm có mã riêng đã đầy đủ thông tin.',
+  title: 'Sản phẩm từ tệp', get: 'Tải danh sách về', drop: 'Thả tệp vào đây', kinds: 'Excel, CSV, hoặc các ô bạn vừa sao chép', choose: 'Chọn tệp', rule: 'Mỗi dòng tìm theo mã. Ô trống không đổi gì. Muốn xoá một ô, ghi {w}.', word: '[xoá]',
+  broken: 'Không mở được tệp này. Hãy lưu thành .xlsx hoặc .csv rồi thử lại.', empty: 'Tệp này không có gì.', nocode: 'Không thấy cột mã. Hãy đặt tên một cột là “{n}”.', noTable: 'Chưa có bảng sản phẩm nào có cột mã.',
+  figure: 'sản phẩm sẽ thay đổi', nothing: 'Không có gì thay đổi: mọi thứ đã đúng như tệp.', noneRight: 'Chưa có gì thay đổi: xem các dòng chưa đúng.', make: 'mới', change: 'thay đổi', same: 'giữ nguyên', wrong: 'chưa đúng, bỏ qua', showDo: 'Sẽ làm gì', showWrong: 'Chưa đúng', line: 'Dòng {n}', none: '—',
+  fresh: 'Tạo {n} sản phẩm chưa có', unread: 'Không đọc: {n}', codeless: 'Bỏ qua {n} dòng không có mã', more: 'và {n} dòng nữa',
+  go: 'Nhập {n}', other: 'Tệp khác', moved: 'Sản phẩm vừa có thay đổi. Hãy xem lại một lần nữa.', done: 'Đã nhập {n} sản phẩm', undo: 'Hoàn tác',
+  past: 'Các lần nhập trước', touched: '{n} sản phẩm', back: 'Hoàn tác cả lần này', wasBack: 'đã hoàn tác, {n} sản phẩm', backTitle: 'Hoàn tác toàn bộ “{n}”?', backLine: '{n} sản phẩm trở lại như trước.', stays: '{n} sản phẩm giữ nguyên, vì đã có người sửa hoặc dùng sau đó.', backGo: 'Hoàn tác', cancel: 'Để nguyên', backDone: '{n} sản phẩm đã trở lại như trước', today: 'hôm nay',
+  twice: 'Mã này có hai dòng trong tệp', shared: 'Hai sản phẩm cùng mã này', unknown: 'Chưa có sản phẩm nào mang mã này', binned: 'Đã bị bỏ', nameless: 'Sản phẩm mới cần có tên', keeps: 'Không thể để trống {f}', number: '{f}: “{s}” không phải là số', choice: '{f}: “{s}” không có trong danh sách', yesno: '{f}: “{s}” không phải có hoặc không', family: 'Cần ghi nó là một loại của sản phẩm nào', cost: '{f}: {s} thấp hơn giá nhập', may: 'Bạn không được sửa {f}',
+})
+export type FileSaid = ReturnType<typeof useFileT>

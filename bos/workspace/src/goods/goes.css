@@ -1,0 +1,5 @@
+/* origin: siso build. What goes with a product (./goes.tsx). */
+@layer app {
+  .gq-list { margin: 0; padding: 0; list-style: none; } .gq-list > li { display: flex; min-block-size: calc(60px * var(--sys-air, 1)); align-items: center; justify-content: space-between; gap: 12px; padding-block: 8px; } .gq-list > li + li { border-block-start: 1px solid var(--sys-line-faint, var(--sys-line)); }
+  .gq-way { display: flex; min-inline-size: 0; flex: 1; align-items: center; gap: 12px; padding: 0; border: 0; background: none; color: var(--sys-ink); font-family: var(--sys-font-body); text-align: start; cursor: pointer; } .gq-way .gd-pic { flex: none; inline-size: 44px; border-radius: var(--sys-radius-control); } .gq-way > span { display: grid; min-inline-size: 0; } .gq-way b { font-size: var(--sys-text-md); font-weight: var(--sys-weight-display); } .gq-way small, .gq-none { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); } .gq-way:hover b { color: var(--sys-action-ink); } .gq-way:focus-visible { outline: 2px solid var(--sys-focus); outline-offset: 3px; border-radius: var(--sys-radius-chip); } .gq-none { margin: 0; }
+}

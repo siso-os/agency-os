@@ -1,0 +1,48 @@
+/* uihub: siso:tour */
+/* Driver.js mechanics stay in kit. Overrides must beat Tailwind utilities in the production CSS cascade too. */
+
+
+@layer overrides {
+  .driver-popover.kit-tour {
+    font-family: inherit;
+    color: var(--sys-ink);
+    background: var(--sys-surface-raised);
+    border: 1px solid var(--sys-line-strong);
+    border-radius: 12px;
+    box-shadow: 0 8px 32px var(--sys-scrim);
+    min-width: 0;
+    width: min(340px, calc(100vw - 24px));
+    max-width: calc(100vw - 24px);
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+    padding: 16px;
+  }
+  .kit-tour .driver-popover-title { font: inherit; font-size: 20px; font-weight: 600; line-height: 1.4; padding-right: 36px; margin: 0; }
+  .kit-tour .driver-popover-description { font: inherit; font-size: 13px; line-height: 1.6; margin-top: 12px; }
+  .kit-tour .driver-popover-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; flex-wrap: wrap; }
+  .kit-tour .driver-popover-navigation-btns { display: flex; justify-content: flex-end; gap: 8px; }
+  .kit-tour .driver-popover-navigation-btns button + button { margin-left: 0; }
+  .kit-tour .driver-popover-progress-text { color: var(--sys-ink-muted); font-size: 13px; }
+  .kit-tour .driver-popover-footer-btn {
+    font: inherit;
+    font-size: 13px;
+    min-height: 44px;
+    border-radius: 8px;
+    border: 1px solid var(--sys-line-strong);
+    background: var(--sys-surface);
+    color: var(--sys-ink);
+    padding: 8px 12px;
+    text-shadow: none;
+  }
+  .kit-tour .driver-popover-next-btn { color: var(--sys-ink-on-action); background: var(--sys-action); border-color: var(--sys-action-mark); }
+  .kit-tour .driver-popover-footer-btn:hover { background: var(--sys-surface-hover); }
+  .kit-tour .driver-popover-next-btn:hover { background: var(--sys-action-hover); }
+  .kit-tour .driver-popover-close-btn { position: absolute; top: 4px; right: 4px; display: grid; place-items: center; border: 0; padding: 0; background: transparent; cursor: pointer; color: var(--sys-ink-muted); width: 44px; height: 44px; border-radius: 8px; }
+  .kit-tour .driver-popover-close-btn:hover { color: var(--sys-ink); }
+  .kit-tour button:focus-visible { outline: 2px solid var(--sys-focus); outline-offset: 2px; }
+  .kit-tour .driver-popover-arrow { display: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .driver-overlay, .driver-popover, .driver-popover * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  }
+}

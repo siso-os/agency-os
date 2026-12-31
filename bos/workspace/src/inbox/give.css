@@ -1,0 +1,7 @@
+/* origin: siso build. What goes along when a customer is handed over (give.tsx): three lines to put right, and how they stand in the talk. */
+@layer app {
+  .ws-along { display: grid; gap: 4px; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); font-weight: var(--sys-weight-display); } .ws-along > textarea { inline-size: 100%; min-block-size: 38px; max-block-size: 130px; padding-block: 8px; resize: none; field-sizing: content; color: var(--sys-ink); font-weight: var(--sys-weight-body); line-height: 1.45; }
+  .ws-brief { display: grid; gap: 8px; } .ws-brief > p { display: flex; align-items: center; gap: 6px; } .ws-brief > p svg { inline-size: 16px; block-size: 16px; } .ws-brief b { font-weight: var(--sys-weight-display); }
+  .ws-brief dl { display: grid; gap: 7px; margin: 0; } .ws-brief dt { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); } .ws-brief dd { margin: 0; line-height: 1.45; }
+  @media (max-width: 720px) { .ws-along > textarea { min-block-size: 44px; font-size: 16px; } }
+}

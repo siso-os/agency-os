@@ -1,0 +1,42 @@
+/* The spend page's few layout rules on top of the kit (packages/ui/kit/siso.css): no colours, only the kit's tokens.
+   A row that opens a drawer is a <button class="k-row">, so it takes the row's look and loses the button's own. */
+button.k-row { width: 100%; border: 0; border-top: 1px solid var(--line); background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.k-list-head + button.k-row, button.k-row:first-child { border-top: 0; }
+.k-row .k-swatch { margin-right: 2px; }
+.spend-group { display: flex; flex-direction: column; gap: 10px; }
+.spend-group + .spend-group { margin-top: 8px; }
+.spend-group h3 { font: 600 var(--t-m)/1.3 var(--font); }
+.spend-legend .k-swatch { margin-right: 8px; }
+.spend-form { display: flex; flex-direction: column; gap: 14px; }
+.spend-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.spend-error { color: rgb(var(--bad)); }
+.spend-preview { display: flex; flex-direction: column; gap: 12px; }
+.spend-preview .k-table td { white-space: normal; }
+/* A drawer's facts wrap instead of cutting a value short (a note, "£149.13 ($200)") on a phone. */
+.spend-facts dd { white-space: normal; overflow-wrap: anywhere; }
+@media (max-width: 520px) { .spend-pair { grid-template-columns: minmax(0, 1fr); } }
+/* Stacked at phone width (the kit's table under 860px): a row with nothing to say drops its empty Detail label. */
+@media (max-width: 860px) { .spend-preview .k-table td:empty { display: none; } }
+/* The waste band: each row is its kind, who caused it and the dollars; on a phone "caused by" takes its own line. */
+.spend-waste .spend-who b { font-weight: 500; }
+@media (max-width: 860px) { .spend-waste .k-row > .spend-who { grid-column: 1 / -1; order: 2; } }
+/* The plan-limits band: per seat, three thin bars (the kit's k-bar, small) with the % and the reset above each, the
+   unused part on the line token. A stale read's bars go faint. On a phone the seat and its read time share the first
+   line and the three bars share the second, each with its own name (the list head is hidden there). */
+.spend-limit { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.spend-limit-top { display: flex; align-items: baseline; gap: 8px; min-width: 0; font: 400 var(--t-s)/1.3 var(--font); color: var(--muted); }
+.spend-limit-top b { font: 600 var(--t-m)/1.2 var(--font); color: var(--ink); }
+.spend-limit-top > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.spend-limit[data-tone] .spend-limit-top b { color: rgb(var(--tone)); }
+.spend-limit-name { display: none; }
+.spend-limit .k-bar > .spend-limit-rest { background: var(--line-2); }
+.spend-limits .k-row[data-stale] .k-bar { opacity: 0.4; }
+.spend-stale { color: rgb(var(--warn)); }
+@media (max-width: 860px) {
+  .spend-limits .k-row { column-gap: 10px; row-gap: 12px; }
+  .spend-limits .k-row > .spend-seat { grid-column: span 4; }
+  .spend-limits .k-row > .spend-read { grid-column: span 2; }
+  .spend-limits .k-row > .spend-limit { grid-column: span 2; order: 1; }
+  .spend-limit-top { flex-wrap: wrap; column-gap: 6px; row-gap: 2px; }
+  .spend-limit-name { display: block; flex-basis: 100%; }
+}

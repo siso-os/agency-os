@@ -1,0 +1,16 @@
+{
+  "_": "All of Arc UI's free parts (uiarc.dev, MIT), by what each is for. The other half of Arc is its paid tier: never copied.",
+  "buttons": "button action-button split-button button-group floating-button-group copy-button hold-to-confirm confirm-morph action-swap dropdown-menu context-menu user-menu toggle-group segmented-control theme-switch theme-switch-rise theme-switch-split kbd",
+  "forms": "input password-field password-strength phone-input money-input number-field otp-input textarea rich-text-editor search-field expanding-search select morph-select multi-select combobox mention-input tag-input checkbox radio-group radio-cards switch slider elastic-slider ruler-slider range-histogram-slider scrub-input color-picker file-dropzone inline-edit form-field rating signature-pad shortcut-recorder",
+  "dates": "calendar date-picker date-range-picker time-picker countdown",
+  "tables": "sortable-data-table comparison-table tree-table filter-toolbar pagination tree-view json-viewer",
+  "cards": "card expandable-card card-stack accordion timeline swipe-actions reorderable-list metric-card stats-band avatar avatar-group badge chip-group status-dot expandable-text empty-state skeleton",
+  "messages": "dialog drawer bottom-sheet popover tooltip hover-card toast toast-stack notification-center alert cookie-consent announcement-bar command-palette",
+  "getting about": "tabs breadcrumb stepper page-header scroll-area resizable-panels onboarding-checklist",
+  "pages": "login-centered signup-form contact-section cta-section faq-section plan-comparison billing-toggle empty-states site-footer",
+  "together": "chat-thread reactions",
+  "reading": "code-block",
+  "media": "carousel image-compare",
+  "motion": "text-reveal text-morph slot-text wave-text text-shimmer animated-counter in-view-title icon-morph logo-marquee",
+  "charts": "sparkline bar-chart donut-chart line-chart brush-chart slope-chart waffle-chart streamgraph ridgeline treemap activity-heatmap gauge usage-meter progress"
+}

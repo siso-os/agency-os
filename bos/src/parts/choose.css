@@ -1,0 +1,68 @@
+/* origin: kit build. Chips, the bar for ticked rows, the fold and a row's own menu (./choose.tsx). */
+@layer kit {
+  .ds-chips { display: flex; min-width: 0; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .ds-chips > button { display: inline-flex; height: 28px; align-items: center; gap: 6px; padding: 0 10px; border: 1px solid var(--sys-edge); border-radius: 999px; background: var(--sys-control) padding-box; color: var(--sys-ink); font: inherit; font-size: var(--sys-text-sm); font-weight: 500; line-height: 1; white-space: nowrap; cursor: pointer; }
+  .ds-chips > button:hover:enabled { background: var(--sys-surface-sunken); }
+  .ds-chips > button:focus-visible { outline: 2px solid var(--sys-focus); outline-offset: 1px; }
+  .ds-chips > button:disabled { opacity: .5; cursor: default; }
+  /* The colour says it, not a heavier letter: a chip that is let go keeps its width, so nothing beside it moves. */
+  .ds-chips > button[aria-pressed="true"] { border-color: var(--sys-action-line); background: var(--sys-action-tint); color: var(--sys-action-ink); }
+  .ds-chips small { color: var(--sys-ink-muted); font-size: var(--sys-text-xs); font-weight: 500; font-variant-numeric: tabular-nums; }
+  .ds-chips > button[aria-pressed="true"] small { color: inherit; }
+  .ds-chips > [data-tone="crit"] small { color: var(--sys-crit-ink); font-weight: 600; }
+  .ds-chips > [data-tone="warn"] small { color: var(--sys-warn-ink); font-weight: 600; }
+
+  /* Above a list it holds at the top, under one at the bottom: the ticked rows and what to do with them are in sight together. */
+  .ds-pickbar { position: sticky; top: calc(var(--ds-under-bar, 60px) - 4px); bottom: 12px; z-index: 5; display: flex; min-height: 44px; min-width: 0; align-items: center; gap: 10px; padding: 4px 6px; border: 1px solid var(--sys-action-line); border-radius: var(--sys-radius-surface); background: var(--sys-surface-raised); font-size: var(--sys-text-sm); }
+  .ds-pickbar > b { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ds-pickbar-x, .ds-pickbar-all { display: inline-grid; min-width: 32px; height: 32px; flex: none; place-items: center; padding: 0 8px; border: 0; border-radius: var(--sys-radius-control); background: transparent; color: var(--sys-action-ink); font: inherit; font-weight: 500; white-space: nowrap; cursor: pointer; }
+  .ds-pickbar-x { padding: 0; color: var(--sys-ink-muted); }
+  :is(.ds-pickbar-x, .ds-pickbar-all):hover { background: var(--sys-surface-sunken); }
+  :is(.ds-pickbar-x, .ds-pickbar-all):focus-visible { outline: 2px solid var(--sys-focus); }
+  .ds-pickbar-go { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+
+  .ds-fold { min-width: 0; }
+  .ds-fold > summary { display: flex; min-height: 32px; align-items: center; gap: 6px; color: var(--sys-ink); font-size: var(--sys-text-sm); font-weight: 500; cursor: pointer; list-style: none; }
+  .ds-fold > summary::-webkit-details-marker { display: none; }
+  .ds-fold > summary > svg { flex: none; color: var(--sys-ink-muted); transition: rotate var(--sys-dur-fast); }
+  .ds-fold[open] > summary > svg { rotate: 90deg; }
+  .ds-fold > summary > small { overflow: hidden; min-width: 0; margin-left: auto; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
+  .ds-fold > summary > span { flex: none; }
+  .ds-fold > summary:hover { color: var(--sys-action-ink); }
+  .ds-fold > summary:focus-visible { outline: 2px solid var(--sys-focus); border-radius: var(--sys-radius-control); }
+  .ds-fold > div { padding: 6px 0 10px 20px; }
+  /* Several of them under one another, as one list: a page's seldom-needed parts. */
+  .ds-folds { min-width: 0; border: 1px solid transparent; border-radius: var(--sys-radius-surface); background: var(--sys-panel, var(--sys-surface)); box-shadow: var(--sys-shadow-card); }
+  .ds-folds > * + * { border-top: 1px solid var(--sys-line); }
+  .ds-folds > .ds-fold > summary { min-height: 40px; padding-inline: 12px; }
+  .ds-folds > .ds-fold > div { padding: 4px 12px 14px 32px; }
+
+  @media (max-width: 767.98px) {
+    .ds-chips > button { height: 36px; }
+    .ds-chips > button::after { content: ""; position: absolute; inset: -4px 0; } /* 44 px to the thumb, 36 to the eye */
+    .ds-chips > button { position: relative; }
+    .ds-chips { row-gap: 8px; }
+    .ds-pickbar { position: fixed; inset: auto 0 var(--kit-tabbar-top, 0px); z-index: 21; min-height: 60px; padding: 6px 12px; border-width: 1px 0 0; border-radius: 0; }
+    .ds-pickbar-x { width: 44px; height: 44px; margin-left: -8px; }
+    .ds-pickbar-all { height: 44px; }
+    .ds-pickbar { flex-wrap: wrap; row-gap: 4px; } .ds-pickbar-go { flex: 1 1 auto; flex-wrap: wrap; } .ds-pickbar-go > * { flex: 1 1 auto; min-height: 44px; } /* two long buttons go under the count, never off the edge */
+    .ds-fold > summary, .ds-folds > .ds-fold > summary { min-height: 44px; }
+    .ds-folds > .ds-fold > div { padding-left: 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .ds-fold > summary > svg { transition: none; } }
+}
+@media (max-width: 767.98px) {
+  :root:has(.ds-pickbar) { --page-bar-room: 64px; }
+  :is(.ds-page, .dk-page):has(.ds-pickbar) { padding-bottom: 84px; } /* the last row is not under the bar */
+}
+
+@layer kit {
+  .ds-plan { display: inline-grid; place-items: center; min-inline-size: 44px; min-block-size: 44px; padding: 0; border: 0; border-radius: var(--sys-radius-control); color: var(--sys-ink-muted); background: none; cursor: pointer; }
+  .ds-plan:focus-visible { outline: 2px solid var(--sys-focus); }
+  .ds-plan:hover, .ds-plan[aria-pressed=true] { color: var(--sys-action-ink); }
+  .ds-plan[aria-pressed=true] svg { fill: currentColor; }
+  @media (prefers-reduced-motion: no-preference) {
+    .ds-plan svg { transition: transform 180ms ease-out; }
+    .ds-plan[aria-pressed=true] svg { transform: rotate(45deg); }
+  }
+}

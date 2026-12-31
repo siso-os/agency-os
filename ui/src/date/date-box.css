@@ -1,0 +1,26 @@
+/* origin: siso build. A field with its icon inside; how the field itself looks is its class's business. */
+@layer kit {
+  .kit-date { position: relative; display: inline-grid; align-items: center; min-inline-size: 0; max-inline-size: 100%; }
+  .kit-date:has(> [data-slot='input']) { display: grid; } /* a field of the kit is as wide as its place */
+  .kit-date > input:not([type='hidden']) { grid-area: 1 / 1; box-sizing: border-box; inline-size: 100%; min-inline-size: 0; padding-inline-end: 32px; font-variant-numeric: tabular-nums; text-overflow: ellipsis; }
+  .kit-date > .kit-date-icon { grid-area: 1 / 1; justify-self: end; margin-inline-end: 10px; opacity: .58; pointer-events: none; }
+  .kit-date[data-dropped] > input { border-color: var(--sys-action-mark); } .kit-date[data-dropped] > .kit-date-icon { color: var(--sys-action-mark); opacity: 1; }
+  .kit-when { display: inline-flex; gap: 8px; min-inline-size: 0; max-inline-size: 100%; } .kit-when > .kit-date { flex: 1 1 auto; } .kit-when > .kit-date[data-time] { flex: 0 1 104px; } .kit-when > .kit-date[data-time='12'] { flex-basis: 120px; }
+  .kit-date-pop.kit-pick { inline-size: 344px; min-inline-size: 0 !important; max-block-size: min(480px, var(--available-height, 480px)); overflow-y: auto; }
+  .kit-time-pop.kit-pick { min-inline-size: 168px; max-block-size: min(304px, var(--available-height, 304px)); font-variant-numeric: tabular-nums; }
+  .kit-date-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 10px; } .kit-date-body > :last-child { inline-size: 100%; } /* the month is as wide as the days above it */
+  .kit-date-quick { display: flex; flex-wrap: wrap; gap: 6px; }
+  .kit-date-quick button { display: inline-flex; align-items: center; gap: 4px; min-block-size: 30px; padding: 0 11px; border: 1px solid var(--sys-edge); border-radius: var(--sys-radius-pill); background: var(--sys-control); box-shadow: var(--sys-shadow-control); color: var(--sys-ink); font: inherit; font-size: var(--sys-text-sm); cursor: pointer; }
+  @media (hover: hover) { .kit-date-quick button:hover { background: var(--sys-surface-hover); } } .kit-date-quick button[aria-pressed='true'] { border-color: var(--sys-action-mark); color: var(--sys-action-ink); font-weight: var(--sys-weight-display); }
+  .kit-date-quick .kit-date-none { inline-size: 30px; padding: 0; margin-inline-start: auto; justify-content: center; border-color: transparent; color: var(--sys-ink-muted); }
+  /* The way back to no day is only its cross, so it stands in one line with the days: its tip and a screen reader say it. */
+  .kit-date-none > span { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+  .kit-date-quick button:focus-visible, .kit-date-heard button:focus-visible { outline: 2px solid var(--sys-focus); outline-offset: 1px; }
+  .kit-date-heard { display: grid; gap: 2px; } .kit-date-heard > p { margin: 0; padding: 8px 10px; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+  .kit-date-heard button { display: flex; align-items: baseline; gap: 10px; min-block-size: 36px; padding: 7px 10px; border: 0; border-radius: var(--sys-radius-control); background: none; color: var(--sys-ink); font: inherit; text-align: start; cursor: pointer; }
+  .kit-date-heard button[aria-selected='true'] { background: var(--sys-action-tint); color: var(--sys-action-ink); } .kit-date-heard b { font-weight: var(--sys-weight-display); } .kit-date-heard small { flex: 1; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); } .kit-date-heard svg { align-self: center; }
+  .kit-date-say { box-sizing: border-box; inline-size: 100%; block-size: 46px; padding: 0 14px; border: 0; border-radius: var(--sys-radius-field); background: var(--sys-surface-sunken); color: var(--sys-ink); font: inherit; font-size: 16px; outline-color: var(--sys-focus); }
+  [data-phone] > .kit-date-pop.kit-pick { inline-size: 100%; max-block-size: 88dvh; } [data-phone] .kit-date-body { padding: 4px 16px 18px; gap: 12px; } [data-phone] .kit-date-quick button { min-block-size: 44px; padding-inline: 16px; font-size: 15px; } [data-phone] .kit-date-heard button { min-block-size: 48px; }
+  [data-phone] .kit-date-quick { flex-wrap: nowrap; } [data-phone] .kit-date-quick button { padding-inline: 13px; white-space: nowrap; } [data-phone] .kit-date-quick .kit-date-none { inline-size: 44px; padding: 0; }
+  [data-phone] > .kit-time-pop .kit-date-say { margin: 0 14px 8px; inline-size: auto; flex: none; }
+}

@@ -1,0 +1,9 @@
+/* origin: siso build. The greeting breaks between "Good afternoon" and the name, and nowhere else. ./use-fit.ts finds the size of its letters. */
+@layer app {
+  h1:has(> .ws-greets) { flex: 1 1 0; min-inline-size: 0; }
+  .ws-greets { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .24em; inline-size: fit-content; max-inline-size: 100%; }
+  .ws-greets > * { flex: none; white-space: nowrap; }
+  .ws-greets[data-on='one'] { flex-wrap: nowrap; }
+  .ws-greets:is([data-on='two'], [data-on='many']) { flex-flow: column nowrap; align-items: flex-start; }
+  .ws-greets[data-on='many'] > :last-child { max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere; line-height: 1.12; text-wrap: balance; }
+}

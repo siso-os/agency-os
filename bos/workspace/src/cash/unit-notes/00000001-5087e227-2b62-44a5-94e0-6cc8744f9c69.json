@@ -1,0 +1,1 @@
+{"on":"2026-12-27","what":"Use shared agreed(world, bill) helper in payables","why":"So owner-entered outgoing bills are shown as already agreed in payables","seal":"a8815629ef2f4c22","base":"ce9d84b674fddd91","was":{"payables.ts":"d54de293476e46a784c6fad9ac0f9be219ed646786d1f6d7a6b773be9af3d238"}}

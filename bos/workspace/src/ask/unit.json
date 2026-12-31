@@ -1,0 +1,10 @@
+{
+  "id": "ask",
+  "name": "Ask",
+  "what": "One conversation beside every page: ten everyday questions answered from the business's own rows, what waits for a yes done from there and taken back, words that come as they are written, and speaking instead of typing",
+  "door": ["conversation.tsx", "say.ts", "sight.ts", "sign.ts", "use-hearing.ts", "use-hold-space.ts", "voice.tsx"],
+  "needs": ["agents", "base", "calendar", "chat", "customers", "debts", "docs", "fields", "goods", "hands", "inbox", "money", "order-rules", "own", "parts/art", "parts/hooks", "parts/ui", "profit", "rota", "stock", "tables", "time", "today", "ui/format", "ui/i18n", "ways", "yes"],
+  "versions": [
+
+  ]
+}

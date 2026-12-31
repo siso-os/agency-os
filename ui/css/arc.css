@@ -1,0 +1,24 @@
+/*
+<oracle-context id="oracle-operator.arc-scope" layer="operator-board" status="active">
+  <purpose>Arc components (uiarc.dev, MIT: UI-HUB's catalogue picks, 7 Oct) read the --sys roles now (ui/tools/token-map.json
+  maps their names, A11). Their values live in ui/themes/board/base.css; its `.arc` block keeps the few whose value inside
+  an Arc part still differs from the page's.</purpose>
+  <contract>Every arc component renders inside `.arc`. Map a new name in token-map.json; never edit an arc file to read a
+  board-only token directly, so a later copy from uiarc.dev drops in unchanged.</contract>
+</oracle-context>
+*/
+/* The cascade order first (ui/css/layers.css). Every Arc part (ui/src/*: each file importing a .module.css) imports this
+   sheet before its module, and their shared chunk's sheet loads before the board's own (index.html): without the order
+   here, layer kit would be ordered first, beneath the reset, and preflight would beat every Arc part. Moved from
+   apps/board/src/kit/arc in unit K14, when the board's re-export stubs went. */
+@import "./layers.css";
+/* In layer kit (LANE-6-UI.md section 1, unit A13): beneath the hand sheets (app) and the utilities. */
+@layer kit {
+  .arc {
+    color: var(--sys-ink);
+  }
+
+  /* Arc hides each chart's data table from sight (screen readers still read it) by clipping the <table>. Firefox lays a
+     table's caption outside the table's own box, so the caption showed over the chart; clip it the same way. */
+  table[class*="_srOnly_"] > caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}

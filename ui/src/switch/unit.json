@@ -1,0 +1,10 @@
+{
+  "id": "ui/switch",
+  "name": "Switch",
+  "what": "On or off, at once.",
+  "door": ["switch.tsx"],
+  "needs": [],
+  "versions": [
+    {"n":1,"on":"2026-12-23","what":"On or off, tall enough for a thumb","at":"29976ee4e99","seal":"cb2923a5bb6fcb46"}
+  ]
+}

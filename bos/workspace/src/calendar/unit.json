@@ -1,0 +1,16 @@
+{
+  "id": "calendar",
+  "name": "Calendar",
+  "what": "Everybody's days in one place: a month, a week, a day, people side by side, and every dated thing from the tables.",
+  "door": ["answer.tsx", "api.ts", "calendar.css", "change.ts", "clock.ts", "clocks.ts", "clocks.tsx", "dated.ts", "days.tsx", "free.ts", "hands.ts", "hours.tsx", "moments.ts", "parts.tsx", "resources.ts", "say.ts", "sources.ts", "times.ts"],
+  "needs": ["agents", "base", "docs", "doors", "fields", "mine", "outside", "parts/hooks", "parts/loved", "parts/ui", "profit", "roles", "tables", "time", "ui/format", "ui/i18n"],
+  "versions": [
+    {"n":1,"on":"2026-12-23","what":"A month of dates out of the tables","why":"To see at once what falls on which day","at":"461a9dea366","seal":"f22139d3d75133b4","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":2,"on":"2026-12-23","what":"A real calendar: weeks, days, people beside each other, drag to move, invitations","why":"A whole company has to plan in it","at":"2ef10e95dea","seal":"f9e8a6b9b1960423","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":3,"on":"2026-12-25","what":"Two clocks beside an hour when somebody lives elsewhere","why":"So nobody is asked for the middle of their night","at":"d8ae0227af1","seal":"302074bc6aa28cb5","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":4,"on":"2026-12-25","what":"One scale of sizes and our own two-tone icons, by day and by night","why":"So every page looks like part of one app","seal":"aa0237df1ed5bc01","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":5,"on":"2026-12-25","what":"Show dated work from other modules and which agent changed an event; updated imports after module cuts; One calm page for what is not here on missing event; Rows and corners follow the look a business picked: close, normal or open; sharp, soft or round","seal":"62e2f4324809c277","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":6,"on":"2026-12-27","what":"Book rooms, vehicles and tools, find a free stretch and see minutes used each hour","why":"Staff need to share equipment without exposing private plans or losing time between bookings","seal":"ee93e298de15f159"},
+    {"n":7,"on":"2026-12-27","what":"Show live deadlines, leave, deliveries, appointments and shifts with per-source warnings and owner controls; Sizes and corners on the one scale","why":"One look","seal":"679e13905e7f2ece"}
+  ]
+}

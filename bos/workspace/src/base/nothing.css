@@ -1,0 +1,24 @@
+/* An empty or missing page (./nothing.tsx), the same on every page (its class twice, so that no page's own headings change it): in the middle of what is left of it, a little above the half, where the eye rests. */
+@layer app {
+  .ws-nothing { display: grid; justify-items: center; align-content: center; min-block-size: min(66vh, 620px); padding: 24px 12px 6vh; box-sizing: border-box; text-align: center; } .ws-nothing[data-under] { min-block-size: min(56vh, 540px); }
+  .ws-head-do > .ws-do[data-in-empty] { display: none; }
+  .ws-not-here-sheet { display: grid; align-items: center; justify-items: center; }
+  .ws-not-here-sheet > .ws-not-here { inline-size: 100%; max-inline-size: 560px; min-block-size: min(64vh, 560px); margin-inline: auto !important; }
+  .ws-not-here[data-bare] { min-block-size: min(56vh, 480px); }
+  .ws-nothing > .sc-root { inline-size: min(100%, 192px) !important; block-size: auto; }
+  .ws-nothing > .ws-clay-scene { inline-size: min(100%, 184px); block-size: auto; aspect-ratio: 1; }
+  .ws-nothing > .ws-paper-scene { inline-size: min(100%, 300px); margin-block-end: 6px; }
+  .ws-nothing.ws-nothing > :is(h1, h2) { margin: 14px 0 0; max-inline-size: 22ch; font: var(--sys-weight-display) var(--sys-text-3xl)/1.15 var(--sys-font-display); letter-spacing: -.03em; text-wrap: balance; }
+  .ws-nothing.ws-nothing > p { margin: 9px 0 0; max-inline-size: 42ch; color: var(--sys-ink-muted); font-size: var(--sys-text-md); line-height: 1.5; text-wrap: pretty; }
+  .ws-nothing > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-block-start: 22px; } .ws-nothing.ws-nothing > div > :is(button, a) { min-block-size: 44px; padding-inline: 18px !important; font-size: var(--sys-text-md) !important; } .ws-nothing > div > .ws-tool { box-shadow: inset 0 0 0 1px var(--sys-line); }
+  /* The words and the drawing beside each other, where both fit: an empty page asks for one press, and that stands where the eye is. */
+  @media (min-width: 760px) {
+    .ws-nothing:has(> :is(.sc-root, .ws-clay-scene, .ws-paper-scene)) { grid-template-columns: minmax(0, 440px) minmax(0, 420px); column-gap: clamp(40px, 7vw, 104px); justify-content: center; justify-items: start; text-align: start; } .ws-nothing:has(> :is(.sc-root, .ws-clay-scene, .ws-paper-scene)) > * { grid-column: 1; } .ws-nothing:has(> :is(.sc-root, .ws-clay-scene, .ws-paper-scene))::before, .ws-nothing:has(> :is(.sc-root, .ws-clay-scene, .ws-paper-scene))::after { content: ''; grid-column: 1; }
+    .ws-nothing:has(> .ws-clay-scene) { grid-template-columns: fit-content(360px) minmax(0, 280px); column-gap: 64px; grid-template-rows: 1fr auto auto auto 1fr; }
+    .ws-nothing:has(> .ws-paper-scene) { grid-template-columns: fit-content(380px) minmax(0, 400px); column-gap: 64px; grid-template-rows: 1fr auto auto auto 1fr; } .ws-nothing > .ws-paper-scene { grid-column: 2 !important; grid-row: 1 / -1; align-self: center; inline-size: 100%; margin: 0; }
+    .ws-nothing > .sc-root { grid-column: 2 !important; grid-row: 1 / span 12; align-self: center; inline-size: 100% !important; } .ws-nothing > .ws-clay-scene { grid-column: 2 !important; grid-row: 1 / -1; align-self: center; justify-self: center; inline-size: 100% !important; block-size: auto !important; } .ws-nothing > :is(.sc-root, .ws-clay-scene, .ws-paper-scene) ~ div { justify-content: flex-start; }
+  }
+  @media (max-width: 520px) { .ws-nothing { min-block-size: min(58vh, 480px); padding: 20px 8px 4vh; } .ws-nothing.ws-nothing > :is(h1, h2) { font-size: var(--sys-text-2xl); } }
+  @media (prefers-reduced-motion: no-preference) { .ws-nothing > svg.sc-root { animation: ws-nothing-in 300ms var(--sys-ease-out); } }
+  @keyframes ws-nothing-in { from { opacity: 0; translate: 0 8px; } }
+}

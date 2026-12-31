@@ -1,0 +1,224 @@
+/* One rule turns a look's few values into the kit's palette (ui/tokens/default.css: "a partner brings its own palette as a
+   file with the same names, loaded after this one"). Lightness is fixed per role, so every look keeps the same contrast in
+   both modes; bos/test/looks.test.ts works it out for each one.
+
+   Every colour is one light-dark() pair, read from the nearest `color-scheme`. So the page follows the system, a person can
+   hold it light or dark (data-mode on <html>, wearMode), and one part can stand dark on a light page (the deep side nav)
+   by saying `color-scheme: dark` and nothing else. */
+@layer theme {
+  /* What only some looks say. Empty first, so a sample inside a page never takes it from the page's own look. */
+  [data-look] { --look-ald: initial; --look-acd: initial; --look-on: initial; --look-onc: initial; --look-nh: initial; --look-am: initial; --look-amc: initial; --look-at: initial; --look-atc: initial; --look-scheme: initial; }
+  /* A business's own colour writes these itself, on the element (own-look.ts). On any element, so a sample of a look can stand on a page that wears another.
+     h, c: the greys' hue and how much of it. ah, ac, al: the action colour. s2, s3, s4: the hues a chart adds to it, picked
+     by eye: the second far from the first, since most charts have two. */
+  [data-look='harbour'] { --look-h: 255; --look-c: .005; --look-nh: 272; --look-ah: 262; --look-ac: .18; --look-al: .51; --look-s2: 70; --look-s3: 185; --look-s4: 305; }
+  [data-look='sky'] { --look-h: 235; --look-c: .005; --look-ah: 240; --look-ac: .13; --look-al: .52; --look-s2: 38; --look-s3: 178; --look-s4: 300; }
+  [data-look='tide'] { --look-h: 215; --look-c: .006; --look-ah: 215; --look-ac: .09; --look-al: .47; --look-s2: 40; --look-s3: 330; --look-s4: 285; }
+  [data-look='lagoon'] { --look-h: 190; --look-c: .005; --look-ah: 183; --look-ac: .09; --look-al: .49; --look-s2: 35; --look-s3: 265; --look-s4: 85; }
+  [data-look='moss'] { --look-h: 150; --look-c: .005; --look-ah: 156; --look-ac: .11; --look-al: .47; --look-s2: 75; --look-s3: 245; --look-s4: 330; }
+  [data-look='olive'] { --look-h: 115; --look-c: .006; --look-ah: 122; --look-ac: .1; --look-al: .46; --look-s2: 45; --look-s3: 215; --look-s4: 330; }
+  [data-look='brass'] { --look-h: 85; --look-c: .006; --look-ah: 70; --look-ac: .1; --look-al: .49; --look-s2: 250; --look-s3: 150; --look-s4: 350; }
+  [data-look='clay'] { --look-h: 45; --look-c: .004; --look-ah: 40; --look-ac: .16; --look-al: .53; --look-s2: 250; --look-s3: 165; --look-s4: 320; }
+  [data-look='claret'] { --look-h: 20; --look-c: .004; --look-ah: 14; --look-ac: .14; --look-al: .42; --look-s2: 190; --look-s3: 75; --look-s4: 275; }
+  [data-look='rose'] { --look-h: 350; --look-c: .005; --look-ah: 4; --look-ac: .2; --look-al: .54; --look-s2: 265; --look-s3: 75; --look-s4: 185; }
+  [data-look='plum'] { --look-h: 305; --look-c: .006; --look-ah: 298; --look-ac: .19; --look-al: .49; --look-s2: 80; --look-s3: 185; --look-s4: 10; }
+  [data-look='ink'] { --look-h: 270; --look-c: .003; --look-ah: 270; --look-ac: .012; --look-al: .27; --look-ald: .93; --look-acd: .004; --look-s2: 65; --look-s3: 190; --look-s4: 285; }
+  [data-look='iris'] { --look-h: 165; --look-c: .003; --look-ah: 296; --look-ac: .254; --look-al: .57; --look-at: .44; --look-atc: .233; --look-s2: 72; --look-s3: 155; --look-s4: 255; }
+
+  :root[data-look] { color-scheme: light dark; }
+  [data-look] {
+    /* Night is one family: neutral charcoal with a trace of the action's own hue, lighter by a step the nearer it lies to the
+       light: page, sheet, a tile on it, what opens over it. A blue takes a hue a little nearer violet (--look-nh): so dark, blue
+       itself reads green beside a navy frame. */
+    --look-dark-c: calc(var(--look-ac) * .045);
+    --look-dark-h: var(--look-nh, var(--look-ah));
+    --look-lift: var(--look-ald, .76);
+    --look-lift-c: var(--look-acd, calc(var(--look-ac) * .74));
+    --ref-bg: light-dark(oklch(.975 var(--look-c) var(--look-h)), oklch(.17 var(--look-dark-c) var(--look-dark-h)));
+    --ref-panel: light-dark(oklch(1 0 0), oklch(.218 var(--look-dark-c) var(--look-dark-h)));
+    --ref-sunk: light-dark(oklch(.957 calc(var(--look-c) * 1.2) var(--look-h)), oklch(.258 var(--look-dark-c) var(--look-dark-h)));
+    --look-control: var(--sys-field);
+    --ref-up: light-dark(oklch(1 0 0), oklch(.262 var(--look-dark-c) var(--look-dark-h)));
+    --ref-up-sunk: light-dark(var(--ref-sunk), oklch(.305 var(--look-dark-c) var(--look-dark-h)));
+    --ref-up-line: light-dark(var(--ref-line), oklch(.355 var(--look-dark-c) var(--look-dark-h)));
+    --ref-off: light-dark(oklch(.525 calc(var(--look-c) * 2.2) var(--look-h)), oklch(.67 var(--look-dark-c) var(--look-dark-h)));
+    --ref-ink: light-dark(oklch(.225 calc(var(--look-c) * 2.4) var(--look-h)), oklch(.95 calc(var(--look-dark-c) * .4) var(--look-dark-h)));
+    --ref-soft: light-dark(oklch(.47 calc(var(--look-c) * 2.4) var(--look-h)), oklch(.76 var(--look-dark-c) var(--look-dark-h)));
+    --ref-faint: light-dark(oklch(.585 calc(var(--look-c) * 2) var(--look-h)), oklch(.63 var(--look-dark-c) var(--look-dark-h)));
+    --ref-line: light-dark(oklch(.918 calc(var(--look-c) * 1.4) var(--look-h)), oklch(.31 var(--look-dark-c) var(--look-dark-h)));
+    --ref-line2: light-dark(oklch(.63 calc(var(--look-c) * 1.8) var(--look-h)), oklch(.57 var(--look-dark-c) var(--look-dark-h)));
+    --ref-accent: light-dark(oklch(var(--look-al) var(--look-ac) var(--look-ah)), oklch(var(--look-lift) var(--look-lift-c) var(--look-ah)));
+    --ref-accent-ink: light-dark(oklch(var(--look-on, .99) var(--look-onc, .003) var(--look-ah)), oklch(.18 calc(var(--look-ac) * .3) var(--look-ah)));
+    --ref-accent-soft: light-dark(oklch(.947 calc(var(--look-ac) * .2) var(--look-ah)), oklch(.305 calc(var(--look-ac) * .42) var(--look-ah)));
+    --ref-accent-text: light-dark(oklch(var(--look-at, calc(var(--look-al) - .06)) var(--look-atc, var(--look-ac)) var(--look-ah)), oklch(calc(var(--look-lift) + .06) calc(var(--look-lift-c) * .9) var(--look-ah)));
+    /* The action colour where it is a thin thing on the page: a line, a ring, a bar of a chart. A bright one is drawn deeper there. */
+    --ref-accent-mark: light-dark(oklch(var(--look-am, var(--look-al)) var(--look-amc, var(--look-ac)) var(--look-ah)), var(--ref-accent));
+    --sys-action-mark: var(--ref-accent-mark);
+    --sys-action-hover: light-dark(color-mix(in oklab, var(--ref-accent) 86%, oklch(calc(1.215 - var(--look-on, .99)) 0 0)), color-mix(in oklab, var(--ref-accent) 86%, var(--ref-ink)));
+    --sys-focus: var(--ref-accent-mark);
+    --sys-live: var(--ref-accent-mark);
+    --sys-series-1: var(--ref-accent-mark);
+    --ref-ok: light-dark(oklch(.47 .1 155), oklch(.8 .11 155));
+    --ref-okbg: light-dark(oklch(.95 .035 155), oklch(.29 .045 155));
+    --ref-warn: light-dark(oklch(.5 .105 72), oklch(.84 .115 85));
+    --ref-warnbg: light-dark(oklch(.955 .045 85), oklch(.3 .05 80));
+    --ref-bad: light-dark(oklch(.5 .18 27), oklch(.77 .12 25));
+    --ref-badbg: light-dark(oklch(.95 .03 20), oklch(.3 .07 25));
+    --ref-info: light-dark(oklch(.49 .095 235), oklch(.81 .08 230));
+    --ref-infobg: light-dark(oklch(.952 .025 230), oklch(.29 .04 235));
+    /* A chart's colours: the look's own, then three that go with it, each at its own lightness, so they part without colour too. */
+    --sys-series-2: light-dark(oklch(.64 .14 var(--look-s2)), oklch(.855 .105 var(--look-s2)));
+    --sys-series-3: light-dark(oklch(.6 .1 var(--look-s3)), oklch(.63 .1 var(--look-s3)));
+    --sys-series-4: light-dark(oklch(.43 .13 var(--look-s4)), oklch(.54 .15 var(--look-s4)));
+    --sys-series-5: var(--ref-faint);
+    /* The nav's own ground when it stands deep: the look's action hue, dark enough for its text at 7:1 in either mode. */
+    --look-deep: light-dark(oklch(.225 calc(var(--look-ac) * .3) var(--look-ah)), oklch(.135 calc(var(--look-ac) * .12) var(--look-ah)));
+    /* Two richer grounds for a page with something behind it: a wash of the look's own colour, and that colour at night. */
+    --look-wash: light-dark(oklch(.94 calc(var(--look-ac) * .19) var(--look-ah)), oklch(.27 calc(var(--look-ac) * .4) var(--look-ah)));
+    --look-rich: oklch(.29 calc(var(--look-ac) * .5) var(--look-ah));
+    --sys-surface-hover: light-dark(oklch(.957 calc(var(--look-c) * 1.2) var(--look-h)), oklch(.268 var(--look-dark-c) var(--look-dark-h)));
+    --sys-scrim: light-dark(oklch(.2 .01 var(--look-h) / .46), oklch(0 0 0 / .66));
+    /* A panel of the desk, and the one second colour: for what waits, never for what is pressed. A look may bring its own. */
+    --sys-panel: var(--ref-panel); --sys-spark: var(--ref-warn); --sys-spark-ink: var(--ref-warn); --sys-spark-tint: var(--ref-warnbg); --sys-spark-light: var(--sys-spark);
+    --sys-font-body: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --sys-font-display: 'Bricolage Grotesque Variable', 'Be Vietnam Pro', system-ui, sans-serif;
+    --sys-radius-surface: 16px;
+  }
+  /* Iris is the desk's own: white, dense, one violet to act with, and gold for the one thing that waits. Its night is violet too, and
+     its button stays the same violet in both. bos/test/desk-look.test.ts works its words out. */
+  :is([data-look='iris']) {
+    --ref-bg: light-dark(#f6f8f7, #0b0911); --ref-panel: light-dark(#fff, #151220); --ref-sunk: light-dark(#eef0ef, #211c30);
+    --ref-up: light-dark(#fff, #1f1a2e); --ref-up-sunk: light-dark(#eef0ef, #2b253e); --ref-up-line: light-dark(#e2e4e3, #393150); --ref-off: light-dark(#67656d, #978cad);
+    --ref-ink: light-dark(#141217, #f2eefb); --ref-soft: light-dark(#55535a, #b2a9c6); --ref-faint: light-dark(#6d6b73, #968da9);
+    --ref-line: light-dark(#e2e4e3, #2a2439); --ref-line2: light-dark(#86888a, #70668a);
+    --ref-accent: #9147ff; --ref-accent-ink: #fff; --ref-accent-soft: light-dark(#f0e8fd, #2c1b4d); --ref-accent-text: light-dark(#5c16c5, #c4a0ff);
+    --ref-ok: light-dark(#0b6e37, #53d897); --ref-okbg: light-dark(#e0f5e8, #11291d); --ref-warn: light-dark(#855000, #ffc65c); --ref-warnbg: light-dark(#fff1d1, #2f2410);
+    --ref-bad: light-dark(#b01219, #ff8b8b); --ref-badbg: light-dark(#fde7e7, #3a181b); --ref-info: light-dark(#1d5bb8, #80b8ff); --ref-infobg: light-dark(#e5efff, #14263f);
+    --sys-spark: light-dark(#b5760a, #ffb84d); --sys-spark-ink: light-dark(#7d4e00, #ffcf87); --sys-spark-tint: light-dark(#fff3dc, #32240f); --sys-spark-light: light-dark(#ffb43d, #ffab30);
+    --sys-surface-hover: var(--ref-sunk); --sys-line-faint: var(--ref-line);
+    --sys-text-xs: 12px; --sys-text-sm: 13px; --sys-text-md: 14px; --sys-text-lg: 16px; --sys-text-xl: 18px; --sys-text-2xl: 20px; --sys-text-3xl: 24px;
+    --sys-radius-tick: 2px; --sys-radius-chip: 4px; --sys-radius-control: 6px; --sys-radius-field: 8px; --sys-radius-surface: 8px; --sys-radius-panel: 10px; --sys-radius-sheet: 12px; --sys-font-display: 'Be Vietnam Pro', system-ui, sans-serif;
+  }
+  @media (min-width: 768px) { :root:is([data-look='iris']) { --sys-control-sm: 30px; --sys-control-md: 34px; --sys-control-lg: 40px; } }
+  /* A look worn by one part can be held light or dark there too. */
+  [data-look][data-look-mode='light'] { color-scheme: light; }
+  [data-look][data-look-mode='dark'] { color-scheme: dark; }
+  :root[data-look][data-mode='light'] { color-scheme: light; }
+  :root[data-look][data-mode='dark'] { color-scheme: dark; }
+  :is([data-look='claret'], [data-look='brass'], [data-look='olive']) { --sys-font-display: 'Newsreader Variable', Georgia, serif; }
+  /* The letters a business picked for its headings, over the look's. Written on the element that wears the look. */
+  [data-letters='lively'] { --sys-font-display: 'Bricolage Grotesque Variable', 'Be Vietnam Pro', system-ui, sans-serif; }
+  [data-letters='plain'] { --sys-font-display: 'Be Vietnam Pro', system-ui, sans-serif; }
+  [data-letters='editorial'] { --sys-font-display: 'Newsreader Variable', Georgia, serif; --sys-weight-display: 500; }
+  [data-letters='bookish'] { --sys-font-display: 'Newsreader Variable', Georgia, serif; }
+  [data-letters='round'] { --sys-font-display: 'Nunito Variable', 'Be Vietnam Pro', system-ui, sans-serif; }
+  [data-letters='tall'] { --sys-font-display: 'Oswald Variable', 'Arial Narrow', 'Be Vietnam Pro', sans-serif; }
+  [data-letters='wide'] { --sys-font-display: 'Unbounded Variable', 'Be Vietnam Pro', system-ui, sans-serif; }
+  /* The corners a business picked: one scale moved as a whole, so a chip in a field in a sheet still goes together. */
+  [data-corners='sharp'] { --sys-radius-tick: 1px; --sys-radius-chip: 3px; --sys-radius-control: 4px; --sys-radius-field: 5px; --sys-radius-surface: 5px; --sys-radius-panel: 7px; --sys-radius-sheet: 9px; }
+  [data-corners='soft'] { --sys-radius-tick: 3px; --sys-radius-chip: 6px; --sys-radius-control: 9px; --sys-radius-field: 12px; --sys-radius-surface: 12px; --sys-radius-panel: 18px; --sys-radius-sheet: 24px; }
+  [data-corners='round'] { --sys-radius-tick: 4px; --sys-radius-chip: 10px; --sys-radius-control: 18px; --sys-radius-field: 18px; --sys-radius-surface: 20px; --sys-radius-panel: 26px; --sys-radius-sheet: 34px; }
+  /* How much air. A phone keeps its own sizes: a thumb is as wide in every style. */
+  @media (min-width: 768px) {
+    [data-spacing='close'] { --sys-text-md: 14px; --sys-text-lg: 16px; --sys-text-xl: 18px; --sys-text-2xl: 21px; --sys-text-3xl: 25px; --sys-control-sm: 28px; --sys-control-md: 32px; --sys-control-lg: 38px; --sys-row: 36px; --sys-air: .8; }
+    [data-spacing='normal'] { --sys-text-md: 15px; --sys-text-lg: 17px; --sys-text-xl: 20px; --sys-text-2xl: 24px; --sys-text-3xl: 28px; --sys-control-sm: 32px; --sys-control-md: 36px; --sys-control-lg: 44px; }
+    [data-spacing='open'] { --sys-text-md: 16px; --sys-text-lg: 18px; --sys-text-xl: 22px; --sys-text-2xl: 27px; --sys-text-3xl: 33px; --sys-control-sm: 36px; --sys-control-md: 42px; --sys-control-lg: 48px; --sys-row: 54px; --sys-air: 1.16; }
+  }
+  /* A sheet with a breath of the business's colour in it: by day like good paper, by night a little warmer than grey. */
+  [data-sheet='tint'] {
+    --look-tint: min(.02, calc(var(--look-ac) * .09));
+    --ref-panel: light-dark(oklch(.984 var(--look-tint) var(--look-ah)), oklch(.215 calc(var(--look-tint) * 1.3) var(--look-ah)));
+    --ref-bg: light-dark(oklch(.958 calc(var(--look-tint) * 1.5) var(--look-ah)), oklch(.17 calc(var(--look-tint) * 1.3) var(--look-ah)));
+    --ref-sunk: light-dark(oklch(.946 calc(var(--look-tint) * 1.6) var(--look-ah)), oklch(.255 calc(var(--look-tint) * 1.4) var(--look-ah)));
+    --ref-up: light-dark(oklch(.992 calc(var(--look-tint) * .6) var(--look-ah)), oklch(.262 calc(var(--look-tint) * 1.4) var(--look-ah)));
+    --ref-faint: light-dark(oklch(.54 calc(var(--look-c) * 2) var(--look-h)), oklch(.64 var(--look-dark-c) var(--look-dark-h)));
+    --ref-line: light-dark(oklch(.905 calc(var(--look-tint) * 1.4) var(--look-ah)), oklch(.3 calc(var(--look-tint) * 1.4) var(--look-ah)));
+  }
+}
+
+/* A business's logo (logo-mark.tsx), on whichever ground it comes to stand. */
+.bos-logo { display: block; flex: none; max-inline-size: 100%; object-fit: contain; }
+.bos-logo[data-full] { border-radius: 24%; }
+.bos-logo[data-one] { background: currentColor; mask: var(--logo) center / contain no-repeat; }
+/* A plate is drawn round it, not under it, so it takes no room. */
+.bos-logo[data-plate] { background: oklch(.985 0 0); box-shadow: 0 0 0 4px oklch(.985 0 0); border-radius: 3px; }
+.bos-logo-night { display: none; } @media (prefers-color-scheme: dark) { .bos-logo-day { display: none; } .bos-logo-night { display: block; } }
+.bos-notch-mark:has(> .bos-logo), .bos-acc-mark:has(> .bos-logo) { background: none; border-radius: 0; color: var(--sys-ink); overflow: visible; }
+.bos-notch-alone { display: flex; align-items: center; min-block-size: 28px; padding-inline: 6px 5px; }
+@media print { .bos-logo { print-color-adjust: exact; } }
+
+/* Opt-in lit finish (`data-glow="lit"`): five focal surfaces lit from `--sys-action` and `--sys-spark-light`
+   (ambient room pools, frosted top-bar hairline, active nav/tab indicator, primary CTA depth glow, hover row wash).
+   Default (`plain`) stays completely flat. Contrast stays >= 4.5:1 on every look; reduced-transparency, high-contrast,
+   reduced-motion, and print automatically return to flat surfaces. */
+@media screen {
+  @layer theme {
+    [data-glow='lit'] {
+      --sys-room-a: light-dark(color-mix(in oklab, var(--sys-action) 15%, transparent), color-mix(in oklab, var(--sys-action) 28%, transparent));
+      --sys-room-b: light-dark(color-mix(in oklab, var(--sys-spark-light) 22%, transparent), color-mix(in oklab, var(--sys-spark-light) 17%, transparent));
+      --sys-room-c: light-dark(color-mix(in oklab, var(--sys-action) 8%, transparent), color-mix(in oklab, var(--sys-action) 15%, transparent));
+      --sys-room:
+        radial-gradient(660px 460px at -2% -8%, var(--sys-room-a), transparent 72%),
+        radial-gradient(780px 440px at 102% -10%, var(--sys-room-b), transparent 70%),
+        radial-gradient(960px 480px at 60% 114%, var(--sys-room-c), transparent 72%);
+      --sys-neon: linear-gradient(90deg, var(--sys-action), var(--sys-spark-light));
+      --sys-glow-action-c: light-dark(color-mix(in oklab, var(--sys-action) 56%, transparent), color-mix(in oklab, var(--sys-action) 68%, transparent));
+      --sys-glow-action-strong-c: light-dark(color-mix(in oklab, var(--sys-action) 70%, transparent), color-mix(in oklab, var(--sys-action) 80%, transparent));
+      --sys-glow-action: 0 1px 2px color-mix(in oklab, var(--sys-shade) 18%, transparent), 0 8px 22px -4px var(--sys-glow-action-c);
+      --sys-glow-action-strong: 0 0 0 1px color-mix(in oklab, var(--sys-action) 38%, transparent), 0 10px 28px -4px var(--sys-glow-action-strong-c);
+      --sys-glow-spark: 0 0 12px color-mix(in oklab, var(--sys-action) 42%, transparent), 0 0 8px color-mix(in oklab, var(--sys-spark-light) 55%, transparent);
+      --sys-row-lit-c: light-dark(color-mix(in oklab, var(--sys-action) 9%, transparent), color-mix(in oklab, var(--sys-action) 18%, transparent));
+      --sys-row-lit: linear-gradient(90deg, var(--sys-row-lit-c), transparent 68%);
+      --sys-panel-sheen: light-dark(color-mix(in oklab, var(--sys-sheen) 75%, transparent), color-mix(in oklab, var(--sys-sheen) 14%, transparent));
+      --sys-edge-c: light-dark(color-mix(in oklab, var(--sys-action) 38%, var(--sys-line)), color-mix(in oklab, var(--sys-action) 52%, var(--sys-line)));
+    }
+  }
+  @layer overrides {
+    /* 1. The room and frosted bar hairline (background-color kept separate so the sheet stays 100% opaque). */
+    [data-glow='lit'] :is(.osf-main, .ws-side-page, [data-lit-page]),
+    [data-glow='lit'] :not([data-horizon='home']) > .bos-notch > .bos-notch-page { background-color: var(--bos-page, var(--sys-canvas)); background-image: var(--sys-room); }
+    [data-glow='lit'] :is(.osf-head, .ws-side-top) { border-block-end-color: transparent; background: color-mix(in oklab, var(--sys-surface) 74%, transparent); backdrop-filter: blur(14px) saturate(1.5); }
+    [data-glow='lit'] :is(.osf-head, .ws-side-top)::after { content: ''; position: absolute; inset: auto 0 0; block-size: 1px; background: linear-gradient(90deg, var(--sys-line), color-mix(in oklab, var(--sys-action) 50%, var(--sys-line)) 34%, color-mix(in oklab, var(--sys-spark-light) 64%, var(--sys-line)) 78%, var(--sys-line)); pointer-events: none; }
+
+    /* 2. Where you are: active nav row, active tab indicator, phone bar active mark */
+    [data-glow='lit'] :is(.osf-side, .ws-side-bar, [data-mobile='true']) nav [data-sidebar='menu-button'][data-active='true'] { position: relative; }
+    [data-glow='lit'] :is(.osf-side, .ws-side-bar, [data-mobile='true']) nav [data-sidebar='menu-button'][data-active='true']::before { content: ''; position: absolute; inset: 6px auto 6px 0; inline-size: 3px; border-radius: 99px; background: linear-gradient(180deg, var(--sys-action), var(--sys-spark-light)); box-shadow: var(--sys-glow-spark); }
+    [data-glow='lit'] :is(.kit-tabs-indicator, .ws-tabs a[aria-current]::after) { background: var(--sys-neon); box-shadow: var(--sys-glow-spark); }
+
+    /* 3. What to press: primary button deepens downward only so foreground text keeps >= 4.5:1 */
+    [data-glow='lit'] :is([data-slot='button'].bg-primary, .ws-do:not([data-quiet])):not(:disabled):not(.ws-horizon-head *) {
+      background-image: linear-gradient(180deg, transparent 30%, color-mix(in oklab, var(--sys-shade) 16%, transparent));
+      box-shadow: inset 0 1px 0 color-mix(in oklab, var(--sys-sheen) 28%, transparent), var(--sys-glow-action);
+      transition: box-shadow var(--sys-dur-base) var(--sys-ease-out), transform var(--sys-dur-fast) var(--sys-ease-out);
+    }
+    [data-glow='lit'] :is([data-slot='button'].bg-primary, .ws-do:not([data-quiet])):not(:disabled):not(.ws-horizon-head *):hover {
+      box-shadow: inset 0 1px 0 color-mix(in oklab, var(--sys-sheen) 36%, transparent), var(--sys-glow-action-strong);
+    }
+    [data-glow='lit'] :is([data-slot='button'].bg-primary, .ws-do:not([data-quiet])):not(:disabled):not(.ws-horizon-head *):active { transform: translateY(1px); }
+
+    /* 4. Panels, cards and rows pointed at: top edge catches the accent light */
+    [data-glow='lit'] :is(.kit-widget, .kit-statband, .ws-sc-money a, .ws-pos-grid button) { border-color: color-mix(in oklab, var(--sys-action) 22%, var(--sys-line)); border-top-color: var(--sys-edge-c); box-shadow: inset 0 1px 0 var(--sys-panel-sheen), var(--sys-shadow-card); }
+    [data-glow='lit'] .desk-dt[data-opens] .kit-dt-row:hover { background: var(--sys-row-lit); }
+  }
+  @media (max-width: 767.98px) {
+    @layer overrides {
+      [data-glow='lit'] :is(.osf-head, .ws-side-top) { backdrop-filter: none; background: color-mix(in oklab, var(--sys-surface) 96%, transparent); }
+    }
+  }
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    @layer overrides {
+      [data-glow='lit'] :is(.osf-head, .ws-side-top) { backdrop-filter: none; background: var(--sys-surface); border-block-end-color: var(--sys-line); }
+      [data-glow='lit'] :is(.osf-head, .ws-side-top)::after { display: none; }
+      [data-glow='lit'] :is(.osf-main, .ws-side-page, .bos-notch-page, [data-lit-page]) { background-image: none; background-color: var(--bos-page, var(--sys-canvas)); }
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    @layer overrides {
+      [data-glow='lit'] :is([data-slot='button'].bg-primary, .ws-do:not([data-quiet])) { transition: none; transform: none; }
+    }
+  }
+}
+@media print {
+  [data-glow='lit'] :is(.osf-main, .ws-side-page, .bos-notch-page, [data-lit-page]) { background-image: none !important; background-color: var(--sys-canvas) !important; }
+  [data-glow='lit'] :is([data-slot='button'].bg-primary, .ws-do, .kit-tabs-indicator, .ws-tabs a[aria-current]::after) { box-shadow: none !important; background-image: none !important; }
+}

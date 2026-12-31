@@ -1,0 +1,31 @@
+/* from uiarc.dev (MIT) via siso-ui-hub app/src/arc/combobox, ported 2026-11-06 by packages/ui/scripts/arc-port.mjs */
+@layer kit {
+.field { position: relative; display: grid; gap: .5rem; min-width: 0; }
+.field label { font-size: var(--sys-text-sm); font-weight: 500; }
+.control { position: relative; z-index: 2; display: flex; min-height: var(--sys-control-md); align-items: center; gap: .5rem; border: 1px solid var(--sys-line-strong); border-radius: var(--sys-radius-control); padding: 0 .75rem; background: var(--sys-field); box-shadow: var(--sys-shadow-cut); color: var(--sys-ink); transition: border-color var(--sys-dur-fast) var(--sys-ease-standard), background-color var(--sys-dur-fast) var(--sys-ease-standard), box-shadow var(--sys-dur-fast) var(--sys-ease-standard); }
+@media (hover: hover) and (pointer: fine) { .control:hover:not(.disabled, :focus-within) { border-color: var(--sys-ink-muted); } }
+.control:focus-within { border-color: var(--sys-action-mark); }
+.control.open { border-color: var(--sys-action-mark); }
+.control.disabled { border-color: var(--sys-line); background: var(--sys-off); box-shadow: none; color: var(--sys-ink-off); cursor: not-allowed; }
+.searchIcon { flex: 0 0 auto; color: var(--sys-ink-muted); }
+.control input { width: 100%; min-width: 0; border: 0; outline: 0; padding: 0; background: transparent; color: var(--sys-ink); font: inherit; font-size: var(--sys-text-sm); }
+.control input:focus-visible { outline: none; }
+.control input::placeholder { color: var(--sys-ink-muted); }
+.chevron { flex: 0 0 auto; color: var(--sys-ink-muted); transition: transform 580ms var(--sys-ease-spring); }
+.open .chevron { transform: rotate(180deg); }
+.clear { display: grid; width: 22px; height: 22px; flex: 0 0 auto; place-items: center; border: 0; border-radius: var(--sys-radius-control); background: transparent; color: var(--sys-ink-muted); cursor: pointer; transition: background-color var(--sys-dur-fast) var(--sys-ease-standard), color var(--sys-dur-fast) var(--sys-ease-standard); }
+@media (hover: hover) and (pointer: fine) { .clear:hover { background: var(--sys-surface-sunken); color: var(--sys-ink); } }
+.clear:focus-visible { --focus-outline-offset: 1px; }
+.hint { color: var(--sys-ink-muted); font-size: var(--sys-text-xs); }
+.popover { position: absolute; z-index: 80; top: calc(100% + 8px); right: 0; left: 0; overflow: hidden; transform-origin: top center; border: 1px solid var(--sys-line); border-radius: var(--sys-radius-panel); padding: 5px; background: var(--sys-surface-raised); color: var(--sys-ink); box-shadow: var(--sys-shadow-overlay); will-change: transform, opacity; }
+.autoHeight { overflow: hidden; }
+.listbox { max-height: min(300px, 40vh); overflow-y: auto; overscroll-behavior: contain; }
+/* Arrow keys move the highlight often, so it changes almost instantly. */
+.option { display: flex; min-height: 36px; align-items: center; justify-content: space-between; gap: .75rem; border-radius: calc(var(--sys-radius-panel) - 5px); padding: 0 12px; color: var(--sys-ink); font-size: var(--sys-text-sm); cursor: pointer; outline: none; user-select: none; transition: background-color 80ms var(--sys-ease-standard), color 80ms var(--sys-ease-standard); }
+.option > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.option[data-active="true"] { background: var(--sys-surface-sunken); }
+.option[data-disabled="true"] { opacity: .42; cursor: not-allowed; }
+.check { flex: 0 0 auto; color: var(--sys-ink); }
+.empty { padding: .75rem; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+@media (prefers-reduced-motion: reduce) { .control, .chevron, .clear, .option { transition: none; } }
+}

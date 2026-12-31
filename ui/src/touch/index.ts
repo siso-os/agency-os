@@ -1,0 +1,12 @@
+// origin: siso build. How it feels in the hand, for every page alike. Import from '@siso-blocks/ui/touch'.
+export { touch } from './touch.ts'
+export { answerPresses, dentOf, pressable, spring, springOf, type Dent } from './press.ts'
+export { follow, sayWhy, shake, told, went, whose, works, type Answer, type How } from './answer.ts'
+export { feel, type Feel } from './feel.ts'
+export { ROLL_MS, roll, slotsOf, stripOf, type Slot } from './roll.ts'
+export { change, cross, settle } from './words.ts'
+export { Live, type LiveProps } from './live.tsx'
+export { useLive, useSettle } from './use-live.ts'
+export { closeUp, rowsOf } from './arrive.ts'
+export { SIGNS, type Sign } from './signs.ts'
+export { useTouch, useWorks } from './use-touch.ts'

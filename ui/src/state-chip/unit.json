@@ -1,0 +1,10 @@
+{
+  "id": "ui/state-chip",
+  "name": "State chip",
+  "what": "Where a record stands, in the word and colour its own state machine gives it.",
+  "door": ["state-chip.tsx"],
+  "needs": ["ui/i18n", "ui/status-badge"],
+  "versions": [
+    {"n":1,"on":"2026-11-15","what":"Word and colour by where a record stands","at":"825de25b171","seal":"b835550efae318d7"}
+  ]
+}

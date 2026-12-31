@@ -1,0 +1,18 @@
+// origin: siso build. The papers of the made-up shop's back store: what Kofi carried to the shops, what was counted, and two that nobody has done
+// yet. The goods themselves moved in the year's own trips; a slip only says which of them belong together.
+import type { Lang, StoreSlip } from '../../base/model.ts'
+import { STORES, say } from './words.ts'
+import type { Year } from './year.ts'
+
+const HOUR = 3_600_000, LETTER = { en: { out: 'OUT', count: 'CNT', carry: 'MOV' }, vi: { out: 'PX', count: 'KK', carry: 'CK' } } as const
+export function slipped({ now, items, carries, counts, held }: Year, lang: Lang): StoreSlip[] {
+  const t = (en: string, vi: string) => say(lang, [en, vi]), names = new Map(items.map((item) => [item.id, item.name])), many = { out: 0, count: 0, carry: 0 }, number = (what: StoreSlip['do']) => `${LETTER[lang][what]}${String(++many[what]).padStart(6, '0')}`, back = say(lang, STORES.back)
+  const line = (row: string, n: number, was?: number): StoreSlip['lines'][number] => ({ row, words: names.get(row)!, n, ...(was === undefined ? {} : { was }) })
+  const carried = carries.map((one): StoreSlip => { const no = number('carry'); return { id: one.id, number: no, do: 'carry', state: 'done', store: one.from, to: one.to, way: `${t('On the way', 'Đang chuyển')} ${no}`, lines: one.lines.map((each) => line(each.product, each.count)), steps: [{ to: 'draft', by: 'mai', at: one.at - 2 * HOUR }, { to: 'sent', by: one.by, at: one.at - HOUR }, { to: 'done', by: one.by, at: one.at }], by: 'mai', at: one.at - 2 * HOUR } })
+  const counted = counts.map((one): StoreSlip => { const seen = one.lines.filter((each) => each.found !== undefined); return { id: one.id, number: number('count'), do: 'count', state: one.state === 'done' ? 'done' : 'draft', store: one.place, lines: seen.map((each) => line(each.product, each.found!, each.said)), ...(one.state === 'open' ? { note: t(`${one.lines.length - seen.length} more to count`, `Còn ${one.lines.length - seen.length} món chưa đếm`) } : {}), steps: [{ to: 'draft', by: one.by, at: one.at - HOUR }, ...(one.state === 'done' ? [{ to: 'done' as const, by: one.by, at: one.at }] : [])], by: one.by, at: one.at - HOUR } })
+  // Two that wait: nothing on them has moved, and there is enough of each to do it.
+  const here = new Map<string, number>(), add = (row: string, n: number) => here.set(row, (here.get(row) ?? 0) + n); for (const one of held.trip) { if (one.place === back) add(one.row, one.do === 'in' || one.do === 'count' ? one.n : -one.n); if (one.do === 'move' && one.to === back) add(one.row, one.n) }
+  const enough = items.filter((item) => (here.get(item.id) ?? 0) >= 4 && !counts.some((one) => one.lines.some((each) => each.product === item.id))), at = now - HOUR, waits = (id: string, what: 'out' | 'carry', by: string, more: Partial<StoreSlip>): StoreSlip => ({ id, number: number(what), do: what, state: 'draft', store: back, lines: [], steps: [{ to: 'draft', by, at }], by, at, ...more })
+  const glass = enough.find((item) => item.family.group === 'table'), decor = enough.filter((item, n, all) => item.family.group === 'decor' && all.findIndex((one) => one.family === item.family) === n), window = [...decor].sort((a, z) => Number(z.family.id.endsWith('vase')) - Number(a.family.id.endsWith('vase'))).slice(0, 3)
+  return [...carried, ...counted, ...(window.length ? [waits('c-window', 'carry', 'idris', { to: say(lang, STORES.second), note: t('For the new window', 'Cho tủ kính mới'), lines: window.map((item) => line(item.id, 2)) })] : []), ...(glass ? [waits('o-glass', 'out', 'finn', { why: 'waste', note: t('Cracked in the box', 'Nứt trong hộp'), lines: [line(glass.id, 1)] })] : [])]
+}

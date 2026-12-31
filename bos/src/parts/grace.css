@@ -1,0 +1,10 @@
+/* origin: siso build. The ring of ./grace.tsx: it empties over the time that is left. For whoever wants no movement it goes in six still steps. */
+@layer kit {
+  .bos-grace { display: block; transform: rotate(-90deg); fill: none; stroke-width: 2.5; }
+  .bos-grace circle { stroke: color-mix(in srgb, currentColor 18%, transparent); }
+  .bos-grace circle + circle { stroke: var(--sys-action-ink, var(--sys-action)); stroke-linecap: round; stroke-dasharray: 100; animation: bos-grace var(--ms) linear var(--gone, 0ms) forwards; }
+  :is(li:focus-within [data-grace], :has(> [data-undo]:focus)) .bos-grace circle + circle { animation-play-state: paused; }
+  @media (hover: hover) { :is(li:hover [data-grace], :has(> [data-undo]:hover)) .bos-grace circle + circle { animation-play-state: paused; } }
+  @media (prefers-reduced-motion: reduce) { .bos-grace circle + circle { animation-timing-function: steps(6); } }
+  @keyframes bos-grace { to { stroke-dashoffset: 100; } }
+}

@@ -1,0 +1,10 @@
+{
+  "id": "parts/pages",
+  "name": "Page parts",
+  "what": "Whole pieces of a page: the day's head, a row of figures, the work that waits, a list with filters.",
+  "door": ["catalogue.ts", "demos.tsx", "index.ts", "words.ts"],
+  "needs": ["parts/art", "parts/core", "parts/frame", "parts/game", "parts/parts", "ui/button", "ui/data-table", "ui/format", "ui/i18n", "ui/status-badge", "ui/toolbar"],
+  "versions": [
+    {"n":1,"on":"2026-12-23","what":"A head, figures, a queue and a list; Two-line phone WorkList toolbar with 12 px row gap","why":"Most pages are made of these four","seal":"7d1b469a7d2b3616"}
+  ]
+}

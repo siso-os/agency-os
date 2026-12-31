@@ -1,0 +1,24 @@
+{
+  "_about": "The seat-limits script's merged file (seat-limits/limits.json), with the numbers two seats really read on 16 Nov 2026 moved to the tests' clock (14 Nov 10:00Z). Seat names are made up.",
+  "schema": 1,
+  "machine": "laptop-test",
+  "written_at": "2026-11-14T09:40:00.000Z",
+  "seats": [
+    {
+      "schema": 1, "seat": "seat-two", "plan": "Max 20x",
+      "five_hour": { "pct": null, "resets_at": null, "read_at": "2026-11-14T09:38:00.000Z" },
+      "seven_day": { "pct": 85, "resets_at": "2026-11-20T00:00:00.312Z", "read_at": "2026-11-14T09:38:00.000Z" },
+      "fable": { "pct": 46, "resets_at": "2026-11-20T00:00:00.312Z", "read_at": "2026-11-14T09:38:00.000Z" },
+      "resets_at": "2026-11-20T00:00:00.312Z", "read_at": "2026-11-14T09:38:00.000Z",
+      "source": "api/oauth/usage", "error": null, "next_try_at": null
+    },
+    {
+      "schema": 1, "seat": "seat-one", "plan": "Max 20x",
+      "five_hour": { "pct": null, "resets_at": null, "read_at": "2026-11-14T09:40:00.000Z" },
+      "seven_day": { "pct": 73, "resets_at": "2026-11-17T12:59:59.712Z", "read_at": "2026-11-14T09:40:00.000Z" },
+      "fable": { "pct": 100, "resets_at": "2026-11-17T12:59:59.712Z", "read_at": "2026-11-14T09:40:00.000Z" },
+      "resets_at": "2026-11-17T12:59:59.712Z", "read_at": "2026-11-14T09:40:00.000Z",
+      "source": "api/oauth/usage", "error": null, "next_try_at": null
+    }
+  ]
+}

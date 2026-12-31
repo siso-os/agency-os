@@ -1,0 +1,67 @@
+/* Brand-tinted clay spots (bos/src/scenery/clay.tsx): neutral shaded form + alpha-masked colour layer. Zero hex values. */
+@layer kit {
+  .cl-spot {
+    --cl-tint: var(--sys-action);
+    position: relative;
+    display: inline-block;
+    flex: none;
+    isolation: isolate;
+    line-height: 0;
+    vertical-align: middle;
+    user-select: none;
+  }
+
+  .cl-spot[data-tier='bronze'] {
+    --cl-tint: var(--metal-bronze, oklch(.58 .124 48));
+  }
+
+  .cl-spot[data-tier='silver'] {
+    --cl-tint: var(--metal-silver, oklch(.73 .05 245));
+  }
+
+  .cl-spot[data-tier='gold'] {
+    /* The warm base deepens yellow under multiply. Keep the pigment bright. */
+    --cl-tint: oklch(.90 .174 98);
+  }
+
+  .cl-base {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+    pointer-events: none;
+  }
+
+  .cl-paint {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: var(--cl-tint);
+    mix-blend-mode: multiply;
+    opacity: 0.92;
+    mask-size: contain;
+    mask-position: center;
+    mask-repeat: no-repeat;
+    -webkit-mask-size: contain;
+    -webkit-mask-position: center;
+    -webkit-mask-repeat: no-repeat;
+  }
+
+  .cl-spot[data-family='gold'] .cl-paint {
+    opacity: 0.85;
+  }
+
+  .cl-spot[data-dim] .cl-base {
+    filter: saturate(0.28) brightness(0.97);
+    opacity: 0.72;
+  }
+
+  [data-mode='dark'] .cl-spot[data-dim] .cl-base {
+    filter: saturate(0.22) brightness(0.76);
+    opacity: 0.68;
+  }
+
+  [data-mode='dark'] .cl-base {
+    filter: brightness(0.92) contrast(1.03);
+  }
+}

@@ -1,0 +1,1 @@
+{"on":"2026-12-27","what":"Use exact lineSum instead of float Math.round(price * count) in paidFor","why":"So fractional quantities on supplier bills do not drift by a minor unit","seal":"7ea74e8c35eec5e4","base":"b2eabeb3c33ce2b9","was":{"papers.ts":"e327a1daee8748b4b00bdf514c34cd4bb7b3de5092eb0d24971310393d033e69"}}

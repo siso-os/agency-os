@@ -1,0 +1,1 @@
+{"on":"2026-12-27","what":"Show currency minor unit factor from minorDigits in seat budget labels","why":"So zero-decimal currencies like VND and JPY do not say × 0.01","seal":"bf8828eb3a3a6ef1","base":"08a5a539805c3ae8","was":{"detail.tsx":"32e44dd446c4ce6c75d4850cf7267e971e8f5698ac3e9692c968cd580a7d3557"}}

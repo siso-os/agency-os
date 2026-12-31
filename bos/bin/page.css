@@ -1,0 +1,3 @@
+/* What a page of the kit wears when a tool opens it here: see.mjs, prove-screens.mjs and the showroom. A made copy has its own src/main.css. */
+@import "../kit.css";
+@source "../workspace/src";

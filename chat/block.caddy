@@ -1,0 +1,24 @@
+# The chat block's Caddy routes, imported inside the host's site block (e.g. import /etc/caddy/blocks/chat/block.caddy).
+# The screen (/b/chat) is the host's SPA route and talks only to /api/b/chat/* (session cookie). These two routes exist
+# for clients that speak the relay protocol themselves (the Buzz desktop module, a relay-native agent):
+#   /b/chat/relay*         the relay (websocket + HTTP), only with a host session that may use chat
+#   /api/b/chat/bridge/*   identity, people and signing; forward-auth here too, so a bridge call never reaches the
+#                          api without the same check
+# forward_auth asks the api (/api/b/chat/auth): 204 = the host session is live and the person has chat.read.
+handle /b/chat/relay* {
+	forward_auth api:3001 {
+		uri /api/b/chat/auth
+		copy_headers X-Chat-Pubkey
+	}
+	uri strip_prefix /b/chat/relay
+	reverse_proxy chat-relay:3000 {
+		# the host's session cookie never reaches the relay
+		header_up -Cookie
+	}
+}
+handle /api/b/chat/bridge/* {
+	forward_auth api:3001 {
+		uri /api/b/chat/auth
+	}
+	reverse_proxy api:3001
+}

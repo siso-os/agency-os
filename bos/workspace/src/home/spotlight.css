@@ -1,0 +1,60 @@
+/* origin: siso build. The picture stays opposite the action. The previous answer belongs to its own line. */
+@layer app {
+  .ws-first-greeting.ws-horizon-opening { min-block-size: 216px; }
+  @media (max-width: 520px) {
+    .ws-first-greeting.ws-horizon-opening:has(> .ws-lake[data-shore]) { min-block-size: 264px; }
+    /* The far shore and the white sheet stand still while Boats loads. */
+    .ws .ws-first-greeting.ws-horizon-opening > .ws-lake[data-shore] { top: -42px; bottom: -12px; }
+  }
+  .ws-first-stage { container-type: inline-size; }
+  @media (max-width: 767.98px) { .ws-first-stage + .ws-catch-open { margin-block-start: 12px; } }
+  .ws-first-greeting + .ws-horizon-agenda > .ws-personal-piece:has(.ws-first-stage) { margin-block: 0; padding: 12px 12px 4px; }
+  .ws-first-greeting + .ws-horizon-agenda .ws-first-stage { padding-block-end: 0; }
+  .ws-first-greeting + .ws-horizon-agenda .ws-first-stage .ws-first-one { border-radius: var(--sys-radius-panel); }
+  .ws-first-stage .ws-first-one {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: stretch; padding: 24px 4%;
+    border-radius: var(--sys-radius-sheet); background: color-mix(in oklab, var(--sys-action) 11%, var(--sys-surface));
+  }
+  /* A sign needs its own width, not half the card: the words begin beside it. */
+  .ws-first-stage .ws-first-one:not([data-stock]) { grid-template-columns: minmax(132px, auto) minmax(0, 1fr); }
+  .ws-first-stage .ws-first-one > .ws-first-art { display: grid; grid-template-rows: 1fr auto; align-items: center; justify-items: center; grid-column: auto; position: relative; }
+  .ws-first-subject { display: flex; align-items: center; justify-content: center; inline-size: 100%; min-inline-size: 0; gap: 2%; }
+  .ws-first-subject > .gd-pic { flex: 0 1 168px; min-inline-size: 0; aspect-ratio: 1; block-size: auto; border-radius: var(--sys-radius-panel); background: transparent; }
+  .ws-first-stage [data-stock] .ws-first-subject { isolation: isolate; background: color-mix(in oklab, var(--sys-action) 11%, var(--sys-surface)); border-radius: var(--sys-radius-panel); }
+  [data-mode=dark] .ws-first-stage [data-stock] .ws-first-subject { background: color-mix(in oklab, var(--sys-action) 16%, white); padding: 10px; }
+  .ws-first-stage .ws-first-subject > .gd-pic { mix-blend-mode: multiply; }
+  .ws-first-subject > .gd-pic img { inline-size: 100%; block-size: 100%; object-fit: contain; }
+  .ws-first-subject .ws-ask-face { overflow: hidden; }
+  .ws-first-copy { min-inline-size: 0; align-self: center; overflow-wrap: anywhere; }
+  .ws-first-total { display: flex; gap: 8px; align-items: center; font-size: var(--sys-text-sm); font-weight: var(--sys-weight-strong); }
+  .ws-first-total > * { border-radius: var(--sys-radius-field); background: color-mix(in srgb, currentColor 9%, transparent); padding: 2px 7px; }
+  .ws-first-stage .ws-first-copy h2 { margin: 8px 0 !important; font: var(--sys-weight-display) clamp(var(--sys-text-2xl), 2.8cqi, calc(var(--sys-text-3xl) * 1.35))/1.1 var(--sys-font-display); letter-spacing: -.025em; }
+  .ws-first-copy strong { font-size: var(--sys-text-xl); }
+  .ws-first-copy p { margin: 6px 0 18px !important; color: var(--sys-ink-muted); font-size: var(--sys-text-md); }
+  .ws-first-copy .ws-needrow-says { flex-wrap: wrap; justify-content: flex-start; }
+  .ws-first-copy .kit-button { min-block-size: 46px; max-inline-size: 100%; white-space: normal; block-size: auto; font-size: var(--sys-text-md); }
+  .ws-first-copy .kit-button:not(.kit-button-soft) { min-inline-size: min(260px, 100%); padding-inline: 22px; }
+  .ws-first-back { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; font-size: var(--sys-text-sm); overflow-wrap: anywhere; }
+  .ws-first-back .kit-button { min-block-size: 40px; }
+  .ws-first-back .bos-grace circle + circle { stroke: currentColor; }
+  .ws-first-stage .ws-first-one[data-next] { animation: none; }
+  .ws-first-rest { padding: 24px 5% 120px; }
+  @container (max-width: 620px) {
+    .ws-first-copy > .kit-button { inline-size: 100%; }
+    .ws-first-copy .ws-needrow-says .kit-button { min-inline-size: 0; flex: 1; padding-inline: 8px; }
+    .ws-first-stage .ws-first-one { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 16px; }
+    .ws-first-stage .ws-first-one > .ws-first-art { grid-column: 1; }
+    /* A sign is no picture: it stands beside the count, and the day's figures come onto the first screen. */
+    .ws-first-stage .ws-first-one:not([data-stock]) { position: relative; grid-template-columns: minmax(0, 1fr); }
+    .ws-first-stage .ws-first-one:not([data-stock]) > .ws-first-art { display: contents; }
+    .ws-first-stage .ws-first-one:not([data-stock]) .ws-first-subject { position: absolute; inset-block-start: 14px; inset-inline-end: 16px; inline-size: auto; min-block-size: 0; }
+    .ws-first-stage .ws-first-one:not([data-stock]) .ws-ask-face { --s: 44px !important; }
+    .ws-first-stage .ws-first-one:not([data-stock]) .ws-ask-face > * { inline-size: 100%; block-size: 100%; }
+    .ws-first-stage .ws-first-one:not([data-stock]) .ws-first-total { min-block-size: 40px; padding-inline-end: 56px; }
+    .ws-first-stage .ws-first-one:not([data-stock]) .ws-first-back { order: 1; }
+    .ws-first-subject > .gd-pic { max-inline-size: 35%; }
+    .ws-first-stage .ws-first-copy h2 { font-size: var(--sys-text-2xl); }
+    .ws-first-back { max-inline-size: 100%; }
+    [data-stock] > .ws-first-art:has(.ws-first-back) .ws-first-subject { min-block-size: 136px !important; }
+  }
+}

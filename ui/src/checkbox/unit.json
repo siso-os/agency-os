@@ -1,0 +1,8 @@
+{
+  "id": "ui/checkbox",
+  "name": "Checkbox",
+  "what": "A box to tick: one thing agreed to, or some out of many.",
+  "door": ["checkbox.tsx"],
+  "needs": [],
+  "versions": []
+}

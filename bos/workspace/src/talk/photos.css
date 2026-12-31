@@ -1,0 +1,32 @@
+/* The unsent group stays with its caption. Each transfer has its own status and hit targets. */
+@layer app {
+.ws-attachments { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(29%,116px),1fr)); gap:4px; max-inline-size:440px; max-block-size:32dvh; overflow:auto; margin:0 0 8px auto; padding:0; list-style:none; border-radius: var(--sys-radius-surface); }
+.ws-attachments li { position:relative; display:grid; place-items:center; min-inline-size:0; overflow:hidden; height:clamp(120px,18dvh,160px); background:var(--sys-surface-sunken); }
+.ws-attachments li:only-child { height:min(220px,28dvh); }
+.ws-attachments img { width:100%; height:100%; position:absolute; object-fit:cover; }
+.ws-attachments li > button,.ws-attachments li > div button { display:flex; align-items:center; justify-content:center; color:white; font:inherit; border:0; background:none; min-block-size:44px; min-inline-size:44px; cursor:pointer; }
+.ws-attachments .ws-attachment-remove { position:absolute; inset:0 0 auto auto; }
+.ws-attachments .ws-attachment-remove svg,.ws-upload-done { background:color-mix(in srgb, var(--sys-shade) 70%, transparent); border-radius:50%; padding:5px; width:26px; height:26px; box-sizing:border-box; }
+.ws-upload-done { position:absolute; inset:auto 8px 8px auto; color:white; display:grid; place-content:center; }
+.ws-attachments svg { width:16px; height:16px; flex:none; }
+.ws-attachment-name { padding:12px; display:grid; gap:6px; justify-items:center; font-size:var(--sys-text-sm); overflow-wrap:anywhere; }
+.ws-attachments progress { appearance:none; position:absolute; inset:auto 8px 10px; width:calc(100% - 16px); height:6px; border:0; border-radius: var(--sys-radius-pill); overflow:hidden; background:color-mix(in srgb, var(--sys-shade) 55%, transparent); accent-color:white; }
+.ws-attachments progress::-webkit-progress-bar { background:transparent; }
+.ws-attachments progress::-webkit-progress-value { background:white; }
+.ws-attachments [role="alert"] { position:absolute; inset:auto 0 0; padding-top:6px; text-align:center; background:color-mix(in srgb, var(--sys-shade) 80%, transparent); color:white; font-size:var(--sys-text-sm); }
+.ws-attachments li > div button { gap:4px; width:100%; font-weight:var(--sys-weight-display); }
+}
+@layer app {
+.ws-local-photo { position:absolute; inset:0; background:center/cover no-repeat; }
+.ws-chat-viewer .ws-local-photo { background-size:contain; }
+.ws-chat-viewer { position:fixed; inset:0; border:0; padding:0; background:color-mix(in srgb, var(--sys-shade) 93%, var(--sys-surface)); color:white; margin:auto; width:100dvw; max-width:100dvw; height:100dvh; max-height:100dvh; overflow:hidden; }
+.ws-chat-viewer::backdrop { background:color-mix(in srgb, var(--sys-shade) 93%, var(--sys-surface)); }
+.ws-chat-viewer-track { display:flex; block-size:100%; overflow:auto hidden; scroll-snap-type:x mandatory; scrollbar-width:none; }
+.ws-chat-viewer-track > div { position:relative; flex:0 0 100%; min-width:0; display:grid; place-items:center; scroll-snap-align:start; scroll-snap-stop:always; }
+.ws-chat-viewer .ws-chat-viewer-track img { display:block; width:100%; height:100%; max-width:100dvw; max-height:100dvh; object-fit:contain; }
+.ws-chat-viewer button { display:grid; place-items:center; width:48px; height:48px; padding:0; color:white; background:color-mix(in srgb, var(--sys-shade) 65%, transparent); border:0; border-radius:50%; cursor:pointer; }
+.ws-chat-viewer > button { position:absolute; inset:max(16px,env(safe-area-inset-top)) 16px auto auto; }
+.ws-chat-viewer button:disabled { opacity:.4; }
+.ws-chat-viewer-controls { position:absolute; inset:auto 0 max(16px,env(safe-area-inset-bottom)); display:flex; align-items:center; justify-content:center; gap:16px; }
+.ws-chat-viewer-controls span { padding:8px 14px; border-radius: var(--sys-radius-pill); color:white; background:color-mix(in srgb, var(--sys-shade) 65%, transparent); font-variant-numeric:tabular-nums; }
+}

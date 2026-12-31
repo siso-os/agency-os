@@ -1,0 +1,10 @@
+{
+  "id": "ui/separator",
+  "name": "Line",
+  "what": "A thin line.",
+  "door": ["separator.tsx"],
+  "needs": [],
+  "versions": [
+    {"n":1,"on":"2026-11-15","what":"A thin line","at":"825de25b171","seal":"410cbbb56ca55004"}
+  ]
+}

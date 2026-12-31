@@ -1,0 +1,10 @@
+{
+  "id": "parts/sounds",
+  "name": "Sounds",
+  "what": "Twelve short interface sounds, off by default and played one at a time",
+  "door": ["index.ts"],
+  "needs": [],
+  "versions": [
+    {"n":1,"on":"2026-12-25","what":"Twelve short interface sounds, off by default and played one at a time","seal":"b967dd081527a34f"}
+  ]
+}

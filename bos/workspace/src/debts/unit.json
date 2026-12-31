@@ -1,0 +1,15 @@
+{
+  "id": "debts",
+  "name": "Who owes",
+  "what": "Who owes money and for how long, promises to pay, credit limits, and money that is on its way.",
+  "door": ["acts.ts", "chase.ts", "kinds.ts", "limit-say.ts", "limit.ts", "owed.ts", "say.ts", "way.ts"],
+  "needs": ["base", "buying", "calls", "cash", "fields", "masks", "money", "order-rules", "parts/desk", "parts/hooks", "parts/ui", "print", "roles", "till", "time", "trade", "ui/i18n"],
+  "versions": [
+    {"n":1,"on":"2026-12-24","what":"Debt by customer and by age, and money still with the carriers","why":"To see old debt beside new sales","at":"fb9294c4838","seal":"f5000fd70832af83"},
+    {"n":2,"on":"2026-12-25","what":"A limit for each customer; a sale over it waits for a yes","why":"So credit is something somebody decided","at":"567b4ae4ae3","seal":"aef9b01cb498f2c4","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":3,"on":"2026-12-25","what":"Promises to pay, kept or broken, with the sum ready for the call","why":"To follow up on what was promised","at":"d8ae0227af1","seal":"fa2d8a2a925948ed","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":4,"on":"2026-12-25","what":"One scale of sizes and our own two-tone icons, by day and by night; Moved its setup and server files into its own folder; updated imports after module cuts; wrap phone overdue status inside column 1 and enlarge reach icons to 44px; One calm page for what is not here on missing debt record; Add automatic late bill reminders with owner schedule/words, first-round approval preview, and stop rules; Make payment reminder spacing and once-per-day guard timezone-aware; Reminders write the day in words, stop after three more, take back a sum that has changed, and lead to the bill's own page; The reminders are one road of stops with the real message beside it; The reminders are one road of stops with the real message beside it","why":"So every page looks like part of one app","seal":"3e30d717492536f0","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":5,"on":"2026-12-27","what":"Reserve undocumented approvals for the owner or named bookkeeper","why":"Only the owner can mark an exception reviewed","seal":"28d606ded7d3e541"},
+    {"n":6,"on":"2026-12-27","what":"Carry the supplier collection marker on money in transit; Check house and step currencies instead of hardcoded EUR in credit limits","why":"Signed credit limits must apply in every currency","seal":"771b5f8ee73ed35f"}
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "name":"Hearth & Loam", "logo":"hearth-and-loam", "lang":"en",
+  "colours":{"surface": ["#faf7f0", "#201c18"], "ink": ["#30251b", "#fff6e9"], "action-ink": ["#9b462d", "#ffb496"]},
+  "nav":[{"label":"The collection","target":"collection"},{"label":"Our shop","target":"visit"},{"label":"Letters","target":"letters"}],
+  "sections":[
+    {"kind":"opening","v":1,"id":"home","plan":"split",
+      "title":"For the rooms","emphasis":"we live in.","line":"Linen, lighting and everyday objects for the home, gathered in our little shop in Fowey.",
+      "action":{"label":"Shop the room","target":"collection"},
+      "photo":{"asset":"hearth-living","alt":"Amber lamp and deep green sofa beside a window overlooking the sea"},"caption":"The sitting room, Fowey"},
+    {"kind":"goods","v":1,"id":"collection","title":"In the sitting room",
+      "items":[
+        {"product":"lamp","name":"Low tide lamp","price":"£145","detail":"Hand-thrown stoneware with a pleated linen shade. 46 cm tall.","photo":{"asset":"hearth-product-lamp","alt":"Glazed brown pottery lamp with a pleated shade"}},
+        {"product":"sofa","name":"Cove sofa","price":"£1,850","detail":"Brushed cotton in pine green on a beech frame. 210 cm wide.","photo":{"asset":"hearth-product-sofa","alt":"Green button-back sofa with a wool throw"}},
+        {"product":"jug","name":"Meadow jug","price":"£42","detail":"Speckled clay with a single stroke of cobalt. Holds a litre.","photo":{"asset":"hearth-product-jug","alt":"Cosmos flowers in a cream jug with a blue stripe"}},
+        {"product":"rug","name":"Harbour rug","price":"£320","detail":"Washed madder and indigo wool. 160 × 230 cm.","photo":{"asset":"hearth-product-rug","alt":"Faded red and blue wool rug in afternoon sunlight"}}
+      ]},
+    {"kind":"voices","v":1,"id":"story","title":"It’s the first light I turn on when I get home, even in summer.","by":"Jo in Truro, on the Low tide lamp","photo":{"asset":"hearth-light","alt":"A reading chair by a lit lamp at dusk"}},
+    {"kind":"hours","v":1,"id":"visit","title":"By the harbour","place":"Lantern Pier, Example Harbour",
+      "photo":{"asset":"hearth-lane","alt":"Our curved shop window on the lane down to the harbour"},
+      "rows":[{"label":"Monday to Saturday","detail":"10 am to 5 pm"},{"label":"Sunday","detail":"11 am to 4 pm"}]},
+    {"kind":"letters","v":1,"id":"letters","title":"Letters from Fowey","line":"Once a month, a note on what’s just come in and the hands that made it. Leave at any time.","email":"Your email address","label":"Sign up",
+      "photo":{"asset":"hearth-letter","alt":"A letter and a cup of tea on the worktable"}},
+    {"kind":"closing","v":1,"id":"end","title":"Hearth & Loam","action":{"label":"Back to the room","target":"home"}}
+  ]
+}

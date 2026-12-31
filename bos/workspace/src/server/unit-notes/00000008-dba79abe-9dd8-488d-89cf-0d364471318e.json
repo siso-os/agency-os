@@ -1,0 +1,1 @@
+{"on":"2026-12-27","what":"Surface stale exchange rates and stuck leaving closeouts in Watch","why":"Wire oldestRateAge and outsideHealth into Watch instead of leaving them uncalled","seal":"9a3c956bed223484","base":"a00214bbb7df885e","was":{"server.ts":"e48535fa1bb81b40b957d22672975038f574288f4823c732c186161044759961"}}

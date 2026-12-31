@@ -1,0 +1,1 @@
+{"on":"2026-12-30","what":"On a phone the page behind an open sheet stays where it was, and nothing of it shows below the sheet","why":"A light edge of the page came out under the lower corners","seal":"cefe68dd24f79ea3","base":"c719faec902e2ed8","was":{"horizon.css":"c15e81483acc299a38f357afb9e090b194d06ff57bf1eb35f068bd5ebbfffad7"}}

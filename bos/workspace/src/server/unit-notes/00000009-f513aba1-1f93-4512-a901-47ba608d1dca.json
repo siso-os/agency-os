@@ -1,0 +1,1 @@
+{"on":"2026-12-27","what":"Wire staff return review, photo fetch, idempotent approve/inspect endpoints, and exchange hold expiry job","why":"Serve staff online return actions and automatically release expired exchange stock holds","seal":"7e3c731aa31536ba","base":"a1fb753336dcc364","was":{"server.ts":"13d64040f293f3a34f67f1799b9e5efaf886a577c655532a1adaa277e91bed0d"}}

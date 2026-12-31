@@ -1,0 +1,18 @@
+{
+  "id": "shop-desk",
+  "name": "Shop desk",
+  "what": "Workspace page that edits and previews the web shop.",
+  "door": ["channel.tsx", "desk.css", "desk.tsx", "edit.ts", "first.ts", "which.ts", "worn.ts"],
+  "needs": ["base", "calendar", "doors", "fields", "goods", "goods-pics", "money", "order-rules", "orders", "outside", "parts/desk", "parts/frame", "parts/hooks", "settings", "shop", "shop-brand", "storefront-webhooks", "till", "ui/button", "ui/dialog", "ui/field", "ui/format", "ui/input", "ui/segmented-control", "ui/state-notice", "ui/switch", "ui/toast"],
+  "versions": [
+    {"n":1,"on":"2026-12-25","what":"Workspace page that edits and previews the web shop; updated imports after module cuts; style ::-moz-color-swatch for round colour picker in Firefox","seal":"a1f0d6c6739d7d11"},
+    {"n":2,"on":"2026-12-26","what":"Another shop in one step, a switch between shops, their name, mark, shelves and own address; the switch of a shop stands in line with its title; Rows and corners follow the look a business picked: close, normal or open; sharp, soft or round","why":"a business with two brands should not need two systems","seal":"4b0736b0c1aa2889"},
+    {"n":3,"on":"2026-12-27","what":"Owners can set equivalent names and filler words per language","why":"Let each shop recognise its customers' vocabulary","seal":"d863ca4580b82e10"},
+    {"n":4,"on":"2026-12-27","what":"Review outbound price and stock changes, pause between rows and test one price while paused","why":"Keep a changed catalogue or an old queue from sending unapproved updates","seal":"c9e83d889a7f8465"},
+    {"n":5,"on":"2026-12-27","what":"Review stock limits, sell from our shelf first and ask about uncertain supplier stock","why":"Use the current free quantity and avoid taking payment on an unconfirmed promise","seal":"82c8bb5d1ef54635"},
+    {"n":6,"on":"2026-12-27","what":"Accept company gift inquiries with verified private attachments in Inbox","why":"A buyer can request a quote without a charge or stock reservation","seal":"a1fe2c0ac3f03cee"},
+    {"n":7,"on":"2026-12-27","what":"Review old shop addresses, apply close matches and export single-hop redirects","why":"Useful incoming links survive a move without sending shoppers to the home page","seal":"e2c38bd553af4fd7"},
+    {"n":8,"on":"2026-12-27","what":"Let an owner choose reviewed storefront stock limits for an outbound shop","why":"The sender can recheck current quantities and withhold unconfirmed supply at dispatch","seal":"46e262816a218c52"},
+    {"n":9,"on":"2026-12-27","what":"Give the migration table space for paths and full column headings; Keep room back links inside the selected shop and read card connection status from services","why":"Avoid dropping secondary shop context on back links and show live card gateway state","seal":"5707c4bbd4bae948"}
+  ]
+}

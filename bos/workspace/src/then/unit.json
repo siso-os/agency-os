@@ -1,0 +1,12 @@
+{
+  "id": "then",
+  "name": "Going back in time",
+  "what": "The whole business as it stood at an earlier hour, with a bar to drag, and bringing back what got lost.",
+  "door": ["bar.tsx", "bin.ts", "recovery.ts", "local.ts", "now.ts", "stretch.ts"],
+  "needs": ["agents", "base", "docs", "fields", "hands", "server", "story", "time", "ui/i18n", "ui/toast"],
+  "versions": [
+    {"n":1,"on":"2026-12-24","what":"Drag a bar and see everything as it was","why":"To find out what changed, and get back what is missing","at":"0d1c6fc65a1","seal":"60b185d8a5162dfd"},
+    {"n":2,"on":"2026-12-25","what":"One scale of sizes and our own two-tone icons, by day and by night; updated imports after module cuts","why":"So every page looks like part of one app","seal":"61e31acc3bdc17fb"},
+    {"n":3,"on":"2026-12-27","what":"Recover deleted groups from the shared history with an owner decision when needed; Sizes and corners on the one scale","why":"One look","seal":"be7d4ebdf14ae814"}
+  ]
+}

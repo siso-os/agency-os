@@ -1,0 +1,20 @@
+/* origin: siso build. The field of the kit's drop-down: how it is drawn is the field's own business (class, tokens); this is only its arrow. */
+@layer kit {
+  /* Two strokes in the ink of the page: a chevron that follows every look, with no picture to fetch. Binding (!important from this early
+     layer), because a page that gives its field a background would otherwise wipe the arrow off it. */
+  select.kit-select {
+    --arrow: color-mix(in oklab, currentColor 58%, transparent); /* the field's own ink, so it is seen on a dark panel too */
+    appearance: none !important; padding-inline-end: 30px !important; text-overflow: ellipsis; cursor: default;
+    background-image: linear-gradient(45deg, transparent 42%, var(--arrow) 42% 58%, transparent 58%), linear-gradient(-45deg, transparent 42%, var(--arrow) 42% 58%, transparent 58%) !important;
+    background-position: right 16px center, right 11px center !important; background-size: 5.5px 5.5px !important; background-repeat: no-repeat !important;
+  }
+  /* With no class of its own it looks like the kit's other fields; what a page says of its selects still comes on top. */
+  select.kit-select[data-plain] { box-sizing: border-box; min-block-size: 36px; max-inline-size: 100%; padding-block: 4px; padding-inline-start: 10px; border: 1px solid var(--sys-line-strong); border-radius: var(--sys-radius-control); background-color: var(--sys-field); box-shadow: var(--sys-shadow-cut); color: var(--sys-ink); font: inherit; }
+  select.kit-select[data-plain]:focus-visible { outline: 2px solid var(--sys-focus); outline-offset: 0; }
+  select.kit-select[data-dropped] { border-color: var(--sys-action-mark); }
+  .kit-select-at { position: relative; display: inline-grid; align-items: center; min-inline-size: 0; max-inline-size: 100%; }
+  .kit-select-at > * { grid-area: 1 / 1; min-inline-size: 0; }
+  .kit-select-at > :is(.kit-pick-mark, .kit-pick-tone) { justify-self: start; margin-inline-start: 10px; pointer-events: none; }
+  .kit-select-at > select.kit-select[data-marked] { padding-inline-start: 40px; }
+  .kit-select-at:has(> .kit-pick-tone) > select.kit-select[data-marked] { padding-inline-start: 30px; }
+}

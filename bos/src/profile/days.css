@@ -1,0 +1,53 @@
+/* origin: siso build. Somebody's own days (days.tsx): a figure, seven bars in front of their usual ones, a year of squares. */
+@layer kit {
+  .bos-days { display: grid; grid-template-columns: minmax(150px, auto) minmax(0, 1fr); gap: 26px 44px; align-items: end; }
+  .bos-days p { margin: 0; }
+  .bos-days-now { display: grid; gap: 4px; align-self: start; }
+  .bos-days-now b { font: var(--sys-weight-display) 34px/1.05 var(--sys-font-display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .bos-days-now span, .bos-days-key, .bos-days-says { font-size: var(--sys-text-sm); line-height: 1.45; color: var(--sys-ink-muted); font-variant-numeric: tabular-nums; }
+  .bos-days-week { display: grid; gap: 10px; }
+  .bos-days-week ol { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; max-inline-size: 420px; margin: 0; padding: 0; list-style: none; }
+  .bos-days-week li { display: grid; gap: 7px; justify-items: center; }
+  .bos-days-week small { font-size: 12px; line-height: 1; color: var(--sys-ink-muted); }
+  .bos-days-week li[data-today] small { color: var(--sys-ink); font-weight: var(--sys-weight-strong); }
+  .bos-days-bar { position: relative; display: block; inline-size: 100%; block-size: 92px; border-block-end: 1px solid var(--sys-line-strong); }
+  .bos-days-bar > * { position: absolute; inset-block-end: 0; border-radius: 6px 6px 0 0; }
+  .bos-days-bar > i { inset-inline: 0; background: color-mix(in oklab, var(--sys-ink) 9%, transparent); }
+  .bos-days-bar > b { inset-inline: 24%; background: color-mix(in oklab, var(--sys-ink) 56%, var(--sys-surface)); transform-origin: bottom; animation: bos-days-up 240ms cubic-bezier(.2, .8, .3, 1); }
+  .bos-days-week li[data-today] .bos-days-bar > b { background: var(--sys-action); }
+  .bos-days-key { display: flex; align-items: center; gap: 8px; }
+  .bos-days-key i { inline-size: 12px; block-size: 12px; border-radius: 3px; background: color-mix(in oklab, var(--sys-ink) 11%, transparent); }
+  .bos-days-year { display: grid; gap: 10px; grid-column: 1 / -1; min-inline-size: 0; }
+  /* The same fold as everywhere (Fold in choose.tsx): an arrow that points down once it is open, and what is inside at the end of the line. */
+  .bos-days-fold { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; min-block-size: 44px; padding: 0; border: 0; background: none; color: var(--sys-ink); font: var(--sys-weight-strong) var(--sys-text-md)/1.3 var(--sys-font-body); text-align: start; cursor: pointer; } .bos-days-fold:focus-visible { outline: 2px solid var(--sys-focus); outline-offset: 2px; border-radius: var(--sys-radius-control); }
+  .bos-days-fold > svg { flex: none; inline-size: 16px; block-size: 16px; color: var(--sys-ink-muted); transition: rotate var(--sys-dur-fast, 140ms); } .bos-days-fold[aria-expanded='true'] > svg { rotate: 90deg; } .bos-days-fold > small { margin-inline-start: auto; font-size: var(--sys-text-sm); font-weight: var(--sys-weight-body); color: var(--sys-ink-muted); font-variant-numeric: tabular-nums; }
+  .bos-days-fold + .bos-days-year { margin-block-start: -16px; }
+  .bos-days-says { min-block-size: 1.45em; }
+  .bos-days-says b { color: var(--sys-ink); font-weight: var(--sys-weight-strong); }
+  .bos-days-wide { display: grid; gap: 6px; min-inline-size: 0; }
+  .bos-days-grid, .bos-days-months { display: grid; grid-template-columns: repeat(var(--weeks), minmax(0, 1fr)); column-gap: 3px; }
+  .bos-days-grid { grid-template-rows: repeat(7, auto); grid-auto-flow: column; row-gap: 3px; touch-action: pan-y; cursor: crosshair; outline-offset: 5px; border-radius: 4px; }
+  .bos-days-grid:focus-visible { outline: 2px solid var(--sys-focus); }
+  .bos-days-grid i { aspect-ratio: 1; border-radius: 22%; background: color-mix(in oklab, var(--sys-ink) 6%, transparent); }
+  .bos-days-grid i[data-n='1'] { background: color-mix(in oklab, var(--sys-action) 16%, var(--sys-surface)); }
+  .bos-days-grid i[data-n='2'] { background: color-mix(in oklab, var(--sys-action) 36%, var(--sys-surface)); }
+  .bos-days-grid i[data-n='3'] { background: color-mix(in oklab, var(--sys-action) 62%, var(--sys-surface)); }
+  .bos-days-grid i[data-n='4'] { background: color-mix(in oklab, var(--sys-action) 94%, var(--sys-ink)); }
+  .bos-days-grid u { z-index: 1; aspect-ratio: 1; border-radius: 26%; box-shadow: 0 0 0 1.5px var(--sys-surface), 0 0 0 3.5px var(--sys-ink); pointer-events: none; }
+  .bos-days-months { font-size: 12px; line-height: 1; color: var(--sys-ink-muted); white-space: nowrap; }
+  .bos-days-months span { grid-row: 1; }
+  .bos-days-seen { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; padding-block-start: 16px; border-block-start: 1px solid var(--sys-line); font-size: var(--sys-text-sm); color: var(--sys-ink-muted); }
+  /* They grow the last bit only, so they are there from the first frame, however slow the machine. */
+  @keyframes bos-days-up { from { transform: scaleY(.7); } }
+  @container bos-person (max-width: 620px) {
+    .bos-days { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+    .bos-days-week ol { max-inline-size: none; }
+    /* On a phone the last 27 whole weeks stand there, big enough for a finger, with the names of the months that begin in them. The older ones are
+       cut off, never scrolled to: a box that scrolls moves by itself when the keyboard comes in, and takes the edge off the first row. */
+    .bos-days-wide { overflow: hidden; overflow: clip visible; direction: rtl; } .bos-days-wide > div { direction: ltr; inline-size: calc((100% + 3px) * var(--weeks) / min(27, var(--weeks)) - 3px); }
+    .bos-days-months span:not([data-half]) { visibility: hidden; }
+    .bos-days-seen { min-block-size: 44px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .bos-days-bar > b { animation: none; } }
+  @media print { .bos-days-bar > b { animation: none; } .bos-days-bar > *, .bos-days-key i, .bos-days-grid i { print-color-adjust: exact; } }
+}

@@ -1,0 +1,29 @@
+{
+  "id": "agents",
+  "name": "Agents",
+  "what": "Every AI agent of the business: give it work, answer what needs a yes, watch its steps, see what it costs.",
+  "door": ["agents.tsx", "deed.tsx", "enroll.ts", "face.tsx", "figures.ts", "hold.ts", "jobs.ts", "proof.ts", "purse.ts", "setup.tsx", "trust.ts", "who-did.tsx", "worth.ts"],
+  "needs": ["apps", "bank", "base", "calendar", "fields", "hands", "keys", "live", "masks", "money", "numbers", "order-rules", "outside", "own", "parts/art", "parts/crew", "parts/frame", "parts/hooks", "people", "print", "ready", "roles", "rules", "screens", "settings", "tables", "talk", "ui/button", "ui/format", "ui/state-notice", "ui/switch", "ui/toast", "yes"],
+  "versions": [
+    {"n":1,"on":"2026-12-23","what":"The agents on one page, with what each is doing","why":"People should see who works beside them, also when it is not a person","at":"f02d93a1444","seal":"002a7ba1b753a2fd"},
+    {"n":2,"on":"2026-12-23","what":"Each agent has a leash: what it may do alone, what it asks first","why":"An owner lets an agent in only when its limits are plain","at":"c320dd3ff8e","seal":"6a65654b0d690505","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":3,"on":"2026-12-25","what":"Only one works on a job at a time, and a job that went quiet is given back","why":"Two agents must not do the same work twice","at":"2ef10e95dea","seal":"3881f87e9d129684","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":4,"on":"2026-12-25","what":"A month of AI in money: what it cost, what it did, what it brought in","why":"An owner wants to know whether it is worth it","at":"d8ae0227af1","seal":"5b4eda5892dffbbb","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":5,"on":"2026-12-25","what":"Agents wear drawn characters, and an agent's page says what it looks after and what it may do","why":"To tell them apart at a glance","seal":"f0524a26dae46d96","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":6,"on":"2026-12-25","what":"Hold job budgets upfront, set trust steps, and see who approved each job; updated imports after module cuts; One calm page for what is not here and 16 px phone textarea; Who does the thinking on each agent's page, prices of models, and what was spent outside jobs counted in the purse; What an agent may do stands under what it did, beside its costs and its model; what a job lacks is one button; on a phone the job's trail is one column","why":"So several jobs never spend one budget twice","seal":"20bb7c434bc2eeb5","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":7,"on":"2026-12-26","what":"Bring approvals and their actions into one reading width; Rows and corners follow the look a business picked: close, normal or open; sharp, soft or round","seal":"35fb0abcfa76fb20"},
+    {"n":8,"on":"2026-12-26","what":"Select the loading mark by its drawing name.","why":"Keep progress visible with the house icon set.","seal":"df0321bdae3cc5b8"},
+    {"n":9,"on":"2026-12-26","what":"Draft Monday client updates for owner review and count unchanged human approvals; Use workspace record links and distinguish pending incidents from reviewed work; The phone's headings stand in our own letters, and a name is said once","why":"Keep outbound disabled and reduce trust after rejection","seal":"3343eac35c7a92ed"},
+    {"n":10,"on":"2026-12-26","what":"Validate decision evidence and reject expired turns","why":"A completed job retains a result that a workflow can verify.","seal":"ec5c9ed477fdbe0d"},
+    {"n":11,"on":"2026-12-26","what":"Share initial Core-10 and Monday draft enrollment with generated workspaces.","why":"Preserve explicit menus and opt-in agent settings.","seal":"f84caf730b322ebb"},
+    {"n":12,"on":"2026-12-27","what":"Filter financial fields at the tool boundary and before formatting table values; Guard table filters and normalize field names","why":"A filter can disclose a hidden amount","seal":"81d87f1847b73d65"},
+    {"n":13,"on":"2026-12-27","what":"Honor zero monthly AI cap, show unknown cost instead of zero, and show limit-reached state","why":"Unknown provider usage or price must never appear as zero and a zero cap must block spend","seal":"cfff1bd0a4463e1c"},
+    {"n":14,"on":"2026-12-27","what":"Add one-place owner page (#/agents/may) for business-wide agent action rules and per-agent overrides; Use concise Agent rules title so the phone header bar never truncates","why":"Keep the 390px phone header completely readable without ellipsis","seal":"303f97551e6d955a"},
+    {"n":15,"on":"2026-12-27","what":"Join product fact standards, missing-field round-trips, suggestion review and duplicate join guards","seal":"8033b1c78a360782"},
+    {"n":16,"on":"2026-12-27","what":"Set hourly limits for each kind of agent work and refuse deletion without specific items","why":"A bulk tool call can change many records in one act","seal":"c3ab1f760f1a5364"},
+    {"n":17,"on":"2026-12-27","what":"Keep hourly target limits beside each permission and its progress","why":"Business defaults and each agent's exceptions use the same permission row","seal":"482c0aaf44860d64"},
+    {"n":18,"on":"2026-12-27","what":"Join Bedrock foundation guards, payment trial, retry budgets, machine host and offsite drill checks","seal":"cb9898119715ff88"},
+    {"n":19,"on":"2026-12-27","what":"Add one-place owner page (#/agents/may) for business-wide agent action rules and per-agent overrides; Use concise Agent rules title so the phone header bar never truncates; Preserve explicit zero job and approval limits","why":"Zero caps must be kept instead of dropped as falsy","seal":"575483082142fb46"},
+    {"n":20,"on":"2026-12-27","what":"Join worst-faults security, privacy, rounding, merge and mail fixes","seal":"2a5a1448f131ab28"}
+  ]
+}

@@ -1,0 +1,47 @@
+/* A varnished lip, real cork flecks and an unpainted strip beneath the photographs. */
+.kb-frame { width:100%; aspect-ratio:4/3; container-type:inline-size; position:relative; isolation:isolate; font-family:var(--sys-font-body); }
+.kb-cork { position:absolute; inset:0; border:2.3cqw ridge burlywood; border-radius: var(--sys-radius-chip); background:linear-gradient(150deg,transparent 40%,color-mix(in srgb,saddlebrown 20%,transparent)),url('./cork.webp') 50% 50%/68cqw; filter:drop-shadow(0 1cqw 1cqw color-mix(in srgb,black 28%,transparent)); }
+.kb-cork::before { content:''; position:absolute; pointer-events:none; inset:0; background:linear-gradient(color-mix(in srgb,saddlebrown 52%,transparent),transparent 7%),linear-gradient(90deg,color-mix(in srgb,saddlebrown 30%,transparent),transparent 5%); }
+.kb-cork button,.kb-panel :is(.kb-actions,.kb-stickers) button { border:0; padding:0; cursor:pointer; color:inherit; background:none; font:inherit; touch-action:manipulation; }
+.kb-cork button:focus-visible { outline:3px solid var(--sys-focus); outline-offset:2px; z-index:5; }
+.kb-space { position:absolute; inset:15cqw 17cqw 27cqw; pointer-events:none; }
+.kb-cork .kb-piece { position:absolute; display:grid; place-items:center; width:29cqw; height:25cqw; translate:-50% -50%; rotate:var(--tilt); pointer-events:auto; cursor:grab; touch-action:none; user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; background:ivory; padding:1.15cqw 1.15cqw 3.5cqw; filter:drop-shadow(.3cqw .6cqw .45cqw color-mix(in srgb,black 36%,transparent)); grid-template:minmax(0,1fr)/minmax(0,1fr); }
+.kb-piece img { display:block; width:100%; height:100%; object-fit:cover; pointer-events:none; }
+.kb-cork .kb-piece[data-kind=sticker] { background:none; padding:0; }
+.kb-piece[data-kind=sticker] img { object-fit:contain; }
+.kb-cork .kb-piece[data-kind=note] { padding:0; background:transparent; height:24cqw; }
+.kb-words { display:block; width:100%; height:100%; box-sizing:border-box; white-space:pre-wrap; overflow-wrap:anywhere; text-align:start; background:linear-gradient(140deg,lemonchiffon,khaki); color:midnightblue; }
+.kb-piece .kb-words { font: italic var(--sys-weight-display) 3cqw/1.18 var(--sys-font-display); padding:4cqw 2cqw 1cqw; overflow:hidden; opacity:var(--fade); clip-path:polygon(0 0,100% 0,100% calc(100% - var(--curl)),calc(100% - var(--curl)) 100%,0 100%); }
+.kb-piece[data-tone="1"] .kb-words { background:linear-gradient(140deg,lavenderblush,lightpink); }
+.kb-piece[data-tone="2"] .kb-words { background:linear-gradient(140deg,honeydew,palegreen); }
+.kb-piece .kb-words::after { content:''; position:absolute; inset:auto 0 0 auto; width:var(--curl); height:var(--curl); background:linear-gradient(135deg,color-mix(in srgb,sienna 26%,transparent),floralwhite 50%,transparent 51%); }
+.kb-cork .kb-piece[data-held] { z-index:8; cursor:grabbing; scale:1.08; rotate:0deg; filter:drop-shadow(1cqw 2.4cqw 1.4cqw color-mix(in srgb,black 34%,transparent)); }
+.kb-tack { position:absolute; top:-1.2cqw; left:50%; translate:-50%; width:4.5cqw; aspect-ratio:1; border-radius:50%; background:radial-gradient(circle at 33% 25%,white 0 4%,salmon 12%,firebrick 56%,maroon 76%); filter:drop-shadow(.45cqw .8cqw .35cqw color-mix(in srgb,black 46%,transparent)); }
+.kb-tack::before { content:''; position:absolute; inset:-1.6cqw; }
+.kb-piece[data-tone="1"] .kb-tack { background:radial-gradient(circle at 33% 25%,white,skyblue 18%,teal 67%,midnightblue); }
+.kb-piece[data-tone="2"] .kb-tack { background:radial-gradient(circle at 33% 25%,white,gold 22%,darkorange 60%,sienna); }
+.kb-cork .kb-first { position:absolute; top:17%; left:30%; width:42%; height:33%; rotate:-5deg; background:floralwhite; color:saddlebrown; font: var(--sys-weight-display) 4.3cqw/1.16 var(--sys-font-display); padding:2cqw 2cqw 1cqw 11cqw; filter:drop-shadow(.5cqw .8cqw .55cqw color-mix(in srgb,black 28%,transparent)); }
+.kb-first img { position:absolute; width:65%; height:130%; object-fit:contain; left:-32%; bottom:-20%; rotate:7deg; }
+.kb-rail { position:absolute; inset:auto 50% 1cqw auto; translate:50%; display:flex; align-items:center; background:floralwhite; border-radius: var(--sys-radius-control); color:saddlebrown; filter:drop-shadow(0 .6cqw .5cqw color-mix(in srgb,black 26%,transparent)); }
+.kb-rail button,.kb-actions button { display:flex; align-items:center; justify-content:center; gap:1cqw; min-height:44px; white-space:nowrap; padding-inline:2.3cqw; font-size: var(--sys-text-sm); font-weight: var(--sys-weight-display); }
+.kb-rail :is(button:hover,button:focus-visible) { background:wheat; border-radius: var(--sys-radius-control); }
+.kb-rail svg,.kb-actions svg { width:18px; height:18px; }
+.kb-status { position:absolute; z-index:10; bottom:23%; left:50%; translate:-50%; white-space:nowrap; padding:6px 12px; font-size: var(--sys-text-sm); border-radius: var(--sys-radius-control); color:var(--sys-ink); background:var(--sys-surface); }
+.kb-panel textarea { width:100%; box-sizing:border-box; padding:18px; border:0; font: italic var(--sys-weight-display) var(--sys-text-xl)/1.4 var(--sys-font-display); color:midnightblue; background:lemonchiffon; resize:none; }
+.kb-panel .kb-actions { display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap; margin-top:10px; }
+.kb-panel .kb-actions button { padding:8px 14px; gap:6px; background:var(--sys-surface-sunken); border-radius: var(--sys-radius-field); }
+.kb-panel .kb-actions button[type=submit] { background:var(--sys-action); color:var(--sys-ink-on-action); }
+.kb-panel .kb-actions button:disabled { opacity:.55; }
+.kb-stickers { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+.kb-stickers img,.kb-large img { width:100%; max-height:54dvh; object-fit:contain; }
+.kb-large[data-kind=sticker] { width:55%; margin:auto; }
+.kb-large .kb-words { padding:24px; font: italic var(--sys-weight-display) var(--sys-text-xl)/1.5 var(--sys-font-display); }
+@media(prefers-reduced-motion:no-preference) {
+ .kb-piece { transition:scale 150ms,rotate 150ms,filter 150ms; }
+ .kb-piece[data-held]:not([aria-pressed=true]) { transition:left 150ms linear,top 150ms linear; }
+ .kb-piece:not([data-held]):hover { scale:1.035; }
+}
+/* Desk fills the viewport above the workspace. Only lift the board's own portal. */
+[data-slot="dialog-portal"]:has(> .kb-panel) > :is([data-slot="dialog-overlay"], .kb-panel) {
+  z-index: 2147483001;
+}

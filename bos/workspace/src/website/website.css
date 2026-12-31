@@ -1,0 +1,50 @@
+/* A business tried on from its website: the address and what was found at the left, the business wearing it at the right. */
+@layer app {
+  .ws-web { display: grid; grid-auto-rows: max-content; align-content: start; } .ws-web > * { inline-size: 100%; } .ws-web > figure { margin-block: 0; min-inline-size: 0; }
+
+  /* Before: one question, and the business in grey under it. */
+  .ws-web[data-at='ask'] { gap: 44px; padding-block-end: 0; overflow-x: clip; }
+  .ws-web[data-at='ask'] > .ws-web-side { display: grid; justify-items: center; gap: 18px; margin-block-start: clamp(4px, 5vb, 56px) !important; text-align: center; }
+  .ws-web-side > h1 { margin: 0 0 12px; font-size: clamp(38px, 6.4vw, 88px); line-height: .98; font-weight: var(--sys-weight-heavy); letter-spacing: -.045em; text-wrap: balance; }
+  .ws-web[data-at='ask'] .ws-web-ask { inline-size: min(680px, 100%); min-block-size: 72px; padding: 9px 9px 9px 24px; border-radius: var(--sys-radius-sheet); gap: 14px; } .ws-web[data-at='ask'] .ws-web-ask > input { font-size: var(--sys-text-xl); } .ws-web[data-at='ask'] .ws-web-ask > button { min-block-size: 54px; padding-inline: 22px; border-radius: var(--sys-radius-panel); font-size: var(--sys-text-md); }
+  .ws-web-still, .ws-web-wrong { margin: 0; font-size: var(--sys-text-md); color: var(--sys-ink-muted); } .ws-web-wrong { max-inline-size: 56ch; color: var(--sys-critical-ink, var(--sys-ink)); font-weight: var(--sys-weight-display); text-wrap: pretty; }
+  .ws-web-ours { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-block-start: 6px; } .ws-web-ours button { display: inline-flex; align-items: center; gap: 9px; min-block-size: 44px; padding: 5px 16px 5px 6px; border: 0; border-radius: var(--sys-radius-sheet); background: var(--sys-surface); box-shadow: 0 0 0 1px var(--sys-line); color: var(--sys-ink); font: var(--sys-weight-display) var(--sys-text-md)/1.2 var(--sys-font-body); cursor: pointer; transition: transform 160ms var(--sys-ease-out); } .ws-web-ours button:hover { transform: translateY(-2px); } .ws-web-ours img { box-sizing: border-box; inline-size: 34px; block-size: 34px; padding: 3px; border-radius: var(--sys-radius-surface); background: var(--sys-sheen); }
+  .ws-web[data-at='ask'] > .ws-web-scene { max-inline-size: 1080px; } .ws-web[data-at='ask'] > .ws-web-scene > * { block-size: clamp(300px, 52dvh, 560px); border-end-start-radius: 0; border-end-end-radius: 0; }
+
+  /* While it is read and after. */
+  .ws-web[data-at='read'] { grid-template-columns: 372px minmax(0, 1fr); align-items: start; gap: 36px; max-inline-size: none; }
+  .ws-web[data-at='read'] > .ws-web-side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 26px; }
+  .ws-web-found { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .ws-web-name { display: grid; gap: 4px; margin-inline: -12px; } .ws-web-name > textarea { box-sizing: border-box; inline-size: 100%; margin: 0; padding: 4px 12px; border: 0; border-radius: var(--sys-radius-field); outline: 0; resize: none; background: none; color: var(--sys-ink); field-sizing: content; transition: background 140ms; } .ws-web-name > textarea:hover { background: var(--sys-surface-sunken); } .ws-web-name > textarea:focus { background: var(--sys-surface); box-shadow: inset 0 0 0 2px var(--sys-action-mark); }
+  .ws-web-name > textarea:first-child { font: var(--sys-weight-heavy) clamp(28px, 2.7vw, 38px)/1.12 var(--sys-font-display); letter-spacing: -.03em; text-wrap: balance; } .ws-web-name > textarea + textarea { max-block-size: 5.6em; font: var(--sys-weight-body) 16px/1.42 var(--sys-font-body); color: var(--sys-ink-muted); }
+  .ws-web-name > i { block-size: 40px; inline-size: 70%; margin: 4px 12px; } .ws-web-name > i + i { block-size: 18px; inline-size: 88%; }
+
+  .ws-web-logos { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 9px; } .ws-web-logos > [data-word] { grid-column: span 2; } .ws-web-logos > * { box-sizing: border-box; display: grid; place-items: center; min-inline-size: 0; block-size: 58px; padding: 6px; border: 0; border-radius: var(--sys-radius-surface); overflow: hidden; } .ws-web-logos > button { background: var(--sys-surface); box-shadow: inset 0 0 0 1px var(--sys-line); cursor: pointer; } .ws-web-logos > button > * { max-inline-size: 100%; max-block-size: 100%; object-fit: contain; }
+  .ws-web-logos > label { position: relative; background: var(--sys-surface-sunken); color: var(--sys-ink-muted); cursor: pointer; } .ws-web-logos > label:hover { color: var(--sys-ink); } .ws-web-logos > label:has(:focus-visible) { outline: 2px solid var(--sys-focus); outline-offset: 2px; }
+  .ws-web-colours { display: flex; gap: 9px; min-block-size: 44px; } .ws-web-colours > i { inline-size: 44px; block-size: 44px; border-radius: 50%; } .ws-web-colours > div { margin: 0; }
+  .ws-web-photos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; } .ws-web-photos > * { display: block; aspect-ratio: 4 / 3; min-inline-size: 0; padding: 0; border: 0; border-radius: var(--sys-radius-surface); overflow: hidden; } .ws-web-photos > button { background: var(--sys-action-tint); cursor: pointer; } .ws-web-photos img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; transition: scale 400ms var(--sys-ease-out); } .ws-web-photos button:hover > img { scale: 1.06; }
+  .ws-web-photos > [data-drawn] { background: repeating-radial-gradient(circle at 20% 110%, var(--sys-action-tint) 0 7px, color-mix(in oklab, var(--sys-action) 34%, var(--sys-action-tint)) 7px 8.4px); }
+  :is(.ws-web-logos, .ws-web-photos) > button { animation: ws-web-in 420ms var(--sys-ease-out) backwards; } :is(.ws-web-logos, .ws-web-photos) > button[aria-pressed='true'] { outline: 3px solid var(--sys-ink); outline-offset: 2px; } :is(.ws-web-logos, .ws-web-photos) > button:focus-visible { outline: 3px solid var(--sys-focus); outline-offset: 2px; }
+  .ws-web-found i { background: var(--sys-surface-sunken); border-radius: var(--sys-radius-field); animation: ws-web-wait 900ms ease-in-out infinite alternate; } .ws-web-found i:nth-child(2) { animation-delay: -220ms; } .ws-web-found i:nth-child(3) { animation-delay: -440ms; } .ws-web-found i:nth-child(4) { animation-delay: -660ms; }
+
+  .ws-web-as { display: grid; gap: 10px; } .ws-web-as > button { box-sizing: border-box; inline-size: 100%; min-block-size: 64px; display: flex; align-items: center; gap: 13px; padding: 9px 16px 9px 11px; border: 0; border-radius: var(--sys-radius-panel); background: var(--sys-surface); box-shadow: 0 0 0 1px var(--sys-line); color: var(--sys-ink); text-align: start; cursor: pointer; animation: ws-web-in 420ms var(--sys-ease-out) backwards; } .ws-web-as > button:hover { background: var(--sys-surface-sunken); } .ws-web-as > button > span:nth-child(2) { flex: 1; display: grid; } .ws-web-as small { font-size: var(--sys-text-sm); line-height: 1.3; color: var(--sys-ink-muted); } .ws-web-as b { font: var(--sys-weight-display) var(--sys-text-md)/1.3 var(--sys-font-display); } .ws-web-as > button > svg { inline-size: 18px; color: var(--sys-ink-muted); }
+  .ws-web-keep { inline-size: 100%; min-block-size: 58px; border-radius: var(--sys-radius-panel); font-size: var(--sys-text-md); font-weight: var(--sys-weight-display); }
+
+  /* What it will be. Grey, and a light goes over it, until its colour is known. */
+  .ws-web-scene { position: relative; border-radius: var(--sys-radius-sheet); overflow: clip; } .ws-web[data-at='read'] > .ws-web-scene { position: sticky; inset-block-start: 0; min-block-size: clamp(520px, calc(100dvh - 132px), 940px); } .ws-web[data-at='read'] > .ws-web-scene > * { block-size: clamp(520px, calc(100dvh - 132px), 940px); }
+  :root[data-carry] .ws-web-scene { view-transition-name: ws-web-scene; }
+  .ws-web-scene > * { transition: filter 700ms, opacity 700ms; } .ws-web-scene[data-bare] > * { filter: grayscale(1); opacity: .72; }
+  .ws-web-scene[data-reads]::after { content: ''; position: absolute; inset: 0; z-index: 2; background: linear-gradient(to bottom, transparent, oklch(1 0 0 / .5) 46%, oklch(1 0 0 / .85) 50%, transparent 51%); animation: ws-web-read 1300ms cubic-bezier(.4, 0, .5, 1) infinite; }
+
+  @keyframes ws-web-in { from { opacity: 0; scale: .7; } } @keyframes ws-web-wait { from { opacity: .45; } } @keyframes ws-web-read { from { translate: 0 -60%; } to { translate: 0 60%; } }
+  @supports (order: sibling-index()) { :is(.ws-web-logos, .ws-web-photos) > button { animation-delay: calc(sibling-index() * 45ms); } }
+
+  @media (max-width: 1240px) { .ws-web[data-at='read'] { grid-template-columns: minmax(0, 1fr); gap: 26px; } .ws-web[data-at='read'] > .ws-web-scene { order: -1; position: relative; min-block-size: 0; } .ws-web[data-at='read'] > .ws-web-scene > * { block-size: clamp(380px, 56vi, 620px); } .ws-web[data-at='read'] > .ws-web-side { max-inline-size: 640px; } }
+  @media (max-width: 620px) {
+    .ws-web[data-at='ask'] .ws-web-ask { flex-wrap: wrap; padding: 6px 8px 8px 18px; row-gap: 4px; } .ws-web[data-at='ask'] .ws-web-ask > input { flex-basis: calc(100% - 44px); font-size: var(--sys-text-lg); } .ws-web[data-at='ask'] .ws-web-ask > button { inline-size: 100%; min-block-size: 50px; }
+    
+    .ws-web-keep { position: sticky; inset-block-end: -32px; z-index: 3; }
+  }
+  @media (prefers-reduced-motion: reduce) { .ws-web-found i, .ws-web-scene[data-reads]::after, :is(.ws-web-logos, .ws-web-photos) > button, .ws-web-as > button { animation: none; } .ws-web-scene[data-reads]::after { content: none; } .ws-web-scene > * { transition: none; } }
+  @media (max-width: 400px) { .ws-web[data-at='read'] .ws-web-ask { padding-inline-start: 14px; gap: 8px; } .ws-web[data-at='read'] .ws-web-ask > input { font-size: 16px; } }
+}

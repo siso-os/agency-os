@@ -1,0 +1,10 @@
+{
+  "id": "deck",
+  "name": "Friday cards",
+  "what": "Turn over three helpers each week and take one to switch on its automation.",
+  "door": ["public.ts"],
+  "needs": ["base", "fields", "inbox", "parts/hooks", "parts/scenery", "rules", "stock"],
+  "versions": [
+
+  ]
+}

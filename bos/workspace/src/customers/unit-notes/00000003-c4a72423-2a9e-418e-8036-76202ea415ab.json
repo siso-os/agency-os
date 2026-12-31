@@ -1,0 +1,1 @@
+{"on":"2026-12-27","what":"Allow a stable row id when creating a customer from an agreement","why":"Starting again after undo keeps the same buyer","seal":"e7178abf114c21ae","repair":"9eb317fa5fc78022","base":"9eb317fa5fc78022","was":{"who.ts":"d49ba205c2b7a995b9dcff59957074da26d9a7af8dd45a55d2f62cd8269e1b49"}}

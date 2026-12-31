@@ -1,0 +1,13 @@
+/* origin: siso build. What could not be read (./reading.tsx). */
+@layer app {
+.ws-unread { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; color: var(--sys-ink-muted); font: var(--sys-weight-body) var(--sys-text-sm)/1.4 var(--sys-font-body); letter-spacing: 0; }
+.ws-unread button { min-block-size: 28px; padding: 0; border: 0; background: none; color: var(--sys-action-ink); font: inherit; font-weight: var(--sys-weight-strong); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.ws-unread[data-plain], .ws-unread[data-plain] button { color: inherit; font-size: inherit; }
+.ws-unread-part { display: grid; justify-items: start; align-content: center; gap: 4px; padding: 14px 0; } .ws-unread-part > b { font-weight: var(--sys-weight-display); } .ws-unread-part > strong { font-size: var(--sys-text-2xl); line-height: 1; color: var(--sys-ink-muted); }
+@media (max-width: 700px) { .ws-unread button { min-block-size: 44px; } }
+/* Words where a sum would stand: they are read, so they are as large as reading and not as large as a sum. The button keeps its room while it comes.
+   Named by its mark too: `.ws-top > div` has no gap on a phone, and which of the two sheets comes last changes with the build. */
+.ws-closed[data-closed] > div { align-content: start; justify-items: start; gap: 14px; min-block-size: calc(3lh + 14px); }
+.ws-closed > div > p:first-child { max-inline-size: 44ch; margin: 0; color: var(--sys-ink); font: var(--sys-weight-body) var(--sys-text-lg)/1.5 var(--sys-font-body); text-wrap: pretty; }
+.ws-closed p[role=status] { margin: 0; line-height: 20px; } .ws-closed p[role=status] a { color: var(--sys-action-ink); text-decoration: underline; text-underline-offset: 3px; }
+}

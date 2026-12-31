@@ -1,0 +1,50 @@
+/* origin: siso build. One customer to ring in one clear card, and the rest of the day beside it. */
+@layer app {
+  .ws-dials > :is(.ws-dials-back, .ws-head, .ws-dials-in) { max-inline-size: 1180px; }
+  .ws-dials-back { display: inline-flex; align-items: center; gap: 6px; margin-block-end: 20px !important; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); text-decoration: none; } .ws-dials-back:hover { color: var(--sys-ink); } .ws-dials-back > svg { inline-size: 16px; block-size: 16px; }
+  .ws-dials-at { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ws-dials-in { display: grid; grid-template-columns: minmax(0, 1fr) 340px; align-items: start; gap: clamp(24px, 3vw, 40px); margin-block-start: 24px !important; } .ws-dials-in[data-alone] { grid-template-columns: minmax(0, 1fr); }
+  .ws-dials :is(h2, h3, p, dl, dd, blockquote, figure) { margin: 0; }
+
+  .ws-dial { display: grid; gap: 0; min-inline-size: 0; border: 1px solid var(--sys-line); border-radius: var(--sys-radius-panel); background: var(--sys-surface); box-shadow: var(--sys-shadow-card); overflow: hidden; animation: ws-dial-in 200ms var(--sys-ease-out, ease-out); }
+  @keyframes ws-dial-in { from { opacity: 0; } }
+  .ws-dial > header { display: flex; align-items: center; gap: 18px; min-inline-size: 0; padding: 24px 28px 16px; } .ws-dial > header > div { min-inline-size: 0; } .ws-dial > header p { margin-block-start: 3px; color: var(--sys-ink-muted); font-size: var(--sys-text-md); }
+  .ws-dial h2 { font-size: var(--sys-text-2xl); font-weight: var(--sys-weight-display); line-height: 1.15; overflow-wrap: anywhere; } .ws-dial h2 a { color: inherit; text-decoration: none; } .ws-dial h2 a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  .ws-dial :is(a, button):focus-visible, .ws-dials :is(aside a, .ws-dials-back):focus-visible { outline: 2px solid var(--sys-focus); outline-offset: 2px; }
+  .ws-dial-says { padding: 0 28px 20px; border-block-end: 1px solid var(--sys-line); font-size: var(--sys-text-xl); line-height: 1.4; color: var(--sys-ink-muted); text-wrap: pretty; } .ws-dial-says:has(+ blockquote) { padding-block-end: 12px; border-block-end: 0; } .ws-dial-says strong { font-weight: var(--sys-weight-display); color: var(--sys-ink); font-variant-numeric: tabular-nums; }
+  /* Red is for how late it is, and for nothing else on the page. */
+  .ws-dial:is([data-why='late'], [data-why='word']) .ws-dial-says strong:first-of-type { color: var(--sys-crit-ink); }
+  .ws-dial blockquote { padding: 0 28px 20px; border-block-end: 1px solid var(--sys-line); font-size: var(--sys-text-lg); line-height: 1.5; overflow-wrap: anywhere; } .ws-dial blockquote::before { content: '“'; } .ws-dial blockquote::after { content: '”'; }
+  .ws-dial dl { margin: 0; } .ws-dial dl > div { display: grid; grid-template-columns: 144px minmax(0, 1fr); gap: 16px; padding: 12px 28px; border-block-end: 1px solid var(--sys-line); font-size: var(--sys-text-md); line-height: 1.45; }
+  .ws-dial dt { color: var(--sys-ink-muted); } .ws-dial dd { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px; overflow-wrap: anywhere; } .ws-dial dd small { margin-inline-start: auto; flex: none; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ws-dial h3 { margin-block-end: 8px; font-size: var(--sys-text-sm); font-weight: var(--sys-weight-strong); color: var(--sys-ink-muted); }
+  .ws-dial-open { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 20px 28px; } .ws-dial-open > div { flex: 1; min-inline-size: 0; } .ws-dial-open p { max-inline-size: 56ch; font-size: var(--sys-text-lg); line-height: 1.5; text-wrap: pretty; }
+  .ws-dial-scan { flex: none; display: grid; justify-items: center; gap: 6px; padding-inline-start: 24px; border-inline-start: 1px solid var(--sys-line); } .ws-dial-scan svg { inline-size: 88px; block-size: 88px; padding: 6px; box-sizing: border-box; background: white; color: black; fill: black; border-radius: var(--sys-radius-field); box-shadow: 0 0 0 1px var(--sys-line); } .ws-dial-scan figcaption { max-inline-size: 108px; color: var(--sys-ink-muted); font-size: var(--sys-text-xs); line-height: 1.3; text-align: center; }
+  .ws-dial > footer { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 16px 28px; border-block-start: 1px solid var(--sys-line); } .ws-dial > footer > .ws-dial-ring { min-block-size: 44px; padding-inline: 22px; font-weight: var(--sys-weight-display); } .ws-dial > footer > button:last-child:not(:first-child) { margin-inline-start: auto; } .ws-dial-ring { font-variant-numeric: tabular-nums; }
+  .ws-dial-how { display: grid; gap: 14px; padding: 20px 28px 24px; } .ws-dial-how h3 { margin-block-end: 0; } .ws-dial-how footer, .ws-dial-came footer { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .ws-dial-sum .ws-buy-money { display: grid; gap: 8px; } .ws-dial-sum label { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+  .ws-dial-came { display: grid; gap: 18px; padding: 20px 28px 24px; } .ws-dial-came h3 { margin-block-end: -10px; }
+  .ws-dial-empty { margin-block-start: -8px; color: var(--sys-crit-ink); font-size: var(--sys-text-sm); }
+  .ws-dial-came fieldset { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-inline-size: 0; margin: 0; padding: 0; border: 0; } .ws-dial-came legend { margin-block-end: 8px; padding: 0; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); } .ws-dial-came fieldset > :not(button, legend) { inline-size: auto; }
+  .ws-dial-came fieldset button { min-block-size: 40px; padding: 0 14px; border: 1px solid var(--sys-line); border-radius: var(--sys-radius-control); background: none; color: var(--sys-ink); font: inherit; font-size: var(--sys-text-sm); cursor: pointer; } .ws-dial-came fieldset button[aria-pressed='true'] { border-color: var(--sys-action); background: color-mix(in oklab, var(--sys-action) 9%, var(--sys-surface)); color: var(--sys-action-ink); font-weight: var(--sys-weight-display); }
+
+  .ws-dials aside { display: grid; gap: 28px; min-inline-size: 0; } .ws-dials aside h2 { margin-block-end: 8px; font-size: var(--sys-text-sm); font-weight: var(--sys-weight-strong); color: var(--sys-ink-muted); }
+  .ws-dials aside ul { margin: 0; padding: 0; border-block-start: 1px solid var(--sys-line); list-style: none; } .ws-dials aside li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-block-size: calc(60px * var(--sys-air, 1)); border-block-end: 1px solid var(--sys-line); } .ws-dials aside li > a { flex: 1; min-inline-size: 0; margin-inline: -10px; padding: 9px 10px; border-radius: var(--sys-radius-field); color: inherit; text-decoration: none; transition: background-color 140ms var(--sys-ease-out); } .ws-dials aside li > a:hover { background: var(--sys-surface-hover); }
+  .ws-dials aside time { flex: none; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); font-variant-numeric: tabular-nums; }
+
+  .ws-dial-list { display: grid; gap: 2px; min-inline-size: 240px; margin: 0; padding: 0; list-style: none; } .ws-dial-list :is(button, label) { box-sizing: border-box; inline-size: 100%; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-block-size: 44px; padding: 0 12px; border: 0; border-radius: var(--sys-radius-control); background: none; color: var(--sys-ink); font: inherit; font-size: var(--sys-text-md); cursor: pointer; } .ws-dial-list button:hover { background: var(--sys-surface-sunken); }
+  .ws-dial-list small { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); } .ws-dial-list input { border: 0; background: none; color: inherit; font: inherit; font-size: 16px; }
+
+  @media (max-width: 1000px) { .ws-dials-in { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 520px) {
+    .ws-dials-in { margin-block-start: 16px !important; gap: 28px; }
+    .ws-dial > header { gap: 14px; padding: 18px 18px 12px; } .ws-dial h2 { font-size: var(--sys-text-xl); }
+    .ws-dial-says { padding: 0 18px 14px; font-size: var(--sys-text-md); } .ws-dial blockquote { padding: 0 18px 14px; font-size: var(--sys-text-md); }
+    .ws-dial dl > div { grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 10px 18px; font-size: var(--sys-text-sm); }
+    .ws-dial dt { font-size: var(--sys-text-xs); }
+    .ws-dial-open { padding: 14px 18px; } .ws-dial-open p { font-size: var(--sys-text-md); } .ws-dial-scan { display: none; }
+    .ws-dial > footer { padding: 12px 18px; gap: 8px; } .ws-dial > footer > * { min-block-size: 46px; } .ws-dial > footer > :first-child { flex: 1 0 100%; } .ws-dial > footer > :not(:first-child) { flex: 1; margin-inline-start: 0 !important; }
+    .ws-dial-how, .ws-dial-came { padding: 16px 18px 18px; } .ws-dial-came fieldset button { min-block-size: 44px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .ws-dial { animation: none; } .ws-dials aside li > a { transition: none; } }
+}

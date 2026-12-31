@@ -1,0 +1,355 @@
+/* origin: siso build
+   Styles for the Crew character family: palette tokens scoped per component so data-look themes apply cleanly. */
+@layer kit {
+  .cr {
+    --cr-action: var(--sys-action);
+    --cr-mark: var(--sys-action-mark, var(--sys-action));
+    --cr-gold: var(--metal-gold, light-dark(color-mix(in oklab, var(--sys-warn) 58%, oklch(0.86 0.14 86)), var(--sys-spark-light, var(--sys-warn))));
+    --cr-gold-deep: color-mix(in oklab, var(--cr-gold) 70%, var(--sys-shade));
+    --cr-gold-soft: color-mix(in oklab, var(--cr-gold) 32%, var(--sys-surface));
+    --cr-main: var(--cr-action);
+    --cr-deep: color-mix(in oklab, var(--cr-mark) 72%, var(--sys-shade));
+    --cr-soft: color-mix(in oklab, var(--cr-mark) 38%, var(--sys-surface));
+    --cr-tint: color-mix(in oklab, var(--cr-mark) 15%, var(--sys-surface));
+    --cr-paper: light-dark(color-mix(in oklab, var(--sys-sheen) 94%, var(--cr-gold) 6%), color-mix(in oklab, var(--sys-sheen) 82%, var(--sys-surface) 18%));
+    --cr-paper-shade: light-dark(color-mix(in oklab, var(--cr-paper) 88%, var(--cr-deep) 12%), color-mix(in oklab, var(--cr-paper) 82%, var(--cr-deep) 18%));
+    --cr-paper-line: color-mix(in oklab, var(--cr-deep) 34%, var(--sys-ink-muted));
+    --cr-smock-rim: light-dark(color-mix(in oklab, var(--cr-deep) 18%, transparent), color-mix(in oklab, var(--sys-sheen) 12%, transparent));
+    /* Ceramic bisque head stays warm and light in both light and dark modes so figurines never invert to silhouettes. */
+    --cr-face: light-dark(color-mix(in oklab, var(--sys-sheen) 88%, var(--cr-gold) 12%), color-mix(in oklab, var(--sys-sheen) 78%, var(--cr-gold) 16%));
+    --cr-face-shade: light-dark(color-mix(in oklab, var(--cr-face) 80%, var(--cr-deep) 16%), color-mix(in oklab, var(--cr-face) 72%, var(--cr-deep) 24%));
+    --cr-eye: color-mix(in oklab, var(--sys-shade) 84%, var(--cr-deep) 16%);
+    --cr-shadow: light-dark(color-mix(in oklab, var(--cr-deep) 16%, transparent), color-mix(in oklab, var(--sys-shade) 38%, transparent));
+    --cr-ok: var(--sys-ok);
+    --cr-warn: var(--sys-warn);
+    --cr-crit: var(--sys-crit);
+    --cr-on-ok: var(--sys-surface);
+    --cr-on-crit: var(--sys-surface);
+    --cr-delay: 0s;
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    line-height: 0;
+    vertical-align: middle;
+  }
+
+  /* Colour share tokens: each role shifts emphasis among action hue, soft tint, deep tone, linen, and gold. */
+  .cr[data-share='main'] {
+    --cr-smock-a: color-mix(in oklab, var(--cr-main) 84%, var(--sys-sheen));
+    --cr-smock-b: var(--cr-main);
+    --cr-smock-c: var(--cr-deep);
+    --cr-hat-a: color-mix(in oklab, var(--cr-deep) 82%, var(--sys-sheen));
+    --cr-hat-b: var(--cr-deep);
+  }
+  .cr[data-share='soft'] {
+    --cr-smock-a: color-mix(in oklab, var(--cr-soft) 86%, var(--sys-sheen));
+    --cr-smock-b: var(--cr-soft);
+    --cr-smock-c: color-mix(in oklab, var(--cr-main) 78%, var(--cr-soft));
+    --cr-hat-a: color-mix(in oklab, var(--cr-main) 84%, var(--sys-sheen));
+    --cr-hat-b: var(--cr-deep);
+  }
+  .cr[data-share='deep'] {
+    --cr-smock-a: color-mix(in oklab, var(--cr-deep) 82%, var(--cr-main));
+    --cr-smock-b: var(--cr-deep);
+    --cr-smock-c: color-mix(in oklab, var(--cr-deep) 74%, var(--sys-shade));
+    --cr-hat-a: color-mix(in oklab, var(--cr-main) 88%, var(--sys-sheen));
+    --cr-hat-b: var(--cr-deep);
+  }
+  .cr[data-share='paper'] {
+    --cr-smock-a: var(--cr-paper);
+    --cr-smock-b: color-mix(in oklab, var(--cr-paper) 90%, var(--cr-tint));
+    --cr-smock-c: color-mix(in oklab, var(--cr-soft) 72%, var(--cr-paper));
+    --cr-hat-a: color-mix(in oklab, var(--cr-main) 84%, var(--sys-sheen));
+    --cr-hat-b: var(--cr-deep);
+  }
+  .cr[data-share='gold'] {
+    --cr-smock-a: color-mix(in oklab, var(--cr-gold) 82%, var(--sys-sheen));
+    --cr-smock-b: var(--cr-gold);
+    --cr-smock-c: var(--cr-gold-deep);
+    --cr-hat-a: color-mix(in oklab, var(--cr-deep) 82%, var(--sys-sheen));
+    --cr-hat-b: var(--cr-deep);
+  }
+
+  .cr-svg {
+    display: block;
+    overflow: visible;
+  }
+
+  /* Round bust avatar framing for 24 to 40 px. */
+  .cr[data-bust] {
+    border-radius: 999px;
+    background: radial-gradient(circle at 32% 24%, color-mix(in oklab, var(--cr-tint) 65%, var(--sys-surface)), var(--cr-tint));
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--cr-deep) 14%, var(--sys-line));
+  }
+  .cr[data-bust] > .cr-svg {
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .cr-bust-dot {
+    position: absolute;
+    inset-block-end: -1px;
+    inset-inline-end: -1px;
+    inline-size: round(30%, 2px);
+    block-size: round(30%, 2px);
+    min-inline-size: 7px;
+    min-block-size: 7px;
+    border-radius: 999px;
+    border: 1.5px solid var(--sys-surface);
+    background: var(--cr-main);
+    box-sizing: border-box;
+    transition: transform 280ms var(--sys-ease-spring), opacity 240ms var(--sys-ease-out);
+  }
+  .cr[data-state='resting'] .cr-bust-dot { opacity: 0; transform: scale(0.4); }
+  .cr[data-state='listening'] .cr-bust-dot { background: var(--cr-main); }
+  .cr[data-state='thinking'] .cr-bust-dot { background: var(--cr-soft); }
+  .cr[data-state='working'] .cr-bust-dot { background: var(--cr-main); }
+  .cr[data-state='asking'] .cr-bust-dot { background: var(--cr-gold); }
+  .cr[data-state='done'] .cr-bust-dot { background: var(--cr-ok); }
+  .cr[data-state='stuck'] .cr-bust-dot { background: var(--cr-crit); }
+
+  /* CrewLine: several figurines side by side as "who is at work now". */
+  .cr-line {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2px;
+    line-height: 0;
+  }
+  .cr-line[data-bust] {
+    gap: 0;
+  }
+  .cr-line[data-bust] > .cr:not(:first-child) {
+    margin-inline-start: -6px;
+  }
+  .cr-line[data-bust] > .cr {
+    box-shadow: 0 0 0 2px var(--sys-surface), inset 0 0 0 1px color-mix(in oklab, var(--cr-deep) 14%, var(--sys-line));
+  }
+
+  /* Smooth state transitions on transform and opacity only. */
+  .cr-figure {
+    transform-origin: 48px 101px;
+    transition: transform 420ms var(--sys-ease-out);
+  }
+  .cr-head {
+    transform-origin: 48px 48px;
+    transition: transform 420ms var(--sys-ease-out);
+  }
+  .cr-eyes {
+    transform-origin: 48px 39px;
+    transition: transform 320ms var(--sys-ease-out), opacity 220ms var(--sys-ease-out);
+  }
+  .cr-tool {
+    transform-origin: 68px 72px;
+    transition: transform 380ms var(--sys-ease-out), opacity 260ms var(--sys-ease-out);
+  }
+  .cr-shadow {
+    transform-origin: 48px 102px;
+    transition: transform 420ms var(--sys-ease-out), opacity 320ms var(--sys-ease-out);
+  }
+  .cr-card {
+    transform-origin: 24px 72px;
+    opacity: 0;
+    transform: translate(4px, 14px) rotate(6deg) scale(0.75);
+    transition: transform 420ms var(--sys-ease-spring), opacity 260ms var(--sys-ease-out);
+  }
+  .cr-cue-listen,
+  .cr-cue-think,
+  .cr-cue-work,
+  .cr-cue-done,
+  .cr-cue-stuck {
+    opacity: 0;
+    transform-origin: 79px 17px;
+    transform: scale(0.6) translateY(4px);
+    transition: transform 360ms var(--sys-ease-spring), opacity 240ms var(--sys-ease-out);
+  }
+  .cr-cue-listen { transform-origin: 75px 35px; }
+  .cr-cue-think { transform-origin: 72px 18px; }
+  .cr-cue-work { transform-origin: 80px 43.5px; }
+
+  /* State poses (static + final state under reduced motion). */
+  .cr[data-state='listening'] .cr-head { transform: rotate(4deg) translate(1px, 0.5px); }
+  .cr[data-state='listening'] .cr-eyes { transform: translate(1.8px, -0.4px); }
+  .cr[data-state='listening'] .cr-cue-listen { opacity: 1; transform: none; }
+
+  .cr[data-state='thinking'] .cr-head { transform: rotate(-6deg) translate(-1px, -0.5px); }
+  .cr[data-state='thinking'] .cr-eyes { transform: translate(-1px, -2px); }
+  .cr[data-state='thinking'] .cr-cue-think { opacity: 1; transform: none; }
+
+  .cr[data-state='working'] .cr-head { transform: rotate(3deg) translate(1px, 1.5px); }
+  .cr[data-state='working'] .cr-eyes { transform: translate(1.6px, 1.1px); }
+  .cr[data-state='working'] .cr-tool { transform: translate(2.5px, -5.5px) rotate(-9deg) scale(1.06); }
+  .cr[data-state='working'] .cr-cue-work { opacity: 1; transform: none; }
+
+  .cr[data-state='asking'] .cr-head { transform: rotate(-3.5deg); }
+  .cr[data-state='asking'] .cr-eyes { transform: translate(-1.6px, -0.3px); }
+  .cr[data-state='asking'] .cr-card { opacity: 1; transform: translate(0, 0) rotate(-6deg) scale(1); }
+
+  .cr[data-state='done'] .cr-figure { transform: translateY(-2px); }
+  .cr[data-state='done'] .cr-eyes { transform: scaleY(0.55); }
+  .cr[data-state='done'] .cr-cue-done { opacity: 1; transform: none; }
+  .cr[data-state='done'] .cr-shadow { transform: scaleX(0.92); opacity: 0.72; }
+
+  .cr[data-state='stuck'] .cr-head { transform: rotate(7.5deg) translate(1px, 1px); }
+  .cr[data-state='stuck'] .cr-eyes { transform: translate(0.5px, -0.8px); }
+  .cr[data-state='stuck'] .cr-cue-stuck { opacity: 1; transform: none; }
+
+  /* Subtle living motion when user allows motion. */
+  @media (prefers-reduced-motion: no-preference) {
+    /* Resting: completely still except for a quiet breath every 6 seconds. */
+    .cr[data-state='resting'] .cr-figure {
+      animation: cr-breathe 6s ease-in-out var(--cr-delay) infinite;
+    }
+
+    .cr[data-state='listening'] .cr-arc-1 {
+      animation: cr-arc 1.8s ease-in-out var(--cr-delay) infinite;
+    }
+    .cr[data-state='listening'] .cr-arc-2 {
+      animation: cr-arc 1.8s ease-in-out calc(var(--cr-delay) + 0.35s) infinite;
+    }
+    .cr[data-state='listening'] .cr-figure {
+      animation: cr-listen-lean 3.2s ease-in-out var(--cr-delay) infinite;
+    }
+
+    .cr[data-state='thinking'] .cr-head {
+      animation: cr-think-nod 3.6s ease-in-out var(--cr-delay) infinite;
+    }
+    .cr[data-state='thinking'] .cr-tdot-1 { animation: cr-tdot 1.8s ease-in-out var(--cr-delay) infinite; }
+    .cr[data-state='thinking'] .cr-tdot-2 { animation: cr-tdot 1.8s ease-in-out calc(var(--cr-delay) + 0.25s) infinite; }
+    .cr[data-state='thinking'] .cr-tdot-3 { animation: cr-tdot 1.8s ease-in-out calc(var(--cr-delay) + 0.5s) infinite; }
+
+    /* Working: calm slow breathing plus each role's own tool loop. */
+    .cr[data-state='working'] .cr-figure {
+      animation: cr-work-sway 2.8s ease-in-out var(--cr-delay) infinite;
+    }
+    .cr[data-state='working'] .cr-cue-work {
+      animation: cr-spark 2.2s ease-in-out var(--cr-delay) infinite;
+    }
+    .cr[data-state='working'][data-motion='bob'] .cr-tool { animation: cr-tool-bob 2.2s ease-in-out var(--cr-delay) infinite; }
+    .cr[data-state='working'][data-motion='tilt'] .cr-tool { animation: cr-tool-tilt 2.6s ease-in-out var(--cr-delay) infinite; }
+    .cr[data-state='working'][data-motion='wave'] .cr-tool { animation: cr-tool-wave 2.4s ease-in-out var(--cr-delay) infinite; }
+    .cr[data-state='working'][data-motion='scan'] .cr-tool { animation: cr-tool-scan 2.8s ease-in-out var(--cr-delay) infinite; }
+    .cr[data-state='working'][data-motion='write'] .cr-tool { animation: cr-tool-write 1.9s ease-in-out var(--cr-delay) infinite; }
+    .cr[data-state='working'][data-motion='stamp'] .cr-tool { animation: cr-tool-stamp 2.4s ease-in-out var(--cr-delay) infinite; }
+    .cr[data-state='working'][data-motion='tick'] .cr-tool { animation: cr-tool-tick 2s ease-in-out var(--cr-delay) infinite; }
+
+    /* Asking: card gently beckons. */
+    .cr[data-state='asking'] .cr-card {
+      animation: cr-card-beckon 3s ease-in-out var(--cr-delay) infinite;
+    }
+    .cr[data-state='asking'] .cr-bust-dot {
+      animation: cr-dot-pulse 2.2s ease-in-out var(--cr-delay) infinite;
+    }
+
+    /* Done: quiet single settle pulse when badge lands, then serene rest. */
+    .cr[data-state='done'] .cr-figure {
+      animation: cr-done-lift 650ms var(--sys-ease-spring) both;
+    }
+    .cr[data-state='done'] .cr-check-line {
+      stroke-dasharray: 20;
+      stroke-dashoffset: 0;
+      animation: cr-draw-check 480ms var(--sys-ease-out) 120ms both;
+    }
+
+    /* Stuck: gentle uneasy rock asking for help. */
+    .cr[data-state='stuck'] .cr-figure {
+      animation: cr-stuck-rock 3.4s ease-in-out var(--cr-delay) infinite;
+    }
+    .cr[data-state='stuck'] .cr-cue-stuck {
+      animation: cr-dot-pulse 2s ease-in-out var(--cr-delay) infinite;
+    }
+  }
+
+  @keyframes cr-breathe {
+    0%, 72%, 100% { transform: scaleY(1) translateY(0); }
+    84% { transform: scaleY(1.022) translateY(-1px); }
+    92% { transform: scaleY(0.996) translateY(0.2px); }
+  }
+  @keyframes cr-listen-lean {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-1px) rotate(1.2deg); }
+  }
+  @keyframes cr-arc {
+    0%, 100% { opacity: 0.25; transform: scale(0.9); }
+    50% { opacity: 0.95; transform: scale(1.06); }
+  }
+  @keyframes cr-think-nod {
+    0%, 100% { transform: rotate(-6deg) translate(-1px, -0.5px); }
+    50% { transform: rotate(-2deg) translate(0, -1.6px); }
+  }
+  @keyframes cr-tdot {
+    0%, 100% { opacity: 0.28; transform: translateY(1px); }
+    45% { opacity: 1; transform: translateY(-2.2px); }
+  }
+  @keyframes cr-work-sway {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-1.4px); }
+  }
+  @keyframes cr-spark {
+    0%, 100% { opacity: 0.45; transform: scale(0.86) rotate(0deg); }
+    50% { opacity: 1; transform: scale(1.1) rotate(12deg); }
+  }
+  @keyframes cr-tool-bob {
+    0%, 100% { transform: translate(2px, -4px) rotate(-6deg) scale(1.05); }
+    50% { transform: translate(2.5px, -9px) rotate(-12deg) scale(1.07); }
+  }
+  @keyframes cr-tool-tilt {
+    0%, 100% { transform: translate(1.5px, -4px) rotate(-10deg) scale(1.05); }
+    50% { transform: translate(3px, -7px) rotate(6deg) scale(1.06); }
+  }
+  @keyframes cr-tool-wave {
+    0%, 100% { transform: translate(1.5px, -4px) rotate(-13deg) scale(1.05); }
+    50% { transform: translate(3px, -8.5px) rotate(8deg) scale(1.07); }
+  }
+  @keyframes cr-tool-scan {
+    0%, 100% { transform: translate(0, -3px) rotate(-14deg) scale(1.05); }
+    50% { transform: translate(5px, -9.5px) rotate(6deg) scale(1.08); }
+  }
+  @keyframes cr-tool-write {
+    0%, 100% { transform: translate(1px, -3.5px) rotate(-10deg) scale(1.05); }
+    25% { transform: translate(4.5px, -6px) rotate(2deg) scale(1.06); }
+    55% { transform: translate(1.5px, -8px) rotate(-5deg) scale(1.06); }
+    80% { transform: translate(4px, -5px) rotate(1deg) scale(1.05); }
+  }
+  @keyframes cr-tool-stamp {
+    0%, 60%, 100% { transform: translate(2px, -7px) rotate(-9deg) scale(1.05); }
+    25% { transform: translate(2px, -1px) rotate(0deg) scale(1.05); }
+    40% { transform: translate(2px, -8.5px) rotate(-11deg) scale(1.07); }
+  }
+  @keyframes cr-tool-tick {
+    0%, 100% { transform: translate(2px, -5px) rotate(-11deg) scale(1.04); }
+    50% { transform: translate(2.5px, -6px) rotate(4deg) scale(1.09); }
+  }
+  @keyframes cr-card-beckon {
+    0%, 100% { transform: translate(0, 0) rotate(-6deg) scale(1); }
+    50% { transform: translate(-1.5px, -3.5px) rotate(-10deg) scale(1.02); }
+  }
+  @keyframes cr-done-lift {
+    0% { transform: translateY(0); }
+    45% { transform: translateY(-5px) scaleY(1.03); }
+    100% { transform: translateY(-2px); }
+  }
+  @keyframes cr-draw-check {
+    from { stroke-dashoffset: 20; }
+    to { stroke-dashoffset: 0; }
+  }
+  @keyframes cr-stuck-rock {
+    0%, 100% { transform: rotate(0deg); }
+    28% { transform: rotate(2.6deg); }
+    72% { transform: rotate(-2.2deg); }
+  }
+  @keyframes cr-dot-pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.72; transform: scale(0.92); }
+  }
+
+  /* Respect calm-motion preferences: no animations or transitions, show the clear finished state. */
+  @media (prefers-reduced-motion: reduce) {
+    .cr,
+    .cr *,
+    .cr *::before,
+    .cr *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}

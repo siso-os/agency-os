@@ -1,0 +1,5 @@
+/* origin: siso build. Who has it today, and the switch; under the lists the rule of the house. */
+@layer app {
+  .fm-from { display: grid; justify-items: start; gap: 10px; } .fm-from p { margin: 0; } .fm-from b { font-weight: var(--sys-weight-display); } .fm-from small { display: block; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); line-height: 1.5; }
+  .fm-rule { display: flex; align-items: center; gap: 24px; margin-block-start: 28px; padding-block: 16px; border-block-start: 1px solid var(--sys-line-faint); } .fm-rule > span { flex: 1; min-inline-size: 0; max-inline-size: 68ch; } .fm-rule > :last-child { margin-inline-start: auto; } .fm-rule b { display: block; font-weight: var(--sys-weight-display); } .fm-rule small { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); line-height: 1.5; }
+}

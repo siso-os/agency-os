@@ -1,0 +1,10 @@
+/* origin: siso build. A figure typed over where it stands: in a sentence it is a word that can be pressed, in a table only its text until somebody goes there. */
+@layer app {
+  .ws-typed-fill { min-inline-size: 2ch; cursor: text; } .ws-typed-fill[data-figure] { text-align: center; font-variant-numeric: tabular-nums; }
+  .ws-typed { box-sizing: border-box; inline-size: 100%; min-inline-size: 0; block-size: 34px; margin: 0; padding: 0 8px; border: 1px solid transparent; border-radius: var(--sys-radius-control); background: none; color: inherit; font: inherit; text-overflow: ellipsis; }
+  .ws-typed[data-figure] { min-inline-size: 9ch; text-align: end; font-variant-numeric: tabular-nums; } .ws-typed::placeholder { color: var(--sys-ink-muted); }
+  .ws-typed:hover { border-color: var(--sys-line-strong); } .ws-typed:focus { border-color: var(--sys-focus); outline: 2px solid var(--sys-focus); outline-offset: -1px; background: var(--sys-surface); text-overflow: clip; }
+  @media (max-width: 767.98px) { .ws-typed { block-size: 44px; border-color: var(--sys-line); font-size: 16px; } 
+    /* 44 px to the finger, as high as the words beside it to the eye */
+    input.ws-typed-fill { block-size: 44px; margin-block: -7px; border-block: 7px solid transparent; border-radius: var(--sys-radius-control)/calc(var(--sys-radius-control) + 7px); background-clip: padding-box; } }
+}

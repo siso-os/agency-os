@@ -1,0 +1,12 @@
+{
+  "id": "ui/i18n",
+  "name": "Languages",
+  "what": "The page's language: Vietnamese or English, picked per person, and a way to add your own words.",
+  "door": ["charts.ts", "i18n.ts", "kit.ts", "provider.tsx"],
+  "needs": ["ui/arc", "ui/region"],
+  "versions": [
+    {"n":1,"on":"2026-11-15","what":"Every word of the kit in Vietnamese and English","at":"56322e9c4a1","seal":"cfcf4600fd4d6e99"},
+    {"n":2,"on":"2026-12-08","what":"English where nobody chose, and room for an app's own words","at":"1e53fca1af6","seal":"81ded9e479597f72"},
+    {"n":3,"on":"2026-12-24","what":"Words of a chart come only with a chart","why":"So a first page carries less","at":"d8ae0227af1","seal":"7e0f7b19fbc455dd"}
+  ]
+}

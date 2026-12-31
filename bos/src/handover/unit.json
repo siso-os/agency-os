@@ -1,0 +1,10 @@
+{
+  "id": "parts/handover",
+  "name": "Handover to AI",
+  "what": "What an AI may do, a trial run first, what waits for the owner, and a log of what was done.",
+  "door": ["catalogue.ts", "demos.tsx", "index.ts", "words.ts"],
+  "needs": ["parts/ai", "parts/art", "parts/charts", "parts/core", "parts/game", "parts/hooks", "ui/button", "ui/format", "ui/money", "ui/quantity", "ui/segmented-control", "ui/status-badge", "ui/switch"],
+  "versions": [
+    {"n":1,"on":"2026-12-23","what":"Limits, a trial run, a queue for the owner and a log","why":"So work can be handed over step by step","at":"c2721e9109e","seal":"2e7b53a092198d6b"}
+  ]
+}

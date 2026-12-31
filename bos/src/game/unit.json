@@ -1,0 +1,12 @@
+{
+  "id": "parts/game",
+  "name": "Game",
+  "what": "Points, levels, badges, quests, goals, streaks and boards, with fair rules underneath.",
+  "door": ["catalogue.ts", "demos.tsx", "index.ts", "words.ts"],
+  "needs": ["parts/art", "parts/core", "ui/button", "ui/format", "ui/i18n", "ui/region"],
+  "versions": [
+    {"n":1,"on":"2026-12-23","what":"An engine for points and levels, and the parts to show them","why":"To make good work visible","at":"29976ee4e99","seal":"68557cf9aa2d2a12"},
+    {"n":2,"on":"2026-12-24","what":"Days in a row and what comes next can be used alone","why":"So a first page can show them without the whole game","at":"283288f5557","seal":"985dfecf200062b6"},
+    {"n":3,"on":"2026-12-25","what":"Add personal weekly rhythm and learned goal tracking; Called Agency OS in its words","seal":"988ef87885091b53"}
+  ]
+}

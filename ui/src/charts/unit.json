@@ -1,0 +1,10 @@
+{
+  "id": "ui/charts",
+  "name": "First charts",
+  "what": "The kit's first charts by kind. TrendPlot, BarsPlot, SharePlot and MixPlot are newer: take those first.",
+  "door": ["charts.css", "charts.tsx"],
+  "needs": ["ui/format", "ui/i18n", "ui/library"],
+  "versions": [
+    {"n":1,"on":"2026-11-15","what":"A few kinds of charts in the kit's colours","at":"31dd817aba9","seal":"473d119dc284bbf6"}
+  ]
+}

@@ -1,0 +1,31 @@
+/* origin: siso build. The kit owns the sheet, table, tabs and detail host. */
+@layer app {
+  .ws-accounts .ac-overview { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.4fr); gap:16px; align-items:center; margin:16px 0 20px }
+  .ws-accounts .ws-top { margin:0 }
+  .ac-glance { display:grid; grid-template-columns:1fr 1fr; gap:16px }
+  .ac-glance :is(a,button) { display:grid; justify-items:start; gap:4px; background:none; border:none; padding:0; text-align:start; font:inherit; color:inherit; text-decoration:none; cursor:pointer; min-height:44px }
+  .ac-glance span,.ac-off,.ac-one dt { color:var(--sys-ink-muted); font-size:var(--sys-text-sm) }
+  .ac-glance :is(button,a):hover { color:var(--sys-action-ink) }
+  .ac-request { display:flex; width:100%; gap:10px; align-items:center; min-height:44px; background:var(--sys-action-tint); color:var(--sys-action-ink); font:inherit; font-size:var(--sys-text-sm); padding:10px 12px; border:0; border-radius: var(--sys-radius-control); text-align:start; overflow-wrap:anywhere; margin:0 0 16px; cursor:pointer }
+  .ac-request svg { flex:none } .ac-request svg:last-child { margin-inline-start:auto }
+  .ac-index,.ac-one { display:grid; gap:16px; min-width:0 }
+  .ac-index > * { min-width:0 }
+  .ac-one dl,.ac-one dd { margin:0 }
+  .ac-one dl > div { display:flex; align-items:baseline; justify-content:space-between; gap:16px; padding:12px 0; border-bottom:1px solid var(--sys-line) }
+  .ac-one dd { text-align:end; overflow-wrap:anywhere }
+  .ac-one h2 { margin:0 0 8px; font-size:var(--sys-text-lg) }
+  .ac-one progress { display:block; width:100%; height:12px; accent-color:var(--sys-action); margin:10px 0 }
+  .ac-one progress::-webkit-progress-value { background:var(--sys-action) }
+  .ac-one progress::-moz-progress-bar { background:var(--sys-action) }
+  .ac-one progress::-webkit-progress-bar { background:var(--sys-surface-sunken) }
+  .ac-one canvas { display:block; width:100%; height:auto; margin:12px 0 }
+  .ac-buttons { display:flex; flex-wrap:wrap; align-items:center; gap:16px }
+  .ac-one :is(summary,button,a),.ac-go { min-height:44px; cursor:pointer }
+  .ac-one summary { padding:10px 0 }
+  .ac-one form { max-inline-size:360px; gap:14px; padding-block:6px 24px } .ac-one form > label,.ac-one form .ws-buy-money { display:grid; gap:6px; color:var(--sys-ink-muted); font-size:var(--sys-text-sm) } .ac-one form .ws-buy-money > label { font-weight:inherit }
+  .ac-one .ac-form.ac-form :is(input,select) { inline-size:100%; max-inline-size:none; min-block-size:44px; color:var(--sys-ink); font-size:var(--sys-text-md) }
+  @media (max-width: 810px) {
+    .ws-accounts .ac-overview { grid-template-columns:1fr; margin-block:10px 16px }
+    .ac-glance,.ac-request { font-size:var(--sys-text-sm) } .ac-one .ac-form.ac-form :is(input,select) { font-size:16px }
+  }
+}

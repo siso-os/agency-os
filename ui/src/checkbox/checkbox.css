@@ -1,0 +1,10 @@
+/* origin: siso build. The box beside its words. The box itself is drawn in css/material.css. */
+@layer kit {
+  .kit-check { display: inline-flex; align-items: flex-start; gap: 10px; min-block-size: 28px; padding-block: 4px; box-sizing: border-box; font-size: var(--sys-text-md); line-height: 20px; cursor: pointer; }
+  .kit-check > input { margin-block-start: 1px; }
+  .kit-check-words { display: grid; gap: 1px; font-weight: var(--sys-weight-strong); }
+  .kit-check-words small { font-weight: var(--sys-weight-body); font-size: var(--sys-text-sm); color: var(--sys-ink-muted); }
+  .kit-check:has(input:disabled) { cursor: not-allowed; color: var(--sys-ink-off); }
+  .kit-check:has(input:disabled) small { color: inherit; }
+  @media (max-width: 767.98px) { .kit-check { min-block-size: 44px; padding-block: 12px; } }
+}

@@ -1,0 +1,1852 @@
+{
+  "search": {
+    "realm": "search",
+    "best": [
+      {
+        "name": "Raycast",
+        "url": "https://manual.raycast.com/action-panel"
+      }
+    ],
+    "scores": {
+      "job": 6,
+      "speed": 8,
+      "hands": 7,
+      "states": 5,
+      "feel": 7,
+      "look": 7
+    },
+    "proof": {
+      "job": {
+        "text": "Our empty box can answer three pending items and Jot understands @names, but selecting a typed task closes Find before you can assign it (find.tsx, find-open.ts, mine/read.ts).",
+        "url": "https://linear.app/docs/assigning-issues"
+      },
+      "speed": {
+        "text": "We warm the index in idle slices and search locally before the 180 ms remote delay, but the previous search team saw 94–152 ms to open and an older prefix can still contribute hits (use-finds.ts, find.tsx).",
+        "url": "https://support.apple.com/guide/mac-help/search-with-spotlight-on-mac-mchlp1008/mac"
+      },
+      "hands": {
+        "text": "We support a combobox, active descendant, composition, arrows, voice and a low phone field, but typed rows lack secondary keys and the phone hides the action footer (arc.tsx, command.module.css).",
+        "url": "https://support.apple.com/guide/mac-help/search-with-spotlight-on-mac-mchlp1008/mac"
+      },
+      "states": {
+        "text": "Vietnamese folding, numeric precision, empty art, dark mode and microphone errors work in code, but a rejected request becomes zero hits and empty copy can precede an answer (base/alike.ts, use-finds.ts, arc.tsx).",
+        "url": "https://manual.raycast.com/action-panel"
+      },
+      "feel": {
+        "text": "A 200 ms fold, 420 ms repeat guard and seven-second conditional Undo are strong for pending work, but typed results always dismiss the list (arc.tsx, find.tsx).",
+        "url": "https://manual.raycast.com/action-panel"
+      },
+      "look": {
+        "text": "Our desk image shows a highlighted name and one compressed detail line, while Raycast shows the selection beside the list and the phone sheet already has well-separated groups (ready/search/after/typed-ngu.png, look-phone-night.png and Raycast List.Item.Detail).",
+        "url": "https://developers.raycast.com/api-reference/user-interface/list"
+      }
+    },
+    "gap": {
+      "what": "Choose an assignee or change status without leaving the selected result.",
+      "from": "Raycast and Linear",
+      "url": "https://manual.raycast.com/action-panel"
+    },
+    "revision": "be4c179b1d444f15a2f81c32e15e5c8f48c80d8301fad3d70010d9becb6e5156",
+    "input": "ee250abf0359d0f5d7510c7a2586a66dfb2e769afc3d326e9e5343bc9158a006"
+  },
+  "page-talk": {
+    "realm": "chat",
+    "best": [
+      {
+        "name": "Slack",
+        "url": "https://slack.com/help/articles/226410907-View-all-your-unread-messages"
+      }
+    ],
+    "scores": {
+      "job": 7,
+      "speed": 7,
+      "hands": 5,
+      "states": 6,
+      "feel": 7,
+      "look": 7
+    },
+    "proof": {
+      "job": {
+        "text": "Slack leads on returning after a day away. Talk already has threads, room calls, task cards and scheduled send, but all.tsx only previews each room’s last top-level post and room-read.ts excludes replies.",
+        "url": "https://slack.com/help/articles/226410907-View-all-your-unread-messages"
+      },
+      "speed": {
+        "text": "Discord caches recent conversations offline. Talk writes text optimistically via rooms.ts and base/box.ts and indexes unread counts, but room.tsx sorts and renders the full room and write.tsx awaits every upload in turn.",
+        "url": "https://discord.com/blog/improving-our-mobile-experience"
+      },
+      "hands": {
+        "text": "iMessage lets one thumb quote a message. Talk respects Vietnamese IME and Shift+Enter, but workspace.css:240,293 hides the toolbar until hover or focus within the row and gives phone actions only 40 × 36 px.",
+        "url": "https://support.apple.com/guide/iphone/send-and-reply-to-messages-iph82fb73ba3/ios"
+      },
+      "states": {
+        "text": "Campfire isolates a failed attachment. Talk has translated empty, missing-room and upload errors, wraps long text and queues offline edits, but offers no pending photo or individual retry during selection. Dark was not pictured.",
+        "url": "https://once.com/campfire/changelog"
+      },
+      "feel": {
+        "text": "Slack lets a mistaken read be undone. Talk centers the first unread, preserves scroll, respects reduced motion and permits marking unread from a line, but offers no immediate undo for automatic reading.",
+        "url": "https://slack.com/help/articles/226410907-View-all-your-unread-messages"
+      },
+      "look": {
+        "text": "Slack’s channel picture keeps the reply count and thread compact. Talk’s phone badges scan well, but portraits mix artwork with photos and wide desktop lines leave little visual separation between successive posts.",
+        "url": "https://slack.com/help/articles/226410907-View-all-your-unread-messages"
+      }
+    },
+    "gap": {
+      "what": "Review unread messages across rooms, undo a clear and catch up on thread replies separately.",
+      "from": "Slack",
+      "url": "https://slack.com/help/articles/226410907-View-all-your-unread-messages"
+    },
+    "revision": "4ce596af6cb381c05e8f3a45d49ff1ed515d493143d6aafce92d7855a58ac30e",
+    "input": "ec2fcdffc7282f97301fd4ad2440561edebe596e339528d7c00a51125e9fe2fa"
+  },
+  "page-day": {
+    "realm": "tasks",
+    "best": [
+      {
+        "name": "Things 3",
+        "url": "https://culturedcode.com/things/support/articles/2803579/"
+      }
+    ],
+    "scores": {
+      "job": 7,
+      "speed": 8,
+      "hands": 6,
+      "states": 6,
+      "feel": 5,
+      "look": 5
+    },
+    "proof": {
+      "job": {
+        "text": "Things 3 separates when to work from when work is due. We already capture English and Vietnamese dates, people and repeats, but My Day’s Today menu normally rewrites the deadline (mine/work.ts, moveTo).",
+        "url": "https://culturedcode.com/things/support/articles/2803579/"
+      },
+      "speed": {
+        "text": "Against Todoist offline, base/box.ts applies edits immediately and queues writes, though mine/work.ts scans rows again for each parent and os.tsx initially renders an empty fallback for quick capture.",
+        "url": "https://www.todoist.com/help/todoist/features/use-task-quick-add-in-todoist-va4Lhpzz"
+      },
+      "hands": {
+        "text": "Sunsama has S for Today and a phone option to pin a time block. We have named 44 px phone targets, Alt+arrows and 360 ms touch drag but hide the hours grid at 900 px and below.",
+        "url": "https://help.sunsama.com/docs/usage-guides/keyboard-driven-actions/keyboard-shortcuts"
+      },
+      "states": {
+        "text": "Against Todoist’s offline indicator and editable date detection, we have bilingual empty and stale states plus shell errors, but recognized dates cannot be returned to title text in place and quick entry can load blank.",
+        "url": "https://www.todoist.com/help/todoist/features/use-task-quick-add-in-todoist-va4Lhpzz"
+      },
+      "feel": {
+        "text": "Against Sunsama’s completion haptic and Todoist’s repeat Undo, mine/mine.css scales the pressed tick for 140 ms, then the row vanishes and the toast calls global box.undo(), which pops the latest edit.",
+        "url": "https://help.sunsama.com/docs/usage-guides/keyboard-driven-actions/keyboard-shortcuts"
+      },
+      "look": {
+        "text": "The supplied day-phone.png has 4/4 beside 90 requests and no Today section in view. Things 3’s official iPhone Today picture shows a compact agenda and four tasks before Evening.",
+        "url": "https://culturedcode.com/things/support/articles/2803579/"
+      }
+    },
+    "gap": {
+      "what": "Plan a task for today without changing its shared deadline.",
+      "from": "Things 3",
+      "url": "https://culturedcode.com/things/support/articles/2803579/"
+    },
+    "revision": "e4ce8812bd12e636aa11ae896b010cf34155b51da1f1b3c6446889f3fa96312a",
+    "input": "db1e26f35286c49039daf07d1773b42a0b15c8da8e6085b1f72610a162cf912d"
+  },
+  "page-tables": {
+    "realm": "tables",
+    "best": [
+      {
+        "name": "Attio",
+        "url": "https://attio.com/help/reference/managing-your-data/records/create-and-view-records"
+      }
+    ],
+    "scores": {
+      "job": 7,
+      "speed": 6,
+      "hands": 7,
+      "states": 6,
+      "feel": 6,
+      "look": 7
+    },
+    "proof": {
+      "job": {
+        "text": "Attio reviews three records and returns in four presses versus six in Customers, and Tables’ full-page arrows use viewsOf(...)[0] even when a different view or search was open (tables/record.tsx:47).",
+        "url": "https://attio.com/help/reference/managing-your-data/records/create-and-view-records"
+      },
+      "speed": {
+        "text": "AG Grid drops distant rows, while our staff grid windows rows and Customers pages by 50 but the standard Goods list retains each 80-row batch and the phone staff list each 40-row batch, with no 10,000-row timing established.",
+        "url": "https://www.ag-grid.com/react-data-grid/dom-virtualisation/"
+      },
+      "hands": {
+        "text": "Excel keys work in the staff grid, with IME guards, a grid focus indicator and phone hold to select, but compared with Linear’s X and Shift+arrow selection, Goods and the shared list still tick individual rows or all.",
+        "url": "https://linear.app/docs/filters"
+      },
+      "states": {
+        "text": "Against Attio’s type restrictions, our kit handles refusals and retries, but staff paste counts conversion losses after writing and silently clips right-edge overflow and lines after 20,000 (tables/carry.ts:75–98).",
+        "url": "https://attio.com/help/reference/managing-your-data/records/create-and-view-records"
+      },
+      "feel": {
+        "text": "Notion keeps the list interactive while changing records, while here Space replaces the grid, although the phone swipe offers Undo where Airtable’s native mobile feature matrix lists none.",
+        "url": "https://www.notion.com/help/views-filters-and-sorts"
+      },
+      "look": {
+        "text": "Attio’s recruiting view puts rows directly below the controls, while Customers shows no Everybody records in either capture’s first viewport, though Goods pairs the thumbnail, name and availability clearly on a phone.",
+        "url": "https://attio.com/help/reference/managing-your-data/records/create-and-view-records"
+      }
+    },
+    "gap": {
+      "what": "Step through records in a resizable side pane without losing the current sort or filter.",
+      "from": "Attio",
+      "url": "https://attio.com/help/reference/managing-your-data/records/create-and-view-records"
+    },
+    "revision": "546d9b3d09103b263b49cfd47fea908ffaa50d7f0cd2d71ee39b7322633b1193",
+    "input": "c6fe0cb3bcd9412baa4cc99a406e0311ec117ddddb39727240bb996a7325e388"
+  },
+  "page-calendar": {
+    "realm": "calendar",
+    "best": [
+      {
+        "name": "Notion Calendar (Cron)",
+        "url": "https://www.notion.com/help/guides/getting-started-with-notion-calendar"
+      }
+    ],
+    "scores": {
+      "job": 7,
+      "speed": 8,
+      "hands": 6,
+      "states": 6,
+      "feel": 6,
+      "look": 5
+    },
+    "proof": {
+      "job": {
+        "text": "Google Calendar is the benchmark for group scheduling. Our Find a time intersects work hours, leave, rooms and existing events, but EventForm treats a whole sentence as the title and there is no join action.",
+        "url": "https://support.google.com/calendar/answer/6294878?hl=en&co=GENIE.Platform%3DDesktop"
+      },
+      "speed": {
+        "text": "Fantastical previews a new event while typing. Our Hours changes aim in memory and change.ts writes through box.together immediately, though use-dated.ts omits pending sources until they arrive. No latency was measured.",
+        "url": "https://flexibits.com/fantastical/help/adding-events-and-tasks"
+      },
+      "hands": {
+        "text": "Apple Calendar lets a thumb change the hour directly. We have 15-minute arrow nudges, Shift resizing and accessible Add buttons on the grid, but the phone switch omits Day and Agenda drops only on dates.",
+        "url": "https://support.apple.com/guide/iphone/create-and-edit-events-iph3d110f84/ios"
+      },
+      "states": {
+        "text": "Google Calendar reports offline sync and readiness. Our panel reports failed feeds in English and Vietnamese, yet the agenda can say Nothing while an optional source is pending. Dark mode was not pictured.",
+        "url": "https://support.google.com/calendar/answer/6294878?hl=en&co=GENIE.Platform%3DDesktop"
+      },
+      "feel": {
+        "text": "Google Calendar has direct moves and Z to undo. We have a held preview, Escape and global Ctrl/Command+Z, but an ordinary single move skips the Moved toast and phone users have no nearby Undo.",
+        "url": "https://support.google.com/calendar/answer/6294878?hl=en&co=GENIE.Platform%3DDesktop"
+      },
+      "look": {
+        "text": "Notion Calendar's week picture keeps the next event and two clocks visible. All-day content pushes our desktop hours to y≈480 of 850, and the phone picture shows seven task rows including one clipped, with no timed row visible.",
+        "url": "https://www.notion.com/help/guides/getting-started-with-notion-calendar"
+      }
+    },
+    "gap": {
+      "what": "Create an event from one line, with contact suggestions and a draggable draft.",
+      "from": "Fantastical",
+      "url": "https://flexibits.com/fantastical/help/adding-events-and-tasks"
+    },
+    "revision": "3b164b5fc2c603c18eb6ebfd467de390a5575f95119936987dfe34db16563ff3",
+    "input": "7f99a3c883d936eeb8b17028f544d801f7a67ad0c8137f2dd3193018894cbde2"
+  },
+  "page-inbox": {
+    "realm": "inbox",
+    "best": [
+      {
+        "name": "Linear Inbox",
+        "url": "https://linear.app/docs/inbox"
+      }
+    ],
+    "scores": {
+      "job": 6,
+      "speed": 8,
+      "hands": 6,
+      "states": 6,
+      "feel": 5,
+      "look": 6
+    },
+    "proof": {
+      "job": {
+        "text": "Front separates read from resolved. Our reply claims an unassigned conversation, but a failed turn can stay in Waiting for them, and bell News beyond 30 has no path in the panel.",
+        "url": "https://help.front.com/en/articles/2174"
+      },
+      "speed": {
+        "text": "Superhuman reports sub-32 ms rendering. Our Box applies edits locally and rolls back refusals, but each inbox Line filters and sorts turns, with no measured latency here.",
+        "url": "https://blog.superhuman.com/how-to-design-for-flow/"
+      },
+      "hands": {
+        "text": "Linear has keyboard and mobile list actions. We have J/K, arrows, R/N, E/H and named buttons, but phone customers must open a thread and linked news has no in-place read toggle.",
+        "url": "https://linear.app/docs/notifications"
+      },
+      "states": {
+        "text": "Linear keeps both priority groups reachable. Our bilingual bell has a skeleton, partial counts and stale protection, yet hides older News and can clear it. Dark and offline were inspected in source only.",
+        "url": "https://linear.app/docs/notifications"
+      },
+      "feel": {
+        "text": "Missive exposes Undo and swipes that track a finger. Home already gives a grace period and feedback, but bell reads bypass undo and customer Done advances without a visible reversal.",
+        "url": "https://missiveapp.com/docs/core-features/conversations/snoozing"
+      },
+      "look": {
+        "text": "Linear pairs distinct counts with short reasons. Our phone capture shows six equally full red bars, while Home and its bell agree on 90 needs and single out a safety issue on Home.",
+        "url": "https://linear.app/docs/notifications"
+      }
+    },
+    "gap": {
+      "what": "Recover earlier decisions about messages from first-time senders.",
+      "from": "HEY",
+      "url": "https://www.hey.com/features/the-screener/"
+    },
+    "revision": "484b76634ea13988e93b61af89bcc4db4a998c0cc9edc40dd5ef3e6f2cf1e3e9",
+    "input": "e26ed5e066fe354be92a22a70636f80b17580c58ef75144fa20ded09c2e2c9ec"
+  },
+  "page-docs": {
+    "realm": "docs",
+    "best": [
+      {
+        "name": "Apple Notes",
+        "url": "https://apps.apple.com/us/app/notes/id1110145109"
+      }
+    ],
+    "scores": {
+      "job": 7,
+      "speed": 8,
+      "hands": 5,
+      "states": 7,
+      "feel": 6,
+      "look": 5
+    },
+    "proof": {
+      "job": {
+        "text": "Against Notion, docs/editor.tsx:70–98 already offers nested pages, live tables, synced sections and @people, dates, pages, rows and values, but group sorting puts all matching live tables ahead of the basic /table grid.",
+        "url": "https://developers.notion.com/guides/data-apis/working-with-page-content"
+      },
+      "speed": {
+        "text": "Against Apple Notes, docs/keeping.ts defers writes 500 ms while use-editor.ts applies remote edits outside local undo, but docs/doc.tsx shows a six-line skeleton while loading the editor.",
+        "url": "https://apps.apple.com/us/app/notes/id1110145109"
+      },
+      "hands": {
+        "text": "Against Google Docs, the installed engine has Shift+Mod+ArrowUp/Down and the slash list scrolls to its selected option, but docs/editor.css:16–17 hides block handles at 860 px and below and sets a 42 px option minimum.",
+        "url": "https://support.google.com/docs/answer/65129?hl=en"
+      },
+      "states": {
+        "text": "Against Craft, editor.tsx and keeping.ts handle light/dark, Vietnamese composition, retries and refusal, but wall.tsx:45 silently truncates the list to 300 results.",
+        "url": "https://apps.apple.com/us/app/craft-write-docs-ai-edit/id1487937127"
+      },
+      "feel": {
+        "text": "Against Linear, docs/editor.tsx:57–62 forces an empty-line URL into a card, though beside.tsx offers one-click Keep both where Bear asks writers to reconcile versions manually.",
+        "url": "https://linear.app/docs/editor"
+      },
+      "look": {
+        "text": "Against Bear’s search screenshot the same three covers repeat on docs-desk.png and no search field is visible above the fold on docs-phone.png.",
+        "url": "https://bear.app/faq/images/search_1.jpeg"
+      }
+    },
+    "gap": {
+      "what": "Capture a private note in one press from anywhere in the workspace.",
+      "from": "Apple Notes",
+      "url": "https://apps.apple.com/us/app/notes/id1110145109"
+    },
+    "revision": "9db08b35591f96721175804ba5cf993027308e65496cbb5d1539777ffb3ac473",
+    "input": "0ba4d0cd426cceb1463a245df3b8b5c9dfd2d31e6557d2023ceac28cec6dd4ca"
+  },
+  "projects": {
+    "realm": "projects",
+    "best": [
+      {
+        "name": "Linear Projects & Initiatives",
+        "url": "https://linear.app/docs/initiative-and-project-updates"
+      }
+    ],
+    "scores": {
+      "job": 6,
+      "speed": 8,
+      "hands": 6,
+      "states": 5,
+      "feel": 6,
+      "look": 6
+    },
+    "proof": {
+      "job": {
+        "text": "Projects has boards and date bars, but a comment cannot carry a dated health update across both views as it can in Linear.",
+        "url": "https://linear.app/docs/initiative-and-project-updates"
+      },
+      "speed": {
+        "text": "Box applies changes before sending them and reverses refused edits, but tables/views.tsx mounts every visible card and date bar.",
+        "url": "https://linear.app/now/scaling-the-linear-sync-engine"
+      },
+      "hands": {
+        "text": "Cards support keyboard moves, a 240 ms touch hold and spoken updates, but timeline resizing still requires a pointer on the last 12 px.",
+        "url": "https://linear.app/docs/board-layout"
+      },
+      "states": {
+        "text": "The timeline drops undated projects and says “No rows yet” even when the projects exist and only their dates are missing.",
+        "url": "https://www.notion.com/help/use-pages-offline"
+      },
+      "feel": {
+        "text": "Board neighbours slide for 170 ms with reduced motion respected, but timeline changes lack an immediate Undo or date readout.",
+        "url": "https://support.atlassian.com/trello/docs/undoing-an-action-in-trello/"
+      },
+      "look": {
+        "text": "The Targets phone view shows four accounts with pace indicators while the Agreed work setup fills a screen, and neither shows the author, age and reason visible in Linear.",
+        "url": "https://webassets.linear.app/images/ornj730p/production/3a1609dc34b766530571d44ac4a2da30f825ae4d-3598x2700.png"
+      }
+    },
+    "gap": {
+      "what": "Show the latest health update and its author on every project card, with older updates together.",
+      "from": "Linear",
+      "url": "https://linear.app/docs/initiative-and-project-updates"
+    },
+    "revision": "9548e4fecfb4590b269f6df071f4f019ac300df82a9d2d338e342aac730f4509",
+    "input": "3a31dd42d944c77a48a2964c4e084670e0f24d9a9b7798950ab2e311032af9ff"
+  },
+  "buttons": {
+    "realm": "buttons",
+    "input": "5f653b1a82b5435afb16320a6574e8c13a6c36f4fd854d26eb8c6ec1df4d68df",
+    "best": [
+      {
+        "name": "Shopify Polaris",
+        "url": "https://shopify.dev/docs/api/app-home/latest/web-components/actions/button"
+      }
+    ],
+    "scores": {
+      "job": 8,
+      "speed": 8,
+      "hands": 8,
+      "states": 8,
+      "feel": 9,
+      "look": 7
+    },
+    "proof": {
+      "job": {
+        "text": "Button handles submit, ordinary actions, confirmation and undo, but links require a custom render element where Polaris accepts href directly.",
+        "url": "https://shopify.dev/docs/api/app-home/latest/web-components/actions/button"
+      },
+      "speed": {
+        "text": "Button calls act immediately and blocks a second promise while it runs, although an ordinary async onClick relies on its caller to prevent a repeat.",
+        "url": "https://shopify.dev/docs/api/app-home/latest/web-components/actions/button"
+      },
+      "hands": {
+        "text": "Every phone size grows to 44 px and a hold has a keyboard confirmation, while an icon-only button can still ship without an accessible name.",
+        "url": "https://shopify.dev/docs/api/app-home/latest/web-components/actions/button"
+      },
+      "states": {
+        "text": "Expired Undo failures no longer leave a retry label on a fresh approval, though pending approval still says “Saving…” in English.",
+        "url": "https://shopify.dev/docs/api/app-home/latest/web-components/actions/button"
+      },
+      "feel": {
+        "text": "A successful reversible act keeps Undo on the same control for eight seconds, and leaving the button cancels a pending 650 ms hold.",
+        "url": "https://shopify.dev/docs/api/app-home/latest/web-components/actions/button"
+      },
+      "look": {
+        "text": "Approve request stays 128.5 px across idle, saving, Undo and retry at 390 and 1280 px, but shorter actions can still grow to fit feedback.",
+        "url": "https://shopify.dev/docs/api/app-home/latest/web-components/actions/button"
+      }
+    },
+    "gap": {
+      "what": "A built-in full-width option for the main action on a narrow screen.",
+      "from": "Shopify Polaris",
+      "url": "https://shopify.dev/docs/api/app-home/latest/web-components/actions/button"
+    },
+    "revision": "5bbc35641350d2e49c072e168ee231dba2967320ec4e861780efdad24e0c2576"
+  },
+  "rating": {
+    "realm": "rating",
+    "best": [
+      {
+        "name": "Material UI",
+        "url": "https://mui.com/material-ui/react-rating/"
+      }
+    ],
+    "scores": {
+      "job": 7,
+      "speed": 9,
+      "hands": 4,
+      "states": 7,
+      "feel": 6,
+      "look": 6
+    },
+    "proof": {
+      "job": {
+        "text": "Rating rounds every input with Math.round, so a 3.5 average displays as four stars while Material UI supports half stars.",
+        "url": "https://mui.com/material-ui/react-rating/"
+      },
+      "speed": {
+        "text": "Hover changes local state and selection calls onChange directly, with no network wait in rating.tsx.",
+        "url": "https://mui.com/material-ui/react-rating/"
+      },
+      "hands": {
+        "text": "Arrow keys change the value relative to the focused star without moving focus, so two Right presses from star one both request two instead of advancing to three.",
+        "url": "https://mui.com/material-ui/react-rating/"
+      },
+      "states": {
+        "text": "BosFrame supplies loading and error states and translated labels, but the read-only display still exposes five disabled radios where Material UI announces one image.",
+        "url": "https://mui.com/material-ui/react-rating/"
+      },
+      "feel": {
+        "text": "Hover previews a different fill while the number beside it still describes the saved value, unlike Material UI’s matching hover label.",
+        "url": "https://mui.com/material-ui/react-rating/"
+      },
+      "look": {
+        "text": "The 44 px phone targets and tabular count stay legible, but the filled and outline stars cannot show the partial fill in Material UI’s precision example.",
+        "url": "https://mui.com/material-ui/react-rating/"
+      }
+    },
+    "gap": {
+      "what": "Half stars for averages and a hover label that follows the pointer.",
+      "from": "Material UI",
+      "url": "https://mui.com/material-ui/react-rating/"
+    },
+    "revision": "52c96e78356d607939ac83d626f4eb24d2e2f008a5c66dba0e1b8a7f920734f7",
+    "input": "4d6f3687dd962193bde4a2f1ab1e53008d8eea4ad89fe66d84f40ecae77af1f2"
+  },
+  "field": {
+    "realm": "field",
+    "input": "e1d23f8d184b94fc633488471998c72ff3a75efe8a3b92e4a9a63059cbb4e38c",
+    "best": [
+      {
+        "name": "Shopify Polaris",
+        "url": "https://shopify.dev/docs/api/app-home/latest/web-components/forms/text-field"
+      }
+    ],
+    "scores": {
+      "job": 8,
+      "speed": 9,
+      "hands": 8,
+      "states": 8,
+      "feel": 8,
+      "look": 8
+    },
+    "proof": {
+      "job": {
+        "text": "The frame labels any control and supplies required and optional words, while the enclosing form owns validation.",
+        "url": "https://shopify.dev/docs/api/app-home/latest/web-components/forms/text-field"
+      },
+      "speed": {
+        "text": "Messages render directly from the current error prop with no debounce or network request.",
+        "url": "https://shopify.dev/docs/api/app-home/latest/web-components/forms/text-field"
+      },
+      "hands": {
+        "text": "The focused input now describes just the correction and the message has an alert role, though speech was not tested on a device.",
+        "url": "https://shopify.dev/docs/api/app-home/latest/web-components/forms/text-field"
+      },
+      "states": {
+        "text": "The frame replaces its hint during an error, restores it on correction and wraps unbroken feedback in both themes.",
+        "url": "https://shopify.dev/docs/api/app-home/latest/web-components/forms/text-field"
+      },
+      "feel": {
+        "text": "Correcting the sample email leaves focus in the field and replaces the one-line error without adding a second line.",
+        "url": "https://shopify.dev/docs/api/app-home/latest/web-components/forms/text-field"
+      },
+      "look": {
+        "text": "Both themes retain a visible outline and written correction, while Polaris also tints the invalid input.",
+        "url": "https://shopify.dev/docs/api/app-home/latest/web-components/forms/text-field"
+      }
+    },
+    "gap": {
+      "what": "Polaris also tints an invalid input, while the kit relies on the outline and written message.",
+      "from": "Shopify Polaris",
+      "url": "https://shopify.dev/docs/api/app-home/latest/web-components/forms/text-field"
+    },
+    "revision": "4f6211d28d05204028db61c36eb06ed50ae3732daf4f5a837949391877dbff0a"
+  },
+  "data-table": {
+    "realm": "data-table",
+    "input": "59479d0bec43dcbfac58c135a572e54d6f45cf35f1cb2c2d416cf303c7be9824",
+    "best": [
+      {
+        "name": "Radix Themes",
+        "url": "https://www.radix-ui.com/themes/docs/components/table"
+      }
+    ],
+    "scores": {
+      "job": 9,
+      "speed": 8,
+      "hands": 8,
+      "states": 8,
+      "feel": 8,
+      "look": 8
+    },
+    "proof": {
+      "job": {
+        "text": "The base table supports sorting, filtering, paging and row actions, while a remote result needs a host to manage its pages.",
+        "url": "https://www.radix-ui.com/themes/docs/components/table"
+      },
+      "speed": {
+        "text": "Sorting the sample by hours reorders the loaded rows locally, while large lists require server paging.",
+        "url": "https://www.radix-ui.com/themes/docs/components/table"
+      },
+      "hands": {
+        "text": "Sort controls are native buttons with an aria-sort header and grow to 44 px on phones, where a separate header strip takes space.",
+        "url": "https://www.radix-ui.com/themes/docs/components/table"
+      },
+      "states": {
+        "text": "The table includes loading, empty, no-match, error and stale rows plus translated labels, but narrow views can omit lower-priority columns.",
+        "url": "https://www.radix-ui.com/themes/docs/components/table"
+      },
+      "feel": {
+        "text": "A single press sorts and updates the header arrow, while the previous direction needs another press to recover.",
+        "url": "https://www.radix-ui.com/themes/docs/components/table"
+      },
+      "look": {
+        "text": "The Hours heading and 8, 120 and 15 share a right edge at 1280 px, but the default phone layout repeats the unit on every row.",
+        "url": "https://www.radix-ui.com/themes/docs/components/table"
+      }
+    },
+    "gap": {
+      "what": "Keep short two-column lists on one line per item on phones when both columns fit.",
+      "from": "Radix Themes",
+      "url": "https://www.radix-ui.com/themes/docs/components/table"
+    },
+    "revision": "2a93b4676f07ff5ffcf8e21dbab33e10ebd02723c677090825f473888fb163f9"
+  },
+  "action-foot": {
+    "realm": "action-foot",
+    "input": "e91274e525d414e5b8f5d62e766228f33b59d1960352fb6ff1bf2abaf1fcce11",
+    "best": [
+      {
+        "name": "Shopify Polaris",
+        "url": "https://shopify.dev/docs/api/app-home/latest/web-components/layout-and-structure/page"
+      }
+    ],
+    "scores": {
+      "job": 8,
+      "speed": 8,
+      "hands": 8,
+      "states": 7,
+      "feel": 8,
+      "look": 7
+    },
+    "proof": {
+      "job": {
+        "text": "The footer combines an amount, note and actions but the page must order the buttons.",
+        "url": "https://shopify.dev/docs/api/app-home/latest/web-components/layout-and-structure/page"
+      },
+      "speed": {
+        "text": "Measured space prevents the fixed footer covering the last item.",
+        "url": "https://shopify.dev/docs/api/app-home/latest/web-components/layout-and-structure/page"
+      },
+      "hands": {
+        "text": "The footer stays within thumb reach and steps back when the keyboard appears.",
+        "url": "https://shopify.dev/docs/api/app-home/latest/web-components/layout-and-structure/page"
+      },
+      "states": {
+        "text": "Optional value and note can be absent, while pending and failure belong to the caller.",
+        "url": "https://shopify.dev/docs/api/app-home/latest/web-components/layout-and-structure/page"
+      },
+      "feel": {
+        "text": "The bar changes placement with the keyboard without losing its controls.",
+        "url": "https://shopify.dev/docs/api/app-home/latest/web-components/layout-and-structure/page"
+      },
+      "look": {
+        "text": "The figure stays separate from the action group but their hierarchy depends on the supplied buttons.",
+        "url": "https://shopify.dev/docs/api/app-home/latest/web-components/layout-and-structure/page"
+      }
+    },
+    "gap": {
+      "what": "Separate the primary action from the secondary actions in the API.",
+      "from": "Shopify Polaris",
+      "url": "https://shopify.dev/docs/api/app-home/latest/web-components/layout-and-structure/page"
+    },
+    "revision": "0b95adb2fcd0998dd8bc6c352c5a48b6e197ea07cb82c77fd46ac0731f16dcd6"
+  },
+  "base-switch": {
+    "realm": "base-switch",
+    "input": "13ccaf31a0fe7bcfbacc27cb1bf6f3a58dc4a639385011411bb66721acb007c7",
+    "best": [
+      {
+        "name": "Adobe Spectrum",
+        "url": "https://react-spectrum.adobe.com/react-spectrum/Switch.html"
+      }
+    ],
+    "scores": {
+      "job": 8,
+      "speed": 9,
+      "hands": 8,
+      "states": 8,
+      "feel": 8,
+      "look": 7
+    },
+    "proof": {
+      "job": {
+        "text": "The same activation that changed the managed preference before now leaves it checked while ordinary options remain editable.",
+        "url": "https://react-spectrum.adobe.com/react-spectrum/Switch.html"
+      },
+      "speed": {
+        "text": "The uncontrolled checkbox updates locally and the controlled one reports its next value immediately.",
+        "url": "https://react-spectrum.adobe.com/react-spectrum/Switch.html"
+      },
+      "hands": {
+        "text": "Read-only switches stay focusable with aria-readonly and the explanation is a description separate from the label.",
+        "url": "https://react-spectrum.adobe.com/react-spectrum/Switch.html"
+      },
+      "states": {
+        "text": "Read-only and aria-disabled suppress writes, while an enabled native checkbox can still reset with its form.",
+        "url": "https://react-spectrum.adobe.com/react-spectrum/Switch.html"
+      },
+      "feel": {
+        "text": "The managed thumb stays put on activation and editable controls retain immediate feedback.",
+        "url": "https://react-spectrum.adobe.com/react-spectrum/Switch.html"
+      },
+      "look": {
+        "text": "The managed value now stays visibly on after activation, although the track has no separate lock cue.",
+        "url": "https://react-spectrum.adobe.com/react-spectrum/Switch.html"
+      }
+    },
+    "gap": {
+      "what": "The managed switch still depends on explanatory words to look different from an editable one.",
+      "from": "Adobe Spectrum",
+      "url": "https://react-spectrum.adobe.com/react-spectrum/Switch.html"
+    },
+    "revision": "ef3f8f812c285fe65ca53718dc84d31bf9587e8999edd49f21a9a5349e2fe74d"
+  },
+  "chips": {
+    "realm": "chips",
+    "input": "fd7e71db7259016bb7fe0e16ced7ea5accbb053840cf575638c4f95c7842f20a",
+    "best": [
+      {
+        "name": "Radix Primitives",
+        "url": "https://www.radix-ui.com/primitives/docs/components/toggle-group"
+      }
+    ],
+    "scores": {
+      "job": 8,
+      "speed": 9,
+      "hands": 6,
+      "states": 8,
+      "feel": 7,
+      "look": 7
+    },
+    "proof": {
+      "job": {
+        "text": "The same group supports one choice, several choices and an all option.",
+        "url": "https://www.radix-ui.com/primitives/docs/components/toggle-group"
+      },
+      "speed": {
+        "text": "A press computes the next selection synchronously.",
+        "url": "https://www.radix-ui.com/primitives/docs/components/toggle-group"
+      },
+      "hands": {
+        "text": "Pressed states are named but each chip adds a separate tab stop.",
+        "url": "https://www.radix-ui.com/primitives/docs/components/toggle-group"
+      },
+      "states": {
+        "text": "Zero counts, disabled options and warning tones survive rendering.",
+        "url": "https://www.radix-ui.com/primitives/docs/components/toggle-group"
+      },
+      "feel": {
+        "text": "Pressing an active choice can clear it unless an explicit All is supplied.",
+        "url": "https://www.radix-ui.com/primitives/docs/components/toggle-group"
+      },
+      "look": {
+        "text": "Counts sit with their options but many choices consume several rows.",
+        "url": "https://www.radix-ui.com/primitives/docs/components/toggle-group"
+      }
+    },
+    "gap": {
+      "what": "Use one tab stop with roving arrow focus for related choices.",
+      "from": "Radix Primitives",
+      "url": "https://www.radix-ui.com/primitives/docs/components/toggle-group"
+    },
+    "revision": "5547b67c9b3cc395a596f6a2bb191250d90edab6a4c6b6df35b1ef74df7b99c0"
+  },
+  "confirm": {
+    "realm": "confirm",
+    "input": "db95df55ae20c07d5991733eb8c7df9074687fa67c29c65d2fb11128fdd14522",
+    "best": [
+      {
+        "name": "Radix Primitives",
+        "url": "https://www.radix-ui.com/primitives/docs/components/alert-dialog"
+      }
+    ],
+    "scores": {
+      "job": 9,
+      "speed": 9,
+      "hands": 7,
+      "states": 9,
+      "feel": 9,
+      "look": 8
+    },
+    "proof": {
+      "job": {
+        "text": "The dialog can require a reason or matching phrase before it confirms.",
+        "url": "https://www.radix-ui.com/primitives/docs/components/alert-dialog"
+      },
+      "speed": {
+        "text": "The busy state starts before the asynchronous confirmation returns.",
+        "url": "https://www.radix-ui.com/primitives/docs/components/alert-dialog"
+      },
+      "hands": {
+        "text": "Cancel and close are guarded during work but the primitive is an ordinary dialog.",
+        "url": "https://www.radix-ui.com/primitives/docs/components/alert-dialog"
+      },
+      "states": {
+        "text": "Rejected work shows an alert while the entered reason remains available.",
+        "url": "https://www.radix-ui.com/primitives/docs/components/alert-dialog"
+      },
+      "feel": {
+        "text": "The dialog closes only after success and ignores dismissal while busy.",
+        "url": "https://www.radix-ui.com/primitives/docs/components/alert-dialog"
+      },
+      "look": {
+        "text": "The danger icon and distinct confirmation separate the destructive action from Cancel.",
+        "url": "https://www.radix-ui.com/primitives/docs/components/alert-dialog"
+      }
+    },
+    "gap": {
+      "what": "Identify an irreversible decision as an alert dialog to assistive technology.",
+      "from": "Radix Primitives",
+      "url": "https://www.radix-ui.com/primitives/docs/components/alert-dialog"
+    },
+    "revision": "933d34d4307f881d9e77504ea43dac67c6efa831379b0ed97586438aefdea4ba"
+  },
+  "date": {
+    "realm": "date",
+    "input": "48430230cd0e97b5c87a3fbaaad91df5d29ee6f95600640042cc9980ce85bae3",
+    "best": [
+      {
+        "name": "Material UI",
+        "url": "https://mui.com/x/react-date-pickers/date-picker/"
+      }
+    ],
+    "scores": {
+      "job": 8,
+      "speed": 9,
+      "hands": 8,
+      "states": 7,
+      "feel": 8,
+      "look": 8
+    },
+    "proof": {
+      "job": {
+        "text": "The field accepts typed dates and calendar picking with min and max bounds.",
+        "url": "https://mui.com/x/react-date-pickers/date-picker/"
+      },
+      "speed": {
+        "text": "The date parser offers local interpretations as the user types.",
+        "url": "https://mui.com/x/react-date-pickers/date-picker/"
+      },
+      "hands": {
+        "text": "Keyboard navigation and an explicit label work without touching the calendar.",
+        "url": "https://mui.com/x/react-date-pickers/date-picker/"
+      },
+      "states": {
+        "text": "Disabled and error states are available but the DateField facade omits readOnly.",
+        "url": "https://mui.com/x/react-date-pickers/date-picker/"
+      },
+      "feel": {
+        "text": "Ambiguous dates can be resolved before accepting a value.",
+        "url": "https://mui.com/x/react-date-pickers/date-picker/"
+      },
+      "look": {
+        "text": "The compact date and calendar trigger fit together without showing the whole month.",
+        "url": "https://mui.com/x/react-date-pickers/date-picker/"
+      }
+    },
+    "gap": {
+      "what": "Expose a standard read-only mode on the labelled date field.",
+      "from": "Material UI",
+      "url": "https://mui.com/x/react-date-pickers/date-picker/"
+    },
+    "revision": "05bfc92e970a6af479d40bf27ccee44740d22c223b204a8f5ed94dbc3c8d4c78"
+  },
+  "dialog": {
+    "realm": "dialog",
+    "input": "90dab89461ee044a230cba866a351c549da65b8189a98bd06158395917e88c52",
+    "best": [
+      {
+        "name": "Radix Primitives",
+        "url": "https://www.radix-ui.com/primitives/docs/components/dialog"
+      }
+    ],
+    "scores": {
+      "job": 8,
+      "speed": 8,
+      "hands": 8,
+      "states": 7,
+      "feel": 8,
+      "look": 8
+    },
+    "proof": {
+      "job": {
+        "text": "The wrapper provides trigger, portal, header, description and footer slots.",
+        "url": "https://www.radix-ui.com/primitives/docs/components/dialog"
+      },
+      "speed": {
+        "text": "The local dialog opens without waiting for page data.",
+        "url": "https://www.radix-ui.com/primitives/docs/components/dialog"
+      },
+      "hands": {
+        "text": "Base UI manages focus and the title and description primitives are available.",
+        "url": "https://www.radix-ui.com/primitives/docs/components/dialog"
+      },
+      "states": {
+        "text": "The close affordance can be hidden but async prevention belongs to the caller.",
+        "url": "https://www.radix-ui.com/primitives/docs/components/dialog"
+      },
+      "feel": {
+        "text": "The backdrop and modal separate review from the underlying work.",
+        "url": "https://www.radix-ui.com/primitives/docs/components/dialog"
+      },
+      "look": {
+        "text": "The central panel reads clearly for a short draft but can consume a narrow viewport.",
+        "url": "https://www.radix-ui.com/primitives/docs/components/dialog"
+      }
+    },
+    "gap": {
+      "what": "Expose a choice of non-modal and modal behaviour at the example level.",
+      "from": "Radix Primitives",
+      "url": "https://www.radix-ui.com/primitives/docs/components/dialog"
+    },
+    "revision": "970348ec96c4fbc344ff9eef298cdee75b56013fb5e4be1d2dde67a15ff14470"
+  },
+  "drawer": {
+    "realm": "drawer",
+    "input": "577f0f031bff7e686ea6018394d541f7d384c27c946af447227e6e6bf9c75bcc",
+    "best": [
+      {
+        "name": "Material UI",
+        "url": "https://mui.com/material-ui/react-drawer/"
+      }
+    ],
+    "scores": {
+      "job": 8,
+      "speed": 9,
+      "hands": 8,
+      "states": 7,
+      "feel": 8,
+      "look": 8
+    },
+    "proof": {
+      "job": {
+        "text": "A record opens without leaving the list, with sections and an optional aside.",
+        "url": "https://mui.com/material-ui/react-drawer/"
+      },
+      "speed": {
+        "text": "The last record remains available for the exit transition.",
+        "url": "https://mui.com/material-ui/react-drawer/"
+      },
+      "hands": {
+        "text": "A modal dialog traps focus and Escape respects a nested popup.",
+        "url": "https://mui.com/material-ui/react-drawer/"
+      },
+      "states": {
+        "text": "The panel keeps its title and named close control, while loading content is left to the host.",
+        "url": "https://mui.com/material-ui/react-drawer/"
+      },
+      "feel": {
+        "text": "The exit finishes after 180 ms but there is no swipe close.",
+        "url": "https://mui.com/material-ui/react-drawer/"
+      },
+      "look": {
+        "text": "The title, heading and body form a short hierarchy in a right-hand panel.",
+        "url": "https://mui.com/material-ui/react-drawer/"
+      }
+    },
+    "gap": {
+      "what": "Support an edge swipe to dismiss a phone drawer.",
+      "from": "Material UI",
+      "url": "https://mui.com/material-ui/react-drawer/"
+    },
+    "revision": "e7079f08cd85a288e52046f94b780b62bfc140af71d81e5c158e0dcecf46b7ff"
+  },
+  "empty-line": {
+    "realm": "empty-line",
+    "input": "08d085001efecec3027759120ca787c6a03495b930fba273f43bb10ededc42d2",
+    "best": [
+      {
+        "name": "Ant Design",
+        "url": "https://ant.design/components/empty/"
+      }
+    ],
+    "scores": {
+      "job": 6,
+      "speed": 9,
+      "hands": 7,
+      "states": 5,
+      "feel": 6,
+      "look": 6
+    },
+    "proof": {
+      "job": {
+        "text": "An empty result accepts words and an action but no first-use visual slot.",
+        "url": "https://ant.design/components/empty/"
+      },
+      "speed": {
+        "text": "It renders the supplied result locally without a loading transition.",
+        "url": "https://ant.design/components/empty/"
+      },
+      "hands": {
+        "text": "The status region announces changes but action naming depends on the host.",
+        "url": "https://ant.design/components/empty/"
+      },
+      "states": {
+        "text": "The component itself does not distinguish a cleared filter from a first visit.",
+        "url": "https://ant.design/components/empty/"
+      },
+      "feel": {
+        "text": "A recovery action can be placed inline but its progress is external.",
+        "url": "https://ant.design/components/empty/"
+      },
+      "look": {
+        "text": "The sample is a single sentence with no visual cue for the reason.",
+        "url": "https://ant.design/components/empty/"
+      }
+    },
+    "gap": {
+      "what": "Offer an optional descriptive illustration for first use.",
+      "from": "Ant Design",
+      "url": "https://ant.design/components/empty/"
+    },
+    "revision": "374e1506e9aa649147bb3f34baa36a78207f49be68eeee514b2066260f150461"
+  },
+  "fold": {
+    "realm": "fold",
+    "input": "b89d2413bbca33ae78298143071a4090d96cea217d4bb3782b2c58ce85a69923",
+    "best": [
+      {
+        "name": "Radix Primitives",
+        "url": "https://www.radix-ui.com/primitives/docs/components/collapsible"
+      }
+    ],
+    "scores": {
+      "job": 7,
+      "speed": 9,
+      "hands": 8,
+      "states": 6,
+      "feel": 8,
+      "look": 7
+    },
+    "proof": {
+      "job": {
+        "text": "Native disclosure reveals details and a preview but cannot be closed through its open prop.",
+        "url": "https://www.radix-ui.com/primitives/docs/components/collapsible"
+      },
+      "speed": {
+        "text": "The browser toggles existing children immediately.",
+        "url": "https://www.radix-ui.com/primitives/docs/components/collapsible"
+      },
+      "hands": {
+        "text": "The summary is a native keyboard target and reveals its expanded state.",
+        "url": "https://www.radix-ui.com/primitives/docs/components/collapsible"
+      },
+      "states": {
+        "text": "A later true prop opens the fold but a later false does not close it.",
+        "url": "https://www.radix-ui.com/primitives/docs/components/collapsible"
+      },
+      "feel": {
+        "text": "The disclosure changes in place without navigating away.",
+        "url": "https://www.radix-ui.com/primitives/docs/components/collapsible"
+      },
+      "look": {
+        "text": "The short title and chevron consume one line while the content is hidden.",
+        "url": "https://www.radix-ui.com/primitives/docs/components/collapsible"
+      }
+    },
+    "gap": {
+      "what": "Expose a controlled open state with a change callback.",
+      "from": "Radix Primitives",
+      "url": "https://www.radix-ui.com/primitives/docs/components/collapsible"
+    },
+    "revision": "5547b67c9b3cc395a596f6a2bb191250d90edab6a4c6b6df35b1ef74df7b99c0"
+  },
+  "input": {
+    "realm": "input",
+    "input": "ca72266f8c616cb1db5e759ba143bc5081bba296be65cdfaee30739a2de01495",
+    "best": [
+      {
+        "name": "Ant Design",
+        "url": "https://ant.design/components/input/"
+      }
+    ],
+    "scores": {
+      "job": 8,
+      "speed": 9,
+      "hands": 8,
+      "states": 8,
+      "feel": 9,
+      "look": 7
+    },
+    "proof": {
+      "job": {
+        "text": "A project code with room for 12 says 10 / 12 near its end, and accepts the last two characters up to the native limit.",
+        "url": "https://ant.design/components/input/"
+      },
+      "speed": {
+        "text": "The input accepts typing locally without a form round trip.",
+        "url": "https://ant.design/components/input/"
+      },
+      "hands": {
+        "text": "The existing description stays connected and a polite count reports the remaining capacity in English or Vietnamese.",
+        "url": "https://ant.design/components/input/"
+      },
+      "states": {
+        "text": "Both controlled and native values have counts, while passwords and non-text controls stay clear of the extra hint.",
+        "url": "https://ant.design/components/input/"
+      },
+      "feel": {
+        "text": "The count stays away while there is room, comes in the last fifth of it, follows every edit and leaves on blur; no form moves for it.",
+        "url": "https://ant.design/components/input/"
+      },
+      "look": {
+        "text": "The count is legible in both themes, though it floats beside the field instead of occupying a permanent slot.",
+        "url": "https://ant.design/components/input/"
+      }
+    },
+    "gap": {
+      "what": "Keep a pasted text that is too long, and say by how many characters, instead of cutting it.",
+      "from": "GOV.UK Design System",
+      "url": "https://design-system.service.gov.uk/components/character-count/"
+    },
+    "revision": "81dba73829222cb3bf72039dce4839b041f7104aa5851e8d7c984311f5c03e3e"
+  },
+  "menu": {
+    "realm": "menu",
+    "input": "cf93f887423443efb02ffa4551860996d1b42c1cad46d27b16f47bec3f1eff59",
+    "best": [
+      {
+        "name": "Radix Themes",
+        "url": "https://www.radix-ui.com/themes/docs/components/dropdown-menu"
+      }
+    ],
+    "scores": {
+      "job": 8,
+      "speed": 8,
+      "hands": 8,
+      "states": 7,
+      "feel": 8,
+      "look": 8
+    },
+    "proof": {
+      "job": {
+        "text": "The dropdown exposes group, item and radio choices but no checkbox item.",
+        "url": "https://www.radix-ui.com/themes/docs/components/dropdown-menu"
+      },
+      "speed": {
+        "text": "The menu opens locally and can mount in the current top layer.",
+        "url": "https://www.radix-ui.com/themes/docs/components/dropdown-menu"
+      },
+      "hands": {
+        "text": "Base UI supplies the keyboard model and trigger semantics.",
+        "url": "https://www.radix-ui.com/themes/docs/components/dropdown-menu"
+      },
+      "states": {
+        "text": "Destructive and inset items are available but independent checked items are absent.",
+        "url": "https://www.radix-ui.com/themes/docs/components/dropdown-menu"
+      },
+      "feel": {
+        "text": "A phone popup supports a downward pull to close the innermost menu.",
+        "url": "https://www.radix-ui.com/themes/docs/components/dropdown-menu"
+      },
+      "look": {
+        "text": "Separators and group labels keep related actions together.",
+        "url": "https://www.radix-ui.com/themes/docs/components/dropdown-menu"
+      }
+    },
+    "gap": {
+      "what": "Provide a checkbox item for independent settings.",
+      "from": "Radix Themes",
+      "url": "https://www.radix-ui.com/themes/docs/components/dropdown-menu"
+    },
+    "revision": "ed5cc98200e29ad400dfd6945d3305a1d4cf794f880106434466b6ba672610f6"
+  },
+  "more-menu": {
+    "realm": "more-menu",
+    "input": "d39724a249ff91dda8bfca5b341b817a882994c409e7cd55b8c5b2257d333e30",
+    "best": [
+      {
+        "name": "Radix Themes",
+        "url": "https://www.radix-ui.com/themes/docs/components/dropdown-menu"
+      }
+    ],
+    "scores": {
+      "job": 8,
+      "speed": 8,
+      "hands": 7,
+      "states": 7,
+      "feel": 8,
+      "look": 8
+    },
+    "proof": {
+      "job": {
+        "text": "The trigger hides when its list is empty and hands actions to ActionMenu.",
+        "url": "https://www.radix-ui.com/themes/docs/components/dropdown-menu"
+      },
+      "speed": {
+        "text": "The action list is already present locally when the trigger opens.",
+        "url": "https://www.radix-ui.com/themes/docs/components/dropdown-menu"
+      },
+      "hands": {
+        "text": "The trigger has a translated label but the waiting count is hidden from assistive technology.",
+        "url": "https://www.radix-ui.com/themes/docs/components/dropdown-menu"
+      },
+      "states": {
+        "text": "False entries disappear and a waiting count survives on the trigger.",
+        "url": "https://www.radix-ui.com/themes/docs/components/dropdown-menu"
+      },
+      "feel": {
+        "text": "The popup returns the user to its trigger after a selection.",
+        "url": "https://www.radix-ui.com/themes/docs/components/dropdown-menu"
+      },
+      "look": {
+        "text": "The compact three-dot trigger leaves space for the task but says little without its context.",
+        "url": "https://www.radix-ui.com/themes/docs/components/dropdown-menu"
+      }
+    },
+    "gap": {
+      "what": "Offer checkbox and radio groups in an action menu.",
+      "from": "Radix Themes",
+      "url": "https://www.radix-ui.com/themes/docs/components/dropdown-menu"
+    },
+    "revision": "68b05cc2a2e1b7bfafd60108696abc7592aefcf442c5acb2f19d45dd6a522578"
+  },
+  "paper": {
+    "realm": "paper",
+    "input": "7afac9f77fb1ddf049714d36a69849c8e41adbbfb64002305fb002f6dce3cdde",
+    "best": [
+      {
+        "name": "Ant Design",
+        "url": "https://ant.design/components/descriptions/"
+      }
+    ],
+    "scores": {
+      "job": 7,
+      "speed": 9,
+      "hands": 6,
+      "states": 6,
+      "feel": 7,
+      "look": 7
+    },
+    "proof": {
+      "job": {
+        "text": "The document groups headings, item lines and fact pairs without column-span control.",
+        "url": "https://ant.design/components/descriptions/"
+      },
+      "speed": {
+        "text": "All facts render directly from the provided record.",
+        "url": "https://ant.design/components/descriptions/"
+      },
+      "hands": {
+        "text": "Facts use a description list but the visual document name is a paragraph.",
+        "url": "https://ant.design/components/descriptions/"
+      },
+      "states": {
+        "text": "Empty facts are omitted and optional notes disappear cleanly.",
+        "url": "https://ant.design/components/descriptions/"
+      },
+      "feel": {
+        "text": "Item details stay alongside values without opening another view.",
+        "url": "https://ant.design/components/descriptions/"
+      },
+      "look": {
+        "text": "Short item names and values scan easily but wide values have no span option.",
+        "url": "https://ant.design/components/descriptions/"
+      }
+    },
+    "gap": {
+      "what": "Let a fact span more than one column when it needs room.",
+      "from": "Ant Design",
+      "url": "https://ant.design/components/descriptions/"
+    },
+    "revision": "5be5ccc24f17c08406f5588094f897c0f2e96e2ffe0ccd5adc580310baaa7511"
+  },
+  "pick-bar": {
+    "realm": "pick-bar",
+    "input": "c48c664aa9279616b03f03bca35cb557326e137aee8a3e02ed74dba5f8e57f24",
+    "best": [
+      {
+        "name": "Material UI",
+        "url": "https://mui.com/material-ui/react-table/#sorting-selecting"
+      }
+    ],
+    "scores": {
+      "job": 7,
+      "speed": 9,
+      "hands": 8,
+      "states": 7,
+      "feel": 7,
+      "look": 8
+    },
+    "proof": {
+      "job": {
+        "text": "The bar offers select all and clear but a partial selection has no mixed checkbox.",
+        "url": "https://mui.com/material-ui/react-table/#sorting-selecting"
+      },
+      "speed": {
+        "text": "The count and action set update directly from selected rows.",
+        "url": "https://mui.com/material-ui/react-table/#sorting-selecting"
+      },
+      "hands": {
+        "text": "A live count is available and the clear icon has a translated name.",
+        "url": "https://mui.com/material-ui/react-table/#sorting-selecting"
+      },
+      "states": {
+        "text": "Zero rows hide the bar and the all action disappears at the total.",
+        "url": "https://mui.com/material-ui/react-table/#sorting-selecting"
+      },
+      "feel": {
+        "text": "The user can abandon a selection in one press but must use a separate all button.",
+        "url": "https://mui.com/material-ui/react-table/#sorting-selecting"
+      },
+      "look": {
+        "text": "The phone bar keeps actions reachable but space is tight around the count.",
+        "url": "https://mui.com/material-ui/react-table/#sorting-selecting"
+      }
+    },
+    "gap": {
+      "what": "Keep select-all, partial selection and clear visible on one checkbox.",
+      "from": "Material UI",
+      "url": "https://mui.com/material-ui/react-table/#sorting-selecting"
+    },
+    "revision": "5547b67c9b3cc395a596f6a2bb191250d90edab6a4c6b6df35b1ef74df7b99c0"
+  },
+  "row-menu": {
+    "realm": "row-menu",
+    "input": "8cc2e316febdddefca8d797010852bdaf2c67f101fa5f996878eae00d2433873",
+    "best": [
+      {
+        "name": "Radix Themes",
+        "url": "https://www.radix-ui.com/themes/docs/components/dropdown-menu"
+      }
+    ],
+    "scores": {
+      "job": 7,
+      "speed": 9,
+      "hands": 6,
+      "states": 7,
+      "feel": 8,
+      "look": 7
+    },
+    "proof": {
+      "job": {
+        "text": "The wrapper opens row actions without opening the row itself.",
+        "url": "https://www.radix-ui.com/themes/docs/components/dropdown-menu"
+      },
+      "speed": {
+        "text": "It reuses the local MoreMenu entries without another lookup.",
+        "url": "https://www.radix-ui.com/themes/docs/components/dropdown-menu"
+      },
+      "hands": {
+        "text": "A label can identify the row but the fallback repeats the same More name.",
+        "url": "https://www.radix-ui.com/themes/docs/components/dropdown-menu"
+      },
+      "states": {
+        "text": "False actions drop out and an entirely empty menu has no trigger.",
+        "url": "https://www.radix-ui.com/themes/docs/components/dropdown-menu"
+      },
+      "feel": {
+        "text": "Clicks and keys stay inside the menu instead of activating the surrounding record.",
+        "url": "https://www.radix-ui.com/themes/docs/components/dropdown-menu"
+      },
+      "look": {
+        "text": "The small ellipsis leaves the record readable but carries little context on its own.",
+        "url": "https://www.radix-ui.com/themes/docs/components/dropdown-menu"
+      }
+    },
+    "gap": {
+      "what": "Require a record-specific name for repeated action buttons.",
+      "from": "Radix Themes",
+      "url": "https://www.radix-ui.com/themes/docs/components/dropdown-menu"
+    },
+    "revision": "5547b67c9b3cc395a596f6a2bb191250d90edab6a4c6b6df35b1ef74df7b99c0"
+  },
+  "search-pick": {
+    "realm": "search-pick",
+    "input": "a72612d9012f0dd907a0fed2f9992047ced2d90f917d63c2067bd5a68d021d9d",
+    "best": [
+      {
+        "name": "Material UI",
+        "url": "https://mui.com/material-ui/react-autocomplete/"
+      }
+    ],
+    "scores": {
+      "job": 9,
+      "speed": 8,
+      "hands": 9,
+      "states": 8,
+      "feel": 9,
+      "look": 8
+    },
+    "proof": {
+      "job": {
+        "text": "The picker accepts asynchronous answers and can handle an exact scanned code.",
+        "url": "https://mui.com/material-ui/react-autocomplete/"
+      },
+      "speed": {
+        "text": "Abortable search and delayed queries keep earlier answers from winning.",
+        "url": "https://mui.com/material-ui/react-autocomplete/"
+      },
+      "hands": {
+        "text": "The input supports Enter selection and an escape path when there are no matches.",
+        "url": "https://mui.com/material-ui/react-autocomplete/"
+      },
+      "states": {
+        "text": "A disabled answer can give a reason and an empty result can offer creation.",
+        "url": "https://mui.com/material-ui/react-autocomplete/"
+      },
+      "feel": {
+        "text": "Early Enter waits for an unambiguous answer instead of guessing.",
+        "url": "https://mui.com/material-ui/react-autocomplete/"
+      },
+      "look": {
+        "text": "The list can show a hint and metadata but the selected value normally leaves the field.",
+        "url": "https://mui.com/material-ui/react-autocomplete/"
+      }
+    },
+    "gap": {
+      "what": "Allow multiple picks to remain visible in the field.",
+      "from": "Material UI",
+      "url": "https://mui.com/material-ui/react-autocomplete/"
+    },
+    "revision": "1b75c683ac75b02b3013f3dac3594470199043007187c474c487037d18a81ad8"
+  },
+  "search-select": {
+    "realm": "search-select",
+    "input": "f8af3904b29e26c58727b7240de912666c9c8fc6997fdd9bee6bebe4313439da",
+    "best": [
+      {
+        "name": "Material UI",
+        "url": "https://mui.com/material-ui/react-autocomplete/"
+      }
+    ],
+    "scores": {
+      "job": 8,
+      "speed": 8,
+      "hands": 9,
+      "states": 8,
+      "feel": 9,
+      "look": 8
+    },
+    "proof": {
+      "job": {
+        "text": "The picker searches labels and aliases and commits one match at a time.",
+        "url": "https://mui.com/material-ui/react-autocomplete/"
+      },
+      "speed": {
+        "text": "Local filtering is memoised and the number drawn is limited.",
+        "url": "https://mui.com/material-ui/react-autocomplete/"
+      },
+      "hands": {
+        "text": "The search has an active descendant and a dedicated phone sheet.",
+        "url": "https://mui.com/material-ui/react-autocomplete/"
+      },
+      "states": {
+        "text": "Loading, disabled, invalid, empty and clear states are represented.",
+        "url": "https://mui.com/material-ui/react-autocomplete/"
+      },
+      "feel": {
+        "text": "The highlighted answer scrolls within the list without moving the page.",
+        "url": "https://mui.com/material-ui/react-autocomplete/"
+      },
+      "look": {
+        "text": "Labels, hints and a clear action fit a compact field but multiple selections have no presentation.",
+        "url": "https://mui.com/material-ui/react-autocomplete/"
+      }
+    },
+    "gap": {
+      "what": "Allow several matches to stay selected as removable values.",
+      "from": "Material UI",
+      "url": "https://mui.com/material-ui/react-autocomplete/"
+    },
+    "revision": "b47e374e4ae04a03406bddfff5ae22ce7aee1376d9596b9d38ed8dac5017be2d"
+  },
+  "segmented-control": {
+    "realm": "segmented-control",
+    "input": "edc082566da5b7f33b05ecfee6109b4b6894ce6bd5fa9a0e9f7cc9c5e8ae345e",
+    "best": [
+      {
+        "name": "Radix Themes",
+        "url": "https://www.radix-ui.com/themes/docs/components/segmented-control"
+      }
+    ],
+    "scores": {
+      "job": 8,
+      "speed": 8,
+      "hands": 8,
+      "states": 8,
+      "feel": 8,
+      "look": 7
+    },
+    "proof": {
+      "job": {
+        "text": "One value selects one view, and an option that is not possible now can stay in its place, locked, with its reason.",
+        "url": "https://www.radix-ui.com/themes/docs/components/segmented-control"
+      },
+      "speed": {
+        "text": "Pointer and focus intent can start loading a destination before selection.",
+        "url": "https://www.radix-ui.com/themes/docs/components/segmented-control"
+      },
+      "hands": {
+        "text": "The arrows, Home and End walk past a locked option in both directions, and Tab always lands on one that can be chosen.",
+        "url": "https://www.radix-ui.com/themes/docs/components/segmented-control"
+      },
+      "states": {
+        "text": "A locked option keeps its place, looks quiet, says why on hover and to a screen reader, and cannot be pressed.",
+        "url": "https://www.radix-ui.com/themes/docs/components/segmented-control"
+      },
+      "feel": {
+        "text": "The sliding mark respects reduced motion and moves without changing text weight.",
+        "url": "https://www.radix-ui.com/themes/docs/components/segmented-control"
+      },
+      "look": {
+        "text": "The joined track groups the choices while long labels still need horizontal scrolling.",
+        "url": "https://www.radix-ui.com/themes/docs/components/segmented-control"
+      }
+    },
+    "gap": {
+      "what": "Give every segment the same width, so a long word does not look like the heavier choice.",
+      "from": "Apple Human Interface Guidelines",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/segmented-controls"
+    },
+    "revision": "7f0d665601dea46c3109f66d6edf5470dfebe35cba9dfbdc58e2d9479a7320cc"
+  },
+  "select": {
+    "realm": "select",
+    "input": "ec8ea100f6c81f4383337a42afb18d32259e64a76b29ab740ac21ba44b9c2ea8",
+    "best": [
+      {
+        "name": "Radix Themes",
+        "url": "https://www.radix-ui.com/themes/docs/components/select"
+      }
+    ],
+    "scores": {
+      "job": 8,
+      "speed": 9,
+      "hands": 8,
+      "states": 8,
+      "feel": 9,
+      "look": 8
+    },
+    "proof": {
+      "job": {
+        "text": "The component keeps a native select for forms and opens richer options for picking.",
+        "url": "https://www.radix-ui.com/themes/docs/components/select"
+      },
+      "speed": {
+        "text": "It reads current options on open and adds search above eight rows.",
+        "url": "https://www.radix-ui.com/themes/docs/components/select"
+      },
+      "hands": {
+        "text": "Native letters and keyboard opening are supported with a sheet for a narrow viewport.",
+        "url": "https://www.radix-ui.com/themes/docs/components/select"
+      },
+      "states": {
+        "text": "Disabled groups and hidden options are filtered but decorative separators are absent.",
+        "url": "https://www.radix-ui.com/themes/docs/components/select"
+      },
+      "feel": {
+        "text": "Choosing a different value dispatches input then change and closes the list.",
+        "url": "https://www.radix-ui.com/themes/docs/components/select"
+      },
+      "look": {
+        "text": "The active row has a check and the popup can show hints without taking space in the closed field.",
+        "url": "https://www.radix-ui.com/themes/docs/components/select"
+      }
+    },
+    "gap": {
+      "what": "Support individually labelled option groups with separators in the popup.",
+      "from": "Radix Themes",
+      "url": "https://www.radix-ui.com/themes/docs/components/select"
+    },
+    "revision": "243464ad7ae4b479380c19a09b039a12ee52fd62f98f4815c3bc24470d69b891"
+  },
+  "state-notice": {
+    "realm": "state-notice",
+    "input": "ba6e0c3d74cbb4c02cbe7f085b4594741ab020301e1e4e76aa43dc14eb766fe0",
+    "best": [
+      {
+        "name": "Material UI",
+        "url": "https://mui.com/material-ui/react-alert/"
+      }
+    ],
+    "scores": {
+      "job": 8,
+      "speed": 8,
+      "hands": 9,
+      "states": 8,
+      "feel": 7,
+      "look": 8
+    },
+    "proof": {
+      "job": {
+        "text": "The notice names the problem and accepts a recovery action but dismissal is left to the page.",
+        "url": "https://mui.com/material-ui/react-alert/"
+      },
+      "speed": {
+        "text": "A state change immediately replaces the icon and text locally.",
+        "url": "https://mui.com/material-ui/react-alert/"
+      },
+      "hands": {
+        "text": "Errors and offline notices use alert while quieter changes use status.",
+        "url": "https://mui.com/material-ui/react-alert/"
+      },
+      "states": {
+        "text": "Seven causes have different icons and four share the same quiet tone.",
+        "url": "https://mui.com/material-ui/react-alert/"
+      },
+      "feel": {
+        "text": "Retry can live beside the explanation but feedback while retrying depends on the caller.",
+        "url": "https://mui.com/material-ui/react-alert/"
+      },
+      "look": {
+        "text": "The short line leaves data in view but adds little separation for a long explanation.",
+        "url": "https://mui.com/material-ui/react-alert/"
+      }
+    },
+    "gap": {
+      "what": "A standard close action for a notice the user can safely dismiss.",
+      "from": "Material UI",
+      "url": "https://mui.com/material-ui/react-alert/"
+    },
+    "revision": "cd83fa40772de954e480b05a601cdd8d3d00a669cbdd8be02e5a631145bfe3d7"
+  },
+  "status-badge": {
+    "realm": "status-badge",
+    "input": "c67aaec827e62d4a8eb3458f415e095297d852bb1288f655dc818c0591c59687",
+    "best": [
+      {
+        "name": "Radix Themes",
+        "url": "https://www.radix-ui.com/themes/docs/components/badge"
+      }
+    ],
+    "scores": {
+      "job": 7,
+      "speed": 9,
+      "hands": 8,
+      "states": 6,
+      "feel": 8,
+      "look": 7
+    },
+    "proof": {
+      "job": {
+        "text": "The badge communicates one of seven tones but offers only one density.",
+        "url": "https://www.radix-ui.com/themes/docs/components/badge"
+      },
+      "speed": {
+        "text": "A string update is handed straight to Live without fetching anything.",
+        "url": "https://www.radix-ui.com/themes/docs/components/badge"
+      },
+      "hands": {
+        "text": "Written words carry the status independently of the decorative dot.",
+        "url": "https://www.radix-ui.com/themes/docs/components/badge"
+      },
+      "states": {
+        "text": "The live dot respects reduced motion but nowrap can expose long labels to overflow.",
+        "url": "https://www.radix-ui.com/themes/docs/components/badge"
+      },
+      "feel": {
+        "text": "String changes animate in place while custom children do not.",
+        "url": "https://www.radix-ui.com/themes/docs/components/badge"
+      },
+      "look": {
+        "text": "The dot and text are easy to distinguish but every row receives the same size.",
+        "url": "https://www.radix-ui.com/themes/docs/components/badge"
+      }
+    },
+    "gap": {
+      "what": "Offer a compact size for a crowded row.",
+      "from": "Radix Themes",
+      "url": "https://www.radix-ui.com/themes/docs/components/badge"
+    },
+    "revision": "7a2a5e97547d562d6331df0bbb8578e63fca4b5bf81b2db214306f07dcb63c18"
+  },
+  "switch": {
+    "realm": "switch",
+    "input": "1ea24781ca50b820e71bd1206d0f1709e41a1c0f83923fb534962d572faf1de1",
+    "best": [
+      {
+        "name": "Radix Themes",
+        "url": "https://www.radix-ui.com/themes/docs/components/switch"
+      }
+    ],
+    "scores": {
+      "job": 8,
+      "speed": 8,
+      "hands": 8,
+      "states": 8,
+      "feel": 8,
+      "look": 8
+    },
+    "proof": {
+      "job": {
+        "text": "The checked daily summary now submits its named value and an unchecked row contributes nothing.",
+        "url": "https://www.radix-ui.com/themes/docs/components/switch"
+      },
+      "speed": {
+        "text": "Clicking the bordered label asks for the new value immediately.",
+        "url": "https://www.radix-ui.com/themes/docs/components/switch"
+      },
+      "hands": {
+        "text": "The label and Space still operate the real button and the submitted value follows the accepted selection.",
+        "url": "https://www.radix-ui.com/themes/docs/components/switch"
+      },
+      "states": {
+        "text": "A named disabled switch is omitted and a managed switch can reject activation without losing its value.",
+        "url": "https://www.radix-ui.com/themes/docs/components/switch"
+      },
+      "feel": {
+        "text": "The submitted result now agrees with the word and thumb, including when the host declines a change.",
+        "url": "https://www.radix-ui.com/themes/docs/components/switch"
+      },
+      "look": {
+        "text": "The switch stays beside its matching word and label in one bordered row.",
+        "url": "https://www.radix-ui.com/themes/docs/components/switch"
+      }
+    },
+    "gap": {
+      "what": "The row remains controlled and still needs its host to reset a selection.",
+      "from": "Radix Themes",
+      "url": "https://www.radix-ui.com/themes/docs/components/switch"
+    },
+    "revision": "39d222d6e95bf392acf7ebabba0298c72f5102c2615a75b2332e98eb547f6391"
+  },
+  "tabs": {
+    "realm": "tabs",
+    "input": "bfd615ea8b7e6a73fdcd445265ca57ebc10eeae232176c4a99ca664fd9cceb78",
+    "best": [
+      {
+        "name": "Radix Primitives",
+        "url": "https://www.radix-ui.com/primitives/docs/components/tabs"
+      }
+    ],
+    "scores": {
+      "job": 8,
+      "speed": 9,
+      "hands": 8,
+      "states": 7,
+      "feel": 8,
+      "look": 8
+    },
+    "proof": {
+      "job": {
+        "text": "Controlled and uncontrolled tabs have associated panels and counts.",
+        "url": "https://www.radix-ui.com/primitives/docs/components/tabs"
+      },
+      "speed": {
+        "text": "The strip follows the active value without an application request.",
+        "url": "https://www.radix-ui.com/primitives/docs/components/tabs"
+      },
+      "hands": {
+        "text": "The Base UI tab list names itself and skips disabled entries.",
+        "url": "https://www.radix-ui.com/primitives/docs/components/tabs"
+      },
+      "states": {
+        "text": "A disabled tab and zero count are supported but the initial fallback uses the first item.",
+        "url": "https://www.radix-ui.com/primitives/docs/components/tabs"
+      },
+      "feel": {
+        "text": "A shared indicator follows selection but callers cannot choose activation mode.",
+        "url": "https://www.radix-ui.com/primitives/docs/components/tabs"
+      },
+      "look": {
+        "text": "The active underline and adjacent counts keep the row compact.",
+        "url": "https://www.radix-ui.com/primitives/docs/components/tabs"
+      }
+    },
+    "gap": {
+      "what": "Allow manual activation when changing a tab would load a large view.",
+      "from": "Radix Primitives",
+      "url": "https://www.radix-ui.com/primitives/docs/components/tabs"
+    },
+    "revision": "1772e2017f76d995db6f49ac013a759432261ec24aabc87a9ea237b43071ff85"
+  },
+  "textarea": {
+    "realm": "textarea",
+    "input": "b0e4a2ebc97e4d57a36f2a39366bfc2b644460f408687b6360996bcf48bfd413",
+    "best": [
+      {
+        "name": "Ant Design",
+        "url": "https://ant.design/components/input/"
+      }
+    ],
+    "scores": {
+      "job": 8,
+      "speed": 8,
+      "hands": 7,
+      "states": 7,
+      "feel": 8,
+      "look": 7
+    },
+    "proof": {
+      "job": {
+        "text": "The native box takes a note of several lines and, with a limit, says how much room is left once four fifths are used.",
+        "url": "https://ant.design/components/input/"
+      },
+      "speed": {
+        "text": "Field sizing grows with the text without a server or per-key measurement loop.",
+        "url": "https://ant.design/components/input/"
+      },
+      "hands": {
+        "text": "The forwarded ref and native keyboard work, while the host must supply the name.",
+        "url": "https://ant.design/components/input/"
+      },
+      "states": {
+        "text": "The count appears near the end and stays silent before it, but a pasted text that is too long is still cut at the limit without a word.",
+        "url": "https://design-system.service.gov.uk/components/character-count/"
+      },
+      "feel": {
+        "text": "A long hint no longer collapses on the first keystroke.",
+        "url": "https://ant.design/components/input/"
+      },
+      "look": {
+        "text": "The outline matches the single-line input while the phone text uses the smaller text step.",
+        "url": "https://ant.design/components/input/"
+      }
+    },
+    "gap": {
+      "what": "Keep a pasted text that is too long, and say by how many characters, instead of cutting it.",
+      "from": "GOV.UK Design System",
+      "url": "https://design-system.service.gov.uk/components/character-count/"
+    },
+    "revision": "fc99c237c88ac87ac0cacfe7c495a669403a9041b02a72a223ce70e86c6409a6"
+  },
+  "toolbar": {
+    "realm": "toolbar",
+    "input": "f07a01e96f58c4a020074b1e69e9eab4fef1d91d5244f02fd5f0de585b9e9396",
+    "best": [
+      {
+        "name": "React Aria",
+        "url": "https://react-aria.adobe.com/Toolbar"
+      }
+    ],
+    "scores": {
+      "job": 7,
+      "speed": 8,
+      "hands": 6,
+      "states": 8,
+      "feel": 8,
+      "look": 7
+    },
+    "proof": {
+      "job": {
+        "text": "Search, spacing and actions share a wrapping row but there is no toolbar navigation model.",
+        "url": "https://react-aria.adobe.com/Toolbar"
+      },
+      "speed": {
+        "text": "Typing calls the page immediately and slash goes directly to search.",
+        "url": "https://react-aria.adobe.com/Toolbar"
+      },
+      "hands": {
+        "text": "The container is a group and every action takes a separate Tab press.",
+        "url": "https://react-aria.adobe.com/Toolbar"
+      },
+      "states": {
+        "text": "Escape and the clear button empty a query, and neither is offered when the field is locked or read-only.",
+        "url": "https://react-aria.adobe.com/Toolbar"
+      },
+      "feel": {
+        "text": "The clear button returns focus to the field, and a page that adds its own keys no longer loses Escape.",
+        "url": "https://react-aria.adobe.com/Toolbar"
+      },
+      "look": {
+        "text": "Search gets the first phone row while the desktop hint advertises slash.",
+        "url": "https://react-aria.adobe.com/Toolbar"
+      }
+    },
+    "gap": {
+      "what": "One tab stop and arrow navigation between toolbar actions.",
+      "from": "React Aria",
+      "url": "https://react-aria.adobe.com/Toolbar"
+    },
+    "revision": "2f6c073ccde125c6a7d8125ea72585f19690f95caf5c56d1274801cc2381aa5c"
+  }
+}

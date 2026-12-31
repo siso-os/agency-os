@@ -1,0 +1,10 @@
+{
+  "id": "parts/awards",
+  "name": "Awards",
+  "what": "Medals, tilting cards, levels, weeks in a row and shelves to put them on.",
+  "door": ["catalog.ts", "index.ts"],
+  "needs": [],
+  "versions": [
+    {"n":1,"on":"2026-12-25","what":"Forty awards of our own, with levels, streaks and ranks; Replaced linear tilt timing with the standard easing token; Called Agency OS in its words","why":"A badge should feel like something won","seal":"d54d3bb0bca727de"}
+  ]
+}

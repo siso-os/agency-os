@@ -1,0 +1,11 @@
+{
+  "id": "ui/region",
+  "name": "Region",
+  "what": "Which currency, language and clock the business runs on.",
+  "door": ["region.ts"],
+  "needs": [],
+  "versions": [
+    {"n":1,"on":"2026-12-08","what":"Clock and language in one place","why":"So a date means the same on every page","at":"2a44676c4ca","seal":"2ed58ab44f647d09"},
+    {"n":2,"on":"2026-12-23","what":"The currency too; How many decimals each currency has is written down here","seal":"8ac8e61d8322f4d3"}
+  ]
+}

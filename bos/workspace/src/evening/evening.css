@@ -1,0 +1,14 @@
+/* origin: siso build. An evening live: its forms, the line that waits for a hand, and the message for one buyer. */
+@layer app {
+.ws-live-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; } .ws-live-form textarea { min-block-size: 220px; } .ws-live-form > q { font-size: var(--sys-text-lg); overflow-wrap: anywhere; } .ws-live-form p { margin: 0; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); font-variant-numeric: tabular-nums; } .ws-live-form p[data-warn] { color: var(--sys-warn-ink); overflow-wrap: anywhere; }
+.ws-live-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding-block: 10px; border-block-end: 1px solid var(--sys-line); font-size: var(--sys-text-sm); } .ws-live-bar > b { font-weight: var(--sys-weight-display); color: var(--sys-warn-ink); }
+.ws-live-pick { display: flex; flex-wrap: wrap; gap: 6px; }
+.ws-live-close { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 14px 20px; margin-block-end: 16px; border-radius: var(--sys-radius-sheet); background: var(--sys-surface-sunken); }
+.ws-live-close > div { display: grid; gap: 2px; }
+.ws-live-close b { font: var(--sys-weight-display) var(--sys-text-3xl)/1.1 var(--sys-font-display); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.ws-live-close span { font-size: var(--sys-text-sm); color: var(--sys-ink-muted); font-variant-numeric: tabular-nums; }
+.ws-live-one { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; } .ws-live-one > pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: var(--sys-text-md); line-height: 1.6; }
+.ws-live-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .ws-live-line > span { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 10px; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+.ws-live-one > ul { margin: 0; padding: 0; list-style: none; } .ws-live-one > ul > li { display: flex; justify-content: space-between; gap: 12px; padding-block: 10px; border-block-start: 1px solid var(--sys-line); font-size: var(--sys-text-sm); } .ws-live-one time { color: var(--sys-ink-muted); font-variant-numeric: tabular-nums; }
+@media (max-width: 720px) { .ws-live-bar > button, .ws-live-pick > button { min-block-size: 44px; } }
+}

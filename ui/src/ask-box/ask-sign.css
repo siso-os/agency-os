@@ -1,0 +1,12 @@
+@layer kit {
+  [data-ask] :is([data-eyes], [data-voice] path) { transform-box: fill-box; transform-origin: center; }
+  [data-ask] [data-voice] path:not(:first-child) { transform: scaleY(var(--volume, 0)); }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-ask] [data-eyes] { transition: transform 150ms ease-out; }
+    [data-ask] [data-blink] { animation: ask-blink 190ms; }
+    @keyframes ask-blink { 50% { transform: scaleY(.1); } }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-ask] [data-eyes] { transform: none !important; }
+  }
+}

@@ -1,0 +1,1026 @@
+/* Sculpted awards, 3D tilting collector cards, level shields, living streak flames, ranks, quest bars and shelves.
+   All colours derive from the active scheme tokens and --metal-gold; no hex literals anywhere. */
+@layer kit {
+  /* ---- Metal & enamel ramps (scheme + gold, light/dark safe) ---- */
+  .aw-award,
+  .aw-level,
+  .aw-rank,
+  .aw-quest-stop,
+  .aw-card-scene {
+    --aw-gold: var(--metal-gold, oklch(.77 .15 84));
+    --aw-warm-shade: color-mix(in oklab, var(--sys-crit) 32%, var(--sys-shade));
+    --aw-rim-hi: color-mix(in oklab, var(--aw-gold) 44%, var(--sys-sheen));
+    --aw-rim-mid: var(--aw-gold);
+    --aw-rim-base: color-mix(in oklab, var(--aw-gold) 74%, var(--sys-shade));
+    --aw-rim-deep: color-mix(in oklab, var(--aw-gold) 50%, var(--aw-warm-shade));
+    --aw-field-hi: color-mix(in oklab, var(--aw-gold) 72%, var(--sys-sheen));
+    --aw-field-mid: color-mix(in oklab, var(--aw-gold) 70%, var(--aw-warm-shade));
+    --aw-field-deep: color-mix(in oklab, var(--aw-gold) 42%, var(--aw-warm-shade));
+    --aw-rel-hi: color-mix(in oklab, var(--aw-gold) 20%, var(--sys-sheen));
+    --aw-rel-mid: color-mix(in oklab, var(--aw-gold) 52%, var(--sys-sheen));
+    --aw-rel-deep: color-mix(in oklab, var(--aw-gold) 58%, var(--aw-warm-shade));
+    --aw-rel-soft: color-mix(in oklab, var(--aw-gold) 68%, var(--sys-sheen));
+    --aw-accent: color-mix(in oklab, var(--aw-gold) 36%, var(--sys-sheen));
+    --aw-rib: color-mix(in oklab, var(--aw-gold) 52%, var(--aw-warm-shade));
+    --aw-rib-alt: color-mix(in oklab, var(--aw-gold) 36%, var(--sys-sheen));
+  }
+
+  /* Bronze: warm burnished copper-bronze blended from gold, crit warmth and shade */
+  :is(.aw-award, .aw-level, .aw-rank, .aw-quest-stop, .aw-card-scene):is([data-tier='bronze'], [data-band='bronze'], [data-rank='third']) {
+    --aw-brz: color-mix(in oklab, var(--aw-gold) 58%, color-mix(in oklab, var(--sys-crit) 42%, var(--sys-shade)));
+    --aw-brz-fix: oklch(from var(--aw-brz) clamp(.54, l, .66) .125 52);
+    --aw-rim-hi: color-mix(in oklab, var(--aw-brz-fix) 44%, var(--sys-sheen));
+    --aw-rim-mid: var(--aw-brz-fix);
+    --aw-rim-base: color-mix(in oklab, var(--aw-brz-fix) 78%, var(--sys-shade));
+    --aw-rim-deep: color-mix(in oklab, var(--aw-brz-fix) 52%, var(--sys-shade));
+    --aw-field-hi: color-mix(in oklab, var(--aw-brz-fix) 82%, var(--sys-sheen));
+    --aw-field-mid: color-mix(in oklab, var(--aw-brz-fix) 84%, var(--sys-shade));
+    --aw-field-deep: color-mix(in oklab, var(--aw-brz-fix) 54%, var(--sys-shade));
+    --aw-rel-hi: color-mix(in oklab, var(--aw-brz-fix) 18%, var(--sys-sheen));
+    --aw-rel-mid: color-mix(in oklab, var(--aw-brz-fix) 40%, var(--sys-sheen));
+    --aw-rel-deep: color-mix(in oklab, var(--aw-brz-fix) 48%, var(--sys-shade));
+    --aw-rel-soft: color-mix(in oklab, var(--aw-brz-fix) 64%, var(--sys-sheen));
+    --aw-accent: color-mix(in oklab, var(--aw-gold) 44%, var(--sys-sheen));
+    --aw-rib: color-mix(in oklab, var(--aw-brz-fix) 62%, var(--sys-shade));
+    --aw-rib-alt: color-mix(in oklab, var(--aw-gold) 38%, var(--sys-sheen));
+  }
+
+  /* Silver: luminous brushed sterling silver (never gunmetal) with a hint of house hue */
+  :is(.aw-award, .aw-level, .aw-rank, .aw-quest-stop, .aw-card-scene):is([data-tier='silver'], [data-band='silver'], [data-rank='second']) {
+    --aw-slv: color-mix(in oklab, color-mix(in oklab, var(--sys-sheen) 82%, var(--sys-shade)) 88%, var(--sys-action));
+    --aw-rim-hi: var(--sys-sheen);
+    --aw-rim-mid: var(--aw-slv);
+    --aw-rim-base: color-mix(in oklab, var(--aw-slv) 78%, var(--sys-shade));
+    --aw-rim-deep: color-mix(in oklab, var(--aw-slv) 52%, var(--sys-shade));
+    --aw-field-hi: color-mix(in oklab, var(--aw-slv) 84%, var(--sys-shade));
+    --aw-field-mid: color-mix(in oklab, var(--aw-slv) 68%, var(--sys-shade));
+    --aw-field-deep: color-mix(in oklab, var(--aw-slv) 48%, var(--sys-shade));
+    --aw-rel-hi: var(--sys-sheen);
+    --aw-rel-mid: color-mix(in oklab, var(--aw-slv) 26%, var(--sys-sheen));
+    --aw-rel-deep: color-mix(in oklab, var(--aw-slv) 42%, var(--sys-shade));
+    --aw-rel-soft: color-mix(in oklab, var(--aw-slv) 56%, var(--sys-sheen));
+    --aw-accent: color-mix(in oklab, var(--aw-gold) 52%, var(--sys-sheen));
+    --aw-rib: color-mix(in oklab, var(--aw-slv) 56%, var(--sys-shade));
+    --aw-rib-alt: color-mix(in oklab, var(--aw-slv) 22%, var(--sys-sheen));
+  }
+
+  /* Gold: opulent warm 24k medal metal */
+  :is(.aw-award, .aw-level, .aw-rank, .aw-quest-stop, .aw-card-scene):is([data-tier='gold'], [data-band='gold'], [data-rank='first']) {
+    --aw-rim-hi: color-mix(in oklab, var(--aw-gold) 36%, var(--sys-sheen));
+    --aw-rim-mid: var(--aw-gold);
+    --aw-rim-base: color-mix(in oklab, var(--aw-gold) 76%, var(--aw-warm-shade));
+    --aw-rim-deep: color-mix(in oklab, var(--aw-gold) 48%, var(--aw-warm-shade));
+    --aw-field-hi: color-mix(in oklab, var(--aw-gold) 78%, var(--sys-sheen));
+    --aw-field-mid: color-mix(in oklab, var(--aw-gold) 68%, var(--aw-warm-shade));
+    --aw-field-deep: color-mix(in oklab, var(--aw-gold) 38%, var(--aw-warm-shade));
+    --aw-rel-hi: color-mix(in oklab, var(--aw-gold) 18%, var(--sys-sheen));
+    --aw-rel-mid: color-mix(in oklab, var(--aw-gold) 46%, var(--sys-sheen));
+    --aw-rel-deep: color-mix(in oklab, var(--aw-gold) 46%, var(--aw-warm-shade));
+    --aw-rel-soft: color-mix(in oklab, var(--aw-gold) 64%, var(--sys-sheen));
+    --aw-accent: color-mix(in oklab, var(--aw-gold) 28%, var(--sys-sheen));
+    --aw-rib: color-mix(in oklab, var(--aw-gold) 50%, var(--aw-warm-shade));
+    --aw-rib-alt: color-mix(in oklab, var(--aw-gold) 26%, var(--sys-sheen));
+  }
+
+  /* House: the business's own action colour, rich enamel + gold trim accents */
+  :is(.aw-award, .aw-quest-stop, .aw-card-scene)[data-tier='house'] {
+    --aw-h: oklch(from var(--sys-action) clamp(.44, l, .58) calc(c * 1.15) h);
+    --aw-rim-hi: color-mix(in oklab, var(--aw-h) 38%, var(--sys-sheen));
+    --aw-rim-mid: color-mix(in oklab, var(--aw-h) 84%, var(--sys-sheen));
+    --aw-rim-base: var(--aw-h);
+    --aw-rim-deep: color-mix(in oklab, var(--aw-h) 58%, var(--sys-shade));
+    --aw-field-hi: color-mix(in oklab, var(--aw-h) 88%, var(--sys-sheen));
+    --aw-field-mid: var(--aw-h);
+    --aw-field-deep: color-mix(in oklab, var(--aw-h) 54%, var(--sys-shade));
+    --aw-rel-hi: var(--sys-sheen);
+    --aw-rel-mid: color-mix(in oklab, var(--aw-h) 18%, var(--sys-sheen));
+    --aw-rel-deep: color-mix(in oklab, var(--aw-h) 42%, var(--sys-shade));
+    --aw-rel-soft: color-mix(in oklab, var(--aw-h) 46%, var(--sys-sheen));
+    --aw-accent: color-mix(in oklab, var(--aw-gold) 82%, var(--sys-sheen));
+    --aw-rib: color-mix(in oklab, var(--aw-h) 70%, var(--sys-shade));
+    --aw-rib-alt: color-mix(in oklab, var(--aw-gold) 74%, var(--sys-sheen));
+  }
+
+  /* Level Band 0 (1-10): cool iron-stone slate */
+  .aw-level[data-band='stone'] {
+    --aw-st: color-mix(in oklab, var(--sys-action) 16%, color-mix(in oklab, var(--sys-sheen) 64%, var(--sys-shade)));
+    --aw-rim-hi: color-mix(in oklab, var(--aw-st) 34%, var(--sys-sheen));
+    --aw-rim-mid: var(--aw-st);
+    --aw-rim-deep: color-mix(in oklab, var(--aw-st) 54%, var(--sys-shade));
+    --aw-field-hi: color-mix(in oklab, var(--aw-st) 80%, var(--sys-shade));
+    --aw-field-mid: color-mix(in oklab, var(--aw-st) 66%, var(--sys-shade));
+    --aw-field-deep: color-mix(in oklab, var(--aw-st) 48%, var(--sys-shade));
+    --aw-rel-hi: var(--sys-sheen);
+    --aw-rel-deep: color-mix(in oklab, var(--aw-st) 38%, var(--sys-shade));
+    --aw-accent: color-mix(in oklab, var(--aw-st) 36%, var(--sys-sheen));
+  }
+
+  /* Level Band 4 (41-50): Sovereign — house royal enamel framed in double 24k gold */
+  .aw-level[data-band='sovereign'] {
+    --aw-h: oklch(from var(--sys-action) clamp(.42, l, .56) calc(c * 1.2) h);
+    --aw-rim-hi: color-mix(in oklab, var(--aw-gold) 32%, var(--sys-sheen));
+    --aw-rim-mid: var(--aw-gold);
+    --aw-rim-deep: color-mix(in oklab, var(--aw-gold) 52%, var(--aw-warm-shade));
+    --aw-field-hi: color-mix(in oklab, var(--aw-h) 84%, var(--sys-sheen));
+    --aw-field-mid: var(--aw-h);
+    --aw-field-deep: color-mix(in oklab, var(--aw-h) 50%, var(--sys-shade));
+    --aw-rel-hi: var(--sys-sheen);
+    --aw-rel-deep: color-mix(in oklab, var(--aw-h) 38%, var(--sys-shade));
+    --aw-accent: color-mix(in oklab, var(--aw-gold) 78%, var(--sys-sheen));
+  }
+
+  /* SVG gradient stops */
+  .aw-stop-rim-hi { stop-color: var(--aw-rim-hi); }
+  .aw-stop-rim-mid { stop-color: var(--aw-rim-mid); }
+  .aw-stop-rim-base { stop-color: var(--aw-rim-base); }
+  .aw-stop-rim-deep { stop-color: var(--aw-rim-deep); }
+  .aw-stop-field-hi { stop-color: var(--aw-field-hi); }
+  .aw-stop-field-mid { stop-color: var(--aw-field-mid); }
+  .aw-stop-field-deep { stop-color: var(--aw-field-deep); }
+  .aw-stop-rel-hi { stop-color: var(--aw-rel-hi); }
+  .aw-stop-rel-mid { stop-color: var(--aw-rel-mid); }
+  .aw-stop-rel-deep { stop-color: var(--aw-rel-deep); }
+  .aw-stop-sheen-a { stop-color: var(--sys-sheen); stop-opacity: .34; }
+  .aw-stop-sheen-b { stop-color: var(--sys-sheen); stop-opacity: .06; }
+  .aw-stop-sheen-c { stop-color: var(--sys-sheen); stop-opacity: 0; }
+
+  /* ---- <Award /> ---- */
+  .aw-award {
+    display: block;
+    flex: none;
+    overflow: visible;
+  }
+  .aw-rim-edge { fill: var(--aw-rim-deep); opacity: .72; }
+  .aw-rim-spec { fill: none; stroke: var(--sys-sheen); stroke-width: 1.4; opacity: .45; }
+  .aw-milled { fill: none; stroke: var(--aw-rim-deep); stroke-width: 1.1; stroke-linecap: round; opacity: .34; }
+  .aw-channel { fill: var(--aw-rim-deep); opacity: .46; }
+  .aw-flutes { fill: none; stroke: var(--sys-sheen); stroke-width: 1.4; opacity: .13; }
+  .aw-inner-ring { fill: none; stroke: var(--sys-sheen); stroke-width: 1.1; opacity: .32; }
+  .aw-dome-light { pointer-events: none; }
+
+  /* Ribbon, banner & wings */
+  .aw-rib-left { fill: var(--aw-rib); }
+  .aw-rib-right { fill: color-mix(in oklab, var(--aw-rib) 80%, var(--sys-shade)); }
+  .aw-rib-stripe { fill: var(--aw-rib-alt); opacity: .9; }
+  .aw-rib-bar { fill: var(--aw-rim-mid); stroke: var(--aw-rim-deep); stroke-width: 1; }
+  .aw-clasp { fill: var(--aw-rim-hi); stroke: var(--aw-rim-deep); stroke-width: 1; }
+  .aw-jump-ring { fill: none; stroke: var(--aw-rim-hi); stroke-width: 2.2; }
+  .aw-ribbon-locked .aw-rib-left,
+  .aw-ribbon-locked .aw-rib-right { fill: var(--sys-surface-sunken); stroke: var(--sys-line-strong); stroke-width: 1; }
+  .aw-ribbon-locked .aw-rib-stripe { fill: var(--sys-line); }
+  .aw-ribbon-locked .aw-rib-bar,
+  .aw-ribbon-locked .aw-clasp { fill: var(--sys-line-strong); stroke: none; }
+  .aw-ribbon-locked .aw-jump-ring { stroke: var(--sys-line-strong); }
+
+  .aw-ban-tail { fill: color-mix(in oklab, var(--aw-rib) 68%, var(--sys-shade)); }
+  .aw-ban-shade { fill: var(--sys-shade); opacity: .28; }
+  .aw-ban-bar { fill: var(--aw-rib); stroke: var(--aw-rim-hi); stroke-width: 1.4; }
+  .aw-ban-stitch { fill: none; stroke: var(--aw-rib-alt); stroke-width: 1.2; stroke-dasharray: 2.8 2.4; stroke-linecap: round; opacity: .88; }
+  .aw-ban-star { fill: var(--aw-accent); }
+  .aw-banner-locked .aw-ban-shade { opacity: .1; }
+  .aw-banner-locked .aw-ban-tail,
+  .aw-banner-locked .aw-ban-bar { fill: var(--sys-surface-sunken); stroke: var(--sys-line-strong); stroke-width: 1; }
+  .aw-banner-locked .aw-ban-stitch { stroke: var(--sys-line); }
+  .aw-banner-locked .aw-ban-star { fill: var(--sys-ink-faint); opacity: .5; }
+
+  .aw-wing-body { fill: var(--aw-rim-hi); stroke: var(--aw-rim-deep); stroke-width: 1.1; stroke-linejoin: round; }
+  .aw-wing-shade { fill: var(--aw-rim-deep); opacity: .5; }
+  .aw-wings-locked .aw-wing-body { fill: var(--sys-surface-sunken); stroke: var(--sys-line-strong); }
+  .aw-wings-locked .aw-wing-shade { fill: var(--sys-line); opacity: .4; }
+
+  /* Relief layer roles */
+  .aw-rel-main { fill: var(--aw-rel-fill, var(--aw-rel-hi)); stroke: none; }
+  .aw-rel-soft { fill: var(--aw-rel-soft); stroke: none; }
+  .aw-rel-deep { fill: var(--aw-rel-deep); stroke: none; }
+  .aw-rel-accent { fill: var(--aw-accent); stroke: none; }
+  .aw-rel-cut { fill: var(--aw-field-mid); stroke: var(--aw-field-mid); }
+  .aw-rel-line { stroke: var(--aw-rel-hi); }
+  .aw-rel-line-soft { stroke: var(--aw-rel-soft); }
+  .aw-rel-line-deep { stroke: var(--aw-rel-deep); }
+  .aw-rel-line-accent { stroke: var(--aw-accent); }
+  .aw-rel-fine { stroke: var(--aw-rel-deep); opacity: .55; }
+
+  .aw-relief-shadow path { fill: var(--sys-shade); stroke: var(--sys-shade); opacity: .26; }
+  .aw-relief-shadow .aw-rel-cut { fill: none; stroke: none; opacity: 0; }
+  .aw-relief-shadow .aw-rel-fine { opacity: 0; }
+
+  .aw-stamp {
+    font-family: var(--sys-font-display);
+    font-weight: 800;
+    letter-spacing: -.04em;
+    font-variant-numeric: tabular-nums;
+  }
+  .aw-stamp-deep { fill: var(--aw-rel-deep); }
+  .aw-stamp-main { fill: var(--aw-rel-hi); }
+  .aw-stamp-accent { fill: var(--aw-accent); }
+
+  /* Locked silhouette + progress ring */
+  .aw-ring-track { fill: none; stroke: var(--sys-line); stroke-width: 3.4; }
+  .aw-ring-fill { fill: none; stroke: var(--aw-rim-mid); stroke-width: 3.8; stroke-linecap: round; }
+  .aw-award[data-tier='house'] .aw-ring-fill { stroke: var(--sys-action); }
+  .aw-lock-body { fill: var(--sys-surface-sunken); stroke: var(--sys-line-strong); stroke-width: 2; }
+  .aw-lock-bezel { fill: none; stroke: var(--sys-line-strong); stroke-width: 1.5; stroke-dasharray: 4 3.5; stroke-linecap: round; }
+  .aw-lock-relief path { fill: var(--sys-ink-faint); opacity: .34; stroke: none; }
+  .aw-lock-relief :is(.aw-rel-line, .aw-rel-line-soft, .aw-rel-line-deep, .aw-rel-line-accent) { fill: none; stroke: var(--sys-ink-faint); opacity: .45; }
+  .aw-lock-relief .aw-rel-cut { fill: var(--sys-surface-sunken); stroke: var(--sys-surface-sunken); opacity: 1; }
+  .aw-lock-relief .aw-rel-fine { opacity: 0; }
+  .aw-lock-relief .aw-stamp { fill: var(--sys-ink-faint); opacity: .55; }
+
+  /* 24px legibility simplification */
+  .aw-award[data-small] [data-detail],
+  .aw-level[data-small] [data-detail] { display: none; }
+  .aw-award[data-small] .aw-ring-track,
+  .aw-award[data-small] .aw-ring-fill { stroke-width: 6; }
+  .aw-award[data-small] .aw-lock-body { stroke-width: 3; }
+
+  /* Hover light sweep */
+  .aw-sweep { fill: var(--sys-sheen); opacity: 0; transform: translateX(0); }
+  @media (prefers-reduced-motion: no-preference) {
+    .aw-award[data-sheen]:hover .aw-sweep {
+      animation: aw-sweep-pass 760ms var(--sys-ease-out) both;
+    }
+    .aw-ring-fill {
+      transition: stroke-dasharray 500ms var(--sys-ease-out);
+    }
+  }
+  @keyframes aw-sweep-pass {
+    0% { opacity: 0; transform: translateX(0); }
+    18% { opacity: .42; }
+    100% { opacity: 0; transform: translateX(165px); }
+  }
+
+  /* ---- <AwardCard /> ---- */
+  .aw-card-scene {
+    --aw-card-w: 276px;
+    --aw-card-h: 368px;
+    inline-size: var(--aw-card-w);
+    block-size: var(--aw-card-h);
+    perspective: 1100px;
+    position: relative;
+    flex: none;
+  }
+  .aw-card-rotator {
+    --aw-rx: 0deg;
+    --aw-ry: 0deg;
+    --aw-flip: 0deg;
+    --aw-px: 30%;
+    --aw-py: 22%;
+    --aw-glare: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    border-radius: var(--sys-radius-sheet);
+    transform: rotateX(var(--aw-rx)) rotateY(calc(var(--aw-ry) + var(--aw-flip)));
+    transition: transform 420ms var(--sys-ease-out);
+    cursor: pointer;
+    outline: none;
+  }
+  .aw-card-scene[data-tilting] .aw-card-rotator {
+    transition: transform 90ms var(--sys-ease-out);
+  }
+  .aw-card-scene[data-flipped] .aw-card-rotator {
+    --aw-flip: 180deg;
+  }
+  .aw-card-rotator:focus-visible {
+    box-shadow: 0 0 0 3px var(--sys-focus);
+  }
+  .aw-card-face {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 18px;
+    border-radius: var(--sys-radius-sheet);
+    background: var(--sys-surface);
+    border: 1px solid var(--sys-line-strong);
+    box-shadow: var(--sys-shadow-overlay);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    overflow: hidden;
+    transform-style: preserve-3d;
+  }
+  .aw-card-scene:not([data-locked]) .aw-card-front {
+    border-color: color-mix(in oklab, var(--aw-rim-mid) 52%, var(--sys-line-strong));
+  }
+  .aw-card-frame {
+    position: absolute;
+    inset: 8px;
+    border-radius: calc(var(--sys-radius-sheet) - 6px);
+    border: 1px solid color-mix(in oklab, var(--aw-rim-mid) 28%, var(--sys-line));
+    pointer-events: none;
+    z-index: 1;
+  }
+  .aw-card-scene[data-locked] .aw-card-frame {
+    border-style: dashed;
+    border-color: var(--sys-line);
+  }
+  .aw-card-bg {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(120% 72% at 50% 24%, color-mix(in oklab, var(--aw-rim-mid) 20%, transparent) 0%, transparent 66%),
+      linear-gradient(160deg, color-mix(in oklab, var(--aw-rim-hi) 10%, transparent) 0%, transparent 45%);
+  }
+  .aw-card-scene[data-locked] .aw-card-bg {
+    background: radial-gradient(120% 70% at 50% 30%, color-mix(in oklab, var(--sys-line-strong) 22%, transparent) 0%, transparent 65%);
+  }
+  .aw-card-glare {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 4;
+    opacity: calc(var(--aw-glare) * .72);
+    transition: opacity 280ms var(--sys-ease-out);
+    background: radial-gradient(
+      260px circle at var(--aw-px) var(--aw-py),
+      color-mix(in oklab, var(--sys-sheen) 34%, transparent) 0%,
+      color-mix(in oklab, var(--aw-rim-hi) 10%, transparent) 38%,
+      transparent 70%
+    );
+  }
+  .aw-card-top {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .aw-card-tier {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: var(--sys-radius-pill);
+    font-size: var(--sys-text-xs);
+    font-weight: 600;
+    letter-spacing: .01em;
+    color: var(--sys-ink);
+    background: color-mix(in oklab, var(--aw-rim-mid) 22%, var(--sys-surface-sunken));
+    border: 1px solid color-mix(in oklab, var(--aw-rim-mid) 40%, var(--sys-line));
+  }
+  .aw-card-scene[data-locked] .aw-card-tier {
+    color: var(--sys-ink-muted);
+    background: var(--sys-surface-sunken);
+    border-color: var(--sys-line);
+  }
+  .aw-card-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: var(--sys-text-xs);
+    color: var(--sys-ink-muted);
+  }
+  .aw-card-stage {
+    position: relative;
+    z-index: 2;
+    flex: 1;
+    display: grid;
+    place-items: center;
+    transform: translateZ(26px);
+  }
+  .aw-card-shine {
+    position: absolute;
+    inline-size: 158px;
+    block-size: 158px;
+    border-radius: 999px;
+    background: radial-gradient(circle, color-mix(in oklab, var(--aw-rim-mid) 28%, transparent) 0%, transparent 70%);
+    opacity: .85;
+  }
+  .aw-card-scene[data-locked] .aw-card-shine {
+    background: radial-gradient(circle, color-mix(in oklab, var(--sys-line-strong) 25%, transparent) 0%, transparent 70%);
+  }
+  .aw-card-medal {
+    position: relative;
+    z-index: 2;
+    filter: drop-shadow(0 12px 18px color-mix(in oklab, var(--sys-shade) 24%, transparent));
+  }
+  .aw-card-scene[data-locked] .aw-card-medal {
+    filter: none;
+  }
+  .aw-card-body {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    display: grid;
+    gap: 5px;
+    padding-block-start: 4px;
+    transform: translateZ(14px);
+  }
+  .aw-card-title {
+    margin: 0;
+    font-family: var(--sys-font-display);
+    font-size: var(--sys-text-xl);
+    font-weight: 700;
+    line-height: 1.18;
+    letter-spacing: -.015em;
+    color: var(--sys-ink);
+  }
+  .aw-card-sub {
+    margin: 0;
+    font-size: var(--sys-text-sm);
+    color: var(--sys-ink-muted);
+    line-height: 1.38;
+  }
+  .aw-card-prog {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-block-start: 6px;
+    font-size: var(--sys-text-xs);
+    color: var(--sys-ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .aw-card-prog-track {
+    flex: 1;
+    block-size: 6px;
+    border-radius: 999px;
+    background: var(--sys-surface-sunken);
+    overflow: hidden;
+  }
+  .aw-card-prog-track i {
+    display: block;
+    block-size: 100%;
+    inline-size: 100%;
+    border-radius: inherit;
+    background: var(--aw-rim-mid);
+    transform-origin: left center;
+  }
+
+  /* Back face */
+  .aw-card-back {
+    transform: rotateY(180deg);
+    justify-content: space-between;
+    background:
+      linear-gradient(180deg, color-mix(in oklab, var(--aw-rim-mid) 9%, var(--sys-surface)) 0%, var(--sys-surface) 38%);
+  }
+  .aw-card-back-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-block-end: 14px;
+    border-block-end: 1px solid var(--sys-line);
+    position: relative;
+    z-index: 2;
+  }
+  .aw-card-back-title {
+    margin: 5px 0 0;
+    font-family: var(--sys-font-display);
+    font-size: var(--sys-text-lg);
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--sys-ink);
+  }
+  .aw-card-meta {
+    margin: 0;
+    display: grid;
+    gap: 14px;
+    flex: 1;
+    align-content: center;
+    position: relative;
+    z-index: 2;
+  }
+  .aw-card-meta div { display: grid; gap: 3px; }
+  .aw-card-meta dt {
+    font-size: var(--sys-text-xs);
+    font-weight: 600;
+    color: var(--sys-ink-muted);
+    letter-spacing: .01em;
+  }
+  .aw-card-meta dd {
+    margin: 0;
+    font-size: var(--sys-text-sm);
+    color: var(--sys-ink);
+    line-height: 1.45;
+  }
+  .aw-card-back-foot {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-block-start: 12px;
+    border-block-start: 1px solid var(--sys-line);
+  }
+  .aw-card-serial {
+    font-family: var(--sys-font-mono);
+    font-size: var(--sys-text-xs);
+    color: var(--sys-ink-faint);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Under-2s won celebration sequence */
+  .aw-burst {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .aw-burst-ring {
+    position: absolute;
+    inline-size: 118px;
+    block-size: 118px;
+    border-radius: 999px;
+    border: 3.5px solid var(--aw-rim-mid);
+    opacity: 0;
+  }
+  .aw-burst-rays {
+    position: absolute;
+    inline-size: 214px;
+    block-size: 214px;
+    border-radius: 999px;
+    background: repeating-conic-gradient(
+      color-mix(in oklab, var(--aw-rim-mid) 52%, transparent) 0deg 11deg,
+      transparent 11deg 30deg
+    );
+    mask-image: radial-gradient(circle, black 26%, transparent 72%);
+    -webkit-mask-image: radial-gradient(circle, black 26%, transparent 72%);
+    opacity: 0;
+  }
+  .aw-particle {
+    position: absolute;
+    inline-size: calc(var(--aw-sz) * 1.2);
+    block-size: calc(var(--aw-sz) * 1.2);
+    background: color-mix(in oklab, var(--aw-rim-mid) 82%, var(--aw-rim-deep));
+    opacity: 0;
+  }
+  .aw-particle-star {
+    clip-path: polygon(50% 0%, 64% 36%, 100% 50%, 64% 64%, 50% 100%, 36% 64%, 0% 50%, 36% 36%);
+  }
+  .aw-particle-shard {
+    border-radius: 2px;
+    background: var(--aw-rim-base);
+  }
+  .aw-card-sheen-sweep {
+    position: absolute;
+    inset: -20% -60%;
+    pointer-events: none;
+    z-index: 5;
+    opacity: 0;
+    background: linear-gradient(
+      115deg,
+      transparent 38%,
+      color-mix(in oklab, var(--sys-sheen) 52%, transparent) 49%,
+      transparent 60%
+    );
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .aw-card-scene[data-won] .aw-card-medal {
+      animation: aw-won-land 680ms var(--sys-ease-spring) both;
+    }
+    .aw-card-scene[data-won] .aw-burst-ring {
+      animation: aw-won-ring 1150ms var(--sys-ease-out) 120ms both;
+    }
+    .aw-card-scene[data-won] .aw-burst-rays {
+      animation: aw-won-rays 1450ms var(--sys-ease-out) 90ms both;
+    }
+    .aw-card-scene[data-won] .aw-particle {
+      animation: aw-won-pop 1050ms var(--sys-ease-out) var(--aw-delay) both;
+    }
+    .aw-card-scene[data-won] .aw-card-sheen-sweep {
+      animation: aw-won-sheen 900ms var(--sys-ease-out) 260ms both;
+    }
+  }
+  @keyframes aw-won-land {
+    0% { opacity: 0; transform: scale(.48) rotateY(-34deg); }
+    55% { opacity: 1; transform: scale(1.09) rotateY(8deg); }
+    100% { opacity: 1; transform: scale(1) rotateY(0); }
+  }
+  @keyframes aw-won-ring {
+    0% { opacity: .9; transform: scale(.65); }
+    100% { opacity: 0; transform: scale(1.92); }
+  }
+  @keyframes aw-won-rays {
+    0% { opacity: 0; transform: scale(.55) rotate(-18deg); }
+    24% { opacity: .88; }
+    100% { opacity: 0; transform: scale(1.22) rotate(22deg); }
+  }
+  @keyframes aw-won-pop {
+    0% { opacity: 0; transform: translate(0, 0) scale(.3) rotate(0); }
+    16% { opacity: 1; }
+    100% { opacity: 0; transform: translate(var(--aw-dx), var(--aw-dy)) scale(1.1) rotate(var(--aw-rot)); }
+  }
+  @keyframes aw-won-sheen {
+    0% { opacity: 0; transform: translateX(-45%); }
+    20% { opacity: .9; }
+    100% { opacity: 0; transform: translateX(48%); }
+  }
+
+  /* ---- <Level /> ---- */
+  .aw-level { display: block; flex: none; overflow: visible; }
+  .aw-level-aura path { stroke: color-mix(in oklab, var(--aw-gold) 88%, var(--sys-warn)); stroke-width: 3.4; stroke-linecap: round; opacity: .82; }
+  .aw-level-laurel { fill: var(--aw-rim-mid); opacity: .92; }
+  .aw-level-half { fill: var(--sys-shade); opacity: .1; }
+  .aw-level-glint { fill: var(--sys-sheen); opacity: .2; }
+  .aw-level-chev { fill: none; stroke: var(--aw-rel-hi); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; opacity: .48; }
+  .aw-level-filigree { fill: none; stroke: var(--aw-accent); stroke-width: 1.5; opacity: .75; }
+  .aw-level-rivets circle { fill: var(--aw-rim-hi); stroke: var(--aw-rim-deep); stroke-width: .8; }
+  .aw-level-gem { fill: var(--aw-accent); }
+  .aw-level-prog { fill: none; stroke: var(--aw-accent); stroke-width: 3.4; stroke-linecap: round; }
+  .aw-level-num {
+    font-family: var(--sys-font-display);
+    font-size: 31px;
+    font-weight: 800;
+    letter-spacing: -.04em;
+    font-variant-numeric: tabular-nums;
+    fill: var(--aw-rel-hi);
+  }
+  .aw-level-num[data-shadow] { fill: var(--aw-rel-deep); opacity: .55; }
+
+  /* ---- <Streak /> ---- */
+  .aw-streak {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    --aw-fl-base: color-mix(in oklab, var(--sys-crit) 64%, var(--aw-gold, oklch(.77 .15 84)));
+    --aw-fl-mid: oklch(from var(--aw-fl-base) .68 .18 52);
+    --aw-fl-tip: var(--metal-gold, oklch(.77 .15 84));
+    --aw-fl-core: color-mix(in oklab, var(--aw-fl-tip) 42%, var(--sys-sheen));
+  }
+  .aw-streak[data-tone='house'] {
+    --aw-fl-base: oklch(from var(--sys-action) .46 calc(c * 1.15) h);
+    --aw-fl-mid: oklch(from var(--sys-action) .62 calc(c * 1.1) h);
+    --aw-fl-tip: color-mix(in oklab, var(--sys-action) 65%, var(--sys-sheen));
+    --aw-fl-core: color-mix(in oklab, var(--sys-action) 20%, var(--sys-sheen));
+  }
+  .aw-stop-flame-base { stop-color: var(--aw-fl-base); }
+  .aw-stop-flame-mid { stop-color: var(--aw-fl-mid); }
+  .aw-stop-flame-tip { stop-color: var(--aw-fl-tip); }
+  .aw-stop-core-base { stop-color: var(--aw-fl-tip); }
+  .aw-stop-core-tip { stop-color: var(--aw-fl-core); }
+
+  .aw-flame-svg { display: block; overflow: visible; }
+  .aw-flame-base { fill: var(--aw-fl-mid); opacity: .2; }
+  .aw-streak[data-stage='0'] .aw-flame-base { fill: var(--sys-ink-faint); opacity: .18; }
+  .aw-flame-dormant path { fill: var(--sys-surface-sunken); stroke: var(--sys-line-strong); stroke-width: 2; }
+  .aw-flame-dormant circle { fill: var(--sys-ink-faint); opacity: .55; }
+  .aw-flame-heart { fill: var(--sys-sheen); opacity: .88; }
+  .aw-ember { fill: var(--aw-fl-tip); opacity: .8; }
+  .aw-flame-body { transform-origin: 32px 52px; }
+  .aw-streak-count {
+    font-family: var(--sys-font-display);
+    font-size: var(--sys-text-sm);
+    font-weight: 700;
+    line-height: 1;
+    padding: 3px 9px;
+    border-radius: var(--sys-radius-pill);
+    font-variant-numeric: tabular-nums;
+    background: color-mix(in oklab, var(--aw-fl-mid) 16%, var(--sys-surface-sunken));
+    color: var(--sys-ink);
+    border: 1px solid color-mix(in oklab, var(--aw-fl-mid) 32%, var(--sys-line));
+  }
+  .aw-streak[data-stage='0'] .aw-streak-count {
+    background: var(--sys-surface-sunken);
+    color: var(--sys-ink-muted);
+    border-color: var(--sys-line);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .aw-streak:not([data-stage='0']) .aw-flame-body {
+      animation: aw-flame-breathe 2.2s ease-in-out infinite;
+    }
+    .aw-streak[data-stage='4'] .aw-flame-body,
+    .aw-streak[data-stage='5'] .aw-flame-body {
+      animation-duration: 1.7s;
+    }
+    .aw-ember-a { animation: aw-ember-rise 2.4s ease-out infinite; }
+    .aw-ember-b { animation: aw-ember-rise 2.4s ease-out .8s infinite; }
+    .aw-ember-c { animation: aw-ember-rise 2.1s ease-out 1.4s infinite; }
+  }
+  @keyframes aw-flame-breathe {
+    0%, 100% { transform: scale(1, 1) skewX(0deg); }
+    35% { transform: scale(.97, 1.045) skewX(1.8deg); }
+    70% { transform: scale(1.025, .97) skewX(-1.5deg); }
+  }
+  @keyframes aw-ember-rise {
+    0% { opacity: 0; transform: translateY(10px) scale(.6); }
+    25% { opacity: .95; }
+    100% { opacity: 0; transform: translateY(-10px) scale(.2); }
+  }
+
+  /* ---- <Rank /> ---- */
+  .aw-rank { display: block; flex: none; overflow: visible; }
+  .aw-rank-crown-body { fill: var(--aw-gold); stroke: var(--aw-rim-deep); stroke-width: 1.2; stroke-linejoin: round; }
+  .aw-rank-crown-tip { fill: color-mix(in oklab, var(--aw-gold) 36%, var(--sys-sheen)); }
+  .aw-rank-laurel { fill: var(--aw-rim-mid); opacity: .9; }
+  .aw-rank-chev { fill: none; stroke: var(--aw-accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: .7; }
+  .aw-rank-plain-bg { fill: var(--sys-surface-sunken); stroke: var(--sys-line-strong); stroke-width: 3; }
+  .aw-rank-plain-ring { fill: none; stroke: var(--sys-line); stroke-width: 1.8; }
+  .aw-rank-num {
+    font-family: var(--sys-font-display);
+    font-size: 36px;
+    font-weight: 800;
+    letter-spacing: -.04em;
+    font-variant-numeric: tabular-nums;
+    fill: var(--aw-rel-hi);
+  }
+  .aw-rank-num[data-shadow] { fill: var(--aw-rel-deep); opacity: .55; }
+  .aw-rank-num-plain { fill: var(--sys-ink-muted); font-size: 33px; }
+  .aw-rank-num-plain[data-long] { font-size: 24px; }
+
+  /* ---- <QuestBar /> ---- */
+  .aw-quest {
+    display: block;
+    padding-block: 18px 26px;
+    padding-inline: 18px;
+  }
+  .aw-quest[data-compact] { padding-block: 14px; padding-inline: 12px; }
+  .aw-quest-rail {
+    position: relative;
+    block-size: 12px;
+    display: flex;
+    align-items: center;
+  }
+  .aw-quest-track {
+    position: relative;
+    inline-size: 100%;
+    block-size: 10px;
+    border-radius: 999px;
+    background: var(--sys-surface-sunken);
+    box-shadow: inset 0 1px 2px color-mix(in oklab, var(--sys-shade) 16%, transparent);
+    border: 1px solid var(--sys-line);
+    overflow: visible;
+  }
+  .aw-quest-fill {
+    block-size: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--sys-action) 0%, color-mix(in oklab, var(--sys-action) 70%, var(--metal-gold, oklch(.77 .15 84))) 100%);
+    transition: inline-size 520ms var(--sys-ease-out);
+  }
+  .aw-quest[data-complete] .aw-quest-fill {
+    background: linear-gradient(90deg, var(--sys-action) 0%, var(--metal-gold, oklch(.77 .15 84)) 100%);
+  }
+  .aw-quest-pip {
+    position: absolute;
+    inset-block-start: 50%;
+    inline-size: 14px;
+    block-size: 14px;
+    border-radius: 999px;
+    background: var(--sys-surface);
+    border: 3px solid var(--sys-action);
+    transform: translate(-50%, -50%);
+    box-shadow: 0 2px 6px color-mix(in oklab, var(--sys-shade) 20%, transparent);
+  }
+  .aw-quest-stop {
+    position: absolute;
+    inset-block-start: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    z-index: 2;
+  }
+  .aw-quest-prize {
+    inline-size: 36px;
+    block-size: 36px;
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+    background: var(--sys-surface);
+    border: 2px solid var(--sys-line-strong);
+    box-shadow: 0 2px 6px color-mix(in oklab, var(--sys-shade) 12%, transparent);
+    transition: transform 320ms var(--sys-ease-spring), border-color 220ms var(--sys-ease-out), background 220ms var(--sys-ease-out);
+  }
+  .aw-quest[data-compact] .aw-quest-prize {
+    inline-size: 28px;
+    block-size: 28px;
+  }
+  .aw-quest-stop:not([data-reached]) .aw-quest-prize svg path {
+    fill: var(--sys-ink-faint);
+    opacity: .38;
+    stroke: none;
+  }
+  .aw-quest-stop:not([data-reached]) .aw-quest-prize svg .aw-rel-line-deep {
+    fill: none;
+    stroke: var(--sys-line-strong);
+    opacity: .8;
+  }
+  .aw-quest-stop[data-reached] .aw-quest-prize {
+    border-width: 2.5px;
+    border-color: var(--aw-rim-mid);
+    background: color-mix(in oklab, var(--aw-rim-mid) 18%, var(--sys-surface));
+    transform: scale(1.08);
+    box-shadow: 0 3px 10px color-mix(in oklab, var(--aw-rim-mid) 30%, transparent);
+    --aw-rel-fill: var(--aw-rim-mid);
+    --aw-rel-hi: var(--aw-rim-mid);
+    --aw-rel-soft: color-mix(in oklab, var(--aw-rim-mid) 62%, var(--sys-sheen));
+    --aw-rel-deep: color-mix(in oklab, var(--aw-rim-deep) 88%, var(--sys-shade));
+    --aw-accent: color-mix(in oklab, var(--aw-gold) 36%, var(--sys-sheen));
+  }
+  .aw-quest-stop[data-reached][data-tier='house'] .aw-quest-prize {
+    border-color: var(--sys-action);
+    background: color-mix(in oklab, var(--sys-action) 14%, var(--sys-surface));
+    --aw-rel-fill: var(--sys-action);
+    --aw-rel-hi: var(--sys-action);
+    --aw-rel-soft: color-mix(in oklab, var(--sys-action) 68%, var(--sys-sheen));
+    --aw-rel-deep: color-mix(in oklab, var(--sys-action) 52%, var(--sys-shade));
+    --aw-accent: color-mix(in oklab, var(--sys-action) 34%, var(--sys-sheen));
+  }
+  .aw-quest-stop[data-reached][data-tier='silver'] .aw-quest-prize {
+    --aw-rel-fill: color-mix(in oklab, var(--aw-slv) 78%, var(--sys-shade));
+    --aw-rel-hi: color-mix(in oklab, var(--aw-slv) 78%, var(--sys-shade));
+    --aw-rel-soft: var(--aw-slv);
+    --aw-rel-deep: color-mix(in oklab, var(--aw-slv) 44%, var(--sys-shade));
+    --aw-accent: var(--sys-sheen);
+  }
+  .aw-quest-label {
+    position: absolute;
+    inset-block-start: calc(100% + 6px);
+    white-space: nowrap;
+    font-size: var(--sys-text-xs);
+    font-weight: 500;
+    color: var(--sys-ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .aw-quest-stop[data-reached] .aw-quest-label {
+    color: var(--sys-ink);
+    font-weight: 600;
+  }
+
+  /* ---- <AwardWall /> ---- */
+  .aw-wall {
+    display: grid;
+    gap: 18px;
+    padding: 20px;
+    border-radius: var(--sys-radius-panel);
+    background: var(--sys-surface);
+    border: 1px solid var(--sys-line);
+    box-shadow: var(--sys-shadow-card);
+  }
+  .aw-wall-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .aw-wall-titles { display: grid; gap: 2px; }
+  .aw-wall-title {
+    margin: 0;
+    font-family: var(--sys-font-display);
+    font-size: var(--sys-text-xl);
+    font-weight: 700;
+    color: var(--sys-ink);
+    letter-spacing: -.015em;
+  }
+  .aw-wall-sub {
+    margin: 0;
+    font-size: var(--sys-text-sm);
+    color: var(--sys-ink-muted);
+  }
+  .aw-wall-summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 12px 6px 6px;
+    border-radius: var(--sys-radius-pill);
+    background: var(--sys-surface-sunken);
+    border: 1px solid var(--sys-line);
+  }
+  .aw-wall-ring { display: block; flex: none; }
+  .aw-wall-ring-track { fill: none; stroke: var(--sys-line-strong); stroke-width: 3.5; }
+  .aw-wall-ring-fill { fill: none; stroke: var(--sys-action); stroke-width: 3.5; stroke-linecap: round; }
+  .aw-wall-stats { display: flex; align-items: baseline; gap: 6px; font-variant-numeric: tabular-nums; }
+  .aw-wall-stats strong { font-size: var(--sys-text-md); color: var(--sys-ink); font-weight: 700; }
+  .aw-wall-stats span { font-size: var(--sys-text-xs); color: var(--sys-ink-muted); }
+
+  .aw-wall-filters { display: flex; gap: 6px; flex-wrap: wrap; }
+  .aw-wall-chip {
+    appearance: none;
+    border: 1px solid var(--sys-line);
+    background: var(--sys-surface-sunken);
+    color: var(--sys-ink-muted);
+    font: 600 var(--sys-text-xs)/1 var(--sys-font-body);
+    padding: 7px 12px;
+    border-radius: var(--sys-radius-pill);
+    cursor: pointer;
+    transition: background 150ms var(--sys-ease-out), color 150ms var(--sys-ease-out), border-color 150ms var(--sys-ease-out);
+  }
+  .aw-wall-chip:hover { color: var(--sys-ink); border-color: var(--sys-line-strong); }
+  .aw-wall-chip[data-active] {
+    background: var(--sys-action);
+    color: var(--sys-ink-on-action);
+    border-color: var(--sys-action);
+  }
+
+  .aw-wall-spotlight {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 22px 16px;
+    border-radius: var(--sys-radius-surface);
+    background: var(--sys-surface-sunken);
+    border: 1px solid var(--sys-line);
+  }
+  .aw-wall-close {
+    appearance: none;
+    border: 1px solid var(--sys-line-strong);
+    background: var(--sys-surface);
+    color: var(--sys-ink);
+    font: 600 var(--sys-text-xs)/1 var(--sys-font-body);
+    padding: 7px 14px;
+    border-radius: var(--sys-radius-pill);
+    cursor: pointer;
+  }
+
+  .aw-shelves { display: grid; gap: 18px; }
+  .aw-shelf { display: grid; }
+  .aw-shelf-row {
+    display: grid;
+    grid-template-columns: repeat(var(--aw-cols, 4), minmax(0, 1fr));
+    gap: 12px;
+    padding: 12px 12px 6px;
+    align-items: end;
+  }
+  @media (max-width: 720px) {
+    .aw-shelf-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .aw-ledge {
+    position: relative;
+    block-size: 14px;
+    border-radius: 3px 3px 8px 8px;
+    background: linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--sys-sheen) 45%, var(--sys-surface)) 0%,
+      color-mix(in oklab, var(--sys-line-strong) 34%, var(--sys-surface-sunken)) 22%,
+      var(--sys-surface-sunken) 58%,
+      color-mix(in oklab, var(--sys-line-strong) 78%, var(--sys-surface-sunken)) 100%
+    );
+    border: 1px solid color-mix(in oklab, var(--sys-line-strong) 78%, var(--sys-line));
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklab, var(--sys-sheen) 60%, transparent),
+      0 6px 14px color-mix(in oklab, var(--sys-shade) 13%, transparent);
+  }
+  .aw-slot {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    padding: 8px 6px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    text-align: center;
+    border-radius: var(--sys-radius-surface);
+    cursor: pointer;
+    transition: transform 220ms var(--sys-ease-spring), background 180ms var(--sys-ease-out);
+  }
+  div.aw-slot { cursor: default; }
+  button.aw-slot:hover {
+    background: color-mix(in oklab, var(--sys-surface-sunken) 70%, transparent);
+    transform: translateY(-4px);
+  }
+  button.aw-slot[data-active] {
+    background: var(--sys-action-tint);
+  }
+  .aw-plinth-medal {
+    position: relative;
+    display: grid;
+    place-items: center;
+    padding-block-end: 8px;
+  }
+  .aw-plinth-shadow {
+    position: absolute;
+    inset-block-end: 0;
+    inline-size: 56%;
+    block-size: 6px;
+    border-radius: 999px;
+    background: radial-gradient(ellipse at center, color-mix(in oklab, var(--sys-shade) 24%, transparent) 0%, transparent 72%);
+  }
+  .aw-slot[data-locked] .aw-plinth-shadow { opacity: .45; }
+  .aw-plaque {
+    display: grid;
+    gap: 2px;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+  .aw-plaque-title {
+    font-size: var(--sys-text-sm);
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--sys-ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .aw-slot[data-locked] .aw-plaque-title { color: var(--sys-ink-muted); }
+  .aw-plaque-meta {
+    font-size: var(--sys-text-xs);
+    color: var(--sys-ink-faint);
+    text-transform: capitalize;
+    font-variant-numeric: tabular-nums;
+  }
+  .aw-wall-empty {
+    margin: 0;
+    padding: 28px 12px;
+    text-align: center;
+    font-size: var(--sys-text-sm);
+    color: var(--sys-ink-muted);
+  }
+}

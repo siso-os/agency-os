@@ -1,0 +1,11 @@
+{
+  "id": "parts/backdrops",
+  "name": "Backgrounds",
+  "what": "What stands behind a page: drawn grounds, pictures, one's own photo, movement, and a picker for them.",
+  "door": ["backdrop.tsx", "catalogue.ts", "demos.tsx", "index.ts", "types.ts", "words.ts"],
+  "needs": ["parts/art", "parts/core", "parts/frame", "parts/hooks", "parts/pictures", "ui/avatar", "ui/badge", "ui/button", "ui/i18n", "ui/input", "ui/tabs"],
+  "versions": [
+    {"n":1,"on":"2026-12-23","what":"Drawn grounds, pictures and moving ones, kept readable whatever is on them","why":"So words on a picture can always be read","at":"29976ee4e99","seal":"1c105f23252c48db"},
+    {"n":2,"on":"2026-12-26","what":"Put drawn faces on greeting banners.","why":"Greet people who have no photo.","seal":"7e6e43de8f036900"}
+  ]
+}

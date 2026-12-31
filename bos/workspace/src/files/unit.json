@@ -1,0 +1,17 @@
+{
+  "id": "files",
+  "name": "Files",
+  "what": "Folders and files, dropped anywhere on the page, shown as large as you like.",
+  "door": ["consent.ts", "index.ts", "use-kept.ts"],
+  "needs": ["base", "goods-pics", "hatch", "parts/desk", "quests", "roles", "ui/button", "ui/field", "ui/input", "ui/segmented-control", "ui/status-badge", "ui/toast", "ui/toolbar"],
+  "versions": [
+    {"n":1,"on":"2026-12-23","what":"Folders, previews, and dropping files anywhere","why":"Papers belong beside the work they are about","at":"311ad885b35","seal":"73a8837403ec0233","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":2,"on":"2026-12-25","what":"Each kind of file has its own mark, and a file that arrives shows it is stored; Gathered its files into its own folder; updated imports after module cuts; Shared NotHere state on missing file or folder; Use forgiving search for file names and restrict private sick note files to owner, manager and employee; Hiring is wired in","why":"To find the right one at a glance","seal":"0c62a66a11cddd4a","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":3,"on":"2026-12-27","what":"Accept company gift inquiries with verified private attachments in Inbox","why":"A buyer can request a quote without a charge or stock reservation","seal":"69a15f06a1bbc55a"},
+    {"n":4,"on":"2026-12-27","what":"Use shared upload queue in Files with deduplication, 429 backoff, reload hold, and per-file retry","why":"Failed or throttled file uploads never stop the rest or vanish","seal":"d9c37170aba420eb"},
+    {"n":5,"on":"2026-12-27","what":"Accept company gift inquiries with verified private attachments in Inbox; Keep file attachments on their original records and validate parent kinds","why":"Changing the parent also changes who can read the file.","seal":"731ea3d7b6ce1052"},
+    {"n":6,"on":"2026-12-27","what":"Join worst-faults security, privacy, rounding, merge and mail fixes","seal":"e13ea5f1efd7ee0f"},
+    {"n":7,"on":"2026-12-27","what":"Add consent vault with restricted files and expiry notices, 6-shelf media matrix, missing-pictures tracker, and link safety; Import file/consent types from files/kinds, pass Bar say prop, and use destructive button variant","why":"Keep strict TypeScript web typecheck green","seal":"c862bc7fcd56d789"},
+    {"n":8,"on":"2026-12-27","what":"Join pre-publish copy checks, 4-channel copy builder, 6-shelf media matrix, consent vault and staff triage desk","seal":"85e62d88a45bde79"}
+  ]
+}

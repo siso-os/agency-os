@@ -1,0 +1,10 @@
+{
+  "id": "ui/period-filter",
+  "name": "Period",
+  "what": "Pick a day, week, month, quarter or year and step back and forth.",
+  "door": ["period-filter.tsx", "period.ts"],
+  "needs": ["ui/arc", "ui/date", "ui/format", "ui/i18n", "ui/segmented-control"],
+  "versions": [
+    {"n":1,"on":"2026-11-15","what":"Day to year, and steps back and forth","at":"31dd817aba9","seal":"1208fb2c5ebe0cab"}
+  ]
+}

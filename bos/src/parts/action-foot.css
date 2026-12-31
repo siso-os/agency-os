@@ -1,0 +1,34 @@
+/* origin: kit build. The finishing row (./action-foot.tsx). --kit-tabbar-top is where a phone's tab bar begins;
+   --page-bar-room lifts the app's round buttons over this one. */
+@layer kit {
+  .ds-foot { min-width: 0; }
+  .ds-foot-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 16px; }
+  .ds-foot-note { flex: 1 1 100%; margin: 0; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); text-align: right; }
+  .ds-foot-sum { display: flex; align-items: baseline; gap: 10px; margin-right: auto; white-space: nowrap; }
+  .ds-foot-sum > span { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+  .ds-foot-sum > b { font-size: var(--sys-text-3xl); font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.25; }
+  .ds-foot-go { display: flex; align-items: center; gap: 8px; }
+  .ds-foot-go > [data-slot="button"] { min-height: 40px; padding-inline: 16px; }
+  @media (min-width: 768px) {
+    .ds-foot[data-stick] { position: sticky; bottom: 0; z-index: 20; margin-inline: -16px; padding: 10px 16px; border-top: 1px solid var(--sys-line); background: var(--sys-surface); }
+  }
+  @media (max-width: 767.98px) {
+    .ds-foot:not([data-typing]) { height: var(--ds-foot-room, 64px); }
+    .ds-foot:not([data-typing]) > .ds-foot-bar { position: fixed; inset: auto 0 var(--kit-tabbar-top, 0px); z-index: 20; padding: 8px 16px; border-top: 1px solid var(--sys-line); background: var(--sys-surface); }
+    .ds-foot-note { text-align: left; }
+    .ds-foot-sum { display: grid; min-width: 0; gap: 0; }
+    .ds-foot-sum > span { font-size: var(--sys-text-xs); line-height: 1.3; }
+    .ds-foot-sum > b { font-size: var(--sys-text-xl); }
+    .ds-foot-go { flex: 1 1 auto; justify-content: flex-end; }
+    .ds-foot-go > [data-slot="button"] { min-height: 48px; }
+    .ds-foot-go > :last-child { flex: 1 1 auto; max-width: 100%; }
+    .ds-foot-sum + .ds-foot-go > :last-child { flex: 0 1 auto; min-width: 128px; }
+  }
+  /* In a drawer it is the drawer's own foot, at every width: at the very bottom, short or long, with nothing seen under it. */
+  .dw-body:has(.ds-foot[data-stick]) { display: flex; flex-direction: column; padding-bottom: 0; }
+  .dw-body :has(> .ds-foot[data-stick]) { display: flex; flex: 1 0 auto; flex-direction: column; }
+  .dw-body .ds-foot[data-stick] { position: sticky; bottom: 0; z-index: 20; height: auto; margin: auto -20px 0; padding: 10px 20px max(10px, env(safe-area-inset-bottom)); border-top: 1px solid var(--sys-line); background: var(--sys-surface); }
+  .dw-body .ds-foot[data-stick] > .ds-foot-bar { position: static; padding: 0; border: 0; }
+  @media (max-width: 767.98px) { .dw-body .ds-foot[data-stick] { margin-inline: -16px; padding-inline: 16px; } }
+}
+@media (max-width: 767.98px) { :root:has(.ds-foot:not([data-typing])) { --page-bar-room: 64px; } }

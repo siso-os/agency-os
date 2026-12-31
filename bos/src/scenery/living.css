@@ -1,0 +1,15 @@
+/* origin: own build. A card cut from paper: 2 by 3, its lowest quarter one calm sheet for words. The words are the lamp's own light, or dark on light paper. */
+@layer kit {
+/* What paper cards are made of: the light paper, the hill, the metals a card earns, and how one lies on the table. */
+:root { --lv-cream: #f7e8ca; --lv-hill: #40371f; --lv-lies: 0 1px 2px rgb(0 0 0 / .18), 0 14px 28px -14px rgb(0 0 0 / .5); --lv-held: 0 1px 2px rgb(0 0 0 / .2), 0 8px 18px -6px rgb(0 0 0 / .5); --lv-lip: 0 1px 0 rgb(255 255 255 / .09), 0 3px 8px rgb(0 0 0 / .22); --lv-round-card: 22px; /* The grain of card, lit from above: one tile of 160. */ --lv-grain: url('./paper-grain.webp') 0 0 / 160px; }
+[data-metal='bronze'] { --m1: #6d3d1f; --m2: #d59a6a; --m3: #f7d9bd; } [data-metal='silver'] { --m1: #69707a; --m2: #bcc3cc; --m3: #fff; } [data-metal='gold'] { --m1: #8a5a12; --m2: #e3b34a; --m3: #fff3c4; }
+/* The thin edge that catches the light where the pointer is (`--shine`). */
+.lv[data-metal]::before { content: ''; position: absolute; z-index: 2; inset: 0; padding: clamp(3px, 2.2cqi, 7px); border-radius: inherit; background: linear-gradient(115deg, var(--m1), var(--m2) 22%, var(--m1) 40%, var(--m3) 50%, var(--m1) 60%, var(--m2) 78%, var(--m1)) var(--shine, 28%) 50% / 260% 100%; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); pointer-events: none; }
+.lv { position: relative; isolation: isolate; container-type: inline-size; display: block; inline-size: 100%; aspect-ratio: 2 / 3; overflow: clip; border-radius: var(--lv-round, 7% / 4.7%); background: var(--lv-paper); color: var(--lv-ink); } .lv[data-square] { aspect-ratio: 1; }
+.lv-picture, .lv-picture > :is(img, canvas) { position: absolute; inset: 0; display: block; inline-size: 100%; block-size: 100%; }
+.lv-picture > img { object-fit: cover; user-select: none; }
+.lv-foot { position: absolute; z-index: 1; inset: 78% 6% 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .25em; text-align: center; font-size: clamp(11px, 5.4cqi, 17px); line-height: 1.2; }
+.lv-foot > strong { font: var(--sys-weight-display, 700) clamp(14px, 10cqi, 34px)/1.02 var(--sys-font-display, inherit); letter-spacing: -.02em; text-wrap: balance; }
+.lv-foot > small { font-size: inherit; opacity: .82; }
+.lv:has(> .lv-foot)::after { content: ''; position: absolute; inset: 74% 0 0; background: linear-gradient(transparent, rgb(0 0 0 / var(--lv-shade)) 30%); pointer-events: none; }
+}

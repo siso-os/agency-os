@@ -1,0 +1,6 @@
+{
+  "records": [
+    { "at": "2026-11-10T09:00:00Z", "day": "2026-11-10", "owner": "a1", "ownerName": "Farm owner", "kind": "landed", "text": "Price list updated for the winter boxes.", "detail": null, "links": [], "goal": null },
+    { "at": "2026-11-10T10:00:00Z", "day": "2026-11-10", "owner": "a1", "ownerName": "Farm owner", "kind": "merged", "text": "Winter box prices (#3).", "detail": null, "links": [{ "label": "#3", "url": "https://github.com/hill-farm/shop/pull/3" }], "goal": null }
+  ]
+}

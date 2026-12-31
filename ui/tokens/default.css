@@ -1,0 +1,306 @@
+/* The kit's default tokens: one neutral token set (cool greys, a blue action colour, the system fonts) on the --sys
+   roles (tokens/roles.json) and the shadcn names the kit's primitives and side nav read. A partner brings its own palette
+   as a file with the same names, loaded after this one. No other file in the kit writes a colour. */
+@layer theme {
+  :root {
+    /* The default palette (light) */
+    --ref-bg: #f6f7f9;
+    --ref-panel: #ffffff;
+    --ref-sunk: #eef0f3;
+    /* What lies over the page (a menu, a dialog, a sheet) and the grounds inside it. By day all white: the shadow parts them. */
+    --ref-up: #ffffff;
+    --ref-up-sunk: #eef0f3;
+    --ref-up-line: #e2e5ea;
+    /* The words on something switched off: 4.5:1 on every ground, so it still reads. */
+    --ref-off: #666f7d;
+    --ref-ink: #1c2128;
+    --ref-soft: #5b6472;
+    --ref-faint: #8a93a1;
+    --ref-line: #e2e5ea;
+    --ref-line2: #cdd2da;
+    --ref-accent: #2f5bd3;
+    --ref-accent-ink: #ffffff;
+    --ref-accent-soft: #e4ebfb;
+    --ref-ok: #2c6e49;
+    --ref-okbg: #e2f0e7;
+    --ref-warn: #8a5a00;
+    --ref-warnbg: #f7ecd2;
+    --ref-bad: #b3261e;
+    --ref-badbg: #f9e1df;
+    --ref-info: #1f6a8a;
+    --ref-infobg: #e0eff5;
+    /* The accent darkened toward the ink, so small text on accent-soft passes 4.5:1. */
+    --ref-accent-text: color-mix(in oklab, var(--ref-accent) 78%, var(--ref-ink));
+    color-scheme: light;
+
+    --sys-font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --sys-font-display: Georgia, "Times New Roman", serif;
+    --sys-font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+    /* The type scale: 13 labels, 15 reading, 20 band titles and big values, 28 the glance headline only. */
+    --sys-text-xs: 12px;
+    --sys-text-sm: 13px;
+    --sys-text-md: 15px;
+    --sys-text-lg: 17px;
+    --sys-text-xl: 20px;
+    --sys-text-2xl: 24px;
+    --sys-text-3xl: 28px;
+    --sys-weight-body: 400;
+    --sys-weight-strong: 500;
+    --sys-weight-display: 600;
+    --sys-weight-heavy: 700;
+    --sys-weight-max: 700;
+    /* Corners, small to large: the end of a bar, a tag, a button, a field or a row, a card, a panel, a sheet that opens. */
+    --sys-radius-tick: 3px;
+    --sys-radius-chip: 6px;
+    --sys-radius-control: 9px;
+    --sys-radius-field: 12px;
+    --sys-radius-surface: 12px;
+    --sys-radius-panel: 18px;
+    --sys-radius-sheet: 24px;
+    --sys-radius-pill: 999px;
+    /* A press answers in 80 ms and goes down one pixel; it comes back a little slower than it went. */
+    --sys-dur-press: 80ms;
+    --sys-press: 1px;
+    --sys-dur-fast: 150ms;
+    --sys-dur-base: 220ms;
+    --sys-dur-slow: 320ms;
+    --sys-ease-out: cubic-bezier(.2, .8, .2, 1);
+    --sys-ease-standard: cubic-bezier(.4, 0, .2, 1);
+    /* Arc's spring (bounce .15) as a CSS easing, for the Arc parts in src/arc (scripts/arc-port.mjs maps --ease-spring here). */
+    --sys-ease-spring: linear(0, 0.0258, 0.09, 0.1763, 0.2732, 0.3724, 0.4683, 0.5573, 0.6376, 0.7082, 0.7689, 0.8202, 0.8628, 0.8976, 0.9256, 0.9476, 0.9648, 0.9778, 0.9875, 0.9945, 0.9994, 1.0026, 1.0047, 1.0058, 1.0062, 1.0062, 1.0059, 1.0055, 1.0049, 1.0043, 1.0036, 1.0031, 1.0025, 1.002, 1.0016, 1.0013, 1);
+    /* Control heights: dense for the desk (staff live in tables), 44 px on a phone (house craft floor). */
+    --sys-control-sm: 32px;
+    --sys-control-md: 36px;
+    --sys-control-lg: 44px;
+  }
+
+  /* The --sys roles (tokens/roles.json). Worked out again on any element that wears a look of its own ([data-look]), since
+     a role reads the palette where it is written: only the root would leave every part of the page in the root's colours. */
+  :root, [data-look] {
+    --sys-canvas: var(--ref-bg);
+    --sys-surface: var(--ref-panel);
+    --sys-surface-raised: var(--ref-up, var(--ref-panel));
+    --sys-surface-sunken: var(--ref-sunk);
+    --sys-surface-hover: var(--ref-sunk);
+    --sys-scrim: light-dark(color-mix(in oklab, var(--sys-shade) 46%, transparent), color-mix(in oklab, var(--sys-shade) 66%, transparent));
+    --sys-ink: var(--ref-ink);
+    --sys-ink-muted: var(--ref-soft);
+    --sys-ink-faint: var(--ref-faint);
+    --sys-ink-off: var(--ref-off, var(--ref-soft));
+    --sys-ink-inverse: var(--ref-panel);
+    --sys-ink-on-action: var(--ref-accent-ink);
+    --sys-line: var(--ref-line);
+    --sys-line-strong: var(--ref-line2);
+    --sys-line-faint: color-mix(in oklab, var(--ref-line) 60%, transparent);
+    --sys-focus: var(--ref-accent);
+    --sys-action: var(--ref-accent);
+    /* The same colour drawn thin: a line, a ring, an icon. A look with a bright action colour draws it deeper there. */
+    --sys-action-mark: var(--sys-action);
+    --sys-action-hover: color-mix(in oklab, var(--ref-accent) 86%, var(--ref-ink));
+    --sys-action-tint: var(--ref-accent-soft);
+    --sys-action-ink: var(--ref-accent-text);
+    --sys-action-line: color-mix(in oklab, var(--ref-accent) 45%, transparent);
+    /* live = work happening now (drawn in the action colour) */
+    --sys-live: var(--ref-accent);
+    --sys-live-tint: var(--ref-accent-soft);
+    --sys-live-ink: var(--ref-accent-text);
+    --sys-live-line: color-mix(in oklab, var(--ref-accent) 45%, transparent);
+    --sys-ok: var(--ref-ok);
+    --sys-ok-tint: var(--ref-okbg);
+    --sys-ok-ink: var(--ref-ok);
+    --sys-ok-line: color-mix(in oklab, var(--ref-ok) 40%, transparent);
+    --sys-warn: var(--ref-warn);
+    --sys-warn-tint: var(--ref-warnbg);
+    --sys-warn-ink: var(--ref-warn);
+    --sys-warn-line: color-mix(in oklab, var(--ref-warn) 40%, transparent);
+    --sys-crit: var(--ref-bad);
+    --sys-crit-tint: var(--ref-badbg);
+    --sys-crit-ink: var(--ref-bad);
+    --sys-crit-line: color-mix(in oklab, var(--ref-bad) 40%, transparent);
+    --sys-info: var(--ref-info);
+    --sys-info-tint: var(--ref-infobg);
+    --sys-info-ink: var(--ref-info);
+    --sys-info-line: color-mix(in oklab, var(--ref-info) 40%, transparent);
+    --sys-money: var(--ref-ok);
+    --sys-money-tint: var(--ref-okbg);
+    --sys-money-ink: var(--ref-ok);
+    --sys-money-line: color-mix(in oklab, var(--ref-ok) 40%, transparent);
+    --sys-series-1: var(--ref-accent);
+    --sys-series-2: var(--ref-info);
+    --sys-series-3: var(--ref-ok);
+    --sys-series-4: var(--ref-warn);
+    --sys-series-5: var(--ref-faint);
+    /* Cut paper. Like the grain and the printed pictures, these physical materials keep
+       their colour in both modes. The scene itself supplies daylight or lamplight.
+       Use shadow-paper-edge in drop-shadow(), shadow-wood in box-shadow. */
+    --sys-paper-light: #fffbee;
+    --sys-paper-dark: #ffe9bc;
+    --sys-paper: #fff0cc;
+    --sys-paper-wash: linear-gradient(110deg,#fffcefb8,#ffefd778);
+    --sys-paper-fold: linear-gradient(115deg,var(--sys-paper-light),var(--sys-paper-dark));
+    --sys-paper-rule: #976a4152;
+    --sys-paper-ink: #392d24;
+    --sys-paper-ink-soft: #544234;
+    --sys-paper-ink-muted: #826d5d;
+    --sys-paper-ink-brown: #6d3823;
+    --sys-paper-ink-rust: #944429;
+    --sys-paper-ink-sepia: #975328;
+    --sys-paper-edge: #aa6949;
+    --sys-paper-mark: #e69d3833;
+    --sys-paper-hover: #7c4e1815;
+    --sys-stamp-blue: #254476;
+    --sys-stamp-red: #9f3924;
+    --sys-stamp-correction: #89171a;
+    --sys-oak: #65361b;
+    --sys-oak-dark: #40220e;
+    --sys-oak-wash: linear-gradient(#fff4c83b,transparent 34%,#441e0d40);
+    --sys-brass: #dba458;
+    --sys-brass-rim: linear-gradient(125deg,#fff1bd,#bc843b 45%,#855021 65%,#f8dc8f);
+    --sys-brass-pin: linear-gradient(125deg,#ffefa6,#b77429 50%,#e1b575);
+    --sys-brass-grip: repeating-linear-gradient(35deg,#714122 0 1px,#dab571 2px 4px,#fff2b2 5px);
+    --sys-brass-face: linear-gradient(#ffe8a8,#edb65a);
+    --sys-brass-ink: #472106;
+    --sys-enamel-green: linear-gradient(142deg,#365953,#153836 58%,#182d2c);
+    --sys-enamel-red: linear-gradient(#d65c3a,#a13321);
+    --sys-enamel-ink: #fff2cb;
+    --sys-shadow-paper-edge: 2px 4px 7px #48290530;
+    --sys-shadow-paper-fold: 0 -2px 7px #33210d48;
+    --sys-shadow-paper-rim: inset -2px 0 0 #a678393d,inset 2px 0 0 #fffdf5;
+    --sys-shadow-wood: 2px 14px 15px -4px #351e114a;
+    --sys-shadow-oak: inset 0 3px 2px #fff1be99,inset -3px -4px 2px #36190688,0 4px var(--sys-oak),0 7px var(--sys-oak-dark),var(--sys-shadow-wood);
+    --sys-shadow-enamel: 0 -1px 3px #3a1608,inset 1px 3px 5px #041917de,0 2px #ffe4a774;
+    --sys-shadow-brass-rim: 0 2px 3px #051c18,0 -1px #fff5cc;
+    --sys-shadow-brass-key: inset 0 2px #fff3be,0 3px #a36524,0 5px #28190e,2px 8px 5px #14201a;
+    --sys-shadow-enamel-key: inset 0 2px #ed9664,0 3px #702418,0 5px #28190e;
+    --sys-shadow-brass-lip: 0 2px #e4a349,0 3px 3px #391407;
+    --sys-shadow-brass-down: 0 1px #371f10;
+    --sys-shadow-brass-pin: 0 1px 2px #141208;
+    --sys-oak-slot: #341e15;
+    --sys-brass-label: #f4da9e;
+    --sys-brass-digits: #ffefc3;
+    --sys-brass-edge: #613d1c;
+    --sys-brass-groove: #714b2d;
+    --sys-shadow-oak-recess: inset 2px 3px 6px #291203;
+    --sys-shadow-brass-grip: 1px 0 2px #563419;
+    --sys-oak-inset: #532e16;
+    --sys-stamp-indigo: #31416a;
+    --sys-paper-scrim: #172032a6;
+    --sys-shadow-paper-margin: -3px 0 var(--sys-paper-ink-rust);
+    --sys-shadow-stamp: .18px .16px currentColor;
+    --sys-paper-ink-marked: #883316;
+    --sys-paper-patch: #f7ebd3;
+    --sys-stamp-strike: #ad3527;
+    --sys-paper-grip: #a58151;
+    --sys-paper-ink-action: #77371a;
+    --sys-lamp-night: #09142c;
+    --sys-shadow-lamp-water: 0 1px 2px #0a1725, 0 0 3px #0a1725;
+    --sys-stone: #675e59;
+    --sys-stone-light: #ffefbb;
+    --sys-lamp-ink: #fff6d6;
+    --sys-lamp-light: #fff2d6;
+    --sys-lamp-gold: #ffdfad;
+    --sys-lamp-rule: #ffd69f9c;
+    --sys-shadow-lamp: 0 1px 6px #1c1825aa;
+
+    /* Material: one light, straight above. What stands up (a button, a card, a menu) catches it on its top edge and throws
+       two shadows: a tight one where it touches, a soft one under it. What is cut in (a field, a track) holds a shadow under
+       its own top edge. A press puts a thing that stood up into the page. Nothing glows, and no fill is a gradient.
+       An edge is a real border in a see-through colour: it holds one whole pixel at any zoom and on any ground. */
+    --sys-cast: light-dark(color-mix(in oklab, var(--ref-ink) 72%, var(--ref-accent)), var(--sys-shade));
+    --sys-lit: light-dark(var(--sys-sheen), color-mix(in oklab, var(--sys-sheen) 9%, transparent));
+    --sys-edge: light-dark(color-mix(in oklab, var(--sys-cast) 18%, transparent), color-mix(in oklab, var(--sys-sheen) 14%, transparent));
+    --sys-edge-soft: light-dark(color-mix(in oklab, var(--sys-cast) 10%, transparent), color-mix(in oklab, var(--sys-sheen) 8%, transparent));
+    --sys-edge-action: color-mix(in oklab, var(--ref-accent) 84%, var(--sys-shade));
+    --sys-control: light-dark(var(--sys-surface), color-mix(in oklab, var(--sys-sheen) 6%, transparent));
+    --sys-control-hover: light-dark(color-mix(in oklab, var(--sys-cast) 3.5%, var(--sys-surface)), color-mix(in oklab, var(--sys-sheen) 10%, transparent));
+    --sys-field: light-dark(var(--sys-surface), color-mix(in oklab, var(--sys-shade) 24%, transparent));
+    --sys-off: light-dark(color-mix(in oklab, var(--sys-cast) 5%, transparent), color-mix(in oklab, var(--sys-sheen) 5%, transparent));
+    --sys-band: color-mix(in oklab, var(--sys-focus) 24%, transparent);
+    --sys-shadow-control: inset 0 1px 0 var(--sys-lit), 0 1px 1px light-dark(color-mix(in oklab, var(--sys-cast) 8%, transparent), color-mix(in oklab, var(--sys-cast) 40%, transparent)), 0 2px 5px -2px light-dark(color-mix(in oklab, var(--sys-cast) 14%, transparent), color-mix(in oklab, var(--sys-cast) 45%, transparent));
+    --sys-shadow-action: inset 0 1px 0 color-mix(in oklab, var(--sys-sheen) 24%, transparent), 0 1px 1px light-dark(color-mix(in oklab, var(--sys-cast) 22%, transparent), color-mix(in oklab, var(--sys-cast) 45%, transparent)), 0 3px 7px -3px light-dark(color-mix(in oklab, var(--sys-cast) 42%, transparent), color-mix(in oklab, var(--sys-cast) 60%, transparent));
+    --sys-shadow-press: inset 0 1px 2px light-dark(color-mix(in oklab, var(--sys-cast) 20%, transparent), color-mix(in oklab, var(--sys-cast) 55%, transparent)), 0 0 0 transparent, 0 0 0 transparent;
+    --sys-shadow-cut: inset 0 1px 2px light-dark(color-mix(in oklab, var(--sys-cast) 9%, transparent), color-mix(in oklab, var(--sys-cast) 40%, transparent));
+    --sys-shadow-card: inset 0 1px 0 var(--sys-lit), 0 1px 2px light-dark(color-mix(in oklab, var(--sys-cast) 5%, transparent), color-mix(in oklab, var(--sys-cast) 28%, transparent)), 0 10px 24px -16px light-dark(color-mix(in oklab, var(--sys-cast) 24%, transparent), color-mix(in oklab, var(--sys-cast) 60%, transparent));
+    --sys-shadow-lift: inset 0 1px 0 var(--sys-lit), 0 2px 4px -1px light-dark(color-mix(in oklab, var(--sys-cast) 8%, transparent), color-mix(in oklab, var(--sys-cast) 40%, transparent)), 0 18px 34px -18px light-dark(color-mix(in oklab, var(--sys-cast) 34%, transparent), color-mix(in oklab, var(--sys-cast) 70%, transparent));
+    --sys-shadow-overlay: inset 0 1px 0 var(--sys-lit), 0 2px 6px -1px light-dark(color-mix(in oklab, var(--sys-cast) 10%, transparent), color-mix(in oklab, var(--sys-cast) 45%, transparent)), 0 20px 44px -16px light-dark(color-mix(in oklab, var(--sys-cast) 32%, transparent), color-mix(in oklab, var(--sys-cast) 75%, transparent));
+    --sys-shadow-sheet: inset 0 1px 0 var(--sys-lit), 0 4px 12px -3px light-dark(color-mix(in oklab, var(--sys-cast) 12%, transparent), color-mix(in oklab, var(--sys-cast) 50%, transparent)), 0 44px 88px -28px light-dark(color-mix(in oklab, var(--sys-cast) 42%, transparent), color-mix(in oklab, var(--sys-cast) 85%, transparent));
+    /* Shadow and sheen bases; the same in both modes. */
+    --sys-shade: #000;
+    --sys-sheen: #fff;
+
+    /* The shadcn names the kit's primitives (ui/src) and a side nav read. */
+    --background: var(--sys-canvas);
+    --foreground: var(--sys-ink);
+    --card: var(--sys-surface);
+    --card-foreground: var(--sys-ink);
+    --popover: var(--sys-surface-raised);
+    --popover-foreground: var(--sys-ink);
+    --primary: var(--sys-action);
+    --primary-foreground: var(--sys-ink-on-action);
+    --secondary: var(--sys-surface-sunken);
+    --secondary-foreground: var(--sys-ink);
+    --muted: var(--sys-surface-sunken);
+    --muted-foreground: var(--sys-ink-muted);
+    --accent: var(--sys-surface-sunken);
+    --accent-foreground: var(--sys-ink);
+    --destructive: var(--sys-crit);
+    --border: var(--sys-line);
+    --input: var(--sys-line-strong);
+    --ring: var(--sys-focus);
+    --radius: var(--sys-radius-surface);
+    --comp-foreground: var(--sys-ink);
+    --comp-arc-border-subtle: var(--sys-line);
+    --comp-arc-leading-body: 1.5;
+    --sidebar: var(--sys-surface);
+    --sidebar-background: var(--sys-surface);
+    --sidebar-foreground: var(--sys-ink);
+    --sidebar-primary: var(--sys-action);
+    --sidebar-primary-foreground: var(--sys-ink-on-action);
+    --sidebar-accent: var(--sys-surface-sunken);
+    --sidebar-accent-foreground: var(--sys-ink);
+    --sidebar-border: var(--sys-line);
+    /* shadcn's chart names, read by the SISO charts in src/library (scripts/siso-port.mjs; Arc's charts colour unnamed series
+       with them in turn). */
+    --chart-1: var(--sys-series-1);
+    --chart-2: var(--sys-series-2);
+    --chart-3: var(--sys-series-3);
+    --chart-4: var(--sys-series-4);
+    --chart-5: var(--sys-series-5);
+    --sidebar-ring: var(--sys-focus);
+  }
+
+  @media (max-width: 640px) {
+    :root { --sys-control-sm: 40px; --sys-control-md: 44px; --sys-control-lg: 48px; }
+  }
+
+  /* The dark theme, on the system setting. */
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ref-bg: #101114;
+      --ref-panel: #1a1b1f;
+      --ref-sunk: #232429;
+      --ref-up: #24262b;
+      --ref-up-sunk: #2e3036;
+      --ref-up-line: #393b42;
+      --ref-off: #9a9da7;
+      --ref-ink: #eaebee;
+      --ref-soft: #abaeb8;
+      --ref-faint: #838791;
+      --ref-line: #2d2f35;
+      --ref-line2: #747883;
+      --ref-accent: #7c9cf0;
+      --ref-accent-ink: #0d1220;
+      --ref-accent-soft: #1f2a46;
+      --ref-ok: #8fd0a8;
+      --ref-okbg: #18291f;
+      --ref-warn: #e3c06a;
+      --ref-warnbg: #2f2610;
+      --ref-bad: #f0958c;
+      --ref-badbg: #3a1d1a;
+      --ref-info: #8cc7df;
+      --ref-infobg: #15262e;
+      --ref-accent-text: var(--ref-accent);
+      color-scheme: dark;
+    }
+  }
+}

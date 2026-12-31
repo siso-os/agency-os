@@ -1,0 +1,81 @@
+/* The Tailwind theme keys the kit's bridge (bridge.css) leaves to each app, read from the one token set
+   (tokens/default.css). Type sizes follow the source app's scale, so the kit's text-sm/text-xs land on 13/12 px. */
+@theme inline {
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-input: var(--input);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-surface: var(--sys-surface);
+  --color-sunken: var(--sys-surface-sunken);
+  --color-faint: var(--sys-ink-faint);
+  --color-line-strong: var(--sys-line-strong);
+  --color-action-tint: var(--sys-action-tint);
+  --color-action-ink: var(--sys-action-ink);
+  --color-ok: var(--sys-ok);
+  --color-ok-tint: var(--sys-ok-tint);
+  --color-warn: var(--sys-warn);
+  --color-warn-tint: var(--sys-warn-tint);
+  --color-crit: var(--sys-crit);
+  --color-crit-tint: var(--sys-crit-tint);
+  --color-info-tint: var(--sys-info-tint);
+  --color-live: var(--sys-live);
+  --color-live-tint: var(--sys-live-tint);
+  /* The source names in the copies under src/library/platform (leaderboard, table cells; scripts/siso-port.mjs): the same roles.
+     Rank 1-3 are gold, silver and bronze; categories cycle the series and the state colours. */
+  --color-success: var(--sys-ok);
+  --color-success-600: var(--sys-ok);
+  --color-warning: var(--sys-warn);
+  --color-danger: var(--sys-crit);
+  --color-red-600: var(--sys-crit);
+  --color-rank-1: var(--sys-warn);
+  --color-rank-2: var(--sys-ink-faint);
+  --color-rank-3: var(--sys-action);
+  --color-category-1: var(--sys-series-1);
+  --color-category-2: var(--sys-series-2);
+  --color-category-3: var(--sys-series-3);
+  --color-category-4: var(--sys-series-4);
+  --color-category-5: var(--sys-series-5);
+  --color-category-6: var(--sys-info);
+  --color-category-7: var(--sys-ok);
+  --color-category-8: var(--sys-warn);
+  --color-category-9: var(--sys-crit);
+
+  --font-sans: var(--sys-font-body);
+  --font-heading: var(--sys-font-display);
+  --font-serif: var(--sys-font-display);
+  --font-mono: var(--sys-font-mono);
+
+  --text-xs: var(--sys-text-xs);
+  --text-xs--line-height: 1.4;
+  --text-sm: var(--sys-text-sm);
+  --text-sm--line-height: 1.45;
+  --text-base: var(--sys-text-md);
+  --text-base--line-height: 1.55;
+  --text-lg: var(--sys-text-lg);
+  --text-lg--line-height: 1.45;
+  --text-xl: var(--sys-text-xl);
+  --text-xl--line-height: 1.25;
+  --text-2xl: var(--sys-text-2xl);
+  --text-2xl--line-height: 1.22;
+  --text-3xl: var(--sys-text-3xl);
+  --text-3xl--line-height: 1.22;
+
+  --radius-sm: calc(var(--radius) - 6px);
+  --radius-md: calc(var(--radius) - 3px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: var(--sys-radius-panel);
+
+  --ease-out: var(--sys-ease-out);
+}

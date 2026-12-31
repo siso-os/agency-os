@@ -1,0 +1,23 @@
+// The picture picker, Home and the house style use the same stable keys.
+export const covers = [
+  { id: 'agency', en: 'Agency', vi: 'Công ty', src: new URL('./covers/agency.webp', import.meta.url).href },
+  { id: 'bakery', en: 'Bakery', vi: 'Tiệm bánh', src: new URL('./covers/bakery.webp', import.meta.url).href },
+  { id: 'barber', en: 'Barber', vi: 'Tiệm cắt tóc', src: new URL('./covers/barber.webp', import.meta.url).href },
+  { id: 'builder', en: 'Builder', vi: 'Xây dựng', src: new URL('./covers/builder.webp', import.meta.url).href },
+  { id: 'clinic', en: 'Clinic', vi: 'Phòng khám', src: new URL('./covers/clinic.webp', import.meta.url).href },
+  { id: 'coffee', en: 'Coffee', vi: 'Cà phê', src: new URL('./covers/coffee.webp', import.meta.url).href },
+  { id: 'dentist', en: 'Dentist', vi: 'Nha khoa', src: new URL('./covers/dentist.webp', import.meta.url).href },
+  { id: 'fashion', en: 'Fashion', vi: 'Thời trang', src: new URL('./covers/fashion.webp', import.meta.url).href },
+  { id: 'garage', en: 'Garage', vi: 'Ga ra', src: new URL('./covers/garage.webp', import.meta.url).href },
+  { id: 'garden', en: 'Garden', vi: 'Nhà vườn', src: new URL('./covers/garden.webp', import.meta.url).href },
+  { id: 'gym', en: 'Gym', vi: 'Phòng tập', src: new URL('./covers/gym.webp', import.meta.url).href },
+  { id: 'home', en: 'Home', vi: 'Nhà cửa', src: new URL('./covers/home.webp', import.meta.url).href },
+  { id: 'jewellery', en: 'Jewellery', vi: 'Trang sức', src: new URL('./covers/jewellery.webp', import.meta.url).href },
+  { id: 'parcels', en: 'Parcels', vi: 'Bưu kiện', src: new URL('./covers/parcels.webp', import.meta.url).href },
+  { id: 'pets', en: 'Pets', vi: 'Thú cưng', src: new URL('./covers/pets.webp', import.meta.url).href },
+  { id: 'property', en: 'Property', vi: 'Bất động sản', src: new URL('./covers/property.webp', import.meta.url).href },
+  { id: 'restaurant', en: 'Restaurant', vi: 'Nhà hàng', src: new URL('./covers/restaurant.webp', import.meta.url).href },
+  { id: 'salon', en: 'Salon', vi: 'Tiệm làm đẹp', src: new URL('./covers/salon.webp', import.meta.url).href },
+  { id: 'studio', en: 'Studio', vi: 'Phòng thu', src: new URL('./covers/studio.webp', import.meta.url).href },
+  { id: 'wine', en: 'Wine', vi: 'Rượu vang', src: new URL('./covers/wine.webp', import.meta.url).href },
+]

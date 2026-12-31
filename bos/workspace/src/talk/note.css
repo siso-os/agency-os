@@ -1,0 +1,46 @@
+/* The paper and its ink keep their colours under either lamp. */
+.ws-write button[type=submit] { -webkit-touch-callout:none; touch-action:manipulation; user-select:none }
+.ws-letter-choice { position:fixed; inset:auto; margin:0; padding:5px; border:1px solid var(--sys-line); border-radius: var(--sys-radius-surface); background:var(--sys-surface); color:var(--sys-ink); box-shadow:var(--sys-shadow-overlay) }
+.ws-letter-choice:popover-open { display:flex }
+.ws-letter-choice button { display:flex; gap:8px; align-items:center; padding:0 16px; min-height:46px; border:0; border-radius: var(--sys-radius-field); background:none; font-weight:var(--sys-weight-display); color:inherit }
+.ws-letter-choice button:last-child { color:saddlebrown; background:blanchedalmond }
+.ws-letter-choice button:hover { outline:2px solid var(--sys-action-mark) }
+.ws-letter { position:relative; width:min(100%,372px); margin:10px 0 14px; outline:none; transform-origin:25% 50%; --stock:color-mix(in srgb,papayawhip 72%,cornsilk); --shade:color-mix(in srgb,saddlebrown 15%,transparent); --ink:color-mix(in srgb,saddlebrown 60%,black); --crease:linear-gradient(90deg,var(--shade),transparent 8%,transparent 88%,var(--shade) 99%,white) }
+.ws-letter-ink { display:grid; align-content:center; min-height:94px; padding:14px 18px; color:var(--ink); background:var(--crease) 0 0/25% 100%,repeating-linear-gradient(0deg,transparent 0 22px,color-mix(in srgb,saddlebrown 7%,transparent) 22px 23px),var(--stock); box-shadow:var(--sys-shadow-card); border-radius: var(--sys-radius-tick) }
+.ws-letter .ws-letter-ink a { color:saddlebrown; background:transparent; text-decoration:underline; transition:none }
+.ws-letter:not([data-open]) .ws-letter-ink { opacity:0; pointer-events:none; overflow:hidden; max-height:94px }
+.ws-letter .ws-letter-cover { position:absolute; inset:0 auto 0 0; width:50%; padding:0; border:none; background:none; perspective:640px; display:flex; transform:rotate(-3deg); cursor:pointer; color:var(--ink); box-shadow:var(--sys-shadow-card); border-radius: var(--sys-radius-tick) }
+.ws-letter-cover span { position:relative; width:50%; display:grid; align-content:center; padding:8px; background:linear-gradient(102deg,cornsilk,wheat); transform-origin:left; border-radius: var(--sys-radius-tick); box-shadow:var(--sys-shadow-control) }
+.ws-letter-cover span:last-child { transform-origin:right; background:linear-gradient(135deg,color-mix(in srgb,white 60%,transparent) 0%,transparent 45%),linear-gradient(45deg,wheat 49%,var(--shade) 50%,var(--stock) 51%),moccasin; filter:drop-shadow(-2px 0 2px var(--shade)) }
+.ws-letter-cover strong { display:block; font: italic var(--sys-weight-display) var(--sys-text-xl)/1.3 var(--sys-font-display); text-overflow:ellipsis; overflow:hidden; white-space:nowrap; min-width:0 }
+.ws-letter-cover i { font: italic var(--sys-text-sm) var(--sys-font-display); opacity:.8 }
+.ws-letter-cover img { position:absolute; width:90%; height:86%; object-fit:contain; left:1%; top:7%; transform:rotate(11deg); filter:drop-shadow(0 2px 1px var(--shade)) }
+.ws-letter[data-open] .ws-letter-cover { pointer-events:none; visibility:hidden; transform:translateX(50%); box-shadow:none }
+.ws-letter[data-open] .ws-letter-cover span { transform:rotateY(-180deg) }
+.ws-letter[data-open] .ws-letter-cover span:last-child { transform:rotateY(180deg) }
+.ws-letter-cover span::after { content:''; position:absolute; inset:0; background:var(--crease),var(--stock); transform:rotateY(180deg); backface-visibility:hidden }
+.ws-letter-cover span { transform-style:preserve-3d }
+ .ws-letter-choice button span { display:grid; text-align:start }
+.ws-letter-choice small { font-size: var(--sys-text-xs); font-weight: var(--sys-weight-body); white-space:normal }
+.ws-letter-choice { max-width:calc(100vw - 24px) }
+@keyframes letter-closed { from { translate:0 -14px; rotate:6deg } 75% { translate:0 2px; rotate:-2deg } }
+@media (prefers-reduced-motion:no-preference) {
+  .ws-letter[data-arriving=received]:not([data-open]) .ws-letter-cover { animation:letter-closed 290ms both }
+  .ws-letter[data-arriving=sent]:not([data-open]) .ws-letter-cover { animation:letter-arrive 480ms both }
+  .ws-letter[data-arriving=sent]:not([data-open]) .ws-letter-cover span { animation:letter-bend 220ms both }
+  .ws-letter[data-arriving=sent]:not([data-open]) .ws-letter-cover span:last-child { animation:letter-bend-back 240ms 100ms both }
+  .ws-letter[data-arriving=sent]:not([data-open]) .ws-letter-ink { animation:letter-hide 300ms both }
+  .ws-letter-cover { transition:transform 410ms, visibility 0s 440ms }
+  .ws-letter-cover span { transition:transform 260ms 150ms }
+  .ws-letter-cover span:last-child { transition-delay:0ms }
+  .ws-letter-ink { clip-path:inset(-10% 50% -12% 0); transition:clip-path 410ms }
+  .ws-letter[data-open] .ws-letter-ink { clip-path:inset(-10% -4% -12% -4%) }
+}
+@keyframes letter-hide { from {opacity:1;clip-path:inset(0);transform:translateY(26px)} to {opacity:0;clip-path:inset(0 25%)} }
+@keyframes letter-arrive { from {transform:translate(50%,26px)} 55% {transform:translate(42%,6px) rotate(2deg)} 85% {transform:translate(-3%,0) rotate(-4deg)} }
+@keyframes letter-bend { from {transform:rotateY(-180deg)} to {transform:rotateY(0)} }
+@keyframes letter-bend-back { from {transform:rotateY(180deg)} to {transform:rotateY(0)} }
+@media print {
+  .ws-letter .ws-letter-cover { display:none }
+  .ws-letter:not([data-open]) .ws-letter-ink, .ws-letter .ws-letter-ink { opacity:1; max-height:none; overflow:visible; clip-path:none; animation:none; background:none; color:inherit; box-shadow:none }
+}

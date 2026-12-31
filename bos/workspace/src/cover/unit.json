@@ -1,0 +1,10 @@
+{
+  "id": "cover",
+  "name": "Shift desk",
+  "what": "Schedule who answers each customer account by shift and hand over work",
+  "door": ["agent.ts", "beside.tsx", "fields.ts", "lines.ts", "never.ts", "over.ts", "shifts.ts", "them.ts", "whose.ts", "words.ts"],
+  "needs": ["agents", "base", "calendar", "hands", "home", "inbox", "money", "order-rules", "parts/art", "parts/desk", "parts/hooks", "rota", "ui/button", "ui/field", "ui/input", "ui/textarea", "ui/toast"],
+  "versions": [
+    {"n":1,"on":"2026-12-25","what":"Schedule who answers each customer account by shift and hand over work; updated imports after module cuts; One calm page for what is not here on missing shift account; E-mail counts as a way in; no agent wakes for a mail that may not be from who it says; Rows and corners follow the look a business picked: close, normal or open; sharp, soft or round; replace realistic example phone fixtures with RFC-safe drama numbers","seal":"1f8a1939cd4b7ee1","pictures":["desk-light","desk-dark","phone-light","phone-dark"]}
+  ]
+}

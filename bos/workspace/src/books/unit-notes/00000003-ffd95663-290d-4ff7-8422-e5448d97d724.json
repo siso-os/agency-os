@@ -1,0 +1,1 @@
+{"on":"2026-12-27","what":"Route undone bill entries to settled and resolve bill numbers in taxOf","why":"So reversed tax-settlement bills never appear under sales tax collected","seal":"6c7109b04886d229","base":"7ea74e8c35eec5e4","was":{"tax.ts":"23b73c44d9683a1d1f3a4411782cc4c05d3d0628c21a0ba5babe0008cc058fc8"}}

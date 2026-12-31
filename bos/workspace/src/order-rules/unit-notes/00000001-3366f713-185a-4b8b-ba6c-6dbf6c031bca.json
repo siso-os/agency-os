@@ -1,0 +1,1 @@
+{"on":"2026-12-27","what":"Keep projection-scoped viewTill cache after batch-two join","why":"Join feat/faster-server with batch two","seal":"3e0ef26d291a8801","repair":"f956554407a1cfb6","base":"59a089e086c5f82c","was":{"book.ts":"c2000d15745924d82152e288faea73ff0bcdfb5d81775e3a0d9d08934c2f0207","pay.ts":"f535318ff5f7891256888491446131e5bb9b1203907493f69bf5a4c7eabb177d"}}

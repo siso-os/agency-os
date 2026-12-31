@@ -1,0 +1,27 @@
+/* origin: kit build. A value that is typed over where it stands (./inline-edit.tsx). The view and the field share one box,
+   pulled out by its own padding, so the text sits on the column's edge and does not move when it opens. */
+@layer kit {
+  .ds-edit { position: relative; display: inline-flex; min-width: 0; max-width: 100%; align-items: center; margin-inline: -7px; vertical-align: middle; }
+  .ds-edit[data-end] { justify-content: flex-end; }
+  .ds-edit-view, .ds-edit-field { box-sizing: border-box; height: 28px; min-width: 0; max-width: 100%; margin: 0; padding: 0 6px; border: 1px solid transparent; border-radius: var(--sys-radius-control); background: transparent; color: inherit; font: inherit; line-height: 26px; text-align: inherit; }
+  .ds-edit-view { display: inline-flex; align-items: center; gap: 6px; cursor: text; }
+  .ds-edit-view > span { overflow: hidden; font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
+  .ds-edit-view > span[data-empty] { color: var(--sys-ink-muted); }
+  .ds-edit-view > svg { flex: none; color: var(--sys-ink-muted); opacity: 0; }
+  .ds-edit[data-end] .ds-edit-view { flex-direction: row-reverse; }
+  .ds-edit-view:hover:enabled { border-color: var(--sys-line-strong); background: var(--sys-surface); }
+  .ds-edit-view:is(:hover, :focus-visible):enabled > svg { opacity: 1; }
+  .ds-edit-view:focus-visible { outline: 2px solid var(--sys-focus); }
+  .ds-edit-view:disabled { cursor: default; }
+  .ds-edit-field { width: 100%; border-color: var(--sys-action-mark); outline: 1px solid var(--sys-action-mark); background: var(--sys-surface); color: var(--sys-ink); font-variant-numeric: tabular-nums; }
+  .ds-edit[data-end] .ds-edit-field { text-align: right; }
+  .ds-edit-field[aria-invalid] { border-color: var(--sys-crit); outline-color: var(--sys-crit); }
+  .ds-edit > .ds-turn { position: absolute; right: 8px; color: var(--sys-ink-muted); }
+  .ds-edit-no { position: absolute; top: calc(100% + 3px); left: 0; z-index: 10; width: max-content; max-width: 260px; padding: 4px 8px; border: 1px solid var(--sys-crit-line); border-radius: var(--sys-radius-control); background: var(--sys-surface-raised); color: var(--sys-crit-ink); font-size: var(--sys-text-xs); font-weight: 500; line-height: 1.4; text-align: left; white-space: normal; }
+  .ds-edit[data-end] .ds-edit-no { right: 0; left: auto; }
+  @media (max-width: 767.98px) {
+    .ds-edit-view, .ds-edit-field { height: 44px; line-height: 42px; }
+    .ds-edit-field { font-size: 16px; }
+    .ds-edit-view:enabled > svg { opacity: 1; } /* a thumb cannot hover to learn it can be changed */
+  }
+}

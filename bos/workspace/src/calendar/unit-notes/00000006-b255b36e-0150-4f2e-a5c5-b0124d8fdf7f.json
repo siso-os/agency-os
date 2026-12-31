@@ -1,0 +1,1 @@
+{"on":"2026-12-30","what":"Expose the invitation response check for the bell.","why":"Marking news read must leave pending invitations untouched.","seal":"9149c56044c93323","base":"d75ad8455fa758cb","was":{"api.ts":null}}

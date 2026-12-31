@@ -1,0 +1,10 @@
+{
+  "id": "ui/sheet",
+  "name": "Sheet",
+  "what": "A panel that slides in from an edge, without a head or foot of its own.",
+  "door": ["sheet.tsx"],
+  "needs": ["ui/button", "ui/i18n"],
+  "versions": [
+    {"n":1,"on":"2026-11-15","what":"A bare panel from any edge","at":"825de25b171","seal":"347e26c7425900f8"}
+  ]
+}

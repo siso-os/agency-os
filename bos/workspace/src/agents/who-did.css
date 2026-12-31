@@ -1,0 +1,4 @@
+/* origin: siso build. The line under a thing an agent changed. */
+@layer app {
+.ws-who-did { display: inline-flex; align-items: center; gap: 9px; max-inline-size: 100%; min-block-size: 44px; font-size: var(--sys-text-sm); color: var(--sys-ink-muted); } .ws-who-did > span:nth-of-type(2) { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ws-who-did > time { flex: none; font-variant-numeric: tabular-nums; } .ws-who-did:hover { color: var(--sys-action-ink); }
+}

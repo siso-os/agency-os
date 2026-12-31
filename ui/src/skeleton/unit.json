@@ -1,0 +1,11 @@
+{
+  "id": "ui/skeleton",
+  "name": "Grey shapes",
+  "what": "Grey shapes where things will be while they load.",
+  "door": ["shapes.tsx", "skeleton.tsx"],
+  "needs": ["ui/i18n"],
+  "versions": [
+    {"n":1,"on":"2026-11-15","what":"Grey shapes in the size of what will come","at":"825de25b171","seal":"9d3fd2b3c19d0a5b"},
+    {"n":2,"on":"2026-12-25","what":"The shapes light up one after the other, and then rest; The shapes shrink with their row, so on a phone none runs past the edge","why":"Waiting should be calm","seal":"ea12fd3e7dc2c93a"}
+  ]
+}

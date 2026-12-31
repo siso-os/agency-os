@@ -1,0 +1,37 @@
+/* origin: siso build. The date strip and phone calendar. */
+@layer app {
+.ws-phone-day { display:flex; flex-direction:column; min-block-size:0; touch-action:pan-y pinch-zoom; }
+.ws-phone-day > .ws-hour-rail { flex:1; --side:60px; }
+.ws-phone-day .ws-strip { padding-block-end:0; }
+.ws-phone-day .ws-strip button { min-block-size:52px; padding-block:2px; gap:0; }
+.ws-phone-day summary, .ws-phone-day > p { padding:0 16px; line-height:43px; font-size: var(--sys-text-sm); border-block-end: var(--hair); }
+.ws-phone-day summary { cursor:pointer; font-weight: var(--sys-weight-display); }
+.ws-phone-day details > div { overflow:auto; max-block-size:25dvh; padding:0 16px 8px; }
+.ws-phone-day details .ws-day-item { min-block-size:44px; margin-block:3px; white-space:normal; }
+.ws-phone-day .ws-hours-item > s { inset:auto 4px 0 auto; inline-size:44px; block-size:min(44px,100%); touch-action:pan-y; }
+.ws-phone-day .ws-hours-item > s::after { opacity:1; inset-block-start:auto; inset-block-end:5px; background: var(--sys-ink-muted); }
+.ws-phone-day .ws-hour-rail[data-many="1"] .ws-hours-item > .ws-hour { padding-inline:8px; min-block-size:0; overflow:clip; }
+.ws-now-clock, .ws-grab-time { position:absolute; background: var(--sys-action); color: var(--sys-ink-on-action); border-radius: var(--sys-radius-control); padding:3px 5px; font: var(--sys-weight-strong) var(--sys-text-xs)/1.2 var(--sys-font-body); white-space:nowrap; }
+.ws-now-clock { inset-inline-end:100%; transform:translateY(-50%); }
+.ws-grab-time { z-index:12; inset-inline-start: var(--side); transform:translateY(-125%); pointer-events:none; }
+@media (max-width:720px) {
+  .ws-calendar:has(.ws-day-tools) { padding-block-start: var(--notch-clear); }
+  .ws-day-tools { display:flex; align-items:center; padding-inline:16px 8px; gap:4px; }
+  .ws-day-tools > button:not(.ws-do) { display:flex; align-items:center; justify-content:center; gap:5px; padding:0; min-block-size:44px; min-inline-size:44px; color: var(--sys-ink); background:none; border:0; font-weight: var(--sys-weight-strong); }
+  .ws-day-tools > button:first-child { margin-inline-end:auto; font: var(--sys-weight-display) var(--sys-text-xl)/1.1 var(--sys-font-display); letter-spacing:-.025em; }
+  .ws-day-tools > button:first-child svg { inline-size:16px; }
+  .ws-day-tools > button[data-on] { color: var(--sys-action-ink); }
+  .ws-day-menu { display:grid; gap:4px; }
+  .ws-day-menu :is(button, a, summary) { min-block-size:44px; }
+  .ws-day-menu summary { line-height:44px; cursor:pointer; padding-inline:12px; }
+  .ws-day-menu .ws-cal-sources { padding:0; }
+  .ws-day-menu .ws-cal-sources button { margin:0; }
+  .ws-phone-day .ws-hour-rail[data-many='1'] .ws-hours-item .ws-hour > .ws-faces { display:none; }
+  .ws-phone-day .ws-hours-item .ws-hour b { position:sticky; top:6px; }
+  .ws-phone-day .ws-hours-item[data-tall="l"] .ws-hour time { position:sticky; top:50px; }
+}
+}
+@layer app {
+.ws-event-preview output { flex-basis:100%; overflow-wrap:anywhere; color: var(--sys-action-ink); font-size: var(--sys-text-sm); }
+.ws-event-preview button { min-block-size:44px; }
+}

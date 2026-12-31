@@ -1,0 +1,19 @@
+{
+  "id": "sample",
+  "name": "Made-up businesses",
+  "what": "The invented shop and agency people look around in: a year of orders, goods, money and people that agree.",
+  "door": ["common/after.ts", "common/daily.ts", "common/deliver.ts", "common/flow.ts", "common/found.ts", "common/pay.ts", "common/pictures.ts", "common/stock.ts", "common/ways.ts", "common/words.ts"],
+  "needs": ["accounts", "after", "agents", "bank", "base", "boards", "books", "buying", "calendar", "came", "cash", "checks", "coach", "cover", "daily", "debts", "docs", "doors", "evening", "fields", "flow", "found", "goods", "goods-prices", "help", "hiring", "making", "marketing", "money", "news", "order-rules", "own", "parts/game", "parts/money", "parts/pictures", "pay", "people", "print", "profit", "quests", "reach", "repeats", "retainer", "roles", "rota", "shop", "shows", "stock", "stores", "studio", "supply", "talent", "till", "time", "trade", "ui/i18n", "ui/region", "ways", "wins"],
+  "versions": [
+    {"n":1,"on":"2026-12-24","what":"A home shop with a whole year behind it","why":"So every page has something true to show","at":"567b4ae4ae3","seal":"9c0451a59291c695"},
+    {"n":2,"on":"2026-12-25","what":"Web orders, adverts, shared logins and a live evening in it","why":"So the newer pages have something to show too","at":"65d6011d19f","seal":"6dc86d8625fcfbd6"},
+    {"n":3,"on":"2026-12-25","what":"A talent agency beside the shop, which modules can add to","why":"Not every business sells from a shelf","seal":"1b1fe110b6598da5"},
+    {"n":4,"on":"2026-12-25","what":"Fill out sample agency and shop data across all new modules and pages; updated imports after module cuts; Made-up amounts count decimals from the one table; Add flow automations and sample waiting, failed, and done runs to shop sample; The example shop mails two reports by itself and watches two figures; The made-up shop and agency have customers who pay every month; Second pass after the pictures: clearer words, quieter buttons, sentences that keep their full stop; What is made, sets and true cost joined; The workshop makes lamps from parts kept in batches; paid repeating bills stand at the bank; A parcel paid at the door is one nobody had begun to pay by bank; The made-up shop has the Making page on.","seal":"baa5a7bcd961bb19"},
+    {"n":5,"on":"2026-12-26","what":"The home shop has a help centre: nine answers, a year of reads, and what was looked for in vain; Hiring is wired in; Its page in Docs carries a drawing we have","seal":"c712bb55d24b9489"},
+    {"n":6,"on":"2026-12-26","what":"The home shop writes letters","why":"Newsletters","seal":"1e1489a29b789e61"},
+    {"n":7,"on":"2026-12-26","what":"Open the made-up shop on the harbour at first light; Room for the stores; Room for the accounts; replace realistic example phone fixtures with RFC-safe drama numbers","seal":"b269589b897846fe"},
+    {"n":8,"on":"2026-12-27","what":"Add empty-by-default agency-ops workspace shape with opt-in example rows","why":"Every agency starts empty and honest with clients, projects, deliverables, approvals, retainers, repeating bills, hours, team, hiring and books","seal":"67fed2ea6dd10510"},
+    {"n":9,"on":"2026-12-27","what":"Include Orders in the empty agency menu for working with quotes","why":"A signed price starts on an order","seal":"78255847332ecaef"},
+    {"n":10,"on":"2026-12-27","what":"Use the standard chart of accounts unless the house selects Vietnam","why":"An unset list selects the general ledger","seal":"5550e927e845de0a"}
+  ]
+}

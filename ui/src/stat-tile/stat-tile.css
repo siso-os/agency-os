@@ -1,0 +1,32 @@
+/* uihub: siso:stat-tile. Rebuilt on the --sys roles from the source app's stat-tile.css. */
+@layer kit {
+.st-stats {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
+  background: var(--sys-surface); border: 1px solid var(--sys-line); border-radius: var(--sys-radius-surface); overflow: hidden;
+}
+.st-tile {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0;
+  padding: 14px 16px; border: 0; border-right: 1px solid var(--sys-line); background: transparent;
+  text-align: left; cursor: pointer; color: var(--sys-ink);
+  transition: background-color var(--sys-dur-fast) var(--sys-ease-standard);
+}
+.st-tile:last-child { border-right: 0; }
+.st-tile:hover { background: var(--sys-surface-sunken); }
+.st-tile:active { background: var(--sys-line); }
+.st-tile:focus-visible { outline: 2px solid var(--sys-action-mark); outline-offset: -2px; }
+.st-value {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--sys-font-display); font-size: var(--sys-text-xl); font-weight: 600; line-height: 1.15; font-variant-numeric: tabular-nums; color: var(--sys-ink);
+}
+.st-value small { font-family: var(--sys-font-body); font-size: var(--sys-text-sm); font-weight: 500; color: var(--sys-ink-muted); align-self: flex-end; padding-bottom: 2px; }
+.st-label { font-size: var(--sys-text-sm); color: var(--sys-ink-muted); line-height: 1.4; }
+@media (max-width: 640px) {
+  /* Phone: two compact columns, hairlines drawn by the 1px grid gap, so six numbers take three short rows (about 190px
+     of an 844px screen, was one 104px row each); an odd last tile spans both columns. */
+  .st-stats { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-columns: auto; gap: 1px; background: var(--sys-line); }
+  .st-tile { border-right: 0; background: var(--sys-surface); padding: 10px 12px; gap: 2px; min-height: 44px; }
+  .st-tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .st-value { font-size: var(--sys-text-lg); white-space: nowrap; }
+  .st-label { line-height: 1.3; }
+}
+}

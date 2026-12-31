@@ -1,0 +1,11 @@
+{
+  "id": "doors",
+  "name": "Doors",
+  "what": "Customer door keys, QR codes, and outside preview window.",
+  "door": ["keys.ts", "qr.ts", "use-window.ts"],
+  "needs": ["base", "booking", "calendar", "hatch", "outside", "parts/frame", "parts/pictures", "print", "retainer"],
+  "versions": [
+    {"n":1,"on":"2026-12-25","what":"Customer door keys, QR codes, and outside preview window.","seal":"14474c2fca9778af"},
+    {"n":2,"on":"2026-12-25","what":"Resolve closed-case How was it? survey keys alongside order keys; The page of a kind is the main one where there are several shops","why":"Support one-press CSAT links for closed cases","seal":"3fbe5193b1896e14"}
+  ]
+}

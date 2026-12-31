@@ -1,0 +1,17 @@
+/* origin: siso build. What a customer owes (./owes.tsx). The sums stand under each other at the right; their words are quiet beside them. */
+@layer kit {
+  .ws-cust-owes { display: inline-grid; justify-items: end; gap: 2px; font-variant-numeric: tabular-nums; }
+  .ws-cust-owes[data-at='start'] { justify-items: start; margin-block-start: 4px; }
+  .ws-cust-owes[data-owes] { color: var(--sys-ink-muted); }
+  .ws-cust-owes > [data-owes] { display: inline-flex; align-items: baseline; justify-content: flex-end; gap: 8px; }
+  .ws-cust-owes b { color: var(--sys-ink); font-weight: var(--sys-weight-display); white-space: nowrap; }
+  .ws-cust-owes small { color: var(--sys-ink-muted); font-size: var(--sys-text-xs); }
+  .ws-cust-owes > [data-owes='old'] b { color: var(--sys-ink-muted); font-size: var(--sys-text-xs); font-weight: inherit; }
+  .ws-cust-owes > [data-late] :is(b, small) { color: var(--sys-crit-ink); }
+  .ws-cust-owes[data-at='end'] > [data-owes] { flex-direction: column-reverse; align-items: flex-end; gap: 0; }
+  .ws-cust-owes[data-owes='none'] { position: relative; } .ws-cust-owes[data-owes='none'] > small { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  @media (max-width: 767.98px) {
+    .ws-cust-owes[data-owes='none'] > span { display: none; } .ws-cust-owes[data-owes='none'] > small { position: static; inline-size: auto; block-size: auto; clip-path: none; }
+    .ws-cust-owes > [data-owes] { flex-direction: column-reverse; align-items: flex-end; gap: 0; }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "id": "ui/ask-box",
+  "name": "Ask box",
+  "what": "A small pill to ask the assistant from any page; it grows into a message box when pressed.",
+  "door": ["ask-box.tsx", "ask-sign.tsx"],
+  "needs": ["ui/i18n"],
+  "versions": [
+    {"n":1,"on":"2026-11-15","what":"A pill that grows into a message box","at":"c8006e94ff0","seal":"9501d02ac8b3e726"}
+  ]
+}

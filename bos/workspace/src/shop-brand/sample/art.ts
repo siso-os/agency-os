@@ -1,0 +1,62 @@
+// origin: siso build. The pictures of the sample shops that have no photographs: a flask on flat colour, and lamps of bent glass in a dark street. Drawn here,
+// so no file lies in git and nothing is fetched. Everything is worked out from the same few numbers, so it is the same picture each time.
+import type { Shot } from '../good.ts'
+
+const shot = (svg: string, w: number, h: number, more: Partial<Shot> = {}): Shot => ({ src: `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${svg}</svg>`)}`, w, h, ...more })
+const stops = (all: [at: number, colour: string, seen?: number][]) => all.map(([at, colour, seen]) => `<stop offset="${at}" stop-color="${colour}"${seen === undefined ? '' : ` stop-opacity="${seen}"`}/>`).join('')
+const shade = (hex: string, by: number) => `#${[1, 3, 5].map((n) => { const v = Number.parseInt(hex.slice(n, n + 2), 16); return Math.round(by < 0 ? v * (1 + by) : v + (255 - v) * by).toString(16).padStart(2, '0') }).join('')}`
+
+/** The flask round its own middle, 300 wide and 720 high. `sign` is the shape on its side. */
+const flask = (id: string, body: string, sign: string) => `<defs>
+<linearGradient id="${id}b">${stops([[0, shade(body, -.62)], [.09, shade(body, -.2)], [.2, shade(body, .3)], [.29, shade(body, .1)], [.55, body], [.82, shade(body, -.38)], [.94, shade(body, -.66)], [1, shade(body, -.44)]])}</linearGradient>
+<linearGradient id="${id}c">${stops([[0, '#0a0b0c'], [.18, '#5a6064'], [.26, '#33383b'], [.6, '#16191b'], [1, '#050606']])}</linearGradient>
+<linearGradient id="${id}s">${stops([[0, '#6d7377'], [.2, '#ffffff'], [.4, '#c3c9cd'], [.7, '#7c8387'], [1, '#43484b']])}</linearGradient>
+<linearGradient id="${id}g" x2="0" y2="1">${stops([[0, shade(sign, .25)], [1, shade(sign, -.12)]])}</linearGradient><filter id="${id}f"><feGaussianBlur stdDeviation="5"/></filter><clipPath id="${id}k"><path d="M-150-196q0-62 62-78h176q62 16 62 78v496q0 60-60 60H-90q-60 0-60-60z"/></clipPath></defs>
+<path d="M-54-340q0-24 24-24h60q24 0 24 24v38h-108z" fill="url(#${id}c)"/><path d="M-32-392q0-28 32-28t32 28v30h-18v-24q0-12-14-12t-14 12v24h-18z" fill="url(#${id}c)"/><rect x="-96" y="-318" width="192" height="50" rx="12" fill="url(#${id}c)"/>${[-80, -56, -32, -8, 16, 40, 64].map((x) => `<rect x="${x}" y="-310" width="5" height="34" rx="2" fill="#000" opacity=".45"/>`).join('')}<rect x="-88" y="-272" width="176" height="11" fill="url(#${id}s)"/>
+<g clip-path="url(#${id}k)"><rect x="-150" y="-280" width="300" height="650" fill="url(#${id}b)"/><g fill="url(#${id}g)"><path d="M-118 36V-60A122 122 0 0 1 4 36z"/><path d="M16 36A122 122 0 0 1 138-86V36z"/><path d="M-118 50H4A122 122 0 0 1-118 172z"/><path d="M16 50h122v122A122 122 0 0 1 16 50z"/></g>
+<path d="M-112-250q-14 8-14 60v470q0 40 10 60h16V-250z" fill="#fff" opacity=".34" filter="url(#${id}f)"/><path d="M108-240h26v580h-26z" fill="#000" opacity=".34" filter="url(#${id}f)"/><path d="M-150-196q0-62 62-78h176q62 16 62 78" fill="none" stroke="#fff" stroke-opacity=".32" stroke-width="5"/></g><rect x="-140" y="328" width="280" height="6" fill="#000" opacity=".3"/>`
+
+/** On a light wall, standing. */
+export function flaskShot(name: string, body: string, sign: string, side = 0): Shot {
+  return shot(`<defs><radialGradient id="w" cx=".34" cy=".2" r="1.05">${stops([[0, '#ffffff'], [.55, '#eef0ef'], [1, '#cfd3d1']])}</radialGradient><linearGradient id="t" x2="0" y2="1">${stops([[0, '#d9dcda'], [1, '#f4f5f4']])}</linearGradient><filter id="s" x="-40%" y="-200%" width="180%" height="500%"><feGaussianBlur stdDeviation="16"/></filter></defs>
+<rect width="900" height="900" fill="url(#w)"/><rect y="726" width="900" height="174" fill="url(#t)"/><ellipse cx="${490 + side}" cy="764" rx="210" ry="24" fill="#22292a" opacity=".42" filter="url(#s)"/><path d="M${540 + side} 764L900 640V764z" fill="#22292a" opacity=".13" filter="url(#s)"/><g transform="translate(${450 + side} 446) scale(.88)">${flask('a', body, sign)}</g>`, 900, 900, { alt: name })
+}
+/** Close on the lid, from the side. */
+export const lidShot = (name: string, body: string, sign: string): Shot => shot(`<defs><linearGradient id="w" x2="1" y2="1">${stops([[0, shade(sign, .7)], [1, shade(sign, .35)]])}</linearGradient></defs><rect width="900" height="900" fill="url(#w)"/><g transform="translate(470 900) rotate(-14) scale(1.72)">${flask('l', body, sign)}</g>`, 900, 900, { alt: name })
+/** The first picture: three of them flung across a field of colour, water in the air. */
+export function flaskHero(alt: string, field: string, all: [body: string, sign: string][]): Shot {
+  const drops = Array.from({ length: 46 }, (_, n) => { const a = n * 2.399, r = 150 + (n * 83) % 470, x = 1210 + Math.cos(a) * r, y = 420 + Math.sin(a) * r * .74, s = 3 + (n * 7) % 17; return x < 820 ? '' : `<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) rotate(${(a * 57 % 360).toFixed(0)})"><ellipse rx="${s * 1.35}" ry="${s}" fill="url(#d)"/><ellipse cx="${-s * .4}" cy="${-s * .38}" rx="${s * .34}" ry="${s * .2}" fill="#fff"/></g>` }).join('')
+  const [front, left, right] = all
+  return shot(`<defs><radialGradient id="w" cx=".72" cy=".44" r=".62">${stops([[0, shade(field, .5)], [.5, shade(field, .16)], [1, field]])}</radialGradient><radialGradient id="d" cx=".4" cy=".35" r=".8">${stops([[0, '#ffffff', .75], [.6, shade(field, .5), .5], [1, shade(field, -.45), .75]])}</radialGradient><filter id="b"><feGaussianBlur stdDeviation="3"/></filter><filter id="s" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="34"/></filter></defs><rect width="1600" height="840" fill="url(#w)"/>
+<g opacity=".3" fill="${shade(field, -.5)}" filter="url(#s)"><ellipse cx="1250" cy="520" rx="150" ry="330" transform="rotate(24 1250 520)"/></g><g filter="url(#b)"><g transform="translate(985 600) rotate(-22) scale(.6)">${flask('x', ...left!)}</g><g transform="translate(1480 250) rotate(46) scale(.56)">${flask('y', ...right!)}</g></g>${drops}<g transform="translate(1210 430) rotate(20) scale(1.02)">${flask('z', ...front!)}</g>`, 1600, 840, { alt, ground: field })
+}
+
+const TUBES = {
+  wave: 'M150 470q60-130 130-10t130 0q60-130 130-10t130 0M190 580q55-110 115-10t115 0q55-110 115-10t95 0M560 270a62 62 0 1 1-1 0z',
+  moon: 'M500 190A230 230 0 1 0 640 550 190 190 0 0 1 500 190zM600 260v70M565 295h70M680 390v40M660 410h40',
+  heart: 'M400 640C150 480 150 240 300 230 370 226 400 300 400 330 400 300 430 226 500 230 650 240 650 480 400 640z',
+  bolt: 'M455 150L250 440H390L330 660 560 350H420z',
+  sun: 'M400 270a130 130 0 1 0 1 0zM400 130v70M400 600v70M130 400h70M600 400h70M209 209l50 50M541 541l50 50M591 209l-50 50M259 541l-50 50',
+  cup: 'M240 330H540V500q0 100-100 100H340q-100 0-100-100zM540 370h40q50 0 50 50t-50 50h-40M320 280q-24-34 0-66t0-66M400 280q-24-34 0-66t0-66M210 660H570',
+  fish: 'M150 400Q330 220 520 400 330 580 150 400zM520 400L650 300V500zM250 380a12 12 0 1 1-1 0zM350 330Q390 400 350 470M430 350Q460 400 430 450',
+  open: 'M150 330a80 80 0 1 0 1 0zM270 490V330h50q50 0 50 46t-50 46h-50M510 330H420V490h90M420 410h74M560 490V330L660 490V330M130 580H680',
+} as const
+export type Tube = keyof typeof TUBES
+const tube = (path: string, light: string, on = 1) => `<g fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="${on}"><path d="${path}" stroke="${light}" stroke-width="44" opacity=".34" filter="url(#n2)"/><path d="${path}" stroke="${light}" stroke-width="22" opacity=".8" filter="url(#n1)"/><path d="${path}" stroke="${light}" stroke-width="13"/><path d="${path}" stroke="#fff" stroke-width="5" opacity=".92"/></g>`
+const GLOW = '<filter id="n1" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="12"/></filter><filter id="n2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="42"/></filter>'
+/** One lamp on a brick wall that it lights. */
+export function lampShot(name: string, which: Tube, light: string, more?: string): Shot {
+  const bricks = Array.from({ length: 14 }, (_, r) => Array.from({ length: 8 }, (_, c) => `<rect x="${c * 116 - (r % 2) * 58}" y="${r * 60}" width="111" height="55" rx="3" fill="#fff" opacity="${(.016 + ((r * 7 + c * 5) % 6) * .006).toFixed(3)}"/>`).join('')).join('')
+  return shot(`<defs>${GLOW}<radialGradient id="h" cx=".5" cy=".5" r=".62">${stops([[0, light, .5], [.45, light, .17], [1, '#07070f', 0]])}</radialGradient></defs><rect width="800" height="800" fill="#0b0b15"/>${bricks}<rect width="800" height="800" fill="url(#h)"/><path d="M400 0V130" stroke="#000" stroke-width="5"/><path d="${TUBES[which]}" transform="translate(9 13)" fill="none" stroke="#000" stroke-width="12" opacity=".5" filter="url(#n1)"/>${tube(TUBES[which], light)}${more ? tube('M130 726H670', more, .9) : ''}`, 800, 800, { alt: name })
+}
+/** A street after rain: houses, lit windows, signs, and all of it once more in the wet road. */
+export function nightShot(alt: string, tall = false): Shot {
+  const w = tall ? 900 : 1600, h = tall ? 1600 : 900, road = h * .7, rand = (n: number) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v) }, lights = ['#ff5f7a', '#4c9bff', '#ffb04c', '#b07bff', '#35e0d0']
+  const row = (seed: number, wide: number, low: number, high: number, fill: string, lit: number) => { let x = -40, out = ''; for (let n = 0; x < w; n++) { const b = wide * (.7 + rand(seed + n) * .8), t = road - h * (low + rand(seed * 3 + n) * (high - low)); out += `<rect x="${x.toFixed(0)}" y="${t.toFixed(0)}" width="${b.toFixed(0)}" height="${(road - t).toFixed(0)}" fill="${fill}"/>`; for (let i = 0; i < Math.floor(b / 24); i++) for (let k = 0; k < Math.min(26, Math.floor((road - t) / 28) - 1); k++) if (rand(seed + n * 91 + i * 17 + k * 7.3) < lit) out += `<rect x="${(x + 9 + i * 24).toFixed(0)}" y="${(t + 14 + k * 28).toFixed(0)}" width="10" height="14" fill="${rand(n + i * k + seed) < .72 ? '#ffc983' : lights[(n + i) % 5]}" opacity="${(.25 + rand(k + i * 3 + n) * .65).toFixed(2)}"/>`; x += b + 5 } return out }
+  const sign = (x: number, y: number, s: number, path: string, light: string) => `<g transform="translate(${x * w} ${y * h}) scale(${s})">${tube(path, light)}</g>`
+  const signs = tall ? [sign(.5, .2, .42, TUBES.open, lights[0]!), sign(.1, .33, .3, TUBES.cup, lights[1]!), sign(.66, .43, .3, TUBES.wave, lights[4]!)] : [sign(.6, .2, .46, TUBES.open, lights[0]!), sign(.83, .3, .34, TUBES.cup, lights[1]!), sign(.455, .3, .25, TUBES.moon, lights[2]!)]
+  const city = `${row(11, 90, .3, .62, '#0d1130', .12)}${row(29, 130, .18, .46, '#090b20', .2)}${signs.join('')}${row(47, 190, .06, .2, '#05060f', .3)}`
+  return shot(`<defs>${GLOW}<linearGradient id="k" x2="0" y2="1">${stops([[0, '#04050f'], [.45, '#141044'], [.78, '#5a1d55'], [1, '#b0415a']])}</linearGradient><linearGradient id="m" x2="0" y2="1">${stops([[0, '#05060f', .2], [.7, '#05060f', .84], [1, '#04050b']])}</linearGradient><filter id="q" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".006 .11" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="46"/><feGaussianBlur stdDeviation="2 7"/></filter></defs><rect width="${w}" height="${road}" fill="url(#k)"/><g id="c">${city}</g><g filter="url(#q)"><rect y="${road}" width="${w}" height="${h - road}" fill="#160f33"/><use href="#c" transform="translate(0 ${road * 1.62}) scale(1 -.62)"/></g><rect y="${road}" width="${w}" height="${h - road}" fill="url(#m)"/>`, w, h, { alt, ...(tall ? {} : { tall: nightShot(alt, true) }) })
+}
+/** A drawn stand-in where the photographs are not to be had: the last light over water. */
+export const duskShot = (alt: string, n = 0): Shot => shot(`<defs><linearGradient id="k" x2="0" y2="1">${stops([[0, '#0b0f1f'], [.55, '#4b2436'], [1, '#e07a3a']])}</linearGradient><linearGradient id="m" x2="0" y2="1">${stops([[0, '#8a4a34'], [1, '#04060d']])}</linearGradient><radialGradient id="s">${stops([[0, '#fff1d0'], [.3, '#ffc070', .7], [1, '#ff8a3a', 0]])}</radialGradient></defs><rect width="1600" height="560" fill="url(#k)"/><rect y="560" width="1600" height="440" fill="url(#m)"/><circle cx="${420 + n * 170 % 900}" cy="548" r="240" fill="url(#s)"/><path d="M${700 - n * 60} 600q90-150 230-170t190-90 190 90 210 170q-400 40-820 0z" fill="#05070c"/>${Array.from({ length: 14 }, (_, k) => `<rect x="${300 + (k * 97 + n * 40) % 620}" y="${590 + k * 26}" width="${40 + (k * 53) % 170}" height="4" rx="2" fill="#ffb46b" opacity="${.5 - k * .03}"/>`).join('')}`, 1600, 1000, { alt })

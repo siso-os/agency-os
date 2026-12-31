@@ -1,0 +1,41 @@
+{
+  // Copy this template per deployment, add endpoints to HOUSE.things, then deploy with `npx wrangler deploy`.
+  "name": "watch",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-11-01",
+  // Force probes onto public routing even when target domains live on the same Cloudflare account.
+  "compatibility_flags": ["global_fetch_strictly_public"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "triggers": {
+    "crons": ["* * * * *"]
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "KEEPER",
+        "class_name": "Keeper"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["Keeper"]
+    }
+  ],
+  "vars": {
+    // Idle while `things` is empty. Example entries:
+    //   { "id": "store", "name": ["Storefront", "Cửa hàng"], "address": "https://shop.example/", "says": "Welcome" }
+    //   { "id": "admin", "name": ["Admin", "Quản trị"], "address": "https://admin.example/", "inside": true }
+    //   { "id": "core",  "name": ["Server", "Máy chủ"], "calls": true }
+    "HOUSE": {
+      "name": "",
+      "lang": "en",
+      "zone": "UTC",
+      "things": []
+    }
+  }
+  // Configure secrets via `npx wrangler secret put <KEY>`:
+  //   WORD (20+ chars for /beat/<WORD>), TELEGRAM_TOKEN, TELEGRAM_CHAT, NTFY_TOPIC, optional NTFY_URL & NTFY_TOKEN.
+}

@@ -1,0 +1,17 @@
+{
+  "id": "supply",
+  "name": "Supplier stock",
+  "what": "What suppliers have and ask, read from their lists in any language, beside our own goods.",
+  "door": ["archive-api.ts", "door.ts", "from-them.tsx", "hold.ts", "lists.ts", "match/codes.ts", "match/score.ts", "match/search.ts", "match/side.ts", "pairs.ts", "read.ts", "say.ts", "sells.ts", "sides.tsx", "theirs.ts", "use.ts", "work.ts"],
+  "needs": ["base", "buying", "calendar", "doors", "fields", "goods", "hatch", "money", "parts/desk", "parts/hooks", "parts/money", "parts/ui", "pay", "roles", "server", "sheets-in", "shop-rules", "stock", "store", "till", "ui/format", "ui/i18n"],
+  "versions": [
+    {"n":1,"on":"2026-12-24","what":"Suppliers' lists read, and matched with our goods","why":"Each list is in another shape and language","at":"311ad885b35","seal":"322c2232378e3cd0","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":2,"on":"2026-12-25","what":"An odd list waits for a person; new lines become products in one press","why":"One wrong column would change every price","at":"299913ec6e0","seal":"facccda83f4a8152","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":3,"on":"2026-12-25","what":"Sell what only the supplier has, with one switch","why":"So a sale is not lost because the shelf is empty","at":"d8ae0227af1","seal":"e04da59bd4ff0701","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":4,"on":"2026-12-25","what":"One scale of sizes and our own two-tone icons, by day and by night; Moved its setup and server files into its own folder; updated imports after module cuts; Shared NotHere state on missing supplier","why":"So every page looks like part of one app","seal":"b949ee7e71132b8a","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":5,"on":"2026-12-27","what":"Preview supplier columns, unit choices and unreliable prices","why":"Avoid thousandfold mistakes from scaled and multi-row headings","seal":"8de63803c53cd988"},
+    {"n":6,"on":"2026-12-27","what":"Keep ordinary quotes live while owners check price jumps and missing codes; Rebuild private review data on supplier upload","why":"Staff can update stock without reading old costs","seal":"ca204776e45ffcd5"},
+    {"n":7,"on":"2026-12-27","what":"Manage masked supplier bank accounts and warn on recent changes during payment","why":"Finance verifies a changed destination before paying, without exposing account numbers in history","seal":"d90912ec8ba31e54"},
+    {"n":8,"on":"2026-12-27","what":"Keep original supplier sheets with their reads and let buyers inspect, compare, remap and read them again; Offer a safe partial update when approving a short automatic delivery; Keep each delivery's replacement choice independent and label a single line correctly; Read a supplier's joined headings through the shared sheet reader; Its tests stand with the others; Require positive supplier stock evidence before advertising availability","why":"Empty quantity and blank status must mean unknown, never 5 pieces","seal":"3544862edda8ae0d"}
+  ]
+}

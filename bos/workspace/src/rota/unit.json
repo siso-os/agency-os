@@ -1,0 +1,11 @@
+{
+  "id": "rota",
+  "name": "Rota",
+  "what": "Who works when: the week of everybody, shifts to fill, swaps, and what a week costs.",
+  "door": ["acts.ts", "fill.ts", "own.ts", "plan.ts", "read.ts", "say.ts", "who.ts", "word.ts", "words.ts"],
+  "needs": ["agents", "base", "calendar", "logins", "money", "parts/hooks", "parts/loved", "tables", "talk", "time", "ui/toast"],
+  "versions": [
+    {"n":1,"on":"2026-12-24","what":"The week of everybody as one picture, with its cost","why":"To see the gaps before the week begins","at":"d8ae0227af1","seal":"4b8c17808d911156","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":2,"on":"2026-12-25","what":"One scale of sizes and our own two-tone icons, by day and by night; Trimmed coverage chart sizing on desk, hid phone duplicate, and gathered module files; updated imports after module cuts; Avoid clipping open-shift pill numbers at 768 px; Warn on shifts scheduled during country public holidays; Rows and corners follow the look a business picked: close, normal or open; sharp, soft or round","why":"So every page looks like part of one app","seal":"3bac00c0bf8c56f6","pictures":["desk-light","desk-dark","phone-light","phone-dark"]}
+  ]
+}

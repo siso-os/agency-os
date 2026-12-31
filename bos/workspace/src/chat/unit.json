@@ -1,0 +1,12 @@
+{
+  "id": "chat",
+  "name": "Yes from a phone chat",
+  "what": "Approvals answered from a chat app on the phone: the question with its sum and two buttons.",
+  "door": ["around.ts", "card.ts", "chats.tsx", "names.ts", "told.ts", "use-around.ts", "worth.ts"],
+  "needs": ["base", "docs", "doors", "fields", "hands", "money", "order-rules", "parts/money", "parts/ui", "roles", "ui/format"],
+  "versions": [
+    {"n":1,"on":"2026-12-25","what":"Say yes or no from the chat app on your phone","why":"An owner is often not at a desk when somebody waits","at":"d8ae0227af1","seal":"3cfc47dd2294adac"},
+    {"n":2,"on":"2026-12-25","what":"One scale of sizes and our own two-tone icons, by day and by night","why":"So every page looks like part of one app","seal":"90b694e0be549c80"},
+    {"n":3,"on":"2026-12-25","what":"Show what the helper sees on the open page and let you hide pieces; updated imports after module cuts; Rows and corners follow the look a business picked: close, normal or open; sharp, soft or round","seal":"cd589580c002e801"}
+  ]
+}

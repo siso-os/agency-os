@@ -1,0 +1,10 @@
+{
+  "id": "ui/kbd",
+  "name": "Key",
+  "what": "A key on the keyboard, drawn.",
+  "door": ["kbd.tsx"],
+  "needs": [],
+  "versions": [
+    {"n":1,"on":"2026-11-15","what":"A key, drawn","at":"825de25b171","seal":"9822399ad86726d4"}
+  ]
+}

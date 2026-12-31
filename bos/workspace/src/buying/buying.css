@@ -1,0 +1,153 @@
+/* origin: a partner's screen, taken over as code and set on the box. Buying: what the shared parts (.dk-page, .dk-tools, ./frame.css) do not say. Two
+   breakpoints: 768 px, the desk's, and 1024 px, where a line of a purchase fits on one row. */
+@layer app {
+  .ws-buy-view { display: grid; gap: 12px; min-width: 0; }
+  .ws-buy-h { margin: 8px 0 -4px; font-size: var(--sys-text-sm); font-weight: var(--sys-weight-display); }
+  /* what is still owed, and under it by when; red once the day has gone by */
+  .ws-buy-owes { display: inline-grid; justify-items: end; line-height: 1.3; }
+  .ws-buy-owes > b { font-weight: var(--sys-weight-display); font-variant-numeric: tabular-nums; }
+  .ws-buy-by { display: inline-grid; line-height: 1.3; font-variant-numeric: tabular-nums; } .ws-buy-by > small { font-size: var(--sys-text-sm); } .ws-buy-by[data-late] { color: var(--sys-crit-ink); }
+  .ws-buy-first { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 1; white-space: normal; overflow-wrap: anywhere; }
+  .ws-buy-owes > small { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+  .ws-buy-owes[data-late] > small:not(.ws-buy-ask) { color: var(--sys-crit-ink); }
+  /* the payment run a receipt is in: waiting asks for someone, paid does not */
+  .ws-buy-ask { color: var(--sys-ink-muted); font-size: var(--sys-text-xs); font-weight: var(--sys-weight-body); white-space: nowrap; }
+  .ws-buy-ask[data-state="pending"] { color: var(--sys-warn-ink); }
+  a.ws-buy-ask { text-decoration: underline; text-decoration-color: var(--sys-line-strong); text-underline-offset: 3px; text-decoration-skip-ink: auto; }
+  a.ws-buy-ask:hover { text-decoration-color: currentColor; }
+  .ws-buy-tick { display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+  /* the ticked receipts and which account pays them: over the foot of the list, so ticking moves no row */
+  /* The page's own room under its last row is no place to float over: the bar stands at the edge of the sheet. */
+  .ws-buy-picked { top: auto; bottom: -60px; box-shadow: var(--sys-shadow-overlay); }
+  .ws-buy-pay { display: inline-flex; min-width: 0; align-items: center; gap: 8px; }
+  .ws-buy-pay > span:first-child:not(:only-child) { color: var(--sys-ink-muted); white-space: nowrap; }
+  .ws-buy-order { display: grid; line-height: 1.3; }
+  .ws-buy-order > a { color: var(--sys-action-ink); }
+  .ws-buy-order > a:hover { text-decoration: underline; }
+  .ws-buy-order > small { color: var(--sys-ink-muted); font-size: var(--sys-text-xs); }
+  .ws-buy-times { font-weight: var(--sys-weight-body); white-space: nowrap; }
+  .ws-buy-short { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; margin: 0 0 6px; padding-block: 12px; border-block: 1px solid var(--sys-line); font-weight: var(--sys-weight-display); }
+  /* one purchase: whose it is, the one figure, the things with their pictures */
+  .ws-buy-head { display: flex; min-width: 0; align-items: center; gap: 14px; } .ws-buy-head > div { flex: 1; min-width: 0; } .ws-buy-head h3 { margin: 0; font: var(--sys-weight-display) var(--sys-text-lg)/1.25 var(--sys-font-display); overflow-wrap: anywhere; } .ws-buy-head p { margin: 2px 0 0; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); } .ws-buy-head a { color: var(--sys-action-ink); }
+  .ws-buy-fig { display: grid; gap: 4px; } .ws-buy-fig > strong { font: var(--sys-weight-display) 34px/1.05 var(--sys-font-display); letter-spacing: -.04em; font-variant-numeric: tabular-nums; } .ws-buy-fig > p { margin: 0; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); } .ws-buy-fig [data-late] { color: var(--sys-crit-ink); font-weight: var(--sys-weight-display); }
+  .ws-buy-note { margin: 0; font-size: var(--sys-text-sm); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .ws-buy-items { display: grid; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--sys-line); }
+  .ws-buy-items > li { display: grid; gap: 10px; min-width: 0; padding: 10px 0; border-bottom: 1px solid var(--sys-line-faint); }
+  .ws-buy-items > li > div:first-child { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 14px; } .ws-buy-items > li > div > b { font-weight: var(--sys-weight-display); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ws-buy-items > li > :is(small, .ws-buy-typed) { margin-inline-start: 56px; } .ws-buy-items > li > small { margin-block-start: -8px; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+  .ws-buy-typed { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  /* one thing to order: how many, how it sold day by day, and what the number is made of */
+  .ws-need-face { flex: none; inline-size: 72px; block-size: 72px; } .ws-need-face > * { inline-size: 100%; block-size: 100%; border-radius: var(--sys-radius-control); object-fit: cover; }
+  .ws-need-many { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 16px; } .ws-need-many > p { margin: 0 0 8px; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); font-variant-numeric: tabular-nums; }
+  :is(.ws-need-sold, .ws-need-why, .ws-need-terms) { display: grid; gap: 10px; min-width: 0; } :is(.ws-need-sold, .ws-need-why, .ws-need-terms) > h4 { margin: 0; font-size: var(--sys-text-sm); font-weight: var(--sys-weight-display); }
+  .ws-need-sold > div { display: flex; align-items: end; gap: 3px; block-size: 72px; border-bottom: 1px solid var(--sys-line-strong); } .ws-need-sold > div > i { flex: 1; min-inline-size: 0; border-radius: 2px 2px 0 0; background: var(--sys-action); } .ws-need-sold > div > i[data-dry] { block-size: 3px !important; border-radius: 0; background: var(--sys-crit); }
+  .ws-need-sold > p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; margin: 0; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); } .ws-need-sold [data-dry] { color: var(--sys-crit-ink); }
+  .ws-need-terms > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 12px; }
+  .ws-buy-sums { font-size: var(--sys-text-sm); }
+  /* a field under its small name */
+  .ws-buy-field { display: grid; align-content: start; gap: 4px; min-width: 0; }
+  .ws-buy-field > span:first-child { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+  .ws-buy-field > b { font-size: var(--sys-text-md); font-weight: var(--sys-weight-display); line-height: 32px; overflow-wrap: anywhere; }
+  .ws-buy-more { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); align-items: start; gap: 12px 16px; }
+  /* the prices of a draft, in the drawer */
+  .ws-buy-pricing { display: grid; gap: 12px; min-width: 0; }
+  .ws-buy-fixes, .ws-buy-fixes ul { margin: 0; padding: 0; list-style: none; }
+  /* what was corrected on a receipt in stock */
+  .ws-buy-fixes { display: grid; gap: 12px; font-size: var(--sys-text-sm); }
+  .ws-buy-fixes p { margin: 0; overflow-wrap: anywhere; }
+  .ws-buy-fixes > li > p:first-child { font-weight: var(--sys-weight-strong); }
+  .ws-buy-fixes small { display: block; color: var(--sys-ink-muted); font-weight: var(--sys-weight-body); }
+  .ws-buy-fixes ul { color: var(--sys-ink-muted); font-variant-numeric: tabular-nums; }
+  /* the form: a column, not a grid, so its foot can stay at the bottom */
+  .ws-buy-form { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .ws-buy-form > * { min-width: 0; }
+  .ws-buy-top { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: 12px 16px; }
+  .ws-buy-top > * { min-width: 0; }
+  .ws-buy-top input { min-height: 34px; } /* as tall as the day beside it */
+  .ws-buy-lines { display: grid; gap: 8px; min-width: 0; }
+  .ws-buy-find { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 8px; }
+  .ws-buy-none { margin: 0; padding: 28px 0; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); text-align: center; }
+  .ws-buy-lines > ul { display: grid; margin: 0; padding: 0; border-top: 1px solid var(--sys-line); list-style: none; }
+  .ws-buy-lines li { display: grid; min-width: 0; gap: 8px; border-bottom: 1px solid var(--sys-line); }
+  .ws-buy-by-box, .ws-buy-split { grid-column: 1 / -1 !important; justify-self: start; } .ws-buy-split { margin: 0; color: var(--sys-crit-ink); font-size: var(--sys-text-sm); }
+  .ws-buy-lines li input { text-align: right; font-variant-numeric: tabular-nums; }
+  .ws-buy-line-sum > b { font-size: var(--sys-text-sm); font-weight: var(--sys-weight-display); font-variant-numeric: tabular-nums; }
+  .ws-buy-line-sum > button { padding: 0; border: 0; background: none; color: var(--sys-action-ink); font: inherit; font-size: var(--sys-text-sm); cursor: pointer; }
+  .ws-buy-codes { display: grid; grid-column: 1 / -1; gap: 4px; }
+  .ws-buy-codes > p { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; color: var(--sys-ink-muted); font-size: var(--sys-text-xs); white-space: nowrap; }
+  .ws-buy-twice { display: grid; gap: 2px; margin: 0; padding: 10px 12px; border-radius: var(--sys-radius-control); background: var(--sys-warn-tint); font-size: var(--sys-text-sm); list-style: none; overflow-wrap: anywhere; }
+  .ws-buy-twice > li:last-child { color: var(--sys-ink-muted); }
+  .ws-buy-items > li[data-out] .ws-faced { opacity: .5; } .ws-buy-items > li[data-out] .ws-duo > :first-child { text-decoration: line-through; }
+  .ws-buy-fix-more { display: grid; gap: 6px; } .ws-buy-fix-more > p { margin: 0; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+  .ws-buy-fix-nums { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .ws-buy-fix-nums > * { display: grid; align-content: start; gap: 4px; }
+  .ws-buy-fix-nums label { margin: 0; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); font-weight: var(--sys-weight-body); line-height: 1.4; }
+  .ws-buy-fix-nums .ws-buy-money label { margin-bottom: 4px; } /* its label and box sit in one block of their own */
+  @media (min-width: 768px) { .ws-buy-view td:has(> .ws-buy-owes) { vertical-align: top; padding-block-start: 16px; } }
+  @media (min-width: 1024px) {
+    .ws-buy-codes { grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 12px; }
+    .ws-buy-lines :is(.ws-buy-names, li) { grid-template-columns: minmax(0, 1fr) 72px 36px; column-gap: 12px; }
+    .ws-buy-lines[data-money] :is(.ws-buy-names, li) { grid-template-columns: minmax(0, 1fr) 72px 136px 64px 124px 128px 36px; }
+    .ws-buy-names { display: grid; margin-bottom: -4px; color: var(--sys-ink-muted); font-size: var(--sys-text-xs); text-align: right; }
+    .ws-buy-names > span:first-child { text-align: left; }
+    .ws-buy-lines li { align-items: center; padding: 6px 0; }
+    .ws-buy-by-box, .ws-buy-split { margin-inline-start: 56px !important; }
+    .ws-buy-lines li .ws-buy-field > span:first-child { display: none; }
+    .ws-buy-line-sum { text-align: right; }
+    .ws-buy-line-sum > button { display: none; }
+  }
+  @media (max-width: 1023.98px) {
+    /* a line as a card: its name, then how many and at what price side by side; the discount only when asked for */
+    .ws-buy-names { display: none; }
+    .ws-buy-lines li { grid-template-columns: minmax(0, 1fr) 88px 40px; align-items: center; padding: 10px 0; }
+    .ws-buy-lines[data-money] li { grid-template-columns: 88px minmax(0, 1fr) 40px; align-items: end; }
+    .ws-buy-lines[data-money] li > :first-child { grid-column: 1 / 3; }
+    .ws-buy-lines[data-money] li > [data-slot="button"] { grid-column: 3; grid-row: 1; align-self: start; }
+    .ws-buy-lines:not([data-money]) li .ws-buy-field > span:first-child { display: none; }
+    .ws-buy-lines li:not([data-open]) [data-less] { display: none; }
+    .ws-buy-lines li[data-open] .ws-buy-line-sum > button { display: none; }
+    .ws-buy-line-sum { display: flex; grid-column: 1 / 3; align-items: baseline; justify-content: space-between; gap: 12px; }
+    .ws-buy-line-sum > b:only-child, .ws-buy-lines li[data-open] .ws-buy-line-sum > b { margin-left: auto; }
+  }
+  @media (max-width: 767.98px) {
+    .ws-buy-view { gap: 8px; }
+    .ws-buy-owes { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; }
+    td[data-phone="end"] > .ws-buy-owes { display: inline-grid; }
+    .ws-buy-tick { width: 44px; height: 44px; }
+    a.ws-buy-ask { display: inline-flex; min-height: 44px; align-items: center; }
+    .ws-buy-picked { position: sticky; inset: auto 0 -40px; margin-inline: calc(var(--pad) * -1); padding-bottom: 10px; flex-wrap: wrap; gap: 0 8px; box-shadow: none; }
+    .ws-buy-picked > .ds-pickbar-all { margin-left: auto; padding: 0; }
+    .ws-buy-picked > .ds-pickbar-go { display: grid; flex: 1 0 100%; grid-template-columns: minmax(0, 1fr) auto; }
+    .ws-buy-picked > .ds-pickbar-go > [role="alert"] { min-height: 0; grid-column: 1 / -1; }
+    .ws-buy-pay > span:first-child:not(:only-child) { display: none; }
+    .ws-buy-pay > .ds-pick-one { flex: 1; }
+    .ws-buy-form { position: relative; } .ws-buy-form > :first-child[data-low] { position: absolute; inset: -14px 0 auto auto; z-index: 1; margin: 0; }
+    .ws-buy-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .ws-buy-top > :first-child { grid-column: 1 / -1; }
+    :is(.ws-buy-lines li, .ws-buy-top, .ws-buy-more, .ws-buy-items, .ws-buy-form) input { min-height: 44px; font-size: 16px; }
+    .ws-buy-lines li > [data-slot="button"] { min-width: 44px; min-height: 44px; }
+    .ws-buy-line-sum > button { min-height: 44px; }
+    .ws-buy-order { grid-auto-flow: column; justify-content: start; align-items: center; gap: 8px; }
+    .ws-buy-order > a { display: inline-flex; min-height: 44px; align-items: center; }
+    .ws-buy-came { min-height: 44px; }
+    .ws-buy-more { grid-template-columns: minmax(0, 1fr); }
+  }
+}
+@layer app {
+  /* suppliers' papers: one place to put a file in, and a paper's own lines beside ours */
+  .ws-inv-in { display: grid; gap: 4px; justify-items: start; min-width: 0; }
+  .ws-inv-drop { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; box-sizing: border-box; inline-size: 100%; min-block-size: 68px; padding: 12px 16px; border: 1px dashed var(--sys-line-strong); border-radius: var(--sys-radius-control); cursor: pointer; }
+  .ws-inv-drop:is(:hover, [data-over], :focus-within) { border-color: var(--sys-action); } .ws-inv-drop[data-over] { background: var(--sys-action-tint); }
+  .ws-inv-drop > svg { inline-size: 22px; block-size: 22px; color: var(--sys-ink-muted); } .ws-inv-drop > span { display: grid; min-width: 0; line-height: 1.35; } .ws-inv-drop b { font-size: var(--sys-text-md); font-weight: var(--sys-weight-display); } .ws-inv-drop small { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+  .ws-inv-drop > i { color: var(--sys-action-ink); font-size: var(--sys-text-sm); font-style: normal; font-weight: var(--sys-weight-strong); }
+  .ws-inv-paste, .ws-inv-change { padding: 6px 0; border: 0; background: none; color: var(--sys-action-ink); font: inherit; font-size: var(--sys-text-sm); cursor: pointer; } 
+  .ws-inv-change { padding: 2px 0; color: var(--sys-ink-muted); } :is(.ws-inv-paste, .ws-inv-change):hover { text-decoration: underline; }
+  .ws-inv-words { display: grid; gap: 8px; inline-size: 100%; } .ws-inv-words > div { display: flex; justify-content: flex-end; gap: 8px; }
+  .ws-inv-says { margin: 6px 0 0; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+  .ws-inv-missing { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); align-items: end; gap: 12px; }
+  .ws-inv-end { display: grid; justify-items: end; line-height: 1.3; } .ws-inv-end > b { font-weight: var(--sys-weight-display); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ws-inv-lines em { color: var(--sys-warn-ink); font-style: normal; } .ws-inv-pick { margin-inline-start: 56px; }
+  .ws-inv-photo { max-inline-size: 100%; max-block-size: 420px; border-radius: var(--sys-radius-control); object-fit: contain; }
+  .ws-inv-taxed { display: flex; align-items: start; gap: 10px; font-size: var(--sys-text-sm); cursor: pointer; } .ws-inv-taxed > input { inline-size: 16px; block-size: 16px; margin: 2px 0 0; } .ws-inv-taxed small { display: block; color: var(--sys-ink-muted); font-size: var(--sys-text-xs); }
+  @media (max-width: 767px) { .ws-inv-drop > i { display: none; } .ws-inv-pick { margin-inline-start: 0; } .ws-inv-paste, .ws-inv-change { min-block-size: 44px; } }
+}

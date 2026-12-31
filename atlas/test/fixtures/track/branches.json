@@ -1,0 +1,12 @@
+{
+ "at": "2026-11-15T09:58:00Z",
+ "github": { "state": "ok", "rows": [
+  { "name": "catalogue-filters", "sha": "a1b2c3d4e5f6a7b8", "ahead": 2, "behind": 0, "date": "2026-11-10T12:00:00Z", "subject": "feat: the catalogue filters by size and finish", "pr": 12 }
+ ] },
+ "mirror": { "state": "ok", "rows": [
+  { "name": "fresh-planner", "sha": "c3d4e5f6a7b8c9d0", "ahead": 1, "behind": 0, "date": "2026-11-15T08:00:00Z", "subject": "feat: the delivery planner's first day", "pr": null },
+  { "name": "old-bookings", "sha": "b2c3d4e5f6a7b8c9", "ahead": 3, "behind": 9, "date": "2026-11-13T09:00:00Z", "subject": "feat: the showroom's booking slots", "pr": null },
+  { "name": "winter-sale-draft", "sha": "d4e5f6a7b8c9d0e1", "ahead": 2, "behind": 40, "date": "2026-11-02T16:00:00Z", "subject": "feat: the winter sale's first draft", "pr": null },
+  { "name": "spring-promo", "sha": "e5f6a7b8c9d0e1f2", "ahead": 1, "behind": 61, "date": "2026-10-30T09:00:00Z", "subject": "feat: the spring promotion banner", "pr": null }
+ ] }
+}

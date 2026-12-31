@@ -1,0 +1,12 @@
+{
+  "id": "retainer",
+  "name": "Agreed work",
+  "what": "Track monthly agreed work per customer, logged hours, and what remains",
+  "door": ["acts.ts", "deal.ts", "from-signed.tsx", "kinds.ts", "say.ts", "work.ts"],
+  "needs": ["base", "bespoke", "calendar", "checks", "customers", "doors", "fields", "home", "money", "order-rules", "own", "parts/art", "parts/desk", "parts/hooks", "parts/loved", "parts/moments", "parts/money", "print", "repeats", "rota", "time", "ui/button", "ui/date", "ui/field", "ui/format", "ui/input", "ui/quantity", "ui/search-select", "ui/segmented-control", "ui/state-notice", "ui/textarea", "ui/toast", "ui/toolbar"],
+  "versions": [
+    {"n":1,"on":"2026-12-25","what":"Track monthly agreed work per customer, logged hours, and what remains; updated imports after module cuts; One calm page for what is not here on missing retainer; Rows and corners follow the look a business picked: close, normal or open; sharp, soft or round","seal":"1d04597ca8238efc","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":2,"on":"2026-12-27","what":"Start retainer, repeating bill and first invoice in one idempotent step from a signed quote or agreed bespoke price, with safe undo","why":"Service businesses go from yes to recurring billing in one click","seal":"529ac7dcb69eda8c"},
+    {"n":3,"on":"2026-12-27","what":"Keep the signed price, tax rates and linked first draft, and avoid charging the monthly fee twice","why":"One agreement must only invoice the base once","seal":"1601d67d8937504a"}
+  ]
+}

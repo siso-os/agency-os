@@ -1,0 +1,40 @@
+{
+  "_about": "Who may do what in every block: each capability a block asks its host for (host.can) and the roles that hold it. Base ships it; a host loads it with accessPolicy() from @siso-blocks/host and may add its own roles or capabilities. A grant is a capability, \"*\" (all of them), \"<block>.*\" (all of one block) or \"*.<verb>\" (that verb in every block). A block that asks for a capability this map does not hold fails host/test/access.test.ts, and a host that loaded the map refuses it.",
+  "capabilities": {
+    "atlas.read": "See the house's goals, days and tokens",
+    "chat.read": "See the rooms their roles open, read history and the live stream",
+    "chat.write": "Post, reply, react and delete their own messages",
+    "chat.manage": "Make rooms, delete anyone's message, post as a named bot",
+    "docs.read": "Open docs and sign in to the docs editor",
+    "docs.write": "Make and change docs",
+    "docs.manage": "Agent tokens, the lockout sweep, seed pages",
+    "paperclip.read": "See whether Paperclip is up",
+    "paperclip.manage": "Sync people into Paperclip, import its costs",
+    "people.read": "See everyone on this host and what each may do",
+    "people.manage": "Lock and unlock people",
+    "sheets.read": "See bases, tables, rows and views, export, search",
+    "sheets.write": "Add, change, paste and delete rows",
+    "sheets.manage": "Bases, tables, fields, access limits, import; sees every table",
+    "spend.read": "The month, the commitments, the export, usage per day",
+    "spend.write": "Add, change and end a cost",
+    "spend.manage": "Import a file of costs or usage",
+    "sso.docs": "Open the docs editor (AFFiNE) signed in",
+    "sso.help": "Open Chatwoot (the customer inbox) signed in",
+    "sso.mail": "Open the email tool (listmonk) signed in",
+    "sso.mailbox": "Open the test mailbox (Mailpit)",
+    "sso.paperclip": "Open Paperclip (people's agents) signed in",
+    "sso.paperless": "Open the document archive (Paperless-ngx) signed in",
+    "sso.social": "Open social posting (Postiz) signed in",
+    "sso.watch": "Open page watch (changedetection.io)"
+  },
+  "roles": {
+    "CEO": { "name": "Owner", "about": "Everything, in every block", "grants": ["*"] },
+    "SALES": { "name": "Sales", "about": "Reads and writes every block; docs, Paperclip and the customer inbox", "grants": ["*.read", "*.write", "sso.docs", "sso.paperclip", "sso.help"] },
+    "MARKETING": { "name": "Marketing", "about": "Reads and writes every block; the docs, mail, social and watch tools, and Paperclip", "grants": ["*.read", "*.write", "sso.docs", "sso.paperclip", "sso.mail", "sso.mailbox", "sso.social", "sso.watch"] },
+    "SUPPORT": { "name": "Support", "about": "Reads and writes every block; docs, Paperclip and the customer inbox", "grants": ["*.read", "*.write", "sso.docs", "sso.paperclip", "sso.help"] },
+    "PRODUCT": { "name": "Product", "about": "Reads and writes every block; docs and Paperclip", "grants": ["*.read", "*.write", "sso.docs", "sso.paperclip"] },
+    "ACCOUNTANT": { "name": "Accountant", "about": "The document archive only", "grants": ["sso.paperless"] },
+    "AGENT": { "name": "Agent", "about": "An agent seat working for the house: reads and writes every block, manages none", "grants": ["*.read", "*.write", "sso.docs", "sso.paperclip"] },
+    "BOT": { "name": "Bot", "about": "Nothing through the host: a named bot posts with its own key", "grants": [] }
+  }
+}

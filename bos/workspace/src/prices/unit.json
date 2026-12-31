@@ -1,0 +1,13 @@
+{
+  "id": "prices",
+  "name": "Price checks",
+  "what": "Check ordinary selling prices and the margin left before a change.",
+  "door": ["alerts.ts", "alerts.tsx", "batch-link.tsx", "batch.ts", "batches.tsx", "door.ts", "editor.tsx", "floors.tsx", "guard.ts", "observe.ts", "records.ts", "rivals.ts", "round.ts", "standing.tsx", "story.ts"],
+  "needs": ["base", "buying", "goods", "goods-prices", "goods-stalls", "making", "money", "parts/desk", "parts/money", "parts/ui", "roles", "shop-rules", "stock", "supply"],
+  "versions": [
+    {"n":1,"on":"2026-12-27","what":"Preview normal selling prices and margins, set static floors and check costs at save; Round indivisible lot totals upward before comparing the selling price","why":"A leftover minor unit must still be covered","seal":"962e214d8aed5b98"},
+    {"n":2,"on":"2026-12-27","what":"Preview, apply and reverse a batch with its original overrides; Keep pasted prices in the stated currency and check undo access","why":"Avoid interpreting foreign units as local money","seal":"fe06f93da45cefda"},
+    {"n":3,"on":"2026-12-27","what":"Verify rival identity, exclude unusual readings and rank only comparable shops; Load history text independently of server visibility rules","why":"Avoid a cycle when the browser collects access policies","seal":"034e7f5ec82f2ce9"},
+    {"n":4,"on":"2026-12-27","what":"Post a single rival alert on entering a price band or materially widening the gap; Keep generation numbers following a model code and ignore voltage ratings; Keep batch actions reachable and identify held products without codes; Filters keep their own kinds of answer, checked by the type check","why":"The type check found it when the pieces came together","seal":"e091734fa2820362"}
+  ]
+}

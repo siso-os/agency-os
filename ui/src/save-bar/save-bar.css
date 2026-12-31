@@ -1,0 +1,44 @@
+/* uihub: arc:toast. The save bar on the --sys roles: the ink surface (the one dark thing on a light page, so it reads
+   as "waiting on you"), rising 8 px with a fade; still under reduced motion. */
+@layer kit {
+.svb {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;
+  width: min(36rem, calc(100vw - 16px)); min-height: 52px; padding: 8px 8px 8px 16px; border-radius: 16px;
+  background: var(--sys-ink); color: var(--sys-ink-inverse); box-shadow: var(--sys-shadow-overlay);
+  font-size: var(--sys-text-sm); line-height: 1.4;
+  animation: svb-rise 220ms var(--sys-ease-out) both;
+}
+/* Above the phone tab bar while it is drawn (--kit-tabbar-offset, bottom-tab-bar.css); 0 on a desk. */
+.svb[data-placement="fixed"] { position: fixed; left: 50%; bottom: max(16px, calc(var(--kit-tabbar-offset, 0px) + 8px), env(safe-area-inset-bottom)); z-index: 65; translate: -50% 0; }
+@keyframes svb-rise { from { opacity: 0; transform: translateY(8px); } }
+.svb-say { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+.svb-text { overflow-wrap: anywhere; }
+.svb-dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--sys-warn); }
+.svb[data-state="error"] .svb-say svg { color: var(--sys-crit-tint); }
+.svb[data-state="saved"] .svb-say svg { color: var(--sys-ok-tint); }
+.svb-actions { display: inline-flex; gap: 6px; margin-left: auto; }
+.svb-reset, .svb-save {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 0 14px;
+  border: 0; border-radius: 10px; font: inherit; font-weight: 600; cursor: pointer;
+  transition: background-color 140ms var(--sys-ease-standard), transform 140ms var(--sys-ease-standard);
+}
+.svb-reset { background: transparent; color: var(--sys-ink-inverse); }
+.svb-reset:hover:not(:disabled) { background: color-mix(in oklab, var(--sys-ink-inverse) 14%, transparent); }
+.svb-save { background: var(--sys-surface); color: var(--sys-ink); }
+.svb-save:hover:not(:disabled) { background: var(--sys-surface-hover); }
+.svb-reset:active:not(:disabled), .svb-save:active:not(:disabled) { transform: scale(.97); }
+.svb-reset:focus-visible, .svb-save:focus-visible { outline: 2px solid var(--sys-focus); outline-offset: 2px; }
+.svb-reset:disabled, .svb-save:disabled { opacity: .7; cursor: progress; }
+.svb-turn { animation: svb-turn 900ms linear infinite; }
+@keyframes svb-turn { to { transform: rotate(360deg); } }
+@media (max-width: 640px) {
+  .svb { padding: 10px 10px 10px 14px; }
+  .svb-actions { width: 100%; }
+  .svb-reset, .svb-save { flex: 1; min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .svb, .svb-turn { animation: none; }
+  .svb-reset, .svb-save { transition: none; }
+  .svb-reset:active:not(:disabled), .svb-save:active:not(:disabled) { transform: none; }
+}
+}

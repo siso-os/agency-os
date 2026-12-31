@@ -1,0 +1,9 @@
+# Dev/test only (never on a box): run the sidecar alone on this machine, AFFiNE published on 127.0.0.1:5281, and a
+# host api running natively (npm run dev) reached from the containers as host.docker.internal.
+#   DOCS_DB_PASSWORD=... docker compose --profile docs -p siso-docs-dev -f docs/compose.yaml -f docs/compose.dev.yaml up -d
+services:
+  docs-affine:
+    ports: ["127.0.0.1:${DOCS_DEV_PORT:-5281}:3010"]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+  docs-bridge:
+    ports: ["127.0.0.1:${DOCS_DEV_BRIDGE_PORT:-5282}:3011"]

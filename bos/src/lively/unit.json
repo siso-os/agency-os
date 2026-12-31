@@ -1,0 +1,10 @@
+{
+  "id": "parts/lively",
+  "name": "Lively parts",
+  "what": "Parts that move: an orb that listens, a day-and-night switch, a delivery on its way, folders, stories.",
+  "door": ["catalogue.ts", "demos.tsx", "index.ts", "words.ts"],
+  "needs": ["parts/art", "parts/core", "parts/game", "parts/hooks", "parts/parts", "parts/pictures", "parts/together", "ui/arc", "ui/button", "ui/checkbox", "ui/dialog", "ui/field", "ui/format", "ui/i18n", "ui/input", "ui/status-badge", "ui/tabs"],
+  "versions": [
+    {"n":1,"on":"2026-12-23","what":"Six parts with movement of their own","why":"For the few places that may stand out","at":"29976ee4e99","seal":"ed8ddd0d91cb391f"}
+  ]
+}

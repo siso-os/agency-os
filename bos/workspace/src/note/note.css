@@ -1,0 +1,26 @@
+.ws-private-note[class] {
+  max-inline-size: min(500px, calc(100vw - 32px));
+  max-block-size: calc(100dvh - var(--kb, 0px) - 24px);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  background: var(--sys-surface);
+  color: var(--sys-ink);
+}
+.ws-private-note :is(header, footer), .ws-private-note header span { display: flex; align-items: center; gap: 6px; }
+.ws-private-note header { justify-content: space-between; }
+.ws-private-note span { font-size: var(--sys-text-sm); color: var(--sys-ink-muted); }
+.ws-private-note footer span { margin-inline-end: auto; }
+.ws-private-note textarea {
+  width: 100%; min-height: 0; resize: none; border: 0; padding: 0; outline: none;
+  color: inherit; background: transparent; font: var(--sys-weight-body) 16px/1.55 var(--sys-font-body); overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  .ws-private-note[class] {
+    inset: auto 0 var(--kb, 0px); max-inline-size: none; translate: none;
+    padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+    border-radius: var(--sys-radius-sheet) var(--sys-radius-sheet) 0 0;
+  }
+  .ws-private-note button { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ws-private-note[class] { animation: none; transition: none; }
+}

@@ -1,0 +1,31 @@
+/* uihub: spaceui:components-spaceui-date-selector. The period filter on the --sys roles: one line on a desk, wrapping
+   to two on a phone (the grain switch scrolls inside itself, the stepper takes the full width). */
+@layer kit {
+.pf { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-width: 0; font-size: var(--sys-text-sm); }
+.pf > .kit-segmented { max-width: 100%; }
+.pf-step { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
+.pf-arrow {
+  display: inline-grid; place-items: center; flex: none; width: 32px; height: 32px; padding: 0;
+  border: 1px solid var(--sys-line-strong); border-radius: var(--sys-radius-control); background: var(--sys-surface); color: var(--sys-ink);
+  cursor: pointer; transition: background-color 140ms var(--sys-ease-standard), transform 140ms var(--sys-ease-standard);
+}
+.pf-arrow:hover:not(:disabled) { background: var(--sys-surface-hover); }
+.pf-arrow:active:not(:disabled) { transform: scale(.94); }
+.pf-arrow:focus-visible { outline: 2px solid var(--sys-focus); outline-offset: 2px; }
+.pf-arrow:disabled { color: var(--sys-ink-faint); border-color: var(--sys-line); cursor: not-allowed; }
+.pf-label { min-width: 11.5rem; padding: 0 8px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pf-now {
+  min-height: 32px; padding: 0 10px; border: 0; border-radius: var(--sys-radius-control); background: transparent;
+  color: var(--sys-action-ink); font: inherit; font-weight: 500; cursor: pointer;
+}
+.pf-now:hover { background: var(--sys-action-tint); }
+.pf-now:focus-visible { outline: 2px solid var(--sys-focus); outline-offset: 1px; }
+.pf-range { min-width: min(16rem, 100%); }
+@media (max-width: 640px) {
+  .pf > .kit-segmented, .pf-step, .pf-range { flex: 1 1 100%; }
+  .pf-label { flex: 1; min-width: 0; }
+  .pf-arrow { width: 44px; height: 44px; }
+  .pf-now { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { .pf-arrow { transition: none; } .pf-arrow:active:not(:disabled) { transform: none; } }
+}

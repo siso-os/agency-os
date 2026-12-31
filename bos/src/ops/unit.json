@@ -1,0 +1,10 @@
+{
+  "id": "parts/ops",
+  "name": "Running the day",
+  "what": "How long is left, how a job stands, what waits to go out, the day's plan and stops on a route.",
+  "door": ["catalogue.ts", "demos.tsx", "guards.ts", "index.ts", "words.ts"],
+  "needs": ["parts/core", "parts/hooks", "ui/format", "ui/money", "ui/segmented-control", "ui/state-notice"],
+  "versions": [
+    {"n":1,"on":"2026-12-23","what":"Five parts for a day at work","why":"For the ones who are on their feet","at":"c2721e9109e","seal":"cea71f93a7e0c9ea"}
+  ]
+}

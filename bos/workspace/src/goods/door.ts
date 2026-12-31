@@ -1,0 +1,4 @@
+// origin: siso build. The front door of goods for the price rules: a thing, its prices in cents, and the margin it has to keep.
+export { centsIn, pricesOf, thingOf, type Thing } from './list.ts'
+export { marginFloorFor } from './margin.ts'
+export { record } from './receipt.ts'

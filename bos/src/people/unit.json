@@ -1,0 +1,11 @@
+{
+  "id": "parts/people",
+  "name": "People parts",
+  "what": "A person in a small chip, asking for a yes, and \"you may not do this\".",
+  "door": ["catalogue.ts", "demos.tsx", "index.ts", "words.ts"],
+  "needs": ["parts/core", "ui/avatar", "ui/button", "ui/format", "ui/money", "ui/status-badge", "ui/textarea"],
+  "versions": [
+    {"n":1,"on":"2026-12-23","what":"A chip, a request and a clear no","why":"So people are shown the same way everywhere","at":"c2721e9109e","seal":"9a197af746f3bc2e"},
+    {"n":2,"on":"2026-12-26","what":"Show portraits on staff chips.","why":"Use the same face as the team chart.","seal":"a0addf1d559d4e3a"}
+  ]
+}

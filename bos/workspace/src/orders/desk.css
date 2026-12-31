@@ -1,0 +1,69 @@
+/* origin: siso build. The lists of orders, bills and quotes, and what opens beside them: white, a hairline between rows, one figure on top (base/list.css). */
+@layer app {
+  .ws-sale { display: flex; flex-direction: column; gap: 18px; }
+  .ws-sale > * { flex: none; inline-size: 100%; min-inline-size: 0; } .ws-sale-part > * { min-width: 0; }
+  .ws-sale > .ws-head { margin-block-end: 0 !important; }
+  .ws-sale-dots { display: contents; }
+  .ws-sale-part { display: grid; gap: 14px; min-width: 0; padding-block-start: 14px; } .ws-sale-part > .ws-top { margin-block: 0 12px; }
+  @media (min-width: 1000px) { .ws-sale-part > .dk-tools > .kit-search { flex: 1 1 170px; max-inline-size: 248px; } }
+  .ws-sale-soft { margin: 0; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); font-weight: var(--sys-weight-body); font-variant-numeric: tabular-nums; }
+  .ws-sale-soft > a, .ws-sale-person > a { color: var(--sys-action-ink); text-underline-offset: 2px; }
+  .ws-sale-debt { margin: 0; color: var(--sys-crit-ink); font-size: var(--sys-text-sm); }
+  .ws-sale-warn { color: var(--sys-warn-ink); }
+  .ws-sale-views { min-inline-size: 0; }
+  .ws-sale-at { display: inline-grid; justify-items: start; gap: 1px; min-width: 0; }
+  .ws-sale-at > small { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+  .ws-sale-at > small[data-tone='warn'] { color: var(--sys-warn-ink); } .ws-sale-at > small[data-tone='late'] { color: var(--sys-crit-ink); }
+  .ws-sale-owe { display: inline-flex; align-items: center; gap: 6px; inline-size: fit-content; justify-self: start; padding: 2px 10px; border-radius: var(--sys-radius-pill); background: var(--sys-warn-tint); color: var(--sys-warn-ink); font-size: var(--sys-text-sm); font-weight: var(--sys-weight-display); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ws-sale-owe::before { content: ''; inline-size: 6px; block-size: 6px; border-radius: 50%; background: currentColor; flex: none; }
+  .ws-sale-owe[data-late] { background: var(--sys-crit-tint); color: var(--sys-crit-ink); }
+  .ws-sale-sum { display: inline-grid; justify-items: end; gap: 1px; } .ws-sale-sum > small { color: var(--sys-warn-ink); font-size: var(--sys-text-sm); }
+  .ws-sale-sum > small[data-pays] { color: var(--sys-ink-muted); font-variant-numeric: tabular-nums; white-space: nowrap; } .ws-sale-sum > small[data-pays='due'] { color: var(--sys-ink); font-weight: var(--sys-weight-strong); } .ws-sale-sum > small[data-pays='spare'] { color: var(--sys-warn-ink); }
+  .ws-sale-n { font-weight: var(--sys-weight-display); font-variant-numeric: tabular-nums; }
+  .ws-sale-say { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; } .ws-sale-say:hover b { color: var(--sys-action-ink); } .ws-sale-say:focus-visible { outline: 2px solid var(--sys-focus); outline-offset: 3px; border-radius: var(--sys-radius-tick); }
+  /* what is in it */
+  .ws-sale-things { display: inline-flex; align-items: center; gap: 6px; } .ws-sale-things > .gd-pic { inline-size: 40px; border-radius: var(--sys-radius-control); }
+  .ws-sale-rest { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); font-variant-numeric: tabular-nums; }
+  .ws-sale-words { display: block; max-inline-size: 220px; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); white-space: normal; overflow-wrap: anywhere; }
+  .ws-sale-do { display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
+  .ws-sale-do > [data-slot="button"] { justify-content: center; white-space: nowrap; }
+
+  .ws-sale-one { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+  .ws-sale-one > * { flex: none; }
+  .ws-sale-one > :is(p, header > p) { margin: 0; } .ws-sale-one > header { display: grid; gap: 18px; }
+  .ws-sale-big { display: grid; gap: 4px; } .ws-sale-big > strong { font: var(--sys-weight-display) 40px/1 var(--sys-font-display); letter-spacing: -.045em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; } .ws-sale-big > span:not(.ws-sale-at) { color: var(--sys-ink-muted); font-weight: var(--sys-weight-display); }
+  .ws-sale-big > span[data-tone='warn'] { color: var(--sys-warn-ink); } .ws-sale-big > span[data-tone='late'] { color: var(--sys-crit-ink); }
+  .ws-sale-nobody { display: grid; place-items: center; inline-size: 40px; block-size: 40px; border-radius: 50%; background: var(--sys-surface-sunken); color: var(--sys-ink-muted); } .ws-sale-nobody > svg { inline-size: 18px; block-size: 18px; } .ws-sale-nobody[data-size='lg'] { inline-size: 56px; block-size: 56px; }
+  .ws-sale-lines, .ws-sale-back { display: grid; margin: 0; padding: 0; border-block-start: 1px solid var(--sys-line); list-style: none; } :is(.ws-sale-lines, .ws-sale-back) > li { display: flex; align-items: center; gap: 12px; min-block-size: 62px; border-block-end: 1px solid var(--sys-line); }
+  :is(.ws-sale-lines, .ws-sale-back) > li > :is(.ws-duo, .ws-faced) { flex: 1; } .ws-sale-lines .gd-pic { flex: none; inline-size: 44px; border-radius: var(--sys-radius-control); }
+  .ws-sale-sums { display: grid; gap: 6px; margin: 0; }
+  .ws-sale-sums > div, .ws-sale-pay > p { display: flex; justify-content: space-between; gap: 12px; margin: 0; }
+  .ws-sale-sums dt { color: var(--sys-ink-muted); }
+  .ws-sale-sums dd { margin: 0; text-align: end; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .ws-sale-sums > [data-main] > * { color: var(--sys-ink); font-size: var(--sys-text-md); font-weight: var(--sys-weight-display); }
+  .ws-sale-pay { display: grid; gap: 12px; min-width: 0; } .ws-sale-pay > h3 { margin: 0; font-size: var(--sys-text-md); font-weight: var(--sys-weight-display); }
+  .ws-sale-pay b { font-weight: var(--sys-weight-display); font-variant-numeric: tabular-nums; }
+  .ws-sale-split { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .ws-sale-go { justify-self: end; } .ws-sale-pay > .ws-sale-go { justify-self: stretch; min-block-size: 44px; }
+  /* what is folded stands on the page by a hairline, in no box */
+  .ws-sale-one > .ds-folds { border-width: 1px 0; border-color: var(--sys-line); border-radius: 0; background: none; box-shadow: none; } .ws-sale-one > .ds-folds summary { padding-inline: 0; }
+  .ws-sale-one > .kit-switch { align-self: start; }
+  .ws-sale-person { display: grid; gap: 6px; }
+  .ws-sale-person > p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .ws-sale-why { display: grid; gap: 8px; min-width: 0; }
+  .ws-sale-why > label { color: var(--sys-ink-muted); }
+  .ws-sale-why > label > b { color: var(--sys-ink); font-weight: var(--sys-weight-display); }
+
+  @media (max-width: 767.98px) {
+    .ws-sale { gap: 10px; } .ws-sale-part { padding-block-start: 12px; } .ws-sale .ws-top ul { gap: 0 20px; margin-block-start: 6px; } .ws-sale .ws-top p { margin-block-start: 0; }
+    .ws-sale-dots { display: block; order: 0 !important; }
+    .ws-sale-say { min-block-size: 44px; }
+    .ws-sale-at { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+    .ws-sale .kit-dt-row[data-phone-row] > .kit-dt-cell:has(.ws-sale-at) { grid-column: 1; }
+    .ws-sale .kit-dt-row[data-phone-row] > .kit-dt-cell:has(.ws-sale-do) { grid-column: 2; align-self: end; }
+    /* The harbour's phone sheet draws the buttons up into the first line (shell/horizon.css); under a sum with a line of its own they start below it. */
+    [data-horizon] .ws-sale .kit-dt-row[data-phone-row]:has([data-pays]) > .kit-dt-cell:has(.ws-sale-do) { margin-block-start: 42px; }
+    .ws-sale-do > [data-slot="button"], .ws-sale-go { min-height: 44px; }
+    .ws-sale-one :is(input, select) { min-height: 44px; font-size: 16px; }
+  }
+}

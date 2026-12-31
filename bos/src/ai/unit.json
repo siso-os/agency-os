@@ -1,0 +1,10 @@
+{
+  "id": "parts/ai",
+  "name": "Working with AI",
+  "what": "Parts to show what an AI does: its plan, its answer, how sure it is, and what it wants a yes for.",
+  "door": ["catalogue.ts", "change-approval.tsx", "demos.tsx", "index.ts", "words.ts"],
+  "needs": ["parts/core", "parts/hooks", "ui/agent-run", "ui/ai-answer", "ui/ask-box", "ui/arc", "ui/button", "ui/format", "ui/i18n", "ui/money", "ui/status-badge"],
+  "versions": [
+    {"n":1,"on":"2026-12-23","what":"Answers, plans, proposals and doubt, each as a part","why":"People should see what a model did before they trust it","at":"29976ee4e99","seal":"c8d788c46ce5061f"}
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "id": "ui/touch",
+  "name": "Touch",
+  "what": "Buttons, tabs, rows and cards go down where they are touched and spring back",
+  "door": ["index.ts", "use-touch.ts"],
+  "needs": ["ui/motion"],
+  "versions": [
+
+  ]
+}

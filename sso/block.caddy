@@ -1,0 +1,94 @@
+# Optional sidecar sites for a compose host's Caddyfile (`import .../sso/block.caddy`); no rules are added to the OS site.
+# These services must share Caddy's network. SSO_DOMAIN is the parent domain of the tool sites; SSO_USER_HEADER must be
+# X-<SSO_ID_PREFIX>-User (the gate's answer header). Each site's first label is a setting, so a host keeps its own names:
+# SSO_MAIL_SITE (default mail), SSO_MAILBOX_SITE (mailbox), SSO_WATCH_SITE (watch), SSO_SOCIAL_SITE (social),
+# SSO_PAPERLESS_SITE (paperless) and SSO_PAPER_SITE (paper, a second name for the archive).
+http://{$SSO_MAIL_SITE:mail}.{$SSO_DOMAIN:localhost} {
+	header +Content-Security-Policy "frame-ancestors 'self' {$SSO_HOST_URL}"
+	handle /oidc/mail/* {
+		reverse_proxy api:3001 {
+			header_down -X-Frame-Options
+		}
+	}
+	handle /sso/mail/* {
+		reverse_proxy api:3001 {
+			header_down -X-Frame-Options
+		}
+	}
+	handle {
+		reverse_proxy mail-listmonk:9000 {
+			header_down -X-Frame-Options
+		}
+	}
+}
+
+http://{$SSO_MAILBOX_SITE:mailbox}.{$SSO_DOMAIN:localhost} {
+	header +Content-Security-Policy "frame-ancestors 'self' {$SSO_HOST_URL}"
+	handle /sso/mailbox/callback {
+		reverse_proxy api:3001 {
+			header_down -X-Frame-Options
+		}
+	}
+	handle {
+		forward_auth api:3001 {
+			uri /sso/mailbox/gate
+			copy_headers {$SSO_USER_HEADER:X-Blocks-User}
+		}
+		reverse_proxy mailbox-mailpit:8025 {
+			header_down -X-Frame-Options
+		}
+	}
+}
+
+http://{$SSO_WATCH_SITE:watch}.{$SSO_DOMAIN:localhost} {
+	header +Content-Security-Policy "frame-ancestors 'self' {$SSO_HOST_URL}"
+	handle /sso/watch/callback {
+		reverse_proxy api:3001 {
+			header_down -X-Frame-Options
+		}
+	}
+	handle {
+		forward_auth api:3001 {
+			uri /sso/watch/gate
+			copy_headers {$SSO_USER_HEADER:X-Blocks-User}
+		}
+		reverse_proxy watch-changedetection:5000 {
+			header_down -X-Frame-Options
+		}
+	}
+}
+
+http://{$SSO_SOCIAL_SITE:social}.{$SSO_DOMAIN:localhost} {
+	header +Content-Security-Policy "frame-ancestors 'self' {$SSO_HOST_URL}"
+	handle /oidc/social/* {
+		reverse_proxy api:3001 {
+			header_down -X-Frame-Options
+		}
+	}
+	handle {
+		reverse_proxy social-postiz:5000 {
+			header_down -X-Frame-Options
+		}
+	}
+}
+
+http://{$SSO_PAPERLESS_SITE:paperless}.{$SSO_DOMAIN:localhost}, http://{$SSO_PAPER_SITE:paper}.{$SSO_DOMAIN:localhost} {
+	header +Content-Security-Policy "frame-ancestors 'self' {$SSO_HOST_URL}"
+	handle /oidc/paperless/* {
+		reverse_proxy api:3001 {
+			header_down -X-Frame-Options
+		}
+	}
+	handle /sso/paperless/* {
+		reverse_proxy api:3001 {
+			header_down -X-Frame-Options
+		}
+	}
+	@localLogin path /admin /admin/* /api/token/ /api/auth/token/
+	respond @localLogin 403
+	handle {
+		reverse_proxy paperless:8000 {
+			header_down -X-Frame-Options
+		}
+	}
+}

@@ -1,0 +1,17 @@
+{
+  "id": "tables",
+  "name": "Tables",
+  "what": "Lists of anything the business keeps, as a grid, board, calendar, gallery or form, linked to each other.",
+  "door": ["bar.tsx", "card.tsx", "comes.tsx", "embed.tsx", "fields.tsx", "menus.tsx", "past.ts", "sheet.ts", "show.tsx", "table-words.ts", "tables.tsx", "use-past.ts", "use-today.ts", "views.tsx", "weekly.ts"],
+  "needs": ["agents", "base", "calendar", "chat", "customers", "docs", "fields", "goods", "hands", "live", "mine", "money", "parts/charts", "parts/desk", "parts/hooks", "parts/loved", "parts/money", "parts/moves", "parts/stage", "people", "ready", "remind", "sheets-in", "stock", "store", "talk", "templates", "till", "time", "ui/arc", "ui/button", "ui/format", "ui/i18n", "ui/input", "ui/menu", "ui/region", "ui/skeleton", "ui/state-notice", "ui/switch", "ui/toast", "yes"],
+  "versions": [
+    {"n":1,"on":"2026-12-23","what":"Tables with fields and several views","why":"A business keeps many lists","at":"f02d93a1444","seal":"123025e19e86a773"},
+    {"n":2,"on":"2026-12-23","what":"Ready-made tables for many trades, and formulas","why":"Starting from nothing is slow","at":"8190e324148","seal":"29a554f34c5b0aea","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":3,"on":"2026-12-23","what":"Sheets brought in, rows as pages, filling down, and older states of a row","why":"People who know other tools should miss nothing","at":"a3c0d6fda58","seal":"82cb80aeedf001a1"},
+    {"n":4,"on":"2026-12-24","what":"Tables on a phone as rows you can use","why":"A grid does not fit in a hand","at":"c320dd3ff8e","seal":"9eb513d8aae0f944","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":5,"on":"2026-12-25","what":"Any sheet brought in: doubtful columns are asked, and it can be taken back","why":"Most businesses arrive with a sheet","at":"d8ae0227af1","seal":"40c577ca227ef335","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":6,"on":"2026-12-25","what":"One scale of sizes and our own two-tone icons, by day and by night","why":"So every page looks like part of one app","seal":"c59f61e0ff3ed356","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":7,"on":"2026-12-25","what":"Keep local edits on reimport, prove money sums, and undo imports line by line; split fields/ and sheets-in/ out of tables/; set dataTransfer on field reorder drag start for Firefox; One calm page for what is not here on missing table or row; What can be asked about a field, and how it is said, for others to use; Rows and corners follow the look a business picked: close, normal or open; sharp, soft or round","seal":"390f29a60fc71afd","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":8,"on":"2026-12-27","what":"Autosave long text fields with safe-save queue, keep typed text on failure with retry, and show record save state","why":"An edit in long record notes must never be lost","seal":"93aaf54d7f8786cf"}
+  ]
+}

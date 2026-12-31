@@ -1,0 +1,1 @@
+{"on":"2026-12-28","what":"An order from a chat and its deposit are saved in one step","why":"A dropped line could leave the order without the money that came with it","seal":"f78385d9f2aa27ef","base":"ce4985c74a505d8b","was":{"acts.ts":"b2fec9325dcaccd050f3790b6c07ace859b1cf5062a2d5626c07b2e9c24c66bb"}}

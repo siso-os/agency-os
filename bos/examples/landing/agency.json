@@ -1,0 +1,24 @@
+{
+  "name":"Paper Moon", "logo":"paper-moon", "lang":"en",
+  "colours":{"surface": ["#fcf3ee", "#1f1828"], "ink": ["#24182d", "#fff3ea"], "action-ink": ["#bb342b", "#ff877c"]},
+  "nav":[{"label":"Our work","target":"work"},{"label":"How it works","target":"steps"},{"label":"Book a call","target":"book"}],
+  "sections":[
+    {"kind":"opening","v":1,"id":"home","plan":"poster",
+      "title":"Find your","emphasis":"next lead.","line":"Independent talent agency for stage and screen. Based in London, casting across the UK.",
+      "action":{"label":"Talk to an agent","target":"book"},
+      "photo":{"asset":"moon-rehearsal","alt":"A dancer in motion on the sunlit rehearsal floor"},"inset":{"asset":"moon-prints","alt":"A wall of black and white rehearsal stills"},"caption":"Movement study, Studio 04"},
+    {"kind":"figures","v":1,"id":"studio","title":"Our last season","rows":[
+      {"label":"Artists on our books","detail":"48"},{"label":"Productions cast","detail":"36"},{"label":"Stage debuts","detail":"11"}]},
+    {"kind":"offer","v":1,"id":"work","title":"Who we represent","rows":[
+      {"label":"Actors","detail":"Theatre, television and independent film"},{"label":"Dancers","detail":"Contemporary dance, touring companies and music videos"},{"label":"Voices","detail":"Audio drama, games and narration"}],
+      "photo":{"asset":"moon-wings","alt":"Late light on the stage, seen from the wings"}},
+    {"kind":"steps","v":1,"id":"steps","title":"From brief to set","photo":{"asset":"moon-studio","alt":"A casting studio set for a screen test"},"rows":[
+      {"label":"Send the brief","detail":"Tell us about the role, dates, location and fee."},{"label":"Meet the shortlist","detail":"We check availability and send a handful of reels."},{"label":"Confirm your cast","detail":"We arrange the read, agree terms and handle the paperwork."}]},
+    {"kind":"questions","v":1,"id":"questions","title":"Before you call","rows":[
+      {"label":"Can I send a script in confidence?","detail":"Yes. Ask for a private read on the call. We’ll agree who can see the script before you send it."},
+      {"label":"Do you arrange remote auditions?","detail":"Yes. We can set up a live read or request a self-tape with your direction."},
+      {"label":"Are your books open?","detail":"We review new reels every Friday. Book a call and tell us what you would like to do next."}]},
+    {"kind":"book","v":1,"id":"book","title":"Let’s talk casting.","line":"Bring a brief or just an idea. The first call with our London team takes 20 minutes.","label":"Choose a time","photo":{"asset":"moon-dressing","alt":"Script on a dressing table beside a lit mirror"}},
+    {"kind":"closing","v":1,"id":"end","title":"Paper Moon","action":{"label":"Back to the top","target":"home"}}
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "wires",
+  "name": "Wires",
+  "what": "Messaging wires (web chat, WhatsApp, pretend) and wire error helpers.",
+  "door": ["email.ts", "errors.ts", "pretend.ts", "web.ts", "whatsapp.ts", "wire.ts"],
+  "needs": ["base", "came", "inbox", "parts/frame"],
+  "versions": [
+    {"n":1,"on":"2026-12-25","what":"Messaging wires (web chat, WhatsApp, pretend) and wire error helpers.","seal":"4e55faebbb35238e"},
+    {"n":2,"on":"2026-12-25","what":"Add Resend Inbound and Cloudflare Email Routing wire beside WhatsApp; Match fetch signature to whatsapp wire; Real Resend receive API + on-demand attachment guards, <15KB cid filter, DMARC unsure, omitted file note; A sent mail carries the house's own address in its number; Asks for the ways to services outside by their package's name, so a new app carries them","seal":"6cc7b228264ec89e","why":"a new app did not build"}
+  ]
+}

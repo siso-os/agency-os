@@ -1,0 +1,67 @@
+{
+  "id": "spend",
+  "name": "Spend",
+  "version": "0.5.1",
+  "replaces": [
+    "a spreadsheet of subscriptions and their renewal dates",
+    "reading each vendor's billing page to know the month's spend"
+  ],
+  "origin": {
+    "provenance": "../CREDITS.md",
+    "licences": "none: first-party code on Hono and pg, which the other blocks already use; no new dependency",
+    "not_taken": "no FinOps engine and no card or bank statement parsing; the FX rate comes from the ECB reference rate over HTTP (Frankfurter), not a library"
+  },
+  "decisions": {
+    "objects": "three: a commitment (a plan or subscription with its renewal date), a charge (money out), a usage day (tokens and their list-price value per key and model); plus fx_rate (the rate cache) and audit",
+    "spent": "Spent is the month's charges only, in pounds. Billed usage (a gateway's API money) reaches it as posted charges, one per source, key and month; plan-seat tokens are never charges, only what they were worth at list price",
+    "posting": "each commitment's renewal dates from started_on up to today, while its state allows and before ended_on, post exactly one charge keyed commitment:<id>:<date>; on mount, after every write, and hourly",
+    "fx": "GBP per unit for the charge's own day; a rate published before that day is taken only once the day is over (a weekend takes Friday's); no rate = pounds null, flagged \"no rate yet\" on the page and in the export",
+    "client": "every row has a client: blank or one of SPEND_CLIENTS (any value when the list is empty). A token-ledger row carries the client its file names (the box's spend feed names SPEND_FEED_CLIENT); the client is not in its source_id (day|login|provider|model), so naming one later relabels the same row in place; a token-ledger row that names none keeps the client the ledger holds",
+    "usage": "GET /usage answers tokens, requests and list-price value per day and client from the usage days themselves, for people and agents alike (the one client Atlas reads it; no second ledger). A range is from..to, both ends counted, at most 366 days, default this month so far in SPEND_TIME_ZONE; client is an exact match; by=model adds each day's models. One line per day, client, billed and currency: value in one currency is never added to another's, and billed API money stays apart from plan-seat worth",
+    "never_lowered": "a usage day is never lowered: a file holding less of a day keeps the ledger's tokens and value, but still moves the day's client when that is all it changes",
+    "waste": "waste_hour holds where plan tokens were wasted, per UTC hour, machine, client, usage key and who: kind thread (the owner thread the token ledger named), run (what started a run no thread owns, named by the feed) or house (a partner house's one total: calls and dollars, no key, no who, no waste split). Money is millionths of a dollar, so the page's cents equal the ledger's sums exactly. The page shows the month's two biggest kinds of waste (long contexts, sub-agents on Opus or Fable, Opus or Fable only reading, cold restarts), each with its dollars, its share of the plan tokens' worth and who caused it, then the runs no thread owns with what started them, then each house's total apart from the shares",
+    "waste_import": "token-ledger-hours takes one machine's file ({machine, at, from, to, rows}): every hour the file covers whole replaces that machine's stored rows for it (an hour with no rows now holds none); a first hour the file holds only part of is added when absent and kept when held. One audit line per import. The file's from and to are kept in waste_read (one row per file), so the month's range runs from where the ledger's reading began to where it ended, inside the month, never to the top of the next hour",
+    "limits": "seat_limit holds each seat's plan limits as Claude's usage endpoint last reported them to that seat (GET api.anthropic.com/api/oauth/usage with the seat's own login, the endpoint Claude Code's /usage reads, read by agents/harness/stack/seat-limits on the seat's machine): the 5-hour window, the week and the week's Fable share, each a % used (null when not reported) and its reset, plus read_at and machine. One row per seat. The page's Plan limits band (current month only) shows three bars per seat, amber from 80% and red from 95%; a read older than two hours says it is stale (a note, the row, faint bars) instead of looking fresh, and a window whose reset has passed says Reset instead of an old %. GET /limits answers the same view",
+    "limits_import": "seat-limits takes one machine's file ({machine, written_at, seats}): a seat's row is replaced only by a newer read (or the same read with a newer failure), so a late file never makes a seat look less used than it is; a seat never read is left out with a note. One audit line per import that wrote anything. The spend feed sends the box's seats only, and only their numbers"
+  },
+  "capabilities": {
+    "spend.read": "the month, the commitments, the export, usage per day and client, plan limits",
+    "spend.write": "add a cost (a plan seat with its renewal date), change it, end it",
+    "spend.manage": "import a file (commitments, charges, usage days, a Bifrost log, token-ledger rows, waste hours, seat limits)"
+  },
+  "host_contract": {
+    "uses": [
+      "pool",
+      "user(c)",
+      "can(user, capability)"
+    ],
+    "optional": [],
+    "options": [
+      "clients, fxUrl, timeZone, hostName, signInPath, homePath, kitDir: the host words, as settings (src/settings.ts); each also reads an env var",
+      "fx: an injected FX fetch (tests, a host without the internet); null turns FX off",
+      "now: the clock (tests)"
+    ]
+  },
+  "schema": "spend",
+  "migrations": "migrations/0001_spend.sql, 0002_waste.sql, 0003_waste_read.sql, 0004_seat_limit.sql (forward-only, own ledger via migrateBlock)",
+  "server": "src/server.ts: createSpendBlock(options) / spendBlock → ServerBlock, routes under /api/b/spend/, the page at /b/spend",
+  "web": "server-rendered: GET /b/spend in the UI kit's side shell (packages/ui/kit, released as ui-kit), with web/spend.js for the forms; no bundler. The host serves /b/* with a soft session (the page redirects to sign-in itself)",
+  "scripts": "scripts/import.mjs <commitment|charge|usage_day|bifrost|token-ledger|token-ledger-hours|seat-limits> <file> [--commit] [--as <name>] against DATABASE_URL",
+  "services": [],
+  "env": [
+    "SPEND_CLIENTS: the client values a cost may name, comma-separated (default empty: any value; blank is always allowed)",
+    "SPEND_FX_URL: the FX source, a URL template with {date} and {currency} answering GBP per unit (default the ECB reference rate through Frankfurter v2; off turns FX off)",
+    "SPEND_TIME_ZONE: the IANA zone that decides today and a log line's day (default UTC)",
+    "SPEND_HOST_NAME: the name at the top of the page's nav (default Agency OS)",
+    "SPEND_SIGN_IN_PATH: where a visitor without a session goes, with ?next= (default /sign-in)",
+    "SPEND_HOME_PATH: the host's home, the nav's first row (default /)",
+    "SPEND_KIT_DIR: the folder with the kit's siso.css and siso.js (default ../ui-kit in a release, packages/ui/kit in the monorepo)"
+  ],
+  "ports": [],
+  "limits": {
+    "import": "5,000 rows a file (a Bifrost log: 5,000 usage days after grouping); the page sends files up to 1.9 MB, under the host's body limit",
+    "amount": "whole minor units, at most 10^15 either way",
+    "waste": "a token-ledger-hours file: at most 20,000 rows over at most 40 days",
+    "seat_limits": "a seat-limits file: at most 20 seats"
+  }
+}

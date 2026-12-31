@@ -1,0 +1,11 @@
+{
+  "id": "remind",
+  "name": "Reminders",
+  "what": "A word to customers before they come, by the way they agreed to, with who got it.",
+  "door": ["hands.ts", "left.ts", "remind.ts", "remind.tsx"],
+  "needs": ["base", "fields", "inbox", "rules", "time", "ui/button", "ui/switch", "ui/toast"],
+  "versions": [
+    {"n":1,"on":"2026-12-24","what":"Everybody who comes tomorrow, and one press each","why":"So fewer hours stay empty","at":"fb9294c4838","seal":"e4fd975d8a094549"},
+    {"n":2,"on":"2026-12-25","what":"One scale of sizes and our own two-tone icons, by day and by night; Switched row name import to the lighter base helper; updated imports after module cuts; Rows and corners follow the look a business picked: close, normal or open; sharp, soft or round","why":"To keep late helpers off the first page","seal":"dde10f7a18a919e8"}
+  ]
+}

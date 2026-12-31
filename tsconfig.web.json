@@ -1,0 +1,7 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "checkers": 1, "module": "esnext", "moduleResolution": "bundler", "types": [], "lib": ["es2023", "dom", "dom.iterable"] },
+  "include": ["host/web/**/*.tsx", "docs/web/**/*.tsx", "sso/web/**/*.tsx", "ui/src/**/*.ts", "ui/src/**/*.tsx", "bos/src/**/*.ts", "bos/src/**/*.tsx", "bos/starter/src/**/*.ts", "bos/starter/src/**/*.tsx", "bos/workspace/src/**/*.ts", "bos/workspace/src/**/*.tsx", "bos/workspace/connect/**/*.ts", "bos/workspace/connect/**/*.tsx", "showroom/src/**/*.ts", "showroom/src/**/*.tsx", "chat/web/**/*.ts", "chat/web/**/*.tsx", "sheets/web/**/*.ts", "sheets/web/**/*.tsx",
+    "bos/test/workspace-a*.ts", "bos/test/workspace-b*.ts", "bos/test/workspace-d*.ts", "bos/test/workspace-e*.ts", "bos/test/workspace-g*.ts", "bos/test/workspace-h*.ts", "bos/test/workspace-i*.ts", "bos/test/workspace-j*.ts", "bos/test/workspace-k*.ts", "bos/test/workspace-l*.ts", "bos/test/workspace-m*.ts", "bos/test/workspace-n*.ts", "bos/test/workspace-p*.ts", "bos/test/workspace-q*.ts", "bos/test/workspace-t*.ts", "bos/test/workspace-u*.ts", "bos/test/workspace-y*.ts"],
+  "exclude": []
+}

@@ -1,0 +1,20 @@
+/* uihub: siso:page-actions. Quiet buttons from 768 px, one menu button under it (the shell's own breakpoint: the bottom
+   tab bar is drawn under 768 px). Tokens only; the menu is drawn in a portal, so no overflow clips it. */
+@layer kit {
+  .kit-pageactions { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .kit-pageactions-row { display: none; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+  .kit-pageactions-count {
+    min-width: 20px; padding-inline: 6px; border-radius: var(--sys-radius-pill);
+    background: var(--sys-surface-sunken); color: var(--sys-ink-muted);
+    font-size: var(--sys-text-xs); font-variant-numeric: tabular-nums; line-height: 20px; text-align: center;
+  }
+  /* The menu button and its rows are 44 px tap targets (house craft floor on a phone). */
+  .kit-pageactions-more { flex: none; min-width: 44px; min-height: 44px; }
+  .kit-pageactions-phone { display: contents; }
+  .kit-pageactions-item { min-height: 44px; }
+  .kit-pageactions-label { flex: 1; min-width: 0; }
+  @media (min-width: 768px) {
+    .kit-pageactions-row { display: flex; }
+    .kit-pageactions-phone { display: none; }
+  }
+}

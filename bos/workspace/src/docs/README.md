@@ -1,0 +1,11 @@
+# Docs
+
+Search titles or page text above Lately. Choose a result to see the passage highlighted, then use Back to return to your search. Select Large covers to browse by picture. In Comments, press a quoted sentence to find it on the page.
+
+Docs and workspace search use the same permission checks and excerpts. Recent visits in the current tab update the order without creating additional shared read receipts.
+
+From the kit root, run `npx vitest run --project blocks bos/test/workspace-docs*.test.ts bos/test/workspace-staff-knowledge.test.ts --maxWorkers=2`.
+
+Paste a web address on an empty line to preview it. Escape or one Undo keeps the address. On a blank page, press `/` to start Meeting notes, One to one or Decision. Meeting notes use the current or next shared calendar event. Mention a teammate with `@` on an unfinished checklist item, then select **Review tasks** to choose which assignments to create.
+
+With the showroom running, test clipboard and undo behavior with `node bos/test/workspace-docs-writing.mjs <workspace.html URL>` from the kit root.

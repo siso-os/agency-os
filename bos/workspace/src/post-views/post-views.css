@@ -1,0 +1,22 @@
+/* origin: siso build. Post views: whose and which month, one figure, and the posts. */
+@layer app {
+  .pv-pick { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 18rem)); gap: var(--sys-space-3); margin-block-end: var(--sys-space-5); } .pv-pick > * { min-inline-size: 0; }
+  /* A phone keeps both on one line and both whole: the month is as wide as its words, whose it is has the rest. */
+  @media (max-width: 767.98px) {
+    .pv-pick { grid-template-columns: minmax(0, 1fr) auto; gap: var(--sys-space-2); }
+    .pv-pick .kit-ss > div:has(> .kit-ss-input) { gap: 6px; padding-inline: 10px; } .pv-pick .kit-ss > div:has(> .kit-ss-input) > svg:first-child { display: none; }
+    .pv-pick > :last-child .kit-ss-input { inline-size: auto; field-sizing: content; }
+    @supports not (field-sizing: content) { .pv-pick { grid-template-columns: minmax(0, 1fr) 11rem; } }
+  }
+  .pv-sum { font-weight: var(--sys-weight-display); font-variant-numeric: tabular-nums; } /* The finger has its room round the name, and gives that room back: one line or two. */ .pv-link { display: inline-block; --room: max(0px, (var(--touch) - 1lh) / 2); padding-block: var(--room); margin-block: calc(-1 * var(--room)); color: inherit; overflow-wrap: anywhere; } .pv-link:hover { color: var(--sys-action-ink); text-decoration: underline; }
+  .pv-form { display: grid; gap: var(--sys-space-4); min-inline-size: 0; max-inline-size: 36rem; } .pv-form > * { min-inline-size: 0; } .pv-form button { min-block-size: var(--sys-control-lg); }
+  .pv-numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: var(--sys-space-3); }
+  .pv-form input:not([type='file'], [type='radio'], [role='combobox']) { min-block-size: var(--sys-control-lg); }
+  /* The way to sort a long list stands on the line of the figure, open or shut, not on a row to itself. */
+  @media (max-width: 767.98px) {
+    .pv-month:has(.kit-dt-by) { position: relative; } .pv-month > .desk-dt { position: static; } .pv-month > .desk-dt:has(.kit-dt-by) .kit-dt-scroll { overflow: visible; }
+    .pv-month > .desk-dt .kit-dt-by { position: absolute; inset-block-start: 0; inset-inline-end: 0; z-index: 2; padding: 0; }
+    .pv-month:has(.kit-dt-by) .ws-top > div { grid-template-columns: minmax(0, 1fr) auto; } .pv-month:has(.kit-dt-by) .ws-top strong { grid-area: 1 / 1; } .pv-month:has(.kit-dt-by) .ws-top strong + span { grid-area: 2 / 1 / auto / -1; padding-block: 4px 6px; }
+    .pv-month:has(.kit-dt-by) .ws-top-made { grid-area: 1 / 2; margin-inline-end: 39px; } .pv-month:has(.kit-dt-by[data-sorted]) .ws-top-made { margin-inline-end: 89px; }
+  }
+}

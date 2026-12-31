@@ -1,0 +1,46 @@
+/* origin: siso build. Try-it page look on --sys-* tokens (try-sandbox.mjs bundles ui/tokens/default.css ahead of this sheet). */
+@layer theme, app;
+@layer app {
+  :root { color-scheme: light dark; --ground: var(--sys-canvas); --sheet: var(--sys-surface); --ink: var(--sys-ink); --soft: var(--sys-ink-muted); --line: var(--sys-line); --edge: var(--sys-line-strong); --act: var(--sys-action); --on-act: var(--sys-ink-on-action); --bad: var(--sys-crit-ink); --own: var(--brand, var(--sys-action)); --on-own: var(--on-brand, var(--sys-ink-on-action)) }
+  @media (prefers-color-scheme: dark) { :root { --own: var(--brand-night, var(--sys-action)); --on-own: var(--on-brand-night, var(--sys-ink-on-action)) } }
+  * { box-sizing: border-box }
+  [hidden] { display: none !important }
+  body { margin: 0; background: var(--ground); color: var(--ink); font: var(--sys-weight-body) var(--sys-text-md)/1.5 var(--sys-font-body) }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 16px 64px }
+  h1 { font-size: var(--sys-text-3xl); line-height: 1.2; margin: 0 0 8px }
+  h2 { font-size: var(--sys-text-lg); margin: 0 }
+  p { margin: 4px 0; overflow-wrap: anywhere }
+  a { color: inherit }
+  .who { font-weight: var(--sys-weight-display); margin-bottom: 24px }
+  .who a { text-decoration: none; display: inline-flex; align-items: center; min-height: 44px }
+  section, form { background: var(--sheet); border: 1px solid var(--line); border-radius: var(--sys-radius-surface); padding: 20px; margin-top: 16px }
+  label { display: block; font-weight: var(--sys-weight-display); font-size: var(--sys-text-sm) }
+  .row, .picks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px }
+  .row > input { flex: 1 1 220px }
+  input, select { width: 100%; min-width: 0; min-height: 44px; font: inherit; font-weight: var(--sys-weight-body); padding: 8px 12px; border: 1px solid var(--edge); border-radius: var(--sys-radius-control); background: var(--sheet); color: inherit }
+  input[type=color] { padding: 4px }
+  button, .go { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 16px; border: 1px solid transparent; border-radius: var(--sys-radius-control); background: var(--act); color: var(--on-act); font: var(--sys-weight-display) var(--sys-text-md)/1.2 var(--sys-font-body); text-decoration: none; cursor: pointer }
+  button.quiet { background: transparent; color: var(--ink); border-color: var(--edge) }
+  button:disabled { opacity: .6; cursor: default }
+  .go { background: var(--own); color: var(--on-own); white-space: nowrap }
+  :focus-visible { outline: 3px solid var(--act); outline-offset: 2px }
+  #shown:focus { outline: none }
+  .three, .six { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 16px 0 4px }
+  .three { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)) }
+  .three > label > *, .six input { margin-top: 4px }
+  summary { min-height: 44px; display: flex; align-items: center; cursor: pointer }
+  summary::before { content: '+' / ''; width: 20px; font-weight: var(--sys-weight-display) }
+  details[open] > summary::before { content: '–' / '' }
+  .brand { display: grid; grid-template-columns: auto 1fr auto; gap: 16px; align-items: center }
+  .brand > * { min-width: 0 }
+  .brand h2 { overflow-wrap: anywhere }
+  .brand i { width: 44px; height: 44px; border-radius: var(--sys-radius-surface); background: var(--own) }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px }
+  th, td { padding: 8px 0; border-bottom: 1px solid var(--line); font-weight: var(--sys-weight-body); text-align: left; vertical-align: top }
+  td { text-align: right; font-variant-numeric: tabular-nums; padding-left: 16px; overflow-wrap: anywhere }
+  .sum > * { font-weight: var(--sys-weight-display) }
+  .note { color: var(--soft); font-size: var(--sys-text-sm) }
+  .wrong { color: var(--bad); font-weight: var(--sys-weight-display) }
+  .pass svg { display: block; width: 100%; height: auto; margin-top: 12px; border: 1px solid var(--line); border-radius: var(--sys-radius-control) }
+  @media (max-width: 560px) { .brand { grid-template-columns: auto 1fr } .go { grid-column: 1 / -1 } }
+}

@@ -1,0 +1,10 @@
+{
+  "id": "ui/bottom-tab-bar",
+  "name": "Bottom bar",
+  "what": "The bar at the foot of a phone: up to five places with counts.",
+  "door": ["bottom-tab-bar.tsx"],
+  "needs": [],
+  "versions": [
+    {"n":1,"on":"2026-11-15","what":"Up to five places at the thumb, with counts","at":"825de25b171","seal":"9b0d60369bccc740"}
+  ]
+}

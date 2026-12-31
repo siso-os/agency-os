@@ -1,0 +1,5 @@
+/* origin: kit build. Where "Đã …" with its "Hoàn tác" stands on a phone (./undo.tsx): over the tab bar and over the page's
+   own finishing row, so for its eight seconds it hides neither the way out nor the next press. */
+@media (max-width: 767.98px) {
+  :root section[aria-relevant='additions text'] { bottom: calc(var(--kit-tabbar-top, 0px) + var(--page-bar-room, 0px) + 12px); }
+}

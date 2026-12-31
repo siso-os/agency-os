@@ -1,0 +1,46 @@
+/* origin: siso build. The few things about a press that only a sheet can say. The movement itself is ./press.ts. */
+/* The ink of letters that something else is drawn over: see ./ink.ts. Under a name of its own, for an animation knows no other. */
+@property --touch-ink { syntax: '<color>'; inherits: false; initial-value: transparent; }
+@layer kit {
+  /* The movement is ours, the light stays the part's own: a sheet that goes down by --sys-press does not go down twice. */
+  :root[data-touch] { --sys-press: 0px; }
+  /* No wait for a second tap, and no grey flash of the browser's over an answer of our own. */
+  :root[data-touch] :where(button, a, summary, label, [role='button'], [role='tab'], [role='option'], [role='menuitem'], tr, li) { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+
+  /* Held down, it lies in the shade: over whatever ground it has, by day a little darker and by night a little lighter. */
+  :root[data-touch] { --touch-shade: color-mix(in oklab, var(--sys-ink) 6%, transparent); }
+  /* Under a finger there is no light of a pointer before it, and half of it is covered. */
+  @media (hover: none) { :root[data-touch] { --touch-shade: color-mix(in oklab, var(--sys-ink) 9%, transparent); } }
+  :where([data-down='on']) { background-image: linear-gradient(var(--touch-shade) 0 100%); }
+  [data-down='over'], [data-down='round'], [data-down='cells'] > :is(td, th) { background-image: linear-gradient(var(--touch-shade) 0 100%) !important; }
+  [data-down='round'] { border-radius: 3px; box-shadow: 0 0 0 6px var(--touch-shade) !important; }
+
+  /* Its neighbour is at work: it goes quiet, and only when that takes a while. Something that is done at once makes nothing flicker. */
+  :where(.kit-button[data-waits]:not([aria-busy='true'])) { opacity: .5; transition: opacity var(--sys-dur-fast) 160ms; cursor: default; }
+  :where(.kit-button[aria-busy='true']) { cursor: progress; }
+
+  [data-inkless] { -webkit-text-fill-color: var(--touch-ink, transparent) !important; } :where([data-inkless]) { position: relative; }
+  /* What is drawn over them has the colour they had. */
+  [data-touch-roll], [data-touch-cross] { -webkit-text-fill-color: currentColor; }
+
+  /* A figure, and the reels that lie over it while it rolls: every place is as wide as the digit that comes to stand there. */
+  :where([data-live]) { font-variant-numeric: tabular-nums; }
+  [data-touch-roll] { position: absolute; inset: 0; display: block; white-space: pre; pointer-events: none; user-select: none; -webkit-mask-image: linear-gradient(transparent, #000 14% 86%, transparent); mask-image: linear-gradient(transparent, #000 14% 86%, transparent); }
+  [data-touch-roll] > span { display: inline-block; block-size: 1lh; vertical-align: top; }
+  [data-touch-cross] { position: absolute; inset: 0; display: block; pointer-events: none; user-select: none; } [data-touch-cross] > span { position: absolute; inset-block-start: 0; inset-inline-start: 0; white-space: nowrap; }
+  [data-touch-roll] > [data-touch-reel] { overflow: clip; } [data-touch-reel] > span, [data-touch-reel] > span > span { display: block; } [data-touch-reel] > span > span { block-size: 1lh; }
+
+  /* What has just been written, from its first moment to the third. */
+  ::highlight(touch-new-1) { color: color-mix(in oklab, currentColor 40%, transparent); }
+  ::highlight(touch-new-2) { color: color-mix(in oklab, currentColor 66%, transparent); }
+  ::highlight(touch-new-3) { color: color-mix(in oklab, currentColor 86%, transparent); }
+
+  /* How far down a long page somebody is: a hair along its upper edge. A page that does not scroll has none, nor a browser that cannot tell. */
+  @supports (animation-timeline: scroll()) {
+    [data-touch-reads]::before { content: ""; position: sticky; z-index: 6; inset-block-start: 0; inset-inline-start: 0; display: block; block-size: 2px; margin-block-end: -2px; background: var(--sys-action); transform-origin: 0 50%; scale: 0 1; pointer-events: none; animation: touch-reads linear both; animation-timeline: scroll(nearest block); }
+    @keyframes touch-reads { from { scale: 0 1; } to { scale: 1 1; } }
+  }
+
+  /* Why it did not go: one line beside the button that was pressed. It lies in the browser's top layer, so nothing covers it and nothing moves for it. */
+  [data-touch-why] { position: fixed; inset: auto; margin: 0; box-sizing: border-box; max-inline-size: min(320px, calc(100vw - 24px)); padding: 8px 12px; border: 1px solid color-mix(in oklab, var(--sys-crit) 30%, transparent); border-radius: var(--sys-radius-control); background: var(--sys-surface-raised, var(--sys-surface)); color: var(--sys-crit-ink); box-shadow: var(--sys-shadow-overlay, 0 8px 24px -12px color-mix(in oklab, var(--sys-ink) 40%, transparent)); font: var(--sys-weight-body, 400) var(--sys-text-sm)/1.4 var(--sys-font-body); pointer-events: none; }
+}

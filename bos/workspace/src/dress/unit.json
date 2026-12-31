@@ -1,0 +1,10 @@
+{
+  "id": "dress",
+  "name": "Customize",
+  "what": "One panel beside the page to make the app yours: arrange Home on Home itself, and drop your logo on any page to see the whole app in its colours before you keep it",
+  "door": ["host.tsx", "index.ts"],
+  "needs": ["base", "home-board", "parts/frame", "parts/hooks", "parts/lively", "parts/moments", "parts/pictures", "parts/ui", "settings", "yours"],
+  "versions": [
+
+  ]
+}

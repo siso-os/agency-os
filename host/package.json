@@ -1,0 +1,25 @@
+{
+  "name": "@siso-blocks/host",
+  "version": "0.2.1",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./web": "./web/index.tsx",
+    "./web/screen": "./web/screen.tsx",
+    "./testkit": "./testkit/index.ts"
+  },
+  "dependencies": {
+    "pg": "8.23.1"
+  },
+  "description": "The contract between a block and the host it plugs into, plus a reference test host (./testkit).",
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  }
+}

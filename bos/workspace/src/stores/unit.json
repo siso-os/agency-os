@@ -1,0 +1,13 @@
+{
+  "id": "stores",
+  "name": "Stores",
+  "what": "Stores in this workspace",
+  "door": ["door.ts", "hand.ts", "look.ts", "sample.ts"],
+  "needs": ["base", "doors", "hands", "own", "parts/desk", "parts/hooks", "server", "till", "ui/button", "ui/toolbar", "website"],
+  "versions": [
+    {"n":1,"on":"2026-12-26","what":"Stores in this workspace","seal":"d33c0ba19a4a9342"},
+    {"n":2,"on":"2026-12-26","what":"Manage client stores, reports and staged updates from one agency desk; A tool of a block that is off is not told to agents; Stores and Accounts each have their own; Called Agency OS in its words; The address of a store has to be in the file; The live screen in hooks of its own","why":"Keep each client's sales and inventory in their own house.","seal":"1b11e4051a953d9d"},
+    {"n":3,"on":"2026-12-26","what":"A shop reports by itself, updates beside the running one, and the desk looks at it with its own eyes","seal":"cbdb824292d7dd92"},
+    {"n":4,"on":"2026-12-27","what":"Verify the agency first, show incomplete versions and let a healthy store replace a silent one.","why":"One missing report should not block the other clients or require sharing sales.","seal":"825e17b299bb4b2c"}
+  ]
+}

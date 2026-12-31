@@ -1,0 +1,10 @@
+{
+  "id": "ui/lib",
+  "name": "Small helper",
+  "what": "Knows when a page has gone quiet, so heavy parts can come after it.",
+  "door": ["soon.ts"],
+  "needs": [],
+  "versions": [
+    {"n":1,"on":"2026-12-23","what":"Heavy parts wait until a page is quiet","why":"So the first page is there sooner","at":"1e77947a959","seal":"3b70c4e4b3e5c1e9"}
+  ]
+}

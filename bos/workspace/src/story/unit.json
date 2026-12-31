@@ -1,0 +1,11 @@
+{
+  "id": "story",
+  "name": "The day",
+  "what": "The day played back like a film: a clock runs, and what happened comes up as it happened.",
+  "door": ["film.ts", "happened.ts", "story.tsx", "use-play.ts"],
+  "needs": ["agents", "base", "calendar", "fields", "hands", "money", "parts/hooks", "talk", "then", "time", "ui/i18n"],
+  "versions": [
+    {"n":1,"on":"2026-12-23","what":"Play the day back, with who did what","why":"An owner who was away wants to have been there","at":"c320dd3ff8e","seal":"b68c45ce05d14d33","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":2,"on":"2026-12-25","what":"One scale of sizes and our own two-tone icons, by day and by night; Kept story event cards opaque during entry animation; updated imports after module cuts","why":"So every page looks like part of one app","seal":"926070c664c3b456","pictures":["desk-light","desk-dark","phone-light","phone-dark"]}
+  ]
+}

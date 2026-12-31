@@ -1,0 +1,1 @@
+{"on":"2026-12-27","what":"Import UI primitives through shared @siso-blocks/bos/ui door","why":"Allow swapping shared parts from one place","seal":"4cc20909599a693c","repair":"c13788f4819b04a3","base":"c13788f4819b04a3","was":{"here.tsx":"a397c774a65febcdb1de9fa60cf63f4e5a6cd07de0ea952fabaf09ff9d4a6d50","use.ts":"1186354e63f5b7b3e5ed23c24ce615ca0ba2a3403cff147cb58a7220599a96c0"}}

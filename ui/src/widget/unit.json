@@ -1,0 +1,10 @@
+{
+  "id": "ui/widget",
+  "name": "Widget",
+  "what": "A frame for one chart or figure on a dashboard. The newer WidgetBoard is in the business kit.",
+  "door": ["widget.tsx"],
+  "needs": ["ui/button", "ui/i18n", "ui/library", "ui/state-notice"],
+  "versions": [
+    {"n":1,"on":"2026-11-15","what":"A frame that also shows loading, empty and broken","at":"2a44676c4ca","seal":"dfb37a68630ea75b"}
+  ]
+}

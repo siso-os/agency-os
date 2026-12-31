@@ -1,0 +1,10 @@
+{
+  "id": "parts/hooks",
+  "name": "Page hooks",
+  "what": "Small shared helpers: the time, a countdown, whether a page is seen, and its size.",
+  "door": ["page.ts", "time.ts"],
+  "needs": [],
+  "versions": [
+    {"n":1,"on":"2026-12-23","what":"Time and page helpers in one place","why":"So no part has to keep its own clock","at":"634e2fb4820","seal":"1487f2923a059ccd"}
+  ]
+}

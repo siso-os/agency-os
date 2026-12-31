@@ -1,0 +1,1 @@
+{"on":"2026-12-27","what":"Let store managers explicitly replace a stalled update with an urgent release.","why":"The new release must go through the same checks.","seal":"ad61333561cd1ea3","repair":"0520e81e34cb937a","base":"0520e81e34cb937a","was":{"tools.ts":"e44debc63186d7c358cadef4718ddd861d039c99fc09e8b53c96f9650778dae6"}}

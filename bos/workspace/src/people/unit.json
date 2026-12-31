@@ -1,0 +1,24 @@
+{
+  "id": "people",
+  "name": "People",
+  "what": "Everybody who works here: portraits, who leads whom, cover while away, coming and leaving, teams.",
+  "door": ["asking.ts", "awake.ts", "card.tsx", "chart.ts", "erase.tsx", "find.ts", "hand.tsx", "invite.tsx", "leaving.ts", "mine.tsx", "outside.ts", "page/place.tsx", "people.tsx", "refused.ts", "seen.ts", "stands.ts", "stay-may.ts", "stay.ts", "talks.ts", "use-map.ts", "use-ways.ts", "watched.ts", "ways-in.ts", "who.tsx"],
+  "needs": ["agents", "bank", "base", "buying", "calendar", "care", "checks", "customers", "deliver", "docs", "doors", "fields", "inbox", "live", "logins", "order-rules", "parts/art", "parts/hooks", "parts/ui", "pay", "print", "profit", "proof", "roles", "rota", "sample", "stock", "tables", "talk", "time", "trade", "ways", "wins", "yes", "days", "parts/profile", "parts/scenery"],
+  "versions": [
+    {"n":1,"on":"2026-12-23","what":"Everybody as a portrait","why":"To know who is who","at":"f02d93a1444","seal":"cc4f1f05b0ac2e83"},
+    {"n":2,"on":"2026-12-23","what":"Who answers to whom, cover while away, a clean hand-over","why":"Work needs somebody also while they are away","at":"62f2d88d219","seal":"ce68040884cfc67d","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":3,"on":"2026-12-25","what":"Coming and leaving step by step, and the page of a team","why":"So nothing is forgotten on a first or a last day","at":"567b4ae4ae3","seal":"b1b65b79f2f44f9c","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":4,"on":"2026-12-25","what":"Who is awake and on duty now, and handing over to them","why":"So a question finds somebody who can answer","at":"299913ec6e0","seal":"ce49f5222d58173e","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":5,"on":"2026-12-25","what":"All invitations in one list, and who left can come back","why":"So nobody has a way in who should not","at":"d8ae0227af1","seal":"c50d8346fc7661de","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":6,"on":"2026-12-25","what":"One scale of sizes and our own two-tone icons, by day and by night","why":"So every page looks like part of one app","seal":"b51c8608a209ea28","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":7,"on":"2026-12-25","what":"Filter people by department and track outside account closeouts when someone leaves; moved line.ts and teams.ts to base/; Every write is asked whether it brings a secret key in; One calm page for what is not here on missing person; Rows and corners follow the look a business picked: close, normal or open; sharp, soft or round","seal":"8e01f34baddfe644","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":8,"on":"2026-12-26","what":"Show a portrait in the people chart.","why":"Make colleagues recognizable without a photograph.","seal":"60d5dc930a373e2c"},
+    {"n":9,"on":"2026-12-27","what":"Separate delivery charges from goods and require a second reviewer for courier differences","why":"Collect the checkout balance once and keep every decision separate from the bank payment","seal":"459364e906ef43f9"},
+    {"n":10,"on":"2026-12-27","what":"Preview count sheets, confirm changed balances and post only the stock difference","why":"Sales and other counts can change while the team checks the shelves","seal":"33c42157f36d97cb"},
+    {"n":11,"on":"2026-12-27","what":"Watch saleCheck changes in gate pre-loading","why":"Ensure server gate loads related sales, payments, bank entries and transits when validating sale checks","seal":"ffdf42fd37973e46"},
+    {"n":12,"on":"2026-12-27","what":"Watch prepaid changes in gate pre-loading","why":"Ensure server gate checks closed months and dual-control rules on paid-ahead items","seal":"a9f62c8405b90ce1"},
+    {"n":13,"on":"2026-12-27","what":"Check prepaid costs and sales alongside bank and stock records and make separate write-off approval optional","seal":"1a1f3781d283a92c"},
+    {"n":14,"on":"2026-12-27","what":"Watch coupon use alongside stock slips and reports","why":"Check single-use discounts against current records","seal":"4722ae7899f4d521"},
+    {"n":15,"on":"2026-12-27","what":"Join trade company approvals, bulk orders, care rules, authenticity QR and single-use coupons","seal":"8d17e386ac6c9a2b"}
+  ]
+}

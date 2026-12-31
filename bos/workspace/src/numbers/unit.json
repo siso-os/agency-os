@@ -1,0 +1,16 @@
+{
+  "id": "numbers",
+  "name": "Numbers",
+  "what": "Figures, goals and charts from the business's own data, on boards and on the wall.",
+  "door": ["card.tsx", "export.ts", "facts.ts", "fit.ts", "glimpse.tsx", "goals.ts", "here.tsx", "hooks.ts", "names.ts", "numbers.css", "pack.ts", "ready.ts", "say.ts", "send.ts", "start.ts", "use-board.ts", "when.ts"],
+  "needs": ["agents", "base", "books", "calendar", "checks", "fields", "hands", "live", "money", "order-rules", "parts/art", "parts/charts", "parts/forms", "parts/game", "parts/hooks", "parts/loved", "parts/money", "roles", "send", "shop", "ui/button", "ui/format", "ui/i18n", "ui/switch", "ui/toast"],
+  "versions": [
+    {"n":1,"on":"2026-12-23","what":"Boards of figures, goals with an end, and a view for the wall","why":"What everybody can see, everybody can work on","at":"d8ae0227af1","seal":"e17b0909291e8b61","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":2,"on":"2026-12-25","what":"One scale of sizes and our own two-tone icons, by day and by night","why":"So every page looks like part of one app","seal":"95eb91bcf2e4371e","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":3,"on":"2026-12-25","what":"Hold back restricted or unreadable figures and keep sparklines clear of labels; updated imports after module cuts; One calm page for what is not here and 390 px card height/gap clearance","why":"Unreadable figures must never look like zero","seal":"c9dbe62dece3093f","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":4,"on":"2026-12-26","what":"widen reports engine, six ready pages, crosswise pivots, exports, scheduled emails and threshold alerts; optimize 20k order day cache, finish sentence only-filters and on-page schedule/alert forms; use curated house icons Minimize2 and Bookmark in reports UI; All reports in one row, one sentence that narrows them, and what goes out by itself as sentences; a workbook with a sheet for each figure; Every shop has its name: tills, places goods lie, each shop on the web; One span of days for a whole ready page, plain names on every card, calmer empty rows","why":"ground-17 self-serve reporting, dashboards, exports, scheduled mail and threshold alerts","seal":"5eac13e47cd1f0c6"},
+    {"n":5,"on":"2026-12-26","what":"Splits by weekday and by hour, so a table can show when people buy; a stretch of days can be picked without a time axis","why":"A shop plans its hands by when people come, and an address stood as if it were a shop","seal":"21a0852df1d50444"},
+    {"n":6,"on":"2026-12-26","what":"Show the reports illustration on an empty board","seal":"a0e0e2f778eedc61"},
+    {"n":7,"on":"2026-12-26","what":"Let the board move a named Home section without editing shared cards; A guest gets only what is shared with them; a page never opens its own books when the server is gone; the till says when the browser has no room; Guard report CSV exports using shared formula-safe helper","seal":"aca67bff1158cc8c","why":"Prevent spreadsheet formula execution while keeping signed numbers"}
+  ]
+}

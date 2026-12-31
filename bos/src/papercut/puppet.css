@@ -1,0 +1,40 @@
+/* origin: own build. A practice customer cut from paper: the arch they stand in, the lamp behind them, and what a mood does to a face. */
+@layer app {
+.cp { --turn: 420ms cubic-bezier(.3, 1.2, .4, 1); --lamp: .5; --brow: 0deg; --brow-y: 0px; --lid: 1; --under: 0; --ear: 0deg; --head: 0deg; --head-y: 0px; --look-x: 0px; --look-y: 0px; --in: 0px; position: relative; isolation: isolate; display: block; inline-size: 100%; overflow: hidden; border-radius: var(--lv-round-card); aspect-ratio: 1; background: var(--lv-grain), linear-gradient(178deg, color-mix(in oklab, var(--paper) 90%, #fff1d6), var(--paper) 50%, color-mix(in oklab, var(--paper) 84%, #0c0806)); box-shadow: var(--lv-lies); }
+.cp-arch { position: absolute; inset: 7% 9% -4%; border-radius: 50% 50% 0 0 / 46% 46% 0 0; background: color-mix(in oklab, var(--paper) 78%, #0c0806); box-shadow: inset 0 7px 12px rgb(0 0 0 / .45), 0 1px 0 rgb(255 241 214 / .16); }
+.cp-arch::before { content: ''; position: absolute; inset: 5% 5% 0; border-radius: inherit; background: radial-gradient(62% 58% at 50% 46%, #ffe9b8, #f3b45c 44%, color-mix(in oklab, var(--paper) 60%, #b5642a) 100%); opacity: var(--lamp); transition: opacity 900ms; box-shadow: inset 0 8px 16px rgb(0 0 0 / .4); }
+.cp-stage { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; } .cp-stage path { stroke-linecap: round; stroke-linejoin: round; }
+.cp-cut { filter: drop-shadow(0 -.7px 0 rgb(255 246 226 / .34)) drop-shadow(0 3px 2.6px rgb(12 6 2 / .42)); }
+.cp-counter { position: absolute; inset: auto 0 0; block-size: 13%; background: var(--lv-grain), linear-gradient(color-mix(in oklab, var(--paper) 84%, #fff1d6), var(--paper)); box-shadow: 0 -1px 0 rgb(255 241 214 / .25), 0 -6px 12px rgb(0 0 0 / .4); }
+
+.cp-stage g { transition: transform var(--turn), opacity 300ms; } .cp-who { transform: translateX(var(--in)); transition: transform 900ms cubic-bezier(.4, 0, .2, 1) !important; }
+.cp-head { transform: translateY(var(--head-y)) rotate(var(--head)); } .cp-ear { transform: rotate(var(--ear)); } .cp-brow { transform: translateY(var(--brow-y)) rotate(var(--brow)); } .cp-pupil { transform: translate(var(--look-x), var(--look-y)); } .cp-lid { transform: scaleY(var(--lid)); } .cp-under { transform: scaleY(var(--under)); opacity: var(--under); }
+.cp-blink { transform: scaleY(0); animation: cp-blink 5.2s 1.4s infinite; } .cp-body { animation: cp-breathe 4.4s ease-in-out infinite; } .cp-hang { animation: cp-hang 3.4s ease-in-out infinite; } .cp-late { animation-delay: -1.3s; } .cp-prize { transform: scale(0); }
+:is(.cp-m-cross, .cp-m-calm, .cp-m-glad) { opacity: 0; }
+
+/* The shy one stands behind the wall, and only as much of them is seen as has come through the door. */
+.cp[data-peeks] .cp-stage { clip-path: inset(9.5% 13.2% 0 round 50% 50% 0 0 / 46% 46% 0 0); }
+
+/* How they come in. The wolf is cross, the moose is lost, the giraffe is shy: each its own first face. */
+.cp[data-mood='first'] { --brow: 17deg; --brow-y: 5px; --lid: 1.15; --ear: -16deg; --head-y: 4px; } .cp[data-mood='first'] .cp-m-cross { opacity: 1; }
+.cp[data-who='gift'][data-mood='first'] { --brow: -15deg; --brow-y: -3px; --lid: .7; --ear: 10deg; --head: -6deg; --look-x: 3px; --look-y: -2px; } .cp[data-who='door'][data-mood='first'] { --brow: -20deg; --brow-y: -2px; --lid: .55; --ear: 24deg; --head: 9deg; --look-x: 5px; --in: -36%; } .cp[data-who='door'][data-mood='first'] .cp-m-cross, .cp[data-who='gift'][data-mood='first'] .cp-m-cross { opacity: 0; } .cp:is([data-who='door'], [data-who='gift'])[data-mood='first'] .cp-m-calm { opacity: 1; }
+.cp[data-mood='heard'] { --lamp: .76; --brow: 3deg; --brow-y: -1px; --lid: .8; --ear: 2deg; --head: 3deg; } .cp[data-mood='heard'] .cp-m-calm { opacity: 1; } .cp[data-who='door'][data-mood='heard'] { --in: -12%; --ear: 8deg; }
+.cp[data-mood='doubt'] { --lamp: .42; --brow: 9deg; --brow-y: 2px; --lid: 1.25; --ear: -9deg; --head: -5deg; --look-x: -4px; } .cp[data-mood='doubt'] .cp-m-cross { opacity: 1; } .cp[data-who='door'][data-mood='doubt'] { --in: -25%; }
+.cp[data-mood='glad'] { --lamp: 1; --brow: -9deg; --brow-y: -5px; --lid: .3; --under: 1; --ear: 6deg; --head-y: -4px; } .cp[data-mood='glad'] .cp-m-glad { opacity: 1; } .cp[data-mood='glad'] .cp-prize { transform: scale(1); transition: transform 620ms 260ms cubic-bezier(.3, 1.9, .5, 1); } .cp[data-mood='glad'] .cp-head { animation: cp-nod 1.1s 200ms ease-in-out 2; }
+.cp[data-mood='gone'] { --lamp: .16; --brow: 13deg; --brow-y: 4px; --lid: 1.3; --ear: -20deg; --head: -8deg; --in: 118%; } .cp[data-mood='gone'] .cp-m-cross { opacity: 1; } .cp[data-mood='gone'] .cp-who { transition-duration: 1700ms !important; transition-delay: 700ms !important; }
+/* The other side is the same piece turned over, so its turn is turned over with it. */
+.cp-twin { transform: scaleX(-1); transform-origin: 160px 0; } .cp-stage .cp-twin { transition: none; }
+/* Somebody writes to them: they look at it. */
+.cp[data-hears] { --look-x: 3px; --look-y: 4px; }
+.cp-says { animation: cp-says 260ms ease-in-out 4; }
+
+/* On the list they wait, and wake when somebody comes near. */
+:is(a, button):is(:hover, :focus-visible) > .cp[data-mood='first'] { --lamp: .8; } :is(a, button):is(:hover, :focus-visible) > .cp[data-who='door'][data-mood='first'] { --in: -20%; } :is(a, button):is(:hover, :focus-visible) > .cp .cp-head { animation: cp-nod 1.6s ease-in-out infinite; }
+
+@keyframes cp-blink { 0%, 3.4%, 100% { transform: scaleY(0); } 1.2%, 2% { transform: scaleY(1); } }
+@keyframes cp-breathe { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.014); } }
+@keyframes cp-hang { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(6deg); } }
+@keyframes cp-nod { 0%, 100% { translate: 0 0; } 45% { translate: 0 4px; } }
+@keyframes cp-says { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.5) translateY(-1px); } }
+@media (prefers-reduced-motion: reduce) { .cp *, .cp { animation: none !important; transition: none !important; } }
+}

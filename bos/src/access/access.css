@@ -1,0 +1,1685 @@
+/* The access parts (bos/src/access), on the --sys roles and --look-deep only.
+   No glass, no neon, no glow, no box-in-a-box, no side stripe, no uppercase kickers. */
+@layer kit {
+  /* ── Shared page frames & backdrops ── */
+  .bos-acc-page {
+    --acc-deep-bg: var(--look-deep, var(--sys-ink));
+    position: relative;
+    display: grid;
+    min-block-size: 100%;
+    inline-size: 100%;
+    background: var(--sys-canvas);
+    color: var(--sys-ink);
+    font-family: var(--sys-font-body);
+    overflow: hidden;
+    container-type: inline-size;
+  }
+  .bos-acc-page[data-layout='centre'] {
+    place-items: center;
+    padding: 32px 20px;
+  }
+  .bos-acc-page[data-layout='picture'] {
+    place-items: center;
+    padding: 32px 20px;
+    background: color-mix(in oklab, var(--acc-deep-bg) 82%, var(--sys-action));
+  }
+  .bos-acc-page[data-layout='split'] {
+    min-block-size: 100%;
+  }
+  .bos-acc-split-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    min-block-size: 100%;
+    inline-size: 100%;
+  }
+
+  /* Architectural ring motif behind centre pages — crisp, clearly visible hairlines + drafted ground */
+  .bos-acc-behind {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .bos-acc-behind-custom > .bos-backdrop,
+  .bos-acc-behind-custom > img,
+  .bos-acc-behind-custom > svg,
+  .bos-acc-behind-custom > div {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+  .bos-acc-centre-ground {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    background: var(--sys-canvas);
+    --bd-c-surface: var(--sys-canvas);
+    --bd-c-sunk: var(--sys-surface-sunken);
+    --bd-c-line: color-mix(in oklab, var(--sys-line-strong) 48%, transparent);
+    --bd-c-muted: color-mix(in oklab, var(--sys-ink-muted) 40%, transparent);
+    --bd-c-accent: color-mix(in oklab, var(--sys-action) 42%, transparent);
+    --bd-c-accent-soft: color-mix(in oklab, var(--sys-action) 26%, transparent);
+  }
+  .bos-acc-rings {
+    display: grid;
+    place-items: center;
+  }
+  .bos-acc-ring {
+    position: absolute;
+    border-radius: 999px;
+    border: 1px solid color-mix(in oklab, var(--sys-ink) 16%, transparent);
+  }
+  .bos-acc-ring-1 { inline-size: 500px; block-size: 500px; border-color: color-mix(in oklab, var(--sys-action-mark) 28%, var(--sys-line-strong)); }
+  .bos-acc-ring-2 { inline-size: 680px; block-size: 680px; border-color: color-mix(in oklab, var(--sys-ink) 13%, transparent); }
+  .bos-acc-ring-3 { inline-size: 880px; block-size: 880px; border-color: color-mix(in oklab, var(--sys-ink) 10%, transparent); border-style: dashed; }
+  .bos-acc-ring-4 { inline-size: 1120px; block-size: 1120px; border-color: color-mix(in oklab, var(--sys-ink) 7%, transparent); }
+  .bos-acc-ring-cross {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(to right, transparent calc(50% - 0.5px), color-mix(in oklab, var(--sys-line-strong) 45%, transparent) 50%, transparent calc(50% + 0.5px)),
+      linear-gradient(to bottom, transparent calc(50% - 0.5px), color-mix(in oklab, var(--sys-line-strong) 45%, transparent) 50%, transparent calc(50% + 0.5px));
+  }
+
+  /* Deep look-coloured architectural ground for split panel, picture layout, and locked screen */
+  .bos-acc-deep-bg {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    background: color-mix(in oklab, var(--acc-deep-bg, var(--look-deep, var(--sys-ink))) 78%, var(--sys-action));
+    color-scheme: dark;
+  }
+  .bos-acc-deep-ground {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    background: transparent;
+    --bd-c-surface: color-mix(in oklab, var(--acc-deep-bg, var(--look-deep, var(--sys-ink))) 78%, var(--sys-action));
+    --bd-c-sunk: color-mix(in oklab, var(--sys-sheen) 8%, var(--acc-deep-bg, var(--look-deep, var(--sys-ink))));
+    --bd-c-line: color-mix(in oklab, var(--sys-sheen) 26%, transparent);
+    --bd-c-muted: color-mix(in oklab, var(--sys-sheen) 48%, transparent);
+    --bd-c-accent: color-mix(in oklab, var(--sys-action) 65%, var(--sys-sheen));
+    --bd-c-accent-soft: color-mix(in oklab, var(--sys-action) 42%, var(--sys-sheen));
+  }
+  .bos-acc-deep-pattern .bos-acc-arc {
+    position: absolute;
+    border-radius: 999px;
+    border: 1px solid color-mix(in oklab, var(--sys-sheen) 18%, transparent);
+  }
+  .bos-acc-arc-1 { inline-size: 620px; block-size: 620px; inset-block-start: -220px; inset-inline-end: -190px; }
+  .bos-acc-arc-2 { inline-size: 860px; block-size: 860px; inset-block-start: -340px; inset-inline-end: -310px; border-color: color-mix(in oklab, var(--sys-sheen) 12%, transparent); }
+  .bos-acc-arc-3 { inline-size: 560px; block-size: 560px; inset-block-end: -240px; inset-inline-start: -180px; border-color: color-mix(in oklab, var(--sys-sheen) 14%, transparent); }
+
+  /* ── Split layout columns ── */
+  .bos-acc-split-form {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 32px clamp(24px, 5cqi, 64px);
+    background: var(--sys-surface);
+  }
+  .bos-acc-split-inner {
+    margin-block: auto;
+    inline-size: 100%;
+    max-inline-size: 400px;
+    margin-inline: auto;
+    padding-block: 24px;
+  }
+  .bos-acc-split-side {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: clamp(32px, 4.5cqi, 56px);
+    color-scheme: dark;
+    background: color-mix(in oklab, var(--acc-deep-bg, var(--look-deep, var(--sys-ink))) 78%, var(--sys-action));
+    color: var(--sys-ink);
+    overflow: hidden;
+  }
+  .bos-acc-split-side-body {
+    position: relative;
+    z-index: 1;
+    margin-block: auto;
+    display: grid;
+    gap: 20px;
+    max-inline-size: 540px;
+    margin-inline: auto;
+    inline-size: 100%;
+  }
+
+  /* Real product moment on the split side panel (not a testimonial) */
+  .bos-acc-moment {
+    display: grid;
+    gap: 18px;
+    padding: 28px;
+    border-radius: 22px;
+    border: 1px solid color-mix(in oklab, var(--sys-sheen) 18%, transparent);
+    background: color-mix(in oklab, var(--sys-surface) 94%, var(--acc-deep-bg, var(--look-deep)));
+    box-shadow: var(--sys-shadow-overlay);
+  }
+  .bos-acc-moment-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .bos-acc-moment-head b {
+    font-family: var(--sys-font-display);
+    font-size: 21px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--sys-ink);
+  }
+  .bos-acc-moment-time {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex: none;
+    white-space: nowrap;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--sys-ok-ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .bos-acc-moment-time i {
+    flex: none;
+    inline-size: 8px;
+    block-size: 8px;
+    border-radius: 999px;
+    background: var(--sys-ok);
+  }
+  .bos-acc-moment-list {
+    display: grid;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .bos-acc-moment-list li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 14px;
+    padding-block: 15px;
+    border-block-start: 1px solid var(--sys-line-faint);
+  }
+  .bos-acc-moment-list li:first-child { border-block-start: 0; padding-block-start: 4px; }
+  .bos-acc-moment-list li:last-child { padding-block-end: 2px; }
+  .bos-acc-moment-icon {
+    display: grid;
+    place-items: center;
+    inline-size: 40px;
+    block-size: 40px;
+    border-radius: 12px;
+    background: var(--sys-surface-sunken);
+    color: var(--sys-ink-muted);
+  }
+  .bos-acc-moment-icon[data-tone='ok'] { background: var(--sys-ok-tint); color: var(--sys-ok-ink); }
+  .bos-acc-moment-icon[data-tone='warn'] { background: var(--sys-warn-tint); color: var(--sys-warn-ink); }
+  .bos-acc-moment-icon[data-tone='action'] { background: var(--sys-action-tint); color: var(--sys-action-ink); }
+  .bos-acc-moment-icon svg { inline-size: 19px; block-size: 19px; }
+  .bos-acc-moment-row {
+    min-inline-size: 0;
+    display: grid;
+    gap: 3px;
+  }
+  .bos-acc-moment-row strong {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--sys-ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .bos-acc-moment-row small {
+    font-size: 13px;
+    color: var(--sys-ink-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .bos-acc-moment-stat {
+    font-size: 14px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--sys-ink-muted);
+    white-space: nowrap;
+  }
+  .bos-acc-moment-stat[data-tone='ok'] { color: var(--sys-ok-ink); }
+  .bos-acc-moment-stat[data-tone='warn'] { color: var(--sys-warn-ink); }
+
+  /* ── Quiet card (centre & picture layouts) ── */
+  .bos-acc-card {
+    position: relative;
+    z-index: 1;
+    inline-size: 100%;
+    max-inline-size: 420px;
+    padding: clamp(24px, 4cqi, 36px);
+    border-radius: 20px;
+    border: 1px solid var(--sys-line);
+    background: var(--sys-surface);
+    box-shadow: var(--sys-shadow-overlay);
+    color: var(--sys-ink);
+  }
+  .bos-acc-page[data-layout='picture'] .bos-acc-card {
+    background: var(--sys-surface);
+    border-color: var(--sys-line);
+    color: var(--sys-ink);
+  }
+
+  .bos-acc-card-top {
+    position: absolute;
+    inset-block-start: -66px;
+    inset-inline-end: -6px;
+    line-height: 0;
+  }
+  .bos-acc-card:has(> .bos-acc-card-top) > .bos-acc-brand {
+    padding-inline-end: 72px;
+  }
+
+  /* ── Brand mark ── */
+  .bos-acc-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-inline-size: 0;
+  }
+  .bos-acc-mark {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+  }
+  .bos-acc-mark svg, .bos-acc-mark img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+  }
+  .bos-acc-brand-text {
+    display: grid;
+    min-inline-size: 0;
+  }
+  .bos-acc-brand-name {
+    font-family: var(--sys-font-display);
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--sys-ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .bos-acc-brand-text small {
+    font-size: 12px;
+    color: var(--sys-ink-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* ── Headings ── */
+  .bos-acc-head {
+    display: grid;
+    gap: 6px;
+    margin-block-start: 24px;
+    margin-block-end: 22px;
+  }
+  .bos-acc-head h1 {
+    margin: 0;
+    font-family: var(--sys-font-display);
+    font-size: clamp(26px, 3.2cqi, 32px);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--sys-ink);
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  .bos-acc-head p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--sys-ink-muted);
+    max-inline-size: 46ch;
+  }
+
+  /* ── Forms & controls ── */
+  .bos-acc-stack {
+    display: grid;
+    gap: 14px;
+  }
+  .bos-acc-form {
+    display: grid;
+    gap: 14px;
+  }
+  .bos-acc-field {
+    display: grid;
+    gap: 6px;
+  }
+  .bos-acc-label-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .bos-acc-label-row label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--sys-ink);
+  }
+  .bos-acc-link {
+    border: 0;
+    padding: 0;
+    background: none;
+    color: var(--sys-action-ink);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .bos-acc-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .bos-acc-input {
+    block-size: 42px;
+    padding-inline: 12px;
+    font-size: 14px;
+    border-radius: 10px;
+  }
+  .bos-acc-input-pw {
+    padding-inline-end: 44px;
+  }
+  .bos-acc-pw-wrap {
+    display: grid;
+    gap: 6px;
+  }
+  .bos-acc-pw {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .bos-acc-pw-toggle {
+    position: absolute;
+    inset-inline-end: 3px;
+    inline-size: 36px;
+    block-size: 36px;
+    color: var(--sys-ink-muted);
+    border-radius: 8px;
+  }
+  .bos-acc-caps {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--sys-warn-ink);
+  }
+  .bos-acc-caps svg { inline-size: 13px; block-size: 13px; }
+
+  .bos-acc-primary-btn {
+    block-size: 44px;
+    inline-size: 100%;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    gap: 8px;
+  }
+  .bos-acc-secondary-btn {
+    block-size: 42px;
+    inline-size: 100%;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    gap: 8px;
+    justify-content: center;
+  }
+  .bos-acc-btn-wrap {
+    position: relative;
+    display: grid;
+  }
+  .bos-acc-last-tag {
+    position: absolute;
+    inset-block-start: -10px;
+    inset-inline-end: 12px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--sys-surface);
+    color: var(--sys-action-ink);
+    border: 1px solid var(--sys-action-line);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.5;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  /* Segmented switcher for email code vs password */
+  .bos-acc-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    padding: 3px;
+    border-radius: 10px;
+    background: var(--sys-surface-sunken);
+  }
+  .bos-acc-switch button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-block-size: 34px;
+    padding-inline: 10px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--sys-ink-muted);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color var(--sys-dur-fast) var(--sys-ease-out), color var(--sys-dur-fast) var(--sys-ease-out);
+  }
+  .bos-acc-switch button[aria-pressed='true'] {
+    background: var(--sys-surface);
+    color: var(--sys-ink);
+    font-weight: 600;
+    box-shadow: var(--sys-shadow-card);
+  }
+  .bos-acc-switch-dot {
+    inline-size: 6px;
+    block-size: 6px;
+    border-radius: 999px;
+    background: var(--sys-action);
+  }
+
+  .bos-acc-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-block: 4px;
+    font-size: 12px;
+    color: var(--sys-ink-muted);
+  }
+  .bos-acc-divider::before, .bos-acc-divider::after {
+    content: '';
+    flex: 1;
+    block-size: 1px;
+    background: var(--sys-line);
+  }
+
+  .bos-acc-providers {
+    display: grid;
+    gap: 8px;
+  }
+  .bos-acc-provider-btn {
+    block-size: 42px;
+    inline-size: 100%;
+    border-radius: 10px;
+    justify-content: space-between;
+    padding-inline: 14px;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .bos-acc-provider-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-inline-size: 0;
+  }
+  .bos-acc-provider-left span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .bos-acc-provider-mark {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 18px;
+    block-size: 18px;
+    flex: none;
+  }
+  .bos-acc-provider-mark svg,
+  .bos-acc-provider-mark img {
+    inline-size: 18px;
+    block-size: 18px;
+    object-fit: contain;
+  }
+  .bos-acc-provider-note {
+    flex: none;
+    font-size: 12px;
+    color: var(--sys-ink-muted);
+    font-weight: 400;
+  }
+
+  /* Last-used quiet caption & progressive disclosure fold line */
+  .bos-acc-last-caption {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--sys-action-ink);
+  }
+  .bos-acc-more-ways {
+    display: grid;
+    gap: 10px;
+    padding-block-start: 4px;
+  }
+  .bos-acc-more-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-block-size: 36px;
+    padding: 4px 10px;
+    border: 0;
+    background: none;
+    color: var(--sys-ink-muted);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: color var(--sys-dur-fast) var(--sys-ease-out), background-color var(--sys-dur-fast) var(--sys-ease-out);
+  }
+  .bos-acc-more-toggle:hover {
+    color: var(--sys-ink);
+    background: var(--sys-surface-hover);
+  }
+  .bos-acc-more-toggle svg {
+    inline-size: 15px;
+    block-size: 15px;
+    transition: transform var(--sys-dur-fast) var(--sys-ease-out);
+  }
+  .bos-acc-more-toggle[aria-expanded='true'] svg {
+    transform: rotate(180deg);
+  }
+  .bos-acc-more-list {
+    display: grid;
+    gap: 8px;
+    padding-block-start: 4px;
+  }
+  .bos-acc-inapp {
+    display: grid;
+    gap: 2px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--sys-warn-line);
+    background: var(--sys-warn-tint);
+    color: var(--sys-warn-ink);
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  .bos-acc-inapp b { font-weight: 600; }
+  .bos-acc-inapp p { margin: 0; }
+  .bos-acc-checking {
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--sys-ink-muted);
+  }
+
+  .bos-acc-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-block-start: 20px;
+    font-size: 13px;
+    color: var(--sys-ink-muted);
+  }
+
+  /* ── Calm error banner ── */
+  .bos-acc-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--sys-crit-line);
+    background: var(--sys-crit-tint);
+    color: var(--sys-crit-ink);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .bos-acc-alert[data-tone='warn'] {
+    border-color: var(--sys-warn-line);
+    background: var(--sys-warn-tint);
+    color: var(--sys-warn-ink);
+  }
+  .bos-acc-alert > svg {
+    flex: none;
+    inline-size: 16px;
+    block-size: 16px;
+    margin-block-start: 2px;
+  }
+  .bos-acc-alert-body {
+    display: grid;
+    gap: 2px;
+    min-inline-size: 0;
+  }
+  .bos-acc-alert-body b { font-weight: 600; }
+  .bos-acc-alert-body p { margin: 0; overflow-wrap: anywhere; }
+  .bos-acc-alert-link {
+    justify-self: start;
+    margin-block-start: 4px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+
+  /* ── Password strength meter ── */
+  .bos-acc-meter {
+    display: grid;
+    gap: 6px;
+    margin-block-start: 3px;
+  }
+  .bos-acc-meter-bars {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+  }
+  .bos-acc-meter-bars span {
+    block-size: 4px;
+    border-radius: 999px;
+    background: var(--sys-surface-sunken);
+    transition: background-color var(--sys-dur-fast) var(--sys-ease-out);
+  }
+  .bos-acc-meter[data-tone='crit'] .bos-acc-meter-bars span[data-on] { background: var(--sys-crit); }
+  .bos-acc-meter[data-tone='warn'] .bos-acc-meter-bars span[data-on] { background: var(--sys-warn); }
+  .bos-acc-meter[data-tone='ok'] .bos-acc-meter-bars span[data-on] { background: var(--sys-ok); }
+  .bos-acc-meter-text {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    font-size: 12px;
+    color: var(--sys-ink-muted);
+  }
+  .bos-acc-meter[data-tone='crit'] .bos-acc-meter-text { color: var(--sys-crit-ink); }
+  .bos-acc-meter[data-tone='warn'] .bos-acc-meter-text { color: var(--sys-warn-ink); }
+  .bos-acc-meter[data-tone='ok'] .bos-acc-meter-text { color: var(--sys-ok-ink); }
+
+  /* ── Spinner ── */
+  .bos-acc-spin {
+    inline-size: 15px;
+    block-size: 15px;
+    animation: bos-acc-rotate 0.8s linear infinite;
+  }
+  @keyframes bos-acc-rotate { to { transform: rotate(360deg); } }
+
+  /* ── Responsive folding (container query matches descendants of .bos-acc-page) ── */
+  @container (max-width: 820px) {
+    .bos-acc-split-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .bos-acc-split-side {
+      display: none;
+    }
+    .bos-acc-split-form {
+      padding: 24px 20px;
+    }
+  }
+  @media (max-width: 820px) {
+    .bos-acc-split-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .bos-acc-split-side {
+      display: none;
+    }
+    .bos-acc-split-form {
+      padding: 24px 20px;
+    }
+  }
+  @media (max-width: 640px) {
+    .bos-acc-page[data-layout='centre'],
+    .bos-acc-page[data-layout='picture'] {
+      padding: 16px;
+      align-content: center;
+    }
+    .bos-acc-card {
+      padding: 24px 20px;
+      border-radius: 16px;
+    }
+    .bos-acc-input {
+      font-size: 16px;
+      block-size: 46px;
+    }
+    .bos-acc-primary-btn,
+    .bos-acc-secondary-btn,
+    .bos-acc-provider-btn {
+      block-size: 46px;
+    }
+    .bos-acc-switch button {
+      min-block-size: 44px;
+    }
+    .bos-acc-pw-toggle {
+      inline-size: 42px;
+      block-size: 42px;
+    }
+  }
+
+  /* ── Sign-up progress line & step navigation ── */
+  .bos-acc-progress-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-block-start: 20px;
+  }
+  .bos-acc-step-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--sys-ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .bos-acc-progress {
+    margin-block-start: 8px;
+    block-size: 4px;
+    inline-size: 100%;
+    border-radius: 999px;
+    background: var(--sys-surface-sunken);
+    overflow: hidden;
+  }
+  .bos-acc-progress > span {
+    display: block;
+    block-size: 100%;
+    border-radius: inherit;
+    background: var(--sys-action);
+    transition: inline-size var(--sys-dur-base) var(--sys-ease-out);
+  }
+  .bos-acc-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-block-size: 32px;
+    padding: 0 6px;
+    margin-inline-start: -6px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--sys-ink-muted);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .bos-acc-back:hover {
+    color: var(--sys-ink);
+    background: var(--sys-surface-hover);
+  }
+  .bos-acc-back svg { inline-size: 15px; block-size: 15px; }
+  .bos-acc-for { margin: 0; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); overflow-wrap: anywhere; }
+  .bos-acc-for b { color: var(--sys-ink); font-weight: 500; }
+  .bos-acc-field-hint {
+    margin: 0;
+    font-size: 12px;
+    color: var(--sys-ink-muted);
+    line-height: 1.45;
+  }
+
+  /* ── Six-box verification code entry ── */
+  .bos-acc-code {
+    display: grid;
+    gap: 18px;
+    max-inline-size: 400px;
+    inline-size: 100%;
+    margin-inline: auto;
+    color: var(--sys-ink);
+  }
+  .bos-acc-code-head {
+    display: grid;
+    gap: 6px;
+  }
+  .bos-acc-code-head h2 {
+    margin: 0;
+    font-family: var(--sys-font-display);
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--sys-ink);
+  }
+  .bos-acc-code-to {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    margin: 0;
+    font-size: 14px;
+    color: var(--sys-ink-muted);
+    overflow-wrap: anywhere;
+  }
+  .bos-acc-code-to strong {
+    color: var(--sys-ink);
+    font-weight: 500;
+  }
+  .bos-acc-otp-row {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+    direction: ltr;
+  }
+  .bos-acc-otp-box {
+    inline-size: 100%;
+    aspect-ratio: 1 / 1.12;
+    max-block-size: 62px;
+    min-block-size: 48px;
+    padding: 0;
+    border: 1px solid var(--sys-line-strong);
+    border-radius: 12px;
+    background: var(--look-control, var(--sys-surface));
+    color: var(--sys-ink);
+    font-family: var(--sys-font-display);
+    font-size: 24px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    outline: none;
+    transition: border-color var(--sys-dur-fast) var(--sys-ease-out), background-color var(--sys-dur-fast) var(--sys-ease-out);
+  }
+  .bos-acc-otp-box:focus {
+    border-color: var(--sys-focus);
+    box-shadow: 0 0 0 3px var(--sys-action-tint);
+  }
+  .bos-acc-otp-box[data-filled] {
+    border-color: var(--sys-ink-muted);
+    background: var(--sys-surface);
+  }
+  .bos-acc-otp-box[aria-invalid='true'] {
+    border-color: var(--sys-crit);
+    background: var(--sys-crit-tint);
+    color: var(--sys-crit-ink);
+  }
+  .bos-acc-otp-box:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .bos-acc-code-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--sys-ink-muted);
+  }
+  .bos-acc-code-resent {
+    color: var(--sys-ok-ink);
+    font-weight: 500;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .bos-acc-otp-row[data-shake] {
+      animation: bos-acc-shake 280ms var(--sys-ease-out);
+    }
+  }
+  @keyframes bos-acc-shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    45% { transform: translateX(5px); }
+    70% { transform: translateX(-3px); }
+  }
+  @media (max-width: 640px) {
+    .bos-acc-otp-row { gap: 6px; }
+    .bos-acc-otp-box { font-size: 20px; min-block-size: 52px; border-radius: 10px; }
+    .bos-acc-back { min-block-size: 44px; }
+  }
+
+  /* ── Check email & magic link apps ── */
+  .bos-acc-scene-top {
+    display: grid;
+    justify-items: start;
+    margin-block-start: 18px;
+  }
+  .bos-acc-mail-apps {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .bos-acc-mail-app {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-block-size: 42px;
+    padding-inline: 12px;
+    border: 1px solid var(--sys-line-strong);
+    border-radius: 10px;
+    background: var(--look-control, var(--sys-surface));
+    color: var(--sys-ink);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--sys-dur-fast) var(--sys-ease-out);
+  }
+  .bos-acc-mail-app:hover {
+    background: var(--sys-surface-hover);
+  }
+  .bos-acc-mail-app svg {
+    inline-size: 14px;
+    block-size: 14px;
+    color: var(--sys-ink-muted);
+    flex: none;
+  }
+  .bos-acc-help-box {
+    border-block-start: 1px solid var(--sys-line-faint);
+    padding-block-start: 12px;
+  }
+  .bos-acc-help-box summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--sys-ink-muted);
+    cursor: pointer;
+    list-style: none;
+  }
+  .bos-acc-help-box summary::-webkit-details-marker { display: none; }
+  .bos-acc-help-box summary:hover { color: var(--sys-ink); }
+  .bos-acc-help-box ul {
+    margin: 8px 0 0;
+    padding-inline-start: 18px;
+    display: grid;
+    gap: 4px;
+    font-size: 13px;
+    color: var(--sys-ink-muted);
+    line-height: 1.5;
+  }
+  .bos-acc-resend-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--sys-ink-muted);
+  }
+
+  /* ── Invite welcome ── */
+  .bos-acc-inviter {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-block-start: 22px;
+  }
+  .bos-acc-inviter-meta {
+    display: grid;
+    gap: 2px;
+    min-inline-size: 0;
+  }
+  .bos-acc-inviter-meta b {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--sys-ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .bos-acc-inviter-meta span {
+    font-size: 13px;
+    color: var(--sys-ink-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .bos-acc-quote {
+    margin: 0;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--sys-surface-sunken);
+    color: var(--sys-ink);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .bos-acc-facts {
+    display: grid;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    border-block: 1px solid var(--sys-line-faint);
+  }
+  .bos-acc-fact {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-block: 12px;
+  }
+  .bos-acc-fact + .bos-acc-fact {
+    border-block-start: 1px solid var(--sys-line-faint);
+  }
+  .bos-acc-fact dt {
+    font-size: 13px;
+    color: var(--sys-ink-muted);
+    flex: none;
+  }
+  .bos-acc-fact dd {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--sys-ink);
+    text-align: end;
+    min-inline-size: 0;
+  }
+  .bos-acc-fact dd span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .bos-acc-face-stack {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 5px;
+  }
+  .bos-acc-face-stack > * {
+    flex: none;
+    box-shadow: 0 0 0 1px var(--sys-surface);
+  }
+  .bos-acc-face-more {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 28px;
+    block-size: 28px;
+    border-radius: 999px;
+    background: var(--sys-surface-sunken);
+    color: var(--sys-ink-muted);
+    font-size: 11px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .bos-acc-pair-actions {
+    display: grid;
+    gap: 8px;
+  }
+  @media (max-width: 640px) {
+    .bos-acc-mail-app { min-block-size: 46px; }
+  }
+
+  /* ── Workspace picker ── */
+  .bos-acc-card-wide {
+    max-inline-size: 500px;
+  }
+  .bos-acc-search-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .bos-acc-search-icon {
+    position: absolute;
+    inset-inline-start: 12px;
+    inline-size: 16px;
+    block-size: 16px;
+    color: var(--sys-ink-muted);
+    pointer-events: none;
+  }
+  .bos-acc-ws-list {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .bos-acc-ws-row {
+    inline-size: 100%;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 12px;
+    min-block-size: 62px;
+    padding: 10px 12px;
+    border: 1px solid var(--sys-line);
+    border-radius: 14px;
+    background: var(--sys-surface);
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+    transition: background-color var(--sys-dur-fast) var(--sys-ease-out), border-color var(--sys-dur-fast) var(--sys-ease-out);
+  }
+  .bos-acc-ws-row:hover:not(:disabled) {
+    background: var(--sys-surface-hover);
+    border-color: var(--sys-line-strong);
+  }
+  .bos-acc-ws-row:disabled {
+    opacity: 0.65;
+    cursor: wait;
+  }
+  .bos-acc-ws-meta {
+    display: grid;
+    gap: 2px;
+    min-inline-size: 0;
+  }
+  .bos-acc-ws-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--sys-ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .bos-acc-ws-sub {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--sys-ink-muted);
+    overflow: hidden;
+  }
+  .bos-acc-ws-sub span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .bos-acc-ws-last {
+    color: var(--sys-action-ink);
+    font-weight: 500;
+  }
+  .bos-acc-ws-unread {
+    display: inline-grid;
+    place-items: center;
+    min-inline-size: 24px;
+    block-size: 22px;
+    padding-inline: 7px;
+    border-radius: 999px;
+    background: var(--sys-action-tint);
+    color: var(--sys-action-ink);
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .bos-acc-ws-arrow {
+    inline-size: 16px;
+    block-size: 16px;
+    color: var(--sys-ink-faint);
+    flex: none;
+  }
+  .bos-acc-ws-empty {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    padding: 20px 12px;
+    text-align: center;
+    color: var(--sys-ink-muted);
+    font-size: 13px;
+  }
+  .bos-acc-ws-empty p { margin: 0; }
+  .bos-acc-ws-empty b { color: var(--sys-ink); font-size: 14px; }
+  .bos-acc-ws-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-block-start: 16px;
+    padding-block-start: 14px;
+    border-block-start: 1px solid var(--sys-line-faint);
+    font-size: 13px;
+    color: var(--sys-ink-muted);
+  }
+
+  /* ── First-steps checklist ── */
+  .bos-acc-steps {
+    position: relative;
+    display: grid;
+    gap: 16px;
+    inline-size: 100%;
+    overflow: hidden;
+  }
+  .bos-acc-steps-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px 16px;
+  }
+  .bos-acc-steps-head h2 {
+    margin: 0;
+    font-family: var(--sys-font-display);
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--sys-ink);
+  }
+  .bos-acc-steps-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    color: var(--sys-ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .bos-acc-steps-list {
+    display: grid;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-block-start: 1px solid var(--sys-line-faint);
+  }
+  .bos-acc-step-item {
+    border-block-end: 1px solid var(--sys-line-faint);
+  }
+  .bos-acc-step-btn {
+    inline-size: 100%;
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    min-block-size: 54px;
+    padding: 12px 4px;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+  .bos-acc-step-btn:hover {
+    background: var(--sys-surface-hover);
+  }
+  .bos-acc-step-dot {
+    display: grid;
+    place-items: center;
+    inline-size: 22px;
+    block-size: 22px;
+    border-radius: 999px;
+    border: 1.5px solid var(--sys-line-strong);
+    background: var(--sys-surface);
+    color: var(--sys-ink-muted);
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .bos-acc-step-item[data-state='done'] .bos-acc-step-dot {
+    border-color: var(--sys-ok);
+    background: var(--sys-ok);
+    color: var(--sys-surface);
+  }
+  .bos-acc-step-item[data-state='open'] .bos-acc-step-dot {
+    border-color: var(--sys-action-mark);
+    background: var(--sys-action-tint);
+    color: var(--sys-action-ink);
+  }
+  .bos-acc-step-dot svg { inline-size: 13px; block-size: 13px; }
+  .bos-acc-step-title {
+    min-inline-size: 0;
+    display: grid;
+    gap: 2px;
+  }
+  .bos-acc-step-title b {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--sys-ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .bos-acc-step-item[data-state='done'] .bos-acc-step-title b {
+    color: var(--sys-ink-muted);
+    text-decoration: line-through;
+    font-weight: 500;
+  }
+  .bos-acc-step-title small {
+    font-size: 12px;
+    color: var(--sys-ink-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .bos-acc-step-state {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--sys-ink-muted);
+    white-space: nowrap;
+  }
+  .bos-acc-step-item[data-state='done'] .bos-acc-step-state { color: var(--sys-ok-ink); }
+  .bos-acc-step-item[data-state='paused'] .bos-acc-step-dot {
+    border-color: var(--sys-warn);
+    background: var(--sys-warn-tint);
+    color: var(--sys-warn-ink);
+  }
+  .bos-acc-step-item[data-state='paused'] .bos-acc-step-state { color: var(--sys-warn-ink); }
+  .bos-acc-step-item[data-state='unconfirmed'] .bos-acc-step-dot {
+    border-style: dashed;
+    border-color: var(--sys-line-strong);
+    color: var(--sys-ink-muted);
+  }
+  .bos-acc-step-item[data-state='unconfirmed'] .bos-acc-step-state { color: var(--sys-ink-muted); }
+  .bos-acc-step-body {
+    padding: 0 4px 16px 36px;
+    display: grid;
+    gap: 12px;
+  }
+  .bos-acc-step-body p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--sys-ink-muted);
+  }
+  .bos-acc-step-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .bos-acc-steps-finish {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    padding: 28px 16px;
+    text-align: center;
+  }
+  .bos-acc-steps-finish h2 {
+    margin: 0;
+    font-family: var(--sys-font-display);
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--sys-ink);
+  }
+  .bos-acc-steps-finish p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--sys-ink-muted);
+    max-inline-size: 44ch;
+    text-wrap: balance;
+  }
+
+  /* ── Shared counter locked screen ── */
+  .bos-acc-lock {
+    --acc-deep-bg: var(--look-deep, var(--sys-ink));
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-block-size: 100%;
+    inline-size: 100%;
+    padding: clamp(24px, 4cqi, 44px);
+    background: color-mix(in oklab, var(--acc-deep-bg) 78%, var(--sys-action));
+    color-scheme: dark;
+    color: var(--sys-ink);
+    overflow: hidden;
+  }
+  .bos-acc-lock-top {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .bos-acc-lock-clock {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+  .bos-acc-lock-clock b {
+    display: block;
+    font-family: var(--sys-font-display);
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.1;
+    color: var(--sys-ink);
+  }
+  .bos-acc-lock-clock small {
+    font-size: 12px;
+    color: var(--sys-ink-muted);
+  }
+  .bos-acc-lock-body {
+    position: relative;
+    z-index: 1;
+    margin: auto;
+    inline-size: 100%;
+    max-inline-size: 760px;
+    display: grid;
+    justify-items: center;
+    gap: 28px;
+    padding-block: 24px;
+  }
+  .bos-acc-lock-body h1 {
+    margin: 0;
+    font-family: var(--sys-font-display);
+    font-size: clamp(24px, 3cqi, 32px);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    text-align: center;
+    color: var(--sys-ink);
+  }
+  .bos-acc-staff-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    inline-size: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .bos-acc-staff-tile {
+    inline-size: 100%;
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    padding: 20px 14px;
+    border-radius: 18px;
+    border: 1px solid color-mix(in oklab, var(--sys-sheen) 12%, transparent);
+    background: color-mix(in oklab, var(--sys-sheen) 5%, transparent);
+    color: var(--sys-ink);
+    font: inherit;
+    text-align: center;
+    cursor: pointer;
+    transition: transform var(--sys-dur-fast) var(--sys-ease-out), background-color var(--sys-dur-fast) var(--sys-ease-out), border-color var(--sys-dur-fast) var(--sys-ease-out);
+  }
+  .bos-acc-staff-tile:hover {
+    background: color-mix(in oklab, var(--sys-sheen) 10%, transparent);
+    border-color: color-mix(in oklab, var(--sys-sheen) 26%, transparent);
+    transform: translateY(-2px);
+  }
+  .bos-acc-staff-tile b {
+    font-size: 15px;
+    font-weight: 600;
+    max-inline-size: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .bos-acc-staff-tile small {
+    font-size: 12px;
+    color: var(--sys-ink-muted);
+    max-inline-size: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .bos-acc-pin-panel {
+    display: grid;
+    justify-items: center;
+    gap: 18px;
+    inline-size: 100%;
+    max-inline-size: 320px;
+  }
+  .bos-acc-pin-who {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    text-align: center;
+  }
+  .bos-acc-pin-who b {
+    font-family: var(--sys-font-display);
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--sys-ink);
+  }
+  .bos-acc-pin-who small {
+    font-size: 13px;
+    color: var(--sys-ink-muted);
+  }
+  .bos-acc-pin-dots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    min-block-size: 20px;
+  }
+  .bos-acc-pin-dots span {
+    inline-size: 14px;
+    block-size: 14px;
+    border-radius: 999px;
+    border: 2px solid color-mix(in oklab, var(--sys-sheen) 35%, transparent);
+    background: transparent;
+    transition: background-color var(--sys-dur-fast) var(--sys-ease-out), border-color var(--sys-dur-fast) var(--sys-ease-out);
+  }
+  .bos-acc-pin-dots span[data-filled] {
+    border-color: var(--sys-ink);
+    background: var(--sys-ink);
+  }
+  .bos-acc-keypad {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    inline-size: 100%;
+    max-inline-size: 268px;
+  }
+  .bos-acc-key {
+    min-block-size: 62px;
+    display: grid;
+    place-items: center;
+    border-radius: 16px;
+    border: 1px solid color-mix(in oklab, var(--sys-sheen) 14%, transparent);
+    background: color-mix(in oklab, var(--sys-sheen) 6%, transparent);
+    color: var(--sys-ink);
+    font-family: var(--sys-font-display);
+    font-size: 24px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color var(--sys-dur-fast) var(--sys-ease-out), transform var(--sys-dur-fast) var(--sys-ease-out);
+  }
+  .bos-acc-key:hover:not(:disabled) {
+    background: color-mix(in oklab, var(--sys-sheen) 14%, transparent);
+  }
+  .bos-acc-key:active:not(:disabled) {
+    transform: scale(0.96);
+  }
+  .bos-acc-key[data-kind='action'] {
+    font-family: var(--sys-font-body);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--sys-ink-muted);
+    background: transparent;
+    border-color: transparent;
+  }
+  .bos-acc-key[data-kind='action']:hover:not(:disabled) {
+    color: var(--sys-ink);
+    background: color-mix(in oklab, var(--sys-sheen) 8%, transparent);
+  }
+  .bos-acc-key svg { inline-size: 20px; block-size: 20px; }
+  .bos-acc-lock-foot {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .bos-acc-pin-dots[data-shake] {
+      animation: bos-acc-shake 280ms var(--sys-ease-out);
+    }
+  }
+  @media (max-width: 640px) {
+    .bos-acc-staff-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .bos-acc-key { min-block-size: 58px; }
+  }
+
+  /* ── No-access page ── */
+  .bos-acc-approvers {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .bos-acc-approver {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--sys-line-faint);
+    background: var(--sys-surface-sunken);
+  }
+  .bos-acc-approver div {
+    min-inline-size: 0;
+    display: grid;
+    gap: 1px;
+  }
+  .bos-acc-approver b {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--sys-ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .bos-acc-approver small {
+    font-size: 12px;
+    color: var(--sys-ink-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .bos-acc-section-label {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--sys-ink);
+  }
+  .bos-acc-sent-box {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 14px;
+    border-radius: 12px;
+    border: 1px solid var(--sys-ok-line);
+    background: var(--sys-ok-tint);
+    color: var(--sys-ok-ink);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .bos-acc-sent-box svg {
+    flex: none;
+    inline-size: 17px;
+    block-size: 17px;
+    margin-block-start: 2px;
+  }
+  .bos-acc-sent-box b { display: block; font-weight: 600; }
+  .bos-acc-sent-box p { margin: 2px 0 0; }
+}

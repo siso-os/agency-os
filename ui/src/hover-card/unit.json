@@ -1,0 +1,11 @@
+{
+  "id": "ui/hover-card",
+  "name": "Hover card",
+  "what": "A little more about a thing while the pointer rests on it.",
+  "door": ["hover-card.tsx"],
+  "needs": [],
+  "versions": [
+    {"n":1,"on":"2026-11-15","what":"More about a thing while the pointer rests on it","at":"825de25b171","seal":"d7994e8f372cdf85"},
+    {"n":2,"on":"2026-12-25","what":"Opens softly, and can turn back half way","seal":"e8e47723caa72702"}
+  ]
+}

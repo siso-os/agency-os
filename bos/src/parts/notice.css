@@ -1,0 +1,34 @@
+/* origin: kit build. One-line notices and the empty line (./notice.tsx). The tone is the icon and a faint ground, never a
+   stripe down the side. */
+@layer kit {
+  .ds-notice { display: flex; min-width: 0; min-height: 36px; align-items: center; gap: 8px; padding: 3px 4px 3px 12px; border-radius: var(--sys-radius-control); background: var(--sys-info-tint); color: var(--sys-ink); font-size: var(--sys-text-sm); line-height: 1.4; }
+  .ds-notice > svg { flex: none; color: var(--sys-info-ink); }
+  .ds-notice > p { min-width: 0; flex: 1; margin: 0; padding: 3px 0; overflow-wrap: anywhere; }
+  .ds-notice > p:last-child { padding-right: 8px; }
+  .ds-notice > :is(a, button) { flex: none; white-space: nowrap; }
+  .ds-notice > :is(a, button):not([data-slot], .ds-notice-x) { min-height: 28px; padding: 0 8px; border: 0; border-radius: var(--sys-radius-control); background: transparent; color: var(--sys-action-ink); font: inherit; font-weight: 600; line-height: 28px; cursor: pointer; }
+  .ds-notice > :is(a, button):not([data-slot], .ds-notice-x):hover { text-decoration: underline; text-underline-offset: 3px; }
+  .ds-notice > :is(a, button):focus-visible { outline: 2px solid var(--sys-focus); outline-offset: -2px; }
+  .ds-notice[data-tone="ok"] { background: var(--sys-ok-tint); } .ds-notice[data-tone="ok"] > svg { color: var(--sys-ok-ink); }
+  .ds-notice[data-tone="warn"] { background: var(--sys-warn-tint); } .ds-notice[data-tone="warn"] > svg { color: var(--sys-warn-ink); }
+  .ds-notice[data-tone="crit"] { background: var(--sys-crit-tint); } .ds-notice[data-tone="crit"] > svg { color: var(--sys-crit-ink); }
+  .ds-notice-x { display: grid; width: 28px; height: 28px; place-items: center; padding: 0; border: 0; border-radius: var(--sys-radius-control); background: transparent; color: var(--sys-ink-muted); cursor: pointer; }
+  .ds-notice-x:hover { color: var(--sys-ink); }
+
+  .ds-notices { position: relative; display: grid; min-width: 0; gap: 4px; }
+  .ds-notices-more { justify-self: start; min-height: 24px; padding: 0 12px; border: 0; background: transparent; color: var(--sys-ink-muted); font: inherit; font-size: var(--sys-text-xs); font-weight: 500; cursor: pointer; }
+  .ds-notices-more:hover { color: var(--sys-ink); }
+  .ds-notices-more:focus-visible { outline: 2px solid var(--sys-focus); border-radius: var(--sys-radius-control); }
+
+  .ds-empty { display: flex; min-height: 96px; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; padding: 16px; color: var(--sys-ink-muted); font-size: var(--sys-text-md); text-align: center; }
+  .ds-empty > p { margin: 0; text-wrap: balance; }
+  .ds-empty > span { display: contents; }
+  .ds-empty:has(> span) { justify-content: flex-start; flex-wrap: nowrap; gap: 14px; padding-inline: 0; text-align: start; } .ds-empty:has(> span) > p { min-inline-size: 0; }
+
+  @media (max-width: 767.98px) {
+    .ds-notice { min-height: 44px; }
+    .ds-notice > :is(a, button):not([data-slot], .ds-notice-x) { min-height: 44px; line-height: 44px; }
+    .ds-notice-x { width: 44px; height: 44px; }
+    .ds-notices-more { min-height: 44px; }
+  }
+}

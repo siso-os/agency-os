@@ -1,0 +1,12 @@
+{
+  "id": "screens",
+  "name": "Screens",
+  "what": "Pages of the app made from one sentence: lists, figures, buttons, for a desk, a phone or a wall.",
+  "door": ["glimpse.tsx", "hooks.ts", "make.ts", "read.ts", "say.ts", "who.ts"],
+  "needs": ["agents", "base", "calendar", "checks", "docs", "fields", "hands", "home", "inbox", "numbers", "parts/hooks", "ready", "snags", "tables", "talk", "time", "ui/button", "ui/skeleton", "ui/toast"],
+  "versions": [
+    {"n":1,"on":"2026-12-24","what":"Say what you need, and the page is made","why":"To have the one page only your business needs","at":"d8ae0227af1","seal":"0407307897c9fea9","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":2,"on":"2026-12-25","what":"One scale of sizes and our own two-tone icons, by day and by night; Raised disabled button contrast, tightened phone cards, and gathered module files; updated imports after module cuts; Shared NotHere state on missing screen; Rows and corners follow the look a business picked: close, normal or open; sharp, soft or round","why":"So every page looks like part of one app","seal":"eb51c5e59d424890","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":3,"on":"2026-12-26","what":"Select lock and unlink by drawing name.","why":"Keep their quiet tone with the house icon set.","seal":"d51954fd058d3dd2"}
+  ]
+}

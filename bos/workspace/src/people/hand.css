@@ -1,0 +1,7 @@
+/* origin: siso build. Handing something over (hand.tsx): who it goes to, whether they are there, and why. */
+@layer app {
+  .ws-relay { display: grid; gap: 10px; inline-size: min(300px, 78vw); padding: 6px; } .ws-relay > .ws-quiet { justify-self: start; margin-inline-start: -4px; }
+  .ws-relay > div { display: flex; align-items: center; gap: 11px; } .ws-relay > div > span { display: grid; min-inline-size: 0; } .ws-relay b { font-weight: var(--sys-weight-display); } .ws-relay small { display: inline-flex; align-items: center; gap: 6px; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); } .ws-relay small[data-off] { color: var(--sys-warn-ink); } .ws-relay small svg { inline-size: 14px; block-size: 14px; }
+  .ws-relay p { margin: 0; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); line-height: 1.5; } .ws-relay > button[type] { justify-content: center; } .ws-relay > .ws-quiet { justify-content: flex-start; }
+  @media (max-width: 720px) { .ws-relay { inline-size: 100%; } .ws-relay textarea { font-size: 16px; } .ws-relay > button { min-block-size: 44px; } }
+}

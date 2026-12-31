@@ -1,0 +1,1 @@
+{"on":"2026-12-27","what":"Allow Flow cases to link to Inbox threads and expose ThreadCase opener","why":"Join support requests in Inbox to timed SLA Flow cases with undo","seal":"7f0fd319abfaf662","base":"b2af3bb8523aa2fc","was":{"kinds.ts":"82345eaab9e56061d843d94fb00d98696a70f778bef19cfeea0f9253b19d44ea","from-thread.tsx":null}}

@@ -1,0 +1,10 @@
+{
+  "id": "days",
+  "name": "Your days",
+  "what": "How long somebody was at work in the app, for themselves alone: today, this week against their usual one, a year of squares and their best stretch.",
+  "door": ["beat.ts", "days.ts", "yours.tsx"],
+  "needs": [],
+  "versions": [
+
+  ]
+}

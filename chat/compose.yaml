@@ -1,0 +1,74 @@
+# The chat block's sidecars: the Buzz relay (block/buzz, Apache-2.0, pinned by digest) and its Valkey 8 (BSD-3-Clause,
+# Redis-wire-compatible) cache. Included by the
+# host's compose file; joins the box's network (its Postgres is the service "postgres") and publishes no port. The
+# relay's own database "buzz" lives on the box's Postgres (chat-db-init makes it once).
+# Env (names only; values in the box env file, made by `node chat/scripts/env.ts`): CHAT_IDENTITY_SECRET,
+# CHAT_RELAY_PRIVATE_KEY, CHAT_RELAY_OWNER_PUBKEY, CHAT_BUZZ_DB_PASSWORD, CHAT_GIT_HMAC_SECRET.
+services:
+  chat-db-init:
+    image: postgres:16-alpine
+    restart: "no"
+    environment:
+      PGHOST: postgres
+      PGUSER: ${POSTGRES_USER:-postgres}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}
+      PGDATABASE: ${POSTGRES_DB:-postgres}
+      BUZZ_PW: ${CHAT_BUZZ_DB_PASSWORD:?CHAT_BUZZ_DB_PASSWORD must be set}
+    # Idempotent: the role and database are made once; the password follows the env file.
+    command:
+      - sh
+      - -ec
+      - |
+        psql -v ON_ERROR_STOP=1 -v pw="$$BUZZ_PW" <<'SQL'
+        SELECT format('CREATE ROLE buzz LOGIN PASSWORD %L', :'pw') WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='buzz')\gexec
+        SELECT format('ALTER ROLE buzz PASSWORD %L', :'pw')\gexec
+        SELECT 'CREATE DATABASE buzz OWNER buzz' WHERE NOT EXISTS (SELECT 1 FROM pg_database WHERE datname='buzz')\gexec
+        SQL
+    depends_on:
+      postgres: {condition: service_healthy}
+
+  chat-redis:
+    # valkey/valkey:8-alpine (8.1.13, BSD-3-Clause, Redis-wire-compatible; service name kept for REDIS_URL callers)
+    image: valkey/valkey:8-alpine@sha256:082126f460d612af52b7266ca1b20e870a2f03487c680fabd1d6c053f6d2d6b1
+    restart: unless-stopped
+    command: ["valkey-server", "--save", "", "--appendonly", "no"] # presence and fan-out only; nothing to keep
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  chat-relay:
+    image: ghcr.io/block/buzz@sha256:1fbf5d6c1269b43f28bf7167ced24be5316e037a7ccf1ea7c618e197c7cf18a1 # sha-ef2aa1a
+    platform: linux/amd64
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://buzz:${CHAT_BUZZ_DB_PASSWORD}@postgres:5432/buzz
+      REDIS_URL: redis://chat-redis:6379/0
+      BUZZ_BIND_ADDR: 0.0.0.0:3000
+      BUZZ_HEALTH_PORT: "8080"
+      BUZZ_METRICS_PORT: "9102"
+      BUZZ_AUTO_MIGRATE: "true"
+      BUZZ_RELAY_PRIVATE_KEY: ${CHAT_RELAY_PRIVATE_KEY:?CHAT_RELAY_PRIVATE_KEY must be set}
+      BUZZ_GIT_HOOK_HMAC_SECRET: ${CHAT_GIT_HMAC_SECRET:?CHAT_GIT_HMAC_SECRET must be set}
+      BUZZ_GIT_REPO_PATH: /tmp/git
+      BUZZ_GIT_CONFORMANCE_PROBE: "false"
+      BUZZ_REQUIRE_AUTH_TOKEN: "true"
+      BUZZ_REQUIRE_RELAY_MEMBERSHIP: "true"
+      # The api's service key (derived from CHAT_IDENTITY_SECRET + CHAT_TENANT): the only key that admits people.
+      RELAY_OWNER_PUBKEY: ${CHAT_RELAY_OWNER_PUBKEY:?CHAT_RELAY_OWNER_PUBKEY must be set}
+      # NIP-98 and NIP-42 are checked against this URL: it is the address the api calls (CHAT_RELAY_URL).
+      RELAY_URL: ws://chat-relay:3000
+      # Every key here is the bridge's (people never hold one); the service admits a whole staff at first open.
+      BUZZ_RATE_LIMIT_HUMAN_MESSAGES_PER_MIN: "600"
+      BUZZ_RATE_LIMIT_HUMAN_API_CALLS_PER_MIN: "1200"
+      RUST_LOG: buzz_relay=info,buzz_db=warn
+    expose: ["3000"]
+    depends_on:
+      chat-db-init: {condition: service_completed_successfully}
+      chat-redis: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/_readiness"]
+      interval: 5s
+      timeout: 3s
+      retries: 30

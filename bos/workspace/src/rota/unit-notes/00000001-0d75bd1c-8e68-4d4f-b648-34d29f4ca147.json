@@ -1,0 +1,1 @@
+{"on":"2026-12-27","what":"Show count of absent people in header instead of Everybody is in when someone is missing","why":"Header contradicted the Amara is not here pill right underneath it","seal":"3e7e86fb08bfae04","repair":"3bac00c0bf8c56f6","base":"3bac00c0bf8c56f6","was":{"team.tsx":"946602b2fc34e9e678ee5221d5cf7b0215554e0382b81ea739e6b131b205864e"}}

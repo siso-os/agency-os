@@ -1,0 +1,10 @@
+{
+  "id": "client-drive",
+  "name": "Client media drive",
+  "what": "Manage client-scoped media files with safe paths, SHA-256 deduplication, and a first-class new review inbox",
+  "door": ["index.ts", "names.ts"],
+  "needs": ["base", "files", "parts/desk", "parts/ui", "room-automations"],
+  "versions": [
+
+  ]
+}

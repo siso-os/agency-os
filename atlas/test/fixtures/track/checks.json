@@ -1,0 +1,11 @@
+{
+ "at": "2026-11-15T09:58:00Z",
+ "gatus": { "state": "ok", "rows": [
+  { "group": "The shop", "name": "Storefront", "ok": true, "at": "2026-11-15T09:57:00Z", "status": 200 },
+  { "group": "The shop", "name": "Bookings api", "ok": false, "at": "2026-11-15T09:57:00Z", "status": 502 }
+ ] },
+ "prod": { "state": "ok", "exit": 1, "lines": [
+  "ok     night: the backup ran at 02:00",
+  "NOT OK walk: the minute walk has not run for 9 min"
+ ] }
+}

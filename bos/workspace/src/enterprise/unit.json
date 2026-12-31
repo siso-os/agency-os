@@ -1,0 +1,10 @@
+{
+  "id": "enterprise",
+  "name": "enterprise",
+  "what": "Six rules for a business with several roles: who sees which client, leaving, large files, payouts with evidence, fresh exchange rates and consent",
+  "door": [],
+  "needs": ["revshare"],
+  "versions": [
+
+  ]
+}

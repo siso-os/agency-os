@@ -1,0 +1,12 @@
+{
+  "id": "parts/scenery",
+  "name": "Scenery",
+  "what": "Twenty-four drawn places for empty pages and heads.",
+  "door": ["cards.ts", "clay-data.ts", "deck.tsx", "index.ts", "living-door.ts", "living-picture.tsx", "living.css", "objects-list.ts", "scenery.ts", "worlds.ts"],
+  "needs": [],
+  "versions": [
+    {"n":1,"on":"2026-12-25","what":"Twenty-four places, each with one small movement","why":"So an empty page is not a dead end","seal":"b3e8059dd5690e53"},
+    {"n":2,"on":"2026-12-25","what":"Add twenty four tinted clay spots and eighteen machined isometric objects","seal":"0eb45bf85b892721"},
+    {"n":3,"on":"2026-12-26","what":"Offer twelve paper scenes for empty pages","seal":"2c3ffa23d76da57d"}
+  ]
+}

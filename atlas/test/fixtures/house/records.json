@@ -1,0 +1,349 @@
+[
+ {
+  "at": "2026-11-12T09:05:00Z",
+  "day": "2026-11-12",
+  "owner": "web",
+  "ownerName": "Website owner",
+  "kind": "said",
+  "text": "Customers keep phoning to ask for samples, so I want them to order samples on the site.",
+  "detail": "Customers keep phoning to ask for samples, so I want them to order samples on the site.\nCard payment is fine, and nobody should need an account to do it.",
+  "links": [],
+  "goal": "1.1"
+ },
+ {
+  "at": "2026-11-12T09:40:00Z",
+  "day": "2026-11-12",
+  "owner": "web",
+  "ownerName": "Website owner",
+  "kind": "landed",
+  "text": "Sample picker added to every tile page.",
+  "detail": "Sample picker added to every tile page.\nEach tile page now has a **Sample** button that puts a 10 cm square in the basket.\nChecked on `/tiles/terracotta-hex` and `/tiles/white-metro`.",
+  "links": [],
+  "goal": "1.1"
+ },
+ {
+  "at": "2026-11-12T10:15:00Z",
+  "day": "2026-11-12",
+  "owner": "web",
+  "ownerName": "Website owner",
+  "kind": "merged",
+  "text": "Add the sample picker to tile pages (#41).",
+  "detail": null,
+  "links": [
+   {
+    "label": "#41",
+    "url": "https://github.com/maple-street-tiles/shop/pull/41"
+   }
+  ],
+  "goal": "1.1"
+ },
+ {
+  "at": "2026-11-12T10:20:00Z",
+  "day": "2026-11-12",
+  "owner": "web",
+  "ownerName": "Website owner",
+  "kind": "report",
+  "text": "The sample picker is live on all 214 tile pages, and I checked three by hand.",
+  "detail": "The sample picker is live on all 214 tile pages, and I checked three by hand. The button sits under the price on a phone.",
+  "links": [],
+  "goal": "1.1"
+ },
+ {
+  "at": "2026-11-12T11:00:00Z",
+  "day": "2026-11-12",
+  "owner": "ops",
+  "ownerName": "Orders owner",
+  "kind": "landed",
+  "text": "Nightly stock import from the warehouse sheet runs at 02:00.",
+  "detail": null,
+  "links": [],
+  "goal": "2.1"
+ },
+ {
+  "at": "2026-11-12T11:30:00Z",
+  "day": "2026-11-12",
+  "owner": "ops",
+  "ownerName": "Orders owner",
+  "kind": "merged",
+  "text": "Import stock counts nightly (#12).",
+  "detail": null,
+  "links": [
+   {
+    "label": "#12",
+    "url": "https://github.com/maple-street-tiles/orders/pull/12"
+   },
+   {
+    "label": "old link",
+    "url": "http://example.com/not-https"
+   }
+  ],
+  "goal": "2.1"
+ },
+ {
+  "at": "2026-11-12T14:10:00Z",
+  "day": "2026-11-12",
+  "owner": "ops",
+  "ownerName": "Orders owner",
+  "kind": "report",
+  "text": "The first nightly import read 1,180 rows and skipped 4 with no SKU.",
+  "detail": null,
+  "links": [],
+  "goal": "2.1"
+ },
+ {
+  "at": "2026-11-12T15:45:00Z",
+  "day": "2026-11-12",
+  "owner": "web",
+  "ownerName": "Website owner",
+  "kind": "landed",
+  "text": "Photo gallery added to the terracotta range.",
+  "detail": "Photo gallery added to the terracotta range.\nSix photos a tile, the first one the tile laid on a floor.",
+  "links": [
+   {
+    "label": "Gallery on a tile page",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/4/47/PNG_transparency_demonstration_1.png"
+   }
+  ],
+  "goal": "1.3"
+ },
+ {
+  "at": "2026-11-12T16:20:00Z",
+  "day": "2026-11-12",
+  "owner": "web",
+  "ownerName": "Website owner",
+  "kind": "merged",
+  "text": "Photo gallery per tile (#43).",
+  "detail": null,
+  "links": [
+   {
+    "label": "#43",
+    "url": "https://github.com/maple-street-tiles/shop/pull/43"
+   }
+  ],
+  "goal": "1.3"
+ },
+ {
+  "at": null,
+  "day": "2026-11-12",
+  "owner": "ops",
+  "ownerName": "Orders owner",
+  "kind": "landed",
+  "text": "Weekly orders report sent to the shop owner.",
+  "detail": null,
+  "links": [],
+  "goal": "2.3"
+ },
+ {
+  "at": "2026-11-12T17:05:00Z",
+  "day": "2026-11-12",
+  "owner": "ops",
+  "ownerName": "Orders owner",
+  "kind": "said",
+  "text": "Please send me the low-stock list every Monday morning.",
+  "detail": null,
+  "links": [],
+  "goal": "2.2"
+ },
+ {
+  "at": "2026-11-13T08:50:00Z",
+  "day": "2026-11-13",
+  "owner": "web",
+  "ownerName": "Website owner",
+  "kind": "said",
+  "text": "Delivery dates at checkout would stop half the emails we get.",
+  "detail": null,
+  "links": [],
+  "goal": "1.2"
+ },
+ {
+  "at": "2026-11-13T09:30:00Z",
+  "day": "2026-11-13",
+  "owner": "web",
+  "ownerName": "Website owner",
+  "kind": "landed",
+  "text": "Card payments for samples started behind a test switch.",
+  "detail": null,
+  "links": [],
+  "goal": "1.1"
+ },
+ {
+  "at": "2026-11-13T09:31:00Z",
+  "day": "2026-11-13",
+  "owner": "web",
+  "ownerName": "Website owner",
+  "kind": "report",
+  "text": "Checkout was walked through end to end on a phone and on a laptop with a test card, a declined card, a card that asks the bank to confirm, an empty basket, a basket of twelve samples and a basket left open overnight, and every path ended on the right page with the right email sent to the right person and nothing charged twice.",
+  "detail": "Checkout was walked through end to end on a phone and on a laptop with a test card, a declined card, a card that asks the bank to confirm, an empty basket, a basket of twelve samples and a basket left open overnight, and every path ended on the right page with the right email sent to the right person and nothing charged twice. The test card numbers are in the payment provider's own guide.",
+  "links": [],
+  "goal": "1.1"
+ },
+ {
+  "at": "2026-11-13T10:05:00Z",
+  "day": "2026-11-13",
+  "owner": "web",
+  "ownerName": "Website owner",
+  "kind": "merged",
+  "text": "Card payments for samples, test mode only (#44).",
+  "detail": null,
+  "links": [
+   {
+    "label": "#44",
+    "url": "https://github.com/maple-street-tiles/shop/pull/44"
+   }
+  ],
+  "goal": "1.1"
+ },
+ {
+  "at": "2026-11-13T10:40:00Z",
+  "day": "2026-11-13",
+  "owner": "ops",
+  "ownerName": "Orders owner",
+  "kind": "landed",
+  "text": "Stock counts now show on each tile page as In stock or Low.",
+  "detail": null,
+  "links": [],
+  "goal": "2.1"
+ },
+ {
+  "at": "2026-11-13T10:42:00Z",
+  "day": "2026-11-13",
+  "owner": "ops",
+  "ownerName": "Orders owner",
+  "kind": "report",
+  "text": "The stock badge was checked against the sheet for 20 tiles, and all matched.",
+  "detail": null,
+  "links": [],
+  "goal": "2.1"
+ },
+ {
+  "at": "2026-11-13T11:15:00Z",
+  "day": "2026-11-13",
+  "owner": "web",
+  "ownerName": "Website owner",
+  "kind": "landed",
+  "text": "Asked the courier for an account to show delivery dates.",
+  "detail": null,
+  "links": [],
+  "goal": "1.2"
+ },
+ {
+  "at": "2026-11-13T12:00:00Z",
+  "day": "2026-11-13",
+  "owner": "ops",
+  "ownerName": "Orders owner",
+  "kind": "merged",
+  "text": "Show stock badges on tile pages (#13).",
+  "detail": null,
+  "links": [
+   {
+    "label": "#13",
+    "url": "https://github.com/maple-street-tiles/orders/pull/13"
+   }
+  ],
+  "goal": "2.1"
+ },
+ {
+  "at": "2026-11-13T13:20:00Z",
+  "day": "2026-11-13",
+  "owner": "web",
+  "ownerName": "Website owner",
+  "kind": "landed",
+  "text": "Free samples over £50 noted as the next step.",
+  "detail": null,
+  "links": [],
+  "goal": "1.1"
+ },
+ {
+  "at": "2026-11-13T14:00:00Z",
+  "day": "2026-11-13",
+  "owner": "web",
+  "ownerName": "Website owner",
+  "kind": "report",
+  "text": "Checkout tested on a phone, and the sample basket survived a page reload.",
+  "detail": null,
+  "links": [],
+  "goal": "1.1"
+ },
+ {
+  "at": "2026-11-13T15:30:00Z",
+  "day": "2026-11-13",
+  "owner": "ops",
+  "ownerName": "Orders owner",
+  "kind": "said",
+  "text": "Low stock means fewer than 20 boxes for us.",
+  "detail": null,
+  "links": [],
+  "goal": "2.2"
+ },
+ {
+  "at": "2026-11-13T16:10:00Z",
+  "day": "2026-11-13",
+  "owner": "ops",
+  "ownerName": "Orders owner",
+  "kind": "landed",
+  "text": "Low-stock rule set at fewer than 20 boxes.",
+  "detail": null,
+  "links": [],
+  "goal": "2.2"
+ },
+ {
+  "at": "2026-11-13T16:45:00Z",
+  "day": "2026-11-13",
+  "owner": "web",
+  "ownerName": "Website owner",
+  "kind": "merged",
+  "text": "Fix the sample basket on reload (#45).",
+  "detail": null,
+  "links": [
+   {
+    "label": "#45",
+    "url": "https://github.com/maple-street-tiles/shop/pull/45"
+   }
+  ],
+  "goal": "1.1"
+ },
+ {
+  "at": null,
+  "day": "2026-11-13",
+  "owner": "ops",
+  "ownerName": "Orders owner",
+  "kind": "report",
+  "text": "Spent the afternoon reading the warehouse sheet's history tab.",
+  "detail": null,
+  "links": [],
+  "goal": "2.1"
+ },
+ {
+  "at": "2026-11-13T12:30:00Z",
+  "day": "13 Nov",
+  "owner": "web",
+  "ownerName": "Website owner",
+  "kind": "landed",
+  "text": "A row whose day is written in words.",
+  "detail": null,
+  "links": [],
+  "goal": null
+ },
+ {
+  "at": null,
+  "day": "2026-11-13",
+  "owner": "ops",
+  "ownerName": "Orders owner",
+  "kind": "deployed",
+  "text": "A row with a kind the contract does not have.",
+  "detail": null,
+  "links": [],
+  "goal": null
+ },
+ {
+  "at": "2026-11-13T17:00:00Z",
+  "day": "2026-11-13",
+  "owner": "web",
+  "ownerName": "Website owner",
+  "kind": "merged",
+  "text": "   ",
+  "detail": null,
+  "links": [],
+  "goal": null
+ }
+]

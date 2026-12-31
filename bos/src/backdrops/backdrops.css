@@ -1,0 +1,814 @@
+/* The backdrops parts (bos/src/backdrops), on the --sys roles and --look-deep. Zero hex, zero glow, zero glass. */
+@layer kit {
+  /* ---- Core Backdrop ---- */
+  .bos-backdrop {
+    --bd-blur: 0px;
+    --bd-scrim: 0;
+    --bd-focus-x: 50%;
+    --bd-focus-y: 50%;
+    --bd-c-surface: var(--sys-surface);
+    --bd-c-sunk: var(--sys-surface-sunken);
+    --bd-c-line: var(--sys-line-strong);
+    --bd-c-muted: var(--sys-ink-muted);
+    --bd-c-accent: var(--sys-action);
+    --bd-c-accent-soft: var(--sys-action-tint);
+    --bd-c-info: var(--sys-info);
+    --bd-c-warn: var(--sys-warn);
+    --bd-c-deep: var(--look-deep, var(--sys-ink));
+    --bd-ink: var(--sys-ink);
+    --bd-muted: var(--sys-ink-muted);
+    --bd-line: var(--sys-line);
+    position: relative;
+    display: grid;
+    min-width: 0;
+    overflow: hidden;
+    isolation: isolate;
+    background: var(--sys-surface);
+    color: var(--bd-ink);
+  }
+
+  .bos-backdrop[data-kind='plain'] {
+    background: var(--sys-surface-sunken);
+  }
+
+  /* A wash of the look's own colour. The drawing is remixed from it, so a line never vanishes into its own ground. */
+  .bos-backdrop[data-tone] {
+    --bd-c-surface: color-mix(in oklab, var(--sys-surface) 55%, var(--bd-ground));
+    --bd-c-sunk: color-mix(in oklab, var(--sys-action) 9%, var(--bd-ground));
+    --bd-c-line: color-mix(in oklab, var(--sys-action) 34%, var(--bd-ground));
+    --bd-c-accent-soft: color-mix(in oklab, var(--sys-action) 24%, var(--bd-ground));
+    --bd-line: color-mix(in oklab, var(--sys-action) 24%, var(--bd-ground));
+    background: linear-gradient(105deg, var(--bd-ground) 30%, color-mix(in oklab, var(--sys-action) var(--bd-far, 10%), var(--bd-ground)));
+  }
+  .bos-backdrop[data-tone='wash'] { --bd-ground: var(--look-wash, var(--sys-action-tint)); }
+
+  /* The same colour at night. Everything on it reads its dark half, so words, buttons and fields stay clean. */
+  .bos-backdrop[data-tone='deep'] {
+    --bd-ground: var(--look-rich, var(--sys-ink));
+    --bd-far: 14%;
+    --bd-c-surface: color-mix(in oklab, var(--sys-action) 14%, var(--bd-ground));
+    --bd-c-sunk: color-mix(in oklab, var(--sys-shade) 26%, var(--bd-ground));
+    --bd-ink: var(--sys-sheen);
+    --bd-muted: color-mix(in oklab, var(--sys-sheen) 78%, var(--bd-ground));
+    --sys-line-strong: color-mix(in oklab, var(--sys-sheen) 30%, var(--bd-ground));
+    --look-control: color-mix(in oklab, var(--sys-sheen) 9%, transparent);
+    color-scheme: dark;
+  }
+
+  .bos-backdrop[data-side='dark'] {
+    --bd-scrim-color: var(--sys-canvas);
+  }
+
+  .bos-backdrop[data-side='light'] {
+    --bd-scrim-color: var(--sys-surface);
+  }
+  .bos-backdrop[data-tone] { --bd-scrim-color: var(--bd-ground); }
+
+  /* Pictures carry their own brightness, independent of the page's light/dark toggle. */
+  .bos-backdrop[data-picture-mode='true'][data-side='dark'] {
+    color-scheme: dark;
+    --bd-scrim-color: var(--sys-shade);
+    --bd-ink: var(--sys-sheen);
+    --bd-muted: color-mix(in oklab, var(--sys-sheen) 82%, transparent);
+    --bd-line: color-mix(in oklab, var(--sys-sheen) 26%, transparent);
+    background: var(--look-deep, var(--sys-shade));
+    color: var(--bd-ink);
+  }
+
+  .bos-backdrop[data-picture-mode='true'][data-side='light'] {
+    color-scheme: light;
+    --bd-scrim-color: var(--sys-sheen);
+    --bd-ink: color-mix(in oklab, var(--sys-shade) 90%, var(--sys-action));
+    --bd-muted: color-mix(in oklab, var(--sys-shade) 68%, transparent);
+    --bd-line: color-mix(in oklab, var(--sys-shade) 18%, transparent);
+    background: var(--sys-sheen);
+    color: var(--bd-ink);
+  }
+
+  .bos-bd-media {
+    position: absolute;
+    inset: calc(-1 * var(--bd-blur));
+    z-index: 0;
+    pointer-events: none;
+    filter: blur(var(--bd-blur));
+  }
+
+  .bos-bd-layer,
+  .bos-bd-svg,
+  .bos-bd-canvas,
+  .bos-bd-img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    pointer-events: none;
+  }
+
+  .bos-bd-img {
+    object-fit: cover;
+    object-position: var(--bd-focus-x) var(--bd-focus-y);
+  }
+
+  .bos-bd-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: var(--bd-scrim-color, var(--sys-surface));
+    opacity: var(--bd-scrim);
+    transition: opacity var(--sys-dur-base) var(--sys-ease-out);
+  }
+
+  /* A clean place for the words. A drawing fades out behind them; a picture keeps its veil there and opens up elsewhere. */
+  .bos-backdrop[data-quiet='start'] {
+    --bd-quiet: linear-gradient(to right, transparent 6%, color-mix(in oklab, var(--sys-shade) 34%, transparent) 38%, var(--sys-shade) 72%);
+    --bd-veil: linear-gradient(to right, var(--sys-shade) 34%, color-mix(in oklab, var(--sys-shade) 16%, transparent) 78%);
+  }
+  .bos-backdrop[data-quiet='start']:dir(rtl) {
+    --bd-quiet: linear-gradient(to left, transparent 6%, color-mix(in oklab, var(--sys-shade) 34%, transparent) 38%, var(--sys-shade) 72%);
+    --bd-veil: linear-gradient(to left, var(--sys-shade) 34%, color-mix(in oklab, var(--sys-shade) 16%, transparent) 78%);
+  }
+  .bos-backdrop[data-quiet='center'] {
+    --bd-quiet: radial-gradient(ellipse 62% 74% at 50% 50%, transparent 34%, var(--sys-shade) 100%);
+    --bd-veil: radial-gradient(ellipse 72% 84% at 50% 50%, var(--sys-shade) 48%, color-mix(in oklab, var(--sys-shade) 30%, transparent) 100%);
+  }
+  .bos-backdrop[data-quiet][data-kind='drawn'] .bos-bd-media { mask-image: var(--bd-quiet); }
+  .bos-backdrop[data-quiet][data-kind='picture'] .bos-bd-scrim { mask-image: var(--bd-veil); }
+  .bos-backdrop[data-quiet][data-kind='drawn'] .bos-bd-scrim { display: none; }
+
+  .bos-bd-body {
+    position: relative;
+    z-index: 1;
+    min-width: 0;
+  }
+
+  /* Three soft pools of the look's own colours. Each pool ends inside its own box, so no edge ever shows. */
+  .bos-bd-mesh {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: var(--bd-ground, var(--sys-surface));
+  }
+  .bos-bd-mesh > span {
+    position: absolute;
+    will-change: transform;
+  }
+  .bos-bd-mesh-a {
+    inline-size: 96%;
+    block-size: 150%;
+    inset-inline-start: -26%;
+    inset-block-start: -62%;
+    background: radial-gradient(closest-side, color-mix(in oklab, var(--bd-c-accent) 44%, transparent), color-mix(in oklab, var(--bd-c-accent) 17%, transparent) 55%, transparent);
+  }
+  .bos-bd-mesh-b {
+    inline-size: 92%;
+    block-size: 150%;
+    inset-inline-end: -24%;
+    inset-block-end: -66%;
+    background: radial-gradient(closest-side, color-mix(in oklab, var(--bd-c-info) 40%, transparent), color-mix(in oklab, var(--bd-c-info) 15%, transparent) 55%, transparent);
+  }
+  .bos-bd-mesh-c {
+    inline-size: 70%;
+    block-size: 110%;
+    inset-inline-start: 34%;
+    inset-block-start: -30%;
+    background: radial-gradient(closest-side, color-mix(in oklab, var(--bd-c-warn) 20%, transparent), transparent);
+  }
+
+  /* Calm ambient motion (off when paused or reduced-motion) */
+  @media (prefers-reduced-motion: no-preference) {
+    .bos-bd-drawn[data-moving] .bos-bd-mesh-a { animation: bos-bd-drift-a 26s var(--sys-ease-standard) infinite alternate; }
+    .bos-bd-drawn[data-moving] .bos-bd-mesh-b { animation: bos-bd-drift-b 32s var(--sys-ease-standard) infinite alternate; }
+    .bos-bd-drawn[data-moving] .bos-bd-drift-slow { animation: bos-bd-scale 28s var(--sys-ease-standard) infinite alternate; }
+    .bos-bd-drawn[data-moving] .bos-bd-drift-x { animation: bos-bd-slide 24s var(--sys-ease-standard) infinite alternate; }
+    .bos-bd-drawn[data-moving] .bos-bd-twinkle { animation: bos-bd-breathe 9s var(--sys-ease-standard) infinite alternate; }
+    .bos-bd-drawn[data-moving] .bos-bd-blinds-slat { animation: bos-bd-breathe 14s var(--sys-ease-standard) infinite alternate; }
+  }
+  @keyframes bos-bd-drift-a {
+    from { transform: translate3d(0, 0, 0) scale(1); }
+    to { transform: translate3d(8%, 6%, 0) scale(1.06); }
+  }
+  @keyframes bos-bd-drift-b {
+    from { transform: translate3d(0, 0, 0) scale(1); }
+    to { transform: translate3d(-7%, -6%, 0) scale(1.05); }
+  }
+  @keyframes bos-bd-scale {
+    from { transform: translate3d(0, 0, 0) scale(1); }
+    to { transform: translate3d(0, -1.5%, 0) scale(1.035); }
+  }
+  @keyframes bos-bd-slide {
+    from { transform: translate3d(-1.5%, 0, 0); }
+    to { transform: translate3d(1.5%, 0, 0); }
+  }
+  @keyframes bos-bd-breathe {
+    from { opacity: 0.72; }
+    to { opacity: 1; }
+  }
+
+  /* ---- Backdrop Gallery Demo ---- */
+  .bos-bd-wall {
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 14px;
+    min-width: 0;
+  }
+  .bos-bd-tile {
+    border: 1px solid var(--sys-line);
+    border-radius: var(--sys-radius-surface);
+    min-block-size: 132px;
+  }
+  @container (min-width: 880px) {
+    .bos-bd-wall {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .bos-bd-wall > .bos-bd-tile[data-kind='plain'] {
+      grid-column: span 2;
+    }
+  }
+  .bos-bd-tile-body {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+    min-block-size: 132px;
+    padding: 14px;
+  }
+  .bos-bd-tile-name {
+    font-family: var(--sys-font-display);
+    font-size: var(--sys-text-lg);
+    font-weight: 600;
+    color: var(--bd-ink);
+    line-height: 1.2;
+  }
+  .bos-bd-tile-meta {
+    font-size: var(--sys-text-xs);
+    color: var(--bd-muted);
+  }
+
+  /* ---- Backdrop Picker ---- */
+  .bos-picker {
+    container-type: inline-size;
+    display: grid;
+    gap: 20px;
+    min-width: 0;
+  }
+  .bos-picker-stage {
+    display: grid;
+    gap: 14px;
+    min-width: 0;
+  }
+  .bos-picker-mini-wrap {
+    position: relative;
+    border: 1px solid var(--sys-line);
+    border-radius: var(--sys-radius-panel);
+    overflow: hidden;
+  }
+  .bos-picker-mini {
+    min-block-size: 196px;
+  }
+  .bos-picker-mini-shell {
+    display: grid;
+    gap: 18px;
+    padding: 18px 20px;
+    min-block-size: 196px;
+    align-content: space-between;
+  }
+  .bos-picker-mini-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .bos-picker-mini-dot {
+    inline-size: 10px;
+    block-size: 10px;
+    border-radius: 999px;
+    background: var(--bd-ink);
+    opacity: 0.72;
+  }
+  .bos-picker-mini-bar {
+    inline-size: 84px;
+    block-size: 7px;
+    border-radius: 999px;
+    background: var(--bd-line);
+  }
+  .bos-picker-mini-main {
+    display: grid;
+    gap: 6px;
+    max-inline-size: 46ch;
+  }
+  .bos-picker-mini-title {
+    font-family: var(--sys-font-display);
+    font-size: var(--sys-text-2xl);
+    font-weight: 600;
+    line-height: 1.15;
+    color: var(--bd-ink);
+  }
+  .bos-picker-mini-note {
+    font-size: var(--sys-text-sm);
+    color: var(--bd-muted);
+  }
+  .bos-picker-mini-cards {
+    display: flex;
+    gap: 10px;
+    margin-block-start: 6px;
+  }
+  .bos-picker-mini-cards > span {
+    flex: 1;
+    max-inline-size: 132px;
+    block-size: 28px;
+    border-radius: var(--sys-radius-control);
+    border: 1px solid var(--bd-line);
+    background: color-mix(in oklab, var(--sys-surface) 38%, transparent);
+  }
+
+  .bos-picker-focus {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    cursor: crosshair;
+    touch-action: none;
+  }
+  .bos-picker-focus:focus-visible {
+    outline: 2px solid var(--sys-focus);
+    outline-offset: -2px;
+  }
+  .bos-picker-focus-pin {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    inline-size: 32px;
+    block-size: 32px;
+    border-radius: 999px;
+    border: 2px solid var(--sys-sheen);
+    background: color-mix(in oklab, var(--sys-shade) 42%, transparent);
+    color: var(--sys-sheen);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  .bos-picker-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .bos-picker-current {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    min-width: 0;
+  }
+  .bos-picker-current-label {
+    font-size: var(--sys-text-xs);
+    color: var(--sys-ink-muted);
+  }
+  .bos-picker-current b {
+    font-family: var(--sys-font-display);
+    font-size: var(--sys-text-lg);
+    font-weight: 600;
+  }
+
+  .bos-picker-controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px 20px;
+    align-items: center;
+    padding-block: 12px;
+    border-block: 1px solid var(--sys-line);
+  }
+  .bos-picker-tones {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .bos-picker-tone {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-block-size: 40px;
+    padding: 5px 10px 5px 6px;
+    border: 1px solid var(--sys-line);
+    border-radius: var(--sys-radius-control);
+    background: var(--sys-surface);
+    color: var(--sys-ink);
+    font-size: var(--sys-text-sm);
+    text-align: start;
+    cursor: pointer;
+  }
+  .bos-picker-tone:hover:not(:disabled) { border-color: var(--sys-line-strong); }
+  .bos-picker-tone[aria-checked='true'] { border-color: var(--sys-action-mark); background: var(--sys-action-tint); font-weight: 600; }
+  .bos-picker-tone:disabled { cursor: default; opacity: .6; }
+  .bos-picker-tone > span {
+    flex: none;
+    inline-size: 34px;
+    block-size: 26px;
+    border: 1px solid var(--sys-line-strong);
+    border-radius: 7px;
+    background: var(--sys-surface);
+  }
+  .bos-picker-tone[data-tone='wash'] > span { background: var(--look-wash, var(--sys-action-tint)); }
+  .bos-picker-tone[data-tone='deep'] > span { background: var(--look-rich, var(--sys-ink)); }
+
+  .bos-picker-slider {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 10px;
+    font-size: var(--sys-text-xs);
+    color: var(--sys-ink-muted);
+  }
+  .bos-picker-slider > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .bos-picker-slider input[type='range'] {
+    inline-size: 100%;
+    accent-color: var(--sys-action);
+    min-block-size: 28px;
+    cursor: pointer;
+  }
+  .bos-picker-slider output {
+    min-inline-size: 40px;
+    text-align: end;
+    color: var(--sys-ink);
+    font-weight: 500;
+  }
+  .bos-picker-motion-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: var(--sys-text-xs);
+    color: var(--sys-ink-muted);
+  }
+  .bos-picker-hint {
+    grid-column: 1 / -1;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    font-size: var(--sys-text-xs);
+    color: var(--sys-ink-muted);
+  }
+
+  .bos-picker-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
+    gap: 10px;
+    padding-block-start: 12px;
+  }
+  .bos-picker-tile-wrap {
+    position: relative;
+    min-width: 0;
+  }
+  .bos-picker-tile {
+    position: relative;
+    display: grid;
+    gap: 6px;
+    inline-size: 100%;
+    padding: 5px;
+    border: 1px solid var(--sys-line);
+    border-radius: var(--sys-radius-surface);
+    background: var(--sys-surface);
+    color: var(--sys-ink);
+    text-align: start;
+    cursor: pointer;
+    transition: border-color var(--sys-dur-fast) var(--sys-ease-out), transform var(--sys-dur-fast) var(--sys-ease-out);
+  }
+  .bos-picker-tile:hover:not(:disabled) {
+    border-color: var(--sys-line-strong);
+  }
+  .bos-picker-tile[aria-pressed='true'] {
+    border-color: var(--sys-action-mark);
+    background: var(--sys-action-tint);
+  }
+  .bos-picker-tile:disabled {
+    cursor: default;
+    opacity: 0.72;
+  }
+  .bos-picker-swatch {
+    aspect-ratio: 16 / 10;
+    inline-size: 100%;
+    border-radius: calc(var(--sys-radius-surface) - 4px);
+    border: 1px solid var(--sys-line-faint);
+  }
+  .bos-picker-tile-name {
+    padding-inline: 4px;
+    padding-block-end: 2px;
+    font-size: var(--sys-text-xs);
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .bos-picker-check {
+    position: absolute;
+    inset-inline-end: 10px;
+    inset-block-start: 10px;
+    display: grid;
+    place-items: center;
+    inline-size: 20px;
+    block-size: 20px;
+    border-radius: 999px;
+    background: var(--sys-action);
+    color: var(--sys-ink-on-action);
+  }
+  .bos-picker-remove {
+    position: absolute;
+    inset-inline-end: 10px;
+    inset-block-end: 34px;
+    display: grid;
+    place-items: center;
+    inline-size: 26px;
+    block-size: 26px;
+    border: 1px solid var(--sys-line);
+    border-radius: 999px;
+    background: var(--sys-surface);
+    color: var(--sys-ink-muted);
+    cursor: pointer;
+  }
+  .bos-picker-remove:hover {
+    color: var(--sys-crit-ink);
+    border-color: var(--sys-crit-line);
+  }
+
+  .bos-picker-empty,
+  .bos-picker-none {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    padding: 28px 16px;
+    margin: 0;
+    color: var(--sys-ink-muted);
+    font-size: var(--sys-text-sm);
+    text-align: center;
+  }
+  .bos-picker-empty p { margin: 0; }
+
+  .bos-picker-upload-box {
+    display: grid;
+    gap: 12px;
+    padding-block-start: 12px;
+  }
+  .bos-picker-drop {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    border: 1px dashed var(--sys-line-strong);
+    border-radius: var(--sys-radius-surface);
+    background: var(--sys-surface-sunken);
+    color: var(--sys-ink);
+  }
+  .bos-picker-drop.is-over {
+    border-color: var(--sys-action-mark);
+    background: var(--sys-action-tint);
+  }
+  .bos-picker-drop-copy {
+    flex: 1;
+    min-inline-size: 160px;
+    display: grid;
+    gap: 2px;
+  }
+  .bos-picker-drop-copy b { font-size: var(--sys-text-sm); font-weight: 600; }
+  .bos-picker-drop-copy span { font-size: var(--sys-text-xs); color: var(--sys-ink-muted); }
+
+  .bos-picker-link {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 8px;
+    color: var(--sys-ink-muted);
+  }
+  .bos-picker-err {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 8px 12px;
+    border-radius: var(--sys-radius-control);
+    background: var(--sys-crit-tint);
+    color: var(--sys-crit-ink);
+    font-size: var(--sys-text-xs);
+  }
+  .bos-picker-err-close {
+    margin-inline-start: auto;
+    display: grid;
+    place-items: center;
+    inline-size: 24px;
+    block-size: 24px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  @container (max-width: 560px) {
+    .bos-picker-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .bos-picker-controls { grid-template-columns: 1fr; }
+    .bos-picker-slider input[type='range'],
+    .bos-picker-tone { min-block-size: 44px; }
+    .bos-picker-link input { font-size: 16px; }
+    .bos-picker-link { grid-template-columns: 1fr auto; }
+    .bos-picker-link > svg { display: none; }
+  }
+
+  /* ---- Greeting Banner ---- */
+  .bos-banner-wrap {
+    container-type: inline-size;
+    min-width: 0;
+  }
+  .bos-banner {
+    border: 1px solid var(--sys-line);
+    border-radius: var(--sys-radius-panel);
+    min-block-size: 148px;
+  }
+  .bos-banner-inner {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    min-block-size: 148px;
+    padding: 24px 28px;
+  }
+  .bos-banner-avatar {
+    inline-size: 56px;
+    block-size: 56px;
+    flex: none;
+    border: 2px solid var(--bd-line);
+  }
+  .bos-banner-face {
+    flex: none;
+    border: 2px solid var(--bd-line);
+  }
+  .bos-banner-copy {
+    flex: 1 1 0%;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    overflow: hidden;
+  }
+  .bos-banner-line {
+    margin: 0;
+    min-width: 0;
+    overflow: hidden;
+    font-family: var(--sys-font-display);
+    font-size: clamp(22px, 3vw, 32px);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: var(--bd-ink);
+  }
+  .bos-banner-note {
+    margin: 0;
+    min-width: 0;
+    overflow: hidden;
+    font-size: var(--sys-text-sm);
+    color: var(--bd-muted);
+  }
+  .bos-banner-end {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+  }
+  .bos-banner-cust {
+    background: color-mix(in oklab, var(--sys-surface) 78%, transparent);
+    border-color: var(--bd-line);
+    color: var(--bd-ink);
+  }
+
+  /* Slim single-line fold on phones */
+  @container (max-width: 560px) {
+    .bos-banner {
+      min-block-size: 64px;
+      border-radius: var(--sys-radius-surface);
+    }
+    .bos-banner[data-quiet] { --bd-quiet: linear-gradient(to bottom, transparent 24%, var(--sys-shade) 118%); --bd-veil: linear-gradient(var(--sys-shade), var(--sys-shade)); }
+    .bos-banner-inner {
+      flex-wrap: wrap;
+      min-block-size: 64px;
+      padding: 12px 14px;
+      gap: 10px 12px;
+    }
+    .bos-banner-avatar,
+    .bos-banner-face {
+      inline-size: 36px;
+      block-size: 36px;
+    }
+    .bos-banner-line {
+      font-size: var(--sys-text-lg);
+      line-height: 1.25;
+    }
+    .bos-banner-note {
+      font-size: var(--sys-text-xs);
+    }
+    .bos-banner-end {
+      display: contents;
+    }
+    .bos-banner-act {
+      order: 4;
+      flex: 1 0 100%;
+      display: flex;
+      justify-content: flex-end;
+    }
+    .bos-banner-cust {
+      order: 3;
+      min-inline-size: 40px;
+      min-block-size: 40px;
+      padding-inline: 10px;
+    }
+    .bos-banner-cust span {
+      display: none;
+    }
+  }
+
+  /* ---- Empty Ground ---- */
+  .bos-empty-ground-wrap {
+    container-type: inline-size;
+    min-width: 0;
+  }
+  .bos-empty-ground {
+    border: 1px solid var(--sys-line);
+    border-radius: var(--sys-radius-panel);
+    min-block-size: 280px;
+  }
+  .bos-empty-ground-wrap.is-cover .bos-empty-ground {
+    min-block-size: 420px;
+  }
+  .bos-empty-ground-inner {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 12px;
+    min-block-size: 280px;
+    padding: 40px 24px;
+    text-align: center;
+  }
+  .bos-empty-ground-wrap.is-cover .bos-empty-ground-inner {
+    min-block-size: 420px;
+    padding: 64px 32px;
+    gap: 14px;
+  }
+  .bos-empty-ground-scene {
+    margin-block-end: 4px;
+  }
+  .bos-empty-ground-title {
+    margin: 0;
+    max-inline-size: 28ch;
+    min-width: 0;
+    font-family: var(--sys-font-display);
+    font-size: clamp(22px, 3vw, 32px);
+    font-weight: 600;
+    line-height: 1.32;
+    color: var(--sys-ink);
+    text-align: center;
+  }
+  .bos-empty-ground-title .bos-trunc {
+    text-align: center;
+    padding-block: 1px;
+  }
+  .bos-empty-ground-note {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    margin: 0;
+    max-inline-size: 44ch;
+    min-width: 0;
+    font-size: var(--sys-text-sm);
+    color: var(--sys-ink-muted);
+    line-height: 1.55;
+    text-align: center;
+  }
+  .bos-empty-ground-act {
+    margin-block-start: 6px;
+  }
+  .bos-empty-ground-stamp {
+    margin-block-start: 16px;
+    padding-block-start: 12px;
+    border-block-start: 1px solid var(--sys-line);
+    font-size: var(--sys-text-xs);
+    color: var(--bd-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media print {
+    .bos-empty-ground,
+    .bos-banner,
+    .bos-backdrop {
+      break-inside: avoid;
+      print-color-adjust: exact;
+    }
+    .bos-bd-media { filter: none; }
+    .bos-empty-ground-act { display: none; }
+  }
+}

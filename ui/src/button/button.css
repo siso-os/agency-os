@@ -1,0 +1,33 @@
+/* origin: siso build. How a button is lit, pressed and pointed out (tokens/default.css, "Material"). In layer kit, under the
+   pages' own sheets, so a page can still draw one flat. The colours are the utilities in ./button.tsx. */
+@layer kit {
+  .kit-button {
+    transition: background-color var(--sys-dur-fast) var(--sys-ease-out), border-color var(--sys-dur-fast) var(--sys-ease-out),
+      color var(--sys-dur-fast) var(--sys-ease-out), box-shadow var(--sys-dur-fast) var(--sys-ease-out), translate var(--sys-dur-fast) var(--sys-ease-out);
+  }
+  .kit-button-main { box-shadow: var(--sys-shadow-action); }
+  .kit-button-edge, .kit-button-danger { box-shadow: var(--sys-shadow-control); }
+  .kit-button-danger { --sys-lit: color-mix(in oklab, var(--sys-sheen) 34%, transparent); }
+  /* Down in 80 ms: the light leaves its top edge and the shadow falls inside it. [data-down] is a tap that was over before
+     :active was drawn (ui/src/touch, which then moves the button itself and sets --sys-press to 0). */
+  .kit-button:is(:active, [data-down]):not(:disabled, [data-off]) { transition-duration: var(--sys-dur-press); }
+  .kit-button:active:not(:disabled, [data-off], [aria-haspopup]) { translate: 0 var(--sys-press); }
+  :is(.kit-button-main, .kit-button-edge, .kit-button-danger):is(:active, [data-down], [aria-expanded='true'], [aria-pressed='true']):not(:disabled, [data-off]) { box-shadow: var(--sys-shadow-press); }
+  .kit-button-soft:is(:active, [data-down]):not(:disabled, [data-off]) { background-color: color-mix(in oklab, var(--sys-ink) 11%, transparent); }
+  /* Switched off: flat on the page, and its words still read (4.5:1). [data-off] cannot be pressed yet but still answers: it leads
+     to the field that is missing (ui/src/field/to-missing.ts). */
+  .kit-button:is(:disabled, [data-off]) { box-shadow: none; }
+  @media (prefers-reduced-motion: reduce) { .kit-button { transition-property: background-color, border-color, color, box-shadow; } .kit-button:active:not(:disabled, [data-off]) { translate: none; } }
+  @media (prefers-contrast: more) { .kit-button-edge { border-color: var(--sys-line-strong); } }
+}
+@layer kit {
+  .kit-button[data-hold] { position: relative; isolation: isolate; -webkit-touch-callout: none; }
+  .kit-button[data-hold]:active::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: currentColor; opacity: .22; transform-origin: left; animation: kit-hold 650ms linear both; pointer-events: none; }
+  @keyframes kit-hold { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  .kit-back { display: inline-grid; place-items: center; inline-size: 1.5em; aspect-ratio: 1; border: 1.5px solid currentColor; border-radius: 50%; font-size: .85em; font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: reduce) { .kit-button[data-hold]:active::before { animation: none; } }
+}
+/* Above the phone min-width utility while a reversible action is showing feedback. */
+@layer overrides {
+  .kit-button[data-act-label] { min-inline-size: min(100%, var(--kit-act-width)); }
+}

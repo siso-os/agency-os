@@ -1,0 +1,62 @@
+/* The stylesheet of every block's built screen (bin/screens.mjs): Tailwind 4 over the kit's one token set, in the
+   kit's cascade order (ui/css/layers.css), with the kit's own sources (ui/css/sources.css: the kit's src and each
+   base block's web folder). A partner's own app keeps its own sheet; this one is only for the release's built pages. */
+@import "../../ui/css/layers.css";
+@import "tailwindcss" source(none);
+@import "../../ui/tokens/default.css";
+@import "../../ui/css/bridge.css";
+@import "../../ui/css/theme.css";
+@import "../../ui/css/material.css";
+@import "../../ui/css/shadcn-variants.css";
+@import "../../ui/css/sources.css";
+
+@layer base {
+  html, body { background: var(--sys-canvas); color: var(--sys-ink); }
+  body { margin: 0; font-family: var(--sys-font-body); -webkit-font-smoothing: antialiased; }
+  body:not(.k) #root { min-height: 100dvh; }
+}
+
+/* Inside a host's own shell (mountScreen's frame: the UI kit's siso.css in the kit layer, <body class="k">), the screen
+   takes the kit's palette and type, so every page of the host reads as one product. The kit's tokens feed the --ref
+   palette the --sys roles read (tokens/default.css: "a partner brings its own palette ... with the same names"); its
+   light theme ([data-theme="light"] on <html>) follows with no rule of its own. */
+@layer app {
+  :root:has(> body.k) {
+    --ref-bg: var(--canvas);
+    --ref-panel: var(--card);
+    --ref-sunk: var(--sunk);
+    --ref-ink: var(--ink);
+    --ref-soft: var(--muted);
+    --ref-faint: var(--faint);
+    --ref-line: var(--line);
+    --ref-line2: var(--line-2);
+    --ref-accent: rgb(var(--hub));
+    --ref-accent-ink: var(--on-hub);
+    --ref-accent-soft: rgb(var(--hub) / 0.14);
+    --ref-accent-text: rgb(var(--hub));
+    --ref-ok: rgb(var(--ok));
+    --ref-okbg: rgb(var(--ok) / 0.14);
+    --ref-warn: rgb(var(--warn));
+    --ref-warnbg: rgb(var(--warn) / 0.14);
+    --ref-bad: rgb(var(--bad));
+    --ref-badbg: rgb(var(--bad) / 0.14);
+    --ref-info: rgb(var(--info));
+    --ref-infobg: rgb(var(--info) / 0.14);
+    --sys-surface-raised: var(--raised);
+    --sys-surface-hover: var(--raised);
+    --sys-font-body: var(--font);
+    --sys-font-display: var(--font);
+    --sys-font-mono: var(--mono);
+    --sys-shadow-card: none;
+  }
+  :root[data-theme="light"]:has(> body.k) { --ref-accent-text: color-mix(in srgb, rgb(var(--hub)) 45%, var(--ink)); }
+  /* The kit and shadcn share two names: --card and --muted (the kit's muted is a text colour). The shell keeps the
+     kit's; the screen and its pop-ups (portals beside the shell) get shadcn's. */
+  body.k #root, body.k > :not(.k-app) { --card: var(--sys-surface); --muted: var(--sys-surface-sunken); }
+  /* The screen fills the shell's sheet edge to edge: it draws its own padding, as it does in its own frame. */
+  .k-main:has(> #root) { max-width: none; padding: 0; gap: 0; }
+  .k-main > #root { min-width: 0; animation: none; }
+  @media (min-width: 861px) {
+    .k-main > #root { border-radius: var(--r-panel); overflow: clip; }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "id": "calls",
+  "name": "Call today",
+  "what": "Who to ring today, one at a time: why, what was said last, words to begin with, and what came of it.",
+  "door": ["calls.tsx", "say.ts", "weighed.tsx", "who.ts"],
+  "needs": ["after", "base", "customers", "debts", "doors", "fields", "inbox", "money", "order-rules", "parts/art", "parts/desk", "parts/hooks", "till", "time", "ui/button", "ui/input", "ui/textarea", "ui/toast"],
+  "versions": [
+    {"n":1,"on":"2026-12-24","what":"A list of calls with an end, one customer at a time","why":"A list that ends gets done","at":"0d1c6fc65a1","seal":"e3bfe7e5c2c07bab","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":2,"on":"2026-12-24","what":"One quiet page with one button, under Customers","why":"Only the number to ring should be loud","at":"2ef10e95dea","seal":"f1fff939a93b26a9","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":3,"on":"2026-12-25","what":"One scale of sizes and our own two-tone icons, by day and by night; updated imports after module cuts; Rows and corners follow the look a business picked: close, normal or open; sharp, soft or round","why":"So every page looks like part of one app","seal":"74e1dd96e15d6734","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":4,"on":"2026-12-27","what":"Prioritize callbacks, new contacts, pending orders, follow-ups, retries and win-backs; Use linked numbers and assigned sellers for calls and exclude invoiced customers from new leads.","why":"Reach each lead from the right queue and keep active invoices out of outreach.","seal":"1cece36e69ff5805"},
+    {"n":5,"on":"2026-12-27","what":"An unhappy customer comes before anybody new; a new contact is due for 30 days; in a busy shop only a larger sale gets a call after it","why":"A list of old customers that was brought in pushed everybody who mattered down the day's calls","seal":"151f87a48515e30a"}
+  ]
+}

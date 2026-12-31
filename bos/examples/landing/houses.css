@@ -1,0 +1,22 @@
+/* uihub: siso:house-sections */
+:root { color-scheme:light dark; --sys-font-body:"Adwaita Sans",Arial,sans-serif; --sys-font-display:"Times New Roman",serif; --sys-weight-display:400;
+   }
+[data-house="paper-moon"] {
+  --sys-font-display:"Nimbus Sans Narrow","Arial Narrow",Arial,sans-serif; --sys-weight-display:800; --hs-track:-.035em }
+[data-house="common-ground"] {
+  --sys-font-display:var(--sys-font-body); --sys-weight-display:830; --hs-style:normal; --hs-radius:32px; --hs-track:-.055em }
+* { box-sizing:border-box }
+body { margin:0; background:var(--sys-surface); color:var(--sys-ink); font:16px/1.5 var(--sys-font-body) }
+header { width:min(90%,1320px); margin:auto; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid color-mix(in srgb,currentColor 30%,transparent); gap:20px; padding:20px 0 }
+header img { display:block; width:clamp(165px,16vw,230px) }
+header>a { flex:none }
+nav { min-width:0; display:flex; gap:clamp(22px,3vw,48px) }
+header a { min-height:44px; display:flex; align-items:center; color:inherit; text-decoration:none; font-weight:550; overflow-wrap:anywhere; min-width:0 }
+header nav a:last-child { color:var(--sys-action-ink) }
+header a:hover { text-decoration:underline; text-underline-offset:5px }
+header :focus-visible { outline:3px solid var(--sys-action-ink); outline-offset:3px }
+@media(max-width:700px){
+  header { width:calc(100% - 36px); flex-wrap:wrap; justify-content:center; gap:0; padding:10px 0 0 }
+  nav { width:100%; justify-content:space-between; gap:12px; font-size:14px }
+  nav a { min-width:44px; justify-content:center }
+}

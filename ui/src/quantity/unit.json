@@ -1,0 +1,10 @@
+{
+  "id": "ui/quantity",
+  "name": "Quantity",
+  "what": "A number with minus and plus, held to go faster.",
+  "door": ["quantity.tsx"],
+  "needs": ["ui/arc", "ui/format", "ui/i18n"],
+  "versions": [
+    {"n":1,"on":"2026-11-15","what":"Minus, a number, plus","at":"1e53fca1af6","seal":"bbf6c553300cdd35"}
+  ]
+}

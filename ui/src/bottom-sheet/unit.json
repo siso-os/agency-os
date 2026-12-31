@@ -1,0 +1,10 @@
+{
+  "id": "ui/bottom-sheet",
+  "name": "Bottom sheet",
+  "what": "Detail on a phone: a sheet that rests half up or full and follows the finger.",
+  "door": ["bottom-sheet.tsx"],
+  "needs": ["ui/i18n"],
+  "versions": [
+    {"n":1,"on":"2026-11-15","what":"A sheet that follows the finger and rests half up or full","at":"825de25b171","seal":"377e1a267cd2aa51"}
+  ]
+}

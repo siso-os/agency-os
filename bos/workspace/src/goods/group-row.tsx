@@ -1,0 +1,56 @@
+import { useState } from 'react'
+import { ChevronRight, Unlink } from 'lucide-react'
+import { minorDigits } from '@siso-blocks/bos'
+import { formatNumber, useToast } from '@siso-blocks/bos/ui'
+import { useBox, useHouse } from '../base/box.ts'
+import { go, words } from '../base/words.ts'
+import { Picture } from '../base/picture.tsx'
+import { money } from '../fields/values.ts'
+import { kindSays, removeVariant } from './kinds.ts'
+import { expandedMembers, variantRows, type VariantGroup } from './left.ts'
+import { useMayChange } from './use.ts'
+import { useT } from './words.ts'
+import type { Thing } from './list.ts'
+import './group-row.css'
+
+const useLabels=words({
+  variants:'Variants', remove:'Remove from group', removed:'Removed from group', stock:'In stock',
+},{
+  variants:'Biến thể', remove:'Tách khỏi nhóm', removed:'Đã tách khỏi nhóm', stock:'Tồn kho',
+})
+
+export function useVariantRows(things:Thing[]) {
+  const [open,set]=useState(new Set<string>())
+  const toggle=(key:string)=>set(before=>{
+    const next=new Set(before)
+    if(!next.delete(key)) next.add(key)
+    return next
+  })
+  const rows=variantRows(things,open)
+  const members=expandedMembers(rows)
+  return {rows,toggle,members}
+}
+export function GroupRow({group,toggle}:{group:VariantGroup;toggle:(key:string)=>void}) {
+  const house=useHouse(), w=useLabels(), t=useT(), {first,low,high,members}=group
+  const price=(n:number)=>money(n/10**minorDigits(first.currency),first.currency,first.currency===house.currency,true)
+  const count=group.stock
+  const names=members.slice(0,3).map(one=>kindSays(one,members)).join(' · ')
+  return <button className="gd-group" type="button" aria-expanded={group.open} onClick={()=>toggle(group.key)}>
+    <ChevronRight aria-hidden="true" size={18}/>
+    <Picture src={first.pictures[0]} small className="gd-pic-row"/>
+    <span><b>{group.name}</b><small>{w.variants} ({members.length}) · {names}{members.length>3?' …':''}</small></span>
+    <span><b>{low===undefined?t.ask:price(low)}{high!==undefined && high!==low?' – '+price(high):''}</b>
+      {count!==undefined && <small>{w.stock} · {formatNumber(count)}</small>}</span>
+  </button>
+}
+export function RemoveVariant({one}:{one:Thing}) {
+  const box=useBox(), may=useMayChange(), w=useLabels(), t=useT(), {toast}=useToast()
+  if(!may(one.table,one.row,one.table.sell?.family)) return null
+  const remove=async ()=>{
+    if(!removeVariant(box,one.id)) return
+    if((await box.settled()).state==='saved') toast({type:'success',title:w.removed+' · '+one.name,
+      action:{label:t.runs,onClick:()=>go('goods','runs')}})
+  }
+  return <button className="gd-separate" type="button" title={w.remove} aria-label={w.remove+' · '+one.name}
+    onClick={event=>{event.stopPropagation();void remove()}}><Unlink aria-hidden="true" size={16}/></button>
+}

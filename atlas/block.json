@@ -1,0 +1,60 @@
+{
+  "id": "atlas",
+  "name": "Atlas",
+  "version": "0.2.1",
+  "replaces": [
+    "a hand-made atlas page for each client, written again for every house",
+    "asking a thread what was done today, why, and what the tokens cost"
+  ],
+  "origin": {
+    "provenance": "../CREDITS.md",
+    "licences": "none: first-party code, no new dependency (Hono only in the tests, as the other blocks use it)",
+    "lifted_from": "a projects hub's run view (lib/goals.mjs, lib/ledger.mjs, lib/run-html.mjs, the r- rules of public/style.css), made tenant-free and typed",
+    "not_taken": "no database, no model, no walls: a house's own Atlas draws only that house's files"
+  },
+  "decisions": {
+    "the_hub_stays": "the hub keeps drawing its own run view from the same row format; this block is a lift of its proven code, not an import (the hub's own deploy does not hold this package). Folding the hub onto this renderer is a later job",
+    "self_contained": "the block imports nothing outside the blocks package: a release tarball is that folder's tracked files",
+    "no_tenant": "a block names no tenant; nothing is walled in a house's own Atlas, so the hub's wall rules did not come across",
+    "row_format": "the row format is fixed: { at, day, owner, ownerName, kind, text, detail, links, goal }; a house's records.json in it is drawn unchanged. See README.md, the contract",
+    "no_database": "drawn from the house's files on every request (a small mtime cache), or at build time; migrations null",
+    "no_words_written": "no model writes a word when a page is drawn: every sentence is a row's text or detail, a line of GOALS.md, or a number counted from them; page chrome is the only other text",
+    "tokens": "in a box, GET /api/b/spend/usage on the same app with the visitor's own cookie, so spend's own permission decides; a 404 (no spend block) falls back to the folder's usage.json; any other answer that is not 200 is 'not read' with its status. Money stays per currency, and billed API money stays apart from plan-seat worth",
+    "goal_bands": "Needs you (goals and sub-lines marked ⛔), In work (▶), On the horizon (○, and goals with no mark, tagged so), Done (✅, closed, with its count)",
+    "days": "a run page exists for every day from the first day with a record or tokens up to today (at most 366 days); the day before and the day after link within that range"
+  },
+  "capabilities": {
+    "atlas.read": "the Atlas pages and its JSON: goals, days, one day's records"
+  },
+  "host_contract": {
+    "uses": [
+      "user(c)",
+      "can(user, capability)"
+    ],
+    "optional": [],
+    "options": [
+      "dir, kitDir, hostName, signInPath, homePath: the host words, as settings (src/settings.ts); each also reads an env var",
+      "now: the clock (tests)"
+    ]
+  },
+  "schema": null,
+  "migrations": null,
+  "server": "src/server.ts: createAtlasBlock(options) / atlasBlock → ServerBlock, pages at /b/atlas, JSON under /api/b/atlas/",
+  "caddy": "block.caddy: handle /b/atlas* to the api; import it inside the host's site block, so a web app's fallback never answers /b/atlas",
+  "web": "server-rendered: GET /b/atlas, /b/atlas/run and /b/atlas/run/<day> in the UI kit's side shell (packages/ui/kit, released as ui-kit) with web/atlas.css; no client framework, native <details> to open in place. The host serves /b/* with a soft session (the page redirects to sign-in itself)",
+  "scripts": "scripts/build.mjs --dir <folder> --out <dir> [--base <path>]: the same pages as static files, for a house with no box yet",
+  "services": [],
+  "env": [
+    "ATLAS_DIR: the house's Atlas folder (atlas.json, GOALS.md, records.json, records/*.json, usage.json); default <BOX_ROOT>/atlas when BOX_ROOT is set, else none",
+    "ATLAS_KIT_DIR: the folder with the kit's siso.css and siso.js (default ../ui-kit in a release, packages/ui/kit in the monorepo)",
+    "ATLAS_HOST_NAME: the name at the top of the page's nav (default Agency OS)",
+    "ATLAS_MARK: the kit icon beside that name (default none)",
+    "ATLAS_SIGN_IN_PATH: where a visitor without a session goes, with ?next= (default /sign-in)",
+    "ATLAS_HOME_PATH: the host's home, the nav's first row (default /)"
+  ],
+  "ports": [],
+  "limits": {
+    "files": "records.json and records/*.json up to 20 MB each and 20,000 rows in all; GOALS.md and usage.json up to 2 MB each. A file over its limit is 'too big' and not drawn",
+    "page": "a day draws every record; the newest hour opens, and the next ones too until 10 records show; 12 records are drawn open in all, at most 3 a person an hour, the rest a click away in place"
+  }
+}

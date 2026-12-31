@@ -1,0 +1,160 @@
+/* Arc design tokens: colour, type, spacing, radius, shadow, motion and focus, for light and dark.
+   Import once at the root of the app. Override any token on :root after the import. */
+:root {
+  --arc-neutral-0: oklch(100% 0 0);
+  --arc-neutral-1: oklch(99% 0 0);
+  --arc-neutral-2: oklch(97.8% 0 0);
+  --arc-neutral-3: oklch(95.8% 0 0);
+  --arc-neutral-4: oklch(91.5% 0 0);
+  --arc-neutral-5: oklch(84% 0 0);
+  --arc-neutral-6: oklch(72% 0 0);
+  --arc-neutral-7: oklch(59% 0 0);
+  --arc-neutral-8: oklch(46% 0 0);
+  --arc-neutral-9: oklch(34% 0 0);
+  --arc-neutral-10: oklch(23% 0 0);
+  --arc-neutral-11: oklch(15% 0 0);
+  --arc-background: oklch(99.2% 0 0);
+  --arc-surface: oklch(100% 0 0);
+  --arc-surface-raised: oklch(100% 0 0);
+  --arc-surface-muted: oklch(97.2% 0 0);
+  --arc-foreground: oklch(20.5% 0 0);
+  --arc-text-secondary: oklch(44% 0 0);
+  --arc-text-muted: oklch(52% 0 0);
+  --arc-border: oklch(94.4% 0 0);
+  --arc-border-subtle: oklch(96.8% 0 0);
+  --arc-border-strong: oklch(88.5% 0 0);
+  --arc-accent: oklch(33% 0 0);
+  --arc-accent-strong: oklch(24% 0 0);
+  --arc-accent-subtle: oklch(33% 0 0 / .1);
+  --arc-accent-foreground: var(--arc-background);
+  /* Selection controls (switch, checkbox, radio, slider). --arc-control-on fills a chosen control; --arc-control-glyph is the check or dot drawn on it;
+     thumbs stay white in both states so they always read against the track. Tuned per accent below so white thumbs hold on every hue. */
+  --arc-control-on: oklch(23% 0 0);
+  --arc-control-glyph: oklch(100% 0 0);
+  --arc-control-track: oklch(91% 0 0);
+  --arc-control-track-hover: oklch(88% 0 0);
+  --arc-control-thumb: oklch(100% 0 0);
+  --arc-control-thumb-on: oklch(100% 0 0);
+  --arc-control-thumb-shadow: 0 0 0 .5px oklch(0% 0 0 / .07), 0 1px 2px oklch(0% 0 0 / .14), 0 2px 6px oklch(0% 0 0 / .06);
+  --arc-control-on-subtle: color-mix(in oklab, var(--arc-control-on) 10%, transparent);
+  /* Slider fills. Same as --arc-control-on except neutral dark, where a mid grey keeps the white thumb distinct. */
+  --arc-control-fill: var(--arc-control-on);
+  --arc-focus-ring: transparent;
+  /* Categorical palette: one cool pastel family for tags, method labels, chart series and status. Light values are deepened so text
+     reads at AA on a soft tint of itself; dark values are the bright pastels. Tint them with color-mix(in oklab, …), never oklch. */
+  --arc-tone-teal: oklch(50% .095 182);
+  --arc-tone-sky: oklch(51% .11 240);
+  --arc-tone-orchid: oklch(52% .17 322);
+  --arc-tone-violet: oklch(51% .16 290);
+  --arc-tone-rose: oklch(53% .18 10);
+  --arc-tone-amber: oklch(55% .12 68);
+  --arc-tone-green: var(--arc-v2-green);
+  --arc-success: var(--arc-v2-green);
+  --arc-warning: var(--arc-v2-amber);
+  --arc-danger: var(--arc-v2-red);
+  --arc-info: var(--arc-v2-blue);
+  --arc-shadow-resting: 0 1px 2px oklch(0% 0 0 / .04);
+  --arc-shadow-raised: 0 8px 24px -8px oklch(0% 0 0 / .1), 0 1px 3px oklch(0% 0 0 / .035);
+  --arc-shadow-floating: 0 16px 36px -10px oklch(0% 0 0 / .16), 0 2px 6px -2px oklch(0% 0 0 / .05);
+  /* Brand gradient: soft lavender to warm peach. Light enough for dark text (--arc-gradient-foreground, >12:1). */
+  --arc-gradient-from: oklch(90% .045 300);
+  --arc-gradient-to: oklch(92% .045 65);
+  --arc-gradient: linear-gradient(100deg, var(--arc-gradient-from), var(--arc-gradient-to));
+  --arc-gradient-foreground: oklch(22% .01 300);
+  /* Faint wash for backgrounds and tinted panels. */
+  --arc-gradient-soft: linear-gradient(135deg, oklch(97.5% .016 300), oklch(98% .016 65));
+  /* Hairline borders and rules. */
+  --arc-gradient-line: linear-gradient(100deg, oklch(83% .06 300), oklch(86% .06 65));
+  /* Text-safe stops for gradient text and small marks (>4.5:1 on the surface). */
+  --arc-gradient-ink: linear-gradient(100deg, oklch(47% .1 300), oklch(50% .09 55));
+  --arc-space-1: .25rem; --arc-space-2: .5rem; --arc-space-3: .75rem; --arc-space-4: 1rem;
+  --arc-space-5: 1.125rem; --arc-space-6: 1.25rem; --arc-space-8: 1.5rem; --arc-space-10: 2rem;
+  --arc-space-12: 2.5rem; --arc-space-16: 3rem; --arc-space-20: 3.5rem; --arc-space-24: 4rem;
+  --arc-radius-control: .875rem; --arc-radius-panel: 1.25rem; --arc-radius-surface: 1.5rem; --arc-radius-pill: 9999px;
+  --arc-control-height-sm: 2rem; --arc-control-height-md: 2.375rem; --arc-control-height-lg: 2.625rem;
+  --arc-font-display: var(--font-geist, "Geist Variable"), sans-serif;
+  --arc-font-body: var(--font-inter, "Inter Variable"), sans-serif;
+  --arc-text-xs: .75rem; --arc-text-sm: .8125rem; --arc-text-base: .875rem; --arc-text-lg: .9375rem;
+  --arc-text-xl: 1.125rem; --arc-text-2xl: 1.25rem; --arc-text-3xl: 1.5rem;
+  --arc-text-4xl: 2rem; --arc-text-5xl: 2.5rem;
+  --arc-text-field: max(var(--arc-text-sm), var(--arc-text-field-floor, 0px));
+  --arc-text-field-floor: 0px;
+  --arc-tracking-display: -.03em; --arc-tracking-body: -.005em;
+  --arc-leading-display: 1.1; --arc-leading-body: 1.45;
+  --arc-ease-enter: cubic-bezier(.16,1,.3,1);
+  --arc-ease-standard: cubic-bezier(.22,1,.36,1);
+  --arc-ease-exit: cubic-bezier(.7,0,.84,0);
+  --arc-ease-in-out: cubic-bezier(.65,0,.35,1);
+  /* Critically damped spring: fast start, smooth settle, never overshoots (no jitter). Pair with --arc-duration-spring for transform transitions. */
+  --arc-ease-spring: linear(0, 0.0213, 0.0739, 0.1443, 0.2235, 0.305, 0.3849, 0.4606, 0.5305, 0.594, 0.6508, 0.7011, 0.7452, 0.7836, 0.8168, 0.8454, 0.8699, 0.8907, 0.9084, 0.9234, 0.9361, 0.9467, 0.9557, 0.9632, 0.9694, 0.9747, 0.979, 0.9826, 0.9857, 0.9882, 0.9902, 0.992, 0.9934, 0.9946, 0.9955, 0.9963, 1);
+  --arc-duration-instant: 80ms; --arc-duration-fast: 140ms; --arc-duration-standard: 180ms; --arc-duration-considered: 280ms; --arc-duration-spring: 240ms;
+  --arc-scrim: oklch(12% 0 0 / .22);
+  --arc-control-height-xs: 1.75rem;
+  --arc-duration-exit: 120ms;
+  --arc-press-scale: .97;
+  --arc-press-scale-icon: .97;
+  --arc-link-accent: oklch(54% .2 259);
+  --arc-accent-soft: color-mix(in oklab, var(--arc-link-accent) 8%, var(--arc-surface));
+  --arc-accent-soft-hover: color-mix(in oklab, var(--arc-link-accent) 13%, var(--arc-surface));
+  --arc-copy-done: var(--arc-foreground);
+  --arc-accent-soft-lit: linear-gradient(180deg, color-mix(in oklab, var(--arc-link-accent) 5%, var(--arc-surface)), color-mix(in oklab, var(--arc-link-accent) 10%, var(--arc-surface)));
+  --arc-accent-soft-ring: inset 0 1px 0 rgb(255 255 255 / .7), inset 0 0 0 1px color-mix(in oklab, var(--arc-link-accent) 14%, transparent), 0 1px 1px color-mix(in oklab, var(--arc-link-accent) 10%, transparent);
+  --arc-v2-text-display: var(--arc-text-4xl);
+  --arc-v2-text-title: var(--arc-text-2xl);
+  --arc-v2-text-heading: var(--arc-text-lg);
+  --arc-v2-text-body: var(--arc-text-sm);
+  --arc-v2-text-label: var(--arc-text-sm);
+  --arc-v2-text-caption: var(--arc-text-xs);
+  --arc-v2-text-numeric: var(--arc-text-base);
+  --arc-v2-neutral: var(--arc-text-secondary);
+  --arc-v2-blue: var(--arc-link-accent);
+  --arc-v2-green: oklch(52% .165 150);
+  --arc-v2-amber: oklch(57% .15 68);
+  --arc-v2-red: oklch(54% .21 25);
+  --arc-v2-tint: 7%;
+  --arc-v2-edge: 18%;
+}
+:where(:root) {
+  & .v2-display { font: 500 var(--arc-v2-text-display)/1.125 var(--arc-font-display); letter-spacing: -.03em; }
+  & .v2-title { font: 500 var(--arc-v2-text-title)/1.3 var(--arc-font-body); letter-spacing: -.02em; }
+  & .v2-heading { font: 500 var(--arc-v2-text-heading)/calc(20 / 15) var(--arc-font-body); letter-spacing: -.01em; }
+  & .v2-body { font: 400 var(--arc-v2-text-body)/calc(19 / 13) var(--arc-font-body); letter-spacing: var(--arc-tracking-body); }
+  & .v2-label { font: 500 var(--arc-v2-text-label)/calc(18 / 13) var(--arc-font-body); letter-spacing: var(--arc-tracking-body); }
+  & .v2-caption { font: 400 var(--arc-v2-text-caption)/calc(16 / 12) var(--arc-font-body); letter-spacing: 0; }
+  & .v2-numeric { font: 500 var(--arc-v2-text-numeric)/calc(20 / 14) var(--arc-font-body); letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+  & .v2-display:is(h1,h2,h3,h4,h5,h6) { line-height: 1.125 !important; }
+  & .v2-title:is(h1,h2,h3,h4,h5,h6) { line-height: 1.3 !important; }
+  & .v2-heading:is(h1,h2,h3,h4,h5,h6) { line-height: calc(20 / 15) !important; }
+}
+:is(.v2-status, .v2-badge) {
+  --v2-ink: var(--arc-v2-neutral);
+  &[data-tone="blue"] { --v2-ink: var(--arc-v2-blue); }
+  &[data-tone="green"] { --v2-ink: var(--arc-v2-green); }
+  &[data-tone="amber"] { --v2-ink: var(--arc-v2-amber); }
+  &[data-tone="red"] { --v2-ink: var(--arc-v2-red); }
+  --v2-bg: color-mix(in oklab, var(--v2-ink) var(--arc-v2-tint), var(--arc-surface));
+  --v2-border: color-mix(in oklab, var(--v2-ink) var(--arc-v2-edge), var(--arc-surface));
+}
+.v2-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--arc-space-1);
+  padding: 2px var(--arc-space-2);
+  border: 1px solid var(--v2-border);
+  border-radius: var(--arc-radius-pill);
+  background: var(--v2-bg);
+  color: var(--v2-ink);
+  font: 500 var(--arc-v2-text-caption)/calc(16 / 12) var(--arc-font-body);
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+/* The kit's look, in Arc's names (written with arc- in front, so they never meet the page's own). */
+:root, [data-look] {
+  --arc-background: var(--sys-canvas); --arc-surface: var(--sys-surface); --arc-surface-raised: var(--sys-surface-raised); --arc-surface-muted: var(--sys-surface-sunken); --arc-foreground: var(--sys-ink); --arc-text-secondary: var(--sys-ink-muted); --arc-text-muted: var(--sys-ink-muted);
+  --arc-border: var(--sys-line); --arc-border-subtle: var(--sys-line-faint); --arc-border-strong: var(--sys-line-strong); --arc-accent: var(--sys-action); --arc-accent-strong: var(--sys-action-ink); --arc-accent-subtle: var(--sys-action-tint); --arc-accent-foreground: var(--sys-ink-on-action);
+  --arc-control-on: var(--sys-action); --arc-control-glyph: var(--sys-ink-on-action); --arc-control-track: var(--sys-line-strong); --arc-control-track-hover: var(--sys-ink-faint); --arc-control-thumb: light-dark(var(--sys-surface), var(--sys-ink)); --arc-control-thumb-on: var(--sys-ink-on-action); --arc-focus-ring: var(--sys-focus);
+  --arc-link-accent: var(--sys-action); --arc-success: var(--sys-ok); --arc-warning: var(--sys-warn); --arc-danger: var(--sys-crit); --arc-info: var(--sys-info); --arc-v2-green: var(--sys-ok); --arc-v2-amber: var(--sys-warn); --arc-v2-red: var(--sys-crit); --arc-scrim: var(--sys-scrim);
+  --arc-shadow-resting: var(--sys-shadow-card); --arc-shadow-raised: var(--sys-shadow-card); --arc-shadow-floating: var(--sys-shadow-overlay); --arc-font-display: var(--sys-font-display); --arc-font-body: var(--sys-font-body);
+  --arc-series-1: var(--sys-series-1); --arc-series-2: var(--sys-series-2); --arc-series-3: var(--sys-series-3); --arc-series-4: var(--sys-series-4);
+}

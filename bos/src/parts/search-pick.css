@@ -1,0 +1,50 @@
+/* origin: kit build. The search box whose answers lie over the page (./search-pick.tsx), and .ds-over, the one look of
+   everything that opens over the page from a field or a button. Roles only (--sys-*), no colour of its own. */
+@layer kit {
+  .ds-label { display: block; margin: 0 0 4px; color: var(--sys-ink); font-size: var(--sys-text-sm); font-weight: var(--sys-weight-strong); line-height: 1.4; }
+  .ds-over { box-sizing: border-box; margin: 0; padding: 4px; border: 1px solid var(--sys-line-strong); border-radius: var(--sys-radius-surface); background: var(--sys-surface-raised); color: var(--sys-ink); box-shadow: var(--sys-shadow-overlay); font-size: var(--sys-text-sm); line-height: 1.4; text-align: left; }
+  .ds-over[data-over] { position: fixed; inset: auto; }
+  /* A browser with no top layer: in place, under its field. */
+  .ds-over:not([data-over]) { position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 60; max-height: 420px; }
+
+  .ds-pick { position: relative; min-width: 0; }
+  .ds-pick-box { display: flex; min-width: 0; height: var(--sys-control-md); align-items: center; gap: 8px; padding: 0 10px; border: 1px solid var(--sys-line-strong); border-radius: var(--sys-radius-control); background: var(--sys-surface); color: var(--sys-ink-muted); cursor: text; }
+  .ds-pick-box:hover { border-color: var(--sys-ink-faint); }
+  .ds-pick-box:focus-within { border-color: var(--sys-action-mark); outline: 1px solid var(--sys-action-mark); outline-offset: 0; }
+  .ds-pick-box:has(input:disabled) { opacity: .55; }
+  .ds-pick-box > svg { flex: none; }
+  .ds-pick-box > input { min-width: 0; height: 100%; min-height: 0; flex: 1; padding: 0; border: 0; outline: 0; background: transparent; color: var(--sys-ink); font: inherit; font-size: var(--sys-text-md); }
+  .ds-pick-box > input::placeholder { color: var(--sys-ink-muted); opacity: 1; }
+  .ds-pick-x { display: grid; width: 24px; height: 24px; flex: none; place-items: center; margin-right: -4px; padding: 0; border: 0; border-radius: var(--sys-radius-control); background: transparent; color: inherit; cursor: pointer; }
+  .ds-pick-x:hover { background: var(--sys-surface-sunken); color: var(--sys-ink); }
+  .ds-pick-x:focus-visible { outline: 2px solid var(--sys-focus); }
+
+  .ds-pick-over { display: flex; flex-direction: column; overflow: hidden; }
+  .ds-pick-say { display: flex; min-height: 40px; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0; padding: 4px 8px; color: var(--sys-ink-muted); }
+  .ds-pick-say[data-tone="crit"] { color: var(--sys-crit-ink); }
+  .ds-pick-list { position: relative; min-height: 0; flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; margin: 0; padding: 0; list-style: none; }
+  .ds-pick-list[hidden] { display: none; }
+  .ds-pick-list[aria-busy="true"] { opacity: .6; }
+  .ds-pick-group { padding: 8px 8px 4px; color: var(--sys-ink-muted); font-size: var(--sys-text-xs); font-weight: 600; }
+  .ds-pick-list > [role="option"] { display: flex; min-height: 40px; align-items: center; gap: 10px; padding: 4px 8px; border-radius: var(--sys-radius-control); cursor: pointer; }
+  .ds-pick-list > [aria-selected="true"] { background: var(--sys-action-tint); }
+  .ds-pick-list > [aria-disabled="true"] { background: transparent; color: var(--sys-ink-muted); cursor: default; }
+  .ds-pick-main { display: grid; min-width: 0; flex: 1; }
+  .ds-pick-main > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ds-pick-main > small { overflow: hidden; color: var(--sys-ink-muted); font-size: var(--sys-text-xs); text-overflow: ellipsis; white-space: nowrap; }
+  .ds-pick-meta { flex: none; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+  .ds-pick-foot:empty { display: none; }
+  .ds-pick-foot { flex: none; margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--sys-line); }
+
+  .ds-turn { animation: ds-turn 900ms linear infinite; }
+  @keyframes ds-turn { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .ds-turn { animation: none; } }
+
+  @media (max-width: 767.98px) {
+    .ds-pick-box > input { font-size: 16px; }
+    .ds-pick-list > [role="option"], .ds-pick-say { min-height: 48px; }
+    /* Two lines for a long name: a thumb cannot hover to read the rest. */
+    .ds-pick-main > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; }
+    .ds-pick-x { width: 44px; height: 44px; margin-right: -10px; }
+  }
+}

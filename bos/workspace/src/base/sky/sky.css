@@ -1,0 +1,40 @@
+/* origin: siso build. The lake behind the greeting: one canvas over the plain painting, and the tab of Home in the colours of the sky it stands in. */
+@layer app {
+  /* The plain painting under the canvas shows the same part of it. */
+  .ws .ws-ground.ws-lake > img { object-position: var(--spot) !important; }
+  .ws-lake > canvas { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; opacity: 0; transition: opacity 240ms ease-out; }
+  .ws-lake[data-drawn='here'] > canvas { opacity: 1; }
+  /* Composite Home's full sky before overlaying the top bar. Otherwise software Chromium
+     can omit the mirrored strip at the bottom of the canvas beside the first card. */
+  .ws-lake > canvas { mask-image: linear-gradient(black, black); }
+  /* The lake keeps the ground under white words dark by itself. The shade of the page is for pictures that do not. */
+  .ws .ws-lake[data-drawn='here']::after { background: none; }
+  .ws .ws-horizon-opening:has(> .ws-lake[data-drawn='here'])::after { background: linear-gradient(transparent 72%, var(--ws-night)); }
+  :is(.ws-lake, [data-own]) ~ div .ws-hero-says > a { background: color-mix(in oklab, var(--look-deep) 50%, transparent); }
+  :is(.ws-lake, [data-own]) ~ div .ws-hero-says > a:hover { background: color-mix(in oklab, var(--look-deep) 74%, transparent); }
+  @media (min-width: 521px) { :is(.ws-lake, [data-own]) ~ div .ws-hero-says { max-inline-size: max(58%, 380px); } }
+  /* The words stand in the middle of the picture. When they are many, on a small window or with a long name, the day keeps this far from the bar at the top. */
+  @media (min-width: 521px) { .ws .ws-hero:not([data-plain]) { display: grid; grid-template: minmax(14px, 1fr) auto minmax(0, 1fr) / minmax(0, 1fr); } .ws .ws-hero:not([data-plain]) > div:not(.ws-ground) { grid-row: 2; } }
+
+  /* The tab is a hole in the frame. On Home the sky goes on behind it. When the picture is scrolled away the white of the page rises into it. */
+  .ws-skied[data-open-at='home'][style*='--ws-sky-foot'] :is(.ws-home, .ws-ol-big)::before { background: linear-gradient(var(--dim) 0 0) 0 0 / 100% 100% no-repeat, var(--ws-sky-foot) 0 0 / 100% 100% no-repeat var(--ws-tab, var(--sys-surface)); transition: background-size 180ms ease-out, opacity 140ms ease-out; }
+  .ws-skied[data-open-at='home'][style*='--ws-sky-foot']:not([data-moved], [data-past]) :is(.ws-home, .ws-ol-big)::before { opacity: 0; }
+  .ws-skied[data-open-at='home'][style*='--ws-sky-foot'][data-past] :is(.ws-home, .ws-ol-big)::before { background-size: 100% 0; }
+  .ws-skied[style*='--ws-sky-foot'] { --dim: rgb(8 14 28 / var(--ws-tab-shade, .42)); }
+  /* A bright sky is a little darker at the top, all along, so the tab's white words can be read at noon and nobody sees where the shade begins. */
+  .ws-skied[data-open-at='home'] .ws-hero > .ws-ground { isolation: isolate; }
+  @media (min-width: 521px) { .ws-skied[data-open-at='home'][style*='--ws-sky-foot'] .ws-hero > .ws-ground::before { content: ''; position: absolute; z-index: 1; inset: 0 0 auto; block-size: 100px; background: linear-gradient(var(--dim) 34%, transparent); pointer-events: none; } }
+  /* The other pictures say no colours; all of them are made for white words. At rest the tab is a piece of them; the page's own white comes back as soon as the page moves. */
+  .ws-skied[data-tab-on]:not([data-moved], [data-past]) .ws-home::before { opacity: 0; }
+  .ws-skied[data-tab-on]:not([data-moved], [data-past]) .bos-notch-row :is(li[data-here] > a, .bos-notch-now[data-here], .bos-notch-rest > [data-here]), .ws-skied[data-tab-on]:not([data-moved], [data-past]) .bos-notch-row :is(li[data-here] > a, .bos-notch-now[data-here], .bos-notch-rest > [data-here]) > svg { color: var(--sys-sheen); }
+  .ws-skied[data-tab-on]:not([data-moved], [data-past]) .bos-notch-row [data-here] .bos-mark { --mk: currentColor; --mk-body: color-mix(in oklab, currentColor 24%, transparent); --mk-solid: none; --mk-spot: none; --mk-point: var(--mk); --mk-over: var(--mk); }
+  .ws-skied[data-tab-on='light'] { --dim: rgb(8 14 28 / .56); } .ws-skied[data-tab-on='dark'] { --dim: rgb(8 14 28 / .3); }
+  @media (min-width: 521px) { .ws-skied[data-tab-on] .ws-hero > .ws-ground::before { content: ''; position: absolute; z-index: 1; inset: 0 0 auto; block-size: 100px; background: linear-gradient(var(--dim) 34%, transparent); pointer-events: none; } }
+  /* Folded, on a middling screen, the tab is one button with all places in it: its words lie on the sky too. */
+  .ws-skied[data-open-at='home'][style*='--ws-sky-foot']:not([data-past]) .bos-notch-bit :is(li[data-here] > a, .bos-notch-now[data-here], .bos-notch-rest > [data-here]), .ws-skied[data-open-at='home'][style*='--ws-sky-foot']:not([data-past]) .bos-notch-bit :is(li[data-here] > a, .bos-notch-now[data-here], .bos-notch-rest > [data-here]) > svg { color: var(--sys-sheen); }
+  .ws-skied[data-open-at='home'][style*='--ws-sky-foot']:not([data-past]) .bos-notch-row [data-here] .bos-mark { --mk: currentColor; --mk-body: color-mix(in oklab, currentColor 24%, transparent); --mk-solid: none; --mk-spot: none; --mk-point: var(--mk); --mk-over: var(--mk); }
+  @media (min-width: 521px) {
+    [data-mode='dark'] [data-horizon='home'] { --ws-tab: var(--ws-sheet); }
+  }
+  @media (prefers-reduced-motion: reduce) { .ws-lake > canvas, .ws-skied .ws-home::before { transition: none !important; } }
+}

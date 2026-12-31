@@ -1,0 +1,16 @@
+{
+  "name": "@siso-blocks/paperclip",
+  "version": "0.2.1",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Block: Paperclip (people's agents, budgets and approvals), upstream Paperclip as an untouched sidecar behind the sso gate, with a people sync, a T3 bridge and a cost feed into spend.",
+  "exports": {
+    ".": "./src/server.ts",
+    "./ask": "./src/task-ask.ts"
+  },
+  "dependencies": {
+    "@siso-blocks/host": "0.2.1",
+    "hono": "4.13.16"
+  }
+}

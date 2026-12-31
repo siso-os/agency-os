@@ -1,0 +1,24 @@
+{
+  "id": "outside",
+  "name": "Outside",
+  "what": "The pages customers see: bookings, forms, a front page, papers to sign, and what came in through them.",
+  "door": ["after.ts", "answer.ts", "art.ts", "asks.ts", "customer-page.ts", "draw.ts", "genuine.ts", "glimpse.tsx", "how.ts", "out.css", "outside.css", "pages.ts", "parcel.ts", "run.ts", "say.ts", "site-check.ts", "sites.ts", "take.ts", "trouble.ts", "visitor.tsx", "ways.tsx", "web-sheet.ts", "window.tsx"],
+  "needs": ["after", "agents", "base", "bespoke", "booking", "calendar", "customers", "docs", "doors", "fields", "found", "hands", "hatch", "inbox", "money", "order-rules", "parts/art", "parts/frame", "parts/hooks", "parts/loved", "parts/money", "parts/parts", "print", "repeats", "retainer", "shop", "talent", "time", "ui/avatar", "ui/switch", "ui/toast"],
+  "versions": [
+    {"n":1,"on":"2026-12-23","what":"Pages for customers: booking, forms, a first page","why":"A business has a street side too","at":"31dd817aba9","seal":"4e7007e19744d476"},
+    {"n":2,"on":"2026-12-24","what":"Booking with own days, limits, waiting lists, deposits and calendars in and out","why":"Every trade books a little differently","at":"0d1c6fc65a1","seal":"4334d428abb2e525","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":3,"on":"2026-12-24","what":"A customer signs a paper on their own page, and it stands in the talk with them","why":"So nobody prints, signs and sends back","at":"311ad885b35","seal":"a39f69f3ccdcd2a2","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":4,"on":"2026-12-25","what":"A customer hears how their repair stands, and that their message was written down","why":"Not knowing is worse than waiting","at":"d8ae0227af1","seal":"554f15a03ea3dbe7","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":5,"on":"2026-12-25","what":"One scale of sizes and our own two-tone icons, by day and by night","why":"So every page looks like part of one app","seal":"1965b4d67ebd65b3","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":6,"on":"2026-12-25","what":"Serve customer pages for custom pieces, monthly work, and talent rosters; split doors/ and booking/ out of outside/; open hidden date picker via showPicker on click in Firefox; Single-column outside page cards on narrow phones; Pay by card on bills and deposits, and connect your own calendar; Add one-press CSAT rating submission and closed-case survey pages; How was it: nothing is sent before the customer presses the button","seal":"1d0211b53241e0a9","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":7,"on":"2026-12-26","what":"One sheet for public pages without a script: head, languages, an icon in the tab, a form; A page that says one thing fills the window","why":"The help centre and the jobs page look like one house","seal":"825f15b90c064d38"},
+    {"n":8,"on":"2026-12-26","what":"Twelve sections for landing pages, each laid out for a wide screen and a phone, without a script; Rows and corners follow the look a business picked: close, normal or open; sharp, soft or round; Sizes off the one scale; The address of a store has to be in the file","why":"put the landing pages of the UI Hub in as modules","seal":"6c52efb3743631b5"},
+    {"n":9,"on":"2026-12-26","what":"Use drawn portraits on shared pages.","why":"Show the same face inside and outside the workspace.","seal":"3e8e73df519235bc"},
+    {"n":10,"on":"2026-12-27","what":"Customers can request returns within the shop’s time limit and manage recurring bills, deliveries and monthly work using owner-enabled controls; Group the four controls in the existing phone layout.","seal":"8fdd355ee131cf2f"},
+    {"n":11,"on":"2026-12-27","what":"Require an owner to change shop search rules","why":"Keep public search settings under owner control","seal":"e539f95f31fb1838"},
+    {"n":12,"on":"2026-12-27","what":"Review stock limits, sell from our shelf first and ask about uncertain supplier stock","why":"Use the current free quantity and avoid taking payment on an unconfirmed promise","seal":"fc09733d57aa3f2d"},
+    {"n":13,"on":"2026-12-27","what":"Accept company gift inquiries with verified private attachments in Inbox","why":"A buyer can request a quote without a charge or stock reservation","seal":"4969807a4f29f51e"},
+    {"n":14,"on":"2026-12-27","what":"Review old shop addresses, apply close matches and export single-hop redirects","why":"Useful incoming links survive a move without sending shoppers to the home page","seal":"db01b5f45891d422"},
+    {"n":15,"on":"2026-12-27","what":"Show a signed product check and registration form on the public sticker page","why":"Verify the product without revealing private owner or sale details","seal":"bfdd417a177b3067"}
+  ]
+}

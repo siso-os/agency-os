@@ -1,0 +1,11 @@
+{
+  "id": "paper",
+  "name": "Morning paper",
+  "what": "Yesterday on one page to read, hear or print: the biggest thing, the figures, today, and one customer to ring.",
+  "door": ["boy.ts", "paper.tsx"],
+  "needs": ["agents", "base", "calendar", "calls", "checks", "fields", "files", "inbox", "money", "parts/art", "talk", "then", "time", "ui/i18n", "wins"],
+  "versions": [
+    {"n":1,"on":"2026-12-24","what":"The last working day as a front page","why":"A page that reads like a newspaper gets read","at":"d8ae0227af1","seal":"a9e6d5d3959dca99","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":2,"on":"2026-12-25","what":"One scale of sizes and our own two-tone icons, by day and by night; Brought the figures of the day into sight on a laptop; updated imports after module cuts","why":"So every page looks like part of one app","seal":"574f61f7dcb382a4","pictures":["desk-light","desk-dark","phone-light","phone-dark"]}
+  ]
+}

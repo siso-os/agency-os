@@ -1,0 +1,15 @@
+{
+  "name": "@siso-blocks/people",
+  "version": "0.2.1",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Block: People (everyone the host knows, the role map from base, and who may do what; lock and unlock). Server: src/server.ts; page: GET /b/people.",
+  "exports": {
+    ".": "./src/server.ts"
+  },
+  "dependencies": {
+    "@siso-blocks/host": "0.2.1",
+    "hono": "4.13.16"
+  }
+}

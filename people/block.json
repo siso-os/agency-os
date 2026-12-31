@@ -1,0 +1,56 @@
+{
+  "id": "people",
+  "name": "People",
+  "version": "0.2.1",
+  "replaces": [
+    "each block's own idea of who may do what, written into its code",
+    "asking the box's owner who can sign in and what they can open"
+  ],
+  "origin": {
+    "provenance": "../CREDITS.md",
+    "licences": "none: first-party code, no new dependency",
+    "lifted_from": "the role map in base (host/access.json) and the host contract's users(); drawn in the UI kit's side shell as atlas and spend draw it",
+    "not_taken": "no people table of its own: the host is the one list of people"
+  },
+  "decisions": {
+    "one_list": "the block keeps no people: it reads the host's users() and asks the host's can(); a lock goes through the host's setActive(), which ends the person's sessions",
+    "one_map": "who may do what comes from host.access (base's role map, loaded by the host); a host without it is asked capability by capability through can(), with base's list of capabilities",
+    "not_yourself": "a person cannot lock themselves out from this page",
+    "no_tenant": "the page names the host by its own setting; nothing here names a tenant"
+  },
+  "capabilities": {
+    "people.read": "the People page and its JSON: everyone the host knows, the roles, and what each may do",
+    "people.manage": "lock and unlock a person"
+  },
+  "host_contract": {
+    "uses": [
+      "user(c)",
+      "can(user, capability)"
+    ],
+    "optional": [
+      "access (the role map)",
+      "users()",
+      "setActive(id, active)",
+      "audit(user, action, detail)"
+    ],
+    "options": [
+      "kitDir, hostName, signInPath, homePath: the host words; each also reads an env var"
+    ]
+  },
+  "schema": null,
+  "migrations": null,
+  "server": "src/server.ts: createPeopleBlock(options) / peopleBlock → ServerBlock, the page at /b/people, JSON under /api/b/people/",
+  "web": "server-rendered: GET /b/people in the UI kit's side shell (packages/ui/kit, released as ui-kit), three tabs (people, who may do what, you); Lock and Unlock are plain forms (POST /b/people/<id>/lock|unlock, then back to the page). The host serves /b/* with a soft session and guards every POST's origin",
+  "services": [],
+  "env": [
+    "PEOPLE_KIT_DIR: the folder with the kit's siso.css and siso.js (default ../ui-kit in a release, packages/ui/kit in the monorepo)",
+    "PEOPLE_HOST_NAME: the name at the top of the page's nav (default Agency OS)",
+    "PEOPLE_MARK: the kit icon beside that name (default none)",
+    "PEOPLE_SIGN_IN_PATH: where a visitor without a session goes, with ?next= (default /sign-in)",
+    "PEOPLE_HOME_PATH: the host's home, the nav's first row (default /)"
+  ],
+  "ports": [],
+  "limits": {
+    "people": "every person the host lists is drawn, active first"
+  }
+}

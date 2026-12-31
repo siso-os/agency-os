@@ -1,0 +1,10 @@
+{
+  "id": "parts/stock",
+  "name": "Stock parts",
+  "what": "An amount, a batch, \"nearly gone\", choosing a warehouse, and a brand's mark.",
+  "door": ["catalogue.ts", "demos.tsx", "index.ts", "words.ts"],
+  "needs": ["parts/core", "parts/money", "ui/format"],
+  "versions": [
+    {"n":1,"on":"2026-12-23","what":"Five parts and the sums behind them","why":"So stock reads the same on every page","at":"c2721e9109e","seal":"155d4c5e9e18a82b"}
+  ]
+}

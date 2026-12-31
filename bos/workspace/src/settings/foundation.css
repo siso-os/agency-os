@@ -1,0 +1,13 @@
+@layer app {
+  .ws-foundation { line-height: 1.5; overflow-wrap: anywhere; }
+  .ws-foundation p, .ws-foundation small, .ws-foundation time { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+  .ws-foundation ul { margin: 8px 0 16px; padding: 0; list-style: none; }
+  .ws-foundation li, .ws-foundation summary { display: flex; gap: 12px; align-items: flex-start; padding: 16px 0; border-block-end: var(--hair); }
+  .ws-foundation strong, .ws-foundation summary { font-size: var(--sys-text-md); font-weight: var(--sys-weight-strong); }
+  .ws-foundation svg { flex: none; margin-block-start: 2px; inline-size: 20px; block-size: 20px; color: var(--sys-action-ink); }
+  .ws-foundation small { display: block; margin-block-start: 6px; }
+  .ws-foundation [role="alert"] { color: var(--sys-crit-ink); }
+  .ws-foundation summary { cursor: pointer; align-items: center; }
+  .ws-foundation summary::after { content: '+'; margin-inline-start: auto; }
+  .ws-foundation details[open] summary::after { content: '−'; }
+}

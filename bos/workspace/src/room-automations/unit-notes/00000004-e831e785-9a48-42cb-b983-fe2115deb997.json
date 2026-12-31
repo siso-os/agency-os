@@ -1,0 +1,1 @@
+{"on":"2026-12-31","what":"Check client visibility callback in spokenAfter before posting in someone's name","why":"Revoking client access without removing from chat room could still author an automated announcement","seal":"705dbae7626dbdfd","base":"00b933e58bb74c28","was":{"spoken.ts":"d89b2f28bec00bb63bdc8065c5a1150045f77fa96a90aee2264ccbda28028625"}}

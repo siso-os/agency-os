@@ -1,0 +1,1 @@
+{"on":"2026-12-27","what":"Import Orders List through orders/index.ts door","why":"Close cross-module internal import","seal":"e5369aa8b98cc5c9","repair":"d4192e481913dd07","base":"d4192e481913dd07","was":{"home.tsx":"1caa2c0d21ec3d9394b567bbaf47d4dfdec83f02554edca0a159c609a997263a"}}

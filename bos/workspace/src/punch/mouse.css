@@ -1,0 +1,8 @@
+.pc-mouse { position:relative; border-radius:50%; aspect-ratio:1; background:var(--sys-brass-rim); overflow:hidden; box-shadow:var(--sys-shadow-brass-rim); }
+.pc-mouse::before { content:''; position:absolute; inset:7%; border-radius: inherit; background:var(--sys-oak-inset) url('./dormouse.webp') center/cover; box-shadow:var(--sys-shadow-oak-recess); }
+.pc-machine[data-in] .pc-mouse::before { background-image:url('./awake.webp'); }
+.pc-mouse::after { content:''; position:absolute; width:8%; height:150%; top:-25%; right:22%; background:var(--sys-brass-grip); box-shadow:var(--sys-shadow-brass-grip); }
+.pc-machine:is([data-phase=feed],[data-phase=hit]) .pc-mouse::before { background-image:url('./awake.webp'); animation:pc-haul .32s both; }
+.pc-machine:is([data-phase=feed],[data-phase=hit]) .pc-mouse::after { animation:pc-pull .32s both; }
+@keyframes pc-haul { 40% { transform:rotate(13deg) translateY(-5%); } 80% { transform:rotate(-6deg) translateY(6%); } }
+@keyframes pc-pull { to { transform:translateY(16%); } }

@@ -1,0 +1,64 @@
+/* origin: siso build (x50-bank). The bank's shared look on @siso-blocks/ui's --sys roles only: the state frame, truncation,
+   the list window, and the reduced-motion rule every bank part obeys. */
+@layer kit {
+.bos { min-width: 0; color: var(--sys-ink); font-family: var(--sys-font-body); font-size: var(--sys-text-sm); }
+.bos :focus-visible:where(:not([data-own-page] *)) { outline: 2px solid var(--sys-focus); outline-offset: 2px; }
+.bos-num { font-variant-numeric: tabular-nums; }
+.bos-muted { color: var(--sys-ink-muted); }
+.bos-trunc { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: start; }
+.bos-trunc[data-lines="2"] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow-wrap: anywhere; }
+
+.bos-skel { display: grid; align-content: start; gap: 10px; padding-block: 12px; border-radius: var(--sys-radius-control); }
+.bos-skel > span { display: block; block-size: 12px; border-radius: 6px; background: var(--sys-surface-sunken); animation: bos-pulse 1.4s var(--sys-ease-standard) infinite; }
+.bos-skel > span:nth-child(1) { inline-size: 40%; }
+.bos-skel > span:nth-child(2) { inline-size: 85%; }
+.bos-skel > span:nth-child(3) { inline-size: 65%; }
+.bos-skel-inline { display: inline-block; vertical-align: middle; block-size: 22px; border-radius: var(--sys-radius-pill); background: var(--sys-surface-sunken); animation: bos-pulse 1.4s var(--sys-ease-standard) infinite; }
+@keyframes bos-pulse { 50% { opacity: 0.55; } }
+
+.bos-stale-wrap { display: grid; gap: 8px; min-width: 0; }
+.bos-stale { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--sys-warn-ink); font-size: var(--sys-text-xs); }
+.bos-inline-stale { display: inline-flex; align-items: center; gap: 4px; }
+.bos-inline-mark { display: inline-flex; color: var(--sys-warn-ink); }
+.bos-inline-state { display: inline-flex; align-items: center; gap: 4px; min-block-size: 22px; padding-inline: 8px; border-radius: var(--sys-radius-pill); background: var(--sys-surface-sunken); color: var(--sys-ink-muted); font-size: var(--sys-text-xs); white-space: nowrap; }
+.bos-inline-state[data-kind="error"] { background: var(--sys-crit-tint); color: var(--sys-crit-ink); }
+.bos-inline-state[data-kind="offline"] { background: var(--sys-warn-tint); color: var(--sys-warn-ink); }
+.bos-inline-retry { display: inline-grid; place-items: center; inline-size: 24px; block-size: 24px; margin-inline-end: -6px; border: 0; border-radius: var(--sys-radius-pill); background: transparent; color: inherit; cursor: pointer; }
+.bos-inline-retry:hover { background: var(--sys-surface-hover); }
+
+.bos-more { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding-block: 8px; }
+.bos-more-count { color: var(--sys-ink-muted); font-size: var(--sys-text-xs); font-variant-numeric: tabular-nums; }
+
+/* Shared row and chip shapes. */
+.bos-chip { display: inline-flex; align-items: center; gap: 6px; max-inline-size: 100%; min-block-size: 24px; padding-inline: 8px; border: 1px solid var(--sys-line); border-radius: var(--sys-radius-pill); background: var(--sys-surface); font-size: var(--sys-text-xs); white-space: nowrap; vertical-align: middle; }
+.bos-chip[data-tone="ok"] { border-color: var(--sys-ok-line); background: var(--sys-ok-tint); color: var(--sys-ok-ink); }
+.bos-chip[data-tone="warn"] { border-color: var(--sys-warn-line); background: var(--sys-warn-tint); color: var(--sys-warn-ink); }
+.bos-chip[data-tone="crit"] { border-color: var(--sys-crit-line); background: var(--sys-crit-tint); color: var(--sys-crit-ink); }
+.bos-chip[data-tone="info"] { border-color: var(--sys-info-line); background: var(--sys-info-tint); color: var(--sys-info-ink); }
+.bos-chip[data-tone="money"] { border-color: var(--sys-money-line); background: var(--sys-money-tint); color: var(--sys-money-ink); }
+.bos-chip[data-tone="quiet"] { color: var(--sys-ink-muted); }
+.bos-panel { display: grid; gap: 12px; min-width: 0; padding: 16px; border: 1px solid var(--sys-line); border-radius: var(--sys-radius-panel); background: var(--sys-surface); }
+.bos-panel.bos-flat { padding: 0; border: 0; border-radius: 0; background: transparent; }
+.bos-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; min-width: 0; }
+.bos-title { margin: 0; min-width: 0; font-size: var(--sys-text-md); font-weight: 600; }
+.bos-sub { margin: 0; color: var(--sys-ink-muted); font-size: var(--sys-text-xs); }
+.bos-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.bos-list { display: grid; margin: 0; padding: 0; list-style: none; min-width: 0; }
+.bos-list > li { min-width: 0; border-block-end: 1px solid var(--sys-line-faint); }
+.bos-bar { position: relative; block-size: 8px; overflow: hidden; border-radius: var(--sys-radius-pill); background: var(--sys-surface-sunken); }
+.bos-bar > span { position: absolute; inset-block: 0; inset-inline-start: 0; border-radius: inherit; background: var(--sys-action); transition: inline-size var(--sys-dur-base) var(--sys-ease-out); }
+
+/* Tables inside bank parts. */
+.bos-table { inline-size: 100%; border-collapse: collapse; font-size: var(--sys-text-sm); table-layout: auto; }
+.bos-table th, .bos-table td { padding: 8px; border-block-end: 1px solid var(--sys-line-faint); text-align: start; vertical-align: middle; }
+.bos-table thead th { color: var(--sys-ink-muted); font-size: var(--sys-text-xs); font-weight: 500; }
+.bos-table tbody th { font-weight: 500; max-inline-size: 28ch; }
+.bos-table tbody th .bos-chip { margin-inline-start: 6px; }
+.bos-table [data-num] { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bos-table tr[data-current] { background: var(--sys-action-tint); }
+
+
+@media (prefers-reduced-motion: reduce) {
+  .bos, .bos *, .bos-skel > span, .bos-skel-inline { animation: none !important; transition: none !important; }
+}
+}

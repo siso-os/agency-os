@@ -1,0 +1,7 @@
+/* origin: siso build. A setting said as a sentence: its words can be pressed, and a mark never starts a line. */
+@layer app {
+  .ws-says { max-inline-size: 62ch; margin: 0; color: var(--sys-ink); font: var(--sys-weight-body) var(--sys-text-lg)/2.15 var(--sys-font-body); text-wrap: pretty; } .ws-says .ws-fill { font-size: var(--sys-text-lg) !important; }
+  .ws-says[data-small] { font-size: var(--sys-text-md); } .ws-says[data-small] .ws-fill { font-size: var(--sys-text-md) !important; }
+  .ws-says-end { white-space: nowrap; } .ws-says-end .ws-fill { white-space: normal; }
+  .ws-day-fill { display: grid; gap: 6px; padding: 10px; } .ws-day-fill > small { padding-inline: 8px; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+}

@@ -1,0 +1,10 @@
+{
+  "id": "pos-hardware",
+  "name": "POS hardware & shift reconciliation",
+  "what": "58mm/80mm ESC/POS Vietnamese thermal receipt printer driver, guarded RJ-11 cash drawer kick, EMVCo VietQR till display model, and BigInt POS shift and marketplace payout reconciliation",
+  "door": ["index.ts"],
+  "needs": ["base"],
+  "versions": [
+
+  ]
+}

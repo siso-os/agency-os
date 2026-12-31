@@ -1,0 +1,37 @@
+/* origin: siso build. Each resource keeps its next opening beside its name. */
+@layer app {
+.ws-reserve .ws-head, .ws-reserve-tools, .ws-reserve-edit footer { display:flex; align-items:center; flex-wrap:wrap; gap:12px; justify-content:space-between }
+.ws-reserve dl { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-block:20px; padding:18px 20px; background:var(--sys-surface-sunken); border-radius: var(--sys-radius-panel) }
+.ws-reserve :is(dt,small),.ws-reserve-tools label,.ws-reserve-edit label { color:var(--sys-ink-muted); font-size:var(--sys-text-sm) }
+.ws-reserve dd { font: var(--sys-weight-display) var(--sys-text-3xl)/1.2 var(--sys-font-display); margin:0 }
+.ws-reserve-tools { justify-content:flex-start; align-items:end; margin-block:16px }
+.ws-reserve-tools small { align-self:center; margin-inline-start:auto }
+.ws-reserve-tools label, .ws-reserve-edit label { display:grid; gap:5px; min-inline-size:0 }
+.ws-reserve-grid { overflow:auto; margin-block:18px }
+.ws-reserve-grid table { inline-size:100%; border-collapse:separate; border-spacing:3px; font-size:var(--sys-text-xs); font-variant-numeric:tabular-nums }
+.ws-reserve-grid th:first-child { text-align:start; max-inline-size:160px; overflow-wrap:anywhere }
+.ws-reserve-grid td { text-align:center; min-inline-size:22px; height:28px; border-radius: var(--sys-radius-chip) }
+.ws-reserve article,.ws-reserve-row { display:grid; align-items:center; gap:14px; grid-template-columns:minmax(150px,1fr) minmax(110px,.7fr) 1.6fr auto; padding:16px 0; border-block-start:var(--hair); overflow-wrap:anywhere }
+.ws-reserve strong,.ws-reserve-gaps { display:flex; align-items:center; flex-wrap:wrap; gap:8px }
+.ws-reserve article>span { color:var(--sys-ok-ink); font-size:var(--sys-text-sm) }
+.ws-reserve [data-busy] { color:var(--sys-ink-muted) }
+.ws-reserve-gaps button { padding:6px 11px; border-radius: var(--sys-radius-chip); background:var(--sys-action-tint); color:var(--sys-action-ink); font-variant-numeric:tabular-nums; min-block-size:34px }
+.ws-reserve h2 { margin-block:24px 12px; font: var(--sys-weight-display) var(--sys-text-xl)/1.2 var(--sys-font-display) }
+.ws-reserve-row { inline-size:100%; text-align:start; grid-template-columns:110px 1.5fr 1fr 1fr; background:none; color:inherit; border:0; border-block-start:var(--hair) }
+.ws-reserve-row:hover { background:var(--sys-surface-hover) }
+.ws-reserve-edit, .ws-reserve-edit fieldset { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; min-inline-size:0 }
+.ws-reserve-edit { max-block-size:80dvh; overflow:auto; padding:3px }
+.ws-reserve-edit :is(h2,fieldset,p,footer,button[type=submit]) { grid-column:1/-1 }
+.ws-reserve-edit :is(input,select) { inline-size:100%; min-inline-size:0; align-self:end }
+.ws-reserve-edit [role=alert] { color:var(--sys-crit-ink) }
+@media(max-width:720px){
+  .ws-reserve-grid { display:none }
+  .ws-reserve dl,.ws-reserve-row { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .ws-reserve article { grid-template-columns:1fr auto; gap:8px }
+  .ws-reserve article>span { grid-row:2 }
+  .ws-reserve article>.ws-quiet { grid-column:2; grid-row:1 }
+  .ws-reserve-gaps { grid-column:1/-1; grid-row:3 }
+  .ws-reserve-tools label { max-inline-size:48% }
+  .ws-reserve-tools .ws-box { max-inline-size:100%; min-inline-size:0 }
+}
+}

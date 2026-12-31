@@ -1,0 +1,13 @@
+{
+  "id": "studio",
+  "name": "Studio",
+  "what": "Take films and pictures from idea through review links to finished posts",
+  "door": ["edit-types.ts"],
+  "needs": ["base", "calendar", "doors", "files", "home", "parts/desk", "ui/button", "ui/date", "ui/field", "ui/format", "ui/i18n", "ui/input", "ui/kbd", "ui/segmented-control", "ui/switch", "ui/tabs", "ui/toast"],
+  "versions": [
+    {"n":1,"on":"2026-12-25","what":"Take films and pictures from idea through review links to finished posts; updated imports after module cuts; One calm page for what is not here, 44 px phone stage tabs with fade, and 768 px single-row fit; The icon beside the page's name is gone","seal":"561c2ecce07cf784","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":2,"on":"2026-12-27","what":"Use shared upload queue in Studio with 429 Retry-After waiting, reload hold, and per-file retry","why":"Share one resilient uploader across the workspace","seal":"1ebbf364a2333e4a"},
+    {"n":3,"on":"2026-12-27","what":"Enforce active consent before moving a clip to ready or out","why":"Prevent publishing clips with withdrawn or expired consent","seal":"b1b7ef2b7d1ec3cb"},
+    {"n":4,"on":"2026-12-27","what":"Join pre-publish copy checks, 4-channel copy builder, 6-shelf media matrix, consent vault and staff triage desk","seal":"4cabdbac71ed2561"}
+  ]
+}

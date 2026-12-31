@@ -1,0 +1,27 @@
+/* origin: siso build. Ctrl+P on any screen prints the screen's own content: no menu, no bar, no tools, every row on the page and
+   not only those that fit the window, the table's head again on each sheet, black on white in both themes (the dark palette
+   is for screens only: desk.css). An open drawer prints alone. A document with its own layout (an invoice, a label) is not
+   printed from here. Unlayered: it must win over the frame's utilities. */
+@page { margin: 12mm; }
+@media print {
+  html, body, #root { height: auto; overflow: visible; background: none; }
+  :is([data-dk-shell], [data-slot="sidebar-gap"], .dk-help, .kit-tabbar, .dk-tools, .kit-toolbar, .desk-dtf, .dk-bar-end, .dk-bar-slot-actions, [data-sidebar="trigger"], .ds-pickbar,
+    .ds-foot-go, .ds-sheet-foot, .ds-sheet-x, .dw-close, .ds-ld-foot, [data-more-menu], [data-filter-menu], [role="tablist"], .kit-segmented, nav:not(.dk-bar-where):has(> [aria-current="page"]),
+    [data-toast], .ds-notices-more) { display: none !important; }
+  .dk-bar { position: static; min-height: 0; padding: 0 0 8px; border: 0; }
+  /* The window's frame opens up: what scrolled inside it runs on over the sheets. */
+  :is(.h-svh, [data-shell-scroll], [data-shell-page], .dk-page, .dk-split > *, .kit-dt-scroll, .ds-ld-pane, .ds-ld-body, .ds-rows) { position: static !important; height: auto !important; max-height: none !important; overflow: visible !important; }
+  .dk-page { padding: 0; }
+  .kit-dt-table { font-size: 11px; }
+  .kit-dt-table th { position: static; height: auto; padding: 4px 6px; }
+  .kit-dt-table td { height: auto; padding: 4px 6px; white-space: normal; }
+  thead { display: table-header-group; }
+  tr, .ds-rows > li, .kit-widget { break-inside: avoid; }
+  /* A drawer or a sheet on top: that is what the person is looking at. It alone is printed, over the whole width. The page is
+     named by its id too, or a rule of the app that opens the page's frame for paper would bring it back. */
+  body:has(> dialog[open]) > :is(#root, :not(dialog[open])) { display: none !important; }
+  dialog[open] { position: absolute !important; inset: 0 !important; width: 100% !important; max-width: none !important; height: max-content !important; max-height: none !important; overflow: visible !important; border: 0; border-radius: 0; box-shadow: none; transform: none; translate: none; }
+  dialog[open]::backdrop { display: none; }
+  dialog[open] > * { height: auto !important; max-height: none !important; overflow: visible !important; }
+  :is(.ds-sheet-panel, .dw-panel, .ds-sheet-body, .dw-body) { display: block !important; height: auto !important; max-height: none !important; overflow: visible !important; }
+}

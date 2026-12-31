@@ -1,0 +1,8 @@
+/* origin: siso build. What is set off between three: each side now and after, and what was written before. */
+@layer app {
+  .ws-three p { margin: 0; color: var(--sys-ink-muted); } .ws-three [role='alert'] { color: var(--sys-crit-ink); } .ws-three .ws-three-most { margin-block-start: 8px; font-size: var(--sys-text-sm); }
+  .ws-three-sides { display: grid; gap: 14px; margin: 0; padding-block: 14px; border-block: 1px solid var(--sys-line); } .ws-three-sides dt { margin-block-end: 4px; font-size: var(--sys-text-sm); color: var(--sys-ink-muted); overflow-wrap: anywhere; }
+  .ws-three-sides dd { display: grid; grid-template-columns: minmax(0, 1fr) 18px minmax(0, 1fr); align-items: end; gap: 12px; margin: 0; font-variant-numeric: tabular-nums; } .ws-three-sides dd > svg { inline-size: 18px; block-size: 18px; color: var(--sys-ink-muted); } .ws-three-sides small { display: block; font-weight: var(--sys-weight-body); font-size: var(--sys-text-xs); color: var(--sys-ink-muted); }
+  .ws-three-all { display: grid; gap: 16px; margin: 0; padding: 18px 0 0; border-block-start: 1px solid var(--sys-line); list-style: none; } .ws-three-all li { display: grid; gap: 6px; } .ws-three-all li > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; } .ws-three-acts { align-items: center; } .ws-three-acts:empty { display: none; } .ws-three-all form input { min-block-size: 44px; }
+  .ws-three-all b { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; } .ws-three-all a { color: inherit; } .ws-three-all strong { font-variant-numeric: tabular-nums; } .ws-three-all small { color: var(--sys-ink-muted); overflow-wrap: anywhere; }
+}

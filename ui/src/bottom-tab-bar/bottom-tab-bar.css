@@ -1,0 +1,82 @@
+/* uihub: siso:bottom-tab-bar. The flow box includes the space below the two floating surfaces. */
+@layer kit {
+  .kit-tabbar {
+    --edge: clamp(12px, 4vw, 22px); --gap: 0px; --way: 1;
+    --pad: calc(var(--edge) + 6px);
+    --slot: max(44px, min(19cqi, (100cqi - 132px) / max(1, var(--others))));
+    --shell: light-dark(var(--sys-surface), color-mix(in oklab, var(--sys-surface) 91%, var(--sys-ink)));
+    --depth: inset 0 1px color-mix(in oklab, white 28%, transparent), 0 0 0 1px color-mix(in oklab, var(--sys-ink) 9%, transparent), 0 2px 4px -2px color-mix(in oklab, black 16%, transparent), 0 6px 14px -5px color-mix(in oklab, black 16%, transparent);
+    position: fixed; inset-inline: 0; bottom: 0; z-index: 40; box-sizing: border-box; container-type: inline-size;
+    display: flex; align-items: center; min-height: 80px;
+    padding: 15px var(--pad) calc(21px + env(safe-area-inset-bottom)) var(--pad);
+    padding-inline-end: calc(var(--pad) + var(--gap)); background: var(--sys-surface);
+  }
+  .kit-tabbar:dir(rtl) { --way: -1; }
+  .kit-tabbar[data-split] { --gap: 66px; }
+  .kit-tabbar::before, .kit-tabbar::after { content: ''; position: absolute; border-radius: 99px; }
+  .kit-tabbar::before { inset-inline: var(--edge) calc(var(--edge) + var(--gap)); top: 9px; height: 56px; background: var(--shell); box-shadow: var(--depth); }
+  .kit-tabbar::after {
+    top: 15px; inset-inline-start: var(--pad); height: 44px; width: calc(100cqi - var(--others) * var(--slot)); background: var(--sys-action-tint);
+    translate: calc(var(--current) * var(--way) * var(--slot)) 0; transition: translate 220ms cubic-bezier(.22,.85,.32,1.12), opacity 150ms;
+    pointer-events: none;
+  }
+  .kit-tabbar:not([data-selected])::after { opacity: 0; }
+  .kit-tabbar-item {
+    position: relative; z-index: 1; flex: 0 0 var(--slot); display: flex; align-items: center; justify-content: center; gap: 7px;
+    min-width: 44px; min-height: 44px; box-sizing: border-box; padding: 0 5px; border-radius: 99px; border: 0; background: none;
+    color: var(--sys-ink-muted); font: 650 14px/16px var(--sys-font-body);
+    text-decoration: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-touch-callout: none;
+  }
+  .kit-tabbar-item:focus-visible { outline: 2px solid var(--sys-focus); outline-offset: -2px; }
+  .kit-tabbar[data-selected] [aria-current], .kit-tabbar:not([data-selected]) .kit-tabbar-item { flex: 1; color: var(--sys-ink); }
+  .kit-tabbar .kit-tabbar-item[data-detached] { position: absolute; inset-inline-end: var(--edge); top: 9px; width: 56px; height: 56px; background: var(--sys-action); color: var(--sys-ink-on-action); box-shadow: var(--depth); }
+  .kit-tabbar-item[aria-pressed=true] { outline: 2px solid var(--sys-action); outline-offset: 3px; }
+  .kit-tabbar-icon { position: relative; display: grid; place-items: center; flex: none; transition: transform 160ms; }
+  .kit-tabbar-icon > svg { width: 22px; height: 22px; }
+  .kit-tabbar-item:active .kit-tabbar-icon { transform: scale(.91); }
+  .kit-tabbar-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .kit-tabbar[data-selected] [aria-current] .kit-tabbar-label { white-space: nowrap; }
+  .kit-tabbar-item:not([aria-current]), .kit-tabbar:not([data-selected]) .kit-tabbar-item {
+    .kit-tabbar-label { position: absolute; bottom: 100%; max-width: 50vw; width: max-content; padding: 6px 10px; border-radius: 12px; background: var(--sys-ink); color: var(--sys-canvas); opacity: 0; pointer-events: none; }
+    &:is(:active,:focus-visible) .kit-tabbar-label { opacity: 1; transition: opacity 120ms 350ms; }
+  }
+  .kit-tabbar-item:first-child .kit-tabbar-label { inset-inline-start: 0; }
+  .kit-tabbar-item:is(:last-child,[data-detached]) .kit-tabbar-label { inset-inline-end: 0; }
+  .kit-tabbar-badge {
+    position: absolute; top: -8px; inset-inline-start: 12px; min-width: 17px; height: 17px; padding-inline: 4px; box-sizing: border-box;
+    box-shadow: 0 0 0 2px var(--shell); border-radius: 99px; background: var(--sys-action); color: var(--sys-ink-on-action);
+    font: 650 11px/17px var(--sys-font-body); text-align: center; font-variant-numeric: tabular-nums;
+  }
+  .kit-tabbar-icon:has(.kit-tabbar-badge) { display: flex; align-items: center; }
+  .kit-tabbar-icon .kit-tabbar-badge { position: static; flex: none; margin-inline-start: -3px; translate: 0 -10px; box-shadow: 0 0 0 1.5px var(--shell); }
+  .kit-tabbar-item[aria-current] { gap: 4px; padding-inline: 3px; }
+  .kit-tabbar-item[aria-current] .kit-tabbar-badge { box-shadow: 0 0 0 1.5px var(--sys-action-tint); }
+  .kit-tabbar-item[aria-current]:has(.kit-tabbar-badge) .kit-tabbar-label { font-size: 12px; }
+  .kit-tabbar-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @container (width < 253px) {
+    .kit-tabbar-item[aria-current] { gap: 2px; padding-inline: 2px; }
+    .kit-tabbar-item[aria-current] .kit-tabbar-label, .kit-tabbar-item[aria-current]:has(.kit-tabbar-badge) .kit-tabbar-label { font-size: 11px; }
+  }
+  @media (max-width: 350px) {
+    .kit-tabbar-icon .kit-tabbar-badge { font-size: 10px; padding-inline: 2px; }
+    .kit-tabbar { --edge: 6px; }
+    .kit-tabbar[data-split] { --gap: 62px; }
+  }
+  @media (max-width: 320px) {
+    .kit-tabbar-item[aria-current] .kit-tabbar-label[data-short] { font-size: 0; }
+    .kit-tabbar-item[aria-current] .kit-tabbar-label[data-short]::after { content: attr(data-short) / ''; font-size: 11px; }
+  }
+  :root:has(.kit-tabbar[data-placement="fixed"]) {
+    --kit-tabbar-top: calc(80px + env(safe-area-inset-bottom));
+    --kit-tabbar-offset: calc(var(--kit-tabbar-top) + 8px);
+  }
+  @media (min-width: 768px) {
+    .kit-tabbar[data-placement="fixed"] { display: none; }
+    :root:has(.kit-tabbar[data-placement="fixed"]) { --kit-tabbar-top: 0px; --kit-tabbar-offset: 0px; }
+  }
+  .kit-tabbar[data-placement="inline"] { position: relative; inset: auto; z-index: auto; }
+  @media (prefers-reduced-motion: reduce) {
+    .kit-tabbar::after, .kit-tabbar-icon, .kit-tabbar .kit-tabbar-label { transition: none !important; }
+    .kit-tabbar-item:active .kit-tabbar-icon { transform: none; }
+  }
+}

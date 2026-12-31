@@ -1,0 +1,48 @@
+/* origin: siso build. Keep health distinct from the stage colour inherited from a board lane. */
+@layer app {
+  .pu-line, .pu-health, .pu-head, .pu-meta, .pu-actions, .pu-editor fieldset { display: flex; align-items: center; gap: 8px; min-inline-size: 0; }
+  .pu-line, .pu-update, .pu-editor { font-size: var(--sys-text-sm); line-height: 1.45; overflow-wrap: anywhere; color: var(--sys-ink-muted); }
+  .pu-line { margin-block-start: 8px; gap: 5px; }
+  .pu-line > span[dir] { flex: 1; min-inline-size: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--sys-ink); }
+  .pu-line time { margin-inline-start: auto; }
+  .pu-health { flex: none; max-inline-size: 100%; gap: 5px; font-weight: var(--sys-weight-display); color: var(--ci); background: var(--ct); border-radius: var(--sys-radius-control); padding: 3px 7px; }
+  .pu-health svg { flex: none; inline-size: 16px; block-size: 16px; }
+  .pu-line .pu-health { flex-shrink: 1; background: none; color: var(--sys-ink); padding: 0; }
+  .pu-line .pu-health svg { color: var(--c); }
+  .pu-update { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 7px 12px; margin-block: 14px 20px; padding-block: 11px; border-block: 1px solid var(--sys-line); }
+  .pu-update > * { min-inline-size: 0; grid-column: 1 / -1; }
+  .pu-head, .pu-meta, .pu-actions, .pu-editor fieldset { flex-wrap: wrap; }
+  .pu-head { justify-content: space-between; color: var(--sys-ink); }
+  .pu-update > .pu-head { grid-column: 1; grid-row: 1; justify-content: flex-start; }
+  .pu-update > .pu-actions:not(:has(.pu-editor)) { grid-column: 2; grid-row: 1; justify-content: flex-end; }
+  .pu-meta time { font-variant-numeric: tabular-nums; }
+  .pu-meta time::before { content: '·'; margin-inline-end: 8px; }
+  .pu-update > p, .pu-update .bos-tfeed-body { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--sys-ink); font-size: var(--sys-text-md); }
+  .pu-update > [role=status]:empty, .pu-actions:empty { display: none; }
+  .pu-update .pu-add { color: var(--sys-action-ink); }
+  .pu-editor { inline-size: 100%; min-inline-size: 0; display: grid; gap: 10px; }
+  .pu-editor fieldset { padding: 0; margin: 0; border: 0; }
+  .pu-editor label { position: relative; display: flex; align-items: center; min-block-size: 34px; cursor: pointer; }
+  .pu-editor input[type=radio] { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; opacity: 0; cursor: pointer; margin: 0; }
+  .pu-editor .pu-health { padding: 6px 10px; background: var(--sys-surface); color: var(--sys-ink); box-shadow: inset 0 0 0 1px var(--sys-line-strong); }
+  .pu-editor .pu-health svg { color: var(--c); }
+  .pu-editor input:checked + .pu-health { background: var(--ct); color: var(--ci); box-shadow: inset 0 0 0 2px var(--c); }
+  .pu-editor input:focus-visible + .pu-health { outline: 2px solid var(--sys-action-mark); outline-offset: 2px; }
+  .pu-editor .bos-composer textarea { min-block-size: 58px; font-size: 16px; }
+  .pu-editor .bos-composer-send { color: var(--sys-ink-on-action); font-weight: var(--sys-weight-display); }
+  .pu-editor .bos-composer:focus-within textarea:focus { outline: none; }
+  .pu-editor [role=alert] { color: var(--sys-crit-ink); }
+  .pu-editor .bos-composer-bar { flex-wrap: wrap; gap: 6px; }
+  @media (max-width: 520px) {
+    .pu-update:has(.pu-meta, .bos-tfeed) { display: flex; flex-direction: column; align-items: stretch; gap: 5px; }
+    .pu-update:has(.pu-meta, .bos-tfeed) > :is(.pu-head, .pu-actions) { justify-content: space-between; }
+    .pu-editor fieldset { display: grid; grid-template-columns: 1fr; gap: 5px; }
+    .pu-editor label, .pu-editor .pu-health, .pu-editor button, .pu-update button { min-block-size: 44px; }
+    .pu-editor .pu-health { inline-size: 100%; box-sizing: border-box; }
+    .pu-update .ws-quiet { white-space: normal; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .pu-editor, .pu-update > p { animation: pu-arrive 160ms ease-out; }
+    @keyframes pu-arrive { from { opacity: 0; transform: translateY(4px); } }
+  }
+}

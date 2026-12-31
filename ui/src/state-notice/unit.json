@@ -1,0 +1,10 @@
+{
+  "id": "ui/state-notice",
+  "name": "State notice",
+  "what": "Says why there is nothing to see (empty, no match, broken, offline, not allowed, old) and what to do.",
+  "door": ["state-notice.tsx"],
+  "needs": ["ui/i18n"],
+  "versions": [
+    {"n":1,"on":"2026-11-15","what":"Why there is nothing, and what to do","at":"825de25b171","seal":"7ebc8a16629c4b1b"}
+  ]
+}

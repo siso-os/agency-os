@@ -1,0 +1,11 @@
+{
+  "id": "evening",
+  "name": "Evenings live",
+  "what": "Selling in a live video: comments become claims, first come first served, with one order for each buyer.",
+  "door": ["live.tsx", "look.ts", "may.ts", "pay-page.ts", "take.ts"],
+  "needs": ["base", "customers", "docs", "doors", "marketing", "order-rules", "orders", "parts/desk", "parts/hooks", "parts/money", "parts/shop", "shop", "stock", "till", "ui/button", "ui/field", "ui/format", "ui/input", "ui/status-badge", "ui/switch", "ui/textarea", "ui/toast"],
+  "versions": [
+    {"n":1,"on":"2026-12-25","what":"Comments turn into claims, one order and one message for each buyer","why":"So the first to write gets it, and nobody has to write it down by hand","at":"2ef10e95dea","seal":"9c8f4ef6c29b617b","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":2,"on":"2026-12-25","what":"A closed evening ends on a drawing, and a goal reached is seen; updated imports after module cuts; Shared NotHere state on missing evening record","why":"To feel that it is done","seal":"1be2c6ae2d44762a","pictures":["desk-light","desk-dark","phone-light","phone-dark"]}
+  ]
+}

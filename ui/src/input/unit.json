@@ -1,0 +1,10 @@
+{
+  "id": "ui/input",
+  "name": "Text box",
+  "what": "A text box.",
+  "door": ["input.tsx", "room.tsx"],
+  "needs": ["ui/field", "ui/i18n", "ui/tooltip"],
+  "versions": [
+    {"n":1,"on":"2026-11-15","what":"One line to type in","seal":"23bc995b73e56864"}
+  ]
+}

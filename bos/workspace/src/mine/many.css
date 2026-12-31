@@ -1,0 +1,10 @@
+@layer app {
+  .ws-many-move { display: inline-flex; align-items: center; gap: 6px; margin-inline-start: auto; min-block-size: 36px; font: var(--sys-weight-medium) var(--sys-text-sm)/1 var(--sys-font-body); color: var(--sys-action-mark); }
+  .ws-many-move svg { inline-size: 16px; block-size: 16px; }
+  h2 > .ws-picking { margin-inline-start: auto; min-block-size: 36px; padding-inline-end: 0; }
+  .ws-many-row { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: 13px; flex: 1; min-block-size: 44px; cursor: pointer; }
+  .ws-many-row > input { inline-size: 22px; block-size: 22px; margin: 0; accent-color: var(--sys-action); }
+  .ws-many-row > b { font-weight: var(--sys-weight-medium); overflow-wrap: anywhere; }
+  .ws-many-row > small { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+  li[data-picked] { background: var(--sys-action-tint); border-radius: var(--sys-radius-field); }
+}

@@ -1,0 +1,16 @@
+{
+  "id": "own",
+  "name": "Own blocks",
+  "what": "Room for screens a business wrote itself or had already, beside ours, which an update never touches.",
+  "door": ["block.ts", "find.ts", "look.ts", "places-bar.tsx", "sdk.ts", "stay.tsx", "way-out.tsx"],
+  "needs": ["base", "goods-stalls", "hands", "inbox", "keys", "money", "parts/ui", "roles", "ui/i18n", "wires"],
+  "versions": [
+    {"n":1,"on":"2026-12-24","what":"A folder for blocks of its own","why":"A business is never quite like another","at":"c12345b7026","seal":"5b5f3df55e9e2d86"},
+    {"n":2,"on":"2026-12-24","what":"An app with its own screens moves in as it is","why":"Nobody rewrites what works","at":"fb9294c4838","seal":"cf1fcff12532317e"},
+    {"n":3,"on":"2026-12-24","what":"A whole running app stands inside, each screen with an address","why":"So it can be moved over one screen at a time","seal":"0692553cde546756"},
+    {"n":4,"on":"2026-12-25","what":"Show connected apps in house style and keep demo stand ins out of installs; Shared NotHere state on missing stay record; A page that is off says so in plain words, to people and to agents.","why":"So every new business does not ship demo stand ins","seal":"8e76201fdac9c834"},
+    {"n":5,"on":"2026-12-26","what":"Offer ten default agency destinations","why":"Keep extra pages opt-in","seal":"b032128e647abca9"},
+    {"n":6,"on":"2026-12-27","what":"Discover kit Library block at library/block.tsx alongside connect/ and own/","why":"Keep kit-owned Library code out of own/ while letting own/library override it","seal":"10da798678be3a3c"},
+    {"n":7,"on":"2026-12-27","what":"An app that brings its own menu, logo, search and bell can say ownFrame: Agency OS then shows one slim row for switching places and nothing twice; The slim row's sizes are on the one scale","why":"one scale for all sizes","seal":"c1f9e5b8562c160b"}
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "goods-stalls",
+  "name": "Goods stalls",
+  "what": "Marketplace listings, stalls, and rival prices",
+  "door": ["others.ts", "others.tsx", "places.tsx", "stalls.ts", "stalls.tsx"],
+  "needs": ["base", "calls", "doors", "goods", "goods-prices", "money", "parts/desk", "parts/forms", "parts/hooks", "parts/money", "prices", "shop-desk", "store", "supply", "ui/button", "ui/field", "ui/format", "ui/input", "ui/state-notice", "ui/switch", "ui/toast", "ui/toolbar"],
+  "versions": [
+    {"n":1,"on":"2026-12-25","what":"Marketplace listings, stalls, and rival prices; updated imports after module cuts; Rows and corners follow the look a business picked: close, normal or open; sharp, soft or round","seal":"2f8c9780344d42cd"},
+    {"n":2,"on":"2026-12-27","what":"Explain excluded prices, rank and undercuts in the rival view","why":"Keep comparisons current when a listing changes","seal":"07d04b64b0c7fa46"},
+    {"n":3,"on":"2026-12-27","what":"Show fresh alerts with the rival comparison and expose review limits","why":"Let owners adjust thresholds and check stale prices","seal":"402c149e0f142ad2"},
+    {"n":4,"on":"2026-12-27","what":"Review outbound price and stock changes, pause between rows and test one price while paused; Report channel cost status, ask before listing below cost, and guard feed CSV cells","why":"Catch below-cost channel listings without blocking unknown cost and keep signed numbers safe in CSV feeds","seal":"b0046c0bf7f872df"}
+  ]
+}

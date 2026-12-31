@@ -1,0 +1,1 @@
+{"on":"2026-12-27","what":"Format FxAmount converted value in baseCurrency when it differs from region currency","why":"So EUR/USD base conversions do not display as VND dong","seal":"30084007f9f9873a","base":"58428114b0732110","was":{"fx-amount.tsx":"6575b317dd54da332acbfa1660848be42db3f62c390301a7de3b76906b42a84e"}}

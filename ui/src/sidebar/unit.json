@@ -1,0 +1,10 @@
+{
+  "id": "ui/sidebar",
+  "name": "Side bar",
+  "what": "The pieces of a side bar. OsFrame is the whole frame already put together.",
+  "door": ["sidebar.tsx"],
+  "needs": ["ui/button", "ui/i18n", "ui/input", "ui/separator", "ui/sheet", "ui/skeleton", "ui/tooltip"],
+  "versions": [
+    {"n":1,"on":"2026-11-15","what":"A side bar that folds, and slides in on a phone","at":"6ee5886f85b","seal":"9d5bf7b685b18f8a"}
+  ]
+}

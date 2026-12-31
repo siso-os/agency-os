@@ -1,0 +1,10 @@
+{
+  "id": "ui/badge",
+  "name": "Badge",
+  "what": "A short word in a pill. For how a record stands use StatusBadge.",
+  "door": ["badge.tsx"],
+  "needs": [],
+  "versions": [
+    {"n":1,"on":"2026-11-15","what":"A short word in a pill","seal":"fdf5862fc2ca6632"}
+  ]
+}

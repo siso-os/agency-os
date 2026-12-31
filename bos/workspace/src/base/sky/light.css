@@ -1,0 +1,20 @@
+/* origin: siso build. The light of the hour where there is no painting: Home's head while it waits, and over a client's own picture. */
+@layer app {
+  /* Written as strong as this on purpose: the plain page that waits has a grey head of its own, and it is read later. */
+  .ws .ws-first-light, .ws-ground.ws-lake[data-photo] {
+    --h-dark: var(--h-deep, #0a1838); --h-sky: var(--h-top, #0a1838);
+    background: linear-gradient(90deg in oklab, var(--h-dark) 14%, transparent 96%), linear-gradient(var(--h-sky), var(--h-low, #0a1838) 66%, var(--h-dark));
+  }
+  /* On a phone the sky goes right across, as in the painting: deep at the top, lightest over the hills. A dark side would end in an edge. */
+  @media (max-width: 520px) {
+    .ws .ws-first-light, .ws-ground.ws-lake[data-photo] { background: linear-gradient(in oklab, color-mix(in oklab, var(--h-sky) 60%, var(--h-dark)), color-mix(in oklab, var(--h-low, #0a1838) 40%, var(--h-sky)) 62%, var(--h-dark)); }
+  }
+  /* A house of another colour has its own dark behind the words. The sky keeps the colour of its hour, as in the painting. */
+  [data-look]:not([data-look='harbour']) :is(.ws .ws-first-light, .ws-ground.ws-lake[data-photo]) { --h-dark: oklch(from var(--h-deep, #0a1838) l c var(--look-ah)); }
+  .ws-first-light .ws-ol-bar { background: color-mix(in oklab, white 16%, transparent); }
+  .ws-first-light h1 { color: var(--sys-sheen); }
+
+  .ws-own-light { position: absolute; inset: 0; mix-blend-mode: multiply; transition: background-color 600ms; }
+  .ws .ws-ground[data-own][data-photo]::after { background: linear-gradient(100deg, rgb(8 14 28 / var(--shade)) var(--upto), rgb(8 14 28 / calc(var(--shade) * .28)) calc(var(--upto) + 30%), transparent), linear-gradient(to top, rgb(8 14 28 / .3), transparent 40%); content: ''; position: absolute; inset: 0; }
+  .ws .ws-horizon-opening:has(> .ws-ground[data-own])::after { background: linear-gradient(transparent 72%, var(--ws-night)); }
+}

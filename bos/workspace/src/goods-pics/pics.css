@@ -1,0 +1,15 @@
+/* origin: siso build. The product pictures in Files (./pics.tsx): a grid of them, and the shelf of one product. */
+@layer app {
+  .gi-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-block-end: 16px; }
+  .gi-grid { display: grid; margin: 0; padding: 0; grid-template-columns: repeat(auto-fill, minmax(min(180px, 44%), 1fr)); gap: 28px 20px; list-style: none; }
+  .gi-grid > li { display: grid; min-inline-size: 0; align-content: start; gap: 8px; } .gi-grid .gd-pic { inline-size: 100%; border-radius: var(--sys-radius-surface); }
+  .gi-grid a { display: grid; gap: 8px; color: var(--sys-ink); text-decoration: none; border-radius: var(--sys-radius-surface); } .gi-grid a:focus-visible { outline: 2px solid var(--sys-focus); outline-offset: 2px; }
+  .gi-grid > li > button { justify-self: start; }
+  .gi-says { display: flex; min-inline-size: 0; align-items: center; gap: 8px; } .gi-says > span { display: grid; flex: 1; min-inline-size: 0; } .gi-says b { overflow: hidden; font-size: var(--sys-text-sm); font-weight: var(--sys-weight-display); text-overflow: ellipsis; white-space: nowrap; } .gi-says small { color: var(--sys-ink-muted); font-size: var(--sys-text-xs); font-variant-numeric: tabular-nums; }
+  .gi-need { margin: 0; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); line-height: 1.4; }
+  .gi-name { margin: 0 0 24px; font: var(--sys-weight-display) clamp(22px, 2.2vw, 30px)/1.15 var(--sys-font-display); letter-spacing: -.02em; overflow-wrap: anywhere; }
+  .gi-part { margin-block-start: 32px; } .gi-part > h2 { margin: 0 0 14px; font-size: var(--sys-text-md); font-weight: var(--sys-weight-display); } .gi-part:first-of-type { margin-block-start: 0; }
+  .gi-page { min-block-size: 60dvh; } .gi-page[data-over] { outline: 2px dashed var(--sys-action); outline-offset: 8px; border-radius: var(--sys-radius-surface); }
+  .gi-busy { margin: 0 0 16px; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); } .gi-rest { margin-block-start: 20px; }
+  .gi-list { display: grid; margin: 0; padding: 0; list-style: none; } .gi-list > li { display: flex; min-block-size: calc(76px * var(--sys-air, 1)); align-items: center; gap: 14px; padding-block: 10px; } .gi-list > li + li { border-block-start: 1px solid var(--sys-line-faint, var(--sys-line)); } .gi-list > li > span:not(.gd-pic) { display: grid; flex: 1; min-inline-size: 0; } .gi-list small { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+}

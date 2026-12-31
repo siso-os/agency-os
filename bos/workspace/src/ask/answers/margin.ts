@@ -1,0 +1,38 @@
+// origin: siso build. "Did our margin move this month?": the page Profit in two sentences, this month so far beside as much of the last one, and the costs that moved most.
+import { formatNumber } from '@siso-blocks/ui'
+import { to } from '../../base/words.ts'
+import { sum } from '../../base/money-say.ts'
+import { ownMoney, dayWords, asMuchOf, periodAt, step, yearBefore } from '../from.ts'
+import { earnedOf, seesCosts } from '../../profit/earned.ts'
+import { whenIn, saysWhen } from '../when.ts'
+import { piecesOf, statementOf } from '../../profit/statement.ts'
+import { pick, type Answers, type RowsPart } from '../answer.ts'
+
+/** They ask what went out, not what was left. */
+const SPENT = /\b(did|have|do) we spen[dt]\b|\b(our|total|running) (costs|expenses|spending)\b|\bwe (have )?spent\b|\b(minh|shop|tiem|quan|chung toi)? ?(da )?(chi|tieu) (het )?(bao nhieu|nhung gi)\b|\b(tong )?chi phi\b/
+export const margin: Answers = {
+  id: 'margin', place: 'profit', kinds: ['order', 'bill', 'payment', 'row', 'table', 'batch', 'buy', 'trip', 'drawer', 'asset', 'prepaid', 'cost'], whole: { kinds: ['order', 'bill', 'payment', 'cost'] }, at: ['profit', 'money', 'books'],
+  is: (plain, vi) => /\b(profit|profits|margin|margins|profitable|making money|losing money|(did|do|are|have) we (still )?(make|making|made|lose|losing|lost) (any |a )?(money|profit|loss)|costs?( (go|gone|going|went) up| more| rise| rose| jump))\b/.test(plain) || SPENT.test(plain) || (vi && /\b(loi nhuan|bien loi|lai lo|lai bao nhieu|co lai|loi bao nhieu|co loi|loi lo|lo hay loi|tien loi|loi hay lo|lai hay lo|lo hay lai|chi phi)\b/.test(plain)),
+  offer: ({ lang }) => ({ words: pick(lang, 'Did our margin move this month?', 'Tháng này lợi nhuận thay đổi thế nào?') }),
+  answer: ({ box, lang, today, plain }) => {
+    const w = <T,>(en: T, vi: T) => pick(lang, en, vi), currency = ownMoney(box), money = (n: number) => sum(n, currency), from = [{ id: 'profit', title: w('Profit', 'Lợi nhuận'), href: to('profit') }]
+    if (!seesCosts(box, box.me)) return { say: w('What things cost is not open to you, so I cannot work out a margin.', 'Bạn chưa được xem giá vốn nên tôi không tính được biên lợi nhuận.'), from }
+    const when = whenIn(plain, today); if (when && when.is !== 'period') return { say: w('Profit is counted by the month here, because rent and wages belong to no single day. Ask me for a month, a quarter or a year.', 'Ở đây lợi nhuận tính theo tháng, vì tiền thuê và lương không thuộc về riêng ngày nào. Bạn hỏi tôi theo tháng, quý hoặc năm nhé.'), from }
+    const one = when?.one ?? periodAt('month', today); if (one.from > today) return { say: w('That is still to come.', 'Thời gian đó chưa đến.'), from }
+    const said = saysWhen({ is: 'period', one }, today, lang, dayWords), Then = said.then.replace(/^./, (each) => each.toUpperCase()), before = step(one, -1), { pieces, costs } = piecesOf(box, earnedOf(box, { costs: true }), undefined, undefined, today), all = statementOf(pieces, { from: one.from, until: one.until }, asMuchOf(before, one, today), asMuchOf(yearBefore(one), one, today)), { now, was, spend, lines, any } = all
+    const read = [{ what: w('entry|entries', 'khoản'), n: pieces.filter((each) => each.day >= one.from && each.day <= one.until).length }].filter((each) => each.n)
+    if (!any[0]) return { say: said.going ? w(`Nothing is written down for this ${one.is} yet, so there is no margin to compare.`, `${Then} chưa có khoản nào nên chưa có gì để so.`) : w(`Nothing is written down ${said.then === `last ${one.is}` ? `for ${said.then}` : said.then}, so I cannot tell a profit.`, `${Then} không có khoản nào được ghi nên tôi không tính được lợi nhuận.`), from }
+    const share = (part: number, whole: number) => (whole > 0 ? Math.round((part / whole) * 1000) / 10 : undefined), mine = share(now.profit, now.net), had = any[1] ? share(was.profit, was.net) : undefined, shown = (n: number) => `${formatNumber(n)}%`
+    // The parts are drawn only where they make up the whole: a month at a loss, or a gain that is no sale, has no such bar.
+    const goods = -lines.cost.cents, rest = now.net - goods + now.spent - now.profit, adds = goods >= 0 && now.spent <= 0 && now.profit >= 0
+    const by = now.profit - was.profit, moved = mine !== undefined && had !== undefined ? Math.round((mine - had) * 10) / 10 : undefined, same = moved !== undefined && shown(mine!) === shown(had!)
+    // What is spent is written with a minus: more of it is a longer minus.
+    const jumps = [lines.cost, ...spend].map((line) => ({ name: line.cost ? costs.name(line.cost) : w('What the goods cost', 'Giá vốn hàng bán'), id: line.id, now: -line.cents, was: -line.was, by: line.was - line.cents })).filter((line) => line.by).sort((a, z) => Math.abs(z.by) - Math.abs(a.by)).slice(0, 4)
+    const rows: RowsPart = { is: 'rows', label: w('Costs that moved most', 'Chi phí thay đổi nhiều nhất'), rows: jumps.map((line) => ({ id: line.id, title: line.name, line: w(`${money(line.now)}, was ${money(line.was)}`, `${money(line.now)}, trước là ${money(line.was)}`), value: `${line.by > 0 ? '+' : '−'}${money(Math.abs(line.by))}`, ...(line.by > 0 ? { tone: 'soon' as const } : {}), href: to('profit', 'profit', ...line.id.split(' ')) })) }
+    const out = goods - now.spent, earlier = -lines.cost.was - was.spent
+    return {
+      say: SPENT.test(plain) ? [w(`Costs ${said.then} ${said.going ? 'come' : 'came'} to **${money(out)}**: ${money(goods)} for the goods that were sold and ${money(-now.spent)} to run the place.`, `Chi phí ${said.then} là **${money(out)}**: ${money(goods)} giá vốn hàng đã bán và ${money(-now.spent)} chi phí hoạt động.`), any[1] ? w(`${said.before.replace(/^./, (each) => each.toUpperCase())} it was ${money(earlier)}.`, `${said.before.replace(/^./, (each) => each.toUpperCase())} là ${money(earlier)}.`) : ''].filter(Boolean).join(' ') : [w(`${now.profit < 0 ? 'The loss' : 'Profit'} ${said.then} ${said.going ? 'is' : 'was'} **${money(Math.abs(now.profit))}**${any[1] ? `, ${by === 0 ? 'the same as' : `${money(Math.abs(by))} ${by > 0 ? 'more' : 'less'} than`} ${said.before}` : ''}.`, `${now.profit < 0 ? 'Lỗ' : 'Lợi nhuận'} ${said.then} là **${money(Math.abs(now.profit))}**${any[1] ? `, ${by === 0 ? 'bằng' : `${by > 0 ? 'nhiều' : 'ít'} hơn ${money(Math.abs(by))} so với`} ${said.before}` : ''}.`), mine === undefined ? '' : moved === undefined ? w(`That leaves ${shown(mine)} of what you sold.`, `Biên lợi nhuận là ${shown(mine)}.`) : w(`The margin ${same ? `stayed at ${shown(mine)}` : `went ${moved > 0 ? 'up' : 'down'} from ${shown(had!)} to **${shown(mine)}**`}.`, `Biên lợi nhuận ${same ? `giữ ở ${shown(mine)}` : `${moved > 0 ? 'tăng' : 'giảm'} từ ${shown(had!)} ${moved > 0 ? 'lên' : 'xuống'} **${shown(mine)}**`}.`)].filter(Boolean).join(' '),
+      parts: [{ is: 'figure', label: w(`Sold ${said.then}, without tax`, `Doanh thu ${said.then}, chưa thuế`), value: money(now.net), split: !adds ? [] : [{ label: w('Goods', 'Giá vốn'), value: money(goods), size: goods, tone: 'calm' as const }, { label: w('Running costs', 'Chi phí'), value: money(-now.spent), size: -now.spent, tone: 'soon' as const }, rest >= 0 ? { label: w('Lost and worn', 'Hao hụt, khấu hao'), value: money(rest), size: rest, tone: 'late' as const } : { label: w('Gained otherwise', 'Thu khác'), value: `+${money(-rest)}`, size: 0, tone: 'calm' as const }, { label: w('Left over', 'Còn lại'), value: money(now.profit), size: now.profit, tone: 'good' as const }].filter((each) => each.size || each.value.startsWith('+')), href: to('profit') }, ...(rows.rows.length && any[1] ? [rows] : [])], read, from,
+    }
+  },
+}

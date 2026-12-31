@@ -1,0 +1,15 @@
+# module.mjs writes the SHA-256 of a source file's earlier version under "was" in a module's notes: {"was":{"api.ts":"<64 hex>"}}.
+# A file name with "api" or "key" in it makes that look like a key. Only that shape, in only those files, is let through;
+# bin/test/export-public.test.ts plants a key of every other shape there and wants it found.
+[extend]
+useDefault = true
+
+[[rules]]
+id = "generic-api-key"
+
+[[rules.allowlists]]
+description = "The checksum of an earlier source file in a module's note"
+condition = "AND"
+regexTarget = "match"
+paths = ['(^|/)bos/workspace/src/[a-z0-9-]+/unit-notes/[0-9]{8}-[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}\.json$']
+regexes = ['^[\w./-]*\.(?:ts|tsx|css|mjs)":"[0-9a-f]{64}"?$']

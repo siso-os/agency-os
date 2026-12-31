@@ -1,0 +1,7 @@
+/* The one cascade order for both apps (LANE-6-UI.md section 1), loaded first once A12 (her app) and A13 (the Operator)
+   turn layers on. Utilities beat hand sheets by order, not by load order; a hand rule that must still win goes in
+   overrides (the census counts them). */
+@layer properties, reset, theme, theme-override, base, kit, app, utilities, overrides;
+/* `properties` first: Tailwind's own layer, which holds only its fallback for browsers without @property (it sets every
+   --tw-* to its start value on every element). Named after the other layers it comes last and beats the utilities, so
+   a -translate-x-1/2 is 0 there. A page that names its layers itself, in its head, names them in this order. */

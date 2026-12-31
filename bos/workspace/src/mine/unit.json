@@ -1,0 +1,13 @@
+{
+  "id": "mine",
+  "name": "My day",
+  "what": "Everything with your name on it, from every module, beside the hours of the day.",
+  "door": ["api.ts", "busy.ts", "coming.tsx", "day.tsx", "find.ts", "jot.tsx", "plan-button.tsx", "plan.ts", "quick.ts", "read.ts", "speak.tsx", "task-row.tsx", "work.ts"],
+  "needs": ["agents", "ask", "base", "calendar", "checks", "docs", "fields", "home", "parts/forms", "parts/hooks", "parts/loved", "parts/parts", "parts/scenery", "parts/ui", "people", "roles", "rota", "tables", "time"],
+  "versions": [
+    {"n":1,"on":"2026-12-23","what":"Your work from everywhere in one list, dragged onto the hours","why":"A person has one day, not twelve modules","at":"fb9294c4838","seal":"e47740b0213b7928","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":2,"on":"2026-12-25","what":"Work can wait for the day it can begin, and comes back by itself","why":"So today shows only what can be done today","at":"d8ae0227af1","seal":"445133a47f32a1e0","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":3,"on":"2026-12-25","what":"One scale of sizes and our own two-tone icons, by day and by night","why":"So every page looks like part of one app","seal":"5c36d0c884697f5d","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":4,"on":"2026-12-25","what":"Share the unified waiting list, show agent tasks in hand, and flag unread items; updated imports after module cuts; Fix 16 px phone font size on quick task input; A run of the workshop stands in the day of whoever makes it; Rows and corners follow the look a business picked: close, normal or open; sharp, soft or round","why":"So unreadable items never appear as all clear","seal":"ca2f01f0fdfddc4b","pictures":["desk-light","desk-dark","phone-light","phone-dark"]}
+  ]
+}

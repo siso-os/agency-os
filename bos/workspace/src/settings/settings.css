@@ -1,0 +1,92 @@
+/* origin: siso build. Settings: one quiet column like Linear or Stripe, labels and controls aligned on one line, clean phone scroll strip. */
+@layer app {
+  .ws-set-nav { display: grid; align-content: start; gap: 2px; }
+  .ws-set-nav > a { display: flex; align-items: center; gap: 10px; min-block-size: 36px; padding: 4px 12px; border-radius: var(--sys-radius-control); font-size: var(--sys-text-sm); font-weight: var(--sys-weight-strong); color: var(--sys-ink-muted); white-space: nowrap; }
+  @media (min-width: 861px) { .ws-set-nav > a[href$="/foundation"] { white-space: normal; } }
+  .ws-set-nav > a:hover { background: var(--sys-surface-hover); color: var(--sys-ink); }
+  .ws-set-nav > a[aria-current] { background: var(--sys-surface-sunken); color: var(--sys-ink); font-weight: var(--sys-weight-display); }
+  .ws-set-nav > a:focus-visible { outline: 2px solid var(--sys-focus); outline-offset: 2px; }
+  .ws-set-nav > a > :is(svg, .bos-mark) { flex: none; inline-size: 20px; block-size: 20px; }
+
+  .ws-set-head { display: flex; align-items: center; gap: 10px; min-block-size: 36px; margin-block-end: 12px !important; padding-block-end: 14px; border-block-end: var(--hair); }
+  .ws-set-head > .bos-mark { flex: none; inline-size: 28px; block-size: 28px; }
+  .ws-set-head > svg { flex: none; inline-size: 22px; block-size: 22px; color: var(--sys-action-mark); }
+  .ws-settings > div:has(.ws-print-head) { grid-template-columns: 200px minmax(0, 1fr); }
+  .ws-settings .ws-print-head label, .ws-settings .ws-print-head > div > :is(p:not(:first-child), div) { font-size: var(--sys-text-md); }
+  .ws-settings .ws-print-head label { font-weight: var(--sys-weight-display); }
+
+  .ws-set-lock { display: flex; align-items: center; gap: 10px; margin-block: 0 12px !important; padding: 10px 14px; border-radius: var(--sys-radius-field); background: var(--sys-surface-sunken); color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+  .ws-set-lock > :is(svg, .bos-mark) { flex: none; inline-size: 20px; block-size: 20px; color: var(--sys-ink-muted); }
+
+  .ws-set-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; flex-wrap: nowrap; gap: 10px 24px; min-block-size: calc(62px * var(--sys-air, 1)); padding-block: 10px; border-block-end: var(--hair); }
+  .ws-set-row > span { display: flex; align-items: center; gap: 10px; min-inline-size: 0; font-size: var(--sys-text-md); font-weight: var(--sys-weight-display); color: var(--sys-ink); }
+  .ws-set-row > span > :is(svg, .bos-mark) { flex: none; inline-size: 20px; block-size: 20px; color: var(--sys-ink-muted); }
+  .ws-set-row > span > span { display: grid; gap: 2px; min-inline-size: 0; }
+  .ws-set-row small { font-weight: var(--sys-weight-body); font-size: var(--sys-text-sm); line-height: 1.45; color: var(--sys-ink-muted); text-wrap: pretty; }
+  .ws-set-row > div { display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-inline-size: 0; }
+  .ws-set-row .ws-two { min-inline-size: 204px; box-sizing: border-box; }
+  .ws-set-row .ws-two > button { flex: 1; justify-content: center; white-space: nowrap; }
+
+  .ws-set-name-ctl { display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-inline-size: 0; }
+  .ws-set-row .ws-name { min-inline-size: 0; inline-size: auto; padding: 6px 8px; border-radius: var(--sys-radius-control); text-align: end; }
+  .ws-set-row .ws-name:hover { background: var(--sys-surface-hover); }
+  .ws-set-row .ws-name > textarea { text-align: inherit; }
+
+  .ws-set-line { grid-template-columns: minmax(160px, 240px) minmax(0, 1fr); }
+  .ws-set-line > div { inline-size: 100%; }
+  .ws-set-line .ws-name { inline-size: 100%; min-inline-size: 0; padding: 6px 8px; text-align: end; }
+  .ws-set-line .ws-name > textarea { field-sizing: content; block-size: auto; min-block-size: 32px; padding-block: 4px; margin-block: 0; white-space: pre-wrap; overflow: visible; text-align: inherit; }
+
+  .ws-set-select { position: relative; display: inline-flex; align-items: center; inline-size: 204px; max-inline-size: 100%; }
+  .ws-set-select-in { appearance: none; -webkit-appearance: none; inline-size: 100%; min-block-size: 36px; padding-inline: 12px 32px; border: 1px solid var(--sys-line); border-radius: var(--sys-radius-control); background: var(--sys-surface); color: var(--sys-ink); font-size: var(--sys-text-sm); font-weight: var(--sys-weight-strong); cursor: pointer; }
+  .ws-set-select-in:hover:not(:disabled) { border-color: var(--sys-line-strong); background: var(--sys-surface-hover); }
+  .ws-set-select-in:focus-visible { border-color: var(--sys-action-mark); outline: 2px solid var(--sys-focus); outline-offset: 0; }
+  .ws-set-select-in:disabled { opacity: .6; cursor: default; }
+
+  .ws-set-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; box-sizing: border-box; min-block-size: 36px; padding: 0 14px; border: 1px solid var(--sys-line); border-radius: var(--sys-radius-control); background: var(--sys-surface); color: var(--sys-ink); font-size: var(--sys-text-sm); font-weight: var(--sys-weight-display); white-space: nowrap; cursor: pointer; }
+  .ws-set-btn:hover { background: var(--sys-surface-hover); border-color: var(--sys-line-strong); }
+  .ws-set-btn:focus-within { outline: 2px solid var(--sys-focus); outline-offset: 2px; }
+  .ws-set-btn > svg { inline-size: 16px; block-size: 16px; }
+  .ws-set-row [data-slot='button'] { min-block-size: 36px; }
+
+  .ws-set-ground-warn { color: var(--sys-crit-ink); }
+  .ws-set-ground-icon { display: inline-grid; place-items: center; inline-size: 20px; block-size: 20px; color: var(--sys-ink-muted); }
+  .ws-set-ground-icon[data-ok] { color: var(--sys-ok-ink); --mark: var(--sys-ok-ink); }
+  .ws-set-ground-icon[data-bad] { color: var(--sys-crit-ink); --mark: var(--sys-crit-ink); }
+  .ws-set-ground-icon > :is(svg, .bos-mark) { inline-size: 18px; block-size: 18px; }
+
+  .ws-set-row .ws-up-to { inline-size: 204px; display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; }
+  .ws-set-row .ws-up-to input { flex: 1; inline-size: 0; min-inline-size: 0; min-block-size: 36px; text-align: end; font-variant-numeric: tabular-nums; }
+  .ws-set-row .ws-up-to b { flex: none; font-size: var(--sys-text-sm); color: var(--sys-ink-muted); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ws-set-nav > a, .ws-set-select-in, .ws-set-btn { transition: background 140ms var(--sys-ease-out), border-color 140ms var(--sys-ease-out), color 140ms var(--sys-ease-out); }
+  }
+
+  @media (max-width: 860px) {
+    .ws-settings > div:has(.ws-print-head) { grid-template-columns: minmax(0, 1fr); }
+    .ws-set-nav { display: flex; flex-wrap: nowrap; gap: 2px; overflow-x: auto; overscroll-behavior-x: contain; padding-inline-end: 28px; box-sizing: border-box; mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); scrollbar-width: none; scroll-padding-inline: 24px; }
+    .ws-set-nav::-webkit-scrollbar { display: none; }
+    .ws-set-nav > a { flex: none; min-block-size: 44px; padding-inline: 10px; }
+  }
+  @media (max-width: 380px) {
+    .ws-set-nav > a { padding-inline: 8px; gap: 6px; font-size: var(--sys-text-xs); }
+  }
+
+  @media (max-width: 640px) {
+    .ws-set-row { grid-template-columns: minmax(0, 1fr); gap: 8px; padding-block: 14px; }
+    .ws-set-row > div { justify-content: flex-start; inline-size: 100%; }
+    .ws-set-name-ctl { justify-content: flex-start; inline-size: 100%; }
+    .ws-set-row .ws-name, .ws-set-line .ws-name { inline-size: 100%; padding-inline: 0; text-align: start; }
+    .ws-set-line .ws-name > textarea { min-block-size: 44px; padding-block: 8px; font-size: 16px; }
+    .ws-set-select { inline-size: 100%; }
+    .ws-set-select-in { inline-size: 100%; min-block-size: 44px; font-size: 16px; }
+    .ws-set-btn, .ws-set-row [data-slot='button'], .ws-set-row .ws-do { min-block-size: 44px; }
+    .ws-set-row .ws-up-to { inline-size: 100%; }
+    .ws-set-row .ws-up-to input { min-block-size: 44px; font-size: 16px; }
+    .ws-set-row .ws-two { inline-size: 100%; }
+    .ws-set-row .ws-two > button { flex: 1; min-block-size: 44px; }
+    .ws-set-row:has(> div > :is(.ws-set-ground-icon, .kit-switch)) { grid-template-columns: minmax(0, 1fr) auto; }
+    .ws-set-row:has(> div > :is(.ws-set-ground-icon, .kit-switch)) > div { inline-size: auto; }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "id": "ui/field",
+  "name": "Field",
+  "what": "The frame round any input: its label, help and error.",
+  "door": ["cut.css", "field.tsx", "to-missing.ts"],
+  "needs": ["ui/i18n"],
+  "versions": [
+    {"n":1,"on":"2026-11-15","what":"A label, help and error round any input","at":"c8006e94ff0","seal":"41c401b121c6e5ec"}
+  ]
+}

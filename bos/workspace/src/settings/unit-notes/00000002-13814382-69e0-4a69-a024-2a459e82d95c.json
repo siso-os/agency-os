@@ -1,0 +1,1 @@
+{"on":"2026-12-27","what":"Do not duplicate overridden core pages in Settings Blocks","why":"Client own/ page overrides appeared in both Only yours and their core group","seal":"38ead9b764bb8d62","base":"c9943be43eb792af","was":{"places.tsx":"44adc273b9ad1f88408dcb6ab02d6c04ef712739796c358310da33ed798e4a99"}}

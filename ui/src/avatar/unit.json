@@ -1,0 +1,11 @@
+{
+  "id": "ui/avatar",
+  "name": "Avatar",
+  "what": "A person's picture or initials, and several of them overlapped.",
+  "door": ["avatar.tsx", "portrait.ts"],
+  "needs": [],
+  "versions": [
+    {"n":1,"on":"2026-11-15","what":"A picture, or letters where there is none","seal":"5f9e8f3324eba47e"},
+    {"n":2,"on":"2026-12-26","what":"Choose a drawn portrait deterministically from the name.","why":"Every person can have a face without uploading a file.","seal":"401e7fe2a9c7cb78"}
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "@siso-blocks/live",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Block: beside a live stream. Keeps the picture steady on a bad line, shows a still card while it is away, looks once a second whether what goes out is still a picture, and changes to a second relay by itself. Off until a business turns it on.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "engines": {
+    "node": ">=22.6"
+  }
+}

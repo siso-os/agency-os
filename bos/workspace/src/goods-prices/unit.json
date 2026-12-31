@@ -1,0 +1,11 @@
+{
+  "id": "goods-prices",
+  "name": "Goods prices",
+  "what": "Product pricing, tags, and promotional deals",
+  "door": ["deal-words.ts", "deal.tsx", "deals.ts", "price-lines.tsx", "prices.tsx", "promos.ts", "reprice.ts", "tags.ts", "tags.tsx"],
+  "needs": ["base", "fields", "goods", "making", "money", "order-rules", "parts/art", "parts/desk", "parts/money", "print", "stock", "store", "till", "ui/button", "ui/drawer", "ui/field", "ui/format", "ui/i18n", "ui/input", "ui/segmented-control", "ui/state-notice", "ui/status-badge", "ui/switch", "ui/textarea", "ui/toast", "ui/toolbar"],
+  "versions": [
+    {"n":1,"on":"2026-12-25","what":"Product pricing, tags, and promotional deals","seal":"22e25de1b63e56f2"},
+    {"n":2,"on":"2026-12-25","what":"Add discount/promo codes with rules, caps, goods scope, owner UI and below-cost guard; Add server-side sequential wrongPromo guard against concurrent overuse and forged below-cost approvals; Fix promo code form grid overflow and phone touch layout in prices.css; A code counts for the customer however they write their number, and takes its share of what lies in the basket now; Codes are tickets that can be opened and changed, for any product, with a cap on what a percentage takes off; What is made or sold as a set stands right in the books, and a code cannot sell it below what its parts cost; Rows and corners follow the look a business picked: close, normal or open; sharp, soft or round","why":"Close goods-07 discount codes","seal":"b59d542cc68915e4"}
+  ]
+}

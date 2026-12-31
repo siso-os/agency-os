@@ -1,0 +1,15 @@
+{
+  "id": "parts/marks",
+  "name": "Marks",
+  "what": "Two-tone pictures for the places of the app: orders, till, products, people and the rest.",
+  "door": ["index.ts"],
+  "needs": [],
+  "versions": [
+    {"n":1,"on":"2026-12-24","what":"A mark for every place, drawn from a few shapes","why":"So a place is found by its picture","at":"2ef10e95dea","seal":"179fa0ee1bded24d"},
+    {"n":2,"on":"2026-12-25","what":"Forty more, for places that wait, roles, trades, files and ways to pay","why":"So empty pages and lists have their own too","seal":"6a17902263618b02"},
+    {"n":3,"on":"2026-12-25","what":"Add drawn marks for company, departments, safety, agreed work, coach, and connectors; Marks for Making and Repeating bills.","seal":"034063b1c6b2a892"},
+    {"n":4,"on":"2026-12-26","what":"A mark for the help centre; A mark for hiring; A mark for newsletters","seal":"a64a146d50cbb342"},
+    {"n":5,"on":"2026-12-26","what":"Load local ceramic pictures only for a page chooser","seal":"c5d83367312d1a75"},
+    {"n":6,"on":"2026-12-26","what":"The glaze of the ceramic pictures is painted in the page's action colour; Room for the stores; Room for the accounts; Progress bars show in Firefox too, and the mark of the shops has its bright place","why":"They were drawn in one blue","seal":"e2939564ee7de202"}
+  ]
+}

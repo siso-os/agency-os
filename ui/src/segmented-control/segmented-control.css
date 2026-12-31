@@ -1,0 +1,19 @@
+/* origin: siso build. SegmentedControl on a phone: every segment is a 44 px tap target (house craft floor), not the
+   40 px dense control. Inside a drawer it drops its outer wall (drawer/drawer.css). */
+@layer kit {
+@media (max-width: 640px) {
+  .kit-segmented { max-width: 100%; }
+  /* With one view left beside More, drop the inset track. Keep its measured
+     padding and border width so hiding another view cannot change the fit. */
+  .kit-segmented:has(button[data-over]):not(:has(button:not([data-over]) ~ button:not([data-over]))) {
+    box-shadow: none;
+    background: transparent;
+    border-color: transparent;
+    & button { border-radius: var(--radius-lg); }
+  }
+  .kit-segmented button { min-height: var(--sys-control-md); padding-inline: 9px; }
+}
+@media (max-width: 380px) {
+  .kit-segmented button { padding-inline: 7px; font-size: var(--sys-text-xs); }
+}
+}

@@ -1,0 +1,23 @@
+/* origin: kit build. Cash given and change, and the number pad (./tender.tsx). */
+@layer kit {
+  .ds-tender { display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); align-items: center; gap: 8px 12px; font-size: var(--sys-text-sm); }
+  .ds-tender > label { font-weight: 500; }
+  .ds-tender > input { box-sizing: border-box; width: 100%; height: 40px; padding: 0 10px; border: 1px solid var(--sys-line-strong); border-radius: var(--sys-radius-control); background: var(--sys-surface); color: var(--sys-ink); font: inherit; font-size: var(--sys-text-lg); font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+  .ds-tender > input::placeholder { color: var(--sys-ink-muted); font-weight: 400; opacity: 1; }
+  .ds-tender > input:focus { border-color: var(--sys-action-mark); outline: 1px solid var(--sys-action-mark); }
+  .ds-tender-notes { display: grid; grid-column: 1 / -1; grid-auto-columns: 1fr; grid-auto-flow: column; gap: 6px; }
+  .ds-tender-notes > button { min-width: 0; height: 36px; padding: 0 4px; border: 1px solid var(--sys-line-strong); border-radius: var(--sys-radius-control); background: var(--sys-surface); color: var(--sys-ink); font: inherit; font-variant-numeric: tabular-nums; cursor: pointer; }
+  .ds-tender-notes > button:hover { background: var(--sys-surface-sunken); }
+  .ds-tender-notes > button[aria-pressed="true"] { border-color: var(--sys-action-line); background: var(--sys-action-tint); color: var(--sys-action-ink); font-weight: 600; }
+  .ds-tender > p { display: flex; min-height: 32px; grid-column: 1 / -1; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0; }
+  .ds-tender > p > b { font-size: var(--sys-text-3xl); font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.3; }
+  .ds-tender > [data-short] > b { color: var(--sys-crit-ink); }
+
+  .ds-keys { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .ds-keys > button { display: grid; height: 52px; place-items: center; padding: 0; border: 1px solid var(--sys-line); border-radius: var(--sys-radius-control); background: var(--sys-surface); color: var(--sys-ink); font: inherit; font-size: var(--sys-text-2xl); font-weight: 500; font-variant-numeric: tabular-nums; cursor: pointer; touch-action: manipulation; }
+  .ds-keys > button:hover:enabled { background: var(--sys-surface-sunken); }
+  .ds-keys > button:active:enabled { background: var(--sys-action-tint); }
+  .ds-keys > button:disabled { color: var(--sys-ink-muted); opacity: .5; cursor: default; }
+  :is(.ds-tender-notes, .ds-keys) > button:focus-visible { outline: 2px solid var(--sys-focus); outline-offset: 1px; }
+  @media (max-width: 767.98px) { .ds-tender > input { height: 48px; } .ds-tender-notes > button { height: 44px; } }
+}

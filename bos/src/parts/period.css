@@ -1,0 +1,22 @@
+/* origin: kit build. The period button and its list (./period.tsx). */
+@layer kit {
+  .ds-period { position: relative; display: inline-block; flex: none; }
+  .ds-period-over { width: 260px; overflow-y: auto; }
+  .ds-period-over > [role="radiogroup"] { display: grid; }
+  .ds-period-over [role="radio"] { display: flex; min-height: 32px; align-items: center; gap: 8px; padding: 0 8px; border: 0; border-radius: var(--sys-radius-control); background: transparent; color: var(--sys-ink); font: inherit; text-align: left; cursor: pointer; }
+  .ds-period-over [role="radio"]:hover { background: var(--sys-surface-sunken); }
+  .ds-period-over [role="radio"]:focus-visible { outline: 2px solid var(--sys-focus); outline-offset: -2px; }
+  .ds-period-over [role="radio"] > svg { flex: none; opacity: 0; }
+  .ds-period-over [aria-checked="true"] { color: var(--sys-action-ink); font-weight: 600; }
+  .ds-period-over [aria-checked="true"] > svg { opacity: 1; }
+  .ds-period-over > form { display: grid; grid-template-columns: 1fr 1fr auto; align-items: end; gap: 6px; margin-top: 4px; padding: 8px 4px 4px; border-top: 1px solid var(--sys-line); }
+  .ds-period-over label { display: grid; min-width: 0; gap: 2px; color: var(--sys-ink-muted); font-size: var(--sys-text-xs); }
+  .ds-period-over input { box-sizing: border-box; width: 100%; height: 32px; padding: 0 6px; border: 1px solid var(--sys-line-strong); border-radius: var(--sys-radius-control); background: var(--sys-surface); color: var(--sys-ink); font: inherit; font-size: var(--sys-text-sm); font-variant-numeric: tabular-nums; }
+  .ds-period-over input:focus { border-color: var(--sys-action-mark); outline: 1px solid var(--sys-action-mark); }
+  .ds-period-over form > p { grid-column: 1 / -1; margin: 0; color: var(--sys-crit-ink); font-size: var(--sys-text-xs); }
+  @media (max-width: 767.98px) {
+    .ds-period-over { width: min(320px, calc(100vw - 24px)); }
+    .ds-period-over [role="radio"] { min-height: 44px; }
+    .ds-period-over input { height: 44px; font-size: 16px; }
+  }
+}

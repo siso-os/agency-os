@@ -1,0 +1,8 @@
+@layer app {
+  .stock-correct { display: grid; gap: 8px; min-inline-size: 0; font-size: var(--sys-text-sm); overflow-wrap: anywhere; }
+  .stock-correct summary { padding-block: 12px; cursor: pointer; color: var(--sys-action-ink); font-weight: var(--sys-weight-strong); }
+  .stock-correct form, .stock-correct section { display: grid; gap: 12px; margin-block: 8px 16px; }
+  .stock-correct form > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .stock-correct label { display: grid; gap: 6px; min-inline-size: 0; }
+  .stock-correct p { margin: 0; font-variant-numeric: tabular-nums; }
+}

@@ -1,0 +1,14 @@
+{
+  "id": "goods-way",
+  "name": "Goods way",
+  "what": "New product readiness checklist and duplicate merging",
+  "door": ["join-guard.ts", "same.tsx", "way.ts", "way.tsx"],
+  "needs": ["base", "calendar", "fields", "goods", "money", "parts/desk", "parts/hooks", "server", "stock", "store", "supply", "till", "ui/button", "ui/field", "ui/format", "ui/input", "ui/toast"],
+  "versions": [
+    {"n":1,"on":"2026-12-25","what":"New product readiness checklist and duplicate merging; Rows and corners follow the look a business picked: close, normal or open; sharp, soft or round","seal":"2fd6fb4f8f440eac"},
+    {"n":2,"on":"2026-12-27","what":"Guard duplicate joins against open work, preserve retired records and explain ordered matches; Return a conflict to an owner editing a retired product; Keep the merge buttons inside the product page on phones; Label the matching form action as Add rule","why":"Owners should know that this action only teaches a rule","seal":"182fb498158dfb42"},
+    {"n":3,"on":"2026-12-27","what":"Join product fact standards, missing-field round-trips, suggestion review and duplicate join guards","seal":"bba035e66411816f"},
+    {"n":4,"on":"2026-12-25","what":"New product readiness checklist and duplicate merging; Rows and corners follow the look a business picked: close, normal or open; sharp, soft or round; Move product photos and competitor prices on merge and restore both on separation","seal":"e4e9c994d12c1db8","why":"Keep media and competitor price history attached across merges and unmerges"},
+    {"n":5,"on":"2026-12-27","what":"Join worst-faults security, privacy, rounding, merge and mail fixes","seal":"10c739fc699b1e9e"}
+  ]
+}

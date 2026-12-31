@@ -1,0 +1,1 @@
+{"on":"2026-12-30","what":"Take payment stands on an invoice only while that invoice asks for something","why":"A paid invoice still offered to take the money of the other one","seal":"6a4e7404890b3178","base":"06c183457c465ef9","was":{"paper.tsx":"862f3bca56ba1a7b78b6edb8708082462bba951c92bc04e85a15550af46e327c"}}

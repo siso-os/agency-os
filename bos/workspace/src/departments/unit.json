@@ -1,0 +1,10 @@
+{
+  "id": "departments",
+  "name": "Company",
+  "what": "See the whole company as rooms and open each department in one view",
+  "door": ["company.tsx", "dept.tsx", "engine.ts", "house-name.tsx", "settings.tsx", "switch.tsx"],
+  "needs": ["agents", "base", "fields", "home", "live", "numbers", "parts/hooks", "parts/rooms", "ui/button", "ui/switch", "ui/toast", "wins"],
+  "versions": [
+    {"n":1,"on":"2026-12-25","what":"See the whole company as rooms and open each department in one view; updated imports after module cuts; set dataTransfer on drag start for Firefox and keep phone switcher 44 px; One calm page for what is not here on missing department; Rows and corners follow the look a business picked: close, normal or open; sharp, soft or round","seal":"3becfd407519b95a"}
+  ]
+}

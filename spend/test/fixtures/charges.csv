@@ -1,0 +1,4 @@
+date,vendor,item,kind,amount,currency,client,note
+2026-11-05,Domain Co,example.org renewal,software,12.99,USD,,"yearly, ""auto-renew"" on"
+2026-11-07,Northwind Hosting,Backup storage,compute,3.00,GBP,,
+2026-10-28,Domain Co,example.net renewal,software,9.99,USD,,last month

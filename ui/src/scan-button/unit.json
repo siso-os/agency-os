@@ -1,0 +1,10 @@
+{
+  "id": "ui/scan-button",
+  "name": "Scan button",
+  "what": "Scan a barcode with the phone's camera.",
+  "door": ["scan-button.tsx"],
+  "needs": ["ui/button", "ui/drawer", "ui/i18n", "ui/input"],
+  "versions": [
+    {"n":1,"on":"2026-11-15","what":"Reads a barcode through the camera","at":"825de25b171","seal":"31c2c35f975ffb0a"}
+  ]
+}

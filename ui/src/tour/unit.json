@@ -1,0 +1,10 @@
+{
+  "id": "ui/tour",
+  "name": "Tour",
+  "what": "Walks a new person round the page, a step at a time.",
+  "door": ["tour.tsx"],
+  "needs": ["ui/i18n"],
+  "versions": [
+    {"n":1,"on":"2026-11-15","what":"One place after the other, with a light on each","at":"d8ae0227af1","seal":"ee319efed7a4fb99"}
+  ]
+}

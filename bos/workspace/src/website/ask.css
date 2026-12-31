@@ -1,0 +1,12 @@
+/* The field for the address of a website. */
+@layer app {
+  .ws-web-ask { box-sizing: border-box; display: flex; align-items: center; gap: 10px; min-block-size: 56px; padding: 6px 6px 6px 18px; border-radius: var(--sys-radius-panel); background: var(--sys-surface); box-shadow: 0 0 0 1px var(--sys-line), var(--lift); transition: box-shadow 160ms; } .ws-web-ask:focus-within { box-shadow: 0 0 0 2px var(--sys-action-mark), var(--lift); }
+  .ws-web-ask > svg { flex: none; inline-size: 20px; block-size: 20px; color: var(--sys-ink-muted); }
+  .ws-web-ask > input { flex: 1; min-inline-size: 0; min-block-size: 44px; border: 0; outline: 0; background: none; color: var(--sys-ink); font: var(--sys-weight-display) var(--sys-text-lg)/1.3 var(--sys-font-body); } .ws-web-ask > input:focus-visible { outline: 0; } .ws-web-ask > input::placeholder { color: var(--sys-ink-muted); font-weight: var(--sys-weight-body); }
+  .ws-web-ask > button { flex: none; min-block-size: 44px; border-radius: var(--sys-radius-surface); } .ws-web-ask > .ws-quiet { min-inline-size: 44px; justify-content: center; } .ws-web-ask > .ws-quiet[aria-busy='true'] > svg { animation: ws-web-turn 900ms linear infinite; }
+  @media (max-width: 640px) { .ws-web-ask { gap: 8px; padding-inline-start: 14px; } .ws-web-ask > input { font-size: var(--sys-text-md); } }
+  /* The one in the small desk is only a picture of it. */
+  :root[data-carry] .ws-web-ask:not([inert] *) { view-transition-name: ws-web-ask; } :root[data-carry]::view-transition-group(ws-web-ask), :root[data-carry]::view-transition-group(ws-web-scene) { animation-duration: 460ms; animation-timing-function: cubic-bezier(.3, .8, .25, 1); } :root[data-carry]::view-transition-image-pair(ws-web-ask) { block-size: 100%; }
+  @keyframes ws-web-turn { to { rotate: 1turn; } }
+  @media (prefers-reduced-motion: reduce) { .ws-web-ask > .ws-quiet[aria-busy='true'] > svg { animation: none; opacity: .4; } }
+}

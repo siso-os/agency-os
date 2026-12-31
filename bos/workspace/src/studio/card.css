@@ -1,0 +1,9 @@
+@layer app {
+  /* The newest pieces as prints that stand in the upper half of the card, cut off by the edge under them. */
+  .ws-st-prints { display: flex; block-size: 100%; box-sizing: border-box; align-items: flex-start; justify-content: center; gap: 10px; padding: 16px 16px 0; overflow: hidden; }
+  .ws-st-print { flex: none; block-size: auto; inline-size: 62px; aspect-ratio: 1 / 2; border-radius: var(--sys-radius-field); box-shadow: 0 3px 14px -4px color-mix(in oklab, var(--sys-ink) 34%, transparent); }
+  .ws-st-print:nth-child(even) { margin-block-start: 12px; }
+  .ws-st-prints .ws-st-print > .gd-pic { aspect-ratio: auto; inline-size: 100%; block-size: 100%; border-radius: inherit; }
+  .ws-st-prints .ws-st-print > .gd-pic img { inline-size: 100%; block-size: 100%; object-fit: cover; }
+  @media (max-width: 640px) { .ws-st-prints { gap: 6px; padding: 12px 8px 0; } .ws-st-print { inline-size: 46px; block-size: 100px; aspect-ratio: auto; } .ws-st-print:nth-child(n + 4) { display: none; } }
+}

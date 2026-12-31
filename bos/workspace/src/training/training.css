@@ -1,0 +1,88 @@
+@layer app {
+  .ws-training {
+    container: training / inline-size;
+    color: var(--sys-ink);
+    overflow-wrap: anywhere;
+    --training-gap: calc(var(--sys-control-sm) / 2);
+    --training-small: calc(var(--training-gap) / 2);
+  }
+  .ws-training :is(h1, h2) { font-weight: var(--sys-weight-display); }
+  .ws-training h1 { font-size: var(--sys-text-3xl); }
+  .ws-training h2 { font-size: var(--sys-text-xl); }
+  .ws-training code { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+  .ws-training :is(button, select, label:has(input[type=checkbox])) { min-block-size: var(--sys-control-lg); }
+  .ws-training :is(button, th, td) { white-space: normal; }
+  .training-line {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--training-small);
+  }
+  .training-layout, .training-matrix { margin-block-start: var(--sys-control-sm); }
+  .training-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: var(--sys-control-lg);
+    align-items: start;
+  }
+  .training-layout nav, .training-detail, .training-layout nav section, .training-detail footer {
+    display: grid;
+    gap: var(--training-gap);
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .training-layout nav section { gap: var(--training-small); padding-block-end: var(--training-gap); }
+  .training-choice {
+    display: grid;
+    gap: var(--training-small);
+    text-align: start;
+    border: none;
+    border-radius: var(--sys-radius-field);
+    padding: var(--training-gap);
+    background: var(--sys-surface-sunken);
+  }
+  .training-choice:hover { background: var(--sys-surface-hover); }
+  .training-choice[aria-current] { background: var(--sys-action-tint); color: var(--sys-action-ink); }
+  .training-choice > span, .training-status { font-size: var(--sys-text-sm); }
+  .training-status { font-weight: var(--sys-weight-strong); }
+  .training-status[data-state=complete], .training-detail [role=status] { color: var(--sys-ok-ink); }
+  .training-status[data-state=refresh], .ws-training [role=alert] { color: var(--sys-warn-ink); }
+  .training-detail { max-inline-size: 74ch; }
+  .training-detail h2 { font-size: var(--sys-text-2xl); }
+  .training-detail li { padding-block: var(--training-small); border-block-end: var(--hair); }
+  .training-detail label { display: grid; gap: var(--training-small); }
+  .training-detail label:has(input[type=checkbox]) {
+    display: flex;
+    gap: var(--training-gap);
+    align-items: center;
+    cursor: pointer;
+  }
+  .training-detail input[type=checkbox] {
+    flex: none;
+    accent-color: var(--sys-action);
+    inline-size: var(--sys-text-xl);
+    block-size: var(--sys-text-xl);
+  }
+  .training-detail :is(input, textarea, select) { min-inline-size: 0; font-size: var(--sys-text-lg); }
+  .training-detail select {
+    background: var(--sys-surface);
+    border: var(--hair);
+    border-radius: var(--sys-radius-control);
+    padding: var(--training-small);
+  }
+  .training-audience { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--training-gap); }
+  .training-detail footer { justify-items: start; }
+  .training-cell { display: none; }
+  @container training (max-width: 45rem) {
+    .training-layout, .training-matrix { margin-block-start: var(--training-gap); }
+    .training-layout nav section { padding-block-end: 0; }
+    .training-choice, .training-detail li { padding-block: var(--training-small); }
+    .training-detail, .training-detail footer { gap: var(--training-small); }
+    .training-layout { grid-template-columns: minmax(0, 1fr); gap: var(--training-gap); }
+    .training-matrix :is(table, tbody, tr, th) { display: block; }
+    .training-matrix thead { display: none; }
+    .training-matrix td { display: flex; justify-content: space-between; gap: var(--training-small); }
+    .training-cell { display: block; max-inline-size: 58%; }
+    .training-detail footer button { inline-size: 100%; }
+  }
+}

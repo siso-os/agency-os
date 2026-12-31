@@ -1,0 +1,14 @@
+{
+  "id": "cash",
+  "name": "Cash book",
+  "what": "Money in and out, row by row, what is in each till, safe and account, and paying suppliers.",
+  "door": ["book.ts", "boxes.ts", "boxes.tsx", "cash.css", "cash.tsx", "payables.ts", "runs.ts", "say.ts", "write.tsx"],
+  "needs": ["bank", "base", "buying", "debts", "fields", "money", "order-rules", "parts/desk", "parts/hooks", "profit", "proof", "roles", "till", "ui/button", "ui/date", "ui/field", "ui/format", "ui/input", "ui/segmented-control", "ui/state-notice", "ui/toast", "ui/toolbar"],
+  "versions": [
+    {"n":1,"on":"2026-12-24","what":"One row for each bit of money, and a wrong row can be taken back","why":"The drawer and the book have to agree","at":"567b4ae4ae3","seal":"0a4704cec4729921","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":2,"on":"2026-12-25","what":"Where the money lies: each till, the safe, each account, and what is missing","why":"A difference is easiest to explain on the day itself","at":"d8ae0227af1","seal":"d3e2d85f9f64d5bb","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":3,"on":"2026-12-25","what":"One scale of sizes and our own two-tone icons, by day and by night; Keep cash search full width and put period beside sort on phones; updated imports after module cuts; Shared NotHere state on missing entry and unified phone list head","why":"So every page looks like part of one app","seal":"91de7e8b78f6071c","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":4,"on":"2026-12-26","what":"The cash book shows its places as three columns of short entries","why":"no wasted space, and no icon on top of text","seal":"cf58fe6d2054f363"},
+    {"n":5,"on":"2026-12-27","what":"Manage masked supplier bank accounts and warn on recent changes during payment","why":"Finance verifies a changed destination before paying, without exposing account numbers in history","seal":"ce9d84b674fddd91"}
+  ]
+}

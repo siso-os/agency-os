@@ -1,0 +1,1 @@
+{"on":"2026-12-27","what":"Exclude public holidays from leave approval card days in timeAsks","why":"So approval cards match the days actually deducted by time/allow.ts","seal":"468dc73fe925edce","base":"cccc2e035c742e33","was":{"asks.ts":"151889d4bc4d8eb5dd26e2f0fe3638c0f9707b7c244eadc678cdb39a01b23544"}}

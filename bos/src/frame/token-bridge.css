@@ -1,0 +1,175 @@
+/* Canonical bridge between portable --ui-* tokens and the kit's --sys-* roles (ui/tokens/default.css, bos/src/frame/looks.css).
+   Zero raw colours and zero off-scale pixel literals: every --ui-* token resolves from a canonical --sys-* role, and an
+   optional [data-ui-host] reverse adapter accepts explicit --ui-host-* inputs without creating CSS custom-property cycles. */
+@layer theme {
+  :root {
+    /* 4px grid spacing roles (ui/tokens/roles.json) expressed on the root rem unit so no raw px literals appear. */
+    --sys-space-1: 0.25rem;
+    --sys-space-2: 0.5rem;
+    --sys-space-3: 0.75rem;
+    --sys-space-4: 1rem;
+    --sys-space-5: 1.25rem;
+    --sys-space-6: 1.5rem;
+    --sys-space-7: 1.75rem;
+    --sys-space-8: 2rem;
+    --sys-space-10: 2.5rem;
+    --sys-space-12: 3rem;
+    --sys-control-h-sm: var(--sys-control-sm);
+    --sys-control-h-md: var(--sys-control-md);
+    --sys-control-h-lg: var(--sys-control-lg);
+  }
+
+  /* Forward bridge: canonical --sys-* roles -> portable --ui-* tokens on root and every [data-look] scope. */
+  :root, [data-look] {
+    /* Surfaces */
+    --ui-canvas: var(--sys-canvas);
+    --ui-bg: var(--sys-canvas);
+    --ui-surface: var(--sys-surface);
+    --ui-surface-raised: var(--sys-surface-raised);
+    --ui-surface-sunken: var(--sys-surface-sunken);
+    --ui-surface-hover: var(--sys-surface-hover);
+    --ui-panel: var(--sys-surface);
+    --ui-scrim: var(--sys-scrim);
+
+    /* Ink and text */
+    --ui-ink: var(--sys-ink);
+    --ui-fg: var(--sys-ink);
+    --ui-ink-muted: var(--sys-ink-muted);
+    --ui-fg-muted: var(--sys-ink-muted);
+    --ui-ink-faint: var(--sys-ink-faint);
+    --ui-ink-inverse: var(--sys-ink-inverse);
+    --ui-ink-on-accent: var(--sys-ink-on-action);
+    --ui-on-accent: var(--sys-ink-on-action);
+
+    /* Brand action / accent */
+    --ui-accent: var(--sys-action);
+    --ui-accent-mark: var(--sys-action-mark);
+    --ui-accent-hover: var(--sys-action-hover);
+    --ui-accent-tint: var(--sys-action-tint);
+    --ui-accent-ink: var(--sys-action-ink);
+    --ui-accent-line: var(--sys-action-line);
+
+    /* Borders and focus */
+    --ui-border: var(--sys-line);
+    --ui-border-strong: var(--sys-line-strong);
+    --ui-border-faint: var(--sys-line-faint);
+    --ui-focus: var(--sys-focus);
+    --ui-ring: var(--sys-focus);
+
+    /* Semantic states */
+    --ui-live: var(--sys-live);
+    --ui-live-tint: var(--sys-live-tint);
+    --ui-live-ink: var(--sys-live-ink);
+    --ui-live-line: var(--sys-live-line);
+
+    --ui-success: var(--sys-ok);
+    --ui-success-tint: var(--sys-ok-tint);
+    --ui-success-ink: var(--sys-ok-ink);
+    --ui-success-line: var(--sys-ok-line);
+
+    --ui-warning: var(--sys-warn);
+    --ui-warning-tint: var(--sys-warn-tint);
+    --ui-warning-ink: var(--sys-warn-ink);
+    --ui-warning-line: var(--sys-warn-line);
+
+    --ui-danger: var(--sys-crit);
+    --ui-danger-tint: var(--sys-crit-tint);
+    --ui-danger-ink: var(--sys-crit-ink);
+    --ui-danger-line: var(--sys-crit-line);
+
+    --ui-info: var(--sys-info);
+    --ui-info-tint: var(--sys-info-tint);
+    --ui-info-ink: var(--sys-info-ink);
+    --ui-info-line: var(--sys-info-line);
+
+    --ui-money: var(--sys-money);
+    --ui-money-tint: var(--sys-money-tint);
+    --ui-money-ink: var(--sys-money-ink);
+    --ui-money-line: var(--sys-money-line);
+
+    /* Chart series */
+    --ui-series-1: var(--sys-series-1);
+    --ui-series-2: var(--sys-series-2);
+    --ui-series-3: var(--sys-series-3);
+    --ui-series-4: var(--sys-series-4);
+    --ui-series-5: var(--sys-series-5);
+
+    /* Typography */
+    --ui-font: var(--sys-font-body);
+    --ui-font-body: var(--sys-font-body);
+    --ui-font-display: var(--sys-font-display);
+    --ui-font-mono: var(--sys-font-mono);
+    --ui-text-xs: var(--sys-text-xs);
+    --ui-text-sm: var(--sys-text-sm);
+    --ui-text-md: var(--sys-text-md);
+    --ui-text-lg: var(--sys-text-lg);
+    --ui-text-xl: var(--sys-text-xl);
+    --ui-text-2xl: var(--sys-text-2xl);
+    --ui-text-3xl: var(--sys-text-3xl);
+    --ui-weight-body: var(--sys-weight-body);
+    --ui-weight-strong: var(--sys-weight-strong);
+    --ui-weight-display: var(--sys-weight-display);
+    --ui-weight-heavy: var(--sys-weight-heavy);
+    --ui-weight-max: var(--sys-weight-max);
+
+    /* Radii */
+    --ui-radius-tick: var(--sys-radius-tick);
+    --ui-radius-chip: var(--sys-radius-chip);
+    --ui-radius-control: var(--sys-radius-control);
+    --ui-radius-field: var(--sys-radius-field);
+    --ui-radius-surface: var(--sys-radius-surface);
+    --ui-radius-panel: var(--sys-radius-panel);
+    --ui-radius-sheet: var(--sys-radius-sheet);
+    --ui-radius-pill: var(--sys-radius-pill);
+
+    /* Spacing */
+    --ui-space-1: var(--sys-space-1);
+    --ui-space-2: var(--sys-space-2);
+    --ui-space-3: var(--sys-space-3);
+    --ui-space-4: var(--sys-space-4);
+    --ui-space-5: var(--sys-space-5);
+    --ui-space-6: var(--sys-space-6);
+    --ui-space-7: var(--sys-space-7);
+    --ui-space-8: var(--sys-space-8);
+    --ui-space-10: var(--sys-space-10);
+    --ui-space-12: var(--sys-space-12);
+
+    /* Controls */
+    --ui-control-sm: var(--sys-control-sm);
+    --ui-control-md: var(--sys-control-md);
+    --ui-control-lg: var(--sys-control-lg);
+
+    /* Motion and elevation */
+    --ui-dur-fast: var(--sys-dur-fast);
+    --ui-dur-base: var(--sys-dur-base);
+    --ui-dur-slow: var(--sys-dur-slow);
+    --ui-ease-out: var(--sys-ease-out);
+    --ui-ease-standard: var(--sys-ease-standard);
+    --ui-ease-spring: var(--sys-ease-spring);
+    --ui-shadow-card: var(--sys-shadow-card);
+    --ui-shadow-overlay: var(--sys-shadow-overlay);
+    --ui-shadow-lift: var(--sys-shadow-lift);
+  }
+
+  /* Reverse host adapter (acyclic): a host container may supply --ui-host-* overrides which feed canonical --sys-* roles
+     with palette --ref-* fallbacks, preserving the strict DAG (--ui-host-* / --ref-* -> --sys-* -> --ui-*). */
+  [data-ui-host] {
+    --sys-canvas: var(--ui-host-canvas, var(--ref-bg));
+    --sys-surface: var(--ui-host-surface, var(--ref-panel));
+    --sys-surface-raised: var(--ui-host-surface-raised, var(--ref-panel));
+    --sys-surface-sunken: var(--ui-host-surface-sunken, var(--ref-sunk));
+    --sys-ink: var(--ui-host-ink, var(--ref-ink));
+    --sys-ink-muted: var(--ui-host-ink-muted, var(--ref-soft));
+    --sys-ink-faint: var(--ui-host-ink-faint, var(--ref-faint));
+    --sys-ink-on-action: var(--ui-host-on-accent, var(--ref-accent-ink));
+    --sys-action: var(--ui-host-accent, var(--ref-accent));
+    --sys-action-ink: var(--ui-host-accent-ink, var(--ref-accent-text));
+    --sys-line: var(--ui-host-border, var(--ref-line));
+    --sys-line-strong: var(--ui-host-border-strong, var(--ref-line2));
+    --sys-focus: var(--ui-host-focus, var(--ref-accent-mark));
+    --sys-ok: var(--ui-host-success, var(--ref-ok));
+    --sys-warn: var(--ui-host-warning, var(--ref-warn));
+    --sys-crit: var(--ui-host-danger, var(--ref-bad));
+    --sys-info: var(--ui-host-info, var(--ref-info));
+  }
+}

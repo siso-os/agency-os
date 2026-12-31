@@ -1,0 +1,1 @@
+{"on":"2026-12-30","what":"Hide empty segments while inspecting a date.","why":"A channel without sales has no visible or actionable slice.","seal":"076deab797aa1962","base":"f0f23fd142651923","was":{"number.tsx":"0a620c9937109123d3f5fa4bcafb11157d0626f5f815ccef03dfb72874109cd8"}}

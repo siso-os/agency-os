@@ -1,0 +1,16 @@
+{
+  "id": "roles",
+  "name": "Roles",
+  "what": "Who sees what and who may change what, in sentences, and looking at the app as somebody else.",
+  "door": ["api.ts", "as.ts", "assignment.ts", "bar.tsx", "came.ts", "exceptions.ts", "first.tsx", "hides.ts", "limits.ts", "may.tsx", "pages.ts", "picker.tsx", "ready.ts", "refused.ts", "rights.ts", "roles.tsx", "say.ts", "sees.ts", "things.ts", "use-as.ts"],
+  "needs": ["agents", "apps", "base", "fields", "goods-prices", "making", "own", "parts/art", "parts/desk", "parts/ui", "print", "server", "till", "trade", "ui/toast"],
+  "versions": [
+    {"n":1,"on":"2026-12-24","what":"Roles written as sentences you can press","why":"A sentence is easier to check than a table of ticks","at":"fb9294c4838","seal":"7553d5ebc0961682"},
+    {"n":2,"on":"2026-12-24","what":"Look at the app as somebody else, and show a new page to a few first","why":"The surest way to know what they see","at":"2ef10e95dea","seal":"3cd7bd58dc95aa14"},
+    {"n":3,"on":"2026-12-25","what":"What somebody really may do, which role gives it, and logins worth a second look","why":"So rights nobody needs any more are noticed","at":"1e77947a959","seal":"fa4391c22d80ae2f"},
+    {"n":4,"on":"2026-12-25","what":"One scale of sizes and our own two-tone icons, by day and by night","why":"So every page looks like part of one app","seal":"b3c4876737aa2e93"},
+    {"n":5,"on":"2026-12-25","what":"Check whether someone may see figure totals and gather module role rules; updated imports after module cuts; Shared NotHere state for restricted pages; add numbers read/write rules for digest and alarm kinds; Hide run cost, labour, unknown-cost parts, and house wage from cost-blind roles; Rows and corners follow the look a business picked: close, normal or open; sharp, soft or round; Room for the stores; A guest gets only what is shared with them; a page never opens its own books when the server is gone; the till says when the browser has no room","why":"A sum of partial data is as false as zero","seal":"f3c28ae7f8470e76"},
+    {"n":6,"on":"2026-12-27","what":"Server-checked view as role or person, ViewAsPicker and top bar switch","why":"Owners can preview exact role or person sight read-only and switch or return in one press","seal":"a3a8e306c4c49139"},
+    {"n":7,"on":"2026-12-27","what":"Owner daily menu picker per role","why":"Owners decide which daily pages stand first per job","seal":"cb98a1174f72bb7b"}
+  ]
+}

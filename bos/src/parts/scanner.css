@@ -1,0 +1,20 @@
+/* origin: kit build. The camera that stays on (./scanner.tsx). */
+@layer kit {
+  .ds-scan { display: grid; gap: 10px; }
+  .ds-scan-see { position: relative; overflow: hidden; aspect-ratio: 4 / 3; max-height: 46svh; border-radius: var(--sys-radius-surface); background: var(--sys-shade); }
+  .ds-scan-see > video { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .ds-scan-see > i { position: absolute; inset: 28% 10%; border: 2px solid var(--sys-sheen); border-radius: var(--sys-radius-surface); opacity: .85; pointer-events: none; }
+  .ds-scan-torch { position: absolute; inset-block-end: 10px; inset-inline-end: 10px; display: grid; place-items: center; inline-size: 44px; block-size: 44px; border: 0; border-radius: 50%; background: var(--sys-shade); color: var(--sys-sheen); cursor: pointer; }
+  .ds-scan-torch[aria-pressed="true"] { background: var(--sys-action); color: var(--sys-ink-on-action); }
+  .ds-scan-torch:focus-visible { outline: 2px solid var(--sys-focus); outline-offset: 2px; }
+  .ds-scan-torch > svg { inline-size: 18px; block-size: 18px; }
+  .ds-scan-off { margin: 0; padding: 12px; border-radius: var(--sys-radius-surface); background: var(--sys-surface-sunken); color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+  .ds-scan-last { display: flex; min-height: 44px; align-items: center; justify-content: space-between; gap: 12px; margin: 0; padding: 0 12px; border-radius: var(--sys-radius-control); background: var(--sys-surface-sunken); color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+  .ds-scan-last > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ds-scan-last > b { flex: none; font-variant-numeric: tabular-nums; }
+  .ds-scan-last[data-good="true"] { background: var(--sys-ok-tint); color: var(--sys-ink); font-size: var(--sys-text-md); font-weight: var(--sys-weight-display); }
+  .ds-scan-last[data-good="false"] { background: var(--sys-crit-tint); color: var(--sys-crit-ink); font-weight: var(--sys-weight-display); }
+  .ds-scan > form { display: flex; gap: 8px; }
+  .ds-scan > form > :first-child { flex: 1; }
+  .ds-scan-keep { display: flex; min-height: 44px; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; font-size: var(--sys-text-sm); cursor: pointer; }
+}

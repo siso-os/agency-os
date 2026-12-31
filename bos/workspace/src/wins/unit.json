@@ -1,0 +1,12 @@
+{
+  "id": "wins",
+  "name": "Wins",
+  "what": "Thanks between people, points for finished work, badges, weeks in a row and the week's board.",
+  "door": ["api.ts", "cabinet.tsx", "here.tsx", "marks.ts", "news.tsx", "of.tsx", "road.ts", "thanks.tsx", "trophies.ts", "use-shelf.ts", "wall.ts", "work.ts"],
+  "needs": ["agents", "base", "calendar", "fields", "numbers", "own", "parts/art", "parts/game", "parts/profile", "parts/scenery", "parts/ui", "people", "profit", "quests", "sample", "talk"],
+  "versions": [
+    {"n":1,"on":"2026-12-24","what":"A wall of thanks, the road and the week's board","why":"People should see each other's work","at":"d8ae0227af1","seal":"fe02a89ec2e8b284","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":2,"on":"2026-12-25","what":"The wall, the road and the board in our own colours and one size of words","why":"It should feel like the rest of the app","seal":"94ead7d152f7bec3","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":3,"on":"2026-12-25","what":"Count work from new modules toward wins and scroll prompt faces on phones; updated imports after module cuts; Soft right fade on phone recognition faces and clip card watermark overflow","seal":"9cf25a1041b378d7","pictures":["desk-light","desk-dark","phone-light","phone-dark"]}
+  ]
+}

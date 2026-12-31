@@ -1,0 +1,10 @@
+{
+  "id": "care",
+  "name": "Safety",
+  "what": "Call for help fast and keep private personal details out of messages",
+  "door": ["acts.ts", "away.tsx", "help.tsx", "last.ts", "who.ts"],
+  "needs": ["agents", "base", "home", "masks", "parts/desk", "parts/hooks", "rota", "talk", "ui/button", "ui/field", "ui/input", "ui/textarea", "ui/toast"],
+  "versions": [
+    {"n":1,"on":"2026-12-25","what":"Call for help fast and keep private personal details out of messages; updated imports after module cuts; One calm page for what is not here on missing safety case; Rows and corners follow the look a business picked: close, normal or open; sharp, soft or round","seal":"b7e7e537d6061846","pictures":["desk-light","desk-dark","phone-light","phone-dark"]}
+  ]
+}

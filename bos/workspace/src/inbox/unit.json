@@ -1,0 +1,26 @@
+{
+  "id": "inbox",
+  "name": "Inbox",
+  "what": "Every customer who writes, by whichever way, in one place, with who they are beside the talk.",
+  "door": ["brief.ts", "inbox.css", "mail.ts", "night.tsx", "opening.ts", "owe.ts", "post.ts", "there-says.ts", "there.ts", "threads.ts", "turns.tsx", "use-frame-height.ts", "use-wires.ts", "voice-note.mp3", "who.tsx"],
+  "needs": ["agents", "base", "calendar", "calls", "came", "care", "chat", "cover", "customers", "doors", "evening", "fields", "files", "flow", "goods", "hands", "help", "home", "money", "outside", "own", "parts/frame", "parts/hooks", "parts/loved", "people", "profit", "reach", "server", "tables", "talk", "ui/button", "ui/dialog", "ui/format", "ui/i18n", "ui/toast", "wires"],
+  "versions": [
+    {"n":1,"on":"2026-12-23","what":"All customer messages in one list, with the customer beside them","why":"So nobody has to look into five apps","at":"955cb42c338","seal":"1636404f4b7422c6"},
+    {"n":2,"on":"2026-12-24","what":"Nothing is answered twice, and a stranger never reads what others said","why":"What goes to customers has to be right","at":"311ad885b35","seal":"af7aecc57ba67b50","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":3,"on":"2026-12-25","what":"Handing a talk on with its story; what we still owe an answer; what the night brought","why":"So nobody who wrote is forgotten","at":"d8ae0227af1","seal":"46149d58bc0f1a52","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":4,"on":"2026-12-25","what":"One scale of sizes and our own two-tone icons, by day and by night","why":"So every page looks like part of one app","seal":"0ff6e91de67b27d4","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":5,"on":"2026-12-25","what":"Route talks by account, block forbidden words before sending, and add a home card; moved phones.ts to base/ and split wires/ into its own unit; keep Not them button clear of Their page link in customer sidebar; One calm page for what is not here on missing conversation; E-mail comes in with its thread, its files and its own look, in a sealed frame; a mail that may not be from who it says stands apart with a warning; Nothing that leaves the house carries our name; A mail's number ends in the house's own domain; Every wire may have a draft written for an answer; one that may be from somebody else never does; Add asked survey state on closed cases with server write validation","seal":"7fe9916e13e694af","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":6,"on":"2026-12-26","what":"What the help centre says to a customer's question stands above the line, one press puts it in; Names like Inês or Zoë are called by their first word, Vietnamese ones by their last","seal":"67e1e5551b6d4df2"},
+    {"n":7,"on":"2026-12-26","what":"Bring the name and phone beside the sender and reuse the shared empty page","seal":"5d797ee275a8244a"},
+    {"n":8,"on":"2026-12-26","what":"Show the same contact mark on conversations and their details; replace realistic example phone fixtures with RFC-safe drama numbers","why":"Keep a supplied photo and recognise a firm without one.","seal":"2015cbf54e168a62"},
+    {"n":9,"on":"2026-12-26","what":"Declare the record kinds read by the Inbox route.","why":"Retain every section across the pagination boundary.","seal":"7c26cdd77090af34"},
+    {"n":10,"on":"2026-12-27","what":"Offer exact customer matches when linking a conversation","why":"A shared number needs a choice","seal":"f41e21097df766e4"},
+    {"n":11,"on":"2026-12-27","what":"Show a linked customer once across simultaneous inbox waits","why":"Keep the earliest start and all responsible inboxes","seal":"cc6e6ea1724a2af5"},
+    {"n":12,"on":"2026-12-27","what":"Accept company gift inquiries with verified private attachments in Inbox","why":"A buyer can request a quote without a charge or stock reservation","seal":"af35c310f6a27306"},
+    {"n":13,"on":"2026-12-27","what":"Share the retry budget for mail, WhatsApp, cards and agent models, and send one outage notice","why":"A service failure should pause attempts without losing a queued send or repeating a payment","seal":"97dc01c537d8ae0a"},
+    {"n":14,"on":"2026-12-27","what":"Record direct WhatsApp failures and keep an uncertain send from being replayed","why":"Repeated failures should pause the service and produce one notice for each owner","seal":"9709e7f88c7565cc"},
+    {"n":15,"on":"2026-12-27","what":"Join Bedrock foundation guards, payment trial, retry budgets, machine host and offsite drill checks","seal":"4d702355486d8c78"},
+    {"n":16,"on":"2026-12-27","what":"Accept company gift inquiries with verified private attachments in Inbox; Fall back to our email domain for reply Message-ID and send all email attachments in one turn","why":"Ensure valid threading headers and single-email multi-attachment replies","seal":"bd756a200f0bb4ba"},
+    {"n":17,"on":"2026-12-27","what":"Join worst-faults security, privacy, rounding, merge and mail fixes","seal":"0f79c9e29d51a539"}
+  ]
+}

@@ -1,0 +1,14 @@
+/* origin: siso build. How a row of ./folds.tsx closes up and opens: its answer is seen for a moment, then it goes. */
+@layer app {
+  [data-folds] { margin: 0; padding: 0; list-style: none; }
+  [data-folds] > li { display: grid; grid-template-rows: minmax(0, 1fr); } [data-folds] > li > div { min-block-size: 0; min-inline-size: 0; }
+  [data-folds] > li[data-gone] { pointer-events: none; } [data-folds] > li:is([data-gone], [data-came]) > div { overflow: clip; overflow-clip-margin: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-folds] > li[data-gone] { animation: ws-fold-away 200ms 100ms var(--sys-ease-out) both; }
+    [data-folds] > li[data-came] { animation: ws-fold-open 200ms var(--sys-ease-out); }
+    /* One goes and one comes in its place: both at the same moment, so what is under the list stands still. */
+    [data-folds]:has(> [data-gone]) > li[data-came] { animation-delay: 100ms; animation-fill-mode: both; }
+    @keyframes ws-fold-away { 60% { opacity: 0; } to { grid-template-rows: minmax(0, 0fr); opacity: 0; } }
+    @keyframes ws-fold-open { from { grid-template-rows: minmax(0, 0fr); opacity: 0; } }
+  }
+}

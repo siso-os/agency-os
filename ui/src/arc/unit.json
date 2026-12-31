@@ -1,0 +1,12 @@
+{
+  "id": "ui/arc",
+  "name": "Arc parts",
+  "what": "Calendar, date and number inputs, combobox, pages of a list and toasts from the Arc UI library, dressed like the rest.",
+  "door": ["calendar/calendar.tsx", "combobox/combobox.module.css", "combobox/combobox.tsx", "date-range-picker/date-range-picker.tsx", "lib/messages.ts", "lib/use-today.ts", "money-input/money-input.tsx", "number-field/number-field.tsx", "pagination/pagination.tsx", "segmented-control/segmented-control.tsx", "text-shimmer/text-shimmer.tsx", "toast-stack/queue.tsx", "toast-stack/toast-stack.tsx"],
+  "needs": ["ui/i18n", "ui/region"],
+  "versions": [
+    {"n":1,"on":"2026-11-15","what":"Ten parts from an open library, in the kit's own colours","why":"So nobody writes a calendar again","at":"1e53fca1af6","seal":"0fc066a023e87ac3"},
+    {"n":2,"on":"2026-12-23","what":"A toast can be asked for before its drawing has come","why":"So the first page stays light","at":"29976ee4e99","seal":"fe3189a093d5e22e"},
+    {"n":3,"on":"2026-12-25","what":"The caret stays where it was while a sum is typed; Replaced linear button press transitions with the standard easing token; The amount field counts decimals from the one table; The chosen day keeps its light number in an app that lets buttons take the colour around them","why":"So no figure lands in the wrong place","seal":"1f54c84a53425536"}
+  ]
+}

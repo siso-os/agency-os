@@ -1,0 +1,23 @@
+/* origin: siso build. Calm, finite staggered loading pulse (uihub: arc:skeleton). */
+@layer kit {
+  .kit-skeleton {
+    display: block;
+    min-width: 0;
+    border-radius: var(--sys-radius-control);
+    background: color-mix(in oklab, var(--sys-line-strong) 38%, var(--sys-surface));
+    animation: kit-skeleton-pulse 1.8s var(--sys-ease-standard) calc(var(--index, 0) * 90ms) 11 both;
+  }
+  .kit-skeleton[data-shape="avatar"] {
+    flex: none;
+    width: var(--sys-control-md);
+    height: var(--sys-control-md);
+    border-radius: 999px;
+  }
+  @keyframes kit-skeleton-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.52; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .kit-skeleton { animation: none; }
+  }
+}

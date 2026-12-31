@@ -1,0 +1,1 @@
+{"on":"2026-12-30","what":"Allow selected project facts to supply the body of an update.","why":"Two presses post a draft while an empty update still needs a reason.","seal":"6328b1c76224ed9b","base":"94ab5e718bbf7a85","was":{"composer.tsx":"7b2929d9eb5742a154b36d5ea81c034d5a1d72d31cc93141822ea058776b1209"}}

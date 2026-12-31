@@ -1,0 +1,69 @@
+/* The metals and jewels an emblem can be made of, and how one tone becomes a rim, a plate and a light. The one file of the
+   bank besides the looks that writes a colour. */
+@layer theme {
+  :root {
+    --metal-bronze: oklch(.61 .11 52);
+    --metal-silver: oklch(.7 .02 250);
+    --metal-gold: oklch(.77 .15 84);
+    --metal-platinum: oklch(.7 .055 205);
+    --jewel-ruby: oklch(.58 .19 18);
+    --jewel-violet: oklch(.56 .19 300);
+  }
+}
+@layer kit {
+  /* The page's own colours grow pale in the dark, which suits words and not metal: an emblem never gets lighter than .6. */
+  .bos-emblem { flex: none; overflow: visible; --e: oklch(from var(--sys-action) min(l, .6) calc(c * 1.25) h); --e-deep: color-mix(in oklab, var(--e) 74%, var(--sys-shade)); --e-lift: color-mix(in oklab, var(--e) 62%, var(--sys-sheen)); --e-mark: var(--sys-sheen); }
+  .bos-emblem[data-tone='ok'] { --e: oklch(from var(--sys-ok) min(l, .6) calc(c * 1.25) h); }
+  .bos-emblem[data-tone='warn'] { --e: oklch(from var(--sys-warn) min(l, .6) calc(c * 1.25) h); }
+  .bos-emblem[data-tone='crit'] { --e: oklch(from var(--sys-crit) min(l, .6) calc(c * 1.25) h); }
+  .bos-emblem[data-tone='info'] { --e: oklch(from var(--sys-info) min(l, .6) calc(c * 1.25) h); }
+  .bos-emblem[data-tone='bronze'] { --e: var(--metal-bronze); }
+  .bos-emblem[data-tone='silver'] { --e: var(--metal-silver); }
+  .bos-emblem[data-tone='gold'] { --e: var(--metal-gold); --e-deep: color-mix(in oklab, var(--e) 78%, oklch(.42 .11 55)); }
+  .bos-emblem[data-tone='platinum'] { --e: var(--metal-platinum); }
+  .bos-emblem[data-tone='ruby'] { --e: var(--jewel-ruby); }
+  .bos-emblem[data-tone='violet'] { --e: var(--jewel-violet); }
+  .bos-emblem[data-tone='ink'] { --e: var(--sys-ink); --e-mark: var(--sys-surface); }
+  .bos-emblem-rim { fill: var(--e-deep); }
+  .bos-emblem-plate { fill: var(--e); }
+  .bos-emblem-light { fill: var(--e-lift); opacity: .38; }
+  .bos-emblem-line { fill: none; stroke: var(--e-lift); stroke-width: 1.8; opacity: .75; }
+  .bos-emblem-mark { color: var(--e-mark); fill: var(--e-mark); }
+  .bos-emblem-under { color: var(--e-deep); opacity: .55; }
+  .bos-emblem-text { font: 700 34px/1 var(--sys-font-display); letter-spacing: -.02em; }
+  .bos-emblem-text[data-long] { font-size: 25px; }
+  .bos-emblem-pips { fill: var(--e-lift); stroke: var(--e-deep); stroke-width: 3; paint-order: stroke; stroke-linejoin: round; }
+  .bos-emblem-laurel { fill: color-mix(in oklab, var(--e-deep) 60%, var(--e)); }
+  .bos-emblem-rays { fill: color-mix(in oklab, var(--e) 24%, var(--sys-surface)); }
+  .bos-emblem-blank { fill: var(--sys-surface-sunken); stroke: var(--sys-line-strong); stroke-width: 3; stroke-dasharray: 5 5; stroke-linecap: round; }
+  .bos-emblem-blank:has(+ .bos-emblem-progress) { stroke-dasharray: none; stroke: var(--sys-line); stroke-width: 5; }
+  .bos-emblem-progress { fill: none; stroke: var(--e); stroke-width: 5; stroke-linecap: round; }
+  .bos-emblem[data-locked] .bos-emblem-mark { color: var(--sys-ink-faint); fill: var(--sys-ink-faint); opacity: .7; }
+
+  .bos-scene { flex: none; max-inline-size: 100%; block-size: auto; }
+  .bos-scene [data-c='tint'] { fill: var(--sys-action-tint); }
+  .bos-scene [data-c='soft'] { fill: color-mix(in oklab, var(--sys-action-mark) 32%, var(--sys-surface)); }
+  .bos-scene [data-c='main'] { fill: var(--sys-action); }
+  .bos-scene [data-c='deep'] { fill: color-mix(in oklab, var(--sys-action-mark) 74%, var(--sys-shade)); }
+  .bos-scene [data-c='paper'] { fill: var(--sys-surface); stroke: color-mix(in oklab, var(--sys-action-mark) 26%, var(--sys-line-strong)); stroke-width: 1.5; }
+  .bos-scene [data-c='line'] { fill: none; stroke: color-mix(in oklab, var(--sys-action-mark) 32%, var(--sys-line-strong)); stroke-width: 3; stroke-linecap: round; }
+  .bos-scene [data-c='on'] { fill: var(--sys-ink-on-action); stroke: var(--sys-ink-on-action); }
+  .bos-scene [data-c='pen'] { fill: none; stroke: var(--sys-ink-on-action); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+  .bos-scene [data-c='gold'] { fill: var(--metal-gold); }
+  .bos-scene [data-c='dash'] { fill: none; stroke: color-mix(in oklab, var(--sys-action-mark) 45%, var(--sys-line-strong)); stroke-width: 2; stroke-dasharray: 1 6; stroke-linecap: round; }
+
+  .bos-face { flex: none; display: inline-grid; place-items: center; border-radius: 999px; font-family: var(--sys-font-body); font-weight: 600; letter-spacing: -.01em; background: oklch(var(--face-l, .9) var(--face-c, .055) var(--face-h)); color: oklch(var(--face-tl, .38) .09 var(--face-h)); overflow: hidden; }
+  .bos-face img { inline-size: 100%; block-size: 100%; object-fit: cover; }
+
+  .bos-confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; contain: strict; }
+  .bos-confetti i { position: absolute; inset-block-start: -6%; inline-size: var(--w); block-size: var(--h); border-radius: var(--r); background: var(--c); opacity: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    .bos-confetti i { animation: bos-fall var(--t) cubic-bezier(.2, .55, .5, 1) var(--d) both; }
+  }
+  @keyframes bos-fall {
+    0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(0); }
+    8% { opacity: 1; }
+    75% { opacity: 1; }
+    100% { opacity: 0; transform: translate3d(var(--x), var(--y), 0) rotate(var(--turn)); }
+  }
+}

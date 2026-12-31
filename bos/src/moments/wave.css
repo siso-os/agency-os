@@ -1,0 +1,29 @@
+/* The wave of light (wave.ts). One number, how far the light has come, moves the edge of the new page and the line of light on it, so
+   the two can never part. Each part of a move is written out: the build turns an `animation` without a name into `none`. */
+@property --wave-now { syntax: '<length>'; inherits: true; initial-value: 0px; }
+.bos-wave-light { position: fixed; inset: 0 auto auto 0; z-index: 2147483647; inline-size: 1px; block-size: 1px; pointer-events: none; view-transition-name: bos-wave-light; }
+:root[data-wave] { --wave-ms: 880ms; --wave-curve: cubic-bezier(.42, .04, .36, 1); }
+:root[data-wave='back'] { --wave-ms: 640ms; --wave-curve: cubic-bezier(.5, 0, .3, 1); }
+@media (max-width: 767.98px) { :root[data-wave] { --wave-ms: 760ms; } :root[data-wave='back'] { --wave-ms: 540ms; } }
+:root[data-wave]::view-transition { pointer-events: none; animation-name: bos-wave-out; animation-duration: var(--wave-ms); animation-timing-function: var(--wave-curve); animation-fill-mode: both; }
+:root[data-wave='back']::view-transition { animation-name: bos-wave-back; }
+@keyframes bos-wave-out { from { --wave-now: 0px; } to { --wave-now: var(--wave-r); } }
+@keyframes bos-wave-back { from { --wave-now: var(--wave-r); } to { --wave-now: 0px; } }
+:root[data-wave]::view-transition-group(root) { animation-name: none; }
+:root[data-wave]::view-transition-image-pair(root) { isolation: auto; }
+:root[data-wave]::view-transition-old(root), :root[data-wave]::view-transition-new(root) { animation-name: none; mix-blend-mode: normal; opacity: 1; }
+:root[data-wave='out']::view-transition-new(root) { clip-path: circle(var(--wave-now) at var(--wave-x) var(--wave-y)); }
+:root[data-wave='back']::view-transition-old(root) { z-index: 1; clip-path: circle(var(--wave-now) at var(--wave-x) var(--wave-y)); }
+
+/* The light itself: one thin line, white where the page is dark and the new colour where it is white. No bloom: nothing lies over the
+   words, and the new colours stand right behind it. A gradient that is a circle is one on every window. */
+:root[data-wave]::view-transition-group(bos-wave-light) {
+  --tint: oklch(from var(--wave-tint, var(--sys-action)) min(l, .62) c h);
+  inset: 0; inline-size: 100%; block-size: 100%; transform: none; animation-name: none;
+  background: radial-gradient(circle at var(--wave-x) var(--wave-y), transparent calc(var(--wave-now) - 2px), white calc(var(--wave-now) - 1.25px), white var(--wave-now), var(--tint) calc(var(--wave-now) + .75px), var(--tint) calc(var(--wave-now) + 1.5px), transparent calc(var(--wave-now) + 2.25px));
+}
+:root[data-wave]::view-transition-image-pair(bos-wave-light) { display: none; }
+
+/* What was dropped goes along to its place. It leaves a moment after the light, and arrives before the light has gone. */
+:root[data-wave]::view-transition-group(bos-wave-thing) { animation-duration: 640ms; animation-delay: 90ms; animation-timing-function: cubic-bezier(.5, 0, .15, 1); animation-fill-mode: both; z-index: 1; }
+:root[data-wave]::view-transition-old(bos-wave-thing), :root[data-wave]::view-transition-new(bos-wave-thing) { inline-size: 100%; block-size: 100%; object-fit: contain; animation-duration: 260ms; animation-delay: 340ms; animation-fill-mode: both; }

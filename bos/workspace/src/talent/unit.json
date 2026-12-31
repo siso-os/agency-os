@@ -1,0 +1,10 @@
+{
+  "id": "talent",
+  "name": "Talent",
+  "what": "Manage the roster, bookings, statements, and pages clients open to review",
+  "door": ["door.ts", "shares.ts", "space.tsx", "who.ts"],
+  "needs": ["base", "calendar", "docs", "doors", "fields", "files", "hands", "home", "mine", "money", "outside", "parts/desk", "parts/hooks", "pay", "people", "roles", "ui/bottom-tab-bar", "ui/button", "ui/date", "ui/dialog", "ui/field", "ui/format", "ui/input", "ui/search-select", "ui/switch", "ui/textarea", "ui/toast", "ui/toolbar"],
+  "versions": [
+    {"n":1,"on":"2026-12-25","what":"Manage the roster, bookings, statements, and pages clients open to review; updated imports after module cuts; One calm page for what is not here on missing talent or invalid statement id","seal":"d7dd5caf811f5ea2","pictures":["desk-light","desk-dark","phone-light","phone-dark"]}
+  ]
+}

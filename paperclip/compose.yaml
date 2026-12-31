@@ -1,0 +1,35 @@
+# The Paperclip block's sidecar: upstream Paperclip (paperclipai/paperclip, MIT) as an intact service, never forked
+# and never patched. Included by the host's compose, so it joins the host's network; it publishes no port: the host's
+# Caddy reaches paperclip:3100 behind the sso gate (paperclip/block.caddy). The image is pinned by digest (tag in the
+# comment); its embedded Postgres, files and keys live on one volume (/paperclip).
+# Env names (no values here): PAPERCLIP_BETTER_AUTH_SECRET (required when on), PAPERCLIP_PUBLIC_URL (its browser
+# origin), PAPERCLIP_ALLOWED_HOSTNAMES, PAPERCLIP_BRIDGE_ALLOWLIST (the bridge's origin as Paperclip reaches it).
+# Off by default: the compose profile "paperclip" (COMPOSE_PROFILES=...,paperclip) turns it on.
+services:
+  paperclip:
+    profiles: [paperclip]
+    # ghcr.io/paperclipai/paperclip:2026.1106.0
+    image: ghcr.io/paperclipai/paperclip@sha256:d6584f05cf57a4b26c117eb083725f18c1fe69ddafa7d16c9f8cce83f6fa17da
+    restart: unless-stopped
+    environment:
+      # People sign in (authenticated); only the host's people sync makes accounts: block.caddy refuses sign-up at the
+      # door, and Paperclip's own port is never published to anyone but the host.
+      PAPERCLIP_DEPLOYMENT_MODE: authenticated
+      PAPERCLIP_DEPLOYMENT_EXPOSURE: private
+      PAPERCLIP_PUBLIC_URL: ${PAPERCLIP_PUBLIC_URL:-http://127.0.0.1:5766}
+      PAPERCLIP_ALLOWED_HOSTNAMES: ${PAPERCLIP_ALLOWED_HOSTNAMES:-}
+      BETTER_AUTH_SECRET: ${PAPERCLIP_BETTER_AUTH_SECRET:-}
+      # The http adapter may call only the bridge (a private address needs naming here).
+      PAPERCLIP_HTTP_ADAPTER_PRIVATE_ENDPOINT_ALLOWLIST: ${PAPERCLIP_BRIDGE_ALLOWLIST:-http://api:3001}
+      PAPERCLIP_TELEMETRY_DISABLED: "1"
+      DO_NOT_TRACK: "1"
+    volumes: [paperclip-data:/paperclip]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:3100/api/health >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+
+volumes:
+  paperclip-data:

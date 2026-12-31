@@ -1,0 +1,1 @@
+{"on":"2026-12-27","what":"Add country-neutral transfer QR card with server arrival confirmation and undo","why":"Keep QR display and idempotent payment booking in one reusable part","seal":"1299558cca1bd283","base":"1299558cca1bd283","was":{}}

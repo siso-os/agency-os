@@ -1,0 +1,58 @@
+/* origin: siso build. The kit draws a table as cards (title, then "header: value"
+   lines, one choice to sort by) only under 480 px; from 480 to 767 px, a large phone or a phone turned sideways,
+   it was still a wide table that scrolled sideways (War-Room 2: 18 finance tables, each a laptop table on the
+   accountant's phone). Here every desk table (./data-table.tsx, class desk-dt) keeps the kit's own card rules up to
+   767.98 px: the same rules, copied from blocks/ui/src/data-table/data-table.css and scoped to the wrapper. From 768 px
+   up nothing here applies and the table draws exactly as the kit does. Held in the desk's layer until a release moves
+   the kit's breakpoint (docs/BLOCKS-PIN.md). Test: bos/test/desk-table-phone.test.ts. */
+@layer kit {
+@media (min-width: 480px) and (max-width: 767.98px) {
+  .desk-dt .kit-dt-table, .desk-dt .kit-dt-table thead, .desk-dt .kit-dt-table tbody, .desk-dt .kit-dt-table tfoot, .desk-dt .kit-dt-table tr, .desk-dt .kit-dt-table td { display: block; }
+  .desk-dt .kit-dt-table td { height: auto; }
+  .desk-dt .kit-dt-table thead tr { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 6px 12px; background: var(--sys-surface-sunken); border-bottom: 1px solid var(--sys-line); }
+  .desk-dt .kit-dt-table th { position: static; height: 44px; display: flex; align-items: center; padding: 0 6px; border: 0; background: transparent; }
+  /* A sort chip is a finger's target here: 44 px each way (WCAG 2.5.5). */
+  .desk-dt .kit-dt-table .kit-dt-sort { min-width: 44px; min-height: 44px; }
+  .desk-dt .kit-dt-table .kit-dt-open { display: inline-flex; align-items: center; min-height: 44px; }
+  .desk-dt .kit-dt-table th:not([data-sortable]), .desk-dt .kit-dt-table thead:not(:has(th[data-sortable])) { display: none; }
+  .desk-dt .kit-dt-row { position: relative; display: grid; gap: 4px; padding: 10px 12px; border-bottom: 1px solid var(--sys-line-faint); }
+  .desk-dt .kit-dt-row[data-active] { box-shadow: inset 2px 0 0 var(--sys-action-mark); }
+  .desk-dt .kit-dt-row[data-active] td:first-child { box-shadow: none; }
+  .desk-dt .kit-dt-table .kit-dt-cell, .desk-dt .kit-dt-table tfoot td { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; height: auto; padding: 0; border: 0; white-space: normal; text-align: right; }
+  .desk-dt .kit-dt-table .kit-dt-cell[data-lead] { justify-content: flex-start; text-align: left; font-weight: 500; color: var(--sys-ink); }
+  .desk-dt .kit-dt-row:has(> .kit-dt-expand) .kit-dt-cell[data-lead] { padding-right: 40px; }
+  .desk-dt .kit-dt-row > .kit-dt-expand { position: absolute; top: 4px; right: 4px; width: auto; height: auto; padding: 0 !important; border: 0; }
+  .desk-dt .kit-dt-label { display: block; flex: none; max-width: 55%; color: var(--sys-ink-muted); text-align: left; }
+  .desk-dt .kit-dt-value { display: block; min-width: 0; overflow-wrap: anywhere; }
+  .desk-dt .kit-dt-table tfoot tr { display: grid; gap: 4px; padding: 10px 12px; border-top: 1px solid var(--sys-line-strong); }
+  .desk-dt .kit-dt-table tfoot td { position: static; font-weight: 600; }
+  .desk-dt .kit-dt-table tfoot td[data-blank], .desk-dt .kit-dt-table tfoot .kit-dt-expand { display: none; }
+  .desk-dt .kit-dt-table [data-priority="2"], .desk-dt .kit-dt-table [data-priority="3"] { display: none; }
+  /* A phone row (a table whose columns take places, `Column.phone`): the title and its 'end' value on one line, each
+     'sub' a muted line under it, no header labels. A placed cell shows whatever its priority; an empty one takes no room;
+     a second 'end' gets its own line at the right. With a chevron the row keeps its corner free. */
+  .desk-dt .kit-dt-table .kit-dt-row[data-phone-row] { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: 12px; row-gap: 2px; }
+  .desk-dt .kit-dt-row[data-phone-row] > .kit-dt-cell { grid-column: 1 / -1; }
+  .desk-dt .kit-dt-row[data-phone-row] > .kit-dt-cell[data-lead] { grid-column: 1; grid-row: 1; min-width: 0; }
+  .desk-dt .kit-dt-table .kit-dt-row[data-phone-row]:has(> .kit-dt-expand) { padding-right: 48px; }
+  .desk-dt .kit-dt-table .kit-dt-row[data-phone-row]:has(> .kit-dt-expand) > .kit-dt-cell[data-lead] { padding-right: 0; }
+  .desk-dt .kit-dt-table .kit-dt-cell[data-phone] { display: block; min-width: 0; }
+  .desk-dt .kit-dt-table .kit-dt-cell[data-phone]:empty { display: none; }
+  .desk-dt .kit-dt-row > .kit-dt-cell[data-phone="end"] { grid-column: 2; grid-row: 1; white-space: nowrap; text-align: right; }
+  .desk-dt .kit-dt-row > .kit-dt-cell[data-phone="end"] ~ .kit-dt-cell[data-phone="end"] { grid-column: 1 / -1; grid-row: auto; }
+  .desk-dt .kit-dt-row > .kit-dt-cell[data-phone="sub"] { text-align: left; color: var(--sys-ink-muted); overflow-wrap: anywhere; }
+  /* Loading rows as phone cards too: two bars (the first two cells) in a row about a phone row's height. Without this
+     every cell stacks inside the skeleton row's fixed height and the bars run over each other. */
+  .desk-dt .kit-dt-table[aria-busy] tbody tr { display: grid; align-content: center; gap: 8px; height: auto !important; padding: 12px 0; border-bottom: 1px solid var(--sys-line-faint); }
+  .desk-dt .kit-dt-table[aria-busy] tbody td { height: auto; border: 0; }
+  .desk-dt .kit-dt-table[aria-busy] tbody td:nth-child(n + 3) { display: none; }
+  /* One 44 px icon button instead of a row of headings, a finger's target high (WCAG 2.5.5). */
+  .desk-dt .kit-dt[data-phone-sort="list"] .kit-dt-table thead { display: none; }
+  .desk-dt .kit-dt-by { display: flex; align-items: center; justify-content: flex-end; gap: 6px; min-height: 44px; padding-bottom: 12px; }
+  .desk-dt .kit-dt-by > label { position: relative; display: grid; place-items: center; width: 44px; height: 44px; flex: none; border: 1px solid var(--sys-edge); border-radius: var(--sys-radius-control); background: var(--sys-control) padding-box; box-shadow: var(--sys-shadow-control); color: var(--sys-ink); cursor: pointer; }
+  .desk-dt .kit-dt-by[data-sorted] > label { border-color: var(--sys-action-mark); color: var(--sys-action-ink); }
+  .desk-dt .kit-dt-by select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; appearance: none; border: 0; background: none; font-size: 16px; cursor: pointer; }
+  .desk-dt .kit-dt-by label > svg { pointer-events: none; color: inherit; }
+  .desk-dt .kit-dt-by .kit-dt-turn { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border: 1px solid var(--sys-action-mark); border-radius: var(--sys-radius-control); background: var(--sys-surface); color: var(--sys-action-ink); }
+}
+}

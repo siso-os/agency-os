@@ -1,0 +1,93 @@
+# The Docs block's sidecar: upstream AFFiNE (toeverything/AFFiNE, MIT) as an intact service, never forked.
+# Included by the host's compose (infra/compose.yaml `include:`), so it joins the host's network; it publishes no port:
+# the host's Caddy reaches docs-affine:3010 (docs/block.caddy). Images are pinned by digest (tag in the comment).
+# Env names (no values here): DOCS_DB_PASSWORD (required when on), DOCS_PUBLIC_URL (the browser origin of AFFiNE).
+# Off by default: every service is in the compose profile "docs" (COMPOSE_PROFILES=docs in the box env file turns it
+# on), so a host without the Docs secrets starts exactly as before.
+services:
+  # AFFiNE needs pgvector (its migrations CREATE EXTENSION vector), which the host's postgres:16-alpine lacks, so the
+  # block brings its own Postgres 16 with pgvector. Database `affine`, its own volume.
+  docs-postgres:
+    profiles: [docs]
+    # pgvector/pgvector:pg16
+    image: pgvector/pgvector@sha256:0dd3149a06e4579a0d70d8fef9945636cd514005e7237deb27f9b67886f8dc4f
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: affine
+      POSTGRES_USER: affine
+      POSTGRES_PASSWORD: ${DOCS_DB_PASSWORD:-}
+      POSTGRES_INITDB_ARGS: --data-checksums
+    volumes: [docs-postgres:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U affine -d affine"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  docs-redis:
+    profiles: [docs]
+    # valkey/valkey:8-alpine (8.1.13, BSD-3-Clause, Redis-wire-compatible; service/volume name kept for existing hosts)
+    image: valkey/valkey:8-alpine@sha256:082126f460d612af52b7266ca1b20e870a2f03487c680fabd1d6c053f6d2d6b1
+    restart: unless-stopped
+    command: ["valkey-server", "--appendonly", "yes"]
+    volumes: [docs-redis:/data]
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # One-shot: AFFiNE's own migrations (prisma + data migrations), then exit. docs-affine waits for it.
+  docs-migrate:
+    profiles: [docs]
+    # ghcr.io/toeverything/affine:stable (server 0.27.4)
+    image: ghcr.io/toeverything/affine@sha256:b649f5ce2384ffdf13c23bccf81d759e15973d59d0b0058af65d895a84373099
+    command: ["sh", "-c", "node ./scripts/self-host-predeploy.js"]
+    environment: &affine-env
+      DATABASE_URL: postgres://affine:${DOCS_DB_PASSWORD:-}@docs-postgres:5432/affine
+      REDIS_SERVER_HOST: docs-redis
+      AFFINE_SERVER_EXTERNAL_URL: ${DOCS_PUBLIC_URL:-http://127.0.0.1:5281}
+      AFFINE_INDEXER_ENABLED: "false"
+    volumes: &affine-volumes
+      - docs-blobs:/root/.affine/storage
+      - docs-config:/root/.affine/config
+    depends_on:
+      docs-postgres: {condition: service_healthy}
+      docs-redis: {condition: service_healthy}
+
+  docs-affine:
+    profiles: [docs]
+    image: ghcr.io/toeverything/affine@sha256:b649f5ce2384ffdf13c23bccf81d759e15973d59d0b0058af65d895a84373099
+    restart: unless-stopped
+    environment: *affine-env
+    volumes: *affine-volumes
+    expose: ["3010"]
+    depends_on:
+      docs-migrate: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3010/info').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  # The converter (bridge/bridge.mjs): AFFiNE's own native markdown <-> doc functions, in the same pinned image. Stateless;
+  # only the host api calls it, to create/update/read docs for people and agents (API.md).
+  docs-bridge:
+    profiles: [docs]
+    image: ghcr.io/toeverything/affine@sha256:b649f5ce2384ffdf13c23bccf81d759e15973d59d0b0058af65d895a84373099
+    restart: unless-stopped
+    command: ["node", "/block/bridge.mjs"]
+    volumes: ["./bridge:/block:ro"]
+    expose: ["3011"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3011/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  docs-postgres:
+  docs-redis:
+  docs-blobs:
+  docs-config:

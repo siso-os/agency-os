@@ -1,0 +1,35 @@
+@layer app {
+dialog.ws-room-find { padding:0; border:none; background:var(--sys-surface); color:var(--sys-ink); width:min(600px,96vw); max-width:100vw; margin:auto; max-height:92dvh; border-radius: var(--sys-radius-surface); }
+.ws-room-find::backdrop { background:rgb(0 0 0 / .35); }
+.ws-room-filters { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); gap:6px; }
+.ws-room-filters > div:last-child,.ws-hit-nav,.ws-hit-nav button { display:flex; align-items:center; gap:4px; }
+.ws-room-filters > div:last-child { grid-column:1/-1; flex-wrap:wrap; }
+.ws-room-filters > * { min-width:0; }
+.ws-room-filters > div:last-child button,.ws-hit-nav button { min-width:0; height:44px; background:var(--sys-surface-sunken); color:inherit; border:none; font:inherit; border-radius: var(--sys-radius-field); padding:0 10px; cursor:pointer; }
+.ws-room-filters [aria-pressed=true] { background:var(--sys-action); color:var(--sys-ink-on-action); }
+.ws-room-filters [role=status],.ws-hit-nav span { margin-inline-start:auto; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.ws-room-find [role=presentation][data-look=pictures] { grid-template-columns:repeat(3,minmax(0,1fr)); grid-auto-flow:row; overflow:visible; mask-image:none; }
+.ws-room-find [role=option][data-look=pictures] > span:first-child { width:100%; height:auto; aspect-ratio:1; }
+.ws-room-find [data-look=pictures] img { width:100%; height:100%; object-fit:cover; border-radius: var(--sys-radius-field); }
+.ws-room:has(> .ws-hit-nav) { grid-template-rows:auto minmax(0,1fr) auto; }
+.ws-hit-nav { padding:4px 10px; border-bottom:var(--hair); font-size:var(--sys-text-sm); }
+.ws-hit-nav button { justify-content:center; min-width:44px; background:transparent; }
+.ws-hit-nav svg { width:18px; }
+.ws-hit-nav button:disabled { opacity:.35; }
+button[data-found][data-found] { outline:3px solid var(--sys-action); outline-offset:-3px; }
+.ws-msg mark { color:inherit; background:var(--sys-action-tint); box-shadow:inset 0 -2px var(--sys-action); }
+@media(max-width:640px) { dialog.ws-room-find { width:100vw; height:100dvh; max-height:100dvh; border-radius: 0; } }
+}
+@layer app {
+  /* The palette already outlines its field when focused. */
+  .ws-room-find [data-sheet] input[role=combobox]:not(.kit-ss-input):focus { outline:none !important; box-shadow:none !important; }
+  .ws-room-find [data-sheet] > span[aria-hidden]:first-child { display:none; }
+  .ws-room-filters > div:last-child button { font-size:var(--sys-text-sm); padding-inline:8px; }
+  .ws-talk-main:has(> .ws-room:first-child) { grid-template-rows:minmax(0,1fr); }
+  .ws .ws-room-title.ws-room-title h1 { font-size:var(--sys-text-lg); }
+  .ws .ws-room-title.ws-room-title p { display:block; font-size:var(--sys-text-xs); opacity:.8; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+  .ws-room-actions { align-items:center; }
+  .ws-horizon-actions .ws-room-actions :is(.ws-call-here,.ws-tool,.ws-room-people) { display:inline-flex; align-items:center; justify-content:center; min-width:44px; height:44px; padding:0; color:inherit; background:none; border:none; }
+  .ws-room-actions .ws-call-here > :is(span,b),.ws-room-actions .ws-room-people small,.ws-room-actions .ws-faces > :nth-child(n+3) { display:none; }
+  .ws-room-actions .ws-call-here svg { width: 20px; }
+}

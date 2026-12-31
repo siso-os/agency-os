@@ -1,0 +1,9 @@
+/* The words and the place of a switch. Its track and thumb are drawn in css/material.css, for a switch that is a button too. */
+@layer kit {
+  .kit-switch { position: relative; display: inline-flex; align-items: center; gap: 12px; min-block-size: 28px; font-size: var(--sys-text-md); cursor: pointer; }
+  .kit-switch input { position: absolute; z-index: 1; inset: 0; margin: 0; inline-size: 100%; block-size: 100%; opacity: 0; cursor: inherit; }
+  .kit-switch:has(input:disabled) { cursor: not-allowed; color: var(--sys-ink-off); }
+  .kit-switch-words { display: grid; gap: 1px; font-weight: 500; }
+  .kit-switch-words small { font-weight: 400; font-size: var(--sys-text-sm); color: var(--sys-ink-muted); }
+  @media (max-width: 767px) { .kit-switch { min-block-size: 44px; } }
+}

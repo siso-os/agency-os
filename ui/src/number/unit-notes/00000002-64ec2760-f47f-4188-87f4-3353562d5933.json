@@ -1,0 +1,1 @@
+{"on":"2026-12-30","what":"Isolate number styles from notification styles.","why":"The title, value and count should stay stacked.","seal":"486d0ade1bba4f97","base":"682b615f4964fe46","was":{"number.css":"11a0bcabe9fac9bebafb541917b95895ba7eb5a912bfd2f85ea099b38333e77a","number.tsx":"ae344850b480c576515d18cc54186e70ff151888be23516fb9ea434fce3ecc4f"}}

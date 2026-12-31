@@ -1,0 +1,12 @@
+{
+  "id": "ui/search-select",
+  "name": "Search and pick",
+  "what": "Pick one from a long list by typing.",
+  "door": ["search-select.tsx"],
+  "needs": ["ui/arc", "ui/format", "ui/i18n"],
+  "versions": [
+    {"n":1,"on":"2026-11-15","what":"Type a little and pick","at":"825de25b171","seal":"2bd4fa1023823983"},
+    {"n":2,"on":"2026-11-16","what":"The whole field takes the press, not only its words","at":"c8006e94ff0","seal":"2421e11ce0f36beb"},
+    {"n":3,"on":"2026-12-25","what":"The page around it hears what is typed","why":"So a list can follow each letter","at":"4963df72d09","seal":"7b7998df0445c709"}
+  ]
+}

@@ -1,0 +1,58 @@
+/* origin: siso build. Needs you uses Home’s answer rows. News has a separate set of actions. */
+@layer app {
+/* Its rows are laid out by their own width, as on Home (../home/first.css). */
+.ws-bell-all { container: asks / inline-size; flex: 1; min-block-size: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 16px 12px; outline: none; }
+.ws-bell-all > header { position: sticky; inset-block-start: 0; z-index: 2; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-inline: -16px; padding: 0 12px 0 16px; background: var(--sys-surface); border-block-end: var(--hair, 1px solid var(--sys-line)); } .ws-bell-all > header small { overflow-wrap: anywhere; color: var(--sys-ink-muted); font: var(--sys-weight-strong) var(--sys-text-md)/1 var(--sys-font-body); font-variant-numeric: tabular-nums; }
+.ws-bell-all > header > a, .ws-bell-more { display: inline-flex; align-items: center; gap: 4px; min-block-size: 36px; padding-inline: 6px; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); font-weight: var(--sys-weight-strong); } :is(.ws-bell-all > header > a, .ws-bell-more):hover { color: var(--sys-action-ink); } :is(.ws-bell-all > header > a, .ws-bell-more) svg { inline-size: 14px; } .ws-bell-more { padding-inline: 0; }
+.ws-bell-all > section > h3 { display: flex; align-items: center; justify-content: space-between; min-block-size: 36px; margin: 8px 0 0; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); font-weight: var(--sys-weight-strong); } .ws-bell-all > section > h3 > button { margin-inline-end: -10px; }
+.ws-bell-all [data-folds] > li + li { border-block-start: var(--hair, 1px solid var(--sys-line)); }
+.ws-bell-new { display: inline-block; inline-size: 8px; block-size: 8px; margin-inline-end: 7px; overflow: hidden; border-radius: 50%; background: var(--sys-action-mark, var(--sys-action)); color: transparent; vertical-align: middle; }
+.ws-bell-empty { display: grid; justify-items: center; gap: 4px; padding: 18px 12px 26px; text-align: center; } .ws-bell-empty b { margin-block-start: 8px; font-size: var(--sys-text-lg); font-weight: var(--sys-weight-display); } .ws-bell-empty > span { max-inline-size: 30ch; color: var(--sys-ink-muted); text-wrap: balance; }
+.ws-bell-all > p:not(.ws-bell-quiet) { margin: 0; padding: 12px 0; color: var(--sys-ink-muted); }
+.ws-bell-busy { display: flex; align-items: center; gap: 8px; min-block-size: 44px; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); } .ws-bell-busy:hover { color: var(--sys-ink); }
+.ws-bell-quiet { display: flex; align-items: center; gap: 6px; margin: 0; padding-block: 12px 0; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+.ws-news-phone { display: flex; align-items: center; gap: 10px; margin: 0 -16px; padding: 10px 16px; border-block-start: var(--hair, 1px solid var(--sys-line)); color: var(--sys-ink-muted); font-size: var(--sys-text-sm); } .ws-news-phone svg { inline-size: 18px; block-size: 18px; flex: none; } .ws-news-phone:hover { background: var(--sys-surface-hover); color: var(--sys-ink); }
+@media (max-width: 860px) { .ws-bell-all > header > a, .ws-bell-more { min-block-size: 44px; }
+  /* The list goes on to the edge of the sheet, and its last row can still be drawn up from it. */
+  .ws-bell-all { margin-block-end: calc(-16px - env(safe-area-inset-bottom, 0px)); padding-block-end: calc(28px + env(safe-area-inset-bottom, 0px)); } }
+.ws-bell-all > header > a { margin-inline-start: auto; }
+.ws-bell-all > header button, .ws-bell-more, .ws-news-list :is(.ws-news-tools, .ws-news-status, .ws-news-line) button, .ws-news-mark, .ws-news-times button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-inline-size: 44px; min-block-size: 44px;
+  padding: 0; border: none; font: inherit; color: var(--sys-ink-muted); background: none; cursor: pointer;
+}
+.ws-bell-all > header button { padding-block: 12px; font-weight: var(--sys-weight-strong); font-size: var(--sys-text-md); }
+.ws-bell-all > header button[aria-pressed="true"] { color: var(--sys-ink); background: linear-gradient(var(--sys-action), var(--sys-action)) bottom / 100% 2px no-repeat; }
+.ws-bell-all > header small[data-urgent], .ws-news-line strong { color: var(--sys-crit-ink, var(--sys-ink)); }
+.ws-news-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 2px; }
+.ws-news-list .ws-news-tools button { padding-inline: 7px; font-size: var(--sys-text-sm); }
+.ws-news-list .ws-news-tools button[aria-pressed="true"] { color: var(--sys-ink); font-weight: var(--sys-weight-strong); }
+.ws-news-list .ws-news-tools button:not([aria-pressed]), .ws-news-status button { margin-inline-start: auto; color: var(--sys-action-ink); }
+.ws-news-line { display: flex; min-inline-size: 0; align-items: center; }
+.ws-news-line > label { display: grid; place-items: center; min-inline-size: 44px; min-block-size: 48px; cursor: pointer; }
+.ws-news-line input { inline-size: 18px; block-size: 18px; accent-color: var(--sys-action); }
+.ws-news-list .ws-news-line [data-news-open] { display: flex; flex: 1; min-inline-size: 0; align-items: center; justify-content: start; gap: 11px; padding: 11px 0; text-align: start; color: var(--sys-ink); text-decoration: none; }
+.ws-news-line [data-news-open] > span:last-child { flex: 1; min-inline-size: 0; display: grid; gap: 3px; }
+.ws-news-line b { font-weight: var(--sys-weight-strong); text-wrap: pretty; overflow-wrap: anywhere; }
+.ws-news-line small { display: flex; gap: 6px; flex-wrap: wrap; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+.ws-news-line :is(button, a):hover, .ws-bell-all [data-news-open]:hover b, .ws-news-list .ws-news-tools button:hover { color: var(--sys-action-ink); }
+.ws-bell-note[data-read] b { font-weight: var(--sys-weight-body); color: var(--sys-ink-muted); }
+.ws-bell-note[data-picked] { background: var(--sys-action-tint); }
+.ws-bell-note .ws-answer-day { padding: 0 0 12px 44px; }
+.ws-news-list:focus { outline: none; }
+.ws-news-list > p { color: var(--sys-ink-muted); text-align: center; padding: 28px 0; }
+.ws-news-status:not(:empty), .ws-news-mark { display: flex; align-items: center; gap: 8px; min-block-size: 46px; position: sticky; z-index: 1; padding-inline: 12px; background: var(--sys-surface); color: var(--sys-ink); }
+.ws-news-status:not(:empty) { inset-block-end: 0; box-shadow: 0 24px var(--sys-surface); border-block-start: var(--hair, 1px solid var(--sys-line)); }
+.ws-news-list .ws-news-status button { color: var(--sys-action-ink); font-weight: var(--sys-weight-strong); }
+.ws-news-mark { inline-size: 100%; inset-block-start: 48px; background: var(--sys-action); color: var(--sys-ink-on-action); border-radius: var(--sys-radius-control); }
+.ws-news-times button { display: flex; inline-size: 100%; justify-content: space-between; padding-inline: 12px; color: var(--sys-ink); }
+.ws-news-times button:hover { background: var(--sys-surface-hover); }
+.ws-news-times small { color: var(--sys-ink-muted); }
+.ws-bell-all :is(a, button, input):focus-visible, .ws-news-times button:focus-visible { outline: 2px solid var(--sys-focus); outline-offset: -2px; border-radius: var(--sys-radius-control); }
+.ws-bell-all :is(a, button) { scroll-margin-block: 100px 54px; }
+.ws-bell-all :is(.ws-news-line button, .ws-news-mark) > svg { inline-size: 18px; block-size: 18px; }
+@media (prefers-reduced-motion: reduce) { .ws-news :is(*, *::before, *::after) { animation: none !important; transition: none !important; } }
+}
+/* Calendar's button sizes are outside the app layer. Give each answer a full touch target here. */
+.ws-bell-note .ws-answer-day button, .ws-news-list .bos-more button { min-block-size: 44px; min-inline-size: 44px; }
+@media (prefers-reduced-motion: reduce) { .ws-news-list li[data-gone] { display: none; } }
+@media (prefers-reduced-motion: no-preference) { .ws-news-list [data-folds] > li:is([data-gone], [data-came]) { animation-duration: 160ms; animation-delay: 0ms; } }

@@ -1,0 +1,10 @@
+{
+  "id": "parts/rooms",
+  "name": "Rooms",
+  "what": "The company as a building of fourteen rooms that can be walked through with a click.",
+  "door": ["index.ts", "rooms.ts"],
+  "needs": [],
+  "versions": [
+    {"n":1,"on":"2026-12-25","what":"A building of fourteen rooms, put together from pieces; Replaced room tile hover timing with the standard easing token","why":"To show a whole business in one picture","seal":"eae953f897138ee1"}
+  ]
+}

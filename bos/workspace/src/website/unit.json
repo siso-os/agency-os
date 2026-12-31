@@ -1,0 +1,11 @@
+{
+  "id": "website",
+  "name": "From your website",
+  "what": "Type a web address, and the business stands there in its name, logo and colours.",
+  "door": ["ask.tsx", "read.ts", "said.ts", "samples.ts", "trade.ts", "website.tsx"],
+  "needs": ["base", "hands", "outside", "parts/frame", "parts/hooks", "parts/pictures", "ready", "settings", "ui/button", "ui/switch", "ui/toast"],
+  "versions": [
+    {"n":1,"on":"2026-12-24","what":"Name, logo and colours read from a website","why":"It should look like yours before you decide","at":"c320dd3ff8e","seal":"9ee6d14634c8e893","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":2,"on":"2026-12-25","what":"One scale of sizes and our own two-tone icons, by day and by night; Kept the ask box in reach on a phone; Rows and corners follow the look a business picked: close, normal or open; sharp, soft or round","why":"So every page looks like part of one app","seal":"12b7237f86343e8f","pictures":["desk-light","desk-dark","phone-light","phone-dark"]}
+  ]
+}

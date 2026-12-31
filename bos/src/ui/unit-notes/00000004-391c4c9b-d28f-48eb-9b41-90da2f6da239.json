@@ -1,0 +1,1 @@
+{"on":"2026-12-30","what":"Point the UI export to the number source.","why":"Allow the kit's import resolver to load just the shared component.","seal":"c705f8624e45a2a8","base":"4205f6af3fb7d585","was":{"index.ts":"3b7e521de8ce4899c8592616ddb0b2fffc532f537d7fb14dc003b4636a1e7cdb"}}

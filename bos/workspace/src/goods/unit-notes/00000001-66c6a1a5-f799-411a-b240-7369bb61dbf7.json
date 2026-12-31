@@ -1,0 +1,1 @@
+{"on":"2026-12-27","what":"Use RFC-safe 555-0100 phone fixture in offers.test.ts","why":"Pass MIT privacy hygiene gate without weakening validReport phone rejection","seal":"924fc3fe3b7b4133","repair":"856d9000c31c9a42","base":"924fc3fe3b7b4133","was":{}}

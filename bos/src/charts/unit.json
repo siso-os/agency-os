@@ -1,0 +1,10 @@
+{
+  "id": "parts/charts",
+  "name": "Charts",
+  "what": "Line, bar, share, spread, flow, price and more: one part for each thing a chart can say.",
+  "door": ["catalogue.ts", "demos.tsx", "index.ts", "plot.tsx", "words.ts"],
+  "needs": ["parts/boards", "parts/core", "parts/game", "ui/format", "ui/i18n", "ui/library"],
+  "versions": [
+    {"n":1,"on":"2026-12-23","what":"Charts from two open libraries, in the business's colours","why":"So the same figure looks the same everywhere","seal":"46440d83e9e56a69"}
+  ]
+}

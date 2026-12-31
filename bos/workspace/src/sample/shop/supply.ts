@@ -1,0 +1,46 @@
+// origin: siso build. Each supplier's own price list, in their words and codes, and which of our things a line is. A line that reads almost like one
+// of ours is left for somebody to look at, and some are nothing we sell.
+import { stripDiacritics } from '../../base/fold.ts'
+import type { Pair, Rival, Supply } from '../../base/model.ts'
+import { pairId } from '../../supply/pairs.ts'
+import { coins, even, type Item } from './goods.ts'
+import { MAKERS } from './people.ts'
+import { codeOf, dayOf, dice, midnight, type Year } from './year.ts'
+
+/** How a supplier writes it: capitals, no marks, long words cut short, the thing before what kind it is. */
+export const theirs = (name: string): string => { const [thing = '', colour = ''] = stripDiacritics(name).toUpperCase().split(', '), words = thing.split(' '); return [...words.slice(-1), ...words.slice(0, -1), colour].filter(Boolean).map((word) => (word.length > 6 ? `${word.slice(0, 5)}.` : word)).join(' ') }
+/** What one of them has new since this morning: one kettle in three colours under one code, and three things more. */
+const FRESH: [code: string, name: [string, string], price: number, colour?: [string, string]][] = [['PL-K1', ['Stovetop kettle 2 L', 'Ấm đun bếp 2 L'], 16.4, ['Red', 'Đỏ']], ['PL-K1', ['Stovetop kettle 2 L', 'Ấm đun bếp 2 L'], 16.4, ['Cream', 'Kem']], ['PL-K1', ['Stovetop kettle 2 L', 'Ấm đun bếp 2 L'], 16.4, ['Black', 'Đen']], ['PL-T7', ['Cork trivet, round', 'Lót nồi bần tròn'], 2.1], ['PL-G2', ['Garlic press', 'Kẹp ép tỏi'], 5.8], ['PL-S9', ['Kitchen scale 5 kg', 'Cân bếp 5 kg'], 9.75]]
+const DAILY = new Set(['copperpan', 'kilnstreet'])
+const EXTRA = ['DISPLAY STAND', 'SAMPLE CARD', 'SPARE SCREWS 100', 'CARTON EMPTY', 'SHOWROOM SET']
+/** What two other shops ask: two of our things cost less there, and one of theirs is not surely the same. */
+export function othersIn({ now, items }: Pick<Year, 'now' | 'items'>, currency: string): Rival[] {
+  const some = items.filter((one) => one.price > coins(60, currency)), day = 86_400_000, at = now - 5 * 3_600_000, seen = (cents: number, back: number) => ({ cents: Math.round(cents / coins(1, currency)) * coins(1, currency), currency, at: at - back * day, by: 'petra' })
+  const other = (n: number, shop: string, item: Item | undefined, parts: [number, number][], sure = true): Rival[] => (item ? [{ id: `rival-${n}`, row: item.id, shop, url: `https://${shop.toLowerCase().replace(/\s+/g, '')}.example/p/${n}`, ...(sure ? { title: `${item.name} ${item.code}`, code: item.code } : { title: item.family.id.replace(/-/g, ' ') }), seen: parts.map(([part, back]) => seen(item.price * part, back)), by: 'petra', at: at - parts[0]![1] * day }] : [])
+  const [a, b, c] = [some[2], some[Math.floor(some.length / 2)], some.at(-3)]
+  return [...other(1, 'Long Shelf', a, [[.97, 9], [.92, 0]]), ...other(2, 'Bramble Row', a, [[1.04, 1]]), ...other(3, 'Long Shelf', b, [[.88, 0]]), ...other(4, 'Bramble Row', b, [[1, 20]]), ...other(5, 'Bramble Row', c, [[.9, 1]], false)]
+}
+export function supplied({ now, items, held }: Year, currency: string, t: (en: string, vi: string) => string): { supply: Supply[]; pair: Pair[] } {
+  const random = dice(4711), pair: Pair[] = []
+  const supply = MAKERS.map((maker, m): Supply => {
+    const read = midnight(now, -2 - m * 3) + 9 * 3_600_000, buys = held.buy.filter((one) => one.from === maker.id && one.state !== 'off'), last = new Map(buys.flatMap((one) => one.lines.map((line) => [line.stock, line.price ?? 0] as const))), changes: Supply['changes'] = []
+    const lines = items.flatMap((item, n): Supply['lines'] => {
+      if (item.from !== maker.id || random() < .06) return []
+      const code = codeOf(maker.mark, n), name = theirs(item.name), chance = random(), cost = last.get(item.id) || item.cost, price = chance < .8 ? cost : even(cost * (.95 + random() * .14), currency), has = random() > .07, known = chance < .7
+      if (known) pair.push({ id: pairId(maker.id, code), seller: maker.id, code, by: 'petra', at: read, steps: [{ id: `${maker.id}-${code}-1`, to: 'held', row: item.id, by: 'petra', at: read, how: n % 3 ? 'code' : 'barcode', score: n % 3 ? 92 : 100 }] })
+      if (price !== cost) changes.push({ id: `${maker.id}-c${n}`, at: read, code, name, what: 'price', was: cost, now: price })
+      if (!has) changes.push({ id: `${maker.id}-o${n}`, at: read, code, name, what: 'out' })
+      return [{ code, name, ...(n % 3 ? {} : { bars: item.code }), group: item.family.group.toUpperCase(), colour: item.colour.toUpperCase(), pack: random() < .1 ? item.pack * 2 : item.pack, has, left: has ? 4 + Math.floor(random() * 90) : 0, price, sell: item.price }]
+    })
+    const more = EXTRA.slice(0, 2 + Math.floor(random() * 4)).map((name, n) => ({ code: `${maker.mark}9${900 + n}`, name, has: true, price: coins(4 + n * 7, currency) }))
+    const daily = DAILY.has(maker.id), morning = Math.min(midnight(now, 0) + 5 * 3_600_000 + 720_000, now - 900_000), days = daily ? [3, 2, 1, 0].map((back) => morning - back * 86_400_000) : []
+    // One code in several colours is written as the reader writes it: the first as it is, the others with their colour behind it.
+    const fresh = maker.id === 'copperpan' ? FRESH.map(([code, name, price, colour], n): Supply['lines'][number] => { const again = FRESH.findIndex((one) => one[0] === code) < n, word = colour && t(...colour); return { code: again ? `${code} · ${word}` : code, ...(again ? { of: code } : {}), name: t(...name), ...(word ? { colour: word } : {}), has: true, left: 12 + n * 6, price: coins(price, currency) } }) : []
+    for (const one of fresh) changes.push({ id: `${maker.id}-n${one.code}`, at: morning, code: one.code, name: one.name, what: 'new', now: one.left! })
+    const all = [...lines, ...more, ...fresh], short = maker.id === 'kilnstreet' ? { id: `list-${maker.id}-r5`, at: morning, by: 'server', lines: all.slice(0, Math.round(all.length / 3)), map: {}, currency } : undefined
+    const reads: Supply['reads'] = daily ? days.map((at, n) => ({ id: `list-${maker.id}-r${n + 2}`, at, by: 'server', many: n === 3 ? short?.lines.length ?? all.length : all.length - (n < 3 ? fresh.length : 0), ...(n === 3 && short ? { wrong: 'few' } : {}) })) : []
+    return { id: `list-${maker.id}`, name: t('Price list', 'Bảng giá'), seller: maker.id, currency, days: 45, lines: all, read, reads: [{ id: `list-${maker.id}-r1`, at: read, by: 'petra', many: lines.length + more.length, file: `${maker.mark.toLowerCase()}-${dayOf(read)}.xlsx` }, ...reads], changes, by: 'petra', at: read,
+      ...(daily ? { way: 'link' as const, url: `https://lists.example/${maker.id}/today.csv`, daily, days: 3, read: days[short ? 2 : 3]!, ...(short ? { held: short } : {}) } : { way: 'file' as const }) }
+  })
+  return { supply, pair }
+}

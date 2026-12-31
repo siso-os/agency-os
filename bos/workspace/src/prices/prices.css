@@ -1,0 +1,15 @@
+.pr-floor { padding-block: 12px; font-size: var(--sys-text-sm); }
+.pr-floor summary { cursor: pointer; color: var(--sys-action-ink); }
+.pr-edit, .pr-impact { display: grid; min-inline-size: 0; gap: 8px; padding-block: 6px; font-size: var(--sys-text-sm); overflow-wrap: anywhere; }
+.pr-edit label { display: block; }
+.pr-impact { gap: 3px; font-variant-numeric: tabular-nums; color: var(--sys-ink-muted); }
+.pr-impact b { color: var(--sys-ink); }
+.pr-edit [role=alert], .pr-impact [data-loss] { color: var(--sys-crit-ink); }
+.pr-batches { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 24px; align-items: start; max-inline-size: 1000px; margin-block: 16px; }
+.pr-batches .pr-edit { gap: 14px; }
+.pr-row { display: grid; justify-items: start; gap: 6px; padding-block: 10px; border-block-start: 1px solid var(--sys-line); }
+.pr-row small { color: var(--sys-ink-muted); }
+.pr-alert { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-inline-size: 0; margin-block: 5px; }
+.pr-alert > :first-child { white-space: normal; overflow-wrap: anywhere; max-inline-size: 100%; }
+.pr-apply { position: sticky; inset-block-end: 0; display: grid; padding-block: 10px; background: var(--sys-surface); border-block-start: 1px solid var(--sys-line); z-index: 1; }
+.pr-position { display: grid; gap: 3px; margin-block: 3px; }

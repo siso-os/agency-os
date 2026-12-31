@@ -1,0 +1,5 @@
+/* origin: siso build. How a task comes back, and the day it waits for. */
+@layer app {
+  .ws-comes { display: grid; justify-items: start; gap: 12px; padding: 10px; } .ws-comes > div { display: flex; gap: 8px; inline-size: 100%; } .ws-comes input { inline-size: 84px; } .ws-comes select { flex: 1; min-inline-size: 0; }
+  .ws-not-before { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+}

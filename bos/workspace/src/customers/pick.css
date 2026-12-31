@@ -1,0 +1,5 @@
+/* origin: a partner's screen, taken over as code and set on the box. Somebody new, under the search: a button as wide as the list, its words in full. */
+@layer app {
+  .ws-buyer-new { display: grid; }
+  .ws-buyer-new > [data-slot="button"] { justify-content: flex-start; min-width: 0; white-space: normal; text-align: left; }
+}

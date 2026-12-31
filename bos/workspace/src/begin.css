@@ -1,0 +1,7 @@
+@layer app {
+  .ws-newest { margin-inline: auto; max-inline-size: 48rem; padding: 24px 16px; block-size: 100dvh; overflow-y: auto; }
+  .ws-newest h1 { font-size: var(--sys-text-xl); font-weight: var(--sys-weight-display); }
+  .ws-newest > p { margin-block: 6px 20px; }
+  .ws-newest summary { min-height: 48px; cursor: pointer; }
+  .ws-newest .ds-fold p { overflow-wrap: anywhere; }
+}

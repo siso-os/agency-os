@@ -1,0 +1,11 @@
+{
+  "id": "repeats",
+  "name": "Repeating bills",
+  "what": "Bill somebody every week, month, quarter or year: one sentence says who, what, when and until; bills write and send themselves, rest when they are not paid, and a chart shows what comes back every month",
+  "door": ["acts.ts", "kinds.ts", "mail.ts", "on-who.tsx", "span.ts", "terms.ts"],
+  "needs": ["base", "calendar", "customers", "hands", "money", "order-rules", "own", "parts/art", "parts/desk", "print", "roles", "send", "ui/button", "ui/field", "ui/format", "ui/i18n", "ui/input", "ui/quantity", "ui/toast", "ui/toolbar"],
+  "versions": [
+    {"n":1,"on":"2026-12-26","what":"Bill somebody every week, month, quarter or year: one sentence says who, what, when and until; bills write and send themselves, rest when they are not paid, and a chart shows what comes back every month; Icons of our own; Second pass after the pictures: clearer words, quieter buttons, sentences that keep their full stop; Its sentence is the kit's own; Months short under the chart in Vietnamese; One that rests is asked about on Home too; Its small form has every label above its box; Bills that wait to be sent are said under the big figure; Bills that wait to be sent are said under the big figure","seal":"d87c4d1230ea0eab"},
+    {"n":2,"on":"2026-12-27","what":"Keep skipped dates when a customer resumes billing and ask the owner to approve a new unit price before future bills change.","seal":"f593667906d44502"}
+  ]
+}

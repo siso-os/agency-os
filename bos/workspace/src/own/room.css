@@ -1,0 +1,5 @@
+/* What a screen fixes to the window is fixed to our sheet: its bar at the bottom stands above ours. One scroll, up to the frame's edge. */
+@layer app {
+  .ws-own-room { contain: layout; min-inline-size: 0; block-size: 100%; border-radius: inherit; overflow: hidden; }
+  .ws-own-room > [data-own-page] { box-sizing: border-box; block-size: 100%; min-inline-size: 0; overflow: auto; overscroll-behavior: contain; border-block-start: var(--notch-clear) solid transparent; }
+}

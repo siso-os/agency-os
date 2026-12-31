@@ -1,0 +1,11 @@
+{
+  "id": "parts/icons",
+  "name": "Icons",
+  "what": "Our own set of line icons, by family.",
+  "door": ["index.ts", "marks.tsx"],
+  "needs": [],
+  "versions": [
+    {"n":1,"on":"2026-12-23","what":"A set of our own, each known by the names people use","why":"So all icons have one hand","at":"62f2d88d219","seal":"13f06c7635e480b8"},
+    {"n":2,"on":"2026-12-25","what":"In two tones, with many more for places, roles, trades, files and ways to pay; Added a lifebuoy icon for the safety module; Rows and corners follow the look a business picked: close, normal or open; sharp, soft or round","why":"So they read at a glance, also when small","seal":"f128245cbee372c7"}
+  ]
+}

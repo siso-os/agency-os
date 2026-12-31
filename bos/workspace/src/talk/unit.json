@@ -1,0 +1,16 @@
+{
+  "id": "talk",
+  "name": "Chat",
+  "what": "Rooms and people of the team, answers in threads, files, calls, and work made out of a message.",
+  "door": ["api.ts", "beside.tsx", "catch-button.tsx", "draft.ts", "files.tsx", "later.ts", "make.ts", "pretend.ts", "room-read.ts", "room.tsx", "rooms.ts", "said.tsx", "settle.ts", "talk.css", "talk.tsx", "use-room.ts"],
+  "needs": ["after", "agents", "apps", "base", "calendar", "care", "checks", "docs", "fields", "files", "hands", "links", "live", "mine", "money", "numbers", "parts/forms", "parts/frame", "parts/hooks", "parts/parts", "parts/scenery", "parts/together", "parts/ui", "people", "roles", "screens", "settings", "stickers", "tables", "voice", "wins"],
+  "versions": [
+    {"n":1,"on":"2026-12-23","what":"Rooms, people and messages","why":"So what is said stays beside the work","at":"f02d93a1444","seal":"83cc018ab31bbbaf"},
+    {"n":2,"on":"2026-12-23","what":"Names as you type, drafts, files, links to one message","why":"The small things people are used to","at":"8190e324148","seal":"781534f2e6302493","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":3,"on":"2026-12-23","what":"A line becomes a task, a meeting, a question or a page","why":"So what was agreed gets done","at":"951f68a9693","seal":"292e99a233e7f36d"},
+    {"n":4,"on":"2026-12-24","what":"Send later, remind me, and settle a talk with one yes","why":"Not everything has to be answered now","at":"29976ee4e99","seal":"d2137adb113388c7"},
+    {"n":5,"on":"2026-12-24","what":"On a phone: slide back, hold a message, sheets you pull down","why":"Most of it is read on a phone","at":"d8ae0227af1","seal":"fe6c9247828ee59a","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":6,"on":"2026-12-25","what":"One scale of sizes and our own two-tone icons, by day and by night; Split lightweight room readers into their own file and repaired drafts; updated imports after module cuts; Shared NotHere state on missing room","why":"To keep late helpers off the first page","seal":"ac1c3aa8dedb62fc","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":7,"on":"2026-12-26","what":"Use the conversation scene in a quiet room; Rows and corners follow the look a business picked: close, normal or open; sharp, soft or round","seal":"98313b36b11d93eb"}
+  ]
+}

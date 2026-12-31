@@ -1,0 +1,14 @@
+{
+  "id": "checks",
+  "name": "Checklists",
+  "what": "Lists that come round every day, week or month, with who ticked what, and the weeks behind them.",
+  "door": ["checks.css", "kinds.ts", "questions.ts", "ready.ts", "round.tsx", "rounds.ts"],
+  "needs": ["agents", "base", "calendar", "fields", "parts/hooks", "parts/loved", "people", "tables", "ui/button", "ui/i18n", "ui/region", "ui/switch"],
+  "versions": [
+    {"n":1,"on":"2026-12-23","what":"Lists with a ring that fills, and a question when a figure is off","why":"Opening and closing a place is the same every day","at":"0d1c6fc65a1","seal":"521da9bf35e99c87","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":2,"on":"2026-12-24","what":"Lists everybody does for themselves; what comes back is made once","why":"Some things each person has to have done themselves","at":"d8ae0227af1","seal":"fb062a71ec702de6","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":3,"on":"2026-12-25","what":"One scale of sizes and our own two-tone icons, by day and by night; Moved its setup files into its own folder and repaired button pointer focus; updated imports after module cuts; set dataTransfer on step drag start for Firefox; One calm page for what is not here on missing checklist","why":"So every page looks like part of one app","seal":"7ccee8f6be26e8e6","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":4,"on":"2026-12-26","what":"Today's checklists stand two by two on a wide screen; Rows and corners follow the look a business picked: close, normal or open; sharp, soft or round","why":"no wasted space, and no icon on top of text","seal":"e3eaab0f659c2645"},
+    {"n":5,"on":"2026-12-27","what":"Give owners up to three checklist questions with local evidence and a next step","why":"Surface missing readings, unaddressed exceptions and work due today","seal":"4e5e799fc601c1b0"}
+  ]
+}

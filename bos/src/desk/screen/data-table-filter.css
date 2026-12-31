@@ -1,0 +1,39 @@
+/* origin: siso build. The column-filter bar above a table (./data-table-filter.tsx) on the --sys roles.
+   A phone gets one field to a line and 44 px targets; a laptop gets the fields side by side. */
+@layer kit {
+.desk-dt { display: grid; gap: 8px; min-width: 0; }
+.desk-dtf { display: grid; gap: 8px; min-width: 0; }
+.desk-dtf-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.desk-dtf-toggle[aria-expanded="true"] { background: var(--sys-action-tint); color: var(--sys-action-ink); border-color: var(--sys-action-line); }
+.desk-dtf-chip {
+  display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 4px 8px; border: 1px solid var(--sys-action-line);
+  border-radius: var(--sys-radius-pill); background: var(--sys-action-tint); color: var(--sys-action-ink); font: inherit;
+  font-size: var(--sys-text-sm); cursor: pointer;
+}
+.desk-dtf-chip:hover { background: var(--sys-surface-hover); }
+.desk-dtf-chip:focus-visible, .desk-dtf-input:focus-visible, .desk-dtf-pick input:focus-visible { outline: 2px solid var(--sys-focus); outline-offset: 1px; }
+.desk-dtf-chip-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.desk-dtf-chip svg { flex: none; }
+.desk-dtf-panel {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px 16px; padding: 12px;
+  border: 1px solid var(--sys-line); border-radius: var(--sys-radius-surface); background: var(--sys-surface);
+}
+.desk-dtf-field { display: grid; align-content: start; gap: 4px; min-width: 0; }
+.desk-dtf-name { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); font-weight: 500; }
+.desk-dtf-input {
+  width: 100%; min-width: 0; height: 36px; padding: 0 10px; border: 1px solid var(--sys-line-strong); border-radius: var(--sys-radius-control);
+  background: var(--sys-surface); color: var(--sys-ink); font: inherit; font-size: var(--sys-text-sm);
+}
+.desk-dtf-range { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.desk-dtf-picks { display: grid; gap: 2px; max-height: 176px; overflow: auto; }
+.desk-dtf-pick { display: flex; align-items: center; gap: 8px; min-height: 32px; font-size: var(--sys-text-sm); cursor: pointer; }
+.desk-dtf-pick input { width: 16px; height: 16px; flex: none; accent-color: var(--sys-action); }
+.desk-dtf-count { color: var(--sys-ink-muted); font-variant-numeric: tabular-nums; }
+@media (max-width: 479.98px) {
+  .desk-dtf-panel { grid-template-columns: 1fr; }
+  .desk-dtf-toggle, .desk-dtf-bar .kit-dt-link, .desk-dtf-chip, .desk-dtf-input { min-height: 44px; }
+  .desk-dtf-pick { min-height: 44px; }
+  .desk-dtf-pick input { width: 22px; height: 22px; }
+  .desk-dtf-picks { max-height: 264px; }
+}
+}

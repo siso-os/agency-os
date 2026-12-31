@@ -1,0 +1,10 @@
+{
+  "id": "translate",
+  "name": "Translate here",
+  "what": "Vietnamese, English and Chinese, translated by a model on the business's own machine: codes, amounts and names come through untouched, or the answer is refused.",
+  "door": ["index.ts"],
+  "needs": ["server"],
+  "versions": [
+
+  ]
+}

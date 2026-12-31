@@ -1,0 +1,230 @@
+{
+  "contract": 1,
+  "id": "dispensary",
+  "version": "0.1.0",
+  "name": "Dispensary",
+  "industry": "Cannabis dispensaries",
+  "about": "A licensed cannabis shop: lots on sale and on hold, checked sales, customers and their prescriptions, returns and waste destroyed with a witness.",
+  "icon": "columns-3",
+  "currency": "THB",
+  "capabilities": {
+    "dispensary.read": "See the shop's stock, sales, customers and returns",
+    "dispensary.sell": "Sell to a customer whose ID and prescription the till has checked",
+    "dispensary.refuse": "Refuse a sale and record why",
+    "dispensary.take-return": "Take a return into quarantine",
+    "dispensary.approve-return": "Approve a refund",
+    "dispensary.void": "Void a sale within 15 minutes",
+    "dispensary.recall": "Recall a lot",
+    "dispensary.destroy": "Destroy returned or expired flower",
+    "dispensary.witness": "Witness a destruction",
+    "dispensary.notify": "Tell a customer about a recall",
+    "dispensary.set-pin": "Set staff PINs"
+  },
+  "roles": {
+    "DISPENSARY_OWNER": {
+      "name": "Shop owner",
+      "about": "Holds the licence; everything in the shop",
+      "grants": ["dispensary.*", "people.read", "chat.read", "chat.write", "docs.read", "docs.write"]
+    },
+    "DISPENSARY_MANAGER": {
+      "name": "Manager",
+      "about": "Runs the floor: refunds, voids, recalls and destruction",
+      "grants": [
+        "dispensary.read", "dispensary.sell", "dispensary.refuse", "dispensary.take-return", "dispensary.witness",
+        "dispensary.notify", "dispensary.approve-return", "dispensary.void", "dispensary.recall", "dispensary.destroy",
+        "chat.read", "chat.write", "docs.read"
+      ]
+    },
+    "DISPENSARY_BUDTENDER": {
+      "name": "Budtender",
+      "about": "Serves customers at the till",
+      "grants": ["dispensary.read", "dispensary.sell", "dispensary.refuse", "dispensary.take-return", "dispensary.witness", "dispensary.notify", "chat.read", "chat.write"]
+    },
+    "DISPENSARY_AGENT": {
+      "name": "Shop agent",
+      "about": "The pack's agents act as this role: they read the shop and tell customers about a recall",
+      "grants": ["dispensary.read", "dispensary.notify"]
+    }
+  },
+  "objects": {
+    "lot": {
+      "name": "Lot",
+      "plural": "Lots",
+      "about": "One delivery of one strain from one licensed farm, with its certificate of analysis (COA)",
+      "title": "strain",
+      "subtitle": "product",
+      "fields": {
+        "strain": { "label": "Strain", "type": "text" },
+        "product": { "label": "Product", "type": "text" },
+        "strainType": { "label": "Type", "type": "text" },
+        "thcPct": { "label": "THC", "type": "percent" },
+        "gramsLeft": { "label": "Grams left", "type": "number" },
+        "pricePerGram": { "label": "Price per gram", "type": "currency" },
+        "coaPassed": { "label": "COA passed", "type": "boolean" },
+        "expiresOn": { "label": "Sell by", "type": "date" },
+        "supplier": { "label": "Supplier", "type": "text" }
+      },
+      "stages": [
+        { "id": "on-sale", "name": "On sale", "tone": "ok", "about": "COA passed, in date: the till sells it" },
+        { "id": "on-hold", "name": "On hold", "tone": "warn", "about": "The till will not sell it: no COA or no GACP certificate yet" },
+        { "id": "expired", "name": "Past its date", "tone": "bad", "about": "Waiting to be destroyed with a witness" },
+        { "id": "recalled", "name": "Recalled", "tone": "bad", "about": "Pulled from sale; customers who bought it are told" }
+      ]
+    },
+    "sale": {
+      "name": "Sale",
+      "plural": "Sales",
+      "about": "One dispense at the till, against one prescription",
+      "title": "number",
+      "subtitle": "customer",
+      "fields": {
+        "number": { "label": "Sale", "type": "text" },
+        "customer": { "label": "Customer", "type": "text" },
+        "strain": { "label": "Strain", "type": "text" },
+        "grams": { "label": "Grams", "type": "number" },
+        "total": { "label": "Total", "type": "currency" },
+        "payment": { "label": "Paid by", "type": "text" },
+        "budtender": { "label": "Budtender", "type": "text" },
+        "day": { "label": "Day", "type": "date" }
+      },
+      "stages": [
+        { "id": "paid", "name": "Paid", "tone": "ok" },
+        { "id": "returned", "name": "Returned", "tone": "warn" },
+        { "id": "voided", "name": "Voided", "tone": "idle" }
+      ]
+    },
+    "customer": {
+      "name": "Customer",
+      "plural": "Customers",
+      "about": "A person the till has checked: ID shown masked, never stored whole, with consent recorded",
+      "title": "name",
+      "subtitle": "prescription",
+      "fields": {
+        "name": { "label": "Name", "type": "text" },
+        "prescription": { "label": "Prescription", "type": "text" },
+        "idType": { "label": "ID", "type": "text" },
+        "idMasked": { "label": "ID number", "type": "text" },
+        "age": { "label": "Age", "type": "number" },
+        "nationality": { "label": "Nationality", "type": "text" },
+        "consent": { "label": "Consent", "type": "boolean" }
+      },
+      "stages": [
+        { "id": "on-rx", "name": "On a prescription", "tone": "ok" },
+        { "id": "no-rx", "name": "No prescription", "tone": "idle" },
+        { "id": "refused", "name": "Refused", "tone": "bad", "about": "Under 20, pregnant or nursing, or over their prescription" }
+      ]
+    },
+    "return": {
+      "name": "Return",
+      "plural": "Returns and waste",
+      "about": "Flower back from a customer or pulled from stock, kept apart until it is destroyed with a witness",
+      "title": "what",
+      "subtitle": "reason",
+      "fields": {
+        "what": { "label": "What", "type": "text" },
+        "reason": { "label": "Why", "type": "text" },
+        "grams": { "label": "Grams", "type": "number" },
+        "takenBy": { "label": "Taken by", "type": "text" },
+        "witness": { "label": "Witness", "type": "text" },
+        "day": { "label": "Day", "type": "date" }
+      },
+      "stages": [
+        { "id": "quarantined", "name": "In quarantine", "tone": "warn" },
+        { "id": "refund-approved", "name": "Refund approved", "tone": "live" },
+        { "id": "destroyed", "name": "Destroyed", "tone": "idle" }
+      ]
+    }
+  },
+  "pages": [
+    {
+      "id": "today",
+      "name": "Today",
+      "title": "Dispensary today",
+      "about": "What the till sells, what it holds back and what waits on a manager.",
+      "icon": "house",
+      "view": "board",
+      "object": "lot",
+      "columns": ["gramsLeft", "expiresOn"],
+      "glance": [
+        { "object": "lot", "stage": "on-sale", "label": "lots on sale" },
+        { "object": "lot", "stage": "on-hold", "label": "lots on hold" },
+        { "object": "return", "stage": "quarantined", "label": "in quarantine" },
+        { "object": "customer", "stage": "refused", "label": "customers refused" }
+      ]
+    },
+    {
+      "id": "stock",
+      "name": "Stock",
+      "title": "Stock",
+      "about": "Every lot, its COA and how much is left.",
+      "icon": "layout-grid",
+      "view": "list",
+      "object": "lot",
+      "columns": ["gramsLeft", "strainType", "thcPct", "pricePerGram", "expiresOn"]
+    },
+    {
+      "id": "sales",
+      "name": "Sales",
+      "title": "Sales",
+      "about": "Each sale against its prescription.",
+      "icon": "chart-column",
+      "view": "list",
+      "object": "sale",
+      "columns": ["total", "strain", "grams", "payment", "day"]
+    },
+    {
+      "id": "customers",
+      "name": "Customers",
+      "title": "Customers",
+      "about": "Checked at the door: age 20 and over, ID masked, consent recorded.",
+      "icon": "users",
+      "view": "list",
+      "object": "customer",
+      "columns": ["age", "idType", "idMasked", "consent"]
+    },
+    {
+      "id": "returns",
+      "name": "Returns",
+      "title": "Returns and waste",
+      "about": "Kept apart until destroyed, each destruction with a witness.",
+      "icon": "rotate-cw",
+      "view": "board",
+      "object": "return",
+      "columns": ["grams", "witness"]
+    },
+    {
+      "id": "team",
+      "name": "Team",
+      "title": "Team and agents",
+      "about": "Who may do what in the shop, and the agents that help.",
+      "icon": "key",
+      "view": "team"
+    }
+  ],
+  "agents": [
+    {
+      "id": "ask-the-shop",
+      "name": "Ask the shop",
+      "about": "Answers staff questions about stock, strains and the shop's rules from its own records",
+      "role": "DISPENSARY_AGENT",
+      "capabilities": ["dispensary.read"],
+      "on": "ask"
+    },
+    {
+      "id": "lot-check",
+      "name": "Lot check",
+      "about": "Reads a held lot's papers and tells the manager what is missing: the COA, the GACP certificate or both",
+      "role": "DISPENSARY_AGENT",
+      "capabilities": ["dispensary.read"],
+      "on": "stage:lot.on-hold"
+    },
+    {
+      "id": "recall-notice",
+      "name": "Recall notice",
+      "about": "Tells every customer who bought from a recalled lot, and lists who could not be reached",
+      "role": "DISPENSARY_AGENT",
+      "capabilities": ["dispensary.read", "dispensary.notify"],
+      "on": "stage:lot.recalled"
+    }
+  ]
+}

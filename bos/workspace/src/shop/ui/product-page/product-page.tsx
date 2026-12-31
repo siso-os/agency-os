@@ -1,0 +1,78 @@
+// origin: a partner's screen, taken over as code and set on the box. One thing for sale: its pictures, what it costs now, its options,
+// whether it lies here, and what goes with it. Every option is drawn beforehand, so choosing one asks nobody anything.
+import { MessageCircle } from "lucide-react";
+import { ASK } from "../../ask/words.ts";
+import { giftWords } from "../../gift.ts";
+import { shop, href } from "../../lib/now.ts";
+import { askHref } from "../ask/ask-page.tsx";
+import { AddedMoment } from "../cart/added-moment.tsx";
+import { TermsList } from "../product/terms-list.tsx";
+import { ShowroomCard } from "../product/showroom-card.tsx";
+import { Breadcrumbs } from "../shell/breadcrumbs.tsx";
+import { chosenVariant, galleryOrder, type ProductView } from "./product-data.ts";
+import { Back } from "./sections/back.tsx";
+import { Buy, Held } from "./sections/buy.tsx";
+import { Description, hasWriteUp } from "./sections/description.tsx";
+import { HeardSection } from "./sections/heard.tsx";
+import { Gallery } from "./sections/gallery.tsx";
+import { Instead } from "./sections/instead.tsx";
+import { Chosen, Options } from "./sections/options.tsx";
+import { PriceSection } from "./sections/price.tsx";
+import { Related } from "./sections/related.tsx";
+import { Specs } from "./sections/specs.tsx";
+import { BarThing, StickyBuy } from "./sections/sticky-buy.tsx";
+import { Stock } from "./sections/stock.tsx";
+import { CodeLine, StateLine, Title } from "./sections/title.tsx";
+import { mostShown } from "../../lib/cart.ts";
+import { canBuy, MOST } from "../../goods.ts";
+import { t } from "../../lib/i18n.ts";
+
+export function ProductPage({ view }: { view: ProductView }) {
+  const { lang, product: p, firstBuy: chosen } = view, many = p.variants.length > 1, order = galleryOrder(p.photos.length, many ? chosenVariant(view, chosen)?.photoAt ?? -1 : -1);
+  return (
+    <>
+      <Breadcrumbs lang={lang} crumbs={view.crumbs} />
+      <div className="wrap grid grid-cols-1 gap-3 pt-2 min-[900px]:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] min-[900px]:items-start min-[900px]:gap-4 min-[900px]:pt-3" data-top>
+        <div className="contents min-[900px]:sticky min-[900px]:top-[calc(var(--hd-h)+16px)] min-[900px]:grid min-[900px]:min-w-0 min-[900px]:gap-4" data-left>
+          <Gallery lang={lang} id={p.id} name={p.name} photos={p.photos} order={order} />
+          {hasWriteUp(view.about) && <Description view={view} />}
+        </div>
+        <div className="grid min-w-0 content-start gap-3 min-[900px]:gap-4" data-right>
+          <section className="buy grid min-w-0 content-start gap-3" aria-labelledby="h-product">
+            <div className="grid min-w-0 gap-5 rounded-card bg-card py-4 shadow-card md:py-5" data-column>
+              <Title view={view} chosen={chosen} />
+              <PriceSection view={view} chosen={chosen} />
+              <Options view={view} chosen={chosen} />
+              <Stock view={view} chosen={chosen} />
+              <Buy view={view} chosen={chosen} />
+              <Back view={view} />
+              <Instead view={view} />
+              {shop().set.giftQuotes && <a className="mx-4 flex min-h-11 items-center text-sm font-semibold text-brand md:mx-5" href={href(lang, "quote") + "?mau=" + encodeURIComponent(p.slug)}>{giftWords[lang].title}</a>}
+              {shop().set.ask && <a href={askHref(lang, p.id)} className="mx-4 flex min-h-11 items-center gap-2.5 text-sm font-semibold text-ink no-underline hover:text-brand md:mx-5"><MessageCircle aria-hidden="true" className="size-5 flex-none text-brand" />{ASK[lang].linkOne}</a>}
+            </div>
+            <div className="flex min-w-0 flex-col gap-3" data-rail>
+              {view.promises.length > 0 && <div id="terms" className="grid gap-2" data-section="terms"><h2 className="sr-only">{t(lang, "promises")}</h2><TermsList lang={lang} all={view.promises} total={p.price ?? 0} shell={view.shell} /></div>}
+              <ShowroomCard shell={view.shell} />
+            </div>
+          </section>
+          {p.facts.length > 0 && <Specs view={view} />}
+        </div>
+      </div>
+      <HeardSection view={view} />
+      <Related view={view} />
+      <StickyBuy view={view} chosen={chosen} />
+      <AddedMoment lang={lang} added={null} />
+      {many && p.variants.filter(canBuy).map((v) => <template key={v.id} data-option-parts={v.id} data-photo={v.photoAt} data-most={mostShown(v)}><OptionParts view={view} id={v.id} /></template>)}
+    </>
+  );
+}
+/** What changes with the option: drawn once for each and put away, until somebody picks it. */
+function OptionParts({ view, id }: { view: ProductView; id: string }) {
+  const v = chosenVariant(view, id)!, most = mostShown(v);
+  return (
+    <>
+      <StateLine view={view} chosen={id} /><CodeLine view={view} chosen={id} /><PriceSection view={view} chosen={id} /><Chosen view={view} chosen={id} /><Stock view={view} chosen={id} /><Held view={view} chosen={id} /><BarThing view={view} chosen={id} />
+      <span className="text-xs text-mute" data-part="most">{t(view.lang, most < MOST ? "qtyLeft" : "qtyMax", { n: most })}</span>
+    </>
+  );
+}

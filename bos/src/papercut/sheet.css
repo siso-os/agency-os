@@ -1,0 +1,40 @@
+/* origin: own build. A quest as a sheet of paper: an arch cut into it in two steps, holes in its back wall, one warm lamp behind, and a calm foot for the words. */
+@layer app {
+.qs-row { --qs-min: 150px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(var(--qs-min), 100%), 1fr)); gap: clamp(16px, 2.4cqi, 32px); margin: 0; padding: 0; list-style: none; } .qs-row[data-small] { --qs-min: 150px; grid-template-columns: repeat(auto-fill, minmax(min(var(--qs-min), 100%), 1fr)); gap: clamp(12px, 1.8cqi, 22px); }
+.qs-row > li { position: relative; display: grid; min-inline-size: 0; } .qs-press { display: grid; inline-size: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; border-radius: var(--lv-round-card); } .qs-press:focus-visible { outline: 2px solid var(--sys-focus); outline-offset: 4px; }
+
+.qs-sheet { --lamp: 1; --deep: color-mix(in oklab, var(--paper) 72%, #0c0806); --pale: color-mix(in oklab, var(--paper) 78%, #fff1d6); position: relative; isolation: isolate; container-type: inline-size; inline-size: 100%; display: flex; flex-direction: column; overflow: clip; border-radius: var(--lv-round-card); color: var(--lv-cream); background: var(--lv-grain), linear-gradient(178deg, color-mix(in oklab, var(--paper) 90%, #fff1d6), var(--paper) 46%, color-mix(in oklab, var(--paper) 86%, #0c0806)); box-shadow: var(--lv-lies); transition: translate 380ms cubic-bezier(.2, 1.3, .4, 1), box-shadow 380ms; }
+.qs-press:hover > .qs-sheet { translate: 0 -5px; box-shadow: 0 1px 2px rgb(0 0 0 / .2), 0 26px 40px -20px rgb(0 0 0 / .6); }
+
+/* The arch, two steps deep. */
+.qs-arch { display: block; margin: 7% 8% 0; padding: 4.2%; border-radius: 50cqi 50cqi var(--sys-radius-control) var(--sys-radius-control) / 46cqi 46cqi var(--sys-radius-control) var(--sys-radius-control); background: color-mix(in oklab, var(--paper) 86%, #0c0806); box-shadow: inset 0 5px 9px rgb(0 0 0 / .42), inset 0 -1px 0 rgb(255 241 214 / .1), 0 1px 0 rgb(255 241 214 / .16); }
+.qs-arch > span { display: block; border-radius: 50cqi 50cqi var(--sys-radius-chip) var(--sys-radius-chip) / 46cqi 46cqi var(--sys-radius-chip) var(--sys-radius-chip); background: radial-gradient(90% 80% at 50% 62%, color-mix(in oklab, var(--deep) calc(100% - var(--warm, 0) * 1%), #ffb45c), var(--deep)); box-shadow: inset 0 6px 12px rgb(0 0 0 / .5), 0 1px 0 rgb(255 241 214 / .12); }
+.qs-arch:last-child { margin-block-end: 7%; }
+.qs-holes { display: block; inline-size: 100%; overflow: visible; }
+
+/* A hole that is still shut: pressed into the sheet along a dotted line, ready to be pushed out. */
+.qs-shut path { fill: color-mix(in oklab, var(--deep) 84%, #0c0806); stroke: color-mix(in oklab, var(--pale) 62%, transparent); stroke-width: 2; stroke-dasharray: 3.4 4.2; stroke-linecap: round; vector-effect: non-scaling-stroke; stroke-width: 1.3px; }
+/* One that is open: the light, the thickness of the paper on its upper side, the lit lip on its lower side, and what spills over the wall. */
+.qs-l1 { stop-color: #fffaf0; } .qs-l2 { stop-color: #ffd98c; } .qs-l3 { stop-color: #d9772a; } .qs-dark { fill: color-mix(in oklab, var(--deep) 70%, #0c0806); }
+.qs-spill { filter: blur(7px); opacity: calc(.75 * var(--lamp)); } .qs-spill path { fill: #ff9d3d; }
+.qs-lip { translate: 0 1.1px; } .qs-lip path { fill: #ffe9bd; opacity: .55; }
+.qs-lamp { opacity: var(--lamp); translate: calc(var(--x, 0) * 70px) calc(var(--y, 0) * 60px); transition: translate 260ms ease-out; } .qs-edge { filter: blur(1.1px); translate: calc(var(--x, 0) * -3px) calc(1.9px - var(--y, 0) * 2.4px); transition: translate 260ms ease-out; } .qs-edge path { fill: none; stroke: #3a1505; stroke-width: 4px; vector-effect: non-scaling-stroke; opacity: .6; }
+/* When the page opens, the pieces that were pushed out drop away one after the other. */
+.qs-pieces path { fill: var(--deep); } .qs-pieces > g { opacity: 0; transform-box: fill-box; transform-origin: 50% 0; animation: qs-drop 620ms calc(180ms + var(--n) * 55ms) cubic-bezier(.5, 0, .8, .4) backwards; }
+@keyframes qs-drop { 0% { opacity: 1; } 18% { opacity: 1; transform: rotate(5deg); } 85% { opacity: 1; } 100% { opacity: 0; transform: translateY(130px) rotate(34deg); } }
+
+.qs-sheet[data-is='done'] { --warm: 26; box-shadow: var(--lv-lies), 0 0 44px -10px rgb(255 166 64 / .55); } .qs-sheet[data-is='looked'] { --lamp: .5; }
+
+/* The foot. */
+.qs-foot { flex: 1; display: grid; align-content: start; gap: 5px; margin-block-start: 12px; padding: 13px 18px 17px; box-shadow: 0 -1px 0 rgb(255 241 214 / .13), 0 -5px 9px -3px rgb(0 0 0 / .3); } .qs-foot > b { font: var(--sys-weight-display) var(--sys-text-lg)/1.2 var(--sys-font-display); letter-spacing: -.012em; text-wrap: balance; } .qs-foot > small { display: flex; justify-content: space-between; gap: 12px; color: color-mix(in oklab, var(--lv-cream) 82%, var(--paper)); font-size: var(--sys-text-sm); font-variant-numeric: tabular-nums; } .qs-foot > small > span:last-child { flex: none; color: var(--lv-cream); font-weight: var(--sys-weight-display); }
+.qs-sheet[data-small] .qs-foot { padding: 10px 14px 13px; margin-block-start: 9px; } .qs-sheet[data-small] .qs-foot > b { font-size: var(--sys-text-md); }
+.qs-row > li > .ws-tool { position: absolute; z-index: 2; inset: 8px 8px auto auto; color: var(--lv-cream); background: none; } .qs-row > li > .ws-tool:hover { background: rgb(0 0 0 / .25); }
+
+@media (max-width: 640px) { .qs-row:not([data-small]) { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin: -40px calc(var(--pad) * -1) -30px; padding: 44px var(--pad) 52px; scroll-padding-inline: var(--pad); scrollbar-width: none; } .qs-row:not([data-small]) > li { flex: 0 0 min(74%, 290px); scroll-snap-align: start; display: grid; } .qs-row:not([data-small]) .qs-press { display: grid; } .qs-row[data-small] { --qs-min: 140px; } }
+/* One in a list. */
+.qs-mark { display: grid; flex: none; place-items: center; inline-size: 40px; block-size: 40px; border-radius: var(--sys-radius-field); background: var(--lv-grain), var(--paper); } .qs-mark svg { inline-size: 56%; fill: #ffd88c; }
+/* Picking the shape: every one there is, small, on its own paper. */
+.qs-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 8px; margin: 0; padding: 0; border: 0; } .qs-pick legend { margin-block-end: 6px; padding: 0; font-size: var(--sys-text-sm); font-weight: var(--sys-weight-strong); } .qs-pick label { position: relative; display: grid; place-items: center; aspect-ratio: 1; border-radius: var(--sys-radius-field); background: var(--lv-grain), var(--paper); cursor: pointer; } .qs-pick input { position: absolute; inset: 0; margin: 0; inline-size: 100%; block-size: 100%; opacity: 0; cursor: pointer; }
+.qs-pick svg { inline-size: 54%; fill: rgb(12 8 6 / .5); transition: fill 200ms; pointer-events: none; } .qs-pick label:hover svg { fill: #e8a54e; } .qs-pick :checked + svg { fill: #ffd88c; } .qs-pick label:has(:checked) { outline: 2px solid var(--sys-action); outline-offset: 2px; } .qs-pick label:has(:focus-visible) { outline: 3px solid var(--sys-focus); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .qs-pieces { display: none; } .qs-sheet, .qs-lamp, .qs-edge { transition: none; } }
+}

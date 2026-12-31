@@ -1,0 +1,35 @@
+@layer app {
+.ws-reply-row { margin-inline:-12px; }
+.ws-reply-row .ws-msg { margin-inline:0; min-height:44px; }
+.ws-reply-row .bos-swipe-face { display:block; min-width:0; }
+.ws-reply-row .bos-swipe-toggle { display:none; }
+.ws-reply-row .bos-swipe-action { width:60px; font-size:var(--sys-text-xs); }
+.ws-reply-row .bos-swipe:not([data-open],[data-drag]) { overflow:visible; }
+.ws-reply-row .bos-swipe:not([data-open],[data-drag]) > .bos-swipe-action { visibility:hidden; }
+.ws-reply-row:focus-within,.ws-reply-row:hover { position:relative; z-index:2; }
+.ws-inline-reply { position:absolute; inset:0 0 auto auto; width:44px; height:44px; display:grid; place-items:center; border:none; background:none; color:var(--sys-ink-muted); cursor:pointer; }
+.ws-inline-reply svg { width:16px; }
+.ws-msg[data-first] .ws-inline-reply { top:-4px; }
+.ws-msg[data-foot] > .ws-msg-do { inset-block:auto -18px; }
+/* With a mouse the arrow comes with the row, with keys with the focus. A finger has the swipe, and "Reply" under the three dots. */
+@media (hover:hover) {
+  .ws-reply-row .ws-msg { padding-inline-end:42px; }
+  .ws-msg .ws-msg-do { inset-inline-end:42px; }
+  .ws-inline-reply { opacity:0; }
+  .ws-reply-row:is(:hover,:focus-within) .ws-inline-reply { opacity:1; }
+}
+@media (hover:none) { .ws-inline-reply { display:none; } }
+.ws-quote { display:flex; align-items:center; gap:4px; margin-block:4px 7px; padding-inline-start:10px; border-inline-start:3px solid var(--sys-action); border-radius: var(--sys-radius-field); background:var(--sys-surface-sunken); min-width:0; }
+.ws-quote button { min-width:0; min-height:44px; border:0; font:inherit; color:inherit; background:none; cursor:pointer; }
+.ws-quote button:first-child { flex:1; display:grid; text-align:start; font-size:var(--sys-text-sm); padding:6px 0; }
+.ws-quote button + button { width:44px; display:grid; place-items:center; }
+.ws-quote :is(b,span) { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ws-quote b { color:var(--sys-action-ink); }
+.ws-quote svg { width:18px; }
+}
+@layer app {
+  /* A phone keeps :hover on the last touch. Never leave the toolbar over the author while typing. */
+  @media (hover:none) {
+    .ws-room:has(.ws-write textarea:focus) .ws-msg:not(:focus-within) > .ws-msg-do:not([data-kept]) { display:none; }
+  }
+}

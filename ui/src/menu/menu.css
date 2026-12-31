@@ -1,0 +1,50 @@
+/* origin: siso build. Interruptible @starting-style popover/menu transition (uihub: arc:popover). */
+@layer kit {
+  .kit-popover {
+    --pop-x: 0px;
+    --pop-y: -5px;
+    z-index: 80;
+    border: 1px solid var(--sys-line);
+    border-radius: var(--sys-radius-panel);
+    background: var(--sys-surface-raised);
+    color: var(--sys-ink);
+    box-shadow: var(--sys-shadow-overlay);
+    transform-origin: var(--transform-origin);
+    transition: opacity var(--sys-dur-fast) var(--sys-ease-out), transform var(--sys-dur-base) var(--sys-ease-out);
+  }
+  .kit-popover[data-side="top"] { --pop-y: 5px; }
+  .kit-popover[data-side="left"] { --pop-x: 5px; --pop-y: 0px; }
+  .kit-popover[data-side="right"] { --pop-x: -5px; --pop-y: 0px; }
+  .kit-popover[data-starting-style], .kit-popover[data-ending-style] {
+    opacity: 0;
+    transform: translate(var(--pop-x), var(--pop-y)) scale(0.97);
+  }
+  @starting-style {
+    .kit-popover[data-open] {
+      opacity: 0;
+      transform: translate(var(--pop-x), var(--pop-y)) scale(0.97);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .kit-popover { transition-property: opacity; }
+  }
+}
+/* One look for every menu of the kit: the rows of the drop-down (../pick/pick.css), and what only a menu has. */
+@layer kit {
+  .kit-menu { display: block; min-inline-size: max(184px, min(var(--anchor-width, 0px), 320px)); inline-size: max-content; max-inline-size: min(320px, calc(100vw - 16px)); padding: 5px; overflow-y: auto; overscroll-behavior: contain; }
+  .kit-menu :is([data-slot='dropdown-menu-item'], [data-slot='dropdown-menu-radio-item']) { box-sizing: border-box; position: relative; display: flex; align-items: center; gap: 10px; inline-size: 100%; min-block-size: var(--row, 36px); padding: 6px 9px; border: 0; border-radius: calc(var(--sys-radius-field) - 5px); background: none; color: var(--sys-ink); font: inherit; text-align: start; text-decoration: none; cursor: default; user-select: none; outline: 0; -webkit-tap-highlight-color: transparent; }
+  .kit-menu [data-slot^='dropdown-menu-']:is([data-highlighted], [data-popup-open]) { background: var(--sys-surface-hover); }
+  .kit-menu [data-slot^='dropdown-menu-'][data-disabled] { color: var(--sys-ink-muted); opacity: .62; }
+  .kit-menu [data-slot^='dropdown-menu-'] svg { flex: none; inline-size: 16px; block-size: 16px; pointer-events: none; }
+  .kit-menu [data-slot='dropdown-menu-item'] > svg:first-child { color: var(--sys-ink-muted); }
+  .kit-menu [data-variant='destructive'], .kit-menu [data-variant='destructive'] :is(svg, .kit-pick-mark) { color: var(--sys-crit-ink) !important; }
+  .kit-menu [data-variant='destructive'][data-highlighted] { background: var(--sys-crit-tint); }
+  .kit-menu [data-inset] { padding-inline-start: 35px; } .kit-menu .kit-menu-tick { margin-inline-start: auto; order: 9; color: var(--sys-action-mark); }
+  .kit-menu .kit-pick-tick[data-on] { visibility: visible; } .kit-menu .kit-menu-into { margin-inline: 6px -3px; color: var(--sys-ink-faint); }
+  .kit-menu .kit-pick-name { overflow: visible; white-space: normal; } /* a menu says what a press does: no word of it is cut off */
+  .kit-menu-line { block-size: 1px; margin: 5px 9px; background: var(--sys-line-faint); }
+  .kit-menu-keys { flex: none; display: inline-flex; gap: 2px; margin-inline-start: 14px; } .kit-menu-keys kbd { min-inline-size: 18px; padding: 0 4px; box-sizing: border-box; border-radius: 5px; background: var(--sys-surface-sunken); color: var(--sys-ink-muted); font: var(--sys-weight-body) 11px/18px var(--sys-font-body); text-align: center; }
+  .kit-menu-n { flex: none; min-inline-size: 18px; padding: 0 5px; box-sizing: border-box; border-radius: var(--sys-radius-pill); background: var(--sys-action); color: var(--sys-ink-on-action); font: var(--sys-weight-display) var(--sys-text-xs)/18px var(--sys-font-body); font-variant-numeric: tabular-nums; text-align: center; }
+  .kit-menu-head { margin: 0; padding: 2px 12px 8px; font-size: var(--sys-text-lg); font-weight: var(--sys-weight-display); }
+  .kit-pick-at[data-phone] > .kit-menu { inline-size: 100%; max-inline-size: none; padding: 24px 10px 12px; } .kit-pick-at[data-phone] > .kit-menu :is([data-slot='dropdown-menu-item'], [data-slot='dropdown-menu-radio-item']) { padding-inline: 12px; gap: 13px; } .kit-pick-at[data-phone] > .kit-menu [data-slot^='dropdown-menu-'] svg { inline-size: 19px; block-size: 19px; }
+}

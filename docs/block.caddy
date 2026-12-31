@@ -1,0 +1,26 @@
+# The Docs block's site on the host's Caddy (import this file at the top level of the host's Caddyfile).
+# AFFiNE wants its own origin. Box on a laptop or the mini: :5281, published by compose on 127.0.0.1:5281 only.
+# VPS: set DOCS_SITE=docs.<domain> (Caddy gets its certificate) and DOCS_PUBLIC_URL=https://docs.<domain>.
+{$DOCS_SITE::5281} {
+	encode zstd gzip
+	header X-Robots-Tag "noindex"
+	header +Content-Security-Policy "frame-ancestors 'self' {$DOCS_HOST_URL}"
+	# The browser half of "sign in with the host": AFFiNE sends the browser to the host's OIDC authorize endpoint on
+	# this origin; the api parks the request and sends the browser to the host app's /b/docs/dang-nhap.
+	handle /oidc/docs/* {
+		reverse_proxy api:3001 {
+			header_down -X-Frame-Options
+		}
+	}
+	# Only the old root enters the shell. OAuth callbacks, editor paths and resources keep AFFiNE's origin.
+	@oldRoot {
+		path /
+		expression `"{$DOCS_HOST_URL}" != ""`
+	}
+	handle {
+		redir @oldRoot {$DOCS_HOST_URL}/docs 302
+		reverse_proxy docs-affine:3010 {
+			header_down -X-Frame-Options
+		}
+	}
+}

@@ -1,0 +1,11 @@
+{
+  "id": "hatch",
+  "name": "Files from outside",
+  "what": "A link for one person outside to hand in files, which wait for a look before anybody opens them.",
+  "door": ["door.ts", "from.tsx", "hatch.ts"],
+  "needs": ["base", "calendar", "docs", "doors", "files", "outside", "till", "ui/button", "ui/format", "ui/i18n", "ui/toast"],
+  "versions": [
+    {"n":1,"on":"2026-12-25","what":"A link to send us files, open until a day","why":"So papers arrive where they belong, and are looked at first","at":"311ad885b35","seal":"dad932bf9507454b"},
+    {"n":2,"on":"2026-12-25","what":"One scale of sizes and our own two-tone icons, by day and by night; updated imports after module cuts","why":"So every page looks like part of one app","seal":"ca126c1af02b9468"}
+  ]
+}

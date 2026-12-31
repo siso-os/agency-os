@@ -1,0 +1,24 @@
+{
+  "rooms": [
+    { "slug": "general", "name": "general", "about": "Company-wide news and talk", "roles": null, "sort": 10, "category": "general" },
+    { "slug": "sales", "name": "sales", "about": "Orders, trade and retail customers", "roles": ["CEO", "SUPPORT", "SALES", "MARKETING"], "sort": 20, "category": "general" },
+    { "slug": "stock", "name": "stock", "about": "Stock, deliveries, suppliers", "roles": ["CEO", "SUPPORT", "SALES", "PRODUCT"], "sort": 30, "category": "general" },
+    { "slug": "store-front", "name": "front-desk", "about": "The shop floor: walk-ins, counter orders, displays", "roles": ["CEO", "SUPPORT", "SALES"], "sort": 110, "category": "store" },
+    { "slug": "store-market-a", "name": "market-a", "about": "Marketplace A: orders, reviews, complaints", "roles": ["CEO", "SALES", "MARKETING"], "sort": 120, "category": "store" },
+    { "slug": "store-market-b", "name": "market-b", "about": "Marketplace B: orders, live sales, complaints", "roles": ["CEO", "SALES", "MARKETING"], "sort": 130, "category": "store" },
+    { "slug": "store-market-c", "name": "market-c", "about": "Marketplace C: orders, reviews, complaints", "roles": ["CEO", "SALES", "MARKETING"], "sort": 140, "category": "store" },
+    { "slug": "store-web", "name": "website", "about": "Website: online orders, questions, offers", "roles": ["CEO", "SALES", "MARKETING"], "sort": 150, "category": "store" },
+    { "slug": "team-trade", "name": "team-trade", "about": "Trade team: resellers, quotes, balances", "roles": ["CEO", "SUPPORT"], "sort": 210, "category": "team" },
+    { "slug": "team-retail", "name": "team-retail", "about": "Retail team: shoppers, marketplaces, care", "roles": ["CEO", "SALES"], "sort": 220, "category": "team" },
+    { "slug": "team-product", "name": "team-product", "about": "Product team: SKUs, suppliers, buying", "roles": ["CEO", "PRODUCT"], "sort": 230, "category": "team" },
+    { "slug": "team-marketing", "name": "team-marketing", "about": "Marketing team: ads, content, offers", "roles": ["CEO", "MARKETING"], "sort": 240, "category": "team" },
+    { "slug": "approvals", "name": "approvals", "about": "Requests waiting for approval, and the answers", "roles": null, "sort": 310, "category": "automated" },
+    { "slug": "alerts", "name": "alerts", "about": "Automatic alerts: low stock, failed syncs, broken jobs", "roles": null, "sort": 320, "category": "automated" }
+  ],
+  "bots": [
+    { "name": "orders-bot", "display_name": "Orders bot", "about": "New, cancelled and delivered orders per store", "rooms": ["sales", "store-front", "store-market-a", "store-market-b", "store-market-c", "store-web"] },
+    { "name": "stock-bot", "display_name": "Stock bot", "about": "Running low, deliveries in, stock mismatches", "rooms": ["stock", "alerts", "team-product"] },
+    { "name": "approvals-bot", "display_name": "Approvals", "about": "Requests waiting for approval, and the answers", "rooms": ["approvals"] },
+    { "name": "job-runner", "display_name": "Job runner", "about": "Broken jobs, failed syncs", "rooms": ["alerts"] }
+  ]
+}

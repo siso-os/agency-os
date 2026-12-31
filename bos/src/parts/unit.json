@@ -1,0 +1,12 @@
+{
+  "id": "parts/parts",
+  "name": "Basic parts",
+  "what": "The small things screens are made of: search, picking, notices, sheets, scanning, a list with its detail.",
+  "door": ["action-foot.tsx", "catalogue.ts", "cell-keys.ts", "cells.tsx", "choose.tsx", "drawn-catalogue.ts", "index.ts", "inline-edit.tsx", "list-detail.tsx", "more.tsx", "notice.tsx", "paper.tsx", "period.tsx", "rank.ts", "scan-anywhere.ts", "search-best.tsx", "search-pick.tsx", "sheet.tsx", "start-in.ts", "steps.tsx", "switch.tsx", "tender.tsx", "undo.tsx", "use-over.ts", "watch-list.tsx", "words.ts"],
+  "needs": ["parts/awards", "parts/core", "parts/crew", "parts/grounds", "parts/hooks", "parts/icon-moves", "parts/icons", "parts/marks", "parts/moments", "parts/papercut", "parts/profile", "parts/rooms", "parts/scenery", "parts/sounds", "parts/stage", "ui/avatar", "ui/button", "ui/format", "ui/menu"],
+  "versions": [
+    {"n":1,"on":"2026-12-23","what":"The pieces that most screens share","why":"So they behave the same everywhere","at":"4963df72d09","seal":"9851aa4d057076b0"},
+    {"n":2,"on":"2026-12-25","what":"List all seven drawn illustration families in the parts catalogue; Compact 44 px icon FilterMenu trigger on phone","why":"So new drawings appear in the catalogue the day they are drawn","seal":"2ca92cf558506f41"},
+    {"n":3,"on":"2026-12-26","what":"Show the same portraits in shared table cells.","why":"Keep faces recognizable in the smallest rows.","seal":"17e31101baf131fc"}
+  ]
+}

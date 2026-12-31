@@ -1,0 +1,254 @@
+/* Goal light animations (bos/src/moments/light.tsx): machined RingLap dial and dual-corner EdgeLight. Token-only colours. */
+@layer kit {
+  .mo-ring {
+    --mo-ring-d: 84px;
+    --mo-ring-stroke: 6.2;
+    --mo-ring-ink: var(--sys-action);
+    --mo-ring-gold: var(--metal-gold, var(--sys-warn));
+    --mo-ring-filament: color-mix(in oklab, var(--sys-sheen) 68%, var(--mo-ring-ink));
+    --mo-ring-bezel-ink: color-mix(in oklab, var(--mo-ring-ink) 18%, var(--sys-line-strong));
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    inline-size: var(--mo-ring-d);
+    block-size: var(--mo-ring-d);
+    flex-shrink: 0;
+  }
+
+  .mo-ring[data-won] {
+    --mo-ring-ink: var(--mo-ring-gold);
+    --mo-ring-filament: color-mix(in oklab, var(--sys-sheen) 76%, var(--mo-ring-gold));
+    --mo-ring-bezel-ink: color-mix(in oklab, var(--mo-ring-gold) 36%, var(--sys-line-strong));
+  }
+
+  .mo-ring > svg {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+  }
+
+  .mo-ring-body {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mo-ring circle,
+  .mo-ring path {
+    fill: none;
+  }
+
+  .mo-ring-bezel {
+    stroke: var(--mo-ring-bezel-ink);
+    stroke-width: 1;
+    opacity: 0.72;
+  }
+
+  .mo-ring-track {
+    stroke: color-mix(in oklab, var(--mo-ring-ink) 16%, var(--sys-line-strong));
+    stroke-width: var(--mo-ring-stroke);
+  }
+
+  .mo-ring-lit {
+    stroke: var(--mo-ring-ink);
+    stroke-width: var(--mo-ring-stroke);
+    stroke-linecap: round;
+    transition: stroke-dashoffset 720ms var(--sys-ease-out);
+  }
+
+  .mo-ring-core {
+    stroke: var(--mo-ring-filament);
+    stroke-width: 1.35;
+    stroke-linecap: round;
+    opacity: 0.72;
+    transition: stroke-dashoffset 720ms var(--sys-ease-out);
+  }
+
+  .mo-ring-run {
+    stroke: color-mix(in oklab, var(--sys-sheen) 78%, var(--mo-ring-ink));
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    opacity: 0.88;
+  }
+
+  .mo-ring-lap {
+    stroke: color-mix(in oklab, var(--sys-sheen) 88%, var(--mo-ring-ink));
+    stroke-width: 4.2;
+    stroke-linecap: round;
+    opacity: 0;
+  }
+
+  .mo-ring .mo-ring-dot {
+    fill: var(--mo-ring-gold);
+    stroke: var(--sys-sheen);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+    transform-box: fill-box;
+    transform-origin: center;
+    opacity: 0;
+  }
+
+  .mo-ring-rays {
+    stroke: var(--mo-ring-gold);
+    stroke-width: 1.85;
+    stroke-linecap: round;
+    transform-origin: 60px 60px;
+    opacity: 0.92;
+  }
+
+  .mo-ring .mo-ring-glint {
+    fill: var(--mo-ring-gold);
+    stroke: none;
+  }
+
+  .mo-ring-warm {
+    position: absolute;
+    inset: -26%;
+    border-radius: 50%;
+    pointer-events: none;
+    background: radial-gradient(
+      closest-side,
+      color-mix(in oklab, var(--mo-ring-gold) 12%, transparent) 38%,
+      color-mix(in oklab, var(--mo-ring-gold) 20%, transparent) 58%,
+      transparent 96%
+    );
+  }
+
+  .mo-ring-warm[data-warm='2'] {
+    background: radial-gradient(
+      closest-side,
+      color-mix(in oklab, var(--mo-ring-gold) 18%, transparent) 38%,
+      color-mix(in oklab, var(--mo-ring-gold) 30%, transparent) 58%,
+      transparent 96%
+    );
+  }
+
+  .mo-ring-warm[data-warm='3'] {
+    background: radial-gradient(
+      closest-side,
+      color-mix(in oklab, var(--mo-ring-gold) 24%, transparent) 38%,
+      color-mix(in oklab, var(--mo-ring-gold) 42%, transparent) 58%,
+      transparent 96%
+    );
+  }
+
+  .mo-edge {
+    --mo-edge-ink: var(--metal-gold, var(--sys-warn));
+    inset: 0;
+    z-index: 40;
+    position: fixed;
+    overflow: visible;
+    pointer-events: none;
+    block-size: 100%;
+    inline-size: 100%;
+  }
+
+  .mo-edge[data-contained] {
+    position: absolute;
+  }
+
+  .mo-edge[data-tone='action'] {
+    --mo-edge-ink: var(--sys-action);
+  }
+
+  .mo-edge path {
+    opacity: 0;
+    fill: none;
+    stroke-dashoffset: 240;
+    stroke-dasharray: 240 1000;
+    stroke-linecap: round;
+  }
+
+  .mo-edge-glow {
+    stroke: var(--mo-edge-ink);
+    stroke-width: 7px;
+    filter: blur(3.5px);
+  }
+
+  .mo-edge-core {
+    stroke: color-mix(in oklab, var(--sys-sheen) 80%, var(--mo-edge-ink));
+    stroke-width: 2.25px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .mo-ring-run {
+      animation: mo-dial-orbit 3.2s linear infinite;
+    }
+
+    .mo-ring-lap {
+      animation: mo-dial-comet 1.15s cubic-bezier(.34, 0, .22, 1) both;
+    }
+
+    .mo-ring-dot {
+      animation: mo-dial-spark 760ms var(--sys-ease-out) both;
+    }
+
+    .mo-ring-rays {
+      animation: mo-dial-crown 880ms var(--sys-ease-out) both;
+    }
+
+    .mo-edge-glow {
+      animation: mo-frame-glow 1.45s cubic-bezier(.45, .12, .35, 1) both;
+    }
+
+    .mo-edge-core {
+      animation: mo-frame-filament 1.45s cubic-bezier(.45, .12, .35, 1) both;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mo-ring-lit,
+    .mo-ring-core {
+      transition: none;
+    }
+
+    .mo-ring-lap,
+    .mo-ring-run,
+    .mo-edge {
+      display: none;
+    }
+  }
+
+  @keyframes mo-dial-orbit {
+    from { stroke-dashoffset: 0; }
+    to { stroke-dashoffset: -1000; }
+  }
+
+  @keyframes mo-dial-comet {
+    0% { stroke-dashoffset: 120; opacity: 0; }
+    14% { opacity: 0.96; }
+    84% { opacity: 0.9; }
+    100% { stroke-dashoffset: -880; opacity: 0; }
+  }
+
+  @keyframes mo-dial-spark {
+    0% { transform: scale(0.25) rotate(0deg); opacity: 0; }
+    26% { transform: scale(1.24) rotate(45deg); opacity: 1; }
+    72% { transform: scale(1) rotate(45deg); opacity: 0.92; }
+    100% { transform: scale(0.7) rotate(45deg); opacity: 0; }
+  }
+
+  @keyframes mo-dial-crown {
+    0% { transform: scale(0.84); opacity: 0; }
+    32% { opacity: 1; }
+    100% { transform: scale(1.04); opacity: 0.92; }
+  }
+
+  @keyframes mo-frame-glow {
+    0% { stroke-dashoffset: 240; opacity: 0; }
+    14% { opacity: 0.84; }
+    80% { opacity: 0.7; }
+    100% { stroke-dashoffset: -1000; opacity: 0; }
+  }
+
+  @keyframes mo-frame-filament {
+    0% { stroke-dashoffset: 240; opacity: 0; }
+    14% { opacity: 1; }
+    80% { opacity: 0.92; }
+    100% { stroke-dashoffset: -1000; opacity: 0; }
+  }
+}

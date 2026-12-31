@@ -1,0 +1,26 @@
+/* What brought somebody: links, their codes, and the line on an order. */
+@layer app {
+.ws-came-one, .ws-came-make { display: grid; align-content: start; gap: 20px; min-inline-size: 0; }
+.ws-came-make { gap: 16px; }
+.ws-came-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); } .ws-came-line > span { display: inline-flex; align-items: center; gap: 6px; }
+.ws-came-small { margin: 0; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+.ws-came-code { display: grid; grid-template-columns: 148px minmax(0, 1fr); align-items: center; gap: 18px; } .ws-came-code > svg { inline-size: 148px; block-size: 148px; padding: 8px; box-sizing: border-box; border-radius: var(--sys-radius-field); background: light-dark(var(--sys-surface), oklch(.98 0 0)); box-shadow: 0 0 0 1px var(--sys-line); } .ws-came-code > span { display: grid; gap: 6px; min-inline-size: 0; } .ws-came-code b { font-weight: var(--sys-weight-display); font-size: var(--sys-text-md); overflow-wrap: anywhere; } .ws-came-code small { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); overflow-wrap: anywhere; }
+.ws-came-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 720px) { .ws-came-code { grid-template-columns: 116px minmax(0, 1fr); gap: 14px; } .ws-came-code > svg { inline-size: 116px; block-size: 116px; } .ws-came-acts > * { flex: 1; min-block-size: 44px; } }
+}
+@layer app {
+.ws-came-heard { display: flex; flex-wrap: wrap; gap: 8px; } .ws-came-heard > button { min-block-size: 40px; padding: 0 14px; border: 1px solid var(--sys-edge); border-radius: 99px; background: var(--sys-control) padding-box; color: var(--sys-ink); font: var(--sys-weight-strong) var(--sys-text-md)/1.2 var(--sys-font-body); cursor: pointer; } .ws-came-heard > button:hover { background: var(--sys-surface-hover); } .ws-came-heard > button[aria-pressed=true] { border-color: var(--sys-action-line); background: var(--sys-action-tint); color: var(--sys-action-ink); } .ws-came-heard > button:focus-visible { outline: 2px solid var(--sys-focus); outline-offset: 2px; }
+.ws-came-from > p { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; } .ws-came-from > p > span { display: grid; gap: 2px; min-inline-size: 0; } .ws-came-from b { font-weight: var(--sys-weight-display); font-size: var(--sys-text-md); overflow-wrap: anywhere; } .ws-came-from small { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); } .ws-came-from[data-none] b { color: var(--sys-ink-muted); font-weight: var(--sys-weight-strong); }
+.ws-came-ask { display: grid; gap: 8px; } .ws-came-ask > b { font-weight: var(--sys-weight-display); font-size: var(--sys-text-md); } .ws-came-ask > p { margin: 0; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+@media (max-width: 720px) { .ws-came-heard > button { min-block-size: 44px; } }
+}
+@layer app {
+.ws-came-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; } .ws-came-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; } .ws-came-tools > span { display: inline-flex; align-items: center; gap: 8px; }
+.ws-came-left { font-weight: var(--sys-weight-display); } .ws-came-left[data-less] { color: var(--sys-crit-ink); }
+}
+@layer app {
+.ws-came-tick { display: grid; place-items: center; inline-size: 40px; block-size: 40px; margin-inline-start: -10px; cursor: pointer; } .ws-came-tick input { inline-size: 18px; block-size: 18px; margin: 0; accent-color: var(--sys-action); cursor: pointer; }
+.ws-came-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .ws-came-bar > b { margin-inline-end: 8px; font-weight: var(--sys-weight-display); font-size: var(--sys-text-md); }
+.ws-came-likes { display: flex; flex-wrap: wrap; gap: 8px; } .ws-came-likes > span { display: inline-flex; align-items: center; gap: 4px; min-block-size: 32px; padding-inline: 12px 4px; border-radius: 999px; background: var(--sys-surface-sunken); font-size: var(--sys-text-sm); } .ws-came-likes > span > button { display: grid; place-items: center; inline-size: 28px; block-size: 28px; border: 0; border-radius: 50%; background: none; color: var(--sys-ink-muted); cursor: pointer; } .ws-came-likes > span > button:hover { color: var(--sys-ink); background: var(--sys-surface-hover); } .ws-came-likes svg { inline-size: 14px; block-size: 14px; } .ws-came-likes > :last-child { flex: 1 0 100%; }
+@media (max-width: 720px) { .ws-came-tick { inline-size: 44px; block-size: 44px; margin-inline-start: 0; } .ws-came-bar > button { min-block-size: 44px; } }
+}

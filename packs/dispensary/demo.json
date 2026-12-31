@@ -1,0 +1,36 @@
+{
+  "demo": true,
+  "about": "Made-up records for a made-up shop, Demo Buds, taken from the cannabis till's own demo seed (agency/industries/cannabis-dispensary/os/core/seed.ts). No person, shop or farm here is real.",
+  "records": {
+    "lot": [
+      { "id": "lot1", "stage": "on-sale", "strain": "Demo Kush", "product": "Dried flower", "strainType": "Indica", "thcPct": 21.4, "gramsLeft": 470.5, "pricePerGram": 450, "coaPassed": true, "expiresOn": "2026-12-10", "supplier": "Demo Farm Chiang Mai" },
+      { "id": "lot2", "stage": "on-sale", "strain": "Demo Haze", "product": "Dried flower", "strainType": "Sativa", "thcPct": 18.2, "gramsLeft": 281, "pricePerGram": 380, "coaPassed": true, "expiresOn": "2027-04-25", "supplier": "Demo Farm Chiang Mai" },
+      { "id": "lot4", "stage": "on-sale", "strain": "Demo Kush", "product": "Dried flower, second branch", "strainType": "Indica", "thcPct": 20.9, "gramsLeft": 400, "pricePerGram": 450, "coaPassed": true, "expiresOn": "2027-04-30", "supplier": "Demo Farm Chiang Mai" },
+      { "id": "lot3", "stage": "on-hold", "strain": "Demo Purple", "product": "Dried flower, no COA yet", "strainType": null, "thcPct": null, "gramsLeft": 200, "pricePerGram": 420, "coaPassed": false, "expiresOn": "2027-05-13", "supplier": "Demo Farm Chiang Mai" },
+      { "id": "lot5", "stage": "expired", "strain": "Demo Diesel", "product": "Dried flower", "strainType": "Hybrid", "thcPct": 17.6, "gramsLeft": 12, "pricePerGram": 400, "coaPassed": true, "expiresOn": "2026-11-13", "supplier": "Demo Farm Chiang Mai" }
+    ],
+    "sale": [
+      { "id": "d5", "stage": "paid", "number": "Sale 5", "customer": "Jane (demo)", "strain": "Demo Haze", "grams": 4, "total": 1520, "payment": "PromptPay", "budtender": "Beam", "day": "2026-11-13" },
+      { "id": "d4", "stage": "paid", "number": "Sale 4", "customer": "Somchai (demo)", "strain": "Demo Haze", "grams": 6, "total": 2280, "payment": "Cash", "budtender": "Beam", "day": "2026-11-12" },
+      { "id": "d3", "stage": "paid", "number": "Sale 3", "customer": "Somchai (demo)", "strain": "Demo Haze", "grams": 7, "total": 2660, "payment": "PromptPay", "budtender": "Nok", "day": "2026-11-07" },
+      { "id": "d2", "stage": "paid", "number": "Sale 2", "customer": "Somchai (demo)", "strain": "Demo Kush", "grams": 7, "total": 3150, "payment": "PromptPay", "budtender": "Beam", "day": "2026-11-03" },
+      { "id": "d1", "stage": "paid", "number": "Sale 1", "customer": "Somchai (demo)", "strain": "Demo Kush", "grams": 6, "total": 2700, "payment": "Cash", "budtender": "Nok", "day": "2026-10-28" },
+      { "id": "d8", "stage": "paid", "number": "Sale 8", "customer": "Malee (demo)", "strain": "Demo Kush", "grams": 5, "total": 2250, "payment": "Cash", "budtender": "Nok", "day": "2026-10-14" },
+      { "id": "d7", "stage": "paid", "number": "Sale 7", "customer": "Malee (demo)", "strain": "Demo Kush", "grams": 5, "total": 2250, "payment": "PromptPay", "budtender": "Beam", "day": "2026-10-01" },
+      { "id": "d6", "stage": "paid", "number": "Sale 6", "customer": "Malee (demo)", "strain": "Demo Kush", "grams": 5, "total": 2250, "payment": "Cash", "budtender": "Nok", "day": "2026-09-19" }
+    ],
+    "customer": [
+      { "id": "c1", "stage": "on-rx", "name": "Somchai (demo)", "prescription": "30 g over 30 days, 26 g used", "idType": "Thai ID", "idMasked": "0-xxxx-xxxxx-01-6", "age": 41, "nationality": "TH", "consent": true },
+      { "id": "c4", "stage": "on-rx", "name": "Jane (demo)", "prescription": "14 g, 4 g used", "idType": "Passport", "idMasked": "DExxxx56", "age": 36, "nationality": "GB", "consent": true },
+      { "id": "c6", "stage": "on-rx", "name": "Wit (demo)", "prescription": "30 g over 30 days; the form's number is used twice", "idType": "Thai ID", "idMasked": "0-xxxx-xxxxx-56-9", "age": 46, "nationality": "TH", "consent": true },
+      { "id": "c2", "stage": "no-rx", "name": "Malee (demo)", "prescription": "Last prescription used up", "idType": "Thai ID", "idMasked": "0-xxxx-xxxxx-23-8", "age": 34, "nationality": "TH", "consent": true },
+      { "id": "c3", "stage": "refused", "name": "Anan (demo)", "prescription": "Under 20: refused at the door", "idType": "Thai ID", "idMasked": "0-xxxx-xxxxx-34-2", "age": 19, "nationality": "TH", "consent": true },
+      { "id": "c5", "stage": "refused", "name": "Kanya (demo)", "prescription": "Pregnant: refused, no prescription", "idType": "Thai ID", "idMasked": "0-xxxx-xxxxx-45-6", "age": 30, "nationality": "TH", "consent": true }
+    ],
+    "return": [
+      { "id": "w1", "stage": "quarantined", "what": "Demo Diesel, 12 g", "reason": "Past its last day of sale", "grams": 12, "takenBy": "Tom", "witness": null, "day": "2026-11-14" },
+      { "id": "w2", "stage": "refund-approved", "what": "Demo Kush, 2 g", "reason": "Sealed bag back from a customer", "grams": 2, "takenBy": "Ploy", "witness": null, "day": "2026-11-15" },
+      { "id": "w3", "stage": "destroyed", "what": "Demo Haze, 2 g", "reason": "Mould in one jar", "grams": 2, "takenBy": "Beam", "witness": "Nok", "day": "2026-11-11" }
+    ]
+  }
+}

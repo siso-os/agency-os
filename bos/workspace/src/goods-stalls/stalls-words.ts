@@ -1,0 +1,14 @@
+// origin: siso build. The words of our goods in other shops.
+import { words } from '../base/words.ts'
+
+export const useStallsT = words({
+  title: 'Other shops', says: 'products go out to other shops', off: 'nothing goes out right now', add: 'Add a shop', none: 'No other shop sells your goods yet.', noneLine: 'Another shop reads what you have and what it costs at an address made for it, always as it is that moment.',
+  name: 'Name of the shop', way: 'How it hears of it', feed: 'It reads an address of ours', keep: 'Hold back of each', keepLine: 'So many stay with you, so the last one is never sold twice. Where fewer are left, that shop sees none.', price: 'Which price', counter: 'The price over the counter',
+  save: 'Save', edit: 'Change', json: 'Copy the address (JSON)', csv: 'Copy the address for a sheet (CSV)', copied: 'Copied. Whoever has it reads what is for sale and what it costs, nothing else.', notCopied: 'That could not be copied.', renew: 'Make a new address', renewed: 'The old address no longer answers.', drop: 'Take it out', dropped: 'Taken out. Its address no longer answers.', more: 'More', undo: 'Undo', on: 'Goes out',
+  held: '{n} held back', read: 'read {day} ago', never: 'not read yet', went: '{n} sent {day} ago', wrong: '{n} did not arrive', no_name: 'Give it a name.', no_keep: 'A whole number from 0 to {n}.', back: 'Products', see: 'What it sees', left: 'to sell', empty: 'Nothing is for sale there. A product needs a code, a price, and to stand in that place.', and: 'and {n} more', uncounted: 'not counted', sold_out: 'none',
+}, {
+  title: 'Nơi bán khác', says: 'sản phẩm đang gửi cho nơi bán khác', off: 'hiện không gửi gì ra ngoài', add: 'Thêm nơi bán', none: 'Chưa có nơi nào khác bán hàng của bạn.', noneLine: 'Nơi khác đọc số còn bán được và giá tại một địa chỉ riêng, luôn đúng ngay lúc đó.',
+  name: 'Tên nơi bán', way: 'Nơi đó nhận tin thế nào', feed: 'Tự đọc tại địa chỉ của mình', keep: 'Giữ lại mỗi loại', keepLine: 'Số này ở lại với bạn để cái cuối không bị bán hai lần. Còn ít hơn thì nơi đó thấy là hết.', price: 'Theo giá nào', counter: 'Giá bán tại quầy',
+  save: 'Lưu', edit: 'Sửa', json: 'Sao chép địa chỉ (JSON)', csv: 'Sao chép địa chỉ cho bảng tính (CSV)', copied: 'Đã sao chép. Ai có địa chỉ này đọc được hàng đang bán và giá, ngoài ra không gì khác.', notCopied: 'Không sao chép được.', renew: 'Tạo địa chỉ mới', renewed: 'Địa chỉ cũ không còn dùng được.', drop: 'Bỏ nơi này', dropped: 'Đã bỏ. Địa chỉ của nơi này không còn dùng được.', more: 'Thêm', undo: 'Hoàn tác', on: 'Đang gửi',
+  held: 'giữ lại {n}', read: 'đọc {day} trước', never: 'chưa đọc lần nào', went: 'gửi {n} món {day} trước', wrong: '{n} món chưa tới', no_name: 'Hãy đặt tên.', no_keep: 'Số nguyên từ 0 đến {n}.', back: 'Sản phẩm', see: 'Nơi đó thấy gì', left: 'bán được', empty: 'Chưa có gì để bán ở đó. Sản phẩm cần có mã, có giá và được đưa lên nơi đó.', and: 'và {n} nữa', uncounted: 'không đếm', sold_out: 'hết',
+})

@@ -1,0 +1,23 @@
+/* uihub: arc:hover-card. Rebuilt on the --sys roles with interruptible @starting-style transitions. */
+@layer kit {
+.hc {
+  --hc-y: -5px;
+  position: fixed; z-index: 60; max-width: min(18.5rem, calc(100vw - 24px)); padding: 12px 14px;
+  border: 1px solid var(--sys-line); border-radius: var(--sys-radius-field); background: var(--sys-surface-raised, var(--sys-surface)); color: var(--sys-ink);
+  box-shadow: var(--sys-shadow-overlay);
+  font-size: var(--sys-text-sm); line-height: 1.5;
+  transform-origin: top left;
+  transition: opacity var(--sys-dur-fast) var(--sys-ease-out), transform var(--sys-dur-base) var(--sys-ease-out);
+}
+.hc[data-side="top"] { --hc-y: 5px; transform: translateY(-100%); transform-origin: bottom left; }
+@starting-style {
+  .hc { opacity: 0; transform: translateY(var(--hc-y)) scale(.97); }
+  .hc[data-side="top"] { opacity: 0; transform: translateY(calc(-100% + var(--hc-y))) scale(.97); }
+}
+.hc p { margin: 0; }
+.hc p + p { margin-top: 6px; }
+.hc .hc-title { font-weight: var(--sys-weight-display); }
+@media (prefers-reduced-motion: reduce) {
+  .hc { transition-property: opacity; }
+}
+}

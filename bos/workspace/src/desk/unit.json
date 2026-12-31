@@ -1,0 +1,10 @@
+{
+  "id": "desk",
+  "name": "My desk",
+  "what": "Open a colleague’s desk, arrange your own paper objects, grow a leaf for every Thanks and leave a private note or coffee.",
+  "door": ["index.tsx", "tea-tray.tsx", "layout.ts"],
+  "needs": ["base", "kitchen", "live", "people", "parts/hooks", "parts/scenery", "parts/ui", "server", "talk", "wins"],
+  "versions": [
+
+  ]
+}

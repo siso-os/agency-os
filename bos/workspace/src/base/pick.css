@@ -1,0 +1,2 @@
+/* origin: siso build. A pick that always has something picked (./month-pick.tsx, ./clients.tsx): it has no cross, which would do nothing. */
+@layer app { .ws-always .kit-ss-clear { display: none; } }

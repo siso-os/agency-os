@@ -1,0 +1,11 @@
+{
+  "id": "links",
+  "name": "Link cards",
+  "what": "A web address shown as a card with picture and title; a film plays where it stands.",
+  "door": ["links.tsx", "look.ts"],
+  "needs": ["base", "website"],
+  "versions": [
+    {"n":1,"on":"2026-12-24","what":"Links stand as cards, and films play in place","why":"A bare address says nothing","at":"0d1c6fc65a1","seal":"ff77ff1165423b42"},
+    {"n":2,"on":"2026-12-25","what":"One scale of sizes and our own two-tone icons, by day and by night","why":"So every page looks like part of one app","seal":"85a9263decc183a4"}
+  ]
+}

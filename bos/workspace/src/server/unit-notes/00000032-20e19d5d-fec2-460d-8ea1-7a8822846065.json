@@ -1,0 +1,1 @@
+{"on":"2026-12-30","what":"Keep read positions private when a second person catches up.","why":"Allow each reader to save their own place without overwriting anyone else's.","seal":"e3605ba4382a29b8","repair":"2294f4594b7f1f71","base":"2294f4594b7f1f71","was":{"sight.ts":"039466980797d76f0d407cf8f9fa1bbae423ad4473c062d984876c84e588d876"}}

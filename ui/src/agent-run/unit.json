@@ -1,0 +1,10 @@
+{
+  "id": "ui/agent-run",
+  "name": "Agent run",
+  "what": "The steps an assistant has taken so far, one line each, with how long each took.",
+  "door": ["agent-run.tsx"],
+  "needs": ["ui/i18n", "ui/status-badge"],
+  "versions": [
+    {"n":1,"on":"2026-11-15","what":"The steps, with what came of each and how long it took","at":"23ee2d80a00","seal":"2eb093915485ada9"}
+  ]
+}

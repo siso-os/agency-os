@@ -1,0 +1,9 @@
+/* origin: siso build. A shop coming over (./move.tsx): its files, what each part brings, and what is good to know before. */
+@layer app {
+  .ws-move-files, .ws-move-parts, .ws-move-know ul { margin: 0; padding: 0; list-style: none; }
+  .ws-move-files { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; font-size: var(--sys-text-md); } .ws-move-files li { display: flex; min-inline-size: 0; align-items: center; gap: 8px; } .ws-move-files li > svg { flex: none; inline-size: 16px; block-size: 16px; color: var(--sys-ink-muted); } .ws-move-files li > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ws-move-files label { cursor: pointer; } .ws-move-files label:focus-within { outline: 2px solid var(--sys-focus); outline-offset: 2px; }
+  .ws-move-parts li { display: flex; min-block-size: calc(52px * var(--sys-air, 1)); align-items: center; gap: 16px; border-block-end: 1px solid var(--sys-line); font-size: var(--sys-text-md); } .ws-move-parts b { flex: 1; min-inline-size: 0; font-weight: var(--sys-weight-display); } .ws-move-parts li > span { color: var(--sys-ink-muted); font-variant-numeric: tabular-nums; text-align: end; }
+  .ws-move-know li { padding-block: 7px; color: var(--sys-ink-muted); font-size: var(--sys-text-md); line-height: 1.5; max-inline-size: 76ch; }
+  @container (max-width: 520px) { .ws-move-files li { min-block-size: 44px; } .ws-move-files :is(button, label) { min-inline-size: 44px; min-block-size: 44px; } }
+  .ws-move-online .ws-into-note { margin-block-start: 4px; }
+}

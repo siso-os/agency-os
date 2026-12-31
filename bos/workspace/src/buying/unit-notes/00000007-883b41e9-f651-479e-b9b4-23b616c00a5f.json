@@ -1,0 +1,1 @@
+{"on":"2026-12-27","what":"Wire CountryPack FX rate refresh with stale fallback in rates view","why":"Let houses refresh daily central-bank rates with explicit stale fallback","seal":"f707b7e281f6d05d","base":"be027016139d5369","was":{"rates.tsx":"cf695b2192068dcf85167bd4a8ac1605980e98e55c84b8390a159583fc4473d9"}}

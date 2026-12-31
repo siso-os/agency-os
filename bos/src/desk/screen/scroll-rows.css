@@ -1,0 +1,85 @@
+/* origin: siso build. A row that scrolls sideways shows that it goes on: its edge fades where there
+   is more to scroll to, as the released SegmentedControl's track already does (blocks/ui/src/arc/segmented-control).
+   The kit's tab list (.kit-tabs-list) and the glance band's phone row (.kit-statband[data-phone="row"]) scroll
+   sideways with no hint, so their last item sat sliced at the screen's edge and read as cut off (lanes/ui/WORST.md
+   part D: about 20 screens). CSS only: the row's own scroll drives the fade (a scroll timeline); a row that fits has no
+   timeline, so nothing fades; a browser without scroll timelines keeps today's look. Held in the desk's layer until a
+   release has it (docs/BLOCKS-PIN.md). Test: bos/test/scroll-rows.test.ts. */
+@property --kit-row-fade-start { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --kit-row-fade-end { syntax: '<length>'; inherits: false; initial-value: 0px; }
+/* The released SegmentedControl's track (Arc, CSS module) draws its own fade from --fade-start and --fade-end, which its
+   script sets once; when the counts arrive after it measured, a wider track kept no fade (/m/cash, 24 Nov). Its own
+   two values, registered here, follow the track's scroll instead: an animation's value wins over the declared one. */
+@property --fade-start { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --fade-end { syntax: '<length>'; inherits: false; initial-value: 0px; }
+
+@layer kit {
+  @keyframes kit-row-fade {
+    0% { --kit-row-fade-start: 0px; --kit-row-fade-end: 24px; }
+    10% { --kit-row-fade-start: 24px; }
+    90% { --kit-row-fade-end: 24px; }
+    100% { --kit-row-fade-start: 24px; --kit-row-fade-end: 0px; }
+  }
+
+  @keyframes kit-segmented-fade {
+    0% { --fade-start: 0px; --fade-end: 20px; }
+    10% { --fade-start: 20px; }
+    90% { --fade-end: 20px; }
+    100% { --fade-start: 20px; --fade-end: 0px; }
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .kit-tabs-list,
+    .kit-statband[data-phone="row"] {
+      -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--kit-row-fade-start), #000 calc(100% - var(--kit-row-fade-end)), transparent);
+      mask-image: linear-gradient(to right, transparent, #000 var(--kit-row-fade-start), #000 calc(100% - var(--kit-row-fade-end)), transparent);
+      animation: kit-row-fade linear both;
+      animation-timeline: scroll(self inline);
+    }
+    .kit-segmented > [class*="track"] {
+      animation: kit-segmented-fade linear both;
+      animation-timeline: scroll(self inline);
+    }
+  }
+}
+
+/* A long strip on a phone never ends on a whole choice while there is more: a piece of the next one stands at the edge, and
+   under way a piece of the one before it too. --choices: how many the strip holds at once. --strip-piece: how much of a
+   neighbour shows on each side, (1 + .5) / 2, so the whole ones stand in the middle; use-strip.ts opens the strip by it.
+   The edge fades half as far as elsewhere: over 24 px a half choice, its mark in the middle, all but vanished.
+   Five choices or more; the tab list's sliding underline is no choice. Short filters can wrap instead. */
+@layer app {
+  @media (max-width: 520px) {
+    .dk-tools .kit-segmented > [class*="track"] { flex-wrap: wrap; }
+    .ws :is(.kit-tabs-list, nav[data-strip]):has(> :is(.kit-tabs-tab, a):nth-child(5)) {
+      --choices: 3.5; --strip-piece: .75;
+      display: flex; gap: 0; padding-inline: 0; scroll-snap-type: x mandatory;
+      scroll-padding-inline: calc(100% / var(--choices) * var(--strip-piece));
+    }
+    .ws :is(.kit-tabs-list, nav[data-strip]):has(> :is(.kit-tabs-tab, a):nth-child(5)) > :is(.kit-tabs-tab, a) {
+      flex: 0 0 calc(100% / var(--choices)); box-sizing: border-box; min-inline-size: 0; justify-content: center;
+      padding-inline: 6px; white-space: normal; text-align: center; text-wrap: balance; scroll-snap-align: start;
+    }
+    .ws nav[data-strip]:has(> a:nth-child(5)) > a { flex-direction: column; gap: 4px; }
+    .ws :is(.kit-tabs-list, nav[data-strip]):is([data-fit="5"], :has(> :is(.kit-tabs-tab, a):nth-child(5))) {
+      -webkit-mask-image: linear-gradient(to right, transparent, #000 calc(max(var(--fade-start, 0px), var(--ws-fade-start, 0px), var(--kit-row-fade-start, 0px)) / 2), #000 calc(100% - max(var(--fade-end, 0px), var(--ws-fade-end, 0px), var(--kit-row-fade-end, 0px)) / 2), transparent);
+      mask-image: linear-gradient(to right, transparent, #000 calc(max(var(--fade-start, 0px), var(--ws-fade-start, 0px), var(--kit-row-fade-start, 0px)) / 2), #000 calc(100% - max(var(--fade-end, 0px), var(--ws-fade-end, 0px), var(--kit-row-fade-end, 0px)) / 2), transparent);
+    }
+    /* Up to four choices keep the widths of their words. When they do not fit together, watch-strip.ts (ui/src/tabs) tries the ways below in order and writes the
+       first that does as data-fit; none is taller than the row was, so a tab never has more than two lines.
+       2: less room beside the names. 3: the numbers under the names. 4: the longest name on two lines (data-breaks); the grid gives it what the whole
+       ones leave. 5: it scrolls, and the edge cuts through a name: --fit-side is the room beside a name, --fit-before how much of the tab before shows. */
+    .ws :is(.kit-tabs-list, nav[data-strip]):not(:has(> :is(.kit-tabs-tab, a):nth-child(5))) { --strip-fit: 1; padding-inline: 0; }
+    .ws :is(.kit-tabs-list, nav[data-strip]):is([data-fit="2"], [data-fit="3"], [data-fit="4"]) { gap: 0; }
+    .ws :is(.kit-tabs-list, nav[data-strip])[data-fit] > :is(.kit-tabs-tab, a) { flex: 1 0 auto; box-sizing: border-box; justify-content: center; padding-inline: 6px; white-space: nowrap; }
+    .ws :is(.kit-tabs-list, nav[data-strip]):is([data-fit="3"], [data-fit="4"]) > :is(.kit-tabs-tab, a) { flex-direction: column; gap: 0; padding-block: 3px; line-height: 1.25; text-align: center; }
+    .ws .kit-tabs-list:is([data-fit="3"], [data-fit="4"]) .kit-tabs-count { line-height: 1.5; }
+    .ws :is(.kit-tabs-list, nav[data-strip])[data-fit="4"] { display: grid; grid-auto-flow: column; grid-auto-columns: auto; }
+    .ws :is(.kit-tabs-list, nav[data-strip])[data-fit="4"] > [data-breaks] { white-space: normal; text-wrap: balance; }
+    .ws :is(.kit-tabs-list, nav[data-strip])[data-fit="5"] { scroll-snap-type: x mandatory; scroll-padding-inline: 0; }
+    .ws :is(.kit-tabs-list, nav[data-strip])[data-fit="5"] > :is(.kit-tabs-tab, a) { flex: none; padding-inline: var(--fit-side, 12px); scroll-snap-align: start; scroll-margin-inline-start: var(--fit-before, 28px); }
+  }
+  @media (max-width: 379px) {
+    .ws :is(.kit-tabs-list, nav[data-strip]):has(> :is(.kit-tabs-tab, a):nth-child(5)) { --choices: 2.5; }
+  }
+}

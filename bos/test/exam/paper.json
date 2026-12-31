@@ -1,0 +1,2527 @@
+[
+ {
+  "name": "one line",
+  "house": {
+   "name": "Fable Works",
+   "head": "12 Harbour Street\nBristol BS1 4RB\nUnited Kingdom\nhello@fable.example",
+   "currency": "GBP",
+   "lang": "en",
+   "look": "harbour",
+   "paper": {
+    "tax": "VAT GB 123 4567 89",
+    "foot": "Bank: Harbour Bank, sort code 20-00-00, account 12345678. Please say the number of the invoice when you pay."
+   }
+  },
+  "held": {
+   "bill": [
+    {
+     "id": "b1",
+     "way": "in",
+     "number": "INV-0042",
+     "who": "Bluebird Coffee Ltd",
+     "address": "8 Mill Road\nBath BA1 1AA",
+     "email": "accounts@bluebird.example",
+     "lines": [
+      {
+       "words": "Website, first half",
+       "count": 1,
+       "price": 240000
+      }
+     ],
+     "tax": "20",
+     "sent": "2026-12-24",
+     "due": "2027-01-14",
+     "state": "sent"
+    }
+   ]
+  },
+  "wish": {
+   "of": "bill",
+   "id": "b1"
+  }
+ },
+ {
+  "name": "a studio's month",
+  "house": {
+   "name": "Fable Works",
+   "head": "12 Harbour Street\nBristol BS1 4RB\nUnited Kingdom\nhello@fable.example",
+   "currency": "GBP",
+   "lang": "en",
+   "look": "harbour",
+   "paper": {
+    "tax": "VAT GB 123 4567 89",
+    "foot": "Bank: Harbour Bank, sort code 20-00-00, account 12345678. Please say the number of the invoice when you pay."
+   }
+  },
+  "held": {
+   "bill": [
+    {
+     "id": "b1",
+     "way": "in",
+     "number": "INV-0042",
+     "who": "Bluebird Coffee Ltd",
+     "address": "8 Mill Road\nBath BA1 1AA",
+     "email": "accounts@bluebird.example",
+     "lines": [
+      {
+       "words": "Design of the shop front, two rounds of changes",
+       "count": 1,
+       "price": 185000
+      },
+      {
+       "words": "Photographs of twelve plates",
+       "count": 12,
+       "price": 4500
+      },
+      {
+       "words": "Printing of menus on 300 g card",
+       "count": 250,
+       "price": 64
+      },
+      {
+       "words": "Travel",
+       "count": 1,
+       "price": 3890
+      }
+     ],
+     "tax": "20",
+     "sent": "2026-12-24",
+     "due": "2027-01-14",
+     "state": "sent",
+     "note": "Thank you for a good year. The files are yours to keep."
+    }
+   ]
+  },
+  "wish": {
+   "of": "bill",
+   "id": "b1"
+  }
+ },
+ {
+  "name": "no address and no name for tax",
+  "house": {
+   "name": "Northline Studio",
+   "head": "",
+   "currency": "USD",
+   "lang": "en",
+   "look": "#111111",
+   "paper": {
+    "size": "Letter"
+   }
+  },
+  "held": {
+   "bill": [
+    {
+     "id": "b1",
+     "way": "in",
+     "number": "INV-0042",
+     "who": "Sam Reed",
+     "address": "",
+     "email": "",
+     "lines": [
+      {
+       "words": "Advice by the hour",
+       "count": 2.5,
+       "price": 15000
+      }
+     ],
+     "tax": "0",
+     "sent": "2026-12-24",
+     "due": "2027-01-14",
+     "state": "sent"
+    }
+   ]
+  },
+  "wish": {
+   "of": "bill",
+   "id": "b1"
+  }
+ },
+ {
+  "name": "two hundred lines",
+  "house": {
+   "name": "Fable Works",
+   "head": "12 Harbour Street\nBristol BS1 4RB\nUnited Kingdom\nhello@fable.example",
+   "currency": "GBP",
+   "lang": "en",
+   "look": "harbour",
+   "paper": {
+    "tax": "VAT GB 123 4567 89",
+    "foot": "Bank: Harbour Bank, sort code 20-00-00, account 12345678. Please say the number of the invoice when you pay."
+   }
+  },
+  "held": {
+   "bill": [
+    {
+     "id": "b1",
+     "way": "in",
+     "number": "INV-0042",
+     "who": "Bluebird Coffee Ltd",
+     "address": "8 Mill Road\nBath BA1 1AA",
+     "email": "accounts@bluebird.example",
+     "lines": [
+      {
+       "words": "Part {n}, steel, galvanised",
+       "count": 3,
+       "price": 1275,
+       "times": 200
+      }
+     ],
+     "tax": "20",
+     "sent": "2026-12-24",
+     "due": "2027-01-14",
+     "state": "sent"
+    }
+   ]
+  },
+  "wish": {
+   "of": "bill",
+   "id": "b1"
+  },
+  "pages": true
+ },
+ {
+  "name": "sums would stand alone",
+  "house": {
+   "name": "Fable Works",
+   "head": "12 Harbour Street\nBristol BS1 4RB\nUnited Kingdom\nhello@fable.example",
+   "currency": "GBP",
+   "lang": "en",
+   "look": "harbour",
+   "paper": {
+    "tax": "VAT GB 123 4567 89",
+    "foot": "Bank: Harbour Bank, sort code 20-00-00, account 12345678. Please say the number of the invoice when you pay."
+   }
+  },
+  "held": {
+   "bill": [
+    {
+     "id": "b1",
+     "way": "in",
+     "number": "INV-0042",
+     "who": "Bluebird Coffee Ltd",
+     "address": "8 Mill Road\nBath BA1 1AA",
+     "email": "accounts@bluebird.example",
+     "lines": [
+      {
+       "words": "Day {n} on site",
+       "count": 1,
+       "price": 32000,
+       "times": 17
+      }
+     ],
+     "tax": "20",
+     "sent": "2026-12-24",
+     "due": "2027-01-14",
+     "state": "sent",
+     "note": "Paid within three weeks, please."
+    }
+   ]
+  },
+  "wish": {
+   "of": "bill",
+   "id": "b1"
+  }
+ },
+ {
+  "name": "very long words",
+  "house": {
+   "name": "Lindenhof Gärtnerei",
+   "head": "Lindenallee 8\n10115 Berlin",
+   "currency": "EUR",
+   "lang": "en",
+   "look": "#15803d",
+   "paper": {
+    "tax": "USt-IdNr. DE123456789",
+    "foot": "IBAN DE02 1203 0000 0000 2020 51"
+   }
+  },
+  "held": {
+   "bill": [
+    {
+     "id": "b1",
+     "way": "in",
+     "number": "INV-0042",
+     "who": "Donaudampfschifffahrtselektrizitätenhauptbetriebswerkbauunterbeamtengesellschaft & Söhne",
+     "address": "Straße des siebzehnten Juni 135, Hinterhaus, vierter Stock links",
+     "email": "accounts@bluebird.example",
+     "lines": [
+      {
+       "words": "Donaudampfschifffahrtselektrizitätenhauptbetriebswerkbauunterbeamtengesellschaft Donaudampfschifffahrtselektrizitätenhauptbetriebswerkbauunterbeamtengesellschaft",
+       "count": 1,
+       "price": 99900
+      },
+      {
+       "words": "https://files.example/very/long/address/without-any-space/in-it/at-all/version-12/final-final.zip",
+       "count": 2,
+       "price": 1250
+      }
+     ],
+     "tax": "19",
+     "sent": "2026-12-24",
+     "due": "2027-01-14",
+     "state": "sent"
+    }
+   ]
+  },
+  "wish": {
+   "of": "bill",
+   "id": "b1"
+  }
+ },
+ {
+  "name": "one line as long as a page",
+  "house": {
+   "name": "Fable Works",
+   "head": "12 Harbour Street\nBristol BS1 4RB\nUnited Kingdom\nhello@fable.example",
+   "currency": "GBP",
+   "lang": "en",
+   "look": "harbour",
+   "paper": {
+    "tax": "VAT GB 123 4567 89",
+    "foot": "Bank: Harbour Bank, sort code 20-00-00, account 12345678. Please say the number of the invoice when you pay."
+   }
+  },
+  "held": {
+   "bill": [
+    {
+     "id": "b1",
+     "way": "in",
+     "number": "INV-0042",
+     "who": "Bluebird Coffee Ltd",
+     "address": "8 Mill Road\nBath BA1 1AA",
+     "email": "accounts@bluebird.example",
+     "lines": [
+      {
+       "words": "What we did, hour by hour. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. We looked at every joint of the roof and wrote down which ones let water in. ",
+       "count": 1,
+       "price": 500000
+      }
+     ],
+     "tax": "20",
+     "sent": "2026-12-24",
+     "due": "2027-01-14",
+     "state": "sent"
+    }
+   ]
+  },
+  "wish": {
+   "of": "bill",
+   "id": "b1"
+  },
+  "pages": true
+ },
+ {
+  "name": "three taxes",
+  "house": {
+   "name": "Lindenhof Gärtnerei",
+   "head": "Lindenallee 8\n10115 Berlin",
+   "currency": "EUR",
+   "lang": "en",
+   "look": "#15803d",
+   "paper": {
+    "tax": "USt-IdNr. DE123456789",
+    "foot": "IBAN DE02 1203 0000 0000 2020 51"
+   }
+  },
+  "held": {
+   "bill": [
+    {
+     "id": "b1",
+     "way": "in",
+     "number": "INV-0042",
+     "who": "Bluebird Coffee Ltd",
+     "address": "8 Mill Road\nBath BA1 1AA",
+     "email": "accounts@bluebird.example",
+     "lines": [
+      {
+       "words": "Bread and rolls",
+       "count": 40,
+       "price": 65,
+       "tax": "7"
+      },
+      {
+       "words": "Rent of a coffee machine, a month",
+       "count": 1,
+       "price": 8900,
+       "tax": "19"
+      },
+      {
+       "words": "Post stamps",
+       "count": 10,
+       "price": 95,
+       "tax": "0"
+      }
+     ],
+     "tax": "19",
+     "sent": "2026-12-24",
+     "due": "2027-01-14",
+     "state": "sent"
+    }
+   ]
+  },
+  "wish": {
+   "of": "bill",
+   "id": "b1"
+  }
+ },
+ {
+  "name": "tax inside the prices",
+  "house": {
+   "name": "Lindenhof Gärtnerei",
+   "head": "Lindenallee 8\n10115 Berlin",
+   "currency": "EUR",
+   "lang": "en",
+   "look": "#15803d",
+   "paper": {
+    "tax": "USt-IdNr. DE123456789",
+    "foot": "IBAN DE02 1203 0000 0000 2020 51"
+   }
+  },
+  "held": {
+   "bill": [
+    {
+     "id": "b1",
+     "way": "in",
+     "number": "INV-0042",
+     "who": "Bluebird Coffee Ltd",
+     "address": "8 Mill Road\nBath BA1 1AA",
+     "email": "accounts@bluebird.example",
+     "lines": [
+      {
+       "words": "Rose bush, two years old",
+       "count": 3,
+       "price": 2495
+      },
+      {
+       "words": "Planting by hand",
+       "count": 1,
+       "price": 4900
+      }
+     ],
+     "tax": "19",
+     "sent": "2026-12-24",
+     "due": "2027-01-14",
+     "state": "sent",
+     "taxIn": true
+    }
+   ]
+  },
+  "wish": {
+   "of": "bill",
+   "id": "b1"
+  }
+ },
+ {
+  "name": "discount on a line and on all",
+  "house": {
+   "name": "Fable Works",
+   "head": "12 Harbour Street\nBristol BS1 4RB\nUnited Kingdom\nhello@fable.example",
+   "currency": "GBP",
+   "lang": "en",
+   "look": "harbour",
+   "paper": {
+    "tax": "VAT GB 123 4567 89",
+    "foot": "Bank: Harbour Bank, sort code 20-00-00, account 12345678. Please say the number of the invoice when you pay."
+   }
+  },
+  "held": {
+   "bill": [
+    {
+     "id": "b1",
+     "way": "in",
+     "number": "INV-0042",
+     "who": "Bluebird Coffee Ltd",
+     "address": "8 Mill Road\nBath BA1 1AA",
+     "email": "accounts@bluebird.example",
+     "lines": [
+      {
+       "words": "Chairs, oak",
+       "count": 6,
+       "price": 18900,
+       "off": {
+        "percent": "10"
+       }
+      },
+      {
+       "words": "Table, oak",
+       "count": 1,
+       "price": 96000,
+       "off": {
+        "cents": 5000
+       }
+      }
+     ],
+     "tax": "20",
+     "sent": "2026-12-24",
+     "due": "2027-01-14",
+     "state": "sent",
+     "off": {
+      "percent": "5"
+     }
+    }
+   ]
+  },
+  "wish": {
+   "of": "bill",
+   "id": "b1"
+  }
+ },
+ {
+  "name": "three taxes, a discount, prices with tax",
+  "house": {
+   "name": "Lindenhof Gärtnerei",
+   "head": "Lindenallee 8\n10115 Berlin",
+   "currency": "EUR",
+   "lang": "en",
+   "look": "#15803d",
+   "paper": {
+    "tax": "USt-IdNr. DE123456789",
+    "foot": "IBAN DE02 1203 0000 0000 2020 51"
+   }
+  },
+  "held": {
+   "bill": [
+    {
+     "id": "b1",
+     "way": "in",
+     "number": "INV-0042",
+     "who": "Bluebird Coffee Ltd",
+     "address": "8 Mill Road\nBath BA1 1AA",
+     "email": "accounts@bluebird.example",
+     "lines": [
+      {
+       "words": "Kaffee, 1 kg",
+       "count": 7,
+       "price": 1899,
+       "tax": "7"
+      },
+      {
+       "words": "Tassen",
+       "count": 24,
+       "price": 749,
+       "tax": "19",
+       "off": {
+        "percent": "12.5"
+       }
+      },
+      {
+       "words": "Buch",
+       "count": 1,
+       "price": 2200,
+       "tax": "7"
+      }
+     ],
+     "tax": "19",
+     "sent": "2026-12-24",
+     "due": "2027-01-14",
+     "state": "sent",
+     "taxIn": true,
+     "off": {
+      "cents": 777
+     }
+    }
+   ]
+  },
+  "wish": {
+   "of": "bill",
+   "id": "b1"
+  }
+ },
+ {
+  "name": "paid in part",
+  "house": {
+   "name": "Fable Works",
+   "head": "12 Harbour Street\nBristol BS1 4RB\nUnited Kingdom\nhello@fable.example",
+   "currency": "GBP",
+   "lang": "en",
+   "look": "harbour",
+   "paper": {
+    "tax": "VAT GB 123 4567 89",
+    "foot": "Bank: Harbour Bank, sort code 20-00-00, account 12345678. Please say the number of the invoice when you pay."
+   }
+  },
+  "held": {
+   "bill": [
+    {
+     "id": "b1",
+     "way": "in",
+     "number": "INV-0042",
+     "who": "Bluebird Coffee Ltd",
+     "address": "8 Mill Road\nBath BA1 1AA",
+     "email": "accounts@bluebird.example",
+     "lines": [
+      {
+       "words": "Kitchen, built in",
+       "count": 1,
+       "price": 1250000
+      }
+     ],
+     "tax": "20",
+     "sent": "2026-12-24",
+     "due": "2027-01-14",
+     "state": "sent",
+     "order": ""
+    }
+   ],
+   "payment": [
+    {
+     "id": "p1",
+     "dir": "in",
+     "way": "transfer",
+     "amount": 500000,
+     "bill": "b1",
+     "day": "2027-01-02"
+    }
+   ]
+  },
+  "wish": {
+   "of": "bill",
+   "id": "b1"
+  }
+ },
+ {
+  "name": "paid",
+  "house": {
+   "name": "Fable Works",
+   "head": "12 Harbour Street\nBristol BS1 4RB\nUnited Kingdom\nhello@fable.example",
+   "currency": "GBP",
+   "lang": "en",
+   "look": "harbour",
+   "paper": {
+    "tax": "VAT GB 123 4567 89",
+    "foot": "Bank: Harbour Bank, sort code 20-00-00, account 12345678. Please say the number of the invoice when you pay."
+   }
+  },
+  "held": {
+   "bill": [
+    {
+     "id": "b1",
+     "way": "in",
+     "number": "INV-0042",
+     "who": "Bluebird Coffee Ltd",
+     "address": "8 Mill Road\nBath BA1 1AA",
+     "email": "accounts@bluebird.example",
+     "lines": [
+      {
+       "words": "Repair of a pump",
+       "count": 1,
+       "price": 18600
+      }
+     ],
+     "tax": "20",
+     "sent": "2026-12-24",
+     "due": "2027-01-14",
+     "state": "paid",
+     "paid": "2026-12-28"
+    }
+   ]
+  },
+  "wish": {
+   "of": "bill",
+   "id": "b1"
+  }
+ },
+ {
+  "name": "Polish letters",
+  "house": {
+   "name": "Pracownia Żółw",
+   "head": "ul. Świętokrzyska 14\n00-050 Warszawa",
+   "currency": "PLN",
+   "lang": "en",
+   "look": "#7a3cff",
+   "paper": {
+    "tax": "NIP 525-000-00-00"
+   }
+  },
+  "held": {
+   "bill": [
+    {
+     "id": "b1",
+     "way": "in",
+     "number": "INV-0042",
+     "who": "Świętosław Brzęczyszczykiewicz",
+     "address": "ul. Źródlana 7\n31-004 Kraków",
+     "email": "accounts@bluebird.example",
+     "lines": [
+      {
+       "words": "Żółte płytki, łazienka gościnna",
+       "count": 36,
+       "price": 4590
+      },
+      {
+       "words": "Układanie i fugowanie",
+       "count": 18.5,
+       "price": 12000
+      }
+     ],
+     "tax": "23",
+     "sent": "2026-12-24",
+     "due": "2027-01-14",
+     "state": "sent"
+    }
+   ]
+  },
+  "wish": {
+   "of": "bill",
+   "id": "b1"
+  }
+ },
+ {
+  "name": "Vietnamese, no decimals",
+  "house": {
+   "name": "Xưởng Gỗ Nghệ",
+   "head": "25 Nguyễn Huệ, Phường Bến Nghé\nQuận 1, Thành phố Hồ Chí Minh",
+   "currency": "VND",
+   "lang": "vi",
+   "look": "#c2410c",
+   "paper": {
+    "tax": "MST 0312345678",
+    "foot": "Chuyển khoản: Ngân hàng Sông Xanh, số tài khoản 0071 0012 3456 78"
+   }
+  },
+  "held": {
+   "bill": [
+    {
+     "id": "b1",
+     "way": "in",
+     "number": "HD-0117",
+     "who": "Công ty TNHH Ánh Dương",
+     "address": "118 Đường Lê Lợi, Quận 3\nThành phố Hồ Chí Minh",
+     "email": "accounts@bluebird.example",
+     "lines": [
+      {
+       "words": "Bàn gỗ sồi, dài 1,8 m",
+       "count": 2,
+       "price": 8750000
+      },
+      {
+       "words": "Ghế có tựa lưng",
+       "count": 12,
+       "price": 1290000
+      },
+      {
+       "words": "Vận chuyển trong thành phố",
+       "count": 1,
+       "price": 350000
+      }
+     ],
+     "tax": "8",
+     "sent": "2026-12-24",
+     "due": "2027-01-14",
+     "state": "sent",
+     "note": "Cảm ơn quý khách. Bảo hành mười hai tháng."
+    }
+   ]
+  },
+  "wish": {
+   "of": "bill",
+   "id": "b1"
+  }
+ },
+ {
+  "name": "Vietnamese, two hundred lines",
+  "house": {
+   "name": "Xưởng Gỗ Nghệ",
+   "head": "25 Nguyễn Huệ, Phường Bến Nghé\nQuận 1, Thành phố Hồ Chí Minh",
+   "currency": "VND",
+   "lang": "vi",
+   "look": "#c2410c",
+   "paper": {
+    "tax": "MST 0312345678",
+    "foot": "Chuyển khoản: Ngân hàng Sông Xanh, số tài khoản 0071 0012 3456 78"
+   }
+  },
+  "held": {
+   "bill": [
+    {
+     "id": "b1",
+     "way": "in",
+     "number": "HD-0118",
+     "who": "Nhà hàng Đồng Quê",
+     "address": "",
+     "email": "accounts@bluebird.example",
+     "lines": [
+      {
+       "words": "Tấm ván số {n}, đã đánh bóng",
+       "count": 1,
+       "price": 185500,
+       "times": 200
+      }
+     ],
+     "tax": "10",
+     "sent": "2026-12-24",
+     "due": "2027-01-14",
+     "state": "sent"
+    }
+   ]
+  },
+  "wish": {
+   "of": "bill",
+   "id": "b1"
+  },
+  "pages": true
+ },
+ {
+  "name": "yen",
+  "house": {
+   "name": "Kissa Ito",
+   "head": "3-1 Aoyama, Minato\nTokyo",
+   "currency": "JPY",
+   "lang": "en",
+   "look": "#0f766e"
+  },
+  "held": {
+   "bill": [
+    {
+     "id": "b1",
+     "way": "in",
+     "number": "INV-0042",
+     "who": "Bluebird Coffee Ltd",
+     "address": "8 Mill Road\nBath BA1 1AA",
+     "email": "accounts@bluebird.example",
+     "lines": [
+      {
+       "words": "Lunch for a team",
+       "count": 14,
+       "price": 1280
+      }
+     ],
+     "tax": "10",
+     "sent": "2026-12-24",
+     "due": "2027-01-14",
+     "state": "sent"
+    }
+   ]
+  },
+  "wish": {
+   "of": "bill",
+   "id": "b1"
+  }
+ },
+ {
+  "name": "three decimals",
+  "house": {
+   "name": "Sands Freight",
+   "head": "Shuwaikh Port, Block 2",
+   "currency": "KWD",
+   "lang": "en",
+   "look": "#b45309"
+  },
+  "held": {
+   "bill": [
+    {
+     "id": "b1",
+     "way": "in",
+     "number": "INV-0042",
+     "who": "Bluebird Coffee Ltd",
+     "address": "8 Mill Road\nBath BA1 1AA",
+     "email": "accounts@bluebird.example",
+     "lines": [
+      {
+       "words": "Container, 40 feet, two weeks",
+       "count": 1,
+       "price": 412625
+      },
+      {
+       "words": "Customs papers",
+       "count": 3,
+       "price": 7125
+      }
+     ],
+     "tax": "0",
+     "sent": "2026-12-24",
+     "due": "2027-01-14",
+     "state": "sent"
+    }
+   ]
+  },
+  "wish": {
+   "of": "bill",
+   "id": "b1"
+  }
+ },
+ {
+  "name": "a very large amount",
+  "house": {
+   "name": "Xưởng Gỗ Nghệ",
+   "head": "25 Nguyễn Huệ, Phường Bến Nghé\nQuận 1, Thành phố Hồ Chí Minh",
+   "currency": "VND",
+   "lang": "vi",
+   "look": "#c2410c",
+   "paper": {
+    "tax": "MST 0312345678",
+    "foot": "Chuyển khoản: Ngân hàng Sông Xanh, số tài khoản 0071 0012 3456 78"
+   }
+  },
+  "held": {
+   "bill": [
+    {
+     "id": "b1",
+     "way": "in",
+     "number": "HD-0119",
+     "who": "Bluebird Coffee Ltd",
+     "address": "8 Mill Road\nBath BA1 1AA",
+     "email": "accounts@bluebird.example",
+     "lines": [
+      {
+       "words": "Nhà xưởng, phần móng",
+       "count": 1,
+       "price": 48750000000
+      },
+      {
+       "words": "Khung thép",
+       "count": 3,
+       "price": 125900000500
+      }
+     ],
+     "tax": "10",
+     "sent": "2026-12-24",
+     "due": "2027-01-14",
+     "state": "sent"
+    }
+   ]
+  },
+  "wish": {
+   "of": "bill",
+   "id": "b1"
+  }
+ },
+ {
+  "name": "half a piece and a gram",
+  "house": {
+   "name": "Lindenhof Gärtnerei",
+   "head": "Lindenallee 8\n10115 Berlin",
+   "currency": "EUR",
+   "lang": "en",
+   "look": "#15803d",
+   "paper": {
+    "tax": "USt-IdNr. DE123456789",
+    "foot": "IBAN DE02 1203 0000 0000 2020 51"
+   }
+  },
+  "held": {
+   "bill": [
+    {
+     "id": "b1",
+     "way": "in",
+     "number": "INV-0042",
+     "who": "Bluebird Coffee Ltd",
+     "address": "8 Mill Road\nBath BA1 1AA",
+     "email": "accounts@bluebird.example",
+     "lines": [
+      {
+       "words": "Käse am Stück, kg",
+       "count": 0.385,
+       "price": 2890
+      },
+      {
+       "words": "Schinken, kg",
+       "count": 1.005,
+       "price": 3199
+      }
+     ],
+     "tax": "7",
+     "sent": "2026-12-24",
+     "due": "2027-01-14",
+     "state": "sent"
+    }
+   ]
+  },
+  "wish": {
+   "of": "bill",
+   "id": "b1"
+  }
+ },
+ {
+  "name": "a quote",
+  "house": {
+   "name": "Fable Works",
+   "head": "12 Harbour Street\nBristol BS1 4RB\nUnited Kingdom\nhello@fable.example",
+   "currency": "GBP",
+   "lang": "en",
+   "look": "harbour",
+   "paper": {
+    "tax": "VAT GB 123 4567 89",
+    "foot": "Bank: Harbour Bank, sort code 20-00-00, account 12345678. Please say the number of the invoice when you pay."
+   }
+  },
+  "held": {
+   "order": [
+    {
+     "id": "o1",
+     "number": "1042",
+     "who": "Anna Kowalska",
+     "lines": [
+      {
+       "words": "Garden wall, 14 metres",
+       "count": 14,
+       "price": 16500,
+       "tax": "20"
+      },
+      {
+       "words": "Taking the old one away",
+       "count": 1,
+       "price": 42000,
+       "tax": "20"
+      }
+     ],
+     "state": "draft",
+     "day": "2026-12-30",
+     "time": "12:30",
+     "note": "We can begin in the second week of February."
+    }
+   ]
+  },
+  "wish": {
+   "of": "order",
+   "id": "o1",
+   "kind": "quote",
+   "until": "2027-01-31"
+  }
+ },
+ {
+  "name": "an order with a deposit",
+  "house": {
+   "name": "Lindenhof Gärtnerei",
+   "head": "Lindenallee 8\n10115 Berlin",
+   "currency": "EUR",
+   "lang": "en",
+   "look": "#15803d",
+   "paper": {
+    "tax": "USt-IdNr. DE123456789",
+    "foot": "IBAN DE02 1203 0000 0000 2020 51"
+   }
+  },
+  "held": {
+   "order": [
+    {
+     "id": "o1",
+     "number": "1042",
+     "who": "Anna Kowalska",
+     "lines": [
+      {
+       "words": "Wedding cake, four tiers",
+       "count": 1,
+       "price": 48000,
+       "tax": "7"
+      },
+      {
+       "words": "Delivery on Sunday",
+       "count": 1,
+       "price": 6000,
+       "tax": "19"
+      }
+     ],
+     "state": "confirmed",
+     "day": "2026-12-30",
+     "time": "12:30"
+    }
+   ],
+   "payment": [
+    {
+     "id": "p1",
+     "dir": "in",
+     "way": "card",
+     "amount": 20000,
+     "order": "o1",
+     "day": "2026-12-20"
+    }
+   ]
+  },
+  "wish": {
+   "of": "order",
+   "id": "o1",
+   "kind": "order"
+  }
+ },
+ {
+  "name": "a delivery note",
+  "house": {
+   "name": "Lindenhof Gärtnerei",
+   "head": "Lindenallee 8\n10115 Berlin",
+   "currency": "EUR",
+   "lang": "en",
+   "look": "#15803d",
+   "paper": {
+    "tax": "USt-IdNr. DE123456789",
+    "foot": "IBAN DE02 1203 0000 0000 2020 51"
+   }
+  },
+  "held": {
+   "order": [
+    {
+     "id": "o1",
+     "number": "1042",
+     "who": "Anna Kowalska",
+     "lines": [
+      {
+       "words": "Tomato plants, tray of 40",
+       "count": 6,
+       "price": 1200,
+       "tax": "7"
+      },
+      {
+       "words": "Clay pots, 14 cm",
+       "count": 80,
+       "price": 185,
+       "tax": "19"
+      }
+     ],
+     "state": "over",
+     "day": "2026-12-30",
+     "time": "12:30",
+     "note": "Leave it at the back door, please."
+    }
+   ]
+  },
+  "wish": {
+   "of": "order",
+   "id": "o1",
+   "kind": "delivery"
+  }
+ },
+ {
+  "name": "a receipt",
+  "house": {
+   "name": "Fable Works",
+   "head": "12 Harbour Street\nBristol BS1 4RB\nUnited Kingdom\nhello@fable.example",
+   "currency": "GBP",
+   "lang": "en",
+   "look": "harbour",
+   "paper": {
+    "tax": "VAT GB 123 4567 89",
+    "foot": "Bank: Harbour Bank, sort code 20-00-00, account 12345678. Please say the number of the invoice when you pay."
+   }
+  },
+  "held": {
+   "bill": [
+    {
+     "id": "b1",
+     "way": "in",
+     "number": "INV-0042",
+     "who": "Bluebird Coffee Ltd",
+     "address": "8 Mill Road\nBath BA1 1AA",
+     "email": "accounts@bluebird.example",
+     "lines": [
+      {
+       "words": "Saddle, repaired",
+       "count": 1,
+       "price": 14500
+      }
+     ],
+     "tax": "20",
+     "sent": "2026-12-24",
+     "due": "2027-01-14",
+     "state": "paid",
+     "paid": "2026-12-24"
+    }
+   ],
+   "payment": [
+    {
+     "id": "p1",
+     "dir": "in",
+     "way": "card",
+     "amount": 10000,
+     "bill": "b1",
+     "day": "2026-12-24"
+    },
+    {
+     "id": "p2",
+     "dir": "in",
+     "way": "cash",
+     "amount": 7400,
+     "bill": "b1",
+     "day": "2026-12-27"
+    }
+   ]
+  },
+  "wish": {
+   "of": "bill",
+   "id": "b1",
+   "kind": "receipt"
+  }
+ },
+ {
+  "name": "a statement",
+  "house": {
+   "name": "Fable Works",
+   "head": "12 Harbour Street\nBristol BS1 4RB\nUnited Kingdom\nhello@fable.example",
+   "currency": "GBP",
+   "lang": "en",
+   "look": "harbour",
+   "paper": {
+    "tax": "VAT GB 123 4567 89",
+    "foot": "Bank: Harbour Bank, sort code 20-00-00, account 12345678. Please say the number of the invoice when you pay."
+   }
+  },
+  "held": {
+   "bill": [
+    {
+     "id": "b0",
+     "way": "in",
+     "number": "INV-0040",
+     "who": "Bluebird Coffee Ltd",
+     "address": "8 Mill Road\nBath BA1 1AA",
+     "email": "accounts@bluebird.example",
+     "lines": [
+      {
+       "words": "October",
+       "count": 1,
+       "price": 120000
+      }
+     ],
+     "tax": "20",
+     "sent": "2026-10-31",
+     "due": "2026-11-14",
+     "state": "sent",
+     "row": "r1"
+    },
+    {
+     "id": "b1",
+     "way": "in",
+     "number": "INV-0041",
+     "who": "Bluebird Coffee Ltd",
+     "address": "8 Mill Road\nBath BA1 1AA",
+     "email": "accounts@bluebird.example",
+     "lines": [
+      {
+       "words": "November",
+       "count": 1,
+       "price": 130000
+      }
+     ],
+     "tax": "20",
+     "sent": "2026-11-30",
+     "due": "2026-12-14",
+     "state": "sent",
+     "row": "r1"
+    },
+    {
+     "id": "b2",
+     "way": "in",
+     "number": "INV-0042",
+     "who": "Bluebird Coffee Ltd",
+     "address": "8 Mill Road\nBath BA1 1AA",
+     "email": "accounts@bluebird.example",
+     "lines": [
+      {
+       "words": "December",
+       "count": 1,
+       "price": 110000
+      }
+     ],
+     "tax": "20",
+     "sent": "2026-12-24",
+     "due": "2027-01-14",
+     "state": "sent",
+     "row": "r1"
+    }
+   ],
+   "payment": [
+    {
+     "id": "p1",
+     "dir": "in",
+     "way": "transfer",
+     "amount": 144000,
+     "bill": "b0",
+     "day": "2026-11-12"
+    },
+    {
+     "id": "p2",
+     "dir": "in",
+     "way": "transfer",
+     "amount": 50000,
+     "bill": "b1",
+     "day": "2026-12-20"
+    }
+   ]
+  },
+  "wish": {
+   "of": "bill",
+   "id": "b1",
+   "kind": "statement"
+  }
+ },
+ {
+  "name": "a statement with too much paid",
+  "house": {
+   "name": "Xưởng Gỗ Nghệ",
+   "head": "25 Nguyễn Huệ, Phường Bến Nghé\nQuận 1, Thành phố Hồ Chí Minh",
+   "currency": "VND",
+   "lang": "vi",
+   "look": "#c2410c",
+   "paper": {
+    "tax": "MST 0312345678",
+    "foot": "Chuyển khoản: Ngân hàng Sông Xanh, số tài khoản 0071 0012 3456 78"
+   }
+  },
+  "held": {
+   "bill": [
+    {
+     "id": "b1",
+     "way": "in",
+     "number": "INV-0042",
+     "who": "Bluebird Coffee Ltd",
+     "address": "8 Mill Road\nBath BA1 1AA",
+     "email": "accounts@bluebird.example",
+     "lines": [
+      {
+       "words": "Tháng mười",
+       "count": 1,
+       "price": 5000000
+      }
+     ],
+     "tax": "0",
+     "sent": "2026-10-31",
+     "due": "2026-11-14",
+     "state": "paid",
+     "paid": "2026-11-10"
+    }
+   ],
+   "payment": [
+    {
+     "id": "p1",
+     "dir": "in",
+     "way": "transfer",
+     "amount": 5200000,
+     "bill": "b1",
+     "day": "2026-11-10"
+    }
+   ]
+  },
+  "wish": {
+   "of": "bill",
+   "id": "b1",
+   "kind": "statement"
+  }
+ },
+ {
+  "name": "a contract",
+  "house": {
+   "name": "Fable Works",
+   "head": "12 Harbour Street\nBristol BS1 4RB\nUnited Kingdom\nhello@fable.example",
+   "currency": "GBP",
+   "lang": "en",
+   "look": "harbour",
+   "paper": {
+    "tax": "VAT GB 123 4567 89",
+    "foot": "Bank: Harbour Bank, sort code 20-00-00, account 12345678. Please say the number of the invoice when you pay."
+   }
+  },
+  "held": {
+   "doc": [
+    {
+     "id": "d1",
+     "title": "Agreement for a website",
+     "words": "# Working together\nThis is what we agree on between **Fable Works** and the customer. It is short on purpose.\n## What we do\n- We make the website as it stands in the offer.\n- You get to see it every Friday.\n  - By phone, or here in the studio.\n- Two rounds of changes are part of the price.\n## What it costs\n1. Half of it before we begin.\n2. The rest when it is online.\n> Nobody signs away the right to change their mind.\n## Before we begin\n[x] The offer is signed\n[ ] The first half is paid\n---\nEither side may end this with a month's notice, in writing. \n## Point 1\nWhat was agreed for point 1 stands here, in words that a person can read without help, and it goes on for long enough that it takes up more than one line of the paper.\n## Point 2\nWhat was agreed for point 2 stands here, in words that a person can read without help, and it goes on for long enough that it takes up more than one line of the paper.\n## Point 3\nWhat was agreed for point 3 stands here, in words that a person can read without help, and it goes on for long enough that it takes up more than one line of the paper.\n## Point 4\nWhat was agreed for point 4 stands here, in words that a person can read without help, and it goes on for long enough that it takes up more than one line of the paper.\n## Point 5\nWhat was agreed for point 5 stands here, in words that a person can read without help, and it goes on for long enough that it takes up more than one line of the paper.\n## Point 6\nWhat was agreed for point 6 stands here, in words that a person can read without help, and it goes on for long enough that it takes up more than one line of the paper.\n## Point 7\nWhat was agreed for point 7 stands here, in words that a person can read without help, and it goes on for long enough that it takes up more than one line of the paper.\n## Point 8\nWhat was agreed for point 8 stands here, in words that a person can read without help, and it goes on for long enough that it takes up more than one line of the paper.\n## Point 9\nWhat was agreed for point 9 stands here, in words that a person can read without help, and it goes on for long enough that it takes up more than one line of the paper.\n## Point 10\nWhat was agreed for point 10 stands here, in words that a person can read without help, and it goes on for long enough that it takes up more than one line of the paper.\n## Point 11\nWhat was agreed for point 11 stands here, in words that a person can read without help, and it goes on for long enough that it takes up more than one line of the paper.\n## Point 12\nWhat was agreed for point 12 stands here, in words that a person can read without help, and it goes on for long enough that it takes up more than one line of the paper.\n## Point 13\nWhat was agreed for point 13 stands here, in words that a person can read without help, and it goes on for long enough that it takes up more than one line of the paper."
+    }
+   ]
+  },
+  "wish": {
+   "of": "doc",
+   "id": "d1"
+  },
+  "pages": true
+ },
+ {
+  "name": "a page in Vietnamese",
+  "house": {
+   "name": "Xưởng Gỗ Nghệ",
+   "head": "25 Nguyễn Huệ, Phường Bến Nghé\nQuận 1, Thành phố Hồ Chí Minh",
+   "currency": "VND",
+   "lang": "vi",
+   "look": "#c2410c",
+   "paper": {
+    "tax": "MST 0312345678",
+    "foot": "Chuyển khoản: Ngân hàng Sông Xanh, số tài khoản 0071 0012 3456 78"
+   }
+  },
+  "held": {
+   "doc": [
+    {
+     "id": "d1",
+     "title": "Quy trình mở cửa buổi sáng",
+     "words": "Người đến đầu tiên làm theo thứ tự này.\n1. Mở khoá, tắt báo động.\n2. Bật đèn và máy pha cà phê.\n3. Kiểm tra tủ lạnh: dưới 5 °C.\n[ ] Đã ghi vào sổ\n> Nếu có gì không ổn, gọi cho Ngân."
+    }
+   ]
+  },
+  "wish": {
+   "of": "doc",
+   "id": "d1"
+  }
+ },
+ {
+  "name": "a table",
+  "house": {
+   "name": "Fable Works",
+   "head": "12 Harbour Street\nBristol BS1 4RB\nUnited Kingdom\nhello@fable.example",
+   "currency": "GBP",
+   "lang": "en",
+   "look": "harbour",
+   "paper": {
+    "tax": "VAT GB 123 4567 89",
+    "foot": "Bank: Harbour Bank, sort code 20-00-00, account 12345678. Please say the number of the invoice when you pay."
+   }
+  },
+  "held": {
+   "table": [
+    {
+     "id": "t1",
+     "name": "Stock",
+     "fields": [
+      {
+       "id": "a",
+       "name": "What",
+       "type": "text"
+      },
+      {
+       "id": "b",
+       "name": "Shelf",
+       "type": "text"
+      },
+      {
+       "id": "c",
+       "name": "How many",
+       "type": "number"
+      },
+      {
+       "id": "d",
+       "name": "Price",
+       "type": "money"
+      },
+      {
+       "id": "e",
+       "name": "Best before",
+       "type": "date"
+      }
+     ]
+    }
+   ],
+   "row": [
+    {
+     "id": "r0",
+     "table": "t1",
+     "values": {
+      "a": "Flour, 1 kg",
+      "b": "A1",
+      "c": 42,
+      "d": 1.2,
+      "e": "2027-06-01"
+     }
+    },
+    {
+     "id": "r1",
+     "table": "t1",
+     "values": {
+      "a": "Olive oil",
+      "b": "A2",
+      "c": 7,
+      "d": 11.9,
+      "e": "2027-11-20"
+     }
+    },
+    {
+     "id": "r2",
+     "table": "t1",
+     "values": {
+      "a": "Vanilla pods, from Madagascar, hand picked",
+      "b": "C4",
+      "c": 130,
+      "d": 2.75,
+      "e": "2028-01-01"
+     }
+    },
+    {
+     "id": "r3",
+     "table": "t1",
+     "values": {
+      "a": "Flour, 1 kg",
+      "b": "A1",
+      "c": 42,
+      "d": 1.2,
+      "e": "2027-06-01"
+     }
+    },
+    {
+     "id": "r4",
+     "table": "t1",
+     "values": {
+      "a": "Olive oil",
+      "b": "A2",
+      "c": 7,
+      "d": 11.9,
+      "e": "2027-11-20"
+     }
+    },
+    {
+     "id": "r5",
+     "table": "t1",
+     "values": {
+      "a": "Vanilla pods, from Madagascar, hand picked",
+      "b": "C4",
+      "c": 130,
+      "d": 2.75,
+      "e": "2028-01-01"
+     }
+    },
+    {
+     "id": "r6",
+     "table": "t1",
+     "values": {
+      "a": "Flour, 1 kg",
+      "b": "A1",
+      "c": 42,
+      "d": 1.2,
+      "e": "2027-06-01"
+     }
+    },
+    {
+     "id": "r7",
+     "table": "t1",
+     "values": {
+      "a": "Olive oil",
+      "b": "A2",
+      "c": 7,
+      "d": 11.9,
+      "e": "2027-11-20"
+     }
+    },
+    {
+     "id": "r8",
+     "table": "t1",
+     "values": {
+      "a": "Vanilla pods, from Madagascar, hand picked",
+      "b": "C4",
+      "c": 130,
+      "d": 2.75,
+      "e": "2028-01-01"
+     }
+    },
+    {
+     "id": "r9",
+     "table": "t1",
+     "values": {
+      "a": "Flour, 1 kg",
+      "b": "A1",
+      "c": 42,
+      "d": 1.2,
+      "e": "2027-06-01"
+     }
+    },
+    {
+     "id": "r10",
+     "table": "t1",
+     "values": {
+      "a": "Olive oil",
+      "b": "A2",
+      "c": 7,
+      "d": 11.9,
+      "e": "2027-11-20"
+     }
+    },
+    {
+     "id": "r11",
+     "table": "t1",
+     "values": {
+      "a": "Vanilla pods, from Madagascar, hand picked",
+      "b": "C4",
+      "c": 130,
+      "d": 2.75,
+      "e": "2028-01-01"
+     }
+    },
+    {
+     "id": "r12",
+     "table": "t1",
+     "values": {
+      "a": "Flour, 1 kg",
+      "b": "A1",
+      "c": 42,
+      "d": 1.2,
+      "e": "2027-06-01"
+     }
+    },
+    {
+     "id": "r13",
+     "table": "t1",
+     "values": {
+      "a": "Olive oil",
+      "b": "A2",
+      "c": 7,
+      "d": 11.9,
+      "e": "2027-11-20"
+     }
+    },
+    {
+     "id": "r14",
+     "table": "t1",
+     "values": {
+      "a": "Vanilla pods, from Madagascar, hand picked",
+      "b": "C4",
+      "c": 130,
+      "d": 2.75,
+      "e": "2028-01-01"
+     }
+    },
+    {
+     "id": "r15",
+     "table": "t1",
+     "values": {
+      "a": "Flour, 1 kg",
+      "b": "A1",
+      "c": 42,
+      "d": 1.2,
+      "e": "2027-06-01"
+     }
+    },
+    {
+     "id": "r16",
+     "table": "t1",
+     "values": {
+      "a": "Olive oil",
+      "b": "A2",
+      "c": 7,
+      "d": 11.9,
+      "e": "2027-11-20"
+     }
+    },
+    {
+     "id": "r17",
+     "table": "t1",
+     "values": {
+      "a": "Vanilla pods, from Madagascar, hand picked",
+      "b": "C4",
+      "c": 130,
+      "d": 2.75,
+      "e": "2028-01-01"
+     }
+    },
+    {
+     "id": "r18",
+     "table": "t1",
+     "values": {
+      "a": "Flour, 1 kg",
+      "b": "A1",
+      "c": 42,
+      "d": 1.2,
+      "e": "2027-06-01"
+     }
+    },
+    {
+     "id": "r19",
+     "table": "t1",
+     "values": {
+      "a": "Olive oil",
+      "b": "A2",
+      "c": 7,
+      "d": 11.9,
+      "e": "2027-11-20"
+     }
+    },
+    {
+     "id": "r20",
+     "table": "t1",
+     "values": {
+      "a": "Vanilla pods, from Madagascar, hand picked",
+      "b": "C4",
+      "c": 130,
+      "d": 2.75,
+      "e": "2028-01-01"
+     }
+    },
+    {
+     "id": "r21",
+     "table": "t1",
+     "values": {
+      "a": "Flour, 1 kg",
+      "b": "A1",
+      "c": 42,
+      "d": 1.2,
+      "e": "2027-06-01"
+     }
+    },
+    {
+     "id": "r22",
+     "table": "t1",
+     "values": {
+      "a": "Olive oil",
+      "b": "A2",
+      "c": 7,
+      "d": 11.9,
+      "e": "2027-11-20"
+     }
+    },
+    {
+     "id": "r23",
+     "table": "t1",
+     "values": {
+      "a": "Vanilla pods, from Madagascar, hand picked",
+      "b": "C4",
+      "c": 130,
+      "d": 2.75,
+      "e": "2028-01-01"
+     }
+    },
+    {
+     "id": "r24",
+     "table": "t1",
+     "values": {
+      "a": "Flour, 1 kg",
+      "b": "A1",
+      "c": 42,
+      "d": 1.2,
+      "e": "2027-06-01"
+     }
+    },
+    {
+     "id": "r25",
+     "table": "t1",
+     "values": {
+      "a": "Olive oil",
+      "b": "A2",
+      "c": 7,
+      "d": 11.9,
+      "e": "2027-11-20"
+     }
+    },
+    {
+     "id": "r26",
+     "table": "t1",
+     "values": {
+      "a": "Vanilla pods, from Madagascar, hand picked",
+      "b": "C4",
+      "c": 130,
+      "d": 2.75,
+      "e": "2028-01-01"
+     }
+    },
+    {
+     "id": "r27",
+     "table": "t1",
+     "values": {
+      "a": "Flour, 1 kg",
+      "b": "A1",
+      "c": 42,
+      "d": 1.2,
+      "e": "2027-06-01"
+     }
+    },
+    {
+     "id": "r28",
+     "table": "t1",
+     "values": {
+      "a": "Olive oil",
+      "b": "A2",
+      "c": 7,
+      "d": 11.9,
+      "e": "2027-11-20"
+     }
+    },
+    {
+     "id": "r29",
+     "table": "t1",
+     "values": {
+      "a": "Vanilla pods, from Madagascar, hand picked",
+      "b": "C4",
+      "c": 130,
+      "d": 2.75,
+      "e": "2028-01-01"
+     }
+    },
+    {
+     "id": "r30",
+     "table": "t1",
+     "values": {
+      "a": "Flour, 1 kg",
+      "b": "A1",
+      "c": 42,
+      "d": 1.2,
+      "e": "2027-06-01"
+     }
+    },
+    {
+     "id": "r31",
+     "table": "t1",
+     "values": {
+      "a": "Olive oil",
+      "b": "A2",
+      "c": 7,
+      "d": 11.9,
+      "e": "2027-11-20"
+     }
+    },
+    {
+     "id": "r32",
+     "table": "t1",
+     "values": {
+      "a": "Vanilla pods, from Madagascar, hand picked",
+      "b": "C4",
+      "c": 130,
+      "d": 2.75,
+      "e": "2028-01-01"
+     }
+    },
+    {
+     "id": "r33",
+     "table": "t1",
+     "values": {
+      "a": "Flour, 1 kg",
+      "b": "A1",
+      "c": 42,
+      "d": 1.2,
+      "e": "2027-06-01"
+     }
+    },
+    {
+     "id": "r34",
+     "table": "t1",
+     "values": {
+      "a": "Olive oil",
+      "b": "A2",
+      "c": 7,
+      "d": 11.9,
+      "e": "2027-11-20"
+     }
+    },
+    {
+     "id": "r35",
+     "table": "t1",
+     "values": {
+      "a": "Vanilla pods, from Madagascar, hand picked",
+      "b": "C4",
+      "c": 130,
+      "d": 2.75,
+      "e": "2028-01-01"
+     }
+    },
+    {
+     "id": "r36",
+     "table": "t1",
+     "values": {
+      "a": "Flour, 1 kg",
+      "b": "A1",
+      "c": 42,
+      "d": 1.2,
+      "e": "2027-06-01"
+     }
+    },
+    {
+     "id": "r37",
+     "table": "t1",
+     "values": {
+      "a": "Olive oil",
+      "b": "A2",
+      "c": 7,
+      "d": 11.9,
+      "e": "2027-11-20"
+     }
+    },
+    {
+     "id": "r38",
+     "table": "t1",
+     "values": {
+      "a": "Vanilla pods, from Madagascar, hand picked",
+      "b": "C4",
+      "c": 130,
+      "d": 2.75,
+      "e": "2028-01-01"
+     }
+    },
+    {
+     "id": "r39",
+     "table": "t1",
+     "values": {
+      "a": "Flour, 1 kg",
+      "b": "A1",
+      "c": 42,
+      "d": 1.2,
+      "e": "2027-06-01"
+     }
+    },
+    {
+     "id": "r40",
+     "table": "t1",
+     "values": {
+      "a": "Olive oil",
+      "b": "A2",
+      "c": 7,
+      "d": 11.9,
+      "e": "2027-11-20"
+     }
+    },
+    {
+     "id": "r41",
+     "table": "t1",
+     "values": {
+      "a": "Vanilla pods, from Madagascar, hand picked",
+      "b": "C4",
+      "c": 130,
+      "d": 2.75,
+      "e": "2028-01-01"
+     }
+    },
+    {
+     "id": "r42",
+     "table": "t1",
+     "values": {
+      "a": "Flour, 1 kg",
+      "b": "A1",
+      "c": 42,
+      "d": 1.2,
+      "e": "2027-06-01"
+     }
+    },
+    {
+     "id": "r43",
+     "table": "t1",
+     "values": {
+      "a": "Olive oil",
+      "b": "A2",
+      "c": 7,
+      "d": 11.9,
+      "e": "2027-11-20"
+     }
+    },
+    {
+     "id": "r44",
+     "table": "t1",
+     "values": {
+      "a": "Vanilla pods, from Madagascar, hand picked",
+      "b": "C4",
+      "c": 130,
+      "d": 2.75,
+      "e": "2028-01-01"
+     }
+    },
+    {
+     "id": "r45",
+     "table": "t1",
+     "values": {
+      "a": "Flour, 1 kg",
+      "b": "A1",
+      "c": 42,
+      "d": 1.2,
+      "e": "2027-06-01"
+     }
+    },
+    {
+     "id": "r46",
+     "table": "t1",
+     "values": {
+      "a": "Olive oil",
+      "b": "A2",
+      "c": 7,
+      "d": 11.9,
+      "e": "2027-11-20"
+     }
+    },
+    {
+     "id": "r47",
+     "table": "t1",
+     "values": {
+      "a": "Vanilla pods, from Madagascar, hand picked",
+      "b": "C4",
+      "c": 130,
+      "d": 2.75,
+      "e": "2028-01-01"
+     }
+    },
+    {
+     "id": "r48",
+     "table": "t1",
+     "values": {
+      "a": "Flour, 1 kg",
+      "b": "A1",
+      "c": 42,
+      "d": 1.2,
+      "e": "2027-06-01"
+     }
+    },
+    {
+     "id": "r49",
+     "table": "t1",
+     "values": {
+      "a": "Olive oil",
+      "b": "A2",
+      "c": 7,
+      "d": 11.9,
+      "e": "2027-11-20"
+     }
+    },
+    {
+     "id": "r50",
+     "table": "t1",
+     "values": {
+      "a": "Vanilla pods, from Madagascar, hand picked",
+      "b": "C4",
+      "c": 130,
+      "d": 2.75,
+      "e": "2028-01-01"
+     }
+    },
+    {
+     "id": "r51",
+     "table": "t1",
+     "values": {
+      "a": "Flour, 1 kg",
+      "b": "A1",
+      "c": 42,
+      "d": 1.2,
+      "e": "2027-06-01"
+     }
+    },
+    {
+     "id": "r52",
+     "table": "t1",
+     "values": {
+      "a": "Olive oil",
+      "b": "A2",
+      "c": 7,
+      "d": 11.9,
+      "e": "2027-11-20"
+     }
+    },
+    {
+     "id": "r53",
+     "table": "t1",
+     "values": {
+      "a": "Vanilla pods, from Madagascar, hand picked",
+      "b": "C4",
+      "c": 130,
+      "d": 2.75,
+      "e": "2028-01-01"
+     }
+    },
+    {
+     "id": "r54",
+     "table": "t1",
+     "values": {
+      "a": "Flour, 1 kg",
+      "b": "A1",
+      "c": 42,
+      "d": 1.2,
+      "e": "2027-06-01"
+     }
+    },
+    {
+     "id": "r55",
+     "table": "t1",
+     "values": {
+      "a": "Olive oil",
+      "b": "A2",
+      "c": 7,
+      "d": 11.9,
+      "e": "2027-11-20"
+     }
+    },
+    {
+     "id": "r56",
+     "table": "t1",
+     "values": {
+      "a": "Vanilla pods, from Madagascar, hand picked",
+      "b": "C4",
+      "c": 130,
+      "d": 2.75,
+      "e": "2028-01-01"
+     }
+    },
+    {
+     "id": "r57",
+     "table": "t1",
+     "values": {
+      "a": "Flour, 1 kg",
+      "b": "A1",
+      "c": 42,
+      "d": 1.2,
+      "e": "2027-06-01"
+     }
+    },
+    {
+     "id": "r58",
+     "table": "t1",
+     "values": {
+      "a": "Olive oil",
+      "b": "A2",
+      "c": 7,
+      "d": 11.9,
+      "e": "2027-11-20"
+     }
+    },
+    {
+     "id": "r59",
+     "table": "t1",
+     "values": {
+      "a": "Vanilla pods, from Madagascar, hand picked",
+      "b": "C4",
+      "c": 130,
+      "d": 2.75,
+      "e": "2028-01-01"
+     }
+    }
+   ]
+  },
+  "wish": {
+   "of": "table",
+   "id": "t1"
+  },
+  "pages": true
+ },
+ {
+  "name": "a very wide table",
+  "house": {
+   "name": "Fable Works",
+   "head": "12 Harbour Street\nBristol BS1 4RB\nUnited Kingdom\nhello@fable.example",
+   "currency": "GBP",
+   "lang": "en",
+   "look": "harbour",
+   "paper": {
+    "tax": "VAT GB 123 4567 89",
+    "foot": "Bank: Harbour Bank, sort code 20-00-00, account 12345678. Please say the number of the invoice when you pay."
+   }
+  },
+  "held": {
+   "table": [
+    {
+     "id": "t1",
+     "name": "Everything about our customers",
+     "fields": [
+      {
+       "id": "a",
+       "name": "Name",
+       "type": "text"
+      },
+      {
+       "id": "f0",
+       "name": "Contact person",
+       "type": "text"
+      },
+      {
+       "id": "f1",
+       "name": "Street and number",
+       "type": "text"
+      },
+      {
+       "id": "f2",
+       "name": "Town",
+       "type": "text"
+      },
+      {
+       "id": "f3",
+       "name": "Last order",
+       "type": "date"
+      },
+      {
+       "id": "f4",
+       "name": "Turnover in 2026",
+       "type": "money"
+      },
+      {
+       "id": "f5",
+       "name": "Notes from the last visit",
+       "type": "text"
+      },
+      {
+       "id": "f6",
+       "name": "Contact person",
+       "type": "text"
+      },
+      {
+       "id": "f7",
+       "name": "Street and number",
+       "type": "text"
+      },
+      {
+       "id": "f8",
+       "name": "Town",
+       "type": "text"
+      },
+      {
+       "id": "f9",
+       "name": "Last order",
+       "type": "date"
+      },
+      {
+       "id": "f10",
+       "name": "Turnover in 2026",
+       "type": "money"
+      },
+      {
+       "id": "f11",
+       "name": "Notes from the last visit",
+       "type": "text"
+      },
+      {
+       "id": "f12",
+       "name": "Contact person",
+       "type": "text"
+      },
+      {
+       "id": "f13",
+       "name": "Street and number",
+       "type": "text"
+      },
+      {
+       "id": "f14",
+       "name": "Town",
+       "type": "text"
+      },
+      {
+       "id": "f15",
+       "name": "Last order",
+       "type": "date"
+      },
+      {
+       "id": "f16",
+       "name": "Turnover in 2026",
+       "type": "money"
+      }
+     ]
+    }
+   ],
+   "row": [
+    {
+     "id": "r0",
+     "table": "t1",
+     "values": {
+      "a": "Customer number 0",
+      "f0": "Maria Fernández-Ordóñez",
+      "f1": "118 Long Street, second floor",
+      "f2": "Newcastle upon Tyne",
+      "f3": "2026-11-02",
+      "f4": 123456.78,
+      "f5": "Wants to hear from us in spring, and not before",
+      "f6": "Maria Fernández-Ordóñez",
+      "f7": "118 Long Street, second floor",
+      "f8": "Newcastle upon Tyne",
+      "f9": "2026-11-02",
+      "f10": 123456.78,
+      "f11": "Wants to hear from us in spring, and not before",
+      "f12": "Maria Fernández-Ordóñez",
+      "f13": "118 Long Street, second floor",
+      "f14": "Newcastle upon Tyne",
+      "f15": "2026-11-02",
+      "f16": 123456.78
+     }
+    },
+    {
+     "id": "r1",
+     "table": "t1",
+     "values": {
+      "a": "Customer number 1",
+      "f0": "Maria Fernández-Ordóñez",
+      "f1": "118 Long Street, second floor",
+      "f2": "Newcastle upon Tyne",
+      "f3": "2026-11-02",
+      "f4": 123456.78,
+      "f5": "Wants to hear from us in spring, and not before",
+      "f6": "Maria Fernández-Ordóñez",
+      "f7": "118 Long Street, second floor",
+      "f8": "Newcastle upon Tyne",
+      "f9": "2026-11-02",
+      "f10": 123456.78,
+      "f11": "Wants to hear from us in spring, and not before",
+      "f12": "Maria Fernández-Ordóñez",
+      "f13": "118 Long Street, second floor",
+      "f14": "Newcastle upon Tyne",
+      "f15": "2026-11-02",
+      "f16": 123456.78
+     }
+    },
+    {
+     "id": "r2",
+     "table": "t1",
+     "values": {
+      "a": "Customer number 2",
+      "f0": "Maria Fernández-Ordóñez",
+      "f1": "118 Long Street, second floor",
+      "f2": "Newcastle upon Tyne",
+      "f3": "2026-11-02",
+      "f4": 123456.78,
+      "f5": "Wants to hear from us in spring, and not before",
+      "f6": "Maria Fernández-Ordóñez",
+      "f7": "118 Long Street, second floor",
+      "f8": "Newcastle upon Tyne",
+      "f9": "2026-11-02",
+      "f10": 123456.78,
+      "f11": "Wants to hear from us in spring, and not before",
+      "f12": "Maria Fernández-Ordóñez",
+      "f13": "118 Long Street, second floor",
+      "f14": "Newcastle upon Tyne",
+      "f15": "2026-11-02",
+      "f16": 123456.78
+     }
+    },
+    {
+     "id": "r3",
+     "table": "t1",
+     "values": {
+      "a": "Customer number 3",
+      "f0": "Maria Fernández-Ordóñez",
+      "f1": "118 Long Street, second floor",
+      "f2": "Newcastle upon Tyne",
+      "f3": "2026-11-02",
+      "f4": 123456.78,
+      "f5": "Wants to hear from us in spring, and not before",
+      "f6": "Maria Fernández-Ordóñez",
+      "f7": "118 Long Street, second floor",
+      "f8": "Newcastle upon Tyne",
+      "f9": "2026-11-02",
+      "f10": 123456.78,
+      "f11": "Wants to hear from us in spring, and not before",
+      "f12": "Maria Fernández-Ordóñez",
+      "f13": "118 Long Street, second floor",
+      "f14": "Newcastle upon Tyne",
+      "f15": "2026-11-02",
+      "f16": 123456.78
+     }
+    },
+    {
+     "id": "r4",
+     "table": "t1",
+     "values": {
+      "a": "Customer number 4",
+      "f0": "Maria Fernández-Ordóñez",
+      "f1": "118 Long Street, second floor",
+      "f2": "Newcastle upon Tyne",
+      "f3": "2026-11-02",
+      "f4": 123456.78,
+      "f5": "Wants to hear from us in spring, and not before",
+      "f6": "Maria Fernández-Ordóñez",
+      "f7": "118 Long Street, second floor",
+      "f8": "Newcastle upon Tyne",
+      "f9": "2026-11-02",
+      "f10": 123456.78,
+      "f11": "Wants to hear from us in spring, and not before",
+      "f12": "Maria Fernández-Ordóñez",
+      "f13": "118 Long Street, second floor",
+      "f14": "Newcastle upon Tyne",
+      "f15": "2026-11-02",
+      "f16": 123456.78
+     }
+    },
+    {
+     "id": "r5",
+     "table": "t1",
+     "values": {
+      "a": "Customer number 5",
+      "f0": "Maria Fernández-Ordóñez",
+      "f1": "118 Long Street, second floor",
+      "f2": "Newcastle upon Tyne",
+      "f3": "2026-11-02",
+      "f4": 123456.78,
+      "f5": "Wants to hear from us in spring, and not before",
+      "f6": "Maria Fernández-Ordóñez",
+      "f7": "118 Long Street, second floor",
+      "f8": "Newcastle upon Tyne",
+      "f9": "2026-11-02",
+      "f10": 123456.78,
+      "f11": "Wants to hear from us in spring, and not before",
+      "f12": "Maria Fernández-Ordóñez",
+      "f13": "118 Long Street, second floor",
+      "f14": "Newcastle upon Tyne",
+      "f15": "2026-11-02",
+      "f16": 123456.78
+     }
+    },
+    {
+     "id": "r6",
+     "table": "t1",
+     "values": {
+      "a": "Customer number 6",
+      "f0": "Maria Fernández-Ordóñez",
+      "f1": "118 Long Street, second floor",
+      "f2": "Newcastle upon Tyne",
+      "f3": "2026-11-02",
+      "f4": 123456.78,
+      "f5": "Wants to hear from us in spring, and not before",
+      "f6": "Maria Fernández-Ordóñez",
+      "f7": "118 Long Street, second floor",
+      "f8": "Newcastle upon Tyne",
+      "f9": "2026-11-02",
+      "f10": 123456.78,
+      "f11": "Wants to hear from us in spring, and not before",
+      "f12": "Maria Fernández-Ordóñez",
+      "f13": "118 Long Street, second floor",
+      "f14": "Newcastle upon Tyne",
+      "f15": "2026-11-02",
+      "f16": 123456.78
+     }
+    },
+    {
+     "id": "r7",
+     "table": "t1",
+     "values": {
+      "a": "Customer number 7",
+      "f0": "Maria Fernández-Ordóñez",
+      "f1": "118 Long Street, second floor",
+      "f2": "Newcastle upon Tyne",
+      "f3": "2026-11-02",
+      "f4": 123456.78,
+      "f5": "Wants to hear from us in spring, and not before",
+      "f6": "Maria Fernández-Ordóñez",
+      "f7": "118 Long Street, second floor",
+      "f8": "Newcastle upon Tyne",
+      "f9": "2026-11-02",
+      "f10": 123456.78,
+      "f11": "Wants to hear from us in spring, and not before",
+      "f12": "Maria Fernández-Ordóñez",
+      "f13": "118 Long Street, second floor",
+      "f14": "Newcastle upon Tyne",
+      "f15": "2026-11-02",
+      "f16": 123456.78
+     }
+    },
+    {
+     "id": "r8",
+     "table": "t1",
+     "values": {
+      "a": "Customer number 8",
+      "f0": "Maria Fernández-Ordóñez",
+      "f1": "118 Long Street, second floor",
+      "f2": "Newcastle upon Tyne",
+      "f3": "2026-11-02",
+      "f4": 123456.78,
+      "f5": "Wants to hear from us in spring, and not before",
+      "f6": "Maria Fernández-Ordóñez",
+      "f7": "118 Long Street, second floor",
+      "f8": "Newcastle upon Tyne",
+      "f9": "2026-11-02",
+      "f10": 123456.78,
+      "f11": "Wants to hear from us in spring, and not before",
+      "f12": "Maria Fernández-Ordóñez",
+      "f13": "118 Long Street, second floor",
+      "f14": "Newcastle upon Tyne",
+      "f15": "2026-11-02",
+      "f16": 123456.78
+     }
+    },
+    {
+     "id": "r9",
+     "table": "t1",
+     "values": {
+      "a": "Customer number 9",
+      "f0": "Maria Fernández-Ordóñez",
+      "f1": "118 Long Street, second floor",
+      "f2": "Newcastle upon Tyne",
+      "f3": "2026-11-02",
+      "f4": 123456.78,
+      "f5": "Wants to hear from us in spring, and not before",
+      "f6": "Maria Fernández-Ordóñez",
+      "f7": "118 Long Street, second floor",
+      "f8": "Newcastle upon Tyne",
+      "f9": "2026-11-02",
+      "f10": 123456.78,
+      "f11": "Wants to hear from us in spring, and not before",
+      "f12": "Maria Fernández-Ordóñez",
+      "f13": "118 Long Street, second floor",
+      "f14": "Newcastle upon Tyne",
+      "f15": "2026-11-02",
+      "f16": 123456.78
+     }
+    },
+    {
+     "id": "r10",
+     "table": "t1",
+     "values": {
+      "a": "Customer number 10",
+      "f0": "Maria Fernández-Ordóñez",
+      "f1": "118 Long Street, second floor",
+      "f2": "Newcastle upon Tyne",
+      "f3": "2026-11-02",
+      "f4": 123456.78,
+      "f5": "Wants to hear from us in spring, and not before",
+      "f6": "Maria Fernández-Ordóñez",
+      "f7": "118 Long Street, second floor",
+      "f8": "Newcastle upon Tyne",
+      "f9": "2026-11-02",
+      "f10": 123456.78,
+      "f11": "Wants to hear from us in spring, and not before",
+      "f12": "Maria Fernández-Ordóñez",
+      "f13": "118 Long Street, second floor",
+      "f14": "Newcastle upon Tyne",
+      "f15": "2026-11-02",
+      "f16": 123456.78
+     }
+    },
+    {
+     "id": "r11",
+     "table": "t1",
+     "values": {
+      "a": "Customer number 11",
+      "f0": "Maria Fernández-Ordóñez",
+      "f1": "118 Long Street, second floor",
+      "f2": "Newcastle upon Tyne",
+      "f3": "2026-11-02",
+      "f4": 123456.78,
+      "f5": "Wants to hear from us in spring, and not before",
+      "f6": "Maria Fernández-Ordóñez",
+      "f7": "118 Long Street, second floor",
+      "f8": "Newcastle upon Tyne",
+      "f9": "2026-11-02",
+      "f10": 123456.78,
+      "f11": "Wants to hear from us in spring, and not before",
+      "f12": "Maria Fernández-Ordóñez",
+      "f13": "118 Long Street, second floor",
+      "f14": "Newcastle upon Tyne",
+      "f15": "2026-11-02",
+      "f16": 123456.78
+     }
+    },
+    {
+     "id": "r12",
+     "table": "t1",
+     "values": {
+      "a": "Customer number 12",
+      "f0": "Maria Fernández-Ordóñez",
+      "f1": "118 Long Street, second floor",
+      "f2": "Newcastle upon Tyne",
+      "f3": "2026-11-02",
+      "f4": 123456.78,
+      "f5": "Wants to hear from us in spring, and not before",
+      "f6": "Maria Fernández-Ordóñez",
+      "f7": "118 Long Street, second floor",
+      "f8": "Newcastle upon Tyne",
+      "f9": "2026-11-02",
+      "f10": 123456.78,
+      "f11": "Wants to hear from us in spring, and not before",
+      "f12": "Maria Fernández-Ordóñez",
+      "f13": "118 Long Street, second floor",
+      "f14": "Newcastle upon Tyne",
+      "f15": "2026-11-02",
+      "f16": 123456.78
+     }
+    },
+    {
+     "id": "r13",
+     "table": "t1",
+     "values": {
+      "a": "Customer number 13",
+      "f0": "Maria Fernández-Ordóñez",
+      "f1": "118 Long Street, second floor",
+      "f2": "Newcastle upon Tyne",
+      "f3": "2026-11-02",
+      "f4": 123456.78,
+      "f5": "Wants to hear from us in spring, and not before",
+      "f6": "Maria Fernández-Ordóñez",
+      "f7": "118 Long Street, second floor",
+      "f8": "Newcastle upon Tyne",
+      "f9": "2026-11-02",
+      "f10": 123456.78,
+      "f11": "Wants to hear from us in spring, and not before",
+      "f12": "Maria Fernández-Ordóñez",
+      "f13": "118 Long Street, second floor",
+      "f14": "Newcastle upon Tyne",
+      "f15": "2026-11-02",
+      "f16": 123456.78
+     }
+    }
+   ]
+  },
+  "wish": {
+   "of": "table",
+   "id": "t1"
+  },
+  "pages": true
+ }
+]

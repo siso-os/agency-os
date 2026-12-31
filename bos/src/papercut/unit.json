@@ -1,0 +1,8 @@
+{
+  "id": "parts/papercut",
+  "name": "Paper",
+  "what": "Paper with a lamp behind it: a sheet with a hole for each time something has to happen, lanterns on a string, and guests whose face goes with what is said.",
+  "door": ["cuts.ts", "index.ts"],
+  "needs": [],
+  "versions": []
+}

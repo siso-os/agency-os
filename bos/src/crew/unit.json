@@ -1,0 +1,10 @@
+{
+  "id": "parts/crew",
+  "name": "Crew",
+  "what": "Sixteen characters for AI agents, each in seven states: waiting, working, asking, done and more.",
+  "door": ["index.ts"],
+  "needs": [],
+  "versions": [
+    {"n":1,"on":"2026-12-25","what":"Sixteen characters, each in seven states","why":"To tell agents apart, and see how they are doing","seal":"73044327d9825502"}
+  ]
+}

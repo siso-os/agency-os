@@ -1,0 +1,17 @@
+{
+  "id": "parts/frame",
+  "name": "Frame",
+  "what": "What stands round every page, and the look: bars, colours, letters, logo, by day and by night.",
+  "door": ["appearance.tsx", "fonts.css", "index.ts", "looks.css", "looks.ts", "stage-flow.tsx", "token-bridge.css"],
+  "needs": ["parts/art", "parts/core", "parts/hooks", "parts/loved", "ui/bottom-tab-bar", "ui/command", "ui/dialog", "ui/drawer", "ui/format", "ui/i18n", "ui/menu", "ui/sidebar"],
+  "versions": [
+    {"n":1,"on":"2026-12-23","what":"One frame with places at the side, search, news and twelve looks","why":"So every app begins with a finished frame","at":"1e53fca1af6","seal":"a59fe083eca5ffa4","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":2,"on":"2026-12-24","what":"Any colour becomes a look, and a logo is read for its colours","why":"People stay with what looks like theirs","at":"29976ee4e99","seal":"ee4aae257bf92995"},
+    {"n":3,"on":"2026-12-24","what":"The app's own icon on a phone, drawn from the logo","why":"So it is found among the others","at":"51fde203277","seal":"400bdc148505c5d9","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":4,"on":"2026-12-24","what":"A side bar where a few places open what belongs to them","why":"For a business with many pages","at":"d8ae0227af1","seal":"b355de704da0e6f2","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":5,"on":"2026-12-25","what":"How icons are drawn can be chosen, and names no longer move when a place is opened","why":"So a business can wear its own look down to the icons","seal":"279892dd2003a984","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":6,"on":"2026-12-25","what":"Every look keeps its words readable, in light, in dark and in each frame","why":"Pale words on a pale ground are lost on a cheap screen","seal":"122fbbffaf1b3efa"},
+    {"n":7,"on":"2026-12-26","what":"Offer editorial headings and a lion before a business has its own mark","seal":"9396d67a4bea3a59"},
+    {"n":8,"on":"2026-12-26","what":"Eight whole styles with no colour in them, a second colour, corners, air and page; the editorial letters; the lion as its own icon; Called Agency OS in its words; The address of a store has to be in the file; A business without a logo has its own first letter as its icon, and only its own name on its door; Phone numbers in the examples are made-up ones","why":"Two clients with the same frame and other colours still looked like one app","seal":"738cd3f99466bd60"}
+  ]
+}

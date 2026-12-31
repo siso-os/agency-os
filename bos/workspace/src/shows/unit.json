@@ -1,0 +1,10 @@
+{
+  "id": "shows",
+  "name": "Shows",
+  "what": "Plan live shows, follow the run sheet on stage, and review recaps",
+  "door": ["goals.ts"],
+  "needs": ["base", "calendar", "care", "home", "parts/desk", "parts/loved", "parts/money"],
+  "versions": [
+    {"n":1,"on":"2026-12-25","what":"Plan live shows, follow the run sheet on stage, and review recaps; set dataTransfer on run-sheet cue drag start for Firefox; One calm page for what is not here and 44 px phone links on live stage; Rows and corners follow the look a business picked: close, normal or open; sharp, soft or round; Scale show money amounts by currency minorDigits","seal":"b6857fb426845b4a","pictures":["desk-light","desk-dark","phone-light","phone-dark"],"why":"So VND and JPY amounts are not 100x off in formatMoney, Rolling tips, and logged amounts"}
+  ]
+}

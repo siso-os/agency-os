@@ -1,0 +1,11 @@
+{
+  "id": "ui/stat-band",
+  "name": "Figure band",
+  "what": "Three to five figures in one band. FigureRow is the newer one, with a bar under each.",
+  "door": ["stat-band.tsx"],
+  "needs": ["ui/i18n", "ui/stat-tile", "ui/status-badge"],
+  "versions": [
+    {"n":1,"on":"2026-11-15","what":"Up to five figures in one band","at":"825de25b171","seal":"664ab5c12bde7d38"},
+    {"n":2,"on":"2026-11-15","what":"On a phone one row to push sideways","why":"So it takes little room on a small screen","at":"140369b076d","seal":"c2cee2dd8b2bca7b"}
+  ]
+}

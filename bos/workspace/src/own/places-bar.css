@@ -1,0 +1,26 @@
+/* origin: siso build. Row one is reserved even when the switcher expands. */
+@layer app {
+  .ws-page:has(> .ws-places-bar) { grid-template-rows: auto minmax(0, 1fr); }
+  .ws-page:has(> .ws-places-bar) > :is(.ws-stay, .ws-main, .ws-beside) { grid-row: 2; --notch-clear: 0px; }
+  .ws-places-bar {
+    grid-area: 1 / 1 / 2 / -1;
+    display: flex; align-items: center; gap: 4px; padding: var(--notch-clear, 0px) 12px 0;
+    background: var(--bos-frame, var(--sys-surface)); color: var(--frame-ink, var(--sys-ink));
+    font-size: var(--sys-text-sm); font-weight: var(--sys-weight-display);
+  }
+  .ws-places-bar > div { display: flex; align-items: center; overflow-x: auto; gap: 4px; min-width: 0; }
+  .ws-places-bar > div::before { content: ''; border-inline-start: 1px solid currentColor; opacity: .28; height: 18px; margin-inline: 4px; }
+  .ws-places-bar :is(a, button) {
+    display: flex; align-items: center; gap: 8px; white-space: nowrap; flex: none;
+    background: none; border: 0; padding-inline: 12px; min-height: 40px; border-radius: var(--sys-radius-control);
+  }
+  .ws-places-bar :is(a, button):hover { background: color-mix(in oklab, currentColor 12%, transparent); }
+  .ws-places-bar :is(a, button):focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+  .ws-places-bar :is(button, a:not(.ws-places-brand)) > svg { width: 18px; height: 18px; }
+  .ws-places-bar[data-phone] { flex-wrap: wrap; justify-content: space-between; padding-inline: 4px; gap: 0; }
+  .ws-places-bar[data-phone] :is(a, button) { min-height: 44px; }
+  .ws-places-bar[data-phone] > div { flex-basis: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(164px, 100%), 1fr)); max-height: 32dvh; overflow: auto; }
+  .ws-places-bar[data-phone] > div::before { display: none; }
+  .ws-places-bar[data-phone] a { white-space: normal; }
+  .ws-places-bar [aria-expanded=true] > svg:last-child { transform: rotate(180deg); }
+}

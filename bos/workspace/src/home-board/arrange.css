@@ -1,0 +1,62 @@
+/* Home as somebody laid it, and Home while they are at it. The order and the widths come from one sheet of style (arrange.tsx, `laid`);
+   here is only how a card looks when it can be taken hold of. */
+@layer app {
+  @media (min-width: 620.02px) { [data-home-board] > [data-home-span='wide'] { grid-column: span 2; } }
+
+  /* A card that has nothing today takes no room on the page. */
+  html:not([data-arranging]) [data-home-board] > [data-home-widget]:empty { display: none; }
+
+  [data-arranging] [data-home-board] { position: relative; gap: 46px 44px; margin-block-start: 34px; user-select: none; -webkit-user-select: none; }
+  [data-arranging] [data-home-board] > * { order: 99; }
+  /* A long card shows its top, no higher than `--tall`, and fades there: the whole of Home is in reach of the hand. */
+  [data-arranging] [data-home-board] > [data-home-widget] { --tall: 300px; --out: 16px; position: relative; isolation: isolate; align-self: start; min-inline-size: 0; min-block-size: 76px; max-block-size: var(--tall); overflow: clip; overflow-clip-margin: var(--out); filter: drop-shadow(0 1px 2px color-mix(in oklab, var(--sys-ink) 8%, transparent)); }
+  [data-arranging] [data-home-board] > [data-home-widget] > h2 > a { visibility: hidden; }
+  .ws-arr-plate { position: absolute; z-index: -1; inset: calc(-1 * var(--out)); border-radius: var(--sys-radius-surface); background: var(--sys-surface); }
+  /* Only as arranging opens: a card that is moved on the page, or comes out of the tray, has its ground from the first picture on. */
+  [data-arranging='opens'] .ws-arr-plate { animation-name: ws-arr-lift; animation-duration: 200ms; animation-timing-function: var(--sys-ease-out); }
+  .ws-arr { position: absolute; z-index: 2; inset: calc(-1 * var(--out)); border-radius: var(--sys-radius-surface); background: linear-gradient(to top, var(--sys-surface) 14px, transparent) 0 calc(var(--tall) + 2 * var(--out) - 60px) / 100% 60px no-repeat; box-shadow: inset 0 0 0 1px var(--sys-line); cursor: grab; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+  /* Only for who is at it with the keys: a hand or a mouse sees what it is on. */
+  .ws-arr:has(:focus-visible) { box-shadow: inset 0 0 0 2px var(--sys-action); }
+
+  /* A card with nothing in it today still has its place, and its name. */
+  .ws-arr-says { display: grid; gap: 6px; margin: 0; color: var(--sys-ink-muted); } .ws-arr-says b { color: var(--sys-ink); font: var(--sys-weight-display) var(--sys-text-md)/1.3 var(--sys-font-display); }
+
+  /* Nor does one that begins with its content hide any of it under the handle: it gets a line with its name. */
+  .ws-arr-name { position: absolute; z-index: 1; inset: 0 auto auto 0; font: var(--sys-weight-display) var(--sys-text-md)/20px var(--sys-font-body); } [data-arranging] [data-home-board] > [data-home-widget]:has(> .ws-arr-name) { padding-block-start: 40px; } [data-home-widget]:has(> .ws-arr-name) [data-asks] > h2 { display: none; }
+
+  .ws-arr-tools { position: absolute; inset: 8px 8px auto auto; display: flex; align-items: center; gap: 2px; padding: 2px; border-radius: var(--sys-radius-control); background: var(--sys-surface); cursor: default; }
+  .ws-arr-tools button { display: grid; place-items: center; inline-size: 32px; block-size: 32px; padding: 0; border: 0; border-radius: var(--sys-radius-control); background: none; color: var(--sys-ink-muted); cursor: pointer; } @media (hover: hover) { .ws-arr-tools button:hover { background: var(--sys-surface-hover); color: var(--sys-ink); } } .ws-arr-tools svg { inline-size: 18px; block-size: 18px; }
+  .ws-arr-tools .ws-arr-grip { order: 3; cursor: grab; touch-action: none; }
+  .ws-arr-widths { display: flex; } .ws-arr-widths i { position: relative; inline-size: 20px; block-size: 12px; border-radius: var(--sys-radius-tick); box-shadow: inset 0 0 0 1.5px var(--sys-line-strong); overflow: hidden; } .ws-arr-widths i::before { content: ''; position: absolute; inset: 0 auto 0 0; inline-size: 33.4%; background: currentColor; } .ws-arr-widths i[data-span='wide']::before { inline-size: 66.7%; } .ws-arr-widths i[data-span='full']::before { inline-size: 100%; } .ws-arr-widths [aria-pressed='true'] { color: var(--sys-ink); background: var(--sys-surface-sunken); }
+  .ws-arr-edge { position: absolute; inset: 0 0 0 auto; inline-size: 16px; cursor: ew-resize; touch-action: none; } .ws-arr-edge::after { content: ''; position: absolute; inset: 50% 4px auto auto; block-size: 34px; inline-size: 4px; translate: 0 -50%; border-radius: var(--sys-radius-tick); background: var(--sys-line-strong); opacity: 0; transition: opacity 120ms; } .ws-arr:is(:hover, [data-held='size']) .ws-arr-edge::after { opacity: 1; }
+
+  /* In the hand it lies over the others, a hair larger, and does not lean. */
+  [data-home-widget][data-held] { z-index: 3; } [data-home-widget][data-held='move'] { scale: 1.015; cursor: grabbing; } [data-arranging] [data-home-board] > [data-home-widget][data-held='move'] { filter: drop-shadow(0 18px 26px color-mix(in oklab, var(--sys-ink) 24%, transparent)); } [data-home-widget][data-held='move'] > .ws-arr { cursor: grabbing; } [data-home-widget][data-held='size'] > .ws-arr { box-shadow: inset 0 0 0 2px var(--sys-action); }
+  [data-carried] [data-home-widget][data-held='move'] { opacity: 0; }
+  .ws-arr-hole { position: absolute; z-index: 0; box-sizing: content-box; margin: -16px; padding: 16px; border-radius: var(--sys-radius-surface); background: color-mix(in oklab, var(--sys-action) 7%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--sys-action) 45%, transparent); }
+
+  /* The tray: what is put away, each as it looks today. Its rules stop at its own words (`>`): a card in it keeps the letters and icons it has on the page. */
+  .ws-tray { display: grid; gap: 10px; padding: 12px; margin-inline: -12px; border-radius: var(--sys-radius-surface); transition: background-color 140ms, box-shadow 140ms; } .ws-tray[data-waits] { box-shadow: inset 0 0 0 1.5px var(--sys-line-strong); } .ws-tray[data-over] { background: color-mix(in oklab, var(--sys-action) 9%, transparent); box-shadow: inset 0 0 0 2px var(--sys-action); }
+  .ws-tray > h3 { display: flex; align-items: baseline; gap: 8px; margin: 0; font: var(--sys-weight-display) var(--sys-text-md)/1.3 var(--sys-font-body); } .ws-tray > h3 small { font: inherit; color: var(--sys-ink-muted); } .ws-tray > p { margin: 0; color: var(--sys-ink-muted); text-wrap: pretty; }
+  .ws-tray > ul { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; } .ws-tray > ul > li { min-inline-size: 0; }
+  .ws-tray > ul > li > button { display: grid; gap: 7px; inline-size: 100%; padding: 0; border: 0; background: none; color: var(--sys-ink); font: inherit; text-align: start; cursor: grab; touch-action: pan-y; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; } .ws-tray > ul > li > button > b { display: flex; align-items: center; justify-content: space-between; font-weight: var(--sys-weight-strong); } .ws-tray > ul > li > button > b svg { inline-size: 16px; block-size: 16px; color: var(--sys-ink-muted); }
+  .ws-tray-live { position: relative; display: block; block-size: 118px; overflow: clip; border-radius: var(--sys-radius-field); background: var(--sys-surface); box-shadow: 0 0 0 1px var(--sys-edge-soft), var(--sys-shadow-card); pointer-events: none; } .ws-tray-live::after { content: ''; position: absolute; inset: auto 0 0; block-size: 34px; background: linear-gradient(to top, var(--sys-surface), transparent); } .ws-tray-live[data-empty] { display: grid; place-items: center; block-size: 64px; background: var(--sys-surface-sunken); box-shadow: none; color: var(--sys-ink-muted); } .ws-tray-live[data-empty]::after { content: none; } .ws-tray > ul > li > button:is(:hover, :active) .ws-tray-live { box-shadow: 0 0 0 1px var(--sys-edge), var(--sys-shadow-lift); }
+  /* A picture is as wide as it is drawn, not as wide as the page: a card that folds for a narrow page folds here too. */
+  .ws-tray-sheet { container: bos-notch / inline-size; display: block; position: absolute; inset: 12px auto auto 12px; max-inline-size: none; margin: 0; padding: 0; transform-origin: 0 0; } .ws-tray-sheet > * { position: static !important; visibility: visible !important; inline-size: auto !important; }
+  @media (min-width: 620.02px) { .ws-tray-sheet .ws-moves a { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 44px 210px; gap: 14px; } .ws-tray-sheet .ws-moves a > .ws-faces { display: none; } }
+  .ws-arr-carried { position: fixed; z-index: 80; inset: 0 auto auto 0; inline-size: 240px; translate: calc(var(--hand-x) - 50%) calc(var(--hand-y) - 26px); pointer-events: none; } .ws-arr-carried .ws-tray-live { box-shadow: 0 0 0 1px var(--sys-edge), var(--sys-shadow-overlay); }
+
+  @media (max-width: 520px) {
+    /* The picture at the top makes room: there is only so much of a phone, and it is the cards one is at. */
+    [data-arranging] .ws-horizon-opening { display: none; }
+    /* So the cards have the whole window under the bar of the app, which goes on standing on the night. */
+    [data-arranging] .ws-home:has(> .ws-horizon-agenda) { grid-template-rows: minmax(0, 1fr); padding-block-start: 74px; } [data-arranging] .ws-home > .ws-horizon-agenda { border-end-start-radius: 0; border-end-end-radius: 0; }
+    [data-arranging] [data-home-board] { gap: 36px; padding: 26px 20px !important; margin: 0; } [data-arranging] [data-home-board] > [data-home-widget] { --tall: 164px; --out: 14px; } [data-arranging] [data-home-board] > [data-home-widget='shop_money'] { --tall: 232px; }
+    /* What is let go of here is seen whole, above the words that say what happens. */
+    .ws-arr-carried { translate: clamp(8px, calc(var(--hand-x) - 50%), calc(100vw - 100% - 8px)) calc(var(--hand-y) - 100% - 40px); }
+    .ws-arr-hole { margin: -14px; padding: 14px; } .ws-arr-tools { inset: 2px 2px auto auto; border-start-end-radius: calc(var(--sys-radius-surface) - 2px); } .ws-arr-tools button { inline-size: 44px; block-size: 44px; }
+    .ws-tray > ul { grid-auto-flow: column; grid-auto-columns: 200px; overflow-x: auto; margin-inline: -12px; padding: 2px 12px 6px; scrollbar-width: none; } .ws-tray > ul > li > button { touch-action: pan-x; } .ws-tray-live, .ws-tray-live[data-empty] { block-size: 84px; }
+  }
+  @keyframes ws-arr-lift { from { opacity: 0; scale: .985; } }
+  @media (prefers-reduced-motion: reduce) { [data-arranging] .ws-arr-plate { animation-name: none; } [data-home-widget][data-held='move'] { scale: none; } }
+}

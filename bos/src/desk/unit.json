@@ -1,0 +1,14 @@
+{
+  "id": "parts/desk",
+  "name": "Desk",
+  "what": "Dense parts for screens people work in all day: tables, drawers, tabs, filters, figures and pages.",
+  "door": ["index.ts"],
+  "needs": ["parts/parts", "ui/avatar", "ui/button", "ui/confirm", "ui/data-table", "ui/drawer", "ui/format", "ui/i18n", "ui/menu", "ui/page-head", "ui/stat-band", "ui/state-notice", "ui/tabs"],
+  "versions": [
+    {"n":1,"on":"2026-12-24","what":"Tables, drawers, tabs and forms, made for all-day work; Two-line phone list head, 44 px Filter icon button, 16 px phone inputs; On a phone, Filter and Sort stand on one line; The sort button keeps clear of a row with a choice in it; Rows and corners follow the look a business picked: close, normal or open; sharp, soft or round","why":"A screen used eight hours has to be quiet and quick","seal":"250ac0ecc5222561"},
+    {"n":2,"on":"2026-12-26","what":"Draw portraits in person cells.","why":"Keep row identities consistent with profiles.","seal":"48c8bfcfce7742f4"},
+    {"n":3,"on":"2026-12-27","what":"Share cell keyboard controls, scanner input and popover hooks with Basic parts.","why":"Keep both sets of controls in sync while preserving existing desk imports.","seal":"bff1b44cd6d74214"},
+    {"n":4,"on":"2026-12-27","what":"Allow custom server-backed memory hook on DataTable","why":"Any DataTable screen can persist sort and column filters on the server","seal":"cdb9ac7e13bb217b"},
+    {"n":5,"on":"2026-12-27","what":"Add reusable PhoneCardList table-to-card part for phones; Use ds- class prefix on PhoneCardList styles; An icon of ours","why":"One set of icons","seal":"986652861d6e559c"}
+  ]
+}

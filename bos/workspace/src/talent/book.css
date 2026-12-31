@@ -1,0 +1,19 @@
+/* origin: siso build. The book: tall pictures side by side, all as high as the first, what can be done with one shown on it. */
+@layer app {
+  .tal-book > ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 12px; }
+  .tal-book li { position: relative; min-inline-size: 0; }
+  .tal-book li > :is(a, label) { display: grid; place-items: center; align-content: center; gap: 8px; box-sizing: border-box; inline-size: 100%; aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--sys-radius-surface); }
+  .tal-book img { inline-size: 100%; block-size: 100%; object-fit: cover; }
+  .tal-book label { border: 1px dashed var(--sys-line-strong, var(--sys-line)); color: var(--sys-ink-muted); font-size: var(--sys-text-sm); font-weight: var(--sys-weight-strong); text-align: center; cursor: pointer; }
+  .tal-book label:is(:hover, :focus-within) { border-color: var(--sys-ink-muted); color: var(--sys-ink); }
+  .tal-book label:focus-within { outline: 2px solid var(--sys-action); outline-offset: 2px; }
+  .tal-book label svg { inline-size: 20px; }
+  .tal-book li > small { position: absolute; inset-block-end: 8px; inset-inline-start: 8px; padding: 3px 8px; border-radius: var(--sys-radius-chip); background: var(--sys-surface); color: var(--sys-ink); font-size: var(--sys-text-xs); font-weight: var(--sys-weight-strong); }
+  .tal-book button { position: absolute; inset-block-end: 8px; inset-inline-start: 8px; display: grid; place-items: center; inline-size: 32px; block-size: 32px; padding: 0; border: 0; border-radius: 50%; background: var(--sys-surface); color: var(--sys-ink); cursor: pointer; opacity: 0; transition: opacity 150ms; }
+  .tal-book button[data-out] { inset-inline: auto 8px; }
+  .tal-book button::after { content: ''; position: absolute; inset: -6px; }
+  .tal-book button svg { inline-size: 16px; }
+  .tal-book li:is(:hover, :focus-within) button { opacity: 1; }
+  @media (hover: none) { .tal-book button { opacity: 1; } }
+  @media (max-width: 640px) { .tal-book > ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+}

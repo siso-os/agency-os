@@ -1,0 +1,63 @@
+/* A page of messages, with both decisions in reach below the thumb. */
+@layer app {
+  .bos-catch {
+    color:var(--sys-ink); background:var(--sys-surface-sunken); border:1px solid var(--sys-line);
+    border-radius: var(--sys-radius-surface); padding:0 16px 16px; margin:auto; box-sizing:border-box;
+    inline-size:min(520px,100%); max-inline-size:100%; block-size:fit-content; max-block-size:90dvh;
+    font: var(--sys-text-md)/1.45 var(--sys-font-body); overflow:hidden;
+  }
+  .bos-catch[open] { display:flex; flex-direction:column; }
+  .bos-catch::backdrop { background:var(--sys-scrim); }
+  .bos-catch :is(header,footer,form,button,.bos-catch-state,.bos-catch-parent) { display:flex; align-items:center; gap:6px; }
+  .bos-catch header { min-block-size:60px; }
+  .bos-catch header strong { margin-inline-end:auto; font-size:var(--sys-text-lg); }
+  .bos-catch :is(header span,time,small,.bos-catch-parent,.bos-catch-state) { color:var(--sys-ink-muted); font-size:var(--sys-text-sm); }
+  .bos-catch progress { appearance:none; inline-size:100%; block-size:4px; border:none; border-radius: var(--sys-radius-chip); overflow:hidden; accent-color:var(--sys-action); }
+  .bos-catch progress::-webkit-progress-bar { background:var(--sys-line); }
+  .bos-catch progress::-webkit-progress-value { background:var(--sys-action); }
+  .bos-catch button { min-inline-size:44px; min-block-size:44px; padding:4px 8px; border:0; border-radius: var(--sys-radius-field); background:transparent; justify-content:center; color:var(--sys-action-ink); font:inherit; font-weight:var(--sys-weight-strong); cursor:pointer; }
+  .bos-catch button:hover { background:var(--sys-surface-hover); }
+  .bos-catch button:active { transform:scale(.97); }
+  .bos-catch svg { inline-size:18px; block-size:18px; flex:none; }
+  .bos-catch-deck { display:flex; flex-direction:column; flex:0 1 auto; min-block-size:0; margin-block-start:16px; position:relative; }
+  .bos-catch-direction { position:absolute; inset:0; display:none; justify-content:space-between; align-items:center; gap:20px; color:var(--sys-action-ink); font-weight:var(--sys-weight-strong); }
+  .bos-catch-deck:has([data-push]:not([data-home])) .bos-catch-direction { display:flex; }
+  .bos-catch-deck:has([data-push="on"]) .bos-catch-direction span:last-child,
+  .bos-catch-deck:has([data-push="more"]) .bos-catch-direction span:first-child { visibility:hidden; }
+  .bos-catch-direction span { max-inline-size:78px; }
+  .bos-catch-direction span:last-child { text-align:end; }
+  .bos-catch-deck > div { min-block-size:0; overflow:auto; overscroll-behavior:contain; box-sizing:border-box; padding:18px; background:var(--sys-surface); border-radius: var(--sys-radius-surface); border:1px solid var(--sys-line); overflow-wrap:anywhere; outline:none; transform:translateX(var(--by,0px)); }
+  .bos-catch-deck > div[data-far] { border-color:var(--sys-action); }
+  .bos-catch h2 { display:block; padding:0; margin:0; color:var(--sys-ink); font: var(--sys-weight-heavy) var(--sys-text-2xl)/1.2 var(--sys-font-display); }
+  .bos-catch h2 a { color:inherit; text-decoration:none; }
+  .bos-catch h2 a:hover { text-decoration:underline; }
+  .bos-catch article { display:grid; grid-template-columns:36px minmax(0,1fr); gap:10px; margin-block-start:18px; }
+  .bos-catch article p { margin:3px 0 0; white-space:pre-wrap; }
+  .bos-catch article img { max-inline-size:100%; max-block-size:180px; object-fit:contain; }
+  .bos-catch article .st-picture { display:block; inline-size:88px; }
+  .bos-catch form { position:sticky; inset-block-end:0; margin-block-start:16px; background:var(--sys-surface); }
+  .bos-catch input { min-inline-size:0; flex:1; font-size:max(16px,var(--sys-text-lg)); padding:10px; min-block-size:44px; box-sizing:border-box; border-radius: var(--sys-radius-field); border:1px solid var(--sys-line); background:var(--sys-surface-sunken); color:inherit; }
+  .bos-catch-before { color:var(--sys-ink-muted); font-size:var(--sys-text-sm); }
+  .bos-catch-before article { margin-block-start:12px; }
+  .bos-catch-before p { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .bos-catch-new { display:flex; align-items:center; gap:10px; margin-block:16px -5px; font-size:var(--sys-text-sm); color:var(--sys-action-ink); font-weight:var(--sys-weight-strong); }
+  .bos-catch-new::before,.bos-catch-new::after { content:''; flex:1; block-size:1px; background:currentColor; opacity:.45; }
+  .bos-catch header,.bos-catch progress,.bos-catch footer { flex:none; }
+  .bos-catch footer { position:static; padding:0; margin:0; border:0; background:transparent; }
+  .bos-catch kbd { font:inherit; font-size:var(--sys-text-xs); border:1px solid currentColor; border-radius: var(--sys-radius-chip); min-inline-size:18px; line-height:18px; }
+  .bos-catch-state:empty { min-block-size:16px; }
+  .bos-catch-state { justify-content:center; min-block-size:48px; }
+  .bos-catch footer button { background:var(--sys-surface); flex:1; min-block-size:52px; font-size:var(--sys-text-sm); color:var(--sys-ink); }
+  .bos-catch footer button:last-child,.bos-catch form button { background:var(--sys-action); color:var(--sys-ink-on-action); }
+  .bos-catch-end { display:grid; place-content:center; justify-items:center; padding-block:14px; gap:14px; text-align:center; }
+  .bos-catch-picture { inline-size:min(48vw,28dvh,186px); aspect-ratio:2/3; }
+  @media (pointer:coarse), (max-width:560px) { .bos-catch kbd { display:none; } }
+  @media (max-width:560px) {
+    .bos-catch { margin-block-end:0; border-radius: var(--sys-radius-surface) var(--sys-radius-surface) 0 0; max-block-size:93dvh; padding-block-end:max(16px,env(safe-area-inset-bottom)); }
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    .bos-catch-deck > div:not([data-push]) { animation:catch-arrive 180ms var(--sys-ease-out); }
+    .bos-catch-deck > div[data-home] { transition:transform 180ms var(--sys-ease-out); }
+    @keyframes catch-arrive { from { transform:translateY(8px); } }
+  }
+}

@@ -1,0 +1,15 @@
+/* The app that runs behind, over the page of the open place, to the last dot of it: what it draws is all there is. */
+@layer app {
+  .ws-page > .ws-stay { grid-area: 1 / 1; position: relative; z-index: 1; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); min-inline-size: 0; min-block-size: 0; overflow: clip; border-radius: inherit; background: var(--bos-page, var(--sys-surface)); visibility: hidden; }
+  .ws-page > .ws-stay[data-shown] { visibility: visible; }
+  /* Both in the one place: laid out one after the other, our own page would stand below a page nobody sees. */
+  .ws-page:has(> .ws-stay) > .ws-main { grid-area: 1 / 1; }
+  .ws-page:has(> .ws-stay[data-shown]) > .ws-main { visibility: hidden; }
+  .ws-stay > * { grid-area: 1 / 1; min-inline-size: 0; }
+  .ws-stay > iframe { display: block; inline-size: 100%; block-size: calc(100% - var(--notch-clear, 0px)); margin-block-start: var(--notch-clear, 0px); border: 0; opacity: 0; }
+  /* What is typed there is that app's to keep in sight, as it does by itself. */
+  .ws-alone:has(.ws-stay[data-shown]) { --kb: 0px; }
+  .ws-stay > iframe[data-stands] { opacity: 1; }
+  .ws-stay-wait { display: grid; align-content: start; gap: 28px; padding: calc(var(--notch-clear, 0px) + 28px) 28px; }
+  @media (max-width: 860px) { .ws-page[data-beside] > .ws-stay[data-shown] { visibility: hidden; } .ws-page:has(> .ws-stay) > .ws-beside { grid-area: 1 / 1; } }
+}

@@ -1,0 +1,1436 @@
+{
+  "schemaVersion": "1.0.0",
+  "catalogId": "vn-retail-shop-137-matrix",
+  "syntheticShop": {
+    "name": "Cửa Hàng Mẫu Ánh Dương",
+    "slug": "shop-anh-duong",
+    "locale": "vi-VN",
+    "currency": "VND",
+    "timezone": "Asia/Ho_Chi_Minh"
+  },
+  "summary": {
+    "totalRows": 137,
+    "writtenRows": 120,
+    "clientOwnLayer45Rows": 17,
+    "unbuiltWorkspaceRows": 0
+  },
+  "groups": [
+    {
+      "id": "auth-roles-front-door",
+      "label": "Auth, Role Gating, One Front Door SSO, Training & Bounded History"
+    },
+    {
+      "id": "catalog-inventory",
+      "label": "Catalog, Protected SKU, AI Lookup, Colour Split, Custom Price & Buy-to-Sell"
+    },
+    {
+      "id": "sales-desk-checkout",
+      "label": "Sales Desk, Chat Orders, Discounts/Deposits, Sold Invoice Lock & Returns"
+    },
+    {
+      "id": "payments-vn-pack",
+      "label": "Payments & Vietnam Country Pack (VietQR, Carriers, Addresses, Tax, Pay Rules)"
+    },
+    {
+      "id": "purchasing-suppliers-recon",
+      "label": "Purchasing, Suppliers, Credits, Cash Book, Bank & Daily Reconciliation"
+    },
+    {
+      "id": "marketing-channels",
+      "label": "Inbox, Marketing, Adverts & Multi-Channel Operations"
+    },
+    {
+      "id": "external-portals-client-own",
+      "label": "External Portals & Client-Proprietary Layer 4/5 Capabilities"
+    }
+  ],
+  "rows": [
+    {
+      "id": "ROW-001",
+      "group": "auth-roles-front-door",
+      "title": "Owner one-click link sign-in via /api/door",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/home",
+      "browserCheckId": "auth-sign-in-home-vnd",
+      "unitTestRef": "bos/test/app-login.test.ts"
+    },
+    {
+      "id": "ROW-002",
+      "group": "auth-roles-front-door",
+      "title": "Vietnamese html[lang=vi] and Asia/Ho_Chi_Minh workspace boot",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/home",
+      "browserCheckId": "auth-sign-in-home-vnd",
+      "unitTestRef": "bos/test/workspace-vn-shop-journeys.test.ts"
+    },
+    {
+      "id": "ROW-003",
+      "group": "auth-roles-front-door",
+      "title": "Home dashboard live VND revenue summary",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/home",
+      "browserCheckId": "auth-sign-in-home-vnd",
+      "unitTestRef": "bos/test/workspace-vn-shop-journeys.test.ts"
+    },
+    {
+      "id": "ROW-004",
+      "group": "auth-roles-front-door",
+      "title": "Zero blank-frame hydration from sign-in to settled Home",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/home",
+      "browserCheckId": "auth-sign-in-home-vnd",
+      "unitTestRef": "bos/test/workspace-vn-shop-journeys.test.ts"
+    },
+    {
+      "id": "ROW-005",
+      "group": "auth-roles-front-door",
+      "title": "Staff directory renders Owner, Accountant, Seller, and Warehouse roles",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/people",
+      "browserCheckId": "auth-role-gating-seller-warehouse",
+      "unitTestRef": "bos/test/workspace-roles.test.ts"
+    },
+    {
+      "id": "ROW-006",
+      "group": "auth-roles-front-door",
+      "title": "Seller role strips product cost column from UI and /api/all payload",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/profit",
+      "browserCheckId": "auth-role-gating-seller-warehouse",
+      "unitTestRef": "bos/test/workspace-roles.test.ts"
+    },
+    {
+      "id": "ROW-007",
+      "group": "auth-roles-front-door",
+      "title": "Seller role hides COGS and gross profit figures on profit screen",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/profit",
+      "browserCheckId": "auth-role-gating-seller-warehouse",
+      "unitTestRef": "bos/test/workspace-profit.test.ts"
+    },
+    {
+      "id": "ROW-008",
+      "group": "auth-roles-front-door",
+      "title": "Seller role strips batch lot unit costs in /api/all response",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "/api/all",
+      "browserCheckId": "auth-role-gating-seller-warehouse",
+      "unitTestRef": "bos/test/big-masks-kept.test.ts"
+    },
+    {
+      "id": "ROW-009",
+      "group": "auth-roles-front-door",
+      "title": "Warehouse role hides supplier purchase cost while receiving stock",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/buying/colours",
+      "browserCheckId": "auth-role-gating-seller-warehouse",
+      "unitTestRef": "bos/test/workspace-roles.test.ts"
+    },
+    {
+      "id": "ROW-010",
+      "group": "auth-roles-front-door",
+      "title": "Seller role cannot approve new product proposals",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/orders/supplier",
+      "browserCheckId": "catalog-buy-to-sell-backorder",
+      "unitTestRef": "bos/test/workspace-sell-ahead-cost.test.ts"
+    },
+    {
+      "id": "ROW-011",
+      "group": "auth-roles-front-door",
+      "title": "Accountant role opens customer debt ledger and records transfer receipt",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/debts/c-hotel",
+      "browserCheckId": "auth-role-gating-seller-warehouse",
+      "unitTestRef": "bos/test/workspace-debts.test.ts"
+    },
+    {
+      "id": "ROW-012",
+      "group": "auth-roles-front-door",
+      "title": "One Front Door SSO handoff reaches companion app with single workspace sign-in",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "/api/own/counter/today",
+      "browserCheckId": "auth-one-front-door-sso",
+      "unitTestRef": "bos/test/workspace-front-door-sso.test.ts"
+    },
+    {
+      "id": "ROW-013",
+      "group": "auth-roles-front-door",
+      "title": "One Front Door strips workspace cookies and auth headers before upstream",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "/api/own/counter/today",
+      "browserCheckId": "auth-one-front-door-sso",
+      "unitTestRef": "bos/test/workspace-front-door-sso.test.ts"
+    },
+    {
+      "id": "ROW-014",
+      "group": "auth-roles-front-door",
+      "title": "One Front Door propagates staff role change on next companion request",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "/api/own/counter/today",
+      "browserCheckId": "auth-one-front-door-sso",
+      "unitTestRef": "bos/test/workspace-front-door-sso.test.ts"
+    },
+    {
+      "id": "ROW-015",
+      "group": "auth-roles-front-door",
+      "title": "One Front Door rejects companion requests immediately after workspace sign-out",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "/api/door/leave",
+      "browserCheckId": "auth-one-front-door-sso",
+      "unitTestRef": "bos/test/workspace-front-door-sso.test.ts"
+    },
+    {
+      "id": "ROW-016",
+      "group": "auth-roles-front-door",
+      "title": "Staff Training Library linked inside People menu at phone and desktop widths",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/training",
+      "browserCheckId": "staff-training-library-nav",
+      "unitTestRef": "bos/test/workspace-vn-gating-and-training-nav.test.ts"
+    },
+    {
+      "id": "ROW-017",
+      "group": "auth-roles-front-door",
+      "title": "Staff Training Library route renders heading and opens New Track form",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/training",
+      "browserCheckId": "staff-training-library-nav",
+      "unitTestRef": "bos/test/workspace-training-library.test.ts"
+    },
+    {
+      "id": "ROW-018",
+      "group": "auth-roles-front-door",
+      "title": "Bounded /api/then day-history endpoint serves scoped window and rejects bogus kind",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "/api/then",
+      "browserCheckId": "history-then-bounded",
+      "unitTestRef": "bos/test/workspace-then.test.ts"
+    },
+    {
+      "id": "ROW-019",
+      "group": "auth-roles-front-door",
+      "title": "Interactive /then history scrubber opens from #/story and returns cleanly to live view",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/story",
+      "browserCheckId": "history-then-bounded",
+      "unitTestRef": "bos/test/workspace-then.test.ts"
+    },
+    {
+      "id": "ROW-020",
+      "group": "auth-roles-front-door",
+      "title": "Mobile 390px bottom tab bar, Ask drawer, and More drawer with zero horizontal overflow",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/home",
+      "browserCheckId": "mobile-390-tabs-and-overflow-gate",
+      "unitTestRef": "bos/test/workspace-vn-shop-journeys.test.ts"
+    },
+    {
+      "id": "ROW-021",
+      "group": "auth-roles-front-door",
+      "title": "Atomic staff offboarding denies active pass and session immediately",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "/api/own/counter/today",
+      "browserCheckId": "auth-staff-offboarding-revoke",
+      "unitTestRef": "bos/test/workspace-front-door-sso.test.ts"
+    },
+    {
+      "id": "ROW-022",
+      "group": "auth-roles-front-door",
+      "title": "Disk-backed server pagination and concurrent save latency guard",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "/api/k/order",
+      "browserCheckId": "scale-pagination-concurrent-save",
+      "unitTestRef": "bos/test/big-nobody-waits.test.ts"
+    },
+    {
+      "id": "ROW-023",
+      "group": "catalog-inventory",
+      "title": "Goods catalog renders Vietnamese product titles, stock levels, and VND prices",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/goods",
+      "browserCheckId": "catalog-sku-search-notranslate",
+      "unitTestRef": "bos/test/workspace-vn-shop-journeys.test.ts"
+    },
+    {
+      "id": "ROW-024",
+      "group": "catalog-inventory",
+      "title": "Exact barcode and SKU filter narrows catalog table to matching product",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/goods",
+      "browserCheckId": "catalog-sku-search-notranslate",
+      "unitTestRef": "bos/test/workspace-vn-shop-journeys.test.ts"
+    },
+    {
+      "id": "ROW-025",
+      "group": "catalog-inventory",
+      "title": "SKU, supplier code, and invoice numbers protected via .notranslate[translate=no]",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/orders",
+      "browserCheckId": "catalog-sku-search-notranslate",
+      "unitTestRef": "bos/test/workspace-shop-sales.test.ts"
+    },
+    {
+      "id": "ROW-026",
+      "group": "catalog-inventory",
+      "title": "AI read-only sku lookup tool returns exact NFC-normalized code match",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "tool:sku",
+      "browserCheckId": "catalog-ai-sku-lookup",
+      "unitTestRef": "bos/test/workspace-shop-sales.test.ts"
+    },
+    {
+      "id": "ROW-027",
+      "group": "catalog-inventory",
+      "title": "AI sku lookup ranks exact over partial and bounds ambiguous responses",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "tool:sku",
+      "browserCheckId": "catalog-ai-sku-lookup",
+      "unitTestRef": "bos/test/workspace-shop-sales.test.ts"
+    },
+    {
+      "id": "ROW-028",
+      "group": "catalog-inventory",
+      "title": "AI sku lookup never leaks hidden purchase cost to non-owner callers",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "tool:sku",
+      "browserCheckId": "catalog-ai-sku-lookup",
+      "unitTestRef": "bos/test/workspace-shop-sales.test.ts"
+    },
+    {
+      "id": "ROW-029",
+      "group": "catalog-inventory",
+      "title": "Custom price tier column (dealer price) defined on products table",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/orders",
+      "browserCheckId": "catalog-custom-price-column",
+      "unitTestRef": "bos/test/workspace-shop-sales.test.ts"
+    },
+    {
+      "id": "ROW-030",
+      "group": "catalog-inventory",
+      "title": "One-click custom price tier applies exact integer VND price on invoice line",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/orders",
+      "browserCheckId": "catalog-custom-price-column",
+      "unitTestRef": "bos/test/workspace-shop-sales.test.ts"
+    },
+    {
+      "id": "ROW-031",
+      "group": "catalog-inventory",
+      "title": "Supplier colour split lines render supplierCode and colour in .notranslate",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/buying/colours",
+      "browserCheckId": "catalog-supplier-colour-split",
+      "unitTestRef": "bos/test/workspace-shop-sales.test.ts"
+    },
+    {
+      "id": "ROW-032",
+      "group": "catalog-inventory",
+      "title": "Receiving split colour PO creates separate warehouse batch lots per colour",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/buying/colours",
+      "browserCheckId": "catalog-supplier-colour-split",
+      "unitTestRef": "bos/test/workspace-vn-shop-journeys.test.ts"
+    },
+    {
+      "id": "ROW-033",
+      "group": "catalog-inventory",
+      "title": "Buy-to-sell backorder screen sells zero-stock item sourced from supplier",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/orders/supplier",
+      "browserCheckId": "catalog-buy-to-sell-backorder",
+      "unitTestRef": "bos/test/workspace-sell-ahead-cost.test.ts"
+    },
+    {
+      "id": "ROW-034",
+      "group": "catalog-inventory",
+      "title": "Buy-to-sell refuses order priced below supplier cost without saving",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/orders/supplier",
+      "browserCheckId": "catalog-buy-to-sell-backorder",
+      "unitTestRef": "bos/test/workspace-sell-ahead-cost.test.ts"
+    },
+    {
+      "id": "ROW-035",
+      "group": "catalog-inventory",
+      "title": "Buy-to-sell persists customer order and linked supplier draft PO atomically",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/orders/supplier",
+      "browserCheckId": "catalog-buy-to-sell-backorder",
+      "unitTestRef": "bos/test/workspace-sell-ahead-cost.test.ts"
+    },
+    {
+      "id": "ROW-036",
+      "group": "catalog-inventory",
+      "title": "Seller proposes unknown new product inline on buy-to-sell order",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/orders/supplier",
+      "browserCheckId": "catalog-buy-to-sell-backorder",
+      "unitTestRef": "bos/test/workspace-sell-ahead-cost.test.ts"
+    },
+    {
+      "id": "ROW-037",
+      "group": "catalog-inventory",
+      "title": "Owner approves pending product proposal into catalog and binds order/PO",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/orders/supplier",
+      "browserCheckId": "catalog-buy-to-sell-backorder",
+      "unitTestRef": "bos/test/workspace-sell-ahead-cost.test.ts"
+    },
+    {
+      "id": "ROW-038",
+      "group": "catalog-inventory",
+      "title": "Order handover records stock-out trip and decrements shelf balance",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/orders",
+      "browserCheckId": "sales-quote-edit-einvoice-lock-credit",
+      "unitTestRef": "bos/test/workspace-stock.test.ts"
+    },
+    {
+      "id": "ROW-039",
+      "group": "catalog-inventory",
+      "title": "Customer return records stock-in trip and restores shelf inventory",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/orders/ord-tuan-1/return",
+      "browserCheckId": "sales-return-restock-debt-update",
+      "unitTestRef": "bos/test/workspace-stock.test.ts"
+    },
+    {
+      "id": "ROW-040",
+      "group": "catalog-inventory",
+      "title": "Multi-warehouse bin and location stock ledger",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/stock/bins",
+      "browserCheckId": "stock-warehouse-bins-ledger",
+      "unitTestRef": "bos/test/workspace-stock-bins.test.ts"
+    },
+    {
+      "id": "ROW-041",
+      "group": "catalog-inventory",
+      "title": "FIFO lot costing and sell-ahead purchase cost backfill",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/profit",
+      "browserCheckId": "stock-fifo-sell-ahead-profit",
+      "unitTestRef": "bos/test/workspace-sell-ahead-cost.test.ts"
+    },
+    {
+      "id": "ROW-042",
+      "group": "catalog-inventory",
+      "title": "Physical stock count sheet import and discrepancy approval",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/stock/count",
+      "browserCheckId": "stock-physical-count-sheet",
+      "unitTestRef": "bos/test/workspace-stock.test.ts"
+    },
+    {
+      "id": "ROW-043",
+      "group": "catalog-inventory",
+      "title": "Low-stock reorder threshold shelf view",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/tables/products",
+      "browserCheckId": "stock-low-reorder-shelf",
+      "unitTestRef": "bos/test/workspace-stock.test.ts"
+    },
+    {
+      "id": "ROW-044",
+      "group": "catalog-inventory",
+      "title": "Landed-cost freight and customs allocation across import lots",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/buying/shipments",
+      "browserCheckId": "buying-landed-cost-shipments",
+      "unitTestRef": "bos/test/workspace-landed.test.ts"
+    },
+    {
+      "id": "ROW-045",
+      "group": "catalog-inventory",
+      "title": "SQLite disk-backed catalog full-text search at large SKU counts",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/goods",
+      "browserCheckId": "catalog-fts-search",
+      "unitTestRef": "bos/test/big-tables-on-disk.test.ts"
+    },
+    {
+      "id": "ROW-046",
+      "group": "catalog-inventory",
+      "title": "Shop inventory, order, and landed-cost domain invariant rules",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "/api/changes",
+      "browserCheckId": "shop-rules-live-invariants",
+      "unitTestRef": "bos/test/workspace-shop-rules-port.test.ts"
+    },
+    {
+      "id": "ROW-047",
+      "group": "sales-desk-checkout",
+      "title": "Customer directory lookup by Vietnamese mobile phone number",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/customers",
+      "browserCheckId": "sales-customer-lookup",
+      "unitTestRef": "bos/test/workspace-customers.test.ts"
+    },
+    {
+      "id": "ROW-048",
+      "group": "sales-desk-checkout",
+      "title": "Customer profile detail page loads order and balance history",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/customers/c-tuan",
+      "browserCheckId": "sales-customer-lookup",
+      "unitTestRef": "bos/test/workspace-customers.test.ts"
+    },
+    {
+      "id": "ROW-049",
+      "group": "sales-desk-checkout",
+      "title": "Chat-to-order extracts Vietnamese phone, delivery address, and SKU lines",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/orders/chat/th-hoa-1",
+      "browserCheckId": "sales-chat-order-discount-deposit",
+      "unitTestRef": "bos/test/workspace-orders.test.ts"
+    },
+    {
+      "id": "ROW-050",
+      "group": "sales-desk-checkout",
+      "title": "Order discount with mandatory reason persisted to SQLite",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/orders/chat/th-hoa-1",
+      "browserCheckId": "sales-chat-order-discount-deposit",
+      "unitTestRef": "bos/test/workspace-orders.test.ts"
+    },
+    {
+      "id": "ROW-051",
+      "group": "sales-desk-checkout",
+      "title": "Split payment and bank transfer deposit saved at order creation",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/orders/chat/th-hoa-1",
+      "browserCheckId": "sales-chat-order-discount-deposit",
+      "unitTestRef": "bos/test/workspace-orders.test.ts"
+    },
+    {
+      "id": "ROW-052",
+      "group": "sales-desk-checkout",
+      "title": "Integer VND order totals prevent fractional currency rounding drift",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/orders/chat/th-hoa-1",
+      "browserCheckId": "sales-chat-order-discount-deposit",
+      "unitTestRef": "bos/test/workspace-shop-sales.test.ts"
+    },
+    {
+      "id": "ROW-053",
+      "group": "sales-desk-checkout",
+      "title": "POS Till desk renders product grid with integer VND prices",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/till",
+      "browserCheckId": "sales-till-pos-checkout",
+      "unitTestRef": "bos/test/workspace-till.test.ts"
+    },
+    {
+      "id": "ROW-054",
+      "group": "sales-desk-checkout",
+      "title": "POS Till adds item to active basket and updates VND total",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/till",
+      "browserCheckId": "sales-till-pos-checkout",
+      "unitTestRef": "bos/test/workspace-till.test.ts"
+    },
+    {
+      "id": "ROW-055",
+      "group": "sales-desk-checkout",
+      "title": "POS Till cash drawer screen displays open shift float and controls",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/till/drawer",
+      "browserCheckId": "sales-till-pos-checkout",
+      "unitTestRef": "bos/test/workspace-till.test.ts"
+    },
+    {
+      "id": "ROW-056",
+      "group": "sales-desk-checkout",
+      "title": "Create customer quote directly from chat conversation",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/orders/chat/th-hoa-1",
+      "browserCheckId": "sales-quote-edit-einvoice-lock-credit",
+      "unitTestRef": "bos/test/workspace-vn-shop-journeys.test.ts"
+    },
+    {
+      "id": "ROW-057",
+      "group": "sales-desk-checkout",
+      "title": "Promote quote through sent and confirmed order states",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/orders",
+      "browserCheckId": "sales-quote-edit-einvoice-lock-credit",
+      "unitTestRef": "bos/test/workspace-vn-shop-journeys.test.ts"
+    },
+    {
+      "id": "ROW-058",
+      "group": "sales-desk-checkout",
+      "title": "Progress order through ready and delivered handover states",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/orders",
+      "browserCheckId": "sales-quote-edit-einvoice-lock-credit",
+      "unitTestRef": "bos/test/workspace-vn-shop-journeys.test.ts"
+    },
+    {
+      "id": "ROW-059",
+      "group": "sales-desk-checkout",
+      "title": "Edit sold invoice freely before e-invoice issuance",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/orders",
+      "browserCheckId": "sales-quote-edit-einvoice-lock-credit",
+      "unitTestRef": "bos/test/workspace-shop-sales.test.ts"
+    },
+    {
+      "id": "ROW-060",
+      "group": "sales-desk-checkout",
+      "title": "Record issued e-invoice serial number and lock sold invoice",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/orders",
+      "browserCheckId": "sales-quote-edit-einvoice-lock-credit",
+      "unitTestRef": "bos/test/workspace-shop-sales.test.ts"
+    },
+    {
+      "id": "ROW-061",
+      "group": "sales-desk-checkout",
+      "title": "Issued e-invoice code rendered inside .notranslate[translate=no]",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/orders",
+      "browserCheckId": "sales-quote-edit-einvoice-lock-credit",
+      "unitTestRef": "bos/test/workspace-vn-shop-journeys.test.ts"
+    },
+    {
+      "id": "ROW-062",
+      "group": "sales-desk-checkout",
+      "title": "Sold-invoice edit button hidden permanently after e-invoice lock",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/orders",
+      "browserCheckId": "sales-quote-edit-einvoice-lock-credit",
+      "unitTestRef": "bos/test/workspace-vn-shop-journeys.test.ts"
+    },
+    {
+      "id": "ROW-063",
+      "group": "sales-desk-checkout",
+      "title": "Server rejects direct /api/changes price edit (403) after e-invoice lock",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "/api/changes",
+      "browserCheckId": "sales-quote-edit-einvoice-lock-credit",
+      "unitTestRef": "bos/test/workspace-vn-shop-journeys.test.ts"
+    },
+    {
+      "id": "ROW-064",
+      "group": "sales-desk-checkout",
+      "title": "Append-only correction and customer credit note succeeds on locked invoice",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/orders",
+      "browserCheckId": "sales-quote-edit-einvoice-lock-credit",
+      "unitTestRef": "bos/test/workspace-shop-sales.test.ts"
+    },
+    {
+      "id": "ROW-065",
+      "group": "sales-desk-checkout",
+      "title": "Collect transfer payment on confirmed order via #/orders/<id>/pay",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/orders",
+      "browserCheckId": "sales-quote-edit-einvoice-lock-credit",
+      "unitTestRef": "bos/test/workspace-vn-shop-journeys.test.ts"
+    },
+    {
+      "id": "ROW-066",
+      "group": "sales-desk-checkout",
+      "title": "Record item return with reason via #/orders/<id>/return",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/orders/ord-tuan-1/return",
+      "browserCheckId": "sales-return-restock-debt-update",
+      "unitTestRef": "bos/test/workspace-orders.test.ts"
+    },
+    {
+      "id": "ROW-067",
+      "group": "sales-desk-checkout",
+      "title": "Customer return immediately recalculates open receivable balance",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/debts/c-tuan",
+      "browserCheckId": "sales-return-restock-debt-update",
+      "unitTestRef": "bos/test/workspace-debts.test.ts"
+    },
+    {
+      "id": "ROW-068",
+      "group": "sales-desk-checkout",
+      "title": "Public online storefront catalog, cart, and order intake",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "/s/",
+      "browserCheckId": "webshop-storefront-cart-checkout",
+      "unitTestRef": "bos/test/workspace-webshop.test.ts"
+    },
+    {
+      "id": "ROW-069",
+      "group": "sales-desk-checkout",
+      "title": "Customer self-service online returns and exchange workflow",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "/k",
+      "browserCheckId": "webshop-customer-portal-returns",
+      "unitTestRef": "bos/test/workspace-online-exchanges.test.ts"
+    },
+    {
+      "id": "ROW-070",
+      "group": "sales-desk-checkout",
+      "title": "Barcode scale parsing and counter receipt layout rules",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/till",
+      "browserCheckId": "till-barcode-and-receipt-layout",
+      "unitTestRef": "bos/test/workspace-till.test.ts"
+    },
+    {
+      "id": "ROW-071",
+      "group": "payments-vn-pack",
+      "title": "Vietnam country pack activates automatically for VND workspace",
+      "layer": "country-pack-vn",
+      "written": true,
+      "route": "/api/hello",
+      "browserCheckId": "auth-sign-in-home-vnd",
+      "unitTestRef": "bos/test/workspace-vn-gating-and-training-nav.test.ts"
+    },
+    {
+      "id": "ROW-072",
+      "group": "payments-vn-pack",
+      "title": "Vietnam country pack stays inactive for non-VN currency workspace",
+      "layer": "country-pack-vn",
+      "written": true,
+      "route": "/api/hello",
+      "browserCheckId": "vn-pack-non-vn-control",
+      "unitTestRef": "bos/test/workspace-vn-gating-and-training-nav.test.ts"
+    },
+    {
+      "id": "ROW-073",
+      "group": "payments-vn-pack",
+      "title": "VietQR invoice transfer QR SVG renders with reference and exact VND amount",
+      "layer": "country-pack-vn",
+      "written": true,
+      "route": "#/money/qr",
+      "browserCheckId": "vn-pack-vietqr-transfer",
+      "unitTestRef": "bos/test/workspace-vn-shop-journeys.test.ts"
+    },
+    {
+      "id": "ROW-074",
+      "group": "payments-vn-pack",
+      "title": "Confirming VietQR bank transfer marks invoice paid and writes transfer payment",
+      "layer": "country-pack-vn",
+      "written": true,
+      "route": "#/money/qr",
+      "browserCheckId": "vn-pack-vietqr-transfer",
+      "unitTestRef": "bos/test/workspace-vn-shop-journeys.test.ts"
+    },
+    {
+      "id": "ROW-075",
+      "group": "payments-vn-pack",
+      "title": "VietQR payment card hidden on non-VN currency workspace",
+      "layer": "country-pack-vn",
+      "written": true,
+      "route": "#/money/qr",
+      "browserCheckId": "vn-pack-non-vn-control",
+      "unitTestRef": "bos/test/workspace-vn-gating-and-training-nav.test.ts"
+    },
+    {
+      "id": "ROW-076",
+      "group": "payments-vn-pack",
+      "title": "Vietnam shipping carriers (GHTK, Viettel Post) shown on delivery dispatch form",
+      "layer": "country-pack-vn",
+      "written": true,
+      "route": "#/deliver/make/ship",
+      "browserCheckId": "vn-pack-carriers-addresses",
+      "unitTestRef": "bos/test/workspace-vn-gating-and-training-nav.test.ts"
+    },
+    {
+      "id": "ROW-077",
+      "group": "payments-vn-pack",
+      "title": "Vietnam shipping carriers hidden on non-VN currency workspace",
+      "layer": "country-pack-vn",
+      "written": true,
+      "route": "#/deliver/make/ship",
+      "browserCheckId": "vn-pack-non-vn-control",
+      "unitTestRef": "bos/test/workspace-vn-gating-and-training-nav.test.ts"
+    },
+    {
+      "id": "ROW-078",
+      "group": "payments-vn-pack",
+      "title": "Vietnam address picker populates normalized province and city string",
+      "layer": "country-pack-vn",
+      "written": true,
+      "route": "#/deliver/make/ship",
+      "browserCheckId": "vn-pack-carriers-addresses",
+      "unitTestRef": "bos/test/workspace-vn-shop-journeys.test.ts"
+    },
+    {
+      "id": "ROW-079",
+      "group": "payments-vn-pack",
+      "title": "Vietnam address picker hidden on non-VN currency workspace",
+      "layer": "country-pack-vn",
+      "written": true,
+      "route": "#/deliver/make/ship",
+      "browserCheckId": "vn-pack-non-vn-control",
+      "unitTestRef": "bos/test/workspace-vn-gating-and-training-nav.test.ts"
+    },
+    {
+      "id": "ROW-080",
+      "group": "payments-vn-pack",
+      "title": "Vietnam tax number field saves on letterhead settings (#/settings/papers)",
+      "layer": "country-pack-vn",
+      "written": true,
+      "route": "#/settings/papers",
+      "browserCheckId": "vn-pack-tax-id-and-gating",
+      "unitTestRef": "bos/test/workspace-vn-gating-and-training-nav.test.ts"
+    },
+    {
+      "id": "ROW-081",
+      "group": "payments-vn-pack",
+      "title": "Vietnam tax number field and company lookup hidden on non-VN workspace",
+      "layer": "country-pack-vn",
+      "written": true,
+      "route": "#/settings/papers",
+      "browserCheckId": "vn-pack-non-vn-control",
+      "unitTestRef": "bos/test/workspace-vn-gating-and-training-nav.test.ts"
+    },
+    {
+      "id": "ROW-082",
+      "group": "payments-vn-pack",
+      "title": "Vietnam statutory pay rules (41/2024/QH15) shown with accountant approval gate on #/pay",
+      "layer": "country-pack-vn",
+      "written": true,
+      "route": "#/pay",
+      "browserCheckId": "vn-pack-payroll-rules",
+      "unitTestRef": "bos/test/workspace-vn-gating-and-training-nav.test.ts"
+    },
+    {
+      "id": "ROW-083",
+      "group": "payments-vn-pack",
+      "title": "Live external T-VAN e-invoice issuance API integration",
+      "layer": "country-pack-vn",
+      "written": true,
+      "route": null,
+      "browserCheckId": null,
+      "unitTestRef": "bos/test/vn-einvoice.test.ts"
+    },
+    {
+      "id": "ROW-084",
+      "group": "payments-vn-pack",
+      "title": "Live external VN enterprise tax registry verification in production",
+      "layer": "country-pack-vn",
+      "written": true,
+      "route": null,
+      "browserCheckId": null,
+      "unitTestRef": "bos/test/vn-einvoice.test.ts"
+    },
+    {
+      "id": "ROW-085",
+      "group": "purchasing-suppliers-recon",
+      "title": "Mark draft purchase order as placed with supplier",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/buying/colours",
+      "browserCheckId": "catalog-supplier-colour-split",
+      "unitTestRef": "bos/test/workspace-buying.test.ts"
+    },
+    {
+      "id": "ROW-086",
+      "group": "purchasing-suppliers-recon",
+      "title": "Receive placed purchase order into warehouse stock",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/buying/colours",
+      "browserCheckId": "catalog-supplier-colour-split",
+      "unitTestRef": "bos/test/workspace-buying.test.ts"
+    },
+    {
+      "id": "ROW-087",
+      "group": "purchasing-suppliers-recon",
+      "title": "Supplier catalogue and multi-supplier price comparison board (#/supply)",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/supply",
+      "browserCheckId": "purchasing-suppliers-credits",
+      "unitTestRef": "bos/test/workspace-supply.test.ts"
+    },
+    {
+      "id": "ROW-088",
+      "group": "purchasing-suppliers-recon",
+      "title": "Procurement queue (#/buying/order) displays items to order",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/buying/order",
+      "browserCheckId": "purchasing-suppliers-credits",
+      "unitTestRef": "bos/test/workspace-buying.test.ts"
+    },
+    {
+      "id": "ROW-089",
+      "group": "purchasing-suppliers-recon",
+      "title": "Create supplier credit note on #/buying/credits",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/buying/credits",
+      "browserCheckId": "purchasing-suppliers-credits",
+      "unitTestRef": "bos/test/workspace-supplier-credits.test.ts"
+    },
+    {
+      "id": "ROW-090",
+      "group": "purchasing-suppliers-recon",
+      "title": "Offset supplier credit note against oldest open purchase payable",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/buying/credits",
+      "browserCheckId": "purchasing-suppliers-credits",
+      "unitTestRef": "bos/test/workspace-supplier-credits.test.ts"
+    },
+    {
+      "id": "ROW-091",
+      "group": "purchasing-suppliers-recon",
+      "title": "Bank reconciliation suggests matching unpaid customer invoice",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/money/bank",
+      "browserCheckId": "finance-cashbook-bank-daily-recon",
+      "unitTestRef": "bos/test/workspace-bank.test.ts"
+    },
+    {
+      "id": "ROW-092",
+      "group": "purchasing-suppliers-recon",
+      "title": "Confirming bank match books exact integer VND transfer payment",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/money/bank",
+      "browserCheckId": "finance-cashbook-bank-daily-recon",
+      "unitTestRef": "bos/test/workspace-bank.test.ts"
+    },
+    {
+      "id": "ROW-093",
+      "group": "purchasing-suppliers-recon",
+      "title": "Cash book (#/cash) renders money ledger and supplier payable tab",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/cash",
+      "browserCheckId": "finance-cashbook-bank-daily-recon",
+      "unitTestRef": "bos/test/workspace-profit-cash-plan.test.ts"
+    },
+    {
+      "id": "ROW-094",
+      "group": "purchasing-suppliers-recon",
+      "title": "Daily check-in and reconciliation view (#/daily) loads without errors",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/daily",
+      "browserCheckId": "finance-cashbook-bank-daily-recon",
+      "unitTestRef": "bos/test/workspace-daily.test.ts"
+    },
+    {
+      "id": "ROW-095",
+      "group": "purchasing-suppliers-recon",
+      "title": "Customer debts overview (#/debts) totals all unpaid balances",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/debts",
+      "browserCheckId": "finance-cashbook-bank-daily-recon",
+      "unitTestRef": "bos/test/workspace-debts.test.ts"
+    },
+    {
+      "id": "ROW-096",
+      "group": "purchasing-suppliers-recon",
+      "title": "Owner sales breakdown by channel (#/profit/sales/channel)",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/profit/sales/channel",
+      "browserCheckId": "finance-cashbook-bank-daily-recon",
+      "unitTestRef": "bos/test/workspace-profit.test.ts"
+    },
+    {
+      "id": "ROW-097",
+      "group": "purchasing-suppliers-recon",
+      "title": "Owner sales breakdown by seller (#/profit/sales/seller)",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/profit/sales/seller",
+      "browserCheckId": "finance-cashbook-bank-daily-recon",
+      "unitTestRef": "bos/test/workspace-profit.test.ts"
+    },
+    {
+      "id": "ROW-098",
+      "group": "purchasing-suppliers-recon",
+      "title": "Owner gross profit and COGS summary (#/profit)",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/profit",
+      "browserCheckId": "finance-cashbook-bank-daily-recon",
+      "unitTestRef": "bos/test/workspace-profit.test.ts"
+    },
+    {
+      "id": "ROW-099",
+      "group": "purchasing-suppliers-recon",
+      "title": "Customer payment promise scheduling and audited cancellation",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/debts",
+      "browserCheckId": "debts-payment-promise-cancel",
+      "unitTestRef": "bos/test/workspace-debts.test.ts"
+    },
+    {
+      "id": "ROW-100",
+      "group": "purchasing-suppliers-recon",
+      "title": "Supplier payment proposal and multi-bill payout run",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/cash/pay",
+      "browserCheckId": "cash-supplier-payout-run",
+      "unitTestRef": "bos/test/workspace-buying.test.ts"
+    },
+    {
+      "id": "ROW-101",
+      "group": "purchasing-suppliers-recon",
+      "title": "Supplier CSV price-sheet bulk import with full undo",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/supply/sources",
+      "browserCheckId": "supply-csv-import-undo",
+      "unitTestRef": "bos/test/workspace-supply.test.ts"
+    },
+    {
+      "id": "ROW-102",
+      "group": "purchasing-suppliers-recon",
+      "title": "Cash-flow forecast and profit margin planning",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/profit/ahead",
+      "browserCheckId": "profit-cashflow-margin-plan",
+      "unitTestRef": "bos/test/workspace-profit-cash-plan.test.ts"
+    },
+    {
+      "id": "ROW-103",
+      "group": "purchasing-suppliers-recon",
+      "title": "Bank statement CSV upload and multi-account reconciliation",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/money/bank/in",
+      "browserCheckId": "bank-csv-upload-multi-account",
+      "unitTestRef": "bos/test/workspace-bank.test.ts"
+    },
+    {
+      "id": "ROW-104",
+      "group": "purchasing-suppliers-recon",
+      "title": "Printable Vietnamese invoice, delivery note, and receipt templates",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/print",
+      "browserCheckId": "print-vn-invoice-delivery-receipt",
+      "unitTestRef": "bos/test/workspace-print.test.ts"
+    },
+    {
+      "id": "ROW-105",
+      "group": "purchasing-suppliers-recon",
+      "title": "Live Vietnamese bank API statement feed ingestion",
+      "layer": "country-pack-vn",
+      "written": true,
+      "route": "#/money/bank/feed",
+      "browserCheckId": null,
+      "unitTestRef": "bos/test/bank-feed-hardening.test.ts"
+    },
+    {
+      "id": "ROW-106",
+      "group": "purchasing-suppliers-recon",
+      "title": "Automated daily side-by-side shadow sync and parity diff against legacy shop app",
+      "layer": "workspace-core",
+      "written": true,
+      "route": null,
+      "browserCheckId": null,
+      "unitTestRef": "bos/test/shadow-sync.test.ts"
+    },
+    {
+      "id": "ROW-107",
+      "group": "marketing-channels",
+      "title": "Unified customer inbox renders thread conversation and Create Order handoff",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/inbox/th-hoa-1",
+      "browserCheckId": "sales-chat-order-discount-deposit",
+      "unitTestRef": "bos/test/workspace-inbox.test.ts"
+    },
+    {
+      "id": "ROW-108",
+      "group": "marketing-channels",
+      "title": "Adverts campaign spend and ROAS ledger calculations",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/adverts",
+      "browserCheckId": "marketing-adverts-full-suite",
+      "unitTestRef": "bos/test/workspace-adverts-ledger.test.ts"
+    },
+    {
+      "id": "ROW-109",
+      "group": "marketing-channels",
+      "title": "Adverts campaign budget pacing and alerts",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/adverts",
+      "browserCheckId": "marketing-adverts-full-suite",
+      "unitTestRef": "bos/test/workspace-adverts-budget.test.ts"
+    },
+    {
+      "id": "ROW-110",
+      "group": "marketing-channels",
+      "title": "Adverts creative performance and fatigue scoring",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/adverts",
+      "browserCheckId": "marketing-adverts-full-suite",
+      "unitTestRef": "bos/test/workspace-adverts-creative.test.ts"
+    },
+    {
+      "id": "ROW-111",
+      "group": "marketing-channels",
+      "title": "Adverts file and CSV report import pipeline",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/adverts/data",
+      "browserCheckId": "marketing-adverts-full-suite",
+      "unitTestRef": "bos/test/workspace-adverts-import.test.ts"
+    },
+    {
+      "id": "ROW-112",
+      "group": "marketing-channels",
+      "title": "Product marketing copy workspace and spec checklist",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/words",
+      "browserCheckId": "marketing-product-copy-specs",
+      "unitTestRef": "bos/test/workspace-marketing.test.ts"
+    },
+    {
+      "id": "ROW-113",
+      "group": "marketing-channels",
+      "title": "Social post scheduling and approval queue",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/posts",
+      "browserCheckId": "marketing-social-posts-schedule",
+      "unitTestRef": "bos/test/workspace-marketing-yes.test.ts"
+    },
+    {
+      "id": "ROW-114",
+      "group": "marketing-channels",
+      "title": "Marketplace order CSV import normalization (Shopee, TikTok, Lazada)",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/deliver/read",
+      "browserCheckId": "deliver-marketplace-csv-import",
+      "unitTestRef": "bos/test/workspace-deliver.test.ts"
+    },
+    {
+      "id": "ROW-115",
+      "group": "marketing-channels",
+      "title": "Multi-channel storefront stall publishing and stock sync",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/shop",
+      "browserCheckId": "shop-multi-channel-stalls",
+      "unitTestRef": "bos/test/workspace-webshop-back.test.ts"
+    },
+    {
+      "id": "ROW-116",
+      "group": "marketing-channels",
+      "title": "Unified declarative business settings schema and printer validation",
+      "layer": "workspace-core",
+      "written": true,
+      "route": "#/settings",
+      "browserCheckId": null,
+      "unitTestRef": "bos/test/business-settings.test.ts"
+    },
+    {
+      "id": "ROW-117",
+      "group": "marketing-channels",
+      "title": "Live chat-inbox ad_id attribution join to settled retail invoices",
+      "layer": "workspace-core",
+      "written": true,
+      "route": null,
+      "browserCheckId": null,
+      "unitTestRef": "bos/test/ad-attribution.test.ts"
+    },
+    {
+      "id": "ROW-118",
+      "group": "marketing-channels",
+      "title": "Automated Meta, Google, and TikTok Ads live API daily ingestion",
+      "layer": "workspace-core",
+      "written": true,
+      "route": null,
+      "browserCheckId": null,
+      "unitTestRef": "bos/test/ad-attribution.test.ts"
+    },
+    {
+      "id": "ROW-119",
+      "group": "marketing-channels",
+      "title": "Marketing-vs-sales commission attribution window and returning-buyer split",
+      "layer": "workspace-core",
+      "written": true,
+      "route": null,
+      "browserCheckId": null,
+      "unitTestRef": "bos/test/ad-attribution.test.ts"
+    },
+    {
+      "id": "ROW-120",
+      "group": "marketing-channels",
+      "title": "Bidirectional live storefront and marketplace webhook inventory sync",
+      "layer": "workspace-core",
+      "written": true,
+      "route": null,
+      "browserCheckId": null,
+      "unitTestRef": "bos/test/storefront-webhooks.test.ts"
+    },
+    {
+      "id": "ROW-121",
+      "group": "external-portals-client-own",
+      "title": "Client-owned catalog enrichment pipeline (Layer 5 own/)",
+      "layer": "client-own-layer-4-5",
+      "written": false,
+      "route": null,
+      "browserCheckId": null,
+      "unitTestRef": null,
+      "gapReason": "client-proprietary-layer-4-5"
+    },
+    {
+      "id": "ROW-122",
+      "group": "external-portals-client-own",
+      "title": "Client-owned supplier inventory mirror (Layer 5 own/)",
+      "layer": "client-own-layer-4-5",
+      "written": false,
+      "route": null,
+      "browserCheckId": null,
+      "unitTestRef": null,
+      "gapReason": "client-proprietary-layer-4-5"
+    },
+    {
+      "id": "ROW-123",
+      "group": "external-portals-client-own",
+      "title": "Client-owned public storefront integration (Layer 5 own/)",
+      "layer": "client-own-layer-4-5",
+      "written": false,
+      "route": null,
+      "browserCheckId": null,
+      "unitTestRef": null,
+      "gapReason": "client-proprietary-layer-4-5"
+    },
+    {
+      "id": "ROW-124",
+      "group": "external-portals-client-own",
+      "title": "Client-owned competitor price tracker (Layer 5 own/)",
+      "layer": "client-own-layer-4-5",
+      "written": false,
+      "route": null,
+      "browserCheckId": null,
+      "unitTestRef": null,
+      "gapReason": "client-proprietary-layer-4-5"
+    },
+    {
+      "id": "ROW-125",
+      "group": "external-portals-client-own",
+      "title": "Client-owned content pillar workflow (Layer 5 own/)",
+      "layer": "client-own-layer-4-5",
+      "written": false,
+      "route": null,
+      "browserCheckId": null,
+      "unitTestRef": null,
+      "gapReason": "client-proprietary-layer-4-5"
+    },
+    {
+      "id": "ROW-126",
+      "group": "external-portals-client-own",
+      "title": "Client-owned voice review studio (Layer 5 own/)",
+      "layer": "client-own-layer-4-5",
+      "written": false,
+      "route": null,
+      "browserCheckId": null,
+      "unitTestRef": null,
+      "gapReason": "client-proprietary-layer-4-5"
+    },
+    {
+      "id": "ROW-127",
+      "group": "external-portals-client-own",
+      "title": "Client-owned bespoke marketing workflows (Layer 5 own/)",
+      "layer": "client-own-layer-4-5",
+      "written": false,
+      "route": null,
+      "browserCheckId": null,
+      "unitTestRef": null,
+      "gapReason": "client-proprietary-layer-4-5"
+    },
+    {
+      "id": "ROW-128",
+      "group": "external-portals-client-own",
+      "title": "Client-owned SKU coding scheme generator (Layer 5 own/)",
+      "layer": "client-own-layer-4-5",
+      "written": false,
+      "route": null,
+      "browserCheckId": null,
+      "unitTestRef": null,
+      "gapReason": "client-proprietary-layer-4-5"
+    },
+    {
+      "id": "ROW-129",
+      "group": "external-portals-client-own",
+      "title": "Client-owned product launch orchestration (Layer 5 own/)",
+      "layer": "client-own-layer-4-5",
+      "written": false,
+      "route": null,
+      "browserCheckId": null,
+      "unitTestRef": null,
+      "gapReason": "client-proprietary-layer-4-5"
+    },
+    {
+      "id": "ROW-130",
+      "group": "external-portals-client-own",
+      "title": "Client-owned wholesale community deal workflow (Layer 5 own/)",
+      "layer": "client-own-layer-4-5",
+      "written": false,
+      "route": null,
+      "browserCheckId": null,
+      "unitTestRef": null,
+      "gapReason": "client-proprietary-layer-4-5"
+    },
+    {
+      "id": "ROW-131",
+      "group": "external-portals-client-own",
+      "title": "Client-owned consumer read-only mobile / mini-app API (Layer 5 own/)",
+      "layer": "client-own-layer-4-5",
+      "written": false,
+      "route": null,
+      "browserCheckId": null,
+      "unitTestRef": null,
+      "gapReason": "client-proprietary-layer-4-5"
+    },
+    {
+      "id": "ROW-132",
+      "group": "external-portals-client-own",
+      "title": "Client-owned external workspace chat bridge (Layer 5 own/)",
+      "layer": "client-own-layer-4-5",
+      "written": false,
+      "route": null,
+      "browserCheckId": null,
+      "unitTestRef": null,
+      "gapReason": "client-proprietary-layer-4-5"
+    },
+    {
+      "id": "ROW-133",
+      "group": "external-portals-client-own",
+      "title": "Client-owned legacy ERP sync adapter (Layer 5 own/)",
+      "layer": "client-own-layer-4-5",
+      "written": false,
+      "route": null,
+      "browserCheckId": null,
+      "unitTestRef": null,
+      "gapReason": "client-proprietary-layer-4-5"
+    },
+    {
+      "id": "ROW-134",
+      "group": "external-portals-client-own",
+      "title": "External token-gated dealer tier portal (Layer 4/5)",
+      "layer": "client-own-layer-4-5",
+      "written": false,
+      "route": null,
+      "browserCheckId": null,
+      "unitTestRef": null,
+      "gapReason": "client-proprietary-layer-4-5"
+    },
+    {
+      "id": "ROW-135",
+      "group": "external-portals-client-own",
+      "title": "External collaborator referral portal (Layer 4/5)",
+      "layer": "client-own-layer-4-5",
+      "written": false,
+      "route": null,
+      "browserCheckId": null,
+      "unitTestRef": null,
+      "gapReason": "client-proprietary-layer-4-5"
+    },
+    {
+      "id": "ROW-136",
+      "group": "external-portals-client-own",
+      "title": "Client-owned VIP membership tier reset policy (Layer 5 own/)",
+      "layer": "client-own-layer-4-5",
+      "written": false,
+      "route": null,
+      "browserCheckId": null,
+      "unitTestRef": null,
+      "gapReason": "client-proprietary-layer-4-5"
+    },
+    {
+      "id": "ROW-137",
+      "group": "external-portals-client-own",
+      "title": "Client-owned brand token and storefront creative asset pack (Layer 5 own/)",
+      "layer": "client-own-layer-4-5",
+      "written": false,
+      "route": null,
+      "browserCheckId": null,
+      "unitTestRef": null,
+      "gapReason": "client-proprietary-layer-4-5"
+    }
+  ]
+}

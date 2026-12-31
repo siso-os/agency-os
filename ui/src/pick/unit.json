@@ -1,0 +1,10 @@
+{
+  "id": "ui/pick",
+  "name": "The list a chooser opens",
+  "what": "Rows with a face, a picture, a colour or a line of help: beside what was pressed, or a sheet from the foot of a phone.",
+  "door": ["centre.ts", "phone.ts", "pick-list.tsx", "pick-pop.tsx", "pick.css", "pull-down.ts", "rise.ts", "tap.ts"],
+  "needs": ["ui/format", "ui/i18n"],
+  "versions": [
+    {"n":1,"on":"2026-12-30","what":"The list under every chooser: search over eight rows, letters that jump, a sheet on a phone"}
+  ]
+}

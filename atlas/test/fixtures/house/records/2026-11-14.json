@@ -1,0 +1,215 @@
+[
+ {
+  "at": "2026-11-14T08:15:00Z",
+  "day": "2026-11-14",
+  "owner": "web",
+  "ownerName": "Website owner",
+  "kind": "landed",
+  "text": "Card payments for samples switched to live.",
+  "detail": null,
+  "links": [],
+  "goal": "1.1"
+ },
+ {
+  "at": "2026-11-14T08:20:00Z",
+  "day": "2026-11-14",
+  "owner": "web",
+  "ownerName": "Website owner",
+  "kind": "merged",
+  "text": "Turn on live card payments for samples (#46).",
+  "detail": null,
+  "links": [
+   {
+    "label": "#46",
+    "url": "https://github.com/maple-street-tiles/shop/pull/46"
+   }
+  ],
+  "goal": "1.1"
+ },
+ {
+  "at": "2026-11-14T08:40:00Z",
+  "day": "2026-11-14",
+  "owner": "web",
+  "ownerName": "Website owner",
+  "kind": "report",
+  "text": "Two real sample orders were paid by card in the first hour.",
+  "detail": null,
+  "links": [],
+  "goal": "1.1"
+ },
+ {
+  "at": "2026-11-14T09:05:00Z",
+  "day": "2026-11-14",
+  "owner": "web",
+  "ownerName": "Website owner",
+  "kind": "said",
+  "text": "Two orders already this morning. Lovely.",
+  "detail": null,
+  "links": [],
+  "goal": "1.1"
+ },
+ {
+  "at": "2026-11-14T09:10:00Z",
+  "day": "2026-11-14",
+  "owner": "ops",
+  "ownerName": "Orders owner",
+  "kind": "landed",
+  "text": "Low-stock email drafted for Monday.",
+  "detail": null,
+  "links": [],
+  "goal": "2.2"
+ },
+ {
+  "at": "2026-11-14T09:10:00Z",
+  "day": "2026-11-14",
+  "owner": "ops",
+  "ownerName": "Orders owner",
+  "kind": "landed",
+  "text": "Low-stock email drafted for Monday.",
+  "detail": null,
+  "links": [],
+  "goal": "2.2"
+ },
+ {
+  "at": "2026-11-14T09:45:00Z",
+  "day": "2026-11-14",
+  "owner": "ops",
+  "ownerName": "Orders owner",
+  "kind": "report",
+  "text": "The low-stock email lists 7 tiles today.",
+  "detail": null,
+  "links": [],
+  "goal": "2.2"
+ },
+ {
+  "at": "2026-11-14T10:30:00Z",
+  "day": "2026-11-14",
+  "owner": "ops",
+  "ownerName": "Orders owner",
+  "kind": "merged",
+  "text": "Monday low-stock email (#14).",
+  "detail": null,
+  "links": [
+   {
+    "label": "#14",
+    "url": "https://github.com/maple-street-tiles/orders/pull/14"
+   }
+  ],
+  "goal": "2.2"
+ },
+ {
+  "at": "2026-11-14T10:31:00Z",
+  "day": "2026-11-14",
+  "owner": "web",
+  "ownerName": "Website owner",
+  "kind": "landed",
+  "text": "Waiting on the courier's account details for delivery dates.",
+  "detail": null,
+  "links": [],
+  "goal": "1.2"
+ },
+ {
+  "at": "2026-11-14T11:00:00Z",
+  "day": "2026-11-14",
+  "owner": "web",
+  "ownerName": "Website owner",
+  "kind": "landed",
+  "text": "Trade accounts sketched: a discount per customer and invoices by month.",
+  "detail": null,
+  "links": [],
+  "goal": "1.4"
+ },
+ {
+  "at": "2026-11-14T11:20:00Z",
+  "day": "2026-11-14",
+  "owner": "web",
+  "ownerName": "Website owner",
+  "kind": "report",
+  "text": "Trade accounts need a sign-in, which the shop has avoided so far.",
+  "detail": null,
+  "links": [],
+  "goal": "1.4"
+ },
+ {
+  "at": "2026-11-14T12:05:00Z",
+  "day": "2026-11-14",
+  "owner": "web",
+  "ownerName": "Website owner",
+  "kind": "said",
+  "text": "Keep trade accounts until after Christmas.",
+  "detail": null,
+  "links": [],
+  "goal": "1.4"
+ },
+ {
+  "at": "2026-11-14T13:40:00Z",
+  "day": "2026-11-14",
+  "owner": "web",
+  "ownerName": "Website owner",
+  "kind": "merged",
+  "text": "Show the sample price on the basket page (#47).",
+  "detail": null,
+  "links": [
+   {
+    "label": "#47",
+    "url": "https://github.com/maple-street-tiles/shop/pull/47"
+   }
+  ],
+  "goal": "1.1"
+ },
+ {
+  "at": "2026-11-14T14:10:00Z",
+  "day": "2026-11-14",
+  "owner": "ops",
+  "ownerName": "Orders owner",
+  "kind": "landed",
+  "text": "Stock import now tries again once when the sheet is busy.",
+  "detail": null,
+  "links": [],
+  "goal": "2.1"
+ },
+ {
+  "at": "2026-11-14T14:30:00Z",
+  "day": "2026-11-14",
+  "owner": "ops",
+  "ownerName": "Orders owner",
+  "kind": "report",
+  "text": "The import tried again twice today, and both tries worked.",
+  "detail": null,
+  "links": [],
+  "goal": "2.1"
+ },
+ {
+  "at": "2026-11-14T15:00:00Z",
+  "day": "2026-11-14",
+  "owner": "web",
+  "ownerName": "Website owner",
+  "kind": "landed",
+  "text": "The sample orders page lists every order with its state.",
+  "detail": null,
+  "links": [],
+  "goal": "1.1"
+ },
+ {
+  "at": "2026-11-14T16:00:00Z",
+  "day": "2026-11-14",
+  "owner": null,
+  "ownerName": null,
+  "kind": "landed",
+  "text": "Shop closed for the day.",
+  "detail": null,
+  "links": [],
+  "goal": null
+ },
+ {
+  "at": null,
+  "day": "2026-11-14",
+  "owner": null,
+  "ownerName": null,
+  "kind": "said",
+  "text": "We close at four on Saturdays.",
+  "detail": null,
+  "links": [],
+  "goal": null
+ }
+]

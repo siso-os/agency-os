@@ -1,0 +1,16 @@
+/* The blocks of a workspace as bricks. One that is in has its studs up; one that is out leaves the place it goes. */
+@layer app {
+  .ws-settings > div:has(.ws-bricks) { grid-template-columns: 200px minmax(0, 1fr); }
+  .ws-bricks { display: grid; gap: 26px; } .ws-bricks > p { margin: 0; color: var(--sys-ink-muted); } .ws-bricks > p b { color: var(--sys-ink); font-weight: var(--sys-weight-display); }
+  .ws-bricks h3 { margin: 0 0 14px; font: var(--sys-weight-display) var(--sys-text-md)/1.3 var(--sys-font-body); }
+  .ws-bricks ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(248px, 100%), 1fr)); gap: 16px 10px; margin: 0; padding: 0; list-style: none; }
+  .ws-brick { --brick: color-mix(in oklab, var(--c) 20%, var(--sys-surface)); position: relative; box-sizing: border-box; display: grid; grid-template-columns: 36px minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 2px 12px; inline-size: 100%; block-size: 100%; min-block-size: 78px; padding: 14px; border: 0; border-radius: var(--sys-radius-field); background: var(--brick); color: var(--sys-ink); font: inherit; text-align: start; cursor: pointer; transition: background 180ms, translate 180ms var(--sys-ease-out); }
+  .ws-brick::before { content: ''; position: absolute; inset: -7px auto auto 22px; inline-size: 26px; block-size: 8px; border-radius: var(--sys-radius-chip) var(--sys-radius-chip) 0 0; background: var(--brick); box-shadow: 40px 0 0 var(--brick); transform-origin: 50% 100%; transition: transform 220ms var(--sys-ease-out), background 180ms, box-shadow 180ms; }
+  .ws-brick i { display: grid; place-items: center; grid-row: span 2; align-self: center; } .ws-brick i svg { inline-size: 22px; block-size: 22px; color: var(--ci); } .ws-brick i > svg:last-child:not(:only-child) { position: absolute; inset: 10px 10px auto auto; inline-size: 18px; block-size: 18px; color: var(--sys-ink-muted); }
+  .ws-brick i .bos-mark { inline-size: 32px; block-size: 32px; --mark: var(--ci); --mark-ground: var(--brick); --mk-body: color-mix(in oklab, var(--sys-surface) 72%, var(--brick)); }
+  .ws-brick b { padding-inline-end: 16px; overflow-wrap: anywhere; font-weight: var(--sys-weight-display); } .ws-brick small { font-size: var(--sys-text-sm); line-height: 1.35; color: var(--sys-ink-muted); }
+  .ws-brick:hover:not(:disabled) { --brick: color-mix(in oklab, var(--c) 30%, var(--sys-surface)); } .ws-brick:active:not(:disabled) { translate: 0 3px; } .ws-brick:focus-visible { outline: 2px solid var(--sys-focus); outline-offset: 3px; } .ws-brick:disabled { cursor: default; }
+  .ws-brick[aria-checked='false'] { background: none; box-shadow: inset 0 0 0 1.5px var(--sys-line); color: var(--sys-ink-muted); } .ws-brick[aria-checked='false']::before { transform: scaleY(0); } .ws-brick[aria-checked='false'] i svg { color: var(--sys-ink-faint); } .ws-brick[aria-checked='false']:hover:not(:disabled) { background: var(--sys-surface-hover); color: var(--sys-ink); }
+  [data-own] .ws-brick { --brick: var(--sys-action); } [data-own] .ws-brick[aria-checked='true'], [data-own] .ws-brick[aria-checked='true'] :is(small, i svg) { color: var(--sys-ink-on-action); } [data-own] .ws-brick:hover:not(:disabled) { --brick: var(--sys-action-hover, var(--sys-action)); }
+  @media (max-width: 860px) { .ws-settings > div:has(.ws-bricks) { grid-template-columns: minmax(0, 1fr); } }
+}

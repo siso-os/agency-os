@@ -1,0 +1,10 @@
+{
+  "id": "ui/page-actions",
+  "name": "Page actions",
+  "what": "The quieter actions at the head of a page, folded into one menu on a phone.",
+  "door": ["page-actions.tsx"],
+  "needs": ["ui/button", "ui/i18n", "ui/menu"],
+  "versions": [
+    {"n":1,"on":"2026-11-15","what":"Buttons side by side, and one menu on a phone","at":"825de25b171","seal":"f3c314e6cc8065f6"}
+  ]
+}

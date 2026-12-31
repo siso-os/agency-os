@@ -1,0 +1,10 @@
+{
+  "id": "partners",
+  "name": "Partners",
+  "what": "Manage people who bring customers, their own pages, and what they earn",
+  "door": ["acts.ts", "engine.ts", "known.ts"],
+  "needs": ["base", "calendar", "came", "debts", "fields", "home", "money", "order-rules", "parts/desk", "parts/hooks", "pay", "reach", "roles", "till", "today", "trade", "ui/button", "ui/date", "ui/dialog", "ui/field", "ui/format", "ui/i18n", "ui/input", "ui/search-select", "ui/segmented-control", "ui/textarea", "ui/toast", "ways"],
+  "versions": [
+    {"n":1,"on":"2026-12-25","what":"Manage people who bring customers, their own pages, and what they earn; updated imports after module cuts; One calm page for what is not here on missing partner; Rows and corners follow the look a business picked: close, normal or open; sharp, soft or round","seal":"57b6635cbeed395e","pictures":["desk-light","desk-dark","phone-light","phone-dark"]}
+  ]
+}

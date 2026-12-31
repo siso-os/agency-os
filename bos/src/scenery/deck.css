@@ -1,0 +1,24 @@
+@layer kit {
+  .bos-deck {
+    --deck-top: color-mix(in oklab, var(--sys-action) 23%, #daf0ff);
+    --deck-low: #fff3da;
+    --deck-far: color-mix(in oklab, var(--sys-action) 20%, #91b7c4);
+    --deck-near: color-mix(in oklab, var(--sys-action) 24%, #508993);
+    --deck-lake: color-mix(in oklab, var(--sys-action) 15%, #a0d6db);
+    --deck-pine: #204e55; --deck-wood: #f4d9b4; --deck-sun: #fff7cb;
+    position: relative; isolation: isolate; overflow: hidden; color: #12283d; background: var(--deck-top);
+    border-radius: var(--sys-radius-sheet, 20px); min-block-size: 200px;
+  }
+  .bos-deck[data-light=morning] { --deck-low: #ffe4bb; }
+  .bos-deck[data-light=evening] { --deck-low: #ffcf95; --deck-top: color-mix(in oklab, var(--sys-action) 14%, #ffdbc6); }
+  .bos-deck[data-light=night], :root[data-mode=dark] .bos-deck {
+    color: #fff; --deck-top: color-mix(in oklab, var(--sys-action) 20%, #0d1c31); --deck-low: #795e74;
+    --deck-far: #4b5876; --deck-near: #2a3d61; --deck-lake: #526b88; --deck-pine: #102944; --deck-wood: #514a62; --deck-sun: #fff6df;
+  }
+  .bos-deck-view { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; z-index: -2; }
+  .bos-deck::before { content: ''; position: absolute; inset: 11% 10% auto auto; inline-size: min(10%, 60px); aspect-ratio: 1; border-radius: 50%; background: var(--deck-sun); z-index: -1; }
+  .bos-deck:is([data-light=morning], [data-light=evening])::before { inset-block-start: 21%; }
+  .bos-deck-subject { position: absolute; inset: auto 6% 6% auto; inline-size: 35%; block-size: 64%; display: grid; justify-items: center; align-items: end; }
+  .bos-deck-subject::before { content: ''; position: absolute; inset: auto 4% -5%; block-size: 15%; z-index: -1; background: radial-gradient(ellipse, #36201d54, transparent 68%); }
+  .bos-deck-subject > img { inline-size: 100%; block-size: 100%; object-fit: contain; object-position: bottom; }
+}

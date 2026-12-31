@@ -1,0 +1,30 @@
+/* origin: siso build. Cards in columns that are dragged from one to the next. */
+@layer app {
+.ws-sboard { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(212px, 1fr); gap: 20px; overflow-x: auto; padding-block-end: 8px; align-items: stretch; }
+.ws-sboard-col { display: grid; align-content: start; gap: 12px; min-inline-size: 0; block-size: 100%; border-radius: var(--sys-radius-surface); }
+.ws-sboard-col[data-over] { background: var(--sys-action-tint); box-shadow: 0 0 0 8px var(--sys-action-tint); }
+.ws-sboard-col > header { padding-block-end: 10px; border-block-end: 2px solid var(--sys-line); }
+.ws-sboard-col > header h3 { margin: 0; font-size: var(--sys-text-md); font-weight: var(--sys-weight-display); }
+.ws-sboard-col > header h3 small { color: var(--sys-ink-muted); font-weight: var(--sys-weight-body); font-variant-numeric: tabular-nums; }
+.ws-sboard-col > header span { display: block; margin-block-start: 2px; font-size: var(--sys-text-xs); color: var(--sys-ink-muted); font-variant-numeric: tabular-nums; }
+.ws-sboard-col > ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ws-sboard-card { position: relative; border: 1px solid var(--sys-line); border-radius: var(--sys-radius-field); background: var(--sys-surface); }
+.ws-sboard-card[data-stale] { border-color: var(--sys-warn); background: var(--sys-warn-tint); }
+.ws-sboard-open { inline-size: 100%; display: grid; gap: 4px; padding: 12px 14px; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.ws-sboard-open b { font-weight: var(--sys-weight-display); font-size: var(--sys-text-md); overflow-wrap: anywhere; }
+.ws-sboard-open > small { color: var(--sys-ink-muted); font-size: var(--sys-text-xs); }
+.ws-sboard-open > :is(b, small) { padding-inline-end: 26px; } .ws-sboard-meta { display: flex; margin-block-start: 4px; justify-content: space-between; align-items: baseline; gap: 8px; font-variant-numeric: tabular-nums; }
+.ws-sboard-meta strong { font-size: var(--sys-text-md); font-weight: var(--sys-weight-display); }
+.ws-sboard-meta :is(span, em) { font-size: var(--sys-text-xs); color: var(--sys-ink-muted); white-space: nowrap; } .ws-sboard-meta em { display: inline-flex; align-items: center; gap: 4px; font-style: normal; font-weight: var(--sys-weight-display); color: var(--sys-warn-ink); } .ws-sboard-meta em svg { inline-size: 12px; block-size: 12px; }
+.ws-sboard-move { position: absolute; inset: 6px 6px auto auto; }
+.ws-sboard-move button { min-inline-size: 32px; min-block-size: 32px; }
+.ws-sboard-picks { display: grid; gap: 4px; min-inline-size: 160px; }
+.ws-sboard-picks button { min-block-size: 36px; padding: 0 10px; border: 0; border-radius: var(--sys-radius-field); background: none; color: var(--sys-ink); font: inherit; text-align: start; cursor: pointer; }
+.ws-sboard-picks button:hover { background: var(--sys-surface-hover); }
+.ws-sboard-empty { padding: 14px 4px; color: var(--sys-ink-muted); font-size: var(--sys-text-xs); }
+@media (max-width: 620px) {
+  .ws-sboard { grid-auto-columns: minmax(76vw, 1fr); scroll-snap-type: x proximity; }
+  .ws-sboard-col { scroll-snap-align: start; }
+  .ws-sboard-move button { min-inline-size: 44px; min-block-size: 44px; }
+}
+}

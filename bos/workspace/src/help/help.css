@@ -1,0 +1,19 @@
+/* origin: siso build. The help centre in the app: one figure, the answers under their shelves as white rows with hairlines. */
+@layer app {
+  .hc-page { display: grid; min-inline-size: 0; gap: 34px; padding-block-start: 14px; } .hc-page > * { min-inline-size: 0; }
+  .hc-quiet { margin: 0; color: var(--sys-ink-muted); font-size: var(--sys-text-md); } .hc-see { display: inline-flex; align-items: center; gap: 7px; min-block-size: 36px; } .hc-see svg, .hc-more svg { inline-size: 16px; block-size: 16px; } .hc-more { justify-self: start; }
+
+  .hc-shelf > header { display: flex; align-items: center; gap: 10px; min-block-size: 44px; } .hc-shelf > header h2 { flex: 1; min-inline-size: 0; margin: 0; font: var(--sys-weight-display) var(--sys-text-lg)/1.3 var(--sys-font-display); } .hc-shelf > header .ws-typed { font: inherit; letter-spacing: inherit; margin-inline-start: -8px; max-inline-size: 420px; } .hc-shelf > header > svg { flex: none; }
+  .hc-rows { display: grid; margin: 0; padding: 0; list-style: none; } .hc-rows a { display: flex; min-block-size: 48px; align-items: center; justify-content: space-between; gap: 16px; padding-block: 8px; border-block-end: 1px solid var(--sys-line); text-decoration: none; } .hc-rows a > span { min-inline-size: 0; font-weight: var(--sys-weight-strong); overflow-wrap: anywhere; }
+  .hc-rows small { flex: none; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); font-variant-numeric: tabular-nums; } .hc-rows small[data-tone='gap'] { color: var(--sys-warn-ink); } @media (hover: hover) { .hc-rows a:hover > span { color: var(--sys-action-ink); } }
+
+  .hc-vain { display: grid; margin: 14px 0 0; padding: 0; list-style: none; } .hc-vain li, .hc-row { display: flex; min-block-size: calc(60px * var(--sys-air, 1)); align-items: center; gap: 12px; padding-block: 10px; border-block-end: 1px solid var(--sys-line); } :is(.hc-vain li, .hc-row) > span { display: grid; flex: 1; min-inline-size: 0; gap: 2px; overflow-wrap: anywhere; } :is(.hc-vain li, .hc-row) small { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+  .hc-set { display: grid; max-inline-size: 720px; margin-block-start: 14px; } .hc-row .ws-typed { margin-inline-start: -8px; }
+
+  .hc-one { display: grid; gap: 22px; } .hc-langs { display: flex; gap: 6px; } .hc-langs button { min-block-size: 36px; padding-inline: 14px; border: 0; border-radius: var(--sys-radius-control); background: none; color: var(--sys-ink-muted); font-weight: var(--sys-weight-strong); text-transform: capitalize; } .hc-langs button[aria-selected='true'] { background: var(--sys-surface-sunken); color: var(--sys-ink); } .hc-langs button[data-none] { font-weight: var(--sys-weight-body); }
+  .hc-text { max-inline-size: 680px; } .hc-text h2 { margin: 0 0 12px; font: var(--sys-weight-display) var(--sys-text-2xl)/1.2 var(--sys-font-display); letter-spacing: -.018em; }
+  .hc-gaps { padding: 14px 18px; border-radius: var(--sys-radius-surface); background: var(--sys-warn-tint); } .hc-gaps ul { display: grid; gap: 2px; margin: 6px 0 0; padding-inline-start: 18px; list-style: disc; } .hc-why { margin: 0; color: var(--sys-crit-ink, var(--sys-crit)); }
+  .hc-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .hc-new { display: grid; gap: 22px; } .hc-new > :last-child { justify-self: start; } .hc-pick { display: flex; flex-wrap: wrap; gap: 8px; } .hc-pick button { display: inline-flex; min-block-size: 44px; align-items: center; gap: 8px; padding-inline: 12px 16px; border: 1px solid var(--sys-line); border-radius: var(--sys-radius-control); background: none; } .hc-pick button[aria-checked='true'] { border-color: var(--sys-action-ink); background: var(--sys-action-tint); }
+  @media (max-width: 767.98px) { .hc-langs button { min-block-size: 44px; } .hc-acts > button:first-child { flex: 1 1 100%; } }
+}

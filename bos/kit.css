@@ -1,0 +1,19 @@
+/* The whole kit in one import. A host writes one line in its own stylesheet, `@import "<blocks>/bos/kit.css";`, and takes
+   the Vite plugin beside this file (./vite.mjs). The order below is the kit's cascade: do not repeat it anywhere else. */
+@import "../ui/css/layers.css";
+@import "tailwindcss" source(none);
+@import "../ui/tokens/default.css";
+@import "../ui/css/bridge.css";
+@import "../ui/css/theme.css";
+@import "../ui/css/material.css";
+@import "../ui/css/shadcn-variants.css";
+@import "../ui/css/sources.css";
+@import "./src/frame/looks.css";
+@import "./src/frame/token-bridge.css";
+@import "./src/frame/fonts.css";
+@source "./src";
+
+@layer base {
+  html, body { background: var(--sys-canvas); color: var(--sys-ink); }
+  body { margin: 0; font-family: var(--sys-font-body); font-size: var(--sys-text-md); line-height: 1.5; -webkit-font-smoothing: antialiased; }
+}

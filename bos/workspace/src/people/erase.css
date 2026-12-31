@@ -1,0 +1,4 @@
+/* origin: siso build. What somebody signed, named before they are erased. */
+@layer app {
+.ws-erase { display: grid; gap: 10px; justify-items: start; } .ws-erase p { margin: 0; } .ws-erase ul { display: grid; gap: 4px; inline-size: 100%; max-block-size: 30vh; margin: 0; padding: 0; overflow: auto; list-style: none; } .ws-erase li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; } .ws-erase li small { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+}

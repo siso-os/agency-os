@@ -1,0 +1,10 @@
+{
+  "id": "ui/dialog",
+  "name": "Dialog",
+  "what": "A window over the page that waits for an answer.",
+  "door": ["dialog.tsx"],
+  "needs": ["ui/button", "ui/i18n"],
+  "versions": [
+    {"n":1,"on":"2026-11-15","what":"A window that keeps the keyboard inside until it is answered","seal":"e95ecea0b4ae1f21"}
+  ]
+}

@@ -1,0 +1,57 @@
+/* origin: siso build (x50-bank). Operations components, --sys roles only, logical properties. */
+@layer kit {
+.bos-job { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; max-inline-size: 100%; }
+.bos-job-tries { color: inherit; opacity: 0.8; }
+.bos-job-warn { color: var(--sys-warn-ink); font-size: var(--sys-text-xs); }
+.bos-job-spin { animation: bos-spin 1.2s linear infinite; }
+@keyframes bos-spin { to { transform: rotate(360deg); } }
+.bos-icon-btn { display: inline-grid; place-items: center; inline-size: 28px; block-size: 28px; border: 1px solid var(--sys-line); border-radius: var(--sys-radius-control); background: var(--sys-surface); color: var(--sys-ink); cursor: pointer; transition: background var(--sys-dur-fast) var(--sys-ease-out); }
+.bos-icon-btn:hover { background: var(--sys-surface-hover); }
+.bos-icon-btn:active { transform: translateY(1px); }
+
+.bos-outbox { container: bos-outbox / inline-size; display: grid; gap: 12px; }
+.bos-outbox-row { display: grid; grid-template-columns: 9rem minmax(0, 1fr) 9.5rem auto; align-items: center; gap: 6px 12px; min-block-size: 44px; padding-block: 6px; }
+.bos-outbox-channel { color: var(--sys-ink-muted); font-size: var(--sys-text-xs); }
+.bos-outbox-main { display: grid; gap: 2px; min-width: 0; }
+.bos-outbox-target { min-width: 0; font-weight: 500; }
+.bos-outbox-reason { color: var(--sys-crit-ink); font-size: var(--sys-text-xs); }
+.bos-outbox-reason[data-tone="warn"] { color: var(--sys-warn-ink); }
+.bos-outbox-state { justify-self: end; }
+
+.bos-row-btn { display: flex; align-items: flex-start; gap: 12px; inline-size: 100%; min-block-size: 44px; padding: 8px 4px; border: 0; border-radius: var(--sys-radius-control); background: transparent; color: inherit; font: inherit; text-align: start; }
+button.bos-row-btn { cursor: pointer; }
+button.bos-row-btn:hover { background: var(--sys-surface-hover); }
+
+.bos-agenda { display: grid; gap: 8px; }
+.bos-agenda-time { flex: none; inline-size: 6.5rem; color: var(--sys-ink-muted); }
+.bos-agenda-body { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.bos-agenda-title { display: flex; align-items: center; gap: 8px; min-width: 0; font-weight: 500; }
+.bos-agenda-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; min-width: 0; }
+.bos-agenda-meta > span { display: inline-flex; align-items: center; gap: 4px; min-width: 0; max-inline-size: 100%; }
+.bos-agenda-row[data-past] { opacity: 0.6; }
+.bos-agenda-now { display: flex; align-items: center; gap: 8px; color: var(--sys-crit-ink); font-size: var(--sys-text-xs); border-block-end: 0 !important; }
+.bos-agenda-now::after { content: ""; flex: 1; block-size: 2px; background: var(--sys-crit); border-radius: var(--sys-radius-pill); }
+
+.bos-route { display: grid; gap: 8px; }
+.bos-route-total { display: inline-flex; align-items: baseline; gap: 6px; font-weight: 600; }
+.bos-route-n { flex: none; display: inline-grid; place-items: center; inline-size: 28px; block-size: 28px; border: 1px solid var(--sys-line-strong); border-radius: var(--sys-radius-pill); font-size: var(--sys-text-xs); }
+.bos-route-n[data-state="done"] { border-color: var(--sys-ok-line); background: var(--sys-ok-tint); color: var(--sys-ok-ink); }
+.bos-route-n[data-state="next"] { border-color: var(--sys-action-line); background: var(--sys-action-tint); color: var(--sys-action-ink); }
+.bos-route-n[data-state="failed"] { border-color: var(--sys-crit-line); background: var(--sys-crit-tint); color: var(--sys-crit-ink); }
+.bos-route-body { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.bos-route-name { font-weight: 500; min-width: 0; }
+.bos-route-side { display: grid; justify-items: end; gap: 2px; flex: none; text-align: end; }
+.bos-route-row[data-state="done"] .bos-route-name { color: var(--sys-ink-muted); }
+
+@container bos-outbox (max-width: 620px) {
+  .bos-outbox-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .bos-outbox-channel, .bos-outbox-time { grid-column: 1; }
+  .bos-outbox-state { grid-row: 1; grid-column: 2; }
+}
+@media (max-width: 600px) {
+  .bos-icon-btn { inline-size: 44px; block-size: 44px; }
+  .bos-agenda-time { inline-size: 5.5rem; }
+  .bos-route-side { max-inline-size: 45%; }
+}
+@media (prefers-reduced-motion: reduce) { .bos-job-spin { animation: none; } }
+}

@@ -1,0 +1,15 @@
+/* origin: siso build. A trophy that is out of its cabinet and turns (turning.tsx). */
+@layer kit {
+  .aw-turning { --aw-turning: 480px; display: grid; justify-items: center; gap: 2px; inline-size: 100%; color: var(--aw-tint, var(--aw-metal, var(--sys-action))); }
+  .aw-turning-stage { position: relative; display: grid; place-items: center; inline-size: var(--aw-turning); max-inline-size: 100%; aspect-ratio: 1; cursor: grab; touch-action: pan-y; user-select: none; outline: 0; }
+  .aw-turning-stage:active { cursor: grabbing; }
+  /* For whoever came with the keyboard: round the trophy, clear of what stands in the corners. */
+  .aw-turning-stage:focus-visible::after { content: ''; position: absolute; inset: 0 8%; border-radius: var(--sys-radius-surface); outline: 2px solid var(--sys-focus); pointer-events: none; }
+  .aw-turning-stage::before { content: ''; position: absolute; inset: auto 13% -1%; block-size: 9%; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in oklab, black 34%, transparent), transparent); }
+  /* The model comes over the picture that stands on the same spot, and then the picture goes. */
+  .aw-turning-stage > :is(span, canvas) { grid-area: 1 / 1; inline-size: 100%; block-size: 100%; } .aw-turning-still { --aw-size: 100%; } .aw-turning-stage canvas { position: relative; opacity: 0; transition: opacity 120ms; }
+  .aw-turning[data-ready] canvas { opacity: 1; } .aw-turning[data-ready] .aw-turning-still { visibility: hidden; transition: visibility 0s 120ms; }
+  .aw-turning:not([data-ready]) .aw-turning-stage { cursor: default; } .aw-turning:not([data-ready]) .aw-turning-stage::before { opacity: 0; }
+  .aw-turning-flip { min-block-size: 32px; padding: 0 12px; border: 0; border-radius: var(--sys-radius-control); background: none; color: var(--sys-ink-muted); font: var(--sys-weight-body) var(--sys-text-sm)/1.2 var(--sys-font-body); cursor: pointer; } .aw-turning-flip:disabled { visibility: hidden; } .aw-turning-flip:hover { background: var(--sys-surface-hover); color: var(--sys-ink); } .aw-turning-flip:focus-visible { outline: 2px solid var(--sys-focus); }
+  @media (pointer: coarse) { .aw-turning-flip { min-block-size: 44px; } }
+}

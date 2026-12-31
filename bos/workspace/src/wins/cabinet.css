@@ -1,0 +1,9 @@
+/* origin: siso build. One trophy out of the cabinet: the thing, its words, and one line under it (cabinet.tsx). */
+@layer app {
+  .ws-trophy.ws-trophy { --aw-size: min(480px, calc(100vw - 64px), calc(100dvh - 230px)); display: grid; justify-items: center; gap: 4px; max-inline-size: min(560px, calc(100vw - 32px)) !important; padding: 20px 28px 24px; text-align: center; }
+  .ws-trophy .aw-turning { --aw-turning: var(--aw-size); }
+  .ws-trophy-out { display: grid; justify-items: center; inline-size: 100%; }
+  .ws-trophy-out > .aw-trophy { margin-block-end: 20px; }
+  .ws-trophy-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 18px; margin: 14px 0 0; font-size: var(--sys-text-sm); color: var(--sys-ink-muted); font-variant-numeric: tabular-nums; }
+  .ws-trophy-foot b { color: var(--sys-ink); font-weight: var(--sys-weight-strong, 600); }
+}

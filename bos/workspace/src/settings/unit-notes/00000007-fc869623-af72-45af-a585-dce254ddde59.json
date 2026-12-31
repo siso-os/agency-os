@@ -1,0 +1,1 @@
+{"on":"2026-12-30","what":"Bringing a file back in adds only what is missing. What was changed here since the file was made stays, and the page says how many of each. It wrote the old records over the newer ones.","seal":"00c40ca85a7eef77","base":"afd3c8da8dfd7d96","was":{"settings.tsx":"9810229fc0753685acd379b6df70dbd818dd6c21815ea109fd773f8253555daa","bring-back.ts":null}}

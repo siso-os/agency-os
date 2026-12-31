@@ -1,0 +1,10 @@
+{
+  "id": "parts/analytics",
+  "name": "Analysis",
+  "what": "Figures with their past: a small line, two periods beside each other, steps where people drop out, busy hours, a profit statement.",
+  "door": ["catalogue.ts", "demos.tsx", "index.ts", "words.ts"],
+  "needs": ["parts/core", "ui/button", "ui/format", "ui/money"],
+  "versions": [
+    {"n":1,"on":"2026-12-23","what":"Six ways to show how a figure came about; Aligned figures with fixed width digits on sparkline cards","why":"A number alone says little","seal":"4a649bea26575168"}
+  ]
+}

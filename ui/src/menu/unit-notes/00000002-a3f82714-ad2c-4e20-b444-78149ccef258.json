@@ -1,0 +1,1 @@
+{"on":"2026-12-30","what":"Menus, drop-downs and pop-ups open sooner on every page: opening one no longer makes the browser look the whole page over again","why":"Rules that asked :has([aria-expanded]) and :has([data-popup-open]) cost 20 to 40 ms each time, measured on the customer list","seal":"86c407370e826272","base":"86c407370e826272","was":{}}

@@ -1,0 +1,10 @@
+{
+  "id": "parts/icon-moves",
+  "name": "Moving icons",
+  "what": "Icons that move once when touched, and pairs that turn into each other.",
+  "door": ["icon-moves.css", "index.ts", "turn-glyphs.ts"],
+  "needs": [],
+  "versions": [
+    {"n":1,"on":"2026-12-25","what":"Ninety moves and twenty-four pairs that turn into each other; An icon turns about its own middle at every size","why":"A small answer to a press","seal":"d74ca5fb2b1f8690"}
+  ]
+}

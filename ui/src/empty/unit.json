@@ -1,0 +1,11 @@
+{
+  "id": "ui/empty",
+  "name": "Nothing here",
+  "what": "A plain \"nothing here\" block. StateNotice says why too.",
+  "door": ["empty.tsx"],
+  "needs": [],
+  "versions": [
+    {"n":1,"on":"2026-11-15","what":"A plain word and one thing to do","at":"825de25b171","seal":"822b30e8f04f53fc"},
+    {"n":2,"on":"2026-11-16","what":"Its title is a real heading","why":"So it can be found when a page is read aloud","seal":"8e2e0d30e89eed34"}
+  ]
+}

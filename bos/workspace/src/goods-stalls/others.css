@@ -1,0 +1,13 @@
+/* origin: siso build. What others ask (./others.tsx): on a product's page, and as a list of the gaps. */
+@layer app {
+  .go-says { margin: 0 0 4px; font-size: var(--sys-text-md); font-weight: var(--sys-weight-display); } .go-says[data-side='above'] { color: var(--sys-warn-ink); } .go-says[data-side='under'] { color: var(--sys-ok-ink); }
+  .go-list, .go-gaps { margin: 0; padding: 0; list-style: none; }
+  .go-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 2px 12px; min-block-size: calc(56px * var(--sys-air, 1)); padding-block: 8px; border-block-end: 1px solid var(--sys-line); font-size: var(--sys-text-md); } .go-list li > div { display: grid; min-inline-size: 0; gap: 1px; } .go-list b { font-weight: var(--sys-weight-display); } .go-list a { color: inherit; text-underline-offset: 3px; } .go-list li > span { display: grid; justify-items: end; font-variant-numeric: tabular-nums; }
+  .go-list small, .go-gaps small { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); } .go-list small[data-why='ask'] { color: var(--sys-warn-ink); } .go-list li[data-off] > span b { color: var(--sys-ink-muted); font-weight: var(--sys-weight-body); }
+  .go-list li > p { display: flex; grid-column: 1 / -1; gap: 8px; margin: 6px 0 2px; }
+  .go-form { display: grid; gap: 16px; } .go-form footer { display: flex; justify-content: flex-end; } .go-tick { display: flex; min-block-size: 32px; align-items: center; gap: 10px; font-size: var(--sys-text-md); } .go-tick input { inline-size: 18px; block-size: 18px; accent-color: var(--sys-action); }
+  .go-gaps { margin-block-start: 12px; }
+  .go-gaps a { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; min-block-size: 60px; align-items: center; gap: 12px; padding-block: 8px; border-block-end: 1px solid var(--sys-line); color: inherit; font-size: var(--sys-text-md); text-decoration: none; } .go-gaps a:hover b { text-decoration: underline; text-underline-offset: 3px; } .go-gaps a > :first-child { inline-size: 44px; block-size: 44px; } .go-gaps a > span { display: grid; min-inline-size: 0; gap: 1px; } .go-gaps a > span:last-child { justify-items: end; font-variant-numeric: tabular-nums; } .go-gaps b { overflow: hidden; font-weight: var(--sys-weight-display); text-overflow: ellipsis; } .go-gaps small { overflow: hidden; text-overflow: ellipsis; }
+  .go-gaps small[data-side='above'], .go-gaps small[data-side='ask'] { color: var(--sys-warn-ink); font-weight: var(--sys-weight-display); } .go-gaps small[data-side='under'] { color: var(--sys-ok-ink); }
+  @container (max-width: 520px) { .go-tick { min-block-size: 44px; } .go-form footer > * { flex: 1; } }
+}

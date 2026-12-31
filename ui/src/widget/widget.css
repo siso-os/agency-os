@@ -1,0 +1,31 @@
+/* origin: siso build. Widget and WidgetBoard on the kit's --sys roles (tokens/default.css). One frame per tile, no box in a
+   box: the charts inside draw on the tile's own surface. */
+@layer kit {
+.kit-widget { display: grid; grid-template-rows: auto auto 1fr auto; gap: 10px; min-width: 0; height: 100%; padding: 14px 16px;
+  border: 1px solid var(--sys-line); border-radius: var(--sys-radius-surface); background: var(--sys-surface); color: var(--sys-ink); }
+.kit-widget-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; min-width: 0; }
+.kit-widget-title { display: grid; gap: 2px; min-width: 0; }
+.kit-widget-title h3 { margin: 0; font-family: var(--sys-font-body); font-size: var(--sys-text-sm); font-weight: 600; line-height: 1.35; }
+.kit-widget-title p { margin: 0; color: var(--sys-ink-muted); font-size: var(--sys-text-xs); }
+.kit-widget-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.kit-widget-body { position: relative; display: grid; align-content: start; min-width: 0; }
+.kit-widget-stale { margin: 0; padding: 4px 8px; border-radius: var(--sys-radius-control); background: var(--sys-warn-tint); color: var(--sys-warn-ink);
+  font-size: var(--sys-text-xs); width: fit-content; }
+.kit-widget[data-state='stale'] .kit-widget-body { opacity: .78; }
+.kit-widget-foot { padding-top: 8px; border-top: 1px solid var(--sys-line-faint); color: var(--sys-ink-muted); font-size: var(--sys-text-xs); }
+.kit-widget-body > .kit-notice { border: 0; background: transparent; box-shadow: none; padding: 4px 0; }
+.kit-widget-skeleton { display: grid; grid-template-rows: 1fr 1fr 2fr; gap: 8px; }
+.kit-widget-skeleton span { border-radius: var(--sys-radius-control); background: var(--sys-surface-sunken); animation: kit-widget-pulse 1.4s var(--sys-ease-standard) infinite; }
+.kit-widget-skeleton span:nth-child(1) { width: 38%; }
+.kit-widget-skeleton span:nth-child(2) { width: 62%; }
+@keyframes kit-widget-pulse { 50% { opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { .kit-widget-skeleton span { animation: none; } }
+.kit-board { display: grid; min-width: 0; }
+.kit-board-band { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); min-width: 0; }
+.kit-board-cell { min-width: 0; }
+}
+/* One frame: a Widget's own border is the only box; a list, table or leaderboard inside it draws flat. Overrides,
+   because the platform leaderboard's card is Tailwind utilities. */
+@layer overrides {
+.kit-widget-body .kit-dt-scroll, .kit-widget-body .kit-leaderboard > div { border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+}

@@ -1,0 +1,63 @@
+/* origin: siso build. The bones of a person's page (person.tsx), on the --sys roles alone. */
+@layer kit {
+  .bos-person { container: bos-person / inline-size; color: var(--sys-ink); background: var(--sys-surface); --person-pad: var(--pad, 28px); }
+  .bos-person-place { position: relative; block-size: clamp(236px, 35vh, 340px); overflow: hidden; background: var(--sys-surface-sunken); }
+  .bos-person-place > :first-child { position: absolute; inset: 0; }
+  .bos-person-place::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to top, color-mix(in srgb, var(--sys-shade, #0b1220) 58%, transparent), transparent 52%); }
+  .bos-person[data-left] .bos-person-place > :first-child { filter: grayscale(1); opacity: .55; }
+  .bos-person-clock { position: absolute; z-index: 1; inset: auto auto 20px calc(max(var(--person-pad), (100% - 1160px) / 2) + 178px); margin: 0; display: flex; align-items: baseline; gap: 14px; color: #fff; text-shadow: 0 1px 14px rgb(8 14 28 / .42); }
+  .bos-person-clock b { font: 400 52px/1 var(--sys-font-display); letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+  .bos-person-clock span { font: var(--sys-weight-strong) var(--sys-text-md)/1.3 var(--sys-font-body); }
+  .bos-person-tools { position: absolute; z-index: 2; inset: calc(var(--notch-clear, 0px) + 14px) max(var(--person-pad), calc((100% - 1160px) / 2)) auto auto; display: flex; gap: 8px; }
+
+  .bos-person-in { box-sizing: border-box; position: relative; max-inline-size: calc(1160px + var(--person-pad) * 2); margin-inline: auto; padding: 0 var(--person-pad) 88px; }
+  .bos-person-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: end; gap: 0 26px; padding-block-end: 26px; }
+  .bos-person-face { position: relative; display: block; margin-block-start: -84px; inline-size: 152px; block-size: 152px; line-height: 0; }
+  .bos-person-face .bos-face { box-shadow: 0 0 0 6px var(--sys-surface), 0 14px 30px -12px color-mix(in srgb, var(--sys-shade, #0b1220) 46%, transparent); }
+  .bos-person-who { min-inline-size: 0; padding-block: 18px 2px; }
+  .bos-person-name { display: flex; align-items: center; gap: 12px; min-inline-size: 0; }
+  .bos-person-name h1 { margin: 0; min-inline-size: 0; font: var(--sys-weight-display) clamp(30px, 3.4cqi, 40px)/1.12 var(--sys-font-display); letter-spacing: -.028em; color: var(--sys-ink); overflow-wrap: anywhere; }
+  .bos-person-name input { field-sizing: content; max-inline-size: 100%; }
+  .bos-person-role { margin-block-start: 4px; font-size: var(--sys-text-lg); line-height: 1.4; color: var(--sys-ink-muted); }
+  .bos-person-ways { display: flex; gap: 8px; padding-block-end: 4px; }
+  .bos-person-about { padding-block-end: 24px; max-inline-size: 68ch; font-size: var(--sys-text-lg); line-height: 1.55; color: var(--sys-ink); }
+
+  .bos-person-facts { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); margin: 0; border-block: 1px solid var(--sys-line); }
+  .bos-person-facts > div { min-inline-size: 0; padding: 15px 22px 17px; border-inline-start: 1px solid var(--sys-line); }
+  .bos-person-facts > div:first-child { padding-inline-start: 0; border-inline-start: 0; }
+  .bos-person-facts dt { font-size: var(--sys-text-sm); line-height: 1.3; color: var(--sys-ink-muted); }
+  .bos-person-facts dd { display: flex; align-items: center; min-block-size: 32px; margin: 5px 0 0; font: var(--sys-weight-strong) var(--sys-text-md)/1.35 var(--sys-font-body); color: var(--sys-ink); min-inline-size: 0; }
+
+  .bos-person-body { display: grid; gap: 0 56px; }
+  .bos-person-body[data-side] { grid-template-columns: minmax(0, 1fr) 316px; }
+  .bos-person-main, .bos-person-side, .bos-person-below { min-inline-size: 0; }
+  .bos-person-part { margin-block-start: 40px; }
+  .bos-person-part > header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-block-end: 16px; }
+  .bos-person-part h2 { margin: 0; font: var(--sys-weight-display) var(--sys-text-xl)/1.25 var(--sys-font-display); letter-spacing: -.014em; }
+  .bos-person-part > header > span { font-size: var(--sys-text-sm); color: var(--sys-ink-muted); text-align: end; }
+  .bos-person-side .bos-person-part h2 { font-size: var(--sys-text-lg); }
+
+  @container bos-person (max-width: 960px) {
+    .bos-person-body[data-side] { grid-template-columns: minmax(0, 1fr); }
+    .bos-person-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .bos-person-facts > div:nth-child(odd) { padding-inline-start: 0; border-inline-start: 0; }
+    .bos-person-facts > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    .bos-person-facts > div:nth-child(n + 3) { border-block-start: 1px solid var(--sys-line); }
+  }
+  @container bos-person (max-width: 620px) {
+    .bos-person-place { block-size: 214px; }
+    /* The clock stands higher on a low picture: over a sunny sea white was under 2 to 1 without this. */
+    .bos-person-place:has(> .bos-person-clock)::after { background: linear-gradient(to top, color-mix(in srgb, var(--sys-shade, #0b1220) 80%, transparent), transparent 78%); }
+    .bos-person-clock { inset: auto var(--person-pad) 14px auto; display: grid; justify-items: end; gap: 4px; } .bos-person-clock b { font-size: 38px; } .bos-person-clock span { font-size: var(--sys-text-sm); }
+    .bos-person-in { padding-block-end: 56px; }
+    .bos-person-head { grid-template-columns: minmax(0, 1fr); }
+    .bos-person-face { margin-block-start: -62px; inline-size: 112px; block-size: 112px; }
+    .bos-person-face .bos-face { inline-size: 112px !important; block-size: 112px !important; font-size: 42px !important; }
+    .bos-person-who { padding-block: 14px 0; }
+    .bos-person-name h1 { font-size: 30px; }
+    .bos-person-role { font-size: var(--sys-text-md); }
+    .bos-person-ways { padding-block: 18px 0; } .bos-person-ways > * { flex: 1; min-block-size: 46px; justify-content: center; }
+    .bos-person-head { padding-block-end: 20px; } .bos-person-facts > div { padding: 13px 14px 14px; }
+    .bos-person-part { margin-block-start: 34px; }
+  }
+}

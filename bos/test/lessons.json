@@ -1,0 +1,468 @@
+{
+  "lessons": [
+    {
+      "id": "LESSON-001",
+      "area": "money/fx",
+      "category": "rate-bounds",
+      "symptom": "A bad provider rate answer stored an absurd multiplier and poisoned drafts",
+      "rootCause": "Automated fetch accepted any finite positive number without a believable band or whole-batch rejection",
+      "invariant": "Every wanted currency must lie inside its believable band and jump limit or the whole batch is refused",
+      "machineGuard": "test/workspace-landed.test.ts",
+      "sourceFile": "workspace/src/server/rates.ts",
+      "safeToDeleteWhen": "Automated FX rate fetching is removed",
+      "plant": {
+        "file": "workspace/src/server/rates.ts",
+        "search": "if (!inRateBand(home, currency, worth)) throw new Error(`FX_RATE_OUT_OF_BOUNDS:${currency}`)",
+        "replace": "if (false && !inRateBand(home, currency, worth)) throw new Error(`FX_RATE_OUT_OF_BOUNDS:${currency}`)"
+      }
+    },
+    {
+      "id": "LESSON-002",
+      "area": "money/payroll",
+      "category": "overpayment",
+      "symptom": "A week could not record advances or part payments without risking double payment",
+      "rootCause": "Paid state was one whole-week stamp with no append-only payment lines or remaining balance guard",
+      "invariant": "Part payments and advances append immutable lines and never exceed what is left to pay",
+      "machineGuard": "test/workspace-weeks.test.ts",
+      "sourceFile": "workspace/src/pay/week.ts",
+      "safeToDeleteWhen": "Weekly payroll is replaced by an external system that enforces ledger balance",
+      "plant": {
+        "file": "workspace/src/pay/week.ts",
+        "search": "if (line.cents > bal.left) return 'over'",
+        "replace": "if (line.cents > bal.left + 100) return 'over'"
+      }
+    },
+    {
+      "id": "LESSON-003",
+      "area": "tables/import",
+      "category": "money-precision",
+      "symptom": "Importing decimal amounts lost cents and still reported success",
+      "rootCause": "Values were not parsed with exact integer minor units and reconciled against landed sums",
+      "invariant": "Every money import proves raw text, exact source cents, landed cents and difference",
+      "machineGuard": "test/workspace-into.test.ts",
+      "sourceFile": "workspace/src/sheets-in/into.ts",
+      "safeToDeleteWhen": "Table imports reject money columns",
+      "plant": {
+        "file": "workspace/src/sheets-in/into.ts",
+        "search": "if (scale <= digits) { n *= 10n ** BigInt(digits - scale) }",
+        "replace": "if (scale <= digits) { n = (n / (10n ** BigInt(Math.max(0, scale)))) * (10n ** BigInt(digits)) }"
+      }
+    },
+    {
+      "id": "LESSON-004",
+      "area": "money/reconcile",
+      "category": "unknown-not-zero",
+      "symptom": "An empty or incomplete platform statement compared equal to zero and passed",
+      "rootCause": "Missing events and unverified day boundaries were collapsed into zero or matched verdicts",
+      "invariant": "Incomplete provider credit holds the bill and unverified time zones stay pending",
+      "machineGuard": "test/workspace-bank-statement.test.ts",
+      "sourceFile": "workspace/src/bank/statement.ts",
+      "safeToDeleteWhen": "Platform statement reconciliation is removed",
+      "plant": {
+        "file": "workspace/src/bank/statement.ts",
+        "search": "if (!verified) return { tone: 'pending', text: 'pending_timezone', diff: null }",
+        "replace": "if (false && !verified) return { tone: 'pending', text: 'pending_timezone', diff: null }"
+      }
+    },
+    {
+      "id": "LESSON-005",
+      "area": "money/fx",
+      "category": "rate-jump",
+      "symptom": "A tenfold overnight rate spike slipped through because it stayed inside the static band",
+      "rootCause": "Fetched rates were not compared against the last valid prior rate for the same pair",
+      "invariant": "A fetched rate that jumps more than MAX_RATE_JUMP from a valid prior rate rejects the batch",
+      "machineGuard": "test/workspace-landed.test.ts",
+      "sourceFile": "workspace/src/server/rates.ts",
+      "safeToDeleteWhen": "Automated FX rate fetching is removed",
+      "plant": {
+        "file": "workspace/src/server/rates.ts",
+        "search": "if (priorWorth !== undefined && inRateBand(home, currency, priorWorth) && (worth > priorWorth * MAX_RATE_JUMP || worth < priorWorth / MAX_RATE_JUMP)) throw new Error(`FX_RATE_OUT_OF_BOUNDS:${currency}`)",
+        "replace": "if (false && priorWorth !== undefined) throw new Error(`FX_RATE_OUT_OF_BOUNDS:${currency}`)"
+      }
+    },
+    {
+      "id": "LESSON-006",
+      "area": "money/fx",
+      "category": "partial-batch",
+      "symptom": "One unreadable currency was skipped while the rest of a corrupt FX payload updated books",
+      "rootCause": "Invalid currency entries were dropped silently instead of failing the whole batch",
+      "invariant": "Any invalid wanted currency aborts the entire FX batch write",
+      "machineGuard": "test/workspace-landed.test.ts",
+      "sourceFile": "workspace/src/server/rates.ts",
+      "safeToDeleteWhen": "Automated FX rate fetching is removed",
+      "plant": {
+        "file": "workspace/src/server/rates.ts",
+        "search": "if (ours.bad.has(currency)) throw new Error(`FX_INVALID_RATE:${currency}`)",
+        "replace": "if (ours.bad.has(currency)) continue"
+      }
+    },
+    {
+      "id": "LESSON-007",
+      "area": "money/payroll",
+      "category": "refund-over-paid",
+      "symptom": "A payroll adjustment refunded more than had ever been paid for that week",
+      "rootCause": "Negative correction lines did not check against the cumulative paid sum",
+      "invariant": "A negative week payment correction cannot exceed what has been paid so far",
+      "machineGuard": "test/workspace-weeks.test.ts",
+      "sourceFile": "workspace/src/pay/week.ts",
+      "safeToDeleteWhen": "Weekly payroll is replaced by an external system that enforces ledger balance",
+      "plant": {
+        "file": "workspace/src/pay/week.ts",
+        "search": "if (Math.abs(line.cents) > bal.paidSum) return 'under'",
+        "replace": "if (Math.abs(line.cents) > bal.paidSum + 100) return 'under'"
+      }
+    },
+    {
+      "id": "LESSON-008",
+      "area": "money/payroll",
+      "category": "immutable-history",
+      "symptom": "An existing week payment line was edited in place instead of appending a correction",
+      "rootCause": "Updates only checked that payment count did not shrink rather than verifying the prefix was unchanged",
+      "invariant": "Week payment history is strictly append-only; prior lines may never change",
+      "machineGuard": "test/workspace-weeks.test.ts",
+      "sourceFile": "workspace/src/pay/week.ts",
+      "safeToDeleteWhen": "Weekly payroll is replaced by an external ledger",
+      "plant": {
+        "file": "workspace/src/pay/week.ts",
+        "search": "const prefixBad = before.some((one, n) => !same(one, after[n]))",
+        "replace": "const prefixBad = false"
+      }
+    },
+    {
+      "id": "LESSON-009",
+      "area": "tables/import",
+      "category": "overwrite-local",
+      "symptom": "Re-importing a spreadsheet silently overwrote edits a person made after the last import",
+      "rootCause": "Import writes ignored whether an existing row had diverged from its untouched imported state",
+      "invariant": "A value changed here since the old system last said it stays as it is, field by field, and is shown as a difference to decide",
+      "machineGuard": "test/workspace-into.test.ts",
+      "sourceFile": "workspace/src/sheets-in/into.ts",
+      "safeToDeleteWhen": "Spreadsheet re-imports are removed",
+      "plant": {
+        "file": "workspace/src/sheets-in/into.ts",
+        "search": "if (!keepLocal || (had ? agrees(field, ours, told[id]) : empty(ours))) continue",
+        "replace": "if (keepLocal) continue"
+      }
+    },
+    {
+      "id": "LESSON-010",
+      "area": "money/reconcile",
+      "category": "empty-provider-credit",
+      "symptom": "Two systems showed no difference while the provider returned zero credit events",
+      "rootCause": "A match counts only with content; empty provider credit was treated as a zero total instead of a hold",
+      "invariant": "Zero provider events or null amounts always raise a hold rather than matching zero",
+      "machineGuard": "test/workspace-bank-statement.test.ts",
+      "sourceFile": "workspace/src/bank/statement.ts",
+      "safeToDeleteWhen": "Platform statement reconciliation is removed",
+      "plant": {
+        "file": "workspace/src/bank/statement.ts",
+        "search": "const gap = credit === undefined ? undefined : credit.nullAmount > 0 ? 'null-amount' as const : credit.events === 0 ? 'none' as const : undefined",
+        "replace": "const gap = credit === undefined ? undefined : credit.nullAmount > 0 ? 'null-amount' as const : undefined"
+      }
+    },
+    {
+      "id": "LESSON-011",
+      "area": "money/reconcile",
+      "category": "buyer-spoof-kind",
+      "symptom": "Buyer-written memo text after 'from' tricked line classification into the wrong bucket",
+      "rootCause": "Classification regex matched the entire label including user-controlled trailing words",
+      "invariant": "Only text before from/with/by determines a statement line's kind",
+      "machineGuard": "test/workspace-bank-statement.test.ts",
+      "sourceFile": "workspace/src/bank/statement.ts",
+      "safeToDeleteWhen": "Platform statement parsing is removed",
+      "plant": {
+        "file": "workspace/src/bank/statement.ts",
+        "search": "const head = label.split(FROM_ON, 1)[0] ?? ''",
+        "replace": "const head = label"
+      }
+    },
+    {
+      "id": "LESSON-012",
+      "area": "money/reconcile",
+      "category": "unnamed-release",
+      "symptom": "A held discrepancy was released without recording who took responsibility",
+      "rootCause": "Hold release accepted blank actor names instead of requiring a named person and note",
+      "invariant": "A held statement may only be released by a named person with a non-empty reason",
+      "machineGuard": "test/workspace-bank-statement.test.ts",
+      "sourceFile": "workspace/src/bank/statement.ts",
+      "safeToDeleteWhen": "Statement discrepancy holds are removed",
+      "plant": {
+        "file": "workspace/src/bank/statement.ts",
+        "search": "if (!who) return { error: 'person' }",
+        "replace": "if (false && !who) return { error: 'person' }"
+      }
+    },
+    {
+      "id": "LESSON-013",
+      "area": "docs/math",
+      "category": "round-once-at-end",
+      "symptom": "Hourly rate and percentage lines drifted when each intermediate step rounded separately or mixed units",
+      "rootCause": "Percentages used floating point multiplication instead of rational BigInt arithmetic rounded half-up once at the end",
+      "invariant": "Unit stays in the name and percentages compute exact BigInt rationals rounded once half-up at the end",
+      "machineGuard": "test/papers.test.ts",
+      "sourceFile": "src/docs/money-math.ts",
+      "safeToDeleteWhen": "Exact minor-unit percentage math is replaced by a formally verified decimal kernel",
+      "plant": {
+        "file": "src/docs/money-math.ts",
+        "search": "return toSafeNumber(divHalfUp(BigInt(base) * num, 100n * den), 'percentage')",
+        "replace": "return Math.floor((base * Number(num)) / Number(100n * den))"
+      }
+    },
+    {
+      "id": "LESSON-014",
+      "area": "ui/money",
+      "category": "no-answer-not-zero",
+      "symptom": "An unreadable or missing amount rendered as $0.00 instead of indicating unknown data",
+      "rootCause": "Display formatters coerced null, undefined, and NaN into zero",
+      "invariant": "No answer is never shown as good or zero; money() renders an em dash for missing or non-finite values",
+      "machineGuard": "test/unknown-not-zero.test.ts",
+      "sourceFile": "workspace/src/fields/values.ts",
+      "safeToDeleteWhen": "Workspace table money formatting is removed",
+      "plant": {
+        "file": "workspace/src/fields/values.ts",
+        "search": "value == null || !Number.isFinite(value) ? '—' :",
+        "replace": "value == null || !Number.isFinite(value) ? '$0' :"
+      }
+    },
+    {
+      "id": "LESSON-015",
+      "area": "ui/money",
+      "category": "no-answer-not-zero",
+      "symptom": "Minor-unit totals showed 0 when a sum was null, undefined, or NaN",
+      "rootCause": "minor() divided non-finite values and rendered zero instead of an unknown placeholder",
+      "invariant": "minor() renders an em dash for null, undefined, NaN, or Infinity",
+      "machineGuard": "test/unknown-not-zero.test.ts",
+      "sourceFile": "workspace/src/money/sums.ts",
+      "safeToDeleteWhen": "Workspace minor-unit money formatting is removed",
+      "plant": {
+        "file": "workspace/src/money/sums.ts",
+        "search": "if (!Number.isFinite(amount)) return '—'",
+        "replace": "if (!Number.isFinite(amount)) return '$0'"
+      }
+    },
+    {
+      "id": "LESSON-016",
+      "area": "stock/status",
+      "category": "three-answers",
+      "symptom": "A stale supplier feed was reported as out of stock, hiding that nothing had been seen recently",
+      "rootCause": "Seen, failed, and not-seen were collapsed into a single zero stock state",
+      "invariant": "Stale or missing inventory counts return 'stale' or 'unknown', never 'out'",
+      "machineGuard": "test/papers.test.ts",
+      "sourceFile": "src/stock/low-stock-badge.tsx",
+      "safeToDeleteWhen": "Low stock badge classification is removed",
+      "plant": {
+        "file": "src/stock/low-stock-badge.tsx",
+        "search": "if (opts.feedStale) return 'stale'",
+        "replace": "if (false && opts.feedStale) return 'stale'"
+      }
+    },
+    {
+      "id": "LESSON-017",
+      "area": "server/jobs",
+      "category": "claim-first-lease",
+      "symptom": "A background job ran twice simultaneously after a previous worker cleared its lease too early",
+      "rootCause": "Job runner did not respect an active lease before starting another copy of the same job",
+      "invariant": "Claim the lease first and refuse concurrent runs while a valid lease window is active",
+      "machineGuard": "test/workspace-jobs.test.ts",
+      "sourceFile": "workspace/src/server/jobs.ts",
+      "safeToDeleteWhen": "Background jobs move to a single-instance scheduler with DB locks",
+      "plant": {
+        "file": "workspace/src/server/jobs.ts",
+        "search": "if (Number(lease) > now) return false;",
+        "replace": "if (false && Number(lease) > now) return false;"
+      }
+    },
+    {
+      "id": "LESSON-018",
+      "area": "people/outside",
+      "category": "human-yes-before-close",
+      "symptom": "An outside account closeout could fire before any person approved ending the service",
+      "rootCause": "The sweep did not gate external closeout calls behind explicit recorded approval",
+      "invariant": "Watch the path of a person: never call an outside service to close an account without a recorded yes first",
+      "machineGuard": "test/workspace-outside-close.test.ts",
+      "sourceFile": "workspace/src/people/outside.ts",
+      "safeToDeleteWhen": "Automated outside-account closeout sweeping is removed",
+      "plant": {
+        "file": "workspace/src/people/outside.ts",
+        "search": "if (!one.approved) { skippedUnapproved++; next.push(one); continue }",
+        "replace": "if (false && !one.approved) { skippedUnapproved++; next.push(one); continue }"
+      }
+    },
+    {
+      "id": "LESSON-019",
+      "area": "people/outside",
+      "category": "escalate-after-three",
+      "symptom": "A failing outside account closeout retried forever in silence without asking a person",
+      "rootCause": "Retries lacked a hard cap and named owner escalation notice",
+      "invariant": "After three failed attempts, stop automatic retries and send a notice asking an owner by name",
+      "machineGuard": "test/workspace-outside-close.test.ts",
+      "sourceFile": "workspace/src/people/outside.ts",
+      "safeToDeleteWhen": "Automated outside-account closeout sweeping is removed",
+      "plant": {
+        "file": "workspace/src/people/outside.ts",
+        "search": "if (one.state !== 'pending' || one.attempts < MAX_OUTSIDE_ATTEMPTS || one.escalatedAt) return one",
+        "replace": "if (one.state !== 'pending' || one.attempts < 99 || one.escalatedAt) return one"
+      }
+    },
+    {
+      "id": "LESSON-020",
+      "area": "server/auth",
+      "category": "release-role-wall",
+      "symptom": "A non-books member could try to release a held platform statement directly against the server",
+      "rootCause": "Client UI checks alone do not stop unauthorized writes sent to the server API",
+      "invariant": "Server sight rule rejects platform statement hold releases unless the caller has the books role",
+      "machineGuard": "test/workspace-bank-statement.test.ts",
+      "sourceFile": "workspace/src/bank/server.ts",
+      "safeToDeleteWhen": "Platform statement release is removed from the server write API",
+      "plant": {
+        "file": "workspace/src/bank/server.ts",
+        "search": "statement: (me, _one, { here, books }) => books(here, me),",
+        "replace": "statement: () => true,"
+      }
+    },
+    {
+      "id": "LESSON-021",
+      "area": "docs/math",
+      "category": "safe-integer-money",
+      "symptom": "Floats, NaN, Infinity, or unsafe integers entered minor-unit totals and silently corrupted arithmetic",
+      "rootCause": "Math helpers trusted TypeScript number types without runtime integer guards",
+      "invariant": "Every minor-unit money input must be a finite safe integer",
+      "machineGuard": "test/papers.test.ts",
+      "sourceFile": "src/docs/money-math.ts",
+      "safeToDeleteWhen": "Money math migrates to BigInt everywhere with strict runtime parsing",
+      "plant": {
+        "file": "src/docs/money-math.ts",
+        "search": "if (typeof value !== 'number' || !Number.isFinite(value) || !Number.isInteger(value) || !Number.isSafeInteger(value)) {",
+        "replace": "if (typeof value !== 'number') {"
+      }
+    },
+    {
+      "id": "LESSON-022",
+      "area": "docs/tax",
+      "category": "inclusive-tax-conservation",
+      "symptom": "Inclusive tax extraction produced net + tax differing from the gross total by one minor unit",
+      "rootCause": "Net and tax were rounded independently instead of deriving net as gross minus rounded tax",
+      "invariant": "Inclusive tax always satisfies net + tax === total as exact integers",
+      "machineGuard": "test/papers.test.ts",
+      "sourceFile": "src/docs/money-math.ts",
+      "safeToDeleteWhen": "Inclusive tax pricing is removed",
+      "plant": {
+        "file": "src/docs/money-math.ts",
+        "search": "const net = assertSafeMoney(g - tax, 'net')",
+        "replace": "const net = assertSafeMoney(g - tax + 1, 'net')"
+      }
+    },
+    {
+      "id": "LESSON-023",
+      "area": "docs/math",
+      "category": "split-remainder-conservation",
+      "symptom": "Allocating a total across weights dropped or invented pennies when weights were all zero or empty",
+      "rootCause": "Largest-remainder allocation did not reject zero-sum weights for a positive total",
+      "invariant": "Positive totals cannot be split across all-zero weights and allocated shares sum exactly to total",
+      "machineGuard": "test/papers.test.ts",
+      "sourceFile": "src/docs/money-math.ts",
+      "safeToDeleteWhen": "Proportional allocation is removed",
+      "plant": {
+        "file": "src/docs/money-math.ts",
+        "search": "if (target > 0) throw new RangeError('splitLargestRemainder: cannot allocate a positive total across all-zero weights')",
+        "replace": "if (false && target > 0) throw new RangeError('splitLargestRemainder: cannot allocate a positive total across all-zero weights')"
+      }
+    },
+    {
+      "id": "LESSON-024",
+      "area": "docs/totals",
+      "category": "discount-cap",
+      "symptom": "A document discount greater than the subtotal produced a negative taxable net amount",
+      "rootCause": "Totals allowed discount > subtotal without raising a RangeError",
+      "invariant": "A discount may never exceed the document subtotal",
+      "machineGuard": "test/papers.test.ts",
+      "sourceFile": "src/docs/doc-totals.tsx",
+      "safeToDeleteWhen": "Document discounts are removed",
+      "plant": {
+        "file": "src/docs/doc-totals.tsx",
+        "search": "throw new RangeError(`discount: ${checkedDiscount} exceeds subtotal ${checkedSubtotal}`)",
+        "replace": "void checkedDiscount"
+      }
+    },
+    {
+      "id": "LESSON-025",
+      "area": "docs/totals",
+      "category": "trade-in-after-tax",
+      "symptom": "Trade-in credit reduced tax or exceeded the document total payable",
+      "rootCause": "Trade-in was treated like a pre-tax discount or uncapped deduction instead of a payment",
+      "invariant": "Trade-in is applied after tax and cannot exceed the document total",
+      "machineGuard": "test/papers.test.ts",
+      "sourceFile": "src/docs/doc-totals.tsx",
+      "safeToDeleteWhen": "Trade-in payments are removed",
+      "plant": {
+        "file": "src/docs/doc-totals.tsx",
+        "search": "throw new RangeError(`tradeIn: ${checkedTradeIn} exceeds total ${Math.max(0, total)}`)",
+        "replace": "void checkedTradeIn"
+      }
+    },
+    {
+      "id": "LESSON-026",
+      "area": "stock/ledger",
+      "category": "transfer-overdraw",
+      "symptom": "A stock transfer moved more units than the origin branch held on hand",
+      "rootCause": "Transfers wrote paired ledger entries without checking origin branch availability",
+      "invariant": "A branch transfer cannot exceed on-hand stock at the origin branch or target the same branch",
+      "machineGuard": "test/papers.test.ts",
+      "sourceFile": "src/stock/stock-ledger.ts",
+      "safeToDeleteWhen": "Multi-branch stock transfers are removed",
+      "plant": {
+        "file": "src/stock/stock-ledger.ts",
+        "search": "throw new RangeError(`transfer.qty: ${qty} exceeds on-hand ${available} at ${fromBranch}`)",
+        "replace": "void available"
+      }
+    },
+    {
+      "id": "LESSON-027",
+      "area": "stock/lots",
+      "category": "fefo-expiry-day",
+      "symptom": "Goods were marked expired on their expiry date instead of remaining sellable until the day after",
+      "rootCause": "Expiry check used <= 0 instead of < 0",
+      "invariant": "A lot is sellable ('soon') on its expiry date; 'expired' starts the day after",
+      "machineGuard": "test/papers.test.ts",
+      "sourceFile": "src/stock/lot-chip.tsx",
+      "safeToDeleteWhen": "Lot expiry tracking is removed",
+      "plant": {
+        "file": "src/stock/lot-chip.tsx",
+        "search": "if (days < 0) return 'expired'",
+        "replace": "if (days <= 0) return 'expired'"
+      }
+    },
+    {
+      "id": "LESSON-028",
+      "area": "analytics/reconcile",
+      "category": "strict-bigint-int",
+      "symptom": "Malformed decimal or blank totals silently coerced to 0n during reconciliation",
+      "rootCause": "Reconciliation parsed numbers loosely instead of requiring strict integer strings or safe integers",
+      "invariant": "Reconciliation rejects undefined, null, NaN, empty, and fractional strings",
+      "machineGuard": "test/papers.test.ts",
+      "sourceFile": "src/analytics/pnl-statement.tsx",
+      "safeToDeleteWhen": "BigInt ledger reconciliation is removed",
+      "plant": {
+        "file": "src/analytics/pnl-statement.tsx",
+        "search": "if (!STRICT_INT.test(value)) throw new RangeError(`${label}: expected a strict integer string, got '${value}'`)",
+        "replace": "if (false && !STRICT_INT.test(value)) throw new RangeError(`${label}: expected a strict integer string, got '${value}'`)"
+      }
+    },
+    {
+      "id": "LESSON-029",
+      "area": "money/payroll",
+      "category": "immutable-history",
+      "symptom": "A refund to one person on a month paid in one go made everybody in that month read as unpaid",
+      "rootCause": "The balance read either the one stamp for the whole month or the single lines, so the first line that was added hid the stamp",
+      "invariant": "Before the first line is added to something paid whole, the whole is written out as lines by whoever paid it, on that day",
+      "machineGuard": "test/workspace-pay.test.ts",
+      "sourceFile": "workspace/src/pay/run.ts",
+      "safeToDeleteWhen": "Nothing can be paid whole without lines any more",
+      "plant": {
+        "file": "workspace/src/pay/run.ts",
+        "search": "const before = paidLines(was)",
+        "replace": "const before = was.payments ?? []"
+      }
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+{"on":"2026-12-27","what":"Respect self-closing XML tags in CAMT parser","why":"So a self-closing tag like <Sts/> does not stay open on the stack and swallow following lines","seal":"6f7b7f9be3b8c570","base":"83f4db644caa0af7","was":{"rec-use.ts":"ee7754bab891358baeeea0da58b2e559c3130fd2460e2e7bf7ff1388628fbd83"}}

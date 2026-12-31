@@ -1,0 +1,12 @@
+// People as people: a profile page with a cover, the directory, who reports to whom, editing your own.
+export { ProfilePage, DaylightStrip, PresenceLabel, type ProfilePageProps } from './profile-page.tsx'
+export { Directory, type DirectoryProps } from './directory.tsx'
+export { OrgChart, type OrgChartProps, type OrgNode } from './org-chart.tsx'
+export { MemberCard, type MemberCardProps } from './member-card.tsx'
+export { EditProfile, type EditProfileDraft, type EditProfileField, type EditProfileProps } from './edit-profile.tsx'
+export { PhotoEditor, type CropShape, type PhotoEditorProps } from './photo-editor.tsx'
+export { TeamCard, type OpenSeat, type TeamCardProps, type TeamMemberLoad } from './team-card.tsx'
+export type { PersonPresence, PersonRef, ProfileActivity, ProfileBadge, ProfileLink, ProfileMetric, ProfileNow, ProfilePerson, WorkingHours } from './model.ts'
+export { PersonShell, PersonPart, type PersonFact, type PersonShellProps } from './person.tsx'
+export { YourDays, YearSquares, type DaysWeekDay, type DaysYearDay, type YourDaysProps } from './days.tsx'
+export { PersonCard, type PersonCardProps } from './person-card.tsx'

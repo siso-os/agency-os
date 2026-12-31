@@ -1,0 +1,10 @@
+{
+  "id": "ad-attribution",
+  "name": "Ad spend & attribution",
+  "what": "Ingest daily ad spend, join chat ad_id touches to settled invoices, and split marketing-vs-sales commissions in integer minor units",
+  "door": [],
+  "needs": [],
+  "versions": [
+
+  ]
+}

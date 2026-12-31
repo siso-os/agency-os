@@ -1,0 +1,17 @@
+{
+  "id": "masks",
+  "name": "Hidden names",
+  "what": "Hides names, numbers and accounts before anything is read by an AI model, and puts them back after.",
+  "door": ["accounts.ts", "door.ts", "kept.ts", "left.ts", "names.ts", "products.ts", "reply.ts", "words.ts"],
+  "needs": ["agents", "base", "calendar", "cover", "inbox", "parts/money", "server", "shop"],
+  "versions": [
+    {"n":1,"on":"2026-12-25","what":"Every name and number is swapped for a stand-in on the way out","why":"Customers never agreed to be read by a model","at":"2ef10e95dea","seal":"cb39484b4f5044d8"},
+    {"n":2,"on":"2026-12-25","what":"Account numbers and private links are hidden too; Also hide private keys on shortlist records and respect account reply rules; updated imports after module cuts","why":"A number alone can be enough to do harm","seal":"bd26a23945dce050"},
+    {"n":3,"on":"2026-12-26","what":"Support vault models in Door, detect upset/human/topic cues, and draft verified replies across all wires; Enforce configurable daily cap on AI answers to strangers across all wires; A mail that may be from somebody else, or that a machine sent, gets no answer and no draft; A draft says in the house's language whom it is for and what it was checked against; Answers about the shop somebody wrote in from; replace realistic example phone fixtures with RFC-safe drama numbers","why":"answering one feeds a thief or a loop","seal":"e9df327a8da0dc01"},
+    {"n":4,"on":"2026-12-27","what":"Filter financial fields at the tool boundary and before formatting table values","why":"Keep restricted amounts out of answers and refuse unclassified money even for owners","seal":"8b13fa4e14e2e9eb"},
+    {"n":5,"on":"2026-12-27","what":"Check nested catalogue data and keep prices local when models answer; Exclude discarded values from scrub counts; Check policy text and scrub multiple identifiers in order","why":"Protect public answers","seal":"89007faec6f23ae4"},
+    {"n":6,"on":"2026-12-27","what":"Count outside instructions when delivered to an agent and show recent reasons in Settings","why":"Tool results, cached pages and visitor replies must count in the right workspace without recording their text","seal":"96ba047bffa15a86"},
+    {"n":7,"on":"2026-12-27","what":"Check outside words in search results and tool replies before masking","why":"Reusing a result must still register suspicious instructions at delivery","seal":"cb6991462086684b"},
+    {"n":8,"on":"2026-12-27","what":"Join Bedrock foundation guards, payment trial, retry budgets, machine host and offsite drill checks","seal":"463ce6cb657a545a"}
+  ]
+}

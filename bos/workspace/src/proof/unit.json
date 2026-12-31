@@ -1,0 +1,12 @@
+{
+  "id": "proof",
+  "name": "Money proof",
+  "what": "Checks before money is written: the same payment twice, a changed account, a missing receipt.",
+  "door": ["again.tsx", "gate.ts", "known.ts", "numbers.ts", "papers.ts", "papers.tsx", "parts.tsx", "payee.ts", "payee.tsx", "read.ts", "reason.tsx", "reasons.ts", "say.ts", "transfer-qr.tsx", "twice.ts"],
+  "needs": ["bank", "base", "cash", "doors", "fields", "files", "logins", "money", "order-rules", "parts/desk", "roles", "ui/button", "ui/date", "ui/dialog", "ui/field", "ui/format", "ui/input", "ui/segmented-control", "ui/toast"],
+  "versions": [
+    {"n":1,"on":"2026-12-25","what":"Asks again when the same money seems to be written twice; receipts on every cent","why":"Money that was sent twice is hard to get back","at":"299913ec6e0","seal":"cc7e809f02e548ad"},
+    {"n":2,"on":"2026-12-25","what":"One number, one invoice, whoever writes at the same moment","why":"Two papers must never have the same number","at":"d8ae0227af1","seal":"5a2dc615bf37489c"},
+    {"n":3,"on":"2026-12-25","what":"One scale of sizes and our own two-tone icons, by day and by night; updated imports after module cuts; Shared NotHere state on missing proof record; Assign collision-free run numbers via TakenNumber for make; Match sibling changes when confirming duplicate payments in oneMore","why":"Stop infinite duplicate confirmation loops when order or bill is created with payment","seal":"69afe8b90bd73d09"}
+  ]
+}

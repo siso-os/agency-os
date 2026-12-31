@@ -1,0 +1,15 @@
+{
+  "id": "after",
+  "name": "After the sale",
+  "what": "What happens once the goods are gone: repairs under warranty, visits to a customer, and the care that comes due.",
+  "door": ["care.ts", "claim.ts", "errand.ts", "far.ts", "on-goods.tsx", "on-order.tsx", "returns.ts", "say.ts", "site-check-door.ts", "site-check.ts", "sold.ts"],
+  "needs": ["base", "calendar", "checks", "customers", "deliver", "docs", "doors", "fields", "order-rules", "orders", "outside", "parts/desk", "parts/forms", "parts/hooks", "parts/money", "server", "stock", "till", "trade", "ui/button", "ui/date", "ui/field", "ui/format", "ui/input", "ui/search-select", "ui/segmented-control", "ui/state-notice", "ui/textarea", "ui/toast", "ui/toolbar"],
+  "versions": [
+    {"n":1,"on":"2026-12-25","what":"Repairs, visits and yearly care, each with its next step","why":"A sale does not end when the goods leave","at":"d8ae0227af1","seal":"86c8c6a45a4f3fb0","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":2,"on":"2026-12-25","what":"One scale of sizes and our own two-tone icons, by day and by night; Moved its setup and server files into its own folder; updated imports after module cuts; Shared NotHere state and piece page back-link deduplication; Rows and corners follow the look a business picked: close, normal or open; sharp, soft or round","why":"So every page looks like part of one app","seal":"ed1d6a4eab7a7743","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":3,"on":"2026-12-26","what":"Wait for durable visit updates before advancing a visit.","why":"Keep a refused or interrupted visit recoverable.","seal":"5a44d44d0d7ad42d"},
+    {"n":4,"on":"2026-12-27","what":"Staff can approve or decline a customer return, swap or store credit request for each item on the original sale; Show the case number and keep staff decisions visible on phones.","seal":"723cfe93a1355cb4"},
+    {"n":5,"on":"2026-12-27","what":"Category care rules (off by default), done-date clock restart, SLA overdue pause on customer wait, price-list repair quotes and Kanban board","why":"Give shops category-level recurring care, fair SLA tracking and controlled repair quotes","seal":"c0d7195eda362208"},
+    {"n":6,"on":"2026-12-27","what":"Show authenticity sticker generation, registered owner and pending transfer approval on piece page","why":"Let after-sale staff manage ownership transfers directly on the piece timeline","seal":"ad720e80ff761380"}
+  ]
+}

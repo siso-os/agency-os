@@ -1,0 +1,88 @@
+{
+  "id": "paperclip",
+  "name": "Tác tử AI (Paperclip)",
+  "version": "0.2.1",
+  "replaces": "a hand-run agent per person",
+  "summary": "People's agents, budgets and approvals: upstream Paperclip as an untouched sidecar pinned by digest, behind the sso gate, with four small parts of ours: the gate, a people sync, a T3 bridge and a cost feed into spend.",
+  "origin": {
+    "upstream": {
+      "repo": "paperclipai/paperclip",
+      "licence": "MIT",
+      "image": "ghcr.io/paperclipai/paperclip:2026.1106.0",
+      "version": "2026.1106.0",
+      "digest": "sha256:d6584f05cf57a4b26c117eb083725f18c1fe69ddafa7d16c9f8cce83f6fa17da",
+      "patches": 0
+    },
+    "other": [
+      {
+        "what": "caddy:2.10.2-alpine (a box's gate only: the box's compose.paperclip.yaml)",
+        "licence": "Apache-2.0",
+        "digest": "sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d"
+      }
+    ]
+  },
+  "decisions": [
+    "Engine: the official Paperclip image by digest; no fork and no patch, so a host takes upstream's improvements by changing one digest.",
+    "Who gets in: the sso block's gate (forward_auth to /sso/paperclip/gate) on every request, so someone the host removes or whose role is not let in is refused at their next request, whatever Paperclip's own session says.",
+    "Accounts: authenticated mode; the host's people sync makes every account (<username>@PAPERCLIP_EMAIL_DOMAIN, a password derived from PAPERCLIP_SYNC_SECRET, never stored). Sign-up is refused at the door (block.caddy) and Paperclip's own port is never published past the host; Paperclip's sign-up flag stays off only because its API has no other way to make an account for an invitee.",
+    "One click: GET /paperclip/enter on Paperclip's origin asks the sso gate who the person is and makes their Paperclip session, so nobody types a second password. Upstream OIDC would replace this.",
+    "People sync (POST /api/b/paperclip/sync, when asked, never on a timer): one company (PAPERCLIP_COMPANY_NAME), members by invite with the role PAPERCLIP_ROLE_MAP gives (CEO owner, BOT none, everyone else operator), one agent each (http adapter to the bridge, heartbeat off, PAPERCLIP_AGENT_BUDGET_CENTS); someone gone from the host is archived and their agent paused. Only accounts on the sync's own domain are ever taken away.",
+    "Bridge (POST /paperclip/bridge/run, by the agent's own key, which GET /api/agents/me must match): a run with no task does nothing; a task becomes one `t3 thread start --wait --json` in the bridge's T3 project; the reply is posted to the task and the task closed; a failed run comments, releases the task and answers 502.",
+    "Costs: the bridge records each run on Paperclip's own ledger (biller t3-bridge, subscription_included, list price from the run's transcript) so budgets bite; POST /api/b/paperclip/costs/import sends Paperclip's costs to the spend block as usage_day rows, source paperclip, billed only for metered API, credits and overage, and leaves out the bridge's runs (already counted by token-ledger from the seat's transcripts) and a proof's synthetic events.",
+    "Off by default: compose profile 'paperclip'; without PAPERCLIP_PUBLIC_URL and PAPERCLIP_SYNC_SECRET the block's routes answer 404 (off).",
+    "Agents per role (PAPERCLIP_ROLE_AGENTS): one agent for each role named, asked by everyone with that role, its budget by role (PAPERCLIP_AGENT_BUDGETS); every agent carries a mark (its id and its role or person, signed with the sync secret), so one whose metadata someone edits in Paperclip is no one's.",
+    "Asking from chat (src/chat-ask.ts): '@<PAPERCLIP_CHAT_BOT> ...' in a room of the host's chat block becomes a private Paperclip task for the asker's agent, made with the asker's own Paperclip account and an ask stamp (who asked, which agent, which room and message, signed); the agent's answer is posted back by the bot. Mount this block before chat.",
+    "Runs as the asker (the four PAPERCLIP_BRIDGE_OS_* / PEOPLE_DIR / RELAY_URL settings): the bridge runs only an agent the sync signed, and only a stamped task the asker's own account made in the words the stamp signs; it claims the ask once at the host (POST /api/b/paperclip/asks/claim: 404 while the host has no row yet, asked again for about 5 s; 409 once used), asks the host for the asker's token for that run, keeps it in memory only, and gives the run's T3 project the host's MCP server through its relay with a handle that dies with the run; every other tool is denied (T3's own t3-code server and every Claude Code built-in), and bypass and auto mode are disabled, so T3 runs it in Claude's default mode. No token is written anywhere.",
+    "Staff in Paperclip (role agents): an operator (a viewer cannot write a task) whose grants the sync replaces with exactly tasks:assign and reads back, failing the step if agents:create or agents:configure remain; the sync signs only the agents it made on the bridge and pauses one whose mark changed or whose adapter moved.",
+    "Cost per person: the bridge prices every run from its transcript onto Paperclip's ledger (budgets bite per agent); the ask watch copies the task's cost summary to the block's own table, paperclip.asks, counted against the person who asked; GET /api/b/paperclip/usage groups it by login. No key gateway."
+  ],
+  "capabilities": {
+    "paperclip.read": "status",
+    "paperclip.manage": "people sync, cost import, usage by person"
+  },
+  "services": {
+    "paperclip": "Paperclip server, web and its embedded Postgres on :3100 (Caddy site :5766 / paperclip.<domain>)"
+  },
+  "ports": {
+    "5766": "Caddy site for Paperclip, behind the gate (published on 127.0.0.1 on a box; paperclip.<domain> on a VPS)"
+  },
+  "schema": "paperclip",
+  "env": {
+    "COMPOSE_PROFILES": "include paperclip to run the sidecar",
+    "PAPERCLIP_PUBLIC_URL": "Paperclip's browser origin; the block is off without it (and the sso block's SSO_PAPERCLIP_PUBLIC_URL is the same origin)",
+    "PAPERCLIP_SYNC_SECRET": "derives the password of every account the sync makes, 32+ characters (secret)",
+    "PAPERCLIP_BETTER_AUTH_SECRET": "Paperclip's own session secret (secret)",
+    "PAPERCLIP_ALLOWED_HOSTNAMES": "the host names Paperclip answers on besides loopback (the public URL's host)",
+    "PAPERCLIP_BRIDGE_ALLOWLIST": "the bridge's origin as Paperclip reaches it, for the http adapter (default http://api:3001)",
+    "PAPERCLIP_URL": "Paperclip's server as the host reaches it (default http://paperclip:3100)",
+    "PAPERCLIP_EMAIL_DOMAIN": "accounts are <username>@<domain> (default example.invalid)",
+    "PAPERCLIP_COMPANY_NAME": "the one company (default SPEND_HOST_NAME, DOCS_HOST_NAME, else Agency OS)",
+    "PAPERCLIP_ROLE_MAP": "host role:Paperclip role (owner, admin, operator, viewer, or nothing); default CEO:owner,BOT:,*:operator",
+    "PAPERCLIP_SYNC_USERS": "only these usernames (a pilot); unset = everyone the map gives a role",
+    "PAPERCLIP_AGENT_BUDGET_CENTS": "each new agent's monthly budget in cents (default 0 = none)",
+    "PAPERCLIP_AGENT_BUDGETS": "monthly budget in cents by host role, e.g. CEO:5000,*:2000; unset = PAPERCLIP_AGENT_BUDGET_CENTS for every agent",
+    "PAPERCLIP_ROLE_AGENTS": "one agent per host role named here (comma-separated), asked by everyone with that role; unset = one agent per person",
+    "PAPERCLIP_CHAT_BOT": "the chat bot people @-mention in a room to ask their agent (default agent); the host's chat pack names it",
+    "PAPERCLIP_BRIDGE_URL": "where Paperclip calls the bridge (default http://api:3001/paperclip/bridge/run)",
+    "PAPERCLIP_BRIDGE_T3": "the T3 CLI as argv, space-separated; unset = the bridge answers 503",
+    "PAPERCLIP_BRIDGE_T3_BASE_DIR": "T3's data folder (--base-dir)",
+    "PAPERCLIP_BRIDGE_PROJECT": "the T3 project's absolute path the bridge's threads run in",
+    "PAPERCLIP_BRIDGE_PROVIDER": "T3 provider instance every run names (required with PAPERCLIP_BRIDGE_MODEL: a new T3 project has no default model; bridge-serve refuses to start without either)",
+    "PAPERCLIP_BRIDGE_MODEL": "the model every run names (required)",
+    "PAPERCLIP_BRIDGE_TIMEOUT_S": "a run's time limit, 10 to 280 seconds (default 240)",
+    "PAPERCLIP_BRIDGE_TRANSCRIPTS": "the Claude seat's projects folder, to price a run from its transcript; unset = unpriced",
+    "PAPERCLIP_BRIDGE_OS_TOKEN_URL": "the host's route that issues the asker's token for one run (POST {ten_dang_nhap, phut}, X-Paperclip-Sync-Secret: <sync secret>) -> {token, token_id, het_han}; with the next three, runs act as the asker",
+    "PAPERCLIP_BRIDGE_OS_TOKEN_END_URL": "the host's route that ends a run's token (POST {token_id}), called however the run ends (default <token URL>/ket-thuc)",
+    "PAPERCLIP_BRIDGE_OS_CLAIM_URL": "this block's route in the host that claims an ask once before its run (default <token URL's origin>/api/b/paperclip/asks/claim)",
+    "PAPERCLIP_BRIDGE_OS_MCP_URL": "the host's MCP server as the bridge reaches it",
+    "PAPERCLIP_BRIDGE_PEOPLE_DIR": "absolute, outside PAPERCLIP_BRIDGE_PROJECT: each asker's T3 project is <dir>/<login>",
+    "PAPERCLIP_BRIDGE_RELAY_URL": "the bridge's relay as a run's Claude reaches it (http://<bridge>/paperclip/bridge/mcp)",
+    "PAPERCLIP_BRIDGE_LISTEN": "src/bridge-serve.ts only: the address the bridge on its own listens on (default 127.0.0.1:8863)",
+    "PAPERCLIP_SPEND_CLIENT": "the client named on cost rows (default none)",
+    "PAPERCLIP_TIME_ZONE": "the zone that decides a cost's day (default SPEND_TIME_ZONE, else UTC)",
+    "PAPERCLIP_SITE": "Caddy site address (default :5766; VPS paperclip.<domain>)",
+    "PAPERCLIP_HOST_UPSTREAM": "the host as Caddy reaches it (default api:3001)",
+    "PAPERCLIP_UPSTREAM": "Paperclip as Caddy reaches it (default paperclip:3100)",
+    "PAPERCLIP_STRIP_COOKIE": "the host's session cookie, kept away from Paperclip when both share a host name (default session)"
+  }
+}

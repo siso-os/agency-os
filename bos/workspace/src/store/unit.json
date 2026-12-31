@@ -1,0 +1,18 @@
+{
+  "id": "store",
+  "name": "Stock",
+  "what": "Stock for whoever stands in the store: goods in and out, counting, moving, and money that lies still.",
+  "door": ["door.ts", "against-words.ts", "against.ts", "against.tsx", "bits.tsx", "life.tsx", "scan-it.tsx", "stock.tsx", "stores.ts", "use.ts", "words.ts"],
+  "needs": ["base", "buying", "fields", "goods", "goods-prices", "money", "order-rules", "parts/desk", "parts/ui", "stock"],
+  "versions": [
+    {"n":1,"on":"2026-12-24","what":"What is there, slips out, counts and moves","why":"It is used standing up, not at a desk","at":"fb9294c4838","seal":"3e674834472a4b3a"},
+    {"n":2,"on":"2026-12-24","what":"Goods scanned against their paper, by several phones at once","why":"Three people unpack faster than one","at":"567b4ae4ae3","seal":"6e9c8e7b8f8091c3","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":3,"on":"2026-12-25","what":"A count printed as a sheet and read back","why":"Some still count with a pencil","at":"311ad885b35","seal":"f04518cb5edef41b","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":4,"on":"2026-12-25","what":"Money that lies still: what has not sold for months, and what it is worth","why":"Money on a shelf cannot pay a bill","at":"d8ae0227af1","seal":"e627826e84aaaccc","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":5,"on":"2026-12-25","what":"One scale of sizes and our own two-tone icons, by day and by night; updated imports after module cuts; Shared NotHere state and two-line phone toolbar on stock list; Rows and corners follow the look a business picked: close, normal or open; sharp, soft or round","why":"So every page looks like part of one app","seal":"745264e97f8ab30d","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":6,"on":"2026-12-27","what":"Open supplier commitments from the stock list","why":"A sale can be waiting for goods before a batch exists","seal":"f5f029d4219989b8"},
+    {"n":7,"on":"2026-12-27","what":"Open receipt revisions from the product card","why":"An owner can check both the original and the corrected delivery","seal":"6a184f6bc133ccf5"},
+    {"n":8,"on":"2026-12-27","what":"Filter slow, running out and unpriced goods","why":"Distinguish unsold goods from infrequent sales without guessing demand","seal":"e75502cd03d1d937"},
+    {"n":9,"on":"2026-12-27","what":"Preview count sheets, confirm changed balances and post only the stock difference","why":"Sales and other counts can change while the team checks the shelves","seal":"777c22db677e598b"}
+  ]
+}

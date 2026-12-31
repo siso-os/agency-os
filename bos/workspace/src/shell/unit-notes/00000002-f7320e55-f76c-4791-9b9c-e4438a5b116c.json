@@ -1,0 +1,1 @@
+{"on":"2026-12-27","what":"Do not duplicate overridden core pages in sideRows","why":"Client own/ page overrides appeared twice in the sidebar","seal":"8cb53d2aa8a56bc2","base":"977b8c0c5ad2ddfc","was":{"rows.ts":"c88d2d5776d6a602ea87e718c82a25ed01fa5a7a076a236ec9569fa1dab092d1"}}

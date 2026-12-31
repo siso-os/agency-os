@@ -1,0 +1,437 @@
+{
+  "notices": {
+    "bos/bin/client-verify/README.md": {
+      "licence": "MIT",
+      "source": "Bedrock v3.42.1, its public release",
+      "sha256": "f50d0dcfa31c1827eec374c881147088083986dd9c0c02e4be2ee4aa4f810816"
+    },
+    "bos/credits/opencut.txt": {
+      "licence": "MIT",
+      "source": "https://github.com/OpenCut-app/opencut-classic/blob/cf5e79e919144200294fb9fed22a222592a0aeea/LICENSE",
+      "sha256": "08ba30ed2154e50bf455ed241371004212b9b71d39a7a84548e0685c55a51972"
+    },
+    "bos/credits/suncalc.txt": {
+      "licence": "BSD-2-Clause",
+      "source": "https://github.com/mourner/suncalc/blob/v1.9.0/LICENSE",
+      "sha256": "72dd4f3815e95335e228925e139a8a596cf8f2e44ef2a92eaf1d6610dc7205bd"
+    },
+    "bos/workspace/src/sample/shop/NOTICE.txt": {
+      "licence": "CC-BY-4.0",
+      "source": "https://amazon-berkeley-objects.s3.amazonaws.com/LICENSE-CC-BY-4.0.txt",
+      "sha256": "f65e300a1a86b925dcb08880f2d546ace93d8d02857e96db5662fe2b1a3a1e0f"
+    },
+    "bos/workspace/src/templates/LICENSE-baserow.txt": {
+      "licence": "MIT",
+      "source": "https://github.com/baserow/baserow/blob/b66ffcdd27/LICENSE",
+      "sha256": "1c1fa26d7bb6fddee61c4120803a7190ee3199ac29062bcc1ff0f00a0de08e2b"
+    },
+    "bos/workspace/src/where/vn/NOTICE.txt": {
+      "licence": "MIT",
+      "source": "https://github.com/thanglequoc/vietnamese-provinces-database + https://github.com/tranngocminhhieu/vietnamadminunits",
+      "sha256": "53d194b2d2c8a6b62ead42549195cc9438ead676b9dea4837e24d2e70d6febd9"
+    },
+    "bos/workspace/src/wires/LICENSE-chatwoot.txt": {
+      "licence": "MIT",
+      "source": "https://github.com/chatwoot/chatwoot/blob/develop/LICENSE",
+      "sha256": "602d38a808315f221a5e72e2e90e40cb9300f09aa4b317a6a8f1a0c7a3d2175d"
+    },
+    "bos/workspace/src/wires/LICENSE-wacrm.txt": {
+      "licence": "MIT",
+      "source": "https://github.com/ArnasDon/wacrm/blob/main/LICENSE",
+      "sha256": "6c989031a014b9e90bdc6b0104450d59b66db2723d0780eed3ab471ec73a4de2"
+    }
+  },
+  "files": {
+    "bos/bin/client-verify/route-contracts.ts": [
+      "bos/bin/client-verify/README.md"
+    ],
+    "bos/bin/templates.mjs": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/src/ai/agent-plan.tsx": [
+      "shelf/vendor/ai-elements/licences/ai-elements.txt",
+      "shelf/vendor/hyperblur/licences/hyperblur.txt"
+    ],
+    "bos/src/ai/agent-proposal.tsx": [
+      "shelf/vendor/ai-elements/licences/ai-elements.txt"
+    ],
+    "bos/src/ai/assistant-answer.tsx": [
+      "shelf/vendor/ai-elements/licences/ai-elements.txt"
+    ],
+    "bos/src/ai/context-meter.tsx": [
+      "shelf/vendor/ai-elements/licences/ai-elements.txt",
+      "shelf/vendor/karaui/licences/karaui.txt"
+    ],
+    "bos/src/ai/tool-call.tsx": [
+      "shelf/vendor/ai-elements/licences/ai-elements.txt",
+      "shelf/vendor/hyperblur/licences/hyperblur.txt"
+    ],
+    "bos/src/analytics/hour-heatmap.tsx": [
+      "shelf/vendor/evilcharts/licences/evilcharts.txt"
+    ],
+    "bos/src/analytics/kpi-spark.tsx": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "bos/src/backdrops/drawn-grounds.tsx": [
+      "shelf/vendor/hyperblur/licences/hyperblur.txt",
+      "shelf/vendor/kokonutui/licences/kokonutui.txt"
+    ],
+    "bos/src/charts/arc.tsx": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "bos/src/charts/average-plot.tsx": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "bos/src/charts/hundred-plot.tsx": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "bos/src/charts/index.ts": [
+      "shelf/vendor/arc/licences/arc.txt",
+      "shelf/vendor/evilcharts/licences/evilcharts.txt"
+    ],
+    "bos/src/charts/nest-plot.tsx": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "bos/src/charts/ridge-plot.tsx": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "bos/src/charts/scrub-plot.tsx": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "bos/src/charts/slope-plot.tsx": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "bos/src/charts/stream-plot.tsx": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "bos/src/charts/whole-plot.tsx": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "bos/src/charts/year-plot.tsx": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "bos/src/charts/zoom-plot.tsx": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "bos/src/forms/colour-picker.tsx": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "bos/src/forms/rich-text.tsx": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "bos/src/frame/os-frame.tsx": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "bos/src/parts/notice.tsx": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "bos/src/parts/search-best.tsx": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "bos/src/parts/sheet.tsx": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "bos/src/parts/undo.tsx": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "bos/test/workspace-inbox.test.ts": [
+      "bos/workspace/src/wires/LICENSE-wacrm.txt",
+      "bos/workspace/src/wires/LICENSE-chatwoot.txt"
+    ],
+    "bos/workspace/src/base/phones.ts": [
+      "bos/workspace/src/wires/LICENSE-wacrm.txt",
+      "bos/workspace/src/wires/LICENSE-chatwoot.txt"
+    ],
+    "bos/workspace/src/base/sky/sun.ts": [
+      "bos/credits/suncalc.txt"
+    ],
+    "bos/workspace/src/find-actions.tsx": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "bos/workspace/src/sample/shop/photos.json": [
+      "bos/workspace/src/sample/shop/NOTICE.txt"
+    ],
+    "bos/workspace/src/studio/edit-ops.ts": [
+      "bos/credits/opencut.txt"
+    ],
+    "bos/workspace/src/studio/ruler.ts": [
+      "bos/credits/opencut.txt"
+    ],
+    "bos/workspace/src/templates/kept/ab-testing.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/action-plan-management.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/advertising-campaigns.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/agile-product-roadmap.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/andon-calls.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/applicant-tracker.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/asset-management.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/beverage-sales-management.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/blog-post-management.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/brand-assets-manager.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/business-conference-event.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/business-expenses.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/business-goal-tracker-okrs.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/call-center-log.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/campaign-management.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/car-dealership-inventory.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/car-dealership-services.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/commercial-property-management.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/company-asset-tracker.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/competitor-analysis.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/compliance-assessment-builder.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/content-scheduling-manager.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/contract-management.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/customer-research.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/electronic-health-record.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/elementary-school-management.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/email-marketing-campaigns.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/emergency-triage-log.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/employee-directory.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/event-planning.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/event-staffing.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/feature-request-feedback-tracker.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/furniture-fixtures-and-equipment-manager.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/gemba-walks.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/health-inspection-reports.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/healthcare-facility-management.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/hotel-bookings.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/incident-management.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/inspections-compliance.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/intake-qualification.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/job-interviews.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/lab-operation.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/lead-management.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/legal-case-tracker.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/lightweight-crm.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/meeting-minutes.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/meeting-room-booking.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/moving-company-manager.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/net-promoter-score.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/new-hire-onboarding.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/non-profit-organization-management.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/nonprofit-grant-tracker.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/objectives-key-results.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/office-guest-log.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/online-freelancer-management.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/order-kiosk.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/payroll-management.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/performance-reviews.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/podcast-content-manager.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/policy-management.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/product-roadmap.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/project-management.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/project-tracker.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/property-showings.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/public-library-inventory.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/purchase-order-management.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/qa-test-scripts.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/restaurant-management.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/risk-assessment-and-management.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/sales-pipeline-management.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/skill-discovery-management.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/smb-business-plan.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/software-application-bug-tracker.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/sqcdp.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/staff-development.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/standard-operating-procedures.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/supplier-quality.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/supply-chain-procurement-management.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/task-management.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/teacher-lesson-plans.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/team-check-ins.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/tourism-agency-manager.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/university-admissions-management.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/user-feedback.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/web-app-uat.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/wedding-client-planner.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/kept/workshops-and-trainings.json": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/templates/list.ts": [
+      "bos/workspace/src/templates/LICENSE-baserow.txt"
+    ],
+    "bos/workspace/src/where/vn/units.ts": [
+      "bos/workspace/src/where/vn/NOTICE.txt"
+    ],
+    "bos/workspace/src/where/vn/were.ts": [
+      "bos/workspace/src/where/vn/NOTICE.txt"
+    ],
+    "bos/workspace/src/wires/errors.ts": [
+      "bos/workspace/src/wires/LICENSE-wacrm.txt"
+    ],
+    "bos/workspace/src/wires/whatsapp.ts": [
+      "bos/workspace/src/wires/LICENSE-wacrm.txt"
+    ]
+  }
+}

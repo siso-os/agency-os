@@ -1,0 +1,14 @@
+{
+  "id": "send",
+  "name": "Sending",
+  "what": "The one way out for every message: a switch for each way, quiet hours, a daily limit, and who said no.",
+  "door": ["names.ts", "send.tsx", "use-sending.ts"],
+  "needs": ["base", "keys", "ui/button", "ui/switch", "ui/toast"],
+  "versions": [
+    {"n":1,"on":"2026-12-25","what":"One way out, read again right before a message goes","why":"A message that is out cannot be called back","at":"d8ae0227af1","seal":"b62dc792ce70d0f8"},
+    {"n":2,"on":"2026-12-25","what":"One scale of sizes and our own two-tone icons, by day and by night; Show when a message was held back because it held private details; updated imports after module cuts","why":"So every page looks like part of one app","seal":"56b98d0b1480ea87"},
+    {"n":3,"on":"2026-12-25","what":"Add chase and how message kinds for automatic reminders and CSAT; Mail of a bill that repeats has a name of its own; Hiring is wired in","why":"Route reminders and surveys through shared send guardrails","seal":"1ff62cd7c6b2b7f3"},
+    {"n":4,"on":"2026-12-26","what":"A mail may look like something, is put together only when it leaves, and a sign-up goes first; Rows and corners follow the look a business picked: close, normal or open; sharp, soft or round","why":"Letters to many must not hold up an order","seal":"5735592d15a55866"},
+    {"n":5,"on":"2026-12-27","what":"Show held messages, webhooks and card refunds after a restore and let an owner resume sending","why":"A restore must not re-send queued work before a human owner reviews and drops duplicates","seal":"78e0e44987ff68d5"}
+  ]
+}

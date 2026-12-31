@@ -1,0 +1,10 @@
+{
+  "id": "bespoke",
+  "name": "Made to order",
+  "what": "Track custom pieces made for one customer from first wish to handover",
+  "door": ["piece.ts", "price.ts", "use.ts"],
+  "needs": ["base", "buying", "calendar", "customers", "deliver", "docs", "doors", "fields", "files", "home", "money", "order-rules", "orders", "parts/desk", "parts/forms", "parts/hooks", "parts/loved", "parts/moments", "parts/money", "print", "retainer", "till", "trade", "ui/button", "ui/date", "ui/field", "ui/format", "ui/input", "ui/search-select", "ui/state-notice", "ui/textarea", "ui/toast", "ui/toolbar"],
+  "versions": [
+    {"n":1,"on":"2026-12-25","what":"Track custom pieces made for one customer from first wish to handover; updated imports after module cuts; One calm page for what is not here and soft fade edges on 390/768 strips; Rows and corners follow the look a business picked: close, normal or open; sharp, soft or round; Guard bespoke CSV exports using shared formula-safe helper","seal":"e06b2eb608be3143","pictures":["desk-light","desk-dark","phone-light","phone-dark"],"why":"Prevent spreadsheet formula execution while keeping signed numbers"}
+  ]
+}

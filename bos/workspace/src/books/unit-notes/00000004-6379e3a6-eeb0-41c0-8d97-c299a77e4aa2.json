@@ -1,0 +1,1 @@
+{"on":"2026-12-27","what":"Route VAT purchase entries into MISA Mua hàng with VAT columns","why":"So 3-line VAT purchases do not fall into Nghiệp vụ khác","seal":"646a07e9eb03fa89","base":"6c7109b04886d229","was":{"out-misa.ts":"535227e238d3386727ec05c8b025d949b2dcceac5086274f554d3d166d1258e5"}}

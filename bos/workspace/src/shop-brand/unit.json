@@ -1,0 +1,11 @@
+{
+  "id": "shop-brand",
+  "name": "Shop brand",
+  "what": "Brand storefront layouts, looks, sections, deals, and rewards.",
+  "door": ["begin.ts", "brand.css", "deals.ts", "finder.ts", "front.ts", "good.ts", "item.css", "live.ts", "looks.ts", "page.tsx", "rewards.ts", "sections.tsx", "tell.css", "wear.tsx"],
+  "needs": ["base", "money", "order-rules", "parts/frame", "parts/money", "shop", "shop-desk", "ui/switch"],
+  "versions": [
+    {"n":1,"on":"2026-12-25","what":"Brand storefront layouts, looks, sections, deals, and rewards; Rows and corners follow the look a business picked: close, normal or open; sharp, soft or round","seal":"15af4b9334675078"},
+    {"n":2,"on":"2026-12-27","what":"Offer company quotes on branded shop pages and honour stock confirmation holds","why":"A branded product should offer the same enquiries and order limits as a standard storefront","seal":"b7124feb14acec25"}
+  ]
+}

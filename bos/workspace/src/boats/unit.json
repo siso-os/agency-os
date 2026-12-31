@@ -1,0 +1,10 @@
+{
+  "id": "boats",
+  "name": "Paper boats",
+  "what": "Finished work folds into paper boats on Home. Skip a stone across the water.",
+  "door": ["home-time.tsx", "index.tsx"],
+  "needs": ["base", "fields", "parts/parts", "punch", "time", "wins"],
+  "versions": [
+
+  ]
+}

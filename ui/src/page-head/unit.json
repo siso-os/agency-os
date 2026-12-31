@@ -1,0 +1,10 @@
+{
+  "id": "ui/page-head",
+  "name": "Page head",
+  "what": "A page's name, one line under it and its actions.",
+  "door": ["page-head.tsx"],
+  "needs": [],
+  "versions": [
+    {"n":1,"on":"2026-11-15","what":"A name, a line and the actions","at":"c8006e94ff0","seal":"3069330d97f6533f"}
+  ]
+}

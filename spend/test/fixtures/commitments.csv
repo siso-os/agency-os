@@ -1,0 +1,4 @@
+vendor,item,period,amount,currency,started_on,renews_on,state,client,usage_key,note
+Example AI,Team seat,month,200.00,USD,2026-11-03,2026-11-03,active,,seat-one@example.com,seat entered by hand
+Sample Labs,Pro seat,month,20.00,USD,2026-11-10,2026-11-10,trial,,,"trial, turns paid on the 24th"
+Northwind Hosting,Small server,month,6.50,GBP,2026-09-01,2026-09-01,active,,,

@@ -1,0 +1,69 @@
+/* origin: siso build. Task board page: one white sheet, late tasks first, grouped by state, closed server notes. */
+@layer app {
+  .ws-cto-wrap { display: grid; gap: 28px; max-inline-size: 760px; align-content: start; }
+  .ws-cto-hero { display: grid; gap: 14px; padding-block: 10px 24px; border-block-end: var(--hair); }
+  .ws-cto-state { display: inline-flex; align-items: center; gap: 8px; font-size: var(--sys-text-sm); font-weight: var(--sys-weight-display); color: var(--sys-ink-muted); }
+  .ws-cto-dot { inline-size: 10px; block-size: 10px; border-radius: 50%; flex: none; background: var(--sys-ink-muted); }
+  .ws-cto-dot[data-tone='ok'] { background: var(--sys-ok); }
+  .ws-cto-dot[data-tone='crit'] { background: var(--sys-crit); }
+  .ws-cto-headline { font-family: var(--sys-font-display); font-size: var(--sys-text-3xl); font-weight: var(--sys-weight-display); line-height: 1.15; letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--sys-ink); }
+  .ws-cto-late-num { color: var(--sys-crit-ink); }
+  .ws-cto-lead { max-inline-size: 58ch; font-size: var(--sys-text-md); line-height: 1.55; color: var(--sys-ink-muted); text-wrap: pretty; }
+  .ws-cto-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-block-start: 4px; }
+  .ws-cto-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .ws-cto-section { display: grid; align-content: start; gap: 4px; }
+  .ws-cto-section-head { display: flex; align-items: baseline; gap: 10px; padding-block-end: 6px; font-size: var(--sys-text-md); font-weight: var(--sys-weight-display); color: var(--sys-ink); }
+  .ws-cto-section-head[data-late] { color: var(--sys-crit-ink); }
+  .ws-cto-section-count { font-size: var(--sys-text-sm); font-weight: var(--sys-weight-strong); color: var(--sys-ink-muted); font-variant-numeric: tabular-nums; }
+  .ws-cto-list { display: grid; }
+  .ws-cto-row { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: 12px; align-items: center; min-block-size: 60px; padding-block: 10px; border-block-start: var(--hair); }
+  .ws-cto-row-dot { inline-size: 9px; block-size: 9px; border-radius: 50%; background: var(--sys-ink-muted); }
+  .ws-cto-row-dot[data-tone='crit'] { background: var(--sys-crit); }
+  .ws-cto-row-dot[data-tone='warn'] { background: var(--sys-warn); }
+  .ws-cto-row-dot[data-tone='action'] { background: var(--sys-action); }
+  .ws-cto-row-dot[data-tone='info'] { background: var(--sys-info); }
+  .ws-cto-row-dot[data-tone='ok'] { background: var(--sys-ok); }
+  .ws-cto-item-body { display: grid; gap: 2px; min-inline-size: 0; }
+  .ws-cto-item-title { font-size: var(--sys-text-md); font-weight: var(--sys-weight-display); line-height: 1.35; color: var(--sys-ink); overflow-wrap: anywhere; }
+  .ws-cto-item-sub { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: var(--sys-text-sm); line-height: 1.45; color: var(--sys-ink-muted); }
+  .ws-cto-due { font-size: var(--sys-text-xs); color: var(--sys-ink-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ws-cto-due[data-late] { color: var(--sys-crit-ink); font-weight: var(--sys-weight-display); }
+  .ws-cto-item-end { display: flex; align-items: center; gap: 8px; justify-self: end; }
+  .ws-cto-empty { font-size: var(--sys-text-md); color: var(--sys-ink-muted); padding-block: 8px; }
+  .ws-cto-summary { margin: 0; white-space: pre-wrap; font-family: var(--sys-font-body); font-size: var(--sys-text-sm); line-height: 1.55; color: var(--sys-ink-muted); }
+  .ws-cto-tech { padding-block-start: 4px; }
+  .ws-cto-tech-sum { display: inline-flex; align-items: center; gap: 8px; min-block-size: 36px; list-style: none; font-size: var(--sys-text-sm); font-weight: var(--sys-weight-strong); color: var(--sys-ink-muted); cursor: pointer; }
+  .ws-cto-tech-sum::-webkit-details-marker { display: none; }
+  .ws-cto-tech-chev { inline-size: 16px; block-size: 16px; transition: rotate 160ms var(--sys-ease-out); }
+  .ws-cto-tech[open] .ws-cto-tech-chev { rotate: 90deg; }
+  .ws-cto-tech-body { display: grid; gap: 14px; padding-block-start: 14px; }
+  .ws-cto-tech-list { display: grid; }
+  .ws-cto-tech-row { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 8px 16px; align-items: baseline; padding-block: 10px; border-block-end: var(--hair); font-size: var(--sys-text-sm); }
+  .ws-cto-tech-key { color: var(--sys-ink-muted); }
+  .ws-cto-tech-val { color: var(--sys-ink); overflow-wrap: anywhere; }
+  .ws-cto-tech-code { font-family: var(--sys-font-mono, monospace); font-size: var(--sys-text-xs); color: var(--sys-ink); }
+  .ws-cto-tech-hint { font-size: var(--sys-text-sm); line-height: 1.55; color: var(--sys-ink-muted); max-inline-size: 62ch; }
+  .ws-cto-link { display: inline-flex; align-items: center; gap: 6px; min-block-size: 36px; font-size: var(--sys-text-sm); font-weight: var(--sys-weight-display); color: var(--sys-action-ink); }
+  .ws-cto-link:hover { text-decoration: underline; }
+  .ws-cto-link-icon { inline-size: 16px; block-size: 16px; }
+  @media (max-width: 640px) {
+    .ws-cto-wrap { gap: 20px; }
+    .ws-cto-hero { gap: 10px; padding-block: 4px 18px; }
+    .ws-cto-row { grid-template-columns: 10px minmax(0, 1fr); gap: 6px 12px; align-items: start; }
+    .ws-cto-row-dot { margin-block-start: 6px; }
+    .ws-cto-item-end { grid-column: 2; justify-self: start; padding-block-start: 2px; }
+    .ws-cto-bar { flex-direction: column; align-items: stretch; gap: 8px; }
+    .ws-cto-bar .ws-two button { flex: 1; min-block-size: 44px; }
+    .ws-cto-acts { flex-direction: row; flex-wrap: nowrap; align-items: stretch; }
+    .ws-cto-acts > :first-child { flex: 1 1 auto; }
+    .ws-cto-acts > :is(a, button) { min-block-size: 44px; justify-content: center; }
+    .ws-cto-tech-row { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+    .ws-cto-tech-sum { min-block-size: 44px; }
+    .ws-cto-link { min-block-size: 44px; }
+  }
+  /* Room for two: the groups stand beside each other, the head and the notes run across. */
+  @container bos-notch (min-width: 1080px) {
+    .ws-cto-wrap:has(> .ws-cto-section ~ .ws-cto-section) { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 56px; max-inline-size: 1240px; }
+    .ws-cto-wrap:has(> .ws-cto-section ~ .ws-cto-section) > :not(.ws-cto-section) { grid-column: 1 / -1; }
+  }
+}

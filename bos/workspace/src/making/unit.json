@@ -1,0 +1,10 @@
+{
+  "id": "making",
+  "name": "Making",
+  "what": "What a thing is made of, what making it costs and earns, and the runs that make it",
+  "door": ["cost.ts", "family.tsx", "hand.ts", "kinds.ts", "matrix.tsx", "on-thing.tsx", "recipe.ts", "server.ts"],
+  "needs": ["base", "buying", "fields", "goods", "hands", "money", "own", "parts/desk", "parts/money", "roles", "shop", "stock", "store", "till", "ui/button", "ui/field", "ui/format", "ui/input", "ui/segmented-control", "ui/status-badge", "ui/switch", "ui/toast"],
+  "versions": [
+    {"n":1,"on":"2026-12-26","what":"Making in this workspace; Add BOM recipes, production runs, exact-cent batch cost, margins, and sizes/colours matrix + bulk family table; Add responsive mobile card list and inline name editing to FamilyPage bulk table; Polish Made of sentence punctuation and left-align text inputs in mobile variant cards; What is made or sold as a set stands right in the books, and a code cannot sell it below what its parts cost; Its pages drawn again with our own parts; what a thing earns is counted without tax, and a half-known cost is said as not known; What happened stands beside a run; Whoever is given a run is told, and it stands in their day; Off until somebody turns it on or says a thing is made here; sets need no page; A part list is called what goes into it","seal":"49c9791c02e94bd0"}
+  ]
+}

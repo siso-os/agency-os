@@ -1,0 +1,10 @@
+/* origin: siso build. The kit's list where the workspace puts it: alone in a panel, in a panel with other things, or in a page. */
+@layer app {
+  .ws-pick > .kit-pick-list { max-block-size: min(440px, var(--available-height, 440px)); } .ws-pick .kit-pick-mark { inline-size: 26px; block-size: 26px; } .ws-pick .kit-pick-mark > svg { inline-size: 16px; block-size: 16px; }
+  /* Alone in its panel it is the panel: its search stays at the top while the rows go under it. */
+  .ws-pop:has(> .ws-pick:only-child > .kit-pick-list) { padding: 0; overflow: hidden; }
+  .ws-pop > .ws-pick:not(:only-child) .kit-pick-rows { padding-inline: 0; }
+  @media (max-width: 520px) {
+    .ws-pop .ws-pick { --row: 48px; } .ws-pop .ws-pick > .kit-pick-list { max-block-size: calc(86dvh - var(--kb, 0px) - 60px); } .ws-pop .ws-pick .kit-pick-row { gap: 13px; } .ws-pop .ws-pick .kit-pick-row[data-now]:not(:active) { background: none; } .ws-pop .ws-pick .kit-pick-row[aria-selected='true'] { background: var(--sys-surface-sunken); }
+  }
+}

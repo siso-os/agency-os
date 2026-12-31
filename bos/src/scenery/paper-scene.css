@@ -1,0 +1,7 @@
+/* origin: own build. The picture keeps its own proportions, so its depth stays true; the room cuts the calm paper at the foot away. */
+@layer kit {
+  .lv-scene { position: relative; display: block; flex: none; inline-size: min(136px, 48%); aspect-ratio: 4 / 5; overflow: clip; border-radius: 7% / 5.6%; box-shadow: var(--lv-lies); }
+  .lv-scene[data-square] { inline-size: min(232px, 72%); aspect-ratio: 4 / 3; border-radius: 6% / 8%; }
+  .lv-scene > .lv { position: absolute; inset: 0 auto auto 0; --lv-round: 0; }
+  .lv-scene[data-small] { inline-size: min(72px, 30%); } .lv-scene[data-small][data-square] { inline-size: min(104px, 34%); }
+}

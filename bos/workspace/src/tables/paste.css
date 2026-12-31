@@ -1,0 +1,29 @@
+@layer app {
+  .ws-paste { display: grid; gap: 14px; font-variant-numeric: tabular-nums; }
+  .ws-paste > * { min-inline-size: 0; margin: 0; }
+  .ws-paste ul { padding: 0; margin: 0; list-style: none; }
+  .ws-paste-says { display: grid; gap: 8px; }
+  .ws-paste-says li { display: flex; align-items: start; gap: 10px; line-height: 1.4; overflow-wrap: anywhere; }
+  .ws-paste-says svg { flex: none; inline-size: 18px; block-size: 18px; margin-block-start: 1px; color: var(--sys-action-mark); }
+  .ws-paste-says li[data-left] svg { color: var(--sys-warn-ink); }
+  .ws-paste-says small { display: block; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+  .ws-paste-rows { overflow: auto; overscroll-behavior-x: contain; border: 1px solid var(--sys-line); border-radius: var(--sys-radius-control); }
+  .ws-paste-rows table { border-collapse: separate; border-spacing: 0; inline-size: 100%; font-size: var(--sys-text-sm); }
+  .ws-paste-rows :is(th, td) { padding: 9px 12px; text-align: start; vertical-align: top; white-space: nowrap; border-block-end: 1px solid var(--sys-line); }
+  .ws-paste-rows td { white-space: normal; min-inline-size: 104px; max-inline-size: 230px; overflow-wrap: break-word; }
+  .ws-paste-rows td:is([data-type='phone'], [data-type='money'], [data-type='number'], [data-type='date'], [data-type='email']):not([data-left]) { white-space: nowrap; max-inline-size: none; }
+  .ws-paste-rows tr:last-child > * { border-block-end: 0; }
+  .ws-paste-rows thead th { background: var(--sys-surface-sunken); color: var(--sys-ink-muted); font-weight: var(--sys-weight-medium); border-block-end: 1px solid var(--sys-line); }
+  .ws-paste-rows th:first-child { position: sticky; inset-inline-start: 0; background: var(--sys-surface); color: var(--sys-ink-muted); font-weight: var(--sys-weight-medium); border-inline-end: 1px solid var(--sys-line); }
+  .ws-paste-rows thead th:first-child { background: var(--sys-surface-sunken); }
+  .ws-paste-rows th em { font-style: normal; font-weight: var(--sys-weight-strong); color: var(--sys-ok-ink); }
+  .ws-paste-rows td[data-same] { color: var(--sys-ink-muted); }
+  .ws-paste-rows td[data-left] { background: var(--sys-warn-tint); }
+  .ws-paste mark { background: none; color: var(--sys-warn-ink); font-weight: var(--sys-weight-strong); text-decoration: line-through; white-space: pre-wrap; }
+  .ws-paste-rows td > mark { display: block; }
+  .ws-paste-rows td > small { display: block; margin-block-start: 3px; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+  .ws-paste-more { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+  .ws-paste-more summary { cursor: pointer; padding-block: 6px; }
+  .ws-paste-more ul { max-block-size: 32dvh; overflow: auto; }
+  .ws-paste-more li { padding-block: 7px; border-block-start: 1px solid var(--sys-line); overflow-wrap: anywhere; }
+}

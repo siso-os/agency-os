@@ -1,0 +1,39 @@
+/* origin: a partner's screen, taken over as code and set on the box. The cash book: what the shared parts (.dk-tools, ../buying/frame.css) do not say.
+   Tokens only; one breakpoint, the desk's. */
+@layer app {
+  .ws-cash-view { display: grid; gap: 12px; min-width: 0; }
+  .ws-cash-sums { margin: 0; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ws-cash-sums b { color: var(--sys-ink); font-weight: var(--sys-weight-display); }
+  /* an amount: money in is green, money out is plain; a row that was taken back is struck through */
+  .ws-cash-sum { font-weight: var(--sys-weight-display); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ws-cash-sum[data-in] { color: var(--sys-ok-ink); }
+  .ws-cash-view [data-off], .ds-paper [data-off] { color: var(--sys-ink-muted); text-decoration: line-through; }
+  .ws-cash-flow { display: grid; gap: 16px; margin: 0; } .ws-cash-flow > div { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 6px 12px; } .ws-cash-flow dt { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); } .ws-cash-flow dd { margin: 0; font-size: var(--sys-text-lg); font-weight: var(--sys-weight-display); font-variant-numeric: tabular-nums; }
+  .ws-cash-flow > div > i { grid-column: 1 / -1; overflow: hidden; block-size: 6px; border-radius: var(--sys-radius-tick); background: var(--sys-surface-sunken); } .ws-cash-flow i > i { display: block; block-size: 100%; border-radius: inherit; background: var(--sys-ink-muted); transform-origin: 0 50%; } .ws-cash-flow [data-is="in"] i > i { background: var(--sys-ok); }
+  .ws-cash-note { margin: 0; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+  .ws-cash-small { display: block; color: var(--sys-ink-muted); font-size: var(--sys-text-xs); font-weight: var(--sys-weight-body); }
+  /* Under the words of its bill: the face is 40px, and 12px stand between them. */
+  .ws-cash-came { margin: -8px 0 0; margin-inline-start: 52px; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+  .ws-cash-each { display: grid; justify-items: end; } .ws-cash-each > small { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); } .ws-cash-each > [data-slot="button"] { margin-inline-end: -10px; color: var(--sys-action-ink); }
+  .ws-cash-line { padding: 0; border: 0; background: none; color: var(--sys-action-ink); font: inherit; cursor: pointer; }
+  .ws-cash-link { color: var(--sys-action-ink); text-decoration: underline; text-underline-offset: 2px; text-decoration-color: var(--sys-line); }
+  .ws-cash-due { display: inline-grid; }
+  .ws-cash-due > small { font-size: var(--sys-text-xs); } .ws-cash-late { color: var(--sys-crit-ink); }
+
+  /* the forms: a column, so the foot can stay at the bottom of the drawer */
+  .ws-cash-form { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .ws-cash-form > * { min-width: 0; }
+  .ws-cash-tills { list-style: none; margin: 0; padding: 0; } .ws-cash-tills li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 16px; min-block-size: 56px; padding-block: 8px; border-block-start: 1px solid var(--sys-line-faint, var(--sys-line)); font-size: var(--sys-text-md); }
+  .ws-cash-tills li > span { display: grid; min-inline-size: 0; } .ws-cash-tills li > span + span { text-align: end; font-variant-numeric: tabular-nums; } .ws-cash-tills b { font-weight: var(--sys-weight-display); } .ws-cash-tills small { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); } .ws-cash-tills small[data-differs] { color: var(--sys-crit-ink); font-weight: var(--sys-weight-display); }
+  .ws-cash-form .kit-segmented { align-self: flex-start; justify-self: start; }
+  .ws-cash-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: 12px; }
+  .ws-cash-of { display: grid; gap: 4px; min-width: 0; }
+  .ws-cash-of > span:first-child { font-size: var(--sys-text-sm); font-weight: var(--sys-weight-strong); }
+  @media (max-width: 767.98px) {
+    .ws-cash-view > .ds-notice { flex-wrap: wrap; align-items: flex-start; gap: 10px 12px; }
+    .ws-cash-view > .ds-notice > p { flex: 1 1 calc(100% - 32px); }
+    .ws-cash-view > .ds-notice > [data-slot="button"] { inline-size: 100%; min-block-size: 44px; justify-content: center; margin-inline: 0; }
+    .ws-cash-pair { grid-template-columns: minmax(0, 1fr); }
+    .ws-cash-view [data-lead]:has(.ws-buy-tick, .invisible) + .kit-dt-cell { justify-content: flex-start; text-align: start; } .ws-cash-view [data-lead]:has(.ws-buy-tick, .invisible) + .kit-dt-cell > .kit-dt-label { display: none; }
+  }
+}

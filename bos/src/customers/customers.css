@@ -1,0 +1,51 @@
+/* origin: siso build (x50-bank). Customer components, --sys roles only. */
+@layer kit {
+.bos-customer { position: relative; grid-template-columns: minmax(0, 1fr); max-inline-size: 420px; padding-inline-end: 52px; }
+.bos-customer-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.bos-customer-avatar { display: inline-grid; place-items: center; flex: none; inline-size: 40px; block-size: 40px; border-radius: var(--sys-radius-pill); background: var(--sys-surface-sunken); color: var(--sys-ink); font-weight: 600; font-size: var(--sys-text-sm); }
+.bos-customer-id { display: grid; flex: 1; min-width: 0; gap: 2px; }
+.bos-customer-head .bos-chip { flex: none; max-inline-size: 40%; }
+.bos-customer-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; margin: 0; }
+.bos-customer-wide { grid-column: 1 / -1; }
+.bos-customer-facts dt { color: var(--sys-ink-muted); font-size: var(--sys-text-xs); }
+.bos-customer-facts dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
+.bos-customer-owes { color: var(--sys-crit-ink); }
+.bos-customer-credit { color: var(--sys-ok-ink); }
+.bos-customer-orders { margin: 0; }
+.bos-customer-open { position: absolute; inset-block-start: 50%; inset-inline-end: 10px; display: inline-grid; place-items: center; inline-size: 36px; block-size: 36px; translate: 0 -50%; border: 1px solid var(--sys-line); border-radius: var(--sys-radius-pill); background: var(--sys-surface); color: var(--sys-ink-muted); cursor: pointer; transition: background var(--sys-dur-fast) var(--sys-ease-out); }
+.bos-customer-open:hover { background: var(--sys-surface-hover); color: var(--sys-ink); }
+[dir="rtl"] .bos-customer-open svg { transform: scaleX(-1); }
+
+.bos-merge { max-inline-size: 960px; }
+.bos-merge-row { display: grid; grid-template-columns: minmax(120px, 1fr) minmax(0, 1.4fr) minmax(0, 1.4fr) minmax(0, 1.4fr); align-items: center; gap: 8px 12px; min-width: 0; margin: 0; padding: 8px 0; border: 0; }
+.bos-merge-cols { padding-block: 0; color: var(--sys-ink-muted); font-size: var(--sys-text-xs); }
+.bos-merge-label { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; float: none; min-width: 0; padding: 0; font-weight: 500; }
+.bos-merge-row > .bos-merge-label { grid-column: 1; }
+.bos-merge-choice { display: flex; align-items: center; gap: 8px; min-width: 0; min-block-size: 32px; padding-inline: 8px; border: 1px solid transparent; border-radius: var(--sys-radius-control); cursor: pointer; }
+.bos-merge-choice:has(input:checked) { border-color: var(--sys-action-line); background: var(--sys-action-tint); }
+.bos-merge-row:disabled .bos-merge-choice { cursor: default; }
+.bos-merge-row:disabled .bos-merge-choice:has(input:checked) { border-color: var(--sys-line); background: transparent; }
+.bos-merge-choice input { flex: none; inline-size: 16px; block-size: 16px; accent-color: var(--sys-action); }
+.bos-merge-result { min-width: 0; font-weight: 500; }
+
+.bos-ageing { display: grid; gap: 8px; margin: 0; max-inline-size: 640px; }
+.bos-ageing-total { font-weight: 600; }
+.bos-ageing-bar { display: flex; gap: 2px; block-size: 12px; overflow: hidden; border-radius: var(--sys-radius-pill); background: var(--sys-surface-sunken); }
+.bos-ageing-bar > span { flex-basis: 0; min-inline-size: 4px; }
+.bos-ageing-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; padding: 0; list-style: none; font-size: var(--sys-text-xs); }
+.bos-ageing-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.bos-ageing-dot { inline-size: 8px; block-size: 8px; border-radius: var(--sys-radius-pill); }
+[data-bucket="0"] > .bos-ageing-dot, .bos-ageing-bar > [data-bucket="0"] { background: var(--sys-ok); }
+[data-bucket="1"] > .bos-ageing-dot, .bos-ageing-bar > [data-bucket="1"] { background: var(--sys-warn); }
+[data-bucket="2"] > .bos-ageing-dot, .bos-ageing-bar > [data-bucket="2"] { background: var(--sys-crit); }
+[data-bucket="3"] > .bos-ageing-dot, .bos-ageing-bar > [data-bucket="3"] { background: var(--sys-crit-ink); }
+
+@media (max-width: 600px) {
+  .bos-merge-row { grid-template-columns: minmax(0, 1fr); }
+  .bos-merge-cols { display: none; }
+  .bos-merge-choice { min-block-size: 44px; }
+  .bos-merge-choice[data-side="a"]::before { content: "A"; color: var(--sys-ink-muted); font-size: var(--sys-text-xs); }
+  .bos-merge-choice[data-side="b"]::before { content: "B"; color: var(--sys-ink-muted); font-size: var(--sys-text-xs); }
+  .bos-customer-open { inline-size: 44px; block-size: 44px; }
+}
+}

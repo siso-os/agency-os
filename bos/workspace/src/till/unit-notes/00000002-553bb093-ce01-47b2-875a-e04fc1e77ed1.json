@@ -1,0 +1,1 @@
+{"on":"2026-12-27","what":"Stamp shop channel and seller on till orders when created","why":"Keep till orders aligned with server channel/seller attribution and replay checks","seal":"6a56626585b678f8","base":"effa3f31c67fe528","was":{"acts.ts":"66f588b4ab2b3ca322ddd287cbce946d4fdaa8ef4758997c3993a9f275e3d7d0"}}

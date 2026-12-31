@@ -1,0 +1,57 @@
+/* origin: kit build. Steps and what comes next (./steps.tsx). */
+@layer kit {
+  .ds-steps { min-width: 0; font-size: var(--sys-text-sm); line-height: 1.4; }
+  .ds-steps > ol { display: flex; min-width: 0; align-items: center; margin: 0; padding: 0; list-style: none; }
+  .ds-steps > p { display: none; }
+  .ds-steps li { display: flex; min-width: 0; flex: 0 1 auto; align-items: center; color: var(--sys-ink-muted); }
+  .ds-steps li + li::before { content: ""; width: 40px; min-width: 12px; height: 1px; flex: 0 1 auto; margin: 0 8px; background: var(--sys-line-strong); }
+  .ds-steps li > :is(span, button) { display: inline-flex; min-width: 0; align-items: center; gap: 8px; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; }
+  .ds-steps li > button { min-height: 28px; border-radius: var(--sys-radius-control); cursor: pointer; }
+  .ds-steps li > button:hover { color: var(--sys-ink); text-decoration: underline; text-underline-offset: 3px; }
+  .ds-steps li > button:focus-visible { outline: 2px solid var(--sys-focus); outline-offset: 2px; }
+  .ds-steps li i { display: grid; width: 20px; height: 20px; flex: none; place-items: center; border: 1px solid var(--sys-line-strong); border-radius: 999px; font-size: 11px; font-style: normal; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1; }
+  .ds-steps li > * > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ds-steps [data-state="done"] i { border-color: var(--sys-ok-ink); color: var(--sys-ok-ink); }
+  .ds-steps [data-state="now"] { color: var(--sys-ink); font-weight: 600; }
+  .ds-steps [data-state="now"] i { border-color: var(--sys-action-mark); background: var(--sys-action); color: var(--sys-ink-on-action); }
+  .ds-steps [data-state="stopped"] { color: var(--sys-crit-ink); font-weight: 600; }
+  .ds-steps [data-state="stopped"] i { border-color: var(--sys-crit-ink); }
+
+  .ds-steps[data-stack] > ol { display: grid; align-items: start; }
+  .ds-steps[data-stack] li { position: relative; padding-bottom: 14px; }
+  .ds-steps[data-stack] li:last-child { padding-bottom: 0; }
+  .ds-steps[data-stack] li::before { content: none; }
+  .ds-steps[data-stack] li:not(:last-child)::after { content: ""; position: absolute; top: 24px; bottom: 4px; left: 10px; width: 1px; background: var(--sys-line-strong); }
+  .ds-steps[data-stack] li > * { align-items: flex-start; }
+  .ds-steps[data-stack] li > * > span { white-space: normal; }
+  .ds-steps[data-stack] small { display: block; color: var(--sys-ink-muted); font-size: var(--sys-text-xs); font-weight: 400; }
+
+  .ds-next { display: flex; min-width: 0; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 12px 14px; position: relative; overflow: hidden; border: 1px solid var(--sys-ok-line); border-radius: var(--sys-radius-surface); background: radial-gradient(150px 110px at 28px 24px, color-mix(in oklab, var(--sys-spark-light) 30%, transparent), transparent), var(--sys-ok-tint); animation: ds-next-in var(--sys-dur-slow) var(--sys-ease-out); }
+  @keyframes ds-next-in { from { opacity: 0; transform: translateY(6px); } }
+  .ds-next > * { position: relative; }
+  .ds-next::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 40%; background: linear-gradient(100deg, transparent, color-mix(in oklab, var(--sys-spark-light) 38%, transparent), transparent); opacity: 0; animation: ds-next-sang .9s .12s var(--sys-ease-out); }
+  .ds-next-mark::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--sys-spark-light); border-radius: 999px; opacity: 0; animation: ds-next-vong .8s .1s var(--sys-ease-out); }
+  @keyframes ds-next-sang { from { opacity: 1; transform: translateX(-100%); } to { opacity: 0; transform: translateX(260%); } }
+  @keyframes ds-next-vong { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(2.8); } }
+  .ds-next-mark { display: grid; width: 28px; height: 28px; flex: none; place-items: center; border-radius: 999px; background: var(--sys-ok-ink); color: var(--sys-surface); }
+  .ds-next-said { display: flex; min-width: 0; flex: 1 1 auto; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
+  .ds-next-said > b { font-weight: 600; }
+  .ds-next-said > strong { font-size: var(--sys-text-xl); font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.3; }
+  .ds-next-said > small { flex: 1 1 100%; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+  .ds-next-go { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+  @media (max-width: 767.98px) {
+    .ds-steps:not([data-stack]) { display: flex; align-items: center; gap: 10px; }
+    .ds-steps:not([data-stack]) > p { display: flex; min-width: 0; flex: 1; align-items: baseline; gap: 8px; margin: 0; order: -1; color: var(--sys-ink-muted); white-space: nowrap; }
+    .ds-steps:not([data-stack]) > p > b { overflow: hidden; color: var(--sys-ink); font-weight: 600; text-overflow: ellipsis; }
+    .ds-steps:not([data-stack]) > ol { flex: none; }
+    .ds-steps:not([data-stack]) li + li { flex: none; }
+    .ds-steps:not([data-stack]) li + li::before { width: 6px; min-width: 6px; margin: 0 2px; }
+    .ds-steps:not([data-stack]) li > * > span { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+    .ds-next-said { flex: 1 1 0; }
+    .ds-next-go { flex: 1 1 100%; }
+    .ds-next-go > * { flex: 1 1 auto; }
+    .ds-next-go > :first-child { flex: 1 1 100%; min-height: 48px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .ds-next, .ds-next::before, .ds-next-mark::after { animation: none; } }
+}

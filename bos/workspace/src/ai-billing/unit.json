@@ -1,0 +1,10 @@
+{
+  "id": "ai-billing",
+  "name": "Client AI billing & fleet heartbeat",
+  "what": "White-label 3-mode client AI payment rail (BYOK, prepaid credit wallet, managed cap), stateless HMAC-SHA256 virtual-key gateway tokens, and zero-PII 100-client fleet heartbeat receiver",
+  "door": ["api.ts"],
+  "needs": [],
+  "versions": [
+
+  ]
+}

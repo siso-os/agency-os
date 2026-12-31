@@ -1,0 +1,12 @@
+{
+  "id": "ui/library",
+  "name": "UI library",
+  "what": "Charts, cards, widgets and the dashboard's own components for the UI kit.",
+  "door": ["blocks/metric-card/metric-card.tsx", "blocks/progress/progress.tsx", "charts/all.ts", "charts/arc/gauge/gauge.tsx", "charts/arc/sparkline/sparkline.tsx", "charts/charts/area-chart.tsx", "charts/charts/bar-chart.tsx", "charts/charts/line-chart.tsx", "charts/charts/pie-chart.tsx", "charts/charts/radial-chart.tsx", "charts/extra/funnel.tsx", "charts/extra/heatmap-matrix.tsx", "charts/extra/range-area.tsx", "charts/extra/trend-card.tsx", "charts/palettes.ts", "charts/quick.tsx", "charts/series/waterfall.tsx", "charts/special/bullet.tsx", "charts/special/cohort.tsx", "charts/special/owned-basics.tsx", "charts/special/treemap.tsx", "charts/special/waffle.tsx", "platform/data-table-cells.tsx", "platform/leaderboard-rankings.tsx", "widgets/layout.ts"],
+  "needs": ["ui/charts", "ui/i18n"],
+  "versions": [
+    {"n":1,"on":"2026-12-08","what":"All copies in one folder, apart from our own code","why":"So it is clear what is ours and what is taken","at":"2a44676c4ca","seal":"a8b9eb92429d782d"},
+    {"n":2,"on":"2026-12-23","what":"Flows from one thing into another, and charts that mix bars and lines","why":"A business asks more than bars alone can answer","at":"1b682c88526","seal":"99b0765e5e215534"},
+    {"n":3,"on":"2026-12-26","what":"Show portraits in ranking rows.","why":"Keep the same fallback in lists and profiles.","seal":"adc735d3b41ee40c"}
+  ]
+}

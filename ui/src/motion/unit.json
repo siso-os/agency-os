@@ -1,0 +1,10 @@
+{
+  "id": "ui/motion",
+  "name": "Motion",
+  "what": "One clock for everything that moves: how long, and how it starts and stops",
+  "door": ["time.ts"],
+  "needs": [],
+  "versions": [
+
+  ]
+}

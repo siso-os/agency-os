@@ -1,0 +1,10 @@
+{
+  "id": "parts/grid",
+  "name": "Record grid",
+  "what": "A table to type in like a sheet: cells, copy and paste, going back, thousands of rows.",
+  "door": ["catalogue.ts", "demos.tsx", "index.ts", "words.ts"],
+  "needs": ["parts/art", "parts/core", "parts/game", "parts/hooks", "ui/button", "ui/format", "ui/i18n", "ui/region"],
+  "versions": [
+    {"n":1,"on":"2026-12-23","what":"Typing, copying and undoing over many thousands of rows; Added missing accessible labels to editable grid inputs; Called Agency OS in its words","why":"People know how a sheet works","seal":"6d35cc745aefcddc"}
+  ]
+}

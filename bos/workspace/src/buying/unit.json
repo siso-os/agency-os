@@ -1,0 +1,17 @@
+{
+  "id": "buying",
+  "name": "Buying",
+  "what": "Orders to suppliers: what to order, what is on its way, what came, what it really cost, and what is still to pay.",
+  "door": ["acts.ts", "api.ts", "back.ts", "bank-card.tsx", "buying.css", "door.tsx", "find.ts", "mail.ts", "night.ts", "owed.ts", "say.ts", "server.ts", "sums.ts", "took.ts", "use.ts", "wrong.ts"],
+  "needs": ["base", "buying-papers", "calendar", "fields", "money", "order-rules", "parts/art", "parts/desk", "parts/hooks", "parts/money", "parts/ui", "pay", "proof", "roles", "server", "shop-rules", "stock", "store", "trade", "ui/format"],
+  "versions": [
+    {"n":1,"on":"2026-12-24","what":"Purchases with what is owed on top, and what is awaited with pictures","why":"The money that is due is the first question","at":"fb9294c4838","seal":"6d0dba49bcc60674"},
+    {"n":2,"on":"2026-12-24","what":"A purchase can be put right after it came; several suppliers are paid in one run","why":"Deliveries are not always what was ordered","at":"62f2d88d219","seal":"edbcb807ce44fb3e"},
+    {"n":3,"on":"2026-12-25","what":"Says what to order and how many; reads a supplier's invoice into lines","why":"So the shelf is neither empty nor too full","at":"567b4ae4ae3","seal":"06551e417eb8b2c2","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":4,"on":"2026-12-25","what":"Fill a container: how full it is, and what to add or leave out","why":"A half-empty container costs as much as a full one","at":"2ef10e95dea","seal":"6d1d6d6269a7b028","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":5,"on":"2026-12-25","what":"Orders written overnight, part deliveries, freight and customs in the cost, other currencies","why":"What a thing cost to get here decides what it earns","at":"d8ae0227af1","seal":"6b583f5192e0f5b7","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":6,"on":"2026-12-25","what":"One scale of sizes and our own two-tone icons, by day and by night; Moved its setup and server files into its own folder; moved money-box, frame.css, and money helpers to base/ and split invoice reading into buying-papers/; Shared NotHere state and unified two-line phone list head; Rows and corners follow the look a business picked: close, normal or open; sharp, soft or round","why":"So every page looks like part of one app","seal":"c4a1664269cb7c18","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":7,"on":"2026-12-26","what":"Break freight remainder ties by line ID on new purchases","why":"Match landed cost while preserving every earlier posting.","seal":"eb6f4579be791b72"},
+    {"n":8,"on":"2026-12-27","what":"Warn when a supplier's bank account changed lately; settle leftover pennies of freight by line; tie a prepared payment to its supplier and currency; Its tests stand with the others; Normalize serial numbers with sameCode in receive preflight","why":"Reject repeated-space duplicate serials before writing any receipt or stock","seal":"64ac9e0f7fd4f47e"}
+  ]
+}

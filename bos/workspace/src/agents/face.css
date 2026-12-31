@@ -1,0 +1,7 @@
+/* A character brings its own round ground: the square tile behind an agent's icon and the ring of a busy one stand back for it. The doubled attribute outranks the tile's rule in workspace.css. */
+@layer app {
+  .ws .ws-agent[data-crew][data-crew], .ws-pop .ws-agent[data-crew][data-crew], .ws-finder .ws-agent[data-crew][data-crew] { background: none; border-radius: 999px; color: inherit; }
+  .ws .ws-agent[data-crew]::after { content: none; }
+  .ws .ws-agent[data-crew][data-crew][data-full], .ws-pop .ws-agent[data-crew][data-crew][data-full] { inline-size: var(--s); block-size: auto; border-radius: 0; overflow: visible; }
+  .ws-agent-crew { display: inline-grid; }
+}

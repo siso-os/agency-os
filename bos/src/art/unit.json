@@ -1,0 +1,12 @@
+{
+  "id": "parts/art",
+  "name": "Drawn art",
+  "what": "Emblems, scenes, faces and confetti drawn in code, in the colours of the business.",
+  "door": ["face.tsx", "index.ts", "scenes.tsx"],
+  "needs": ["ui/avatar"],
+  "versions": [
+    {"n":1,"on":"2026-12-23","what":"Emblems, scenes, faces and confetti without a single image file","why":"So drawings follow the business's own colours","at":"29976ee4e99","seal":"770cd09128ea31b3"},
+    {"n":2,"on":"2026-12-24","what":"More scenes, for a business that sells","why":"A shop has other empty pages than an office","at":"fb9294c4838","seal":"97d08d935583e9d7"},
+    {"n":3,"on":"2026-12-26","what":"Draw a portrait when a face has no photo.","why":"Keep faces consistent across the workspace.","seal":"48da5b8ab722eb4c"}
+  ]
+}

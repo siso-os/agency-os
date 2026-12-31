@@ -1,0 +1,11 @@
+{
+  "id": "parts/shop",
+  "name": "Shop parts",
+  "what": "For selling: the counter, paying, receipts, closing the day, labels, counting, taking goods in, products.",
+  "door": ["catalogue.ts", "demos.tsx", "index.ts", "words.ts"],
+  "needs": ["parts/art", "parts/core", "parts/docs", "parts/game", "parts/hooks", "parts/pictures", "ui/button", "ui/format", "ui/i18n", "ui/money", "ui/status-badge"],
+  "versions": [
+    {"n":1,"on":"2026-12-23","what":"A counter from the first tap to the closed day","why":"So a shop can start with finished pages","at":"62f2d88d219","seal":"2852fa5f71df9aeb"},
+    {"n":2,"on":"2026-12-25","what":"Use exact integer money and tax rounding without decimal drift; Use exact BigInt rounding for receipt line amounts and exclusive tax totals","why":"Eliminate floating-point rounding drift on fractional quantities and tax rates","seal":"6d64149903e66c42"}
+  ]
+}

@@ -1,0 +1,28 @@
+/* origin: siso build on Arc's combobox look (./arc/combobox). */
+@layer kit {
+.kit-ss-more { padding: 8px 12px 4px; border-top: 1px solid var(--sys-line-faint); color: var(--sys-ink-muted); font-size: var(--sys-text-xs); }
+.kit-ss-foot { padding: 4px; border-top: 1px solid var(--sys-line-faint); }
+.kit-ss-error { color: var(--sys-crit-ink); font-size: var(--sys-text-xs); }
+.kit-ss[data-invalid] > div:nth-of-type(1) { border-color: var(--sys-crit); }
+/* The tap over the control's whole height (Arc's input was its 20 px line, its clear button 22 px; a partner's page
+   check, 15 Nov): the input stretches across the control and over its 1 px border (36 px, 44 px under 640 px), and the
+   clear button is 24 px, 44 px under 640 px. The control keeps its size. */
+/* The control around it is what shows the focus; a second ring inside it is one too many. */
+.kit-ss .kit-ss-input:focus-visible { outline: 0 !important; }
+.kit-ss > div:has(> .kit-ss-input:focus-visible) { outline: 2px solid var(--sys-focus); outline-offset: 0; }
+.kit-ss .kit-ss-input { align-self: stretch; box-sizing: border-box; margin-block: -1px; padding-block: 0; }
+.kit-ss .kit-ss-clear { width: 24px; height: 24px; padding: 0; }
+.kit-ss .kit-ss-clear:focus-visible { outline: 2px solid var(--sys-focus); outline-offset: 1px; }
+@media (max-width: 640px) {
+  /* 44 px each way inside the 44 px control: over its 1 px border top and bottom, and its 10 px clear border keeps the
+     hover square, the focus ring and the X the size they were. */
+  .kit-ss .kit-ss-clear {
+    box-sizing: border-box; width: 44px; height: 44px; margin: -1px -8px;
+    border: 10px solid transparent; border-radius: calc(var(--sys-radius-control) + 10px); background-clip: padding-box;
+  }
+  .kit-ss .kit-ss-clear:focus-visible { outline-offset: -9px; }
+}
+.kit-ss-spin { animation: kit-ss-spin 900ms linear infinite; }
+@keyframes kit-ss-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .kit-ss-spin { animation: none; } }
+}

@@ -1,0 +1,39 @@
+/* origin: siso build. Moving a business in: rows like the rest of Settings, and one panel that says what would happen. */
+@layer app {
+  .ws-moving-said { display: grid; gap: 14px; min-inline-size: 0; margin-block: 14px; padding: 16px; border: 1px solid var(--sys-line); border-radius: var(--sys-radius-field); }
+  .ws-moving-said > header { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 12px; }
+  .ws-moving-said > header > svg { inline-size: 20px; block-size: 20px; margin-block-start: 1px; color: var(--sys-ok-ink); }
+  .ws-moving-said[data-bad] > header > svg { color: var(--sys-crit-ink); }
+  .ws-moving-said b { font-weight: var(--sys-weight-display); }
+  .ws-moving-said p, .ws-moving-sure p, .ws-moving-prove p { margin: 2px 0 0; max-inline-size: 68ch; font-size: var(--sys-text-sm); line-height: 1.45; color: var(--sys-ink-muted); text-wrap: pretty; }
+  .ws-moving-why { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: var(--sys-text-sm); color: var(--sys-crit-ink); overflow-wrap: anywhere; }
+  .ws-moving-wide { overflow-x: auto; overscroll-behavior-x: contain; min-inline-size: 0; }
+  .ws-moving table { inline-size: 100%; border-collapse: collapse; font-size: var(--sys-text-sm); font-variant-numeric: tabular-nums; }
+  .ws-moving :is(th, td) { padding: 8px 10px; text-align: end; white-space: nowrap; border-block-end: var(--hair); font-weight: var(--sys-weight-body); }
+  .ws-moving :is(th, td):first-child { padding-inline-start: 0; text-align: start; }
+  .ws-moving :is(th, td):last-child { padding-inline-end: 0; }
+  .ws-moving thead th { color: var(--sys-ink-muted); font-size: var(--sys-text-xs); }
+  .ws-moving tbody th { color: var(--sys-ink); }
+  .ws-moving td[data-none] { color: var(--sys-ink-muted); opacity: .55; }
+  .ws-moving td[data-out] { color: var(--sys-crit-ink); }
+  .ws-moving-where { display: grid; gap: 10px; justify-items: start; } .ws-moving-where a { margin-inline-start: 10px; color: var(--sys-ink); text-decoration: underline; text-underline-offset: 3px; }
+  .ws-moving-outs { display: grid; gap: 8px; font-size: var(--sys-text-sm); }
+  .ws-moving-outs ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; color: var(--sys-ink-muted); }
+  .ws-moving-outs li > span { margin-inline-end: 8px; color: var(--sys-ink); overflow-wrap: anywhere; }
+  .ws-moving-outs small { color: var(--sys-ink-muted); }
+  .ws-moving-outs > div, .ws-moving-foot, .ws-moving-sure > div:last-child { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  .ws-moving-sure { display: grid; gap: 10px; inline-size: 100%; padding: 14px; box-sizing: border-box; border-radius: var(--sys-radius-field); background: var(--sys-surface-sunken); }
+  .ws-moving-run { display: grid; grid-template-columns: minmax(0, 1fr) minmax(96px, 200px) auto; align-items: center; gap: 10px 16px; padding-block: 14px; font-size: var(--sys-text-sm); border-block-end: var(--hair); }
+  .ws-moving-run > span { overflow-wrap: anywhere; } .ws-moving-run small { display: block; color: var(--sys-ink-muted); font-variant-numeric: tabular-nums; }
+  .ws-moving-goes { position: relative; block-size: 4px; border-radius: var(--sys-radius-tick); overflow: hidden; background: var(--sys-surface-sunken); } .ws-moving-goes::after { content: ''; position: absolute; inset-block: 0; inset-inline-start: 0; inline-size: 40%; border-radius: inherit; background: var(--sys-action); animation: ws-moving-goes 1.4s var(--sys-ease-in-out, ease-in-out) infinite alternate; }
+  .ws-moving-wrong { margin: 10px 0; font-size: var(--sys-text-sm); color: var(--sys-crit-ink); }
+  .ws-moving-copy { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; padding-block: 10px; font-size: var(--sys-text-sm); border-block-end: var(--hair); }
+  .ws-moving .ws-set-btn[data-off] { opacity: .5; pointer-events: none; }
+  @media (max-width: 640px) {
+    .ws-moving-run { grid-template-columns: minmax(0, 1fr) auto; } .ws-moving-run > :nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+    .ws-moving [data-slot='button'], .ws-moving .ws-set-btn { min-block-size: 44px; }
+    .ws-moving-said { padding: 14px 12px; }
+  }
+}
+@keyframes ws-moving-goes { from { transform: translateX(0); } to { transform: translateX(150%); } }
+@media (prefers-reduced-motion: reduce) { .ws-moving-goes::after { animation: none; inline-size: 100%; opacity: .4; } }

@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "business": { "name": "Kite Orchard Studio", "kind": "agency", "currency": "USD" },
+  "packs": { "vietnam": false, "shop": false },
+  "locale": { "lang": "en", "zone": "America/New_York" },
+  "uploads": { "avatar": 5242880, "document": 26214400, "media": 262144000, "video": 524288000 },
+  "own": { "dir": "own/", "protected": true },
+  "roles": [
+    { "id": "junior", "name": "Assistant", "opens": ["tables", "yes"], "tables": { "campaigns": { "sees": "all", "add": true, "change": true } } },
+    { "id": "manager", "name": "Producer", "opens": ["tables", "yes", "money"], "parts": { "bills": { "sees": "all", "add": true, "change": true } }, "tables": { "campaigns": { "sees": "all", "add": true, "change": true }, "creators": { "sees": "own", "change": true } } }
+  ],
+  "tables": [
+    {
+      "id": "campaigns", "name": "Campaigns",
+      "fields": [
+        { "id": "title", "name": "Campaign", "type": "text" },
+        { "id": "fee", "name": "Creator fee", "type": "money", "seenBy": ["manager"] },
+        { "id": "budget", "name": "Double fee", "type": "sum", "sum": "{fee} * 2" },
+        { "id": "terms", "name": "Private terms", "type": "text", "seenBy": [] }
+      ],
+      "stages": [{ "id": "draft", "name": "Draft" }, { "id": "released", "name": "Released", "approveBy": ["manager"] }],
+      "rows": [
+        { "id": "kite", "values": { "title": "Paper comet", "fee": 83721, "terms": "Moonberry", "stage": "draft" } },
+        { "id": "sun", "values": { "title": "Sunbeam", "fee": 18763, "stage": "draft" } }
+      ]
+    },
+    {
+      "id": "creators", "name": "Creators",
+      "assignment": { "field": "manager", "teamScoped": true },
+      "fields": [
+        { "id": "title", "name": "Creator", "type": "text" },
+        { "id": "manager", "name": "Manager", "type": "person" }
+      ]
+    }
+  ]
+}

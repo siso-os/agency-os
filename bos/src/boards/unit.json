@@ -1,0 +1,10 @@
+{
+  "id": "parts/boards",
+  "name": "Figures on a board",
+  "what": "Boards of figures and charts to arrange, reports, pivot tables, targets, funnels and rankings.",
+  "door": ["catalogue.ts", "demos.tsx", "index.ts", "scales.ts", "words.ts"],
+  "needs": ["parts/core", "parts/game", "parts/hooks", "ui/button", "ui/charts", "ui/dialog", "ui/format", "ui/i18n", "ui/menu", "ui/sheet"],
+  "versions": [
+    {"n":1,"on":"2026-12-23","what":"A board to arrange, and ten kinds of tiles for it","why":"Everybody looks at other figures","at":"29976ee4e99","seal":"982deb68c6c1e9cb"}
+  ]
+}

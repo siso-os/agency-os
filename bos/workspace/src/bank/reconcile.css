@@ -1,0 +1,73 @@
+/* origin: a partner's screen, taken over as code and set on the box. Matching the money: how a paper stands, one paper by itself,
+   the lines of a statement beside what they look like, the exceptions of a month. Tokens only; one breakpoint, the desk's. */
+@layer app {
+  .ws-rec-view { display: grid; gap: 12px; min-width: 0; }
+  .ws-rec-view .dk-tools p { margin: 0; font-size: var(--sys-text-sm); }
+  .ws-rec-says { margin: 0; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+
+  .ws-rec-link { color: var(--sys-action-ink); } .ws-rec-link:hover { text-decoration: underline; text-underline-offset: 2px; }
+  .ws-rec-name { color: var(--sys-ink); } .ws-rec-name:hover { color: var(--sys-action-ink); }
+  .ws-rec-calm { font-weight: var(--sys-weight-body); } .ws-rec-new { color: var(--sys-action-ink); }
+  .ws-rec-sum { display: inline-grid; justify-items: end; font-weight: var(--sys-weight-display); font-variant-numeric: tabular-nums; white-space: nowrap; } .ws-rec-sum > small { color: var(--sys-ink-muted); font-size: var(--sys-text-xs); font-weight: var(--sys-weight-body); } .ws-rec-sum > small.text-crit { color: var(--sys-crit-ink); }
+  .ws-rec-act { display: flex; justify-content: flex-end; } .ws-rec-act > [data-slot="button"] { min-inline-size: 7.5rem; justify-content: center; }
+
+  /* one paper by itself */
+  .ws-rec-paper { display: grid; justify-items: start; gap: 22px; max-width: 760px; margin-block: 4px 40px; } .ws-rec-paper > * { min-width: 0; } .ws-rec-paper > :not(a, footer) { justify-self: stretch; }
+  .ws-rec-paper > header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; } .ws-rec-paper > header > div { flex: 1 1 14rem; min-width: 0; } .ws-rec-paper h2 { margin: 0; font: var(--sys-weight-display) var(--sys-text-2xl, 1.6rem)/1.2 var(--sys-font-display); letter-spacing: -.02em; overflow-wrap: anywhere; } .ws-rec-paper > header p { margin: 4px 0 0; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+  .ws-rec-paper > header > strong { font: var(--sys-weight-display) 34px/1 var(--sys-font-display); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .ws-rec-stand { margin: 0; color: var(--sys-ink-muted); } .ws-rec-stand > b { margin-inline-end: 6px; color: var(--sys-ink); font-weight: var(--sys-weight-display); } .ws-rec-stand > b.text-crit { color: var(--sys-crit-ink); } .ws-rec-stand > b.ws-rec-new { color: var(--sys-action-ink); }
+  .ws-rec-rest2 { display: grid; gap: 10px; margin: 0; } .ws-rec-rest2 > div { display: flex; justify-content: space-between; gap: 16px; } .ws-rec-rest2 dt { color: var(--sys-ink-muted); } .ws-rec-rest2 dd { margin: 0; font-weight: var(--sys-weight-display); font-variant-numeric: tabular-nums; } .ws-rec-rest2 dd.text-crit { color: var(--sys-crit-ink); }
+  .ws-rec-paper > footer { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding-top: 18px; border-top: 1px solid var(--sys-line); justify-self: stretch; }
+  .ws-rec-pass { display: grid; gap: 14px; max-width: 34rem; } .ws-rec-pass :is(h3, p) { margin: 0; } .ws-rec-pass h3 { font-size: var(--sys-text-md); font-weight: var(--sys-weight-display); } .ws-rec-pass > p { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); } .ws-rec-pass > div:last-child { display: flex; gap: 8px; }
+
+  /* the statement: what the bank says on the left, what it looks like on the right, one hairline under both */
+  .ws-rec-line { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 clamp(24px, 4vw, 64px); padding-block: 16px; border-bottom: 1px solid var(--sys-line); }
+  .ws-rec-stated { display: flex; align-items: center; align-self: start; justify-content: space-between; gap: 16px; min-width: 0; }
+  .ws-rec-stated > b { font-weight: var(--sys-weight-display); font-variant-numeric: tabular-nums; white-space: nowrap; } .ws-rec-stated > b[data-in] { color: var(--sys-ok-ink); }
+  .ws-rec-looks { min-width: 0; font-size: var(--sys-text-sm); } .ws-rec-line p { margin: 0; overflow-wrap: anywhere; }
+  .ws-rec-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+  .ws-rec-looks .ws-rec-top { width: 100%; font-weight: var(--sys-weight-strong); }
+  .ws-rec-line .ws-rec-was { margin-top: 6px; }
+  .ws-rec-was small, .ws-rec-why { color: var(--sys-ink-muted); font-size: var(--sys-text-xs); }
+  .ws-rec-guess { display: grid; justify-items: start; gap: 6px; }
+  .ws-rec-guess + .ws-rec-guess { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--sys-line); }
+  .ws-rec-tools { display: flex; gap: 8px; margin-top: 10px; }
+  .ws-rec-pieces { width: 100%; }
+  .ws-rec-pieces ul { display: grid; margin: 0; padding: 0; border-top: 1px solid var(--sys-line); list-style: none; }
+  .ws-rec-pieces :is(li, p) { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 5px 0; font-variant-numeric: tabular-nums; }
+  .ws-rec-pieces li { border-bottom: 1px solid var(--sys-line); }
+  .ws-rec-pieces p { color: var(--sys-ink-muted); }
+  .ws-rec-pieces b { color: var(--sys-ink); font-weight: var(--sys-weight-display); }
+  .ws-rec-below { grid-column: 1 / -1; padding-top: 16px; }
+  .ws-rec-flag { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 12px; }
+  .ws-rec-flag label { display: grid; flex: 1 1 16rem; gap: 4px; font-size: var(--sys-text-sm); font-weight: var(--sys-weight-strong); }
+  .ws-rec-rest { padding: 16px; text-align: center; }
+
+  /* the exceptions of a month */
+  .ws-rec-month { display: grid; grid-auto-flow: column; align-items: center; gap: 8px; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+  .ws-rec-odds { display: grid; margin: 0; padding: 0; list-style: none; }
+  .ws-rec-odds li { display: grid; grid-template-columns: 24px minmax(0, 1.1fr) 8rem minmax(0, 1.4fr) 13rem; align-items: center; gap: 16px; min-height: 68px; padding: 11px 0; border-bottom: 1px solid var(--sys-line); }
+  .ws-rec-tick { display: grid; width: 44px; height: 44px; margin: 0 -10px; place-items: center; }
+  .ws-rec-tick input { width: 18px; height: 18px; }
+  .ws-rec-since { display: grid; }
+  .ws-rec-since small { color: var(--sys-ink-muted); font-size: var(--sys-text-xs); }
+  .ws-rec-since small.text-ok { color: var(--sys-ok-ink); }
+  .ws-rec-since small.text-crit { color: var(--sys-crit-ink); }
+
+  @media (max-width: 767.98px) {
+    .ws-rec-view { gap: 8px; }
+    .ws-rec-line { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .ws-rec-act { justify-content: flex-start; margin-top: 2px; } .ws-rec-act > [data-slot="button"] { min-inline-size: 0; }
+    :is(.ws-rec-line, .ws-rec-act, .ws-rec-paper, .ws-rec-rest) [data-slot="button"] { min-height: 40px; }
+    .ws-rec-paper > footer > [data-slot="button"] { flex: 1 1 100%; } .ws-rec-paper .ws-quiet { min-height: 44px; }
+    .ws-rec-odds li { grid-template-columns: 24px minmax(0, 1fr); gap: 8px 14px; align-items: start; } .ws-rec-odds li > :nth-child(n + 3) { grid-column: 2; }
+  }
+}
+
+.ws-rec-column { display: grid; gap: 14px; min-width: 0; font-size: var(--sys-text-sm); }
+.ws-rec-column table { width: 100%; table-layout: fixed; text-align: right; font-variant-numeric: tabular-nums; }
+.ws-rec-column :is(th, td) { padding-block: 6px; overflow-wrap: anywhere; }
+.ws-rec-column :is(th, td):first-child { text-align: left; }
+.ws-rec-column footer { position: sticky; bottom: 0; padding-block: 12px; background: var(--sys-surface); }
+.ws-rec-column footer p { margin-bottom: 10px; color: var(--sys-ink-muted); }
+.ws-rec-column footer button { width: 100%; }

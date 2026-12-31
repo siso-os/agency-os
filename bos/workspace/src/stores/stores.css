@@ -1,0 +1,25 @@
+/* origin: siso build. The same sheet and table as Orders. */
+@layer app {
+  .ws-st { display:grid; gap:16px; padding-block:16px; min-width:0; }
+  .ws-st > * { min-inline-size:0; margin:0; }
+  .ws-st .ws-top { margin:0; }
+  .ws-st-logo { display:grid; place-items:center; border-radius:50%; width:36px; height:36px; background:var(--sys-ink); color:white; font-weight:var(--sys-weight-display); overflow:hidden; }
+  .ws-st-logo img { width:100%; height:100%; object-fit:contain; }
+  .ws-st-bad { color:var(--sys-crit); }
+  .ws-st-actions, .ws-st-row { display:flex; align-items:center; flex-wrap:wrap; gap:8px 16px; }
+  .ws-st-row { justify-content:space-between; border-block-end:1px solid var(--sys-line); padding-block:10px; overflow-wrap:anywhere; }
+  .ws-st-actions button, .ws-st-action { min-height:44px; color:var(--sys-ink); font-weight:var(--sys-weight-display); cursor:pointer; padding:0 12px; border:1px solid var(--sys-line); border-radius: var(--sys-radius-control); background:var(--sys-surface); }
+  .ws-st-actions button:disabled { opacity:.55; cursor:default; }
+  .ws-st label { display:grid; gap:6px; min-width:0; }
+  .ws-st :is(textarea,input:not([type=file])) { font-size:16px; min-height:44px; min-width:0; max-width:100%; }
+  .ws-st :is(textarea,label>input) { padding:10px; color:var(--sys-ink); background:var(--sys-surface); border:1px solid var(--sys-line); border-radius: var(--sys-radius-control); }
+  .ws-st :is(p,small) { font-size:var(--sys-text-md); overflow-wrap:anywhere; color:var(--sys-ink-muted); }
+  .ws-st h3 { font-size:var(--sys-text-lg); }
+  .ws-st-range { display:flex; justify-content:space-between; }
+  .ws-st summary { min-height:44px; cursor:pointer; }
+  .ws-st-chart { display:flex; gap:6px; align-items:end; height:110px; border-block-end:1px solid var(--sys-line); }
+  .ws-st-chart i { background:var(--sys-ink); flex:1; border-radius: var(--sys-radius-tick) var(--sys-radius-tick) 0 0; }
+  .ws-st-swatch { width:24px; height:24px; display:inline-block; border-radius:50%; }
+  .ws-st code { overflow-wrap:anywhere; }
+  @media (width < 600px) { .ws-st-actions label { width:100%; } .ws-st .ws-st-actions { gap:10px; } }
+}

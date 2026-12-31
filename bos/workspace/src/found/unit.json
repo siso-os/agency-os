@@ -1,0 +1,14 @@
+{
+  "id": "found",
+  "name": "Found",
+  "what": "How the shop is found in search engines: which pages are ready, what to put right, the words, and old addresses.",
+  "door": ["door.ts", "heard.ts", "leaf.ts", "open.ts", "pages.ts", "photo-thread.ts", "plain.ts", "shared.ts"],
+  "needs": ["base", "calendar", "came", "customers", "deliver", "docs", "fields", "goods", "goods-pics", "inbox", "marketing", "orders", "parts/desk", "parts/frame", "print", "server", "sheets-in", "shop", "shop-brand", "till", "ui/button", "ui/field", "ui/format", "ui/i18n", "ui/input", "ui/segmented-control", "ui/state-notice", "ui/switch", "ui/textarea", "ui/toast", "ui/toolbar", "wires"],
+  "versions": [
+    {"n":1,"on":"2026-12-25","what":"What is wrong with each page, and one press that puts it right","why":"A shop has to be found before it can sell","at":"d8ae0227af1","seal":"207eafd3edf34dc8","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":2,"on":"2026-12-25","what":"One scale of sizes and our own two-tone icons, by day and by night","why":"So every page looks like part of one app","seal":"32a721a4629146af","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":3,"on":"2026-12-25","what":"Resize shop photos to fit while leaving transparent backgrounds untouched; updated imports after module cuts; One calm page for what is not here on missing page; A mended picture is mended in every shop","seal":"f15dec05cc49f57e","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":4,"on":"2026-12-26","what":"What is wrong with a page stands beside the page; Rows and corners follow the look a business picked: close, normal or open; sharp, soft or round","why":"no wasted space, and no icon on top of text","seal":"868383ffb954ae4b"},
+    {"n":5,"on":"2026-12-27","what":"Hold customer reviews when linked consent is withdrawn or expired","why":"Keep reviews off the shop when consent ends","seal":"1d28226b7c24e5a7"}
+  ]
+}

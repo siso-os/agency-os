@@ -1,0 +1,10 @@
+{
+  "id": "parts/forms",
+  "name": "Forms",
+  "what": "Bigger inputs: bringing files in and out, times, addresses, tags, trees, signatures, colours, rich text, own fields.",
+  "door": ["catalogue.ts", "demos.tsx", "index.ts", "words.ts"],
+  "needs": ["parts/core", "parts/game", "parts/hooks", "parts/parts", "ui/button", "ui/format", "ui/i18n", "ui/input", "ui/textarea", "ui/tour"],
+  "versions": [
+    {"n":1,"on":"2026-12-23","what":"Seventeen inputs that are more than a text box; Called Agency OS in its words; replace realistic example phone fixtures with RFC-safe drama numbers","why":"So nobody builds a signature pad twice","seal":"b2532728103b8ea7"}
+  ]
+}

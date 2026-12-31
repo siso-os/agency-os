@@ -1,0 +1,11 @@
+{
+  "name": "@siso-blocks/watch",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "External Cloudflare Worker uptime monitor with 90-day status page, durable alert outbox, and dead-man heartbeat.",
+  "engines": {
+    "node": ">=22.6"
+  }
+}

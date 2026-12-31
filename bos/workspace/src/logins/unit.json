@@ -1,0 +1,12 @@
+{
+  "id": "logins",
+  "name": "Shared logins",
+  "what": "Passwords a team shares: who may use one, who keeps it, and when it has to change.",
+  "door": ["at.tsx", "index.ts", "leak.ts", "logins.ts", "say.ts", "sure.tsx", "use-sure.ts"],
+  "needs": ["base", "doors", "fields", "parts/art", "people", "profit", "server", "settings", "ui/button", "ui/toast", "ui/toolbar"],
+  "versions": [
+    {"n":1,"on":"2026-12-25","what":"Shared passwords, each under its own key, with a second look before one is shown","why":"So nobody writes a password on a note","at":"311ad885b35","seal":"ab38962df1c8bbe1","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":2,"on":"2026-12-25","what":"One scale of sizes and our own two-tone icons, by day and by night; updated imports after module cuts; A secret key written into a chat, a page or a note is not taken in, and the answer says where it belongs; One calm page for what is not here on forbidden logins view; Rows and corners follow the look a business picked: close, normal or open; sharp, soft or round; Room for the accounts; A key is seen beside an older one of its kind, and is kept out of the log; a job keeps its turn while it runs","why":"So every page looks like part of one app","seal":"44c6486c00d7eab9","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":3,"on":"2026-12-26","what":"Read key patterns from the checked app bundle","why":"Keep the same patterns everywhere","seal":"444f7dbca2521d5b"}
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "marketing",
+  "name": "Marketing",
+  "what": "What to push today, adverts, words about products, posts, and the team's week against its target.",
+  "door": ["acts.ts", "adverts/adverts.tsx", "adverts/said.ts", "adverts/stats.ts", "adverts/today.ts", "adverts/use-work.ts", "copy/acts.ts", "copy/batch.ts", "copy/check.ts", "copy/page.tsx", "dates.ts", "mark.tsx", "may.ts", "post.ts", "posts.tsx", "price.ts", "push.ts", "shown.tsx", "use.ts"],
+  "needs": ["agents", "bank", "base", "came", "fields", "files", "goods", "money", "order-rules", "parts/charts", "parts/desk", "parts/grounds", "parts/hooks", "parts/money", "profit", "roles", "sheets-in", "stock", "till", "today", "ui/button", "ui/field", "ui/format", "ui/i18n", "ui/input", "ui/segmented-control", "ui/state-notice", "ui/status-badge", "ui/switch", "ui/textarea", "ui/toast", "ui/toolbar"],
+  "versions": [
+    {"n":1,"on":"2026-12-24","what":"One thing to push today; adverts, posts and product words beside it","why":"A small team does one thing well","at":"2ef10e95dea","seal":"3465937c4c0150f7","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":2,"on":"2026-12-25","what":"A post waits for a second yes, and its price is checked again when it goes out","why":"What is said in public has to be true","at":"d8ae0227af1","seal":"949c0450fbab811f","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":3,"on":"2026-12-25","what":"One scale of sizes and our own two-tone icons, by day and by night; Capped the phone hero image height so more products show above the fold; updated imports after module cuts; Shared NotHere state on missing advert or post; Rows and corners follow the look a business picked: close, normal or open; sharp, soft or round","why":"So next products appear above the fold on a phone","seal":"ba6cb4323377eea9","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":4,"on":"2026-12-27","what":"Import and undo daily reports and match Shopping spend by SKU; Read named networks and show which uploads can be reversed","why":"Keep long import histories usable","seal":"6aa1f3f260112513"},
+    {"n":5,"on":"2026-12-27","what":"Compare daily or monthly platform claims with net orders and cancellations","why":"Show what each channel brought in without exposing customer details","seal":"a66f242922ce6bac"},
+    {"n":6,"on":"2026-12-27","what":"Show tired and recovered adverts with rate and cost evidence","why":"Avoid false alarms from sparse data and launch spikes","seal":"5d473c46723feba7"},
+    {"n":7,"on":"2026-12-27","what":"Suggest a capped daily budget from verified sales with simultaneous confidence ranges","why":"People can compare campaigns without automatically moving money","seal":"62fdd7597caad8cf"},
+    {"n":8,"on":"2026-12-27","what":"Compare formats, audiences, messages and brands using each workspace’s naming dictionary","why":"Require repeatable campaign evidence before identifying a winner","seal":"1038d1a6ff0db432"},
+    {"n":9,"on":"2026-12-27","what":"Credit campaign tags once and keep reporting windows separate by account","why":"Prevent ambiguous referrals and stale spend from distorting client comparisons","seal":"4d97dc393041f64b"},
+    {"n":10,"on":"2026-12-27","what":"Read named daily reports from other networks and group each platform separately; Read long advert numbers whole through the shared sheet reader; Sizes and corners on the one scale","why":"One look","seal":"241e2e96e6b7a42d"},
+    {"n":11,"on":"2026-12-27","what":"Add pre-publish text check suite and zero-AI 4-channel copy builder from recorded facts","why":"Prevent unverified claims and draft channel copy from cited product facts","seal":"96b94b6fe6395623"},
+    {"n":12,"on":"2026-12-27","what":"Make two-person approval for channel drafts an opt-in house setting (off by default) so solo owners can approve alone","why":"Small businesses run by one owner must not be blocked from approving their own channel copy","seal":"708a656e174935ac"}
+  ]
+}

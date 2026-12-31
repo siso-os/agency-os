@@ -1,0 +1,1 @@
+{"on":"2026-12-27","what":"The documents page says which kinds of record it reads, so the server only re-reads it when one of those changed","why":"Opening the overview rebuilt every page's figures on each request","seal":"828f2afe33210bd9","repair":"cde067862bdd33b4","base":"828f2afe33210bd9","was":{}}

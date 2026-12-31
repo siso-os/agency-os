@@ -1,0 +1,11 @@
+{
+  "id": "parts/moments",
+  "name": "Moments",
+  "what": "Short scenes for something that just happened: sent, paid, packed, late; ways to wait; rolling figures.",
+  "door": ["index.ts", "moments-data.ts"],
+  "needs": [],
+  "versions": [
+    {"n":1,"on":"2026-12-25","what":"Twenty-two moments, ten ways to wait, and figures that roll","why":"So it is felt that something was done","seal":"276dbb4c85ed7227"},
+    {"n":2,"on":"2026-12-25","what":"Rewrote RingLap, EdgeLight and burst warmth fresh for public cut; The light round a frame goes all the way round, on a card and on a whole screen","why":"Clean-room redraw and rewrite of goal light moves","seal":"062e68582ca411b8"}
+  ]
+}

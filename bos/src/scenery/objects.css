@@ -1,0 +1,43 @@
+/* Machined isometric objects (bos/src/scenery/objects.tsx): brushed steel, smoked glass, warm paper, and brand-accent glow. Zero hex values. */
+@layer kit {
+  .ob-root {
+    --ob-sh: var(--sys-shade);
+    --ob-m0: color-mix(in oklab, var(--sys-shade) 96%, var(--sys-ink-muted));
+    --ob-m1: color-mix(in oklab, var(--sys-shade) 88%, var(--sys-ink-muted));
+    --ob-m2: color-mix(in oklab, var(--sys-shade) 76%, var(--sys-ink-muted));
+    --ob-m3: color-mix(in oklab, var(--sys-shade) 62%, var(--sys-line-strong));
+    --ob-m4: color-mix(in oklab, var(--sys-shade) 48%, var(--sys-line-strong));
+    --ob-m5: color-mix(in oklab, var(--sys-shade) 34%, var(--sys-sheen));
+    --ob-m6: color-mix(in oklab, var(--sys-shade) 24%, var(--sys-sheen));
+    --ob-m7: color-mix(in oklab, var(--sys-shade) 15%, var(--sys-sheen));
+    --ob-m8: color-mix(in oklab, var(--sys-shade) 9%, var(--sys-sheen));
+    --ob-m9: color-mix(in oklab, var(--sys-shade) 4%, var(--sys-sheen));
+    --ob-m10: var(--sys-sheen);
+
+    --ob-g0: color-mix(in oklab, var(--sys-action) 42%, var(--sys-sheen));
+    --ob-g1: color-mix(in oklab, var(--sys-action) 18%, var(--sys-sheen));
+
+    --ob-p0: color-mix(in oklab, var(--metal-gold, var(--sys-warn)) 32%, var(--sys-surface));
+    --ob-p1: color-mix(in oklab, var(--metal-gold, var(--sys-warn)) 14%, var(--sys-sheen));
+
+    --ob-a0: color-mix(in oklab, var(--sys-action) 45%, var(--sys-shade));
+    --ob-a1: color-mix(in oklab, var(--sys-action) 78%, var(--sys-shade));
+    --ob-a2: var(--sys-action);
+    --ob-a3: color-mix(in oklab, var(--sys-action) 68%, var(--metal-gold, var(--sys-sheen)));
+    --ob-a4: color-mix(in oklab, var(--sys-action) 26%, var(--sys-sheen));
+
+    display: inline-block;
+    flex: none;
+    max-inline-size: 100%;
+    block-size: auto;
+    overflow: visible;
+  }
+
+  .ob-root[data-quiet] {
+    --ob-a0: var(--ob-m2);
+    --ob-a1: var(--ob-m4);
+    --ob-a2: var(--ob-m5);
+    --ob-a3: var(--ob-m7);
+    --ob-a4: var(--ob-m9);
+  }
+}

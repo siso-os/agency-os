@@ -1,0 +1,11 @@
+/* origin: siso build. An answer on the Ask panel: the steps on the bare sheet, one button under them. And the ear beside the box for the question. */
+@layer app {
+  .wa-told { display: grid; gap: 10px; min-inline-size: 0; } .wa-told h3 { font-size: var(--sys-text-lg) !important; font-weight: var(--sys-weight-display) !important; line-height: 1.3; color: var(--sys-ink) !important; } .wa-told h3 a { color: inherit; text-decoration: none; } .wa-told h3 a:hover { text-decoration: underline; text-underline-offset: 3px; } .wa-told > button { justify-self: start; }
+  .wa-ear { display: grid; place-items: center; flex: none; inline-size: 32px; block-size: 32px; border: 0; border-radius: 50%; background: none; color: var(--sys-ink-muted); cursor: pointer; } .wa-ear > svg { inline-size: 18px; block-size: 18px; } .wa-ear:hover { background: var(--sys-surface-hover); color: var(--sys-ink); } .wa-ear[data-on] { background: var(--sys-crit-wash, var(--sys-surface)); color: var(--sys-crit-ink); }
+  .wa-turn { order: -1; flex: 1 0 100%; display: grid; gap: 8px; padding: 4px 4px 12px; } .wa-turn p { margin: 0; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); line-height: 1.5; } .wa-turn span { display: flex; gap: 8px; }
+  .wa-hears { order: -1; flex: 1 0 100%; margin: 0; padding: 0 4px 8px; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); } .wa-off { order: 9; flex: 1 0 100%; padding: 6px 4px 0; border: 0; background: none; color: var(--sys-ink-muted); font: inherit; font-size: var(--sys-text-sm); text-align: start; cursor: pointer; } .wa-off:hover { color: var(--sys-ink); }
+  .wa-form { display: flex; flex-wrap: wrap; align-items: center; } .wa-form > input { flex: 1; min-inline-size: 0; }
+  .wa-set { display: grid; align-content: start; gap: 20px; } .wa-set > p { margin: 0; color: var(--sys-ink-muted); line-height: 1.5; } .wa-set > footer { display: flex; gap: 10px; }
+  .wa-all { display: flex; align-items: center; justify-content: space-between; gap: 16px; } .wa-all p { margin: 0; }
+  @media (max-width: 640px) { .wa-ear { inline-size: 44px; block-size: 44px; } .wa-off { min-block-size: 44px; } .wa-set :is(input, textarea) { font-size: 16px; } .wa-set input { min-block-size: 44px; } }
+}

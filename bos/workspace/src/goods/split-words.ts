@@ -1,0 +1,28 @@
+import { words } from '../base/words.ts'
+export const useSplit = words({
+  maybe:'May be missing colours', waiting:'Waiting for a price', model:'Model', by:'Variants differ by', choose:'Choose a product',
+  hint:'One variant per line. Add a code and a name if needed, separated by commas or tabs. Leave the code blank to keep the original code.',
+  upload:'Open CSV, TSV or Excel', broken:'Could not read this list. Check the file and try again.', list:'Type or paste variants',
+  keepTitle:'Which variant keeps the original product?', preview:'Preview', confirm:'Confirm split',
+  keeps:'The original keeps its code, sales, stock and price history. New variants stay off sale until someone sets their prices.',
+  create:'New · needs a price', match:'Match existing', keep:'Keep original', stale:'Products changed. Check the preview again.',
+  count:'Enter 2 to 50 variants.', keepOne:'Keep the row with the original code, or leave its code blank.',
+  conflict:'This code belongs to several products or a different group. Check the code.',
+  duplicate:'Each variant and code must appear only once.', columns:'Use a variant, optional code and optional name. Check the number of columns.',
+  grouped:'Choose a product outside a group. Set up variants on the product first if needed.', choice:'Use a value from the existing choices.',
+  missing:'Choose an available variant field.', line:'Line', example:'Small\nMedium, M-12\nLarge, L-12',
+  none:'No possible colour combinations found.', find:'Search by name or code', empty:'No products available to split.',
+},{
+  maybe:'Có thể thiếu màu', waiting:'Chờ đặt giá', model:'Mẫu mã', by:'Phân biệt theo', choose:'Chọn sản phẩm',
+  hint:'Mỗi dòng một biến thể. Có thể thêm mã và tên, ngăn cách bằng dấu phẩy hoặc tab. Để trống mã để giữ mã gốc.',
+  upload:'Mở tệp CSV, TSV hoặc Excel', broken:'Không đọc được danh sách. Kiểm tra tệp và thử lại.', list:'Nhập hoặc dán các biến thể',
+  keepTitle:'Biến thể nào giữ sản phẩm gốc?', preview:'Xem trước', confirm:'Xác nhận tách',
+  keeps:'Sản phẩm gốc giữ mã, doanh số, tồn kho và lịch sử giá. Biến thể mới chỉ bán được sau khi có người đặt giá.',
+  create:'Mới · chờ đặt giá', match:'Khớp sản phẩm có sẵn', keep:'Giữ sản phẩm gốc', stale:'Sản phẩm đã thay đổi. Hãy xem lại trước khi tách.',
+  count:'Nhập từ 2 đến 50 biến thể.', keepOne:'Chọn dòng có mã gốc hoặc để trống mã ở dòng giữ sản phẩm gốc.',
+  conflict:'Mã này thuộc nhiều sản phẩm hoặc một nhóm khác. Hãy kiểm tra mã.',
+  duplicate:'Mỗi biến thể và mỗi mã chỉ được xuất hiện một lần.', columns:'Nhập biến thể, mã và tên (nếu có). Kiểm tra số cột.',
+  grouped:'Chọn sản phẩm chưa thuộc nhóm. Nếu cần, hãy thiết lập biến thể trên trang sản phẩm trước.', choice:'Dùng giá trị có trong danh sách lựa chọn.',
+  missing:'Chọn một trường biến thể hiện có.', line:'Dòng', example:'Nhỏ\nVừa, M-12\nLớn, L-12',
+  none:'Chưa thấy sản phẩm có thể gồm nhiều màu.', find:'Tìm theo tên hoặc mã', empty:'Không có sản phẩm nào để tách.',
+})

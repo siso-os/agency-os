@@ -1,0 +1,57 @@
+// Public domain entry for client-scoped room automations with fail-closed tenant isolation.
+export {
+  DEFAULT_MAX_FIELDS,
+  DEFAULT_MAX_FIELD_STRING_LENGTH,
+  DEFAULT_MAX_PAYLOAD_BYTES,
+  DEFAULT_MAX_WRITES_PER_HOUR,
+  HARD_MAX_FIELDS,
+  HARD_MAX_PAYLOAD_BYTES,
+  HARD_MAX_WRITES_PER_HOUR,
+  ONE_HOUR_MS,
+  RoomAutomationError,
+  type ClientRoomRecord,
+  type CreateRoomAutomationInput,
+  type ExecuteRoomAutomationInput,
+  type ExecuteRoomAutomationResult,
+  type IdempotencyRecord,
+  type RegisterClientRoomInput,
+  type RoomAutomationAuditEntry,
+  type RoomAutomationAuditKind,
+  type RoomAutomationErrorCode,
+  type RoomAutomationMode,
+  type RoomAutomationPayload,
+  type RoomAutomationReceipt,
+  type RoomAutomationRule,
+  type RoomAutomationsState,
+  type RoomAutomationTriggerEvent,
+  type RoomMessage,
+  type RoomMessagePreview,
+  type RoomPayloadPrimitive,
+  type RoomStatus,
+  type RuleRateEvent,
+  type RuleRateLimitDecision,
+  type SetClientRoomStatusInput,
+  type ToggleRoomAutomationInput,
+} from './model.ts'
+export {
+  assertClockMs,
+  evaluateRuleRateLimit,
+  pruneRuleRateEvents,
+  validateRatePolicy,
+} from './rate-limit.ts'
+export {
+  createRoomAutomation,
+  disableRoomAutomation,
+  emptyRoomAutomationsState,
+  enableRoomAutomation,
+  executeRoomAutomation,
+  getClientRoom,
+  getRoomAutomation,
+  inspectRuleRateLimit,
+  listRoomMessages,
+  registerClientRoom,
+  setClientRoomStatus,
+} from './rules.ts'
+export { tellRooms } from './acts.ts'
+export { spokenAfter } from './spoken.ts'
+export type { RoomOf, RoomRule, RoomRun, RoomWhen } from './kinds.ts'

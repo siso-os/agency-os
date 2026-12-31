@@ -1,0 +1,23 @@
+/* origin: kit build. A list and what is picked in it (./list-detail.tsx). One frame each, a hairline between rows. */
+@layer kit {
+  .ds-ld { display: grid; min-width: 0; gap: 12px; align-items: start; }
+  .ds-ld-list { min-width: 0; }
+  .ds-ld[data-wide] { grid-template-columns: minmax(300px, 400px) minmax(0, 1fr); }
+  .ds-ld-pane { position: sticky; top: var(--ds-under-bar, 60px); display: flex; min-width: 0; max-height: calc(100svh - 12px - var(--ds-under-bar, 60px)); flex-direction: column; border: 1px solid transparent; border-radius: var(--sys-radius-surface); background: var(--sys-panel, var(--sys-surface)); box-shadow: var(--sys-shadow-card); }
+  .ds-ld-body { min-height: 0; flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; padding: 14px 16px; }
+  .ds-ld-foot { display: flex; flex: none; align-items: center; justify-content: flex-end; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--sys-line); }
+
+  .ds-rows { min-width: 0; margin: 0; padding: 0; overflow: hidden; border: 1px solid transparent; border-radius: var(--sys-radius-surface); background: var(--sys-panel, var(--sys-surface)); box-shadow: var(--sys-shadow-card); list-style: none; }
+  .ds-rows > li + li { border-top: 1px solid var(--sys-line); }
+  .ds-row { display: flex; box-sizing: border-box; width: 100%; min-width: 0; min-height: 48px; align-items: center; gap: 10px; padding: 5px 12px; border: 0; background: transparent; color: var(--sys-ink); font: inherit; font-size: var(--sys-text-md); line-height: 1.35; text-align: left; cursor: pointer; }
+  .ds-row:hover { background: var(--sys-surface-sunken); }
+  .ds-row[aria-current] { background: var(--sys-action-tint); }
+  .ds-row:focus-visible { outline: 2px solid var(--sys-focus); outline-offset: -2px; }
+  .ds-row-main { display: grid; min-width: 0; flex: 1; }
+  .ds-row-main > b { overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+  .ds-row[data-quiet] .ds-row-main > b { color: var(--sys-ink-muted); font-weight: 400; }
+  .ds-row small { overflow: hidden; color: var(--sys-ink-muted); font-size: var(--sys-text-xs); font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
+  .ds-row-end { display: grid; flex: none; justify-items: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ds-row-end > span:empty { display: none; }
+  @media (max-width: 767.98px) { .ds-row { min-height: 56px; } }
+}

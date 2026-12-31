@@ -1,0 +1,1 @@
+{"on":"2026-12-27","what":"Show remedy next steps on faults and backup warnings","why":"Wire watch/remedies.ts into the Watch screens instead of leaving it orphan","seal":"5fb1826497bdca8b","base":"f0f0d540cd157f0d","was":{"fault.tsx":"35cb20a9e369e22f15c1bc6bd99b2bebe836b7d51f438085e8192c4fc9a9784f","watch.tsx":"22e75eb43649db1556519930c21ebd173a53fc8637ea11edcd8b49e5c72d13eb"}}

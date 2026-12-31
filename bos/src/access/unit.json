@@ -1,0 +1,11 @@
+{
+  "id": "parts/access",
+  "name": "Getting in",
+  "what": "Pages for signing in and up, codes, invitations, picking a workspace, first steps, and \"you may not see this\".",
+  "door": ["catalogue.ts", "demos.tsx", "index.ts", "words.ts"],
+  "needs": ["parts/art", "parts/backdrops", "parts/core", "parts/game", "parts/hooks", "ui/button", "ui/format", "ui/input", "ui/textarea"],
+  "versions": [
+    {"n":1,"on":"2026-12-23","what":"Every page somebody meets before they are in, with what can go wrong on each","why":"The first page decides whether somebody comes back","at":"fb9294c4838","seal":"b13168ad1896015b"},
+    {"n":2,"on":"2026-12-26","what":"Offer a place for an attribution at the end of sign-in; Called Agency OS in its words; replace realistic example phone fixtures with RFC-safe drama numbers","seal":"226e3adfaa3c1260"}
+  ]
+}

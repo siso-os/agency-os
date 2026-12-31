@@ -1,0 +1,4 @@
+/* origin: siso build. How far something is: a dot in its tone and the word, as a parcel and a repair show it. Whoever draws it loads it (`deliver/parts.tsx`, `after/parts.tsx`), so it is right on every page. */
+@layer app {
+  .ws-dlv-state { display: inline-flex; align-items: center; gap: 7px; font-size: var(--sys-text-sm); font-weight: var(--sys-weight-strong); white-space: nowrap; } .ws-dlv-state::before { inline-size: 7px; block-size: 7px; flex: none; border-radius: 50%; background: var(--c, currentColor); content: ''; }
+}

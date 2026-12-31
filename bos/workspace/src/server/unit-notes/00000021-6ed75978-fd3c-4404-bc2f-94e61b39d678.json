@@ -1,0 +1,1 @@
+{"on":"2026-12-30","what":"An app that follows releases also says which commit it runs at /health?version=1","why":"It said the version of the kit only, so nobody could tell which build of a client's app was live.","seal":"0bb5dbf5f203b572","base":"dbd0f7359e6b5d09","was":{"start.ts":"24d4fae020aed198f0ce7c358963e6da85d707a66440c54cf7f932db1b063c12"}}

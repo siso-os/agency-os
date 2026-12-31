@@ -1,0 +1,100 @@
+/* A single capsule and one moving selection. The sheet keeps its own frame colour. */
+@layer kit {
+.bos-thumb { --way: 1; position: relative; min-inline-size: 0; font: 500 12px/1.2 var(--sys-font-body); }
+.bos-thumb:dir(rtl) { --way: -1; }
+.bos-thumb nav { position: relative; }
+.bos-thumb ul { position: relative; display: flex; block-size: 100%; margin: 0; padding: 0; list-style: none; }
+.bos-thumb nav li { min-inline-size: 0; }
+.bos-thumb-tongue { position: absolute; }
+.bos-thumb-out { color-scheme: var(--frame-scheme, dark); } .bos-thumb li > :is(a, button) { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; inline-size: 100%; min-block-size: 53px; box-sizing: border-box; padding: 3px 2px 0; border: 0; background: none; font: inherit; text-decoration: none; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; } .bos-thumb li > * > :is(span, b) { color: var(--sys-ink-muted); transition: color 200ms; }
+.bos-thumb li b { max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; } .bos-thumb li > * > span { position: relative; display: grid; place-items: center; transition: color 150ms, transform 160ms; } .bos-thumb li > * > span > svg { inline-size: 21px; block-size: 21px; } .bos-thumb li > :active > span { transform: scale(.88); transition-duration: 90ms; }
+.bos-thumb li :is(a, button):has(i) svg [data-ic='dot'], .bos-thumb li :is(a, button):has(i) .bos-mark [data-dot] { display: none; }
+.bos-thumb li i { position: absolute; inset-block-start: -5px; inset-inline-start: calc(50% + 5px); display: grid; place-items: center; min-inline-size: 18px; block-size: 18px; box-sizing: border-box; padding-inline: 5px; border-radius: 99px; background: var(--sys-action); color: var(--sys-ink-on-action); font: 650 12px/1 var(--sys-font-body); font-variant-numeric: tabular-nums; text-align: center; } .bos-thumb li em { position: absolute; inset-block-start: -3px; inset-inline-end: -5px; inline-size: 9px; block-size: 9px; border-radius: 50%; background: var(--sys-warn); }
+/* What More opens: the frame itself comes up. */
+.bos-thumb-sheet { position: fixed; inset: auto 0 0; box-sizing: border-box; inline-size: 100%; max-inline-size: none; max-block-size: 88dvh; margin: 0; padding: 0; border: 0; background: none; color: var(--sys-ink); overflow: visible; translate: 0 100%; transition: translate 340ms cubic-bezier(.3, .7, .2, 1), overlay 340ms allow-discrete, display 340ms allow-discrete; } .bos-thumb-sheet[open] { translate: 0 0; } @starting-style { .bos-thumb-sheet[open] { translate: 0 100%; } }
+.bos-thumb-sheet::backdrop { background: var(--sys-scrim); opacity: 0; transition: opacity 260ms, overlay 340ms allow-discrete, display 340ms allow-discrete; } .bos-thumb-sheet[open]::backdrop { opacity: 1; } @starting-style { .bos-thumb-sheet[open]::backdrop { opacity: 0; } }
+.bos-thumb-sheet > div { max-block-size: 88dvh; box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain; padding: 8px 14px calc(16px + env(safe-area-inset-bottom, 0px)); border-radius: 24px 24px 0 0; background-color: var(--bos-frame, light-dark(oklch(.19 calc(var(--look-ac, .1) * .22) var(--look-ah, 262)), oklch(.235 calc(var(--look-ac, .1) * .20) var(--look-ah, 262)))); } .bos-thumb-grip { display: block; inline-size: 38px; block-size: 4px; margin: 2px auto 14px; border-radius: 9px; background: color-mix(in oklab, var(--sys-ink) 30%, transparent); }
+.bos-thumb-head { margin-block-end: 20px; } .bos-thumb-part { margin: 0 0 14px !important; color: var(--sys-ink-muted); font: 550 13px/1.4 var(--sys-font-body); } .bos-thumb-tiles + .bos-thumb-part { margin-block-start: 28px !important; } .bos-thumb-tiles { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(min(156px, 100%), 1fr)); gap: 4px 12px; block-size: auto !important; } .bos-thumb-tiles li { animation: bos-thumb-rise 380ms cubic-bezier(.3, .7, .2, 1) both; animation-delay: calc(var(--n) * 14ms); } @keyframes bos-thumb-rise { from { opacity: 0; transform: translateY(22px); } }
+.bos-thumb-tiles li > :is(a, button) { flex-direction: row; justify-content: start; gap: 10px; padding: 0; min-block-size: 48px; } .bos-thumb-tiles li > * > :is(span, b) { color: var(--sys-ink); } .bos-thumb-tiles li > * > span { flex: none; inline-size: 38px; block-size: 38px; border-radius: 12px; background: color-mix(in oklab, var(--sys-ink) 10%, transparent); } .bos-thumb-tiles li > * > span > svg { inline-size: 24px; block-size: 24px; } .bos-thumb-tiles li b { white-space: normal; overflow-wrap: anywhere; text-align: start; font-size: 14px; line-height: 1.25; } .bos-thumb-tiles li i { inset: -5px -7px auto auto; } .bos-thumb-tiles li > [aria-current] > span { background: var(--sys-action); color: var(--sys-ink-on-action); } .bos-thumb-tiles li > [aria-current] i { background: var(--sys-ink); color: var(--bos-frame); }
+.bos-thumb-panels { display: flex; gap: 8px; margin-block-start: 22px; } .bos-thumb-panels button { flex: 1; min-inline-size: 0; display: flex; align-items: center; justify-content: center; gap: 9px; min-block-size: 48px; padding: 6px 12px; border: 0; border-radius: 15px; background: color-mix(in oklab, var(--sys-ink) 10%, transparent); color: var(--sys-ink); font: 550 14px/1.25 var(--sys-font-body); cursor: pointer; } .bos-thumb-panels button[aria-pressed='true'] { background: var(--sys-action); color: var(--sys-ink-on-action); } .bos-thumb-panels svg { flex: none; inline-size: 18px; block-size: 18px; } .bos-thumb-panels i { font-style: normal; }
+.bos-thumb :is(a, button):focus-visible { outline: 2px solid var(--sys-focus); outline-offset: -3px; border-radius: 16px; } .bos-thumb-sheet > div:focus-visible { outline: 2px solid var(--sys-focus); outline-offset: -2px; }
+@media (prefers-reduced-motion: reduce) { .bos-thumb *, .bos-thumb-sheet::backdrop { transition: none !important; animation: none !important; } }
+}
+
+@layer kit {
+/* Keep the safe area and both margins inside the measured row. Only the artwork floats. */
+.bos-thumb {
+  --ground: var(--ws-sheet, var(--bos-page, var(--sys-surface)));
+  --shell: light-dark(var(--sys-surface), color-mix(in oklab, var(--ground) 91%, var(--sys-ink)));
+  --light: var(--ws-light, var(--sys-action-tint));
+  --depth: inset 0 1px color-mix(in oklab, white 28%, transparent), 0 0 0 1px color-mix(in oklab, var(--sys-ink) 9%, transparent), 0 2px 4px -2px color-mix(in oklab, black 16%, transparent), 0 6px 14px -5px color-mix(in oklab, black 16%, transparent);
+  padding: 0 clamp(12px, 4vw, 22px) env(safe-area-inset-bottom, 0px);
+  overflow: visible;
+  background: var(--ground);
+}
+.bos-thumb nav { container-type: inline-size; box-sizing: border-box; block-size: 80px; padding: 15px 6px 21px; --slot: max(44px, min(19cqi, (100cqi - 132px) / max(1, var(--others)))); --spring: 220ms cubic-bezier(.22,.85,.32,1.12); }
+.bos-thumb nav:has([aria-pressed]) { margin-inline-end: 66px; }
+.bos-thumb nav::before, .bos-thumb [data-ask-button] button {
+  background: var(--shell); box-shadow: var(--depth); border-radius: 99px;
+}
+.bos-thumb nav::before { content: ''; position: absolute; inset: 9px 0 15px; }
+.bos-thumb nav li { flex: 0 0 var(--slot); }
+.bos-thumb nav li:has([aria-current], [data-on]:not([aria-pressed])), .bos-thumb nav:has([aria-pressed=true]) li { flex: 1; }
+.bos-thumb nav li[data-ask-button] { position: absolute; inset-inline-start: calc(100% + 16px); inset-block-start: -6px; inline-size: 56px; }
+.bos-thumb nav li > :is(button, a) { min-block-size: 44px; padding: 0 5px; border-radius: 99px; flex-direction: row; gap: 7px; color-scheme: inherit; -webkit-touch-callout: none; }
+.bos-thumb nav li > * > :is(span, b) { color: oklch(.8426 calc(var(--look-ac, .18) * .162) var(--look-ah, 262)); font: 650 14px/16px var(--sys-font-body); }
+.bos-thumb nav li > * > span { flex: none; transform: none; }
+.bos-thumb nav li:not([data-ask-button]) > :not([aria-current], [data-on]) > span { color: light-dark(var(--sys-ink-muted), oklch(.8426 calc(var(--look-ac, .18) * .162) var(--look-ah, 262))); }
+.bos-thumb nav li > * > span > svg { inline-size: 22px; block-size: 22px; }
+.bos-thumb nav li > :is([aria-current], [data-on]) > :is(span, b) { color: var(--ws-night, var(--sys-ink)); transform: none; }
+.bos-thumb nav li[data-ask-button] button { min-block-size: 56px; background: var(--sys-action); }
+.bos-thumb nav li[data-ask-button] button > span { color: var(--sys-ink-on-action); }
+.bos-thumb nav li[data-ask-button] button[data-on] { outline: 2px solid var(--sys-action); outline-offset: 3px; }
+.bos-thumb nav li > :not([aria-current], [data-on]), .bos-thumb nav [aria-pressed] {
+  b { position: absolute; opacity: 0; pointer-events: none; inline-size: max-content; max-inline-size: 52vw; bottom: 100%; padding: 6px 10px; border-radius: 12px; background: var(--sys-ink); color: var(--sys-canvas); }
+  &:is(:active, :focus-visible) b { opacity: 1; transition: opacity 120ms 350ms; }
+}
+.bos-thumb nav li:last-child b { inset-inline-end: 0; }
+.bos-thumb nav li:first-child b { inset-inline-start: 0; }
+.bos-thumb nav [aria-pressed] b { inset-inline-end: 0; }
+.bos-thumb[data-compact] nav li i { inset: -8px auto auto 12px; min-inline-size: 17px; block-size: 17px; padding-inline: 4px; background: var(--ws-count, #ffa580); color: var(--ws-night); font-size: 11px; box-shadow: 0 0 0 2px var(--shell); }
+.bos-thumb[data-compact] nav li em { inset: -4px -5px auto auto; background: var(--ws-count, #ffa580); box-shadow: 0 0 0 2px var(--shell); }
+.bos-thumb:not([data-compact]) nav li i { inset: -8px auto auto 12px; font-size: 11px; }
+.bos-thumb nav li > [aria-current] { gap: 4px; padding-inline: 3px; }
+.bos-thumb nav li > [aria-current] b { white-space: nowrap; }
+.bos-thumb nav li > [aria-current]:has(i) b { font-size: 12px; }
+.bos-thumb nav li > * > span:has(i) { display: flex; align-items: center; }
+.bos-thumb nav li > * > span i { position: static; flex: none; margin-inline-start: -3px; translate: 0 -10px; box-shadow: 0 0 0 1.5px var(--shell); }
+.bos-thumb nav li > :is([aria-current], [data-on]) > span :is(i, em) { background: var(--ws-night, var(--sys-ink)); color: var(--light); box-shadow: 0 0 0 1.5px var(--light); }
+.bos-thumb nav .bos-thumb-tongue {
+  inset: 15px auto auto; inset-inline-start: 6px; inline-size: calc(100% - 12px - var(--others) * var(--slot)); block-size: 44px; border-radius: 99px;
+  background: var(--light); translate: calc(var(--current) * var(--way) * var(--slot)) 0;
+  transition: translate var(--spring), opacity 150ms;
+}
+.bos-thumb nav:has([aria-pressed=true]) .bos-thumb-tongue { opacity: 0; }
+.bos-thumb nav:not(:has([aria-current], [data-on])) li { flex: 1; }
+@container (width < 253px) {
+  .bos-thumb nav li > [aria-current] b { font-size: 11px; }
+  .bos-thumb nav li > [aria-current]:has(i) b { font-size: 11px; }
+  .bos-thumb nav li > [aria-current] { gap: 2px; padding-inline: 2px; }
+}
+@media (max-width: 350px) {
+  .bos-thumb nav li > * > span i { font-size: 10px; padding-inline: 2px; }
+  .bos-thumb { padding-inline: 6px; }
+  .bos-thumb nav:has([aria-pressed]) { margin-inline-end: 62px; }
+  .bos-thumb nav li[data-ask-button] { inset-inline-start: calc(100% + 12px); }
+}
+@media (max-width: 320px) {
+  .bos-thumb nav li > [aria-current] b[data-short] { font-size: 0; }
+  .bos-thumb nav li > [aria-current] b[data-short]::after { content: attr(data-short) / ''; font-size: 11px; }
+}
+.bos-thumb-sheet header { display: flex; align-items: center; justify-content: space-between; margin-block-end: 8px; font-size: 20px; }
+.bos-thumb-sheet header button { display: grid; place-items: center; inline-size: 44px; block-size: 44px; background: none; color: inherit; border: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .bos-thumb nav li > :active > span { transform: scale(.91); }
+}
+}
+@layer kit {
+.bos-place-icon { display: block; flex: none; }
+.bos-place-icon [data-moving] { transform-box: fill-box; transform-origin: center; }
+}

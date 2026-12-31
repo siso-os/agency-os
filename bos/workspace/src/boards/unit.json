@@ -1,0 +1,11 @@
+{
+  "id": "boards",
+  "name": "Whiteboards",
+  "what": "Boards to draw on together: notes, shapes, arrows, and things of the business as cards.",
+  "door": ["embed.tsx", "making.ts", "pen.ts", "shapes.ts"],
+  "needs": ["base", "files", "parts/hooks", "ui/menu", "ui/toast"],
+  "versions": [
+    {"n":1,"on":"2026-12-23","what":"Whiteboards with notes, arrows, and live cards for tasks and people","why":"Ideas often start as a drawing","at":"d8ae0227af1","seal":"657be823ebdab790","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":2,"on":"2026-12-25","what":"Each board has a cover drawn for it; Moved its setup and server files into its own folder; Shared NotHere state on missing board; A guest gets only what is shared with them; a page never opens its own books when the server is gone; the till says when the browser has no room; Enforce whiteboard locks until unlocked separately while allowing stars","why":"Prevent locked boards from being edited and unlocked in one write","seal":"7a9fa8ad411ef25c","pictures":["desk-light","desk-dark","phone-light","phone-dark"]}
+  ]
+}

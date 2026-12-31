@@ -1,0 +1,10 @@
+{
+  "id": "parts/moves",
+  "name": "Drag parts",
+  "what": "A board of steps to drag cards over, and a list to drag into order.",
+  "door": ["catalogue.ts", "demos.tsx", "index.ts", "words.ts"],
+  "needs": ["parts/art", "parts/core", "parts/game", "parts/hooks", "parts/pictures", "ui/format", "ui/menu"],
+  "versions": [
+    {"n":1,"on":"2026-12-23","what":"A board and a list, for the hand and the keyboard","why":"So everybody can move things","at":"29976ee4e99","seal":"e083ab488b163067"}
+  ]
+}

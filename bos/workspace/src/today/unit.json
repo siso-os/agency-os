@@ -1,0 +1,15 @@
+{
+  "id": "today",
+  "name": "Today",
+  "what": "The first page of a business that sells: sales so far against before, four figures, and what waits for the owner.",
+  "door": ["board.ts", "course.tsx", "is.ts", "say.ts", "today.css", "today.tsx"],
+  "needs": ["base", "calendar", "docs", "fields", "goods", "mine", "money", "numbers", "order-rules", "parts/hooks", "parts/money", "roles", "rules", "snags", "stock", "tables", "time", "ui/button", "ui/format", "ui/i18n", "ui/toast", "yes"],
+  "versions": [
+    {"n":1,"on":"2026-12-24","what":"One figure and its line, then what waits","why":"An owner looks for one number first","at":"c320dd3ff8e","seal":"7c5c0738db7e3160","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":2,"on":"2026-12-25","what":"Only what waits for this owner, with why; yesterday until the first sale","why":"A morning full of zeros helps nobody","at":"311ad885b35","seal":"2def8a74d2a45c96","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":3,"on":"2026-12-25","what":"A first page for every kind of business","why":"A salon does not count parcels","at":"d8ae0227af1","seal":"f6826804b0b12e1a"},
+    {"n":4,"on":"2026-12-25","what":"One scale of sizes and our own two-tone icons, by day and by night","why":"So every page looks like part of one app","seal":"3d0db14afa5af695"},
+    {"n":5,"on":"2026-12-25","what":"Show the top waiting item first and mark unreadable or restricted figures; updated imports after module cuts; A run of the workshop has no tick here: it is finished on its own page; Rows and corners follow the look a business picked: close, normal or open; sharp, soft or round","why":"Unreadable figures must never show as zero or all clear","seal":"33d5d1ffa7304e49"},
+    {"n":6,"on":"2026-12-27","what":"Reuse Today figures and sales periods during opening; Reuse the same sales and balances for each screen.","why":"Reduce repeated work when opening a large shop without changing figures or permissions.","seal":"bd23b9be771ffe9e"}
+  ]
+}

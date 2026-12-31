@@ -1,0 +1,14 @@
+import type { ModuleRequest } from '../base/server-kind.ts'
+import { binsCall } from './bins.ts'
+
+export const requests: ModuleRequest[] = [
+  {
+    method: 'POST',
+    path: '/modules/stock/bins',
+    who: 'person',
+    write: 'direct',
+    async run({ here, who, body, commit }) {
+      return { response: await binsCall(here, who, body, commit!) }
+    },
+  },
+]

@@ -1,0 +1,14 @@
+{
+  "id": "voice",
+  "name": "Calls",
+  "what": "Voice and video in a chat room, sharing a screen and pointing at it.",
+  "door": ["bits.tsx", "foot.tsx", "now.ts", "pretend.ts", "stage.tsx"],
+  "needs": ["agents", "base", "live", "outside", "parts/hooks", "tables", "talk", "ui/button", "ui/switch"],
+  "versions": [
+    {"n":1,"on":"2026-12-24","what":"Talk, show a face or a screen, from the chat","why":"Some things are said faster than written","at":"0d1c6fc65a1","seal":"0d01466188f65127"},
+    {"n":2,"on":"2026-12-25","what":"One scale of sizes and our own two-tone icons, by day and by night; Switched quiet room check to the lighter reader file; fail-closed zero-egress ICE filtering in Peer; The two settings that keep a client's data at home are called ZERO_EGRESS and LOCAL_ONLY","why":"To keep late helpers off the first page","seal":"bb14dc79ad52e9ee"},
+    {"n":3,"on":"2026-12-26","what":"No call line is opened under ZERO_EGRESS or DISABLE_WEBRTC, not even across the office; its settings carry no maker's name","why":"A browser sends its own addresses even with no helper server","seal":"df0e2e6adf264688"},
+    {"n":4,"on":"2026-12-26","what":"A call reads the server's rules for a line between browsers and opens none under ZERO_EGRESS or DISABLE_WEBRTC","why":"The lock only held where the browser had the settings itself, and a browser has none","seal":"fd5ae5a3beeac28d"},
+    {"n":5,"on":"2026-12-26","what":"A call takes its peer rules from the line's one answer, and asks the server only where a line gives the list alone","why":"Each call asked the server for the same answer twice","seal":"b7116b1af18affc3"}
+  ]
+}

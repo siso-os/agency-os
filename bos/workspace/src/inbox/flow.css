@@ -1,0 +1,46 @@
+/* origin: workspace. A single, persistent action line below the queue or the conversation. */
+@layer app {
+  .ws-inbox-flow { overflow-wrap: anywhere; }
+  .ws-inbox-flow:empty { display: none; }
+  .ws-inbox-flow button, .ws-inbox-flow a { display: inline-flex; align-items: center; justify-content: center; min-block-size: 44px; min-inline-size: 44px; color: var(--sys-action-ink); font-weight: var(--sys-weight-strong); }
+  .ws-delivery a { display: grid; gap: 3px; padding: 10px; overflow-wrap: anywhere; border-radius: var(--sys-radius-control); background: var(--sys-warn-tint); }
+  .ws-delivery a + a { margin-block-start: 6px; }
+  .ws-delivery span, .ws-repair { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+  .ws-repair, .ws-recover { display: flex; align-items: center; flex-wrap: wrap; gap: 0 12px; }
+  .ws-repair { justify-content: space-between; }
+  .ws-repair button { min-block-size: 44px; font-weight: var(--sys-weight-strong); color: var(--sys-ink); }
+  .ws-recover { inline-size: 100%; }
+}
+
+@layer app {
+  .ws-pop.ws-chat-more > .ws-tool { display: flex; width: 100%; min-block-size: 48px; gap: 12px; padding-inline: 14px; justify-content: start; text-align: start; color: var(--sys-ink); font-size: var(--sys-text-md); }
+  .ws-chat-more .ws-tool svg { flex: none; inline-size: 20px; block-size: 20px; }
+  @media (max-width: 520px) {
+    .ws-origin { display: flex; align-items: center; gap: 7px; min-inline-size: 0; flex: 1; min-block-size: 44px; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); font-weight: var(--sys-weight-strong); }
+    .ws-origin > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  }
+}
+
+@layer app {
+  .ws-pop.ws-put-off-pop { inline-size: min(350px, 96vw); padding: 12px; }
+  .ws-put-off { display: grid; gap: 3px; color: var(--sys-ink); }
+  .ws-put-off > strong { padding: 4px 8px 10px; }
+  .ws-put-off-for { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 3px; background: var(--sys-surface-sunken); border-radius: var(--sys-radius-control); }
+  .ws-put-off button { min-block-size: 44px; padding-inline: 10px; border-radius: var(--sys-radius-control); font-size: var(--sys-text-md); font-weight: var(--sys-weight-strong); }
+  .ws-put-off-for label { display: grid; place-items: center; position: relative; min-block-size: 44px; font-weight: var(--sys-weight-strong); border-radius: var(--sys-radius-control); }
+  .ws-put-off-for input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .ws-put-off-for label:has(:checked:focus-visible) { outline: 2px solid var(--sys-focus); outline-offset: 2px; }
+  .ws-time-heading { display: flex; align-items: center; justify-content: space-between; padding-inline-start: 10px; }
+  .ws-time-heading button { color: var(--sys-action-ink); font-size: var(--sys-text-sm); }
+  .ws-put-off-for label:has(:checked) { background: var(--sys-surface); color: var(--sys-action-ink); box-shadow: 0 1px 4px #0002; }
+  .ws-put-off > p { padding: 6px 10px 10px; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); line-height: 1.4; }
+  .ws-put-off > small { padding: 10px 10px 3px; border-block-start: var(--hair); font-size: var(--sys-text-sm); color: var(--sys-ink-muted); }
+  .ws-put-off > button:not(.ws-do) { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .ws-put-off > button:not(.ws-do):hover, .ws-follow button:hover { background: var(--sys-surface-hover); }
+  .ws-put-off time { color: var(--sys-ink-muted); font-variant-numeric: tabular-nums; font-weight: var(--sys-weight-body); }
+  .ws-put-off .kit-when { margin-block-end: 8px; }
+  .ws-put-off .ws-do { justify-content: center; }
+  .ws-follow button { display: flex; align-items: center; justify-content: center; min-block-size: 44px; min-inline-size: 44px; padding-inline: 6px; gap: 6px; border-radius: var(--sys-radius-control); font-size: var(--sys-text-sm); font-weight: var(--sys-weight-strong); color: var(--sys-action-ink); }
+  .ws-follow svg { flex: none; }
+  .ws-reminders a { background: var(--sys-action-tint); }
+}

@@ -1,0 +1,98 @@
+{
+  "id": "docs",
+  "name": "Tài liệu (Docs)",
+  "version": "0.4.1",
+  "replaces": "Notion",
+  "summary": "One place for SOPs, product and supplier notes, meeting notes and agent-written briefs: upstream AFFiNE as an intact sidecar, the host as its OpenID Connect provider (sign in with the host account), people and agents through JSON routes.",
+  "origin": {
+    "upstream": {
+      "repo": "toeverything/AFFiNE",
+      "licence": "MIT (server and editor; BlockSuite MIT)",
+      "image": "ghcr.io/toeverything/affine:stable",
+      "version": "0.27.4",
+      "digest": "sha256:b649f5ce2384ffdf13c23bccf81d759e15973d59d0b0058af65d895a84373099",
+      "patches": 0
+    },
+    "other": [
+      {
+        "what": "pgvector/pgvector:pg16",
+        "licence": "PostgreSQL",
+        "digest": "sha256:0dd3149a06e4579a0d70d8fef9945636cd514005e7237deb27f9b67886f8dc4f"
+      },
+      {
+        "what": "valkey/valkey:8-alpine",
+        "licence": "BSD-3-Clause (Valkey 8)",
+        "digest": "sha256:082126f460d612af52b7266ca1b20e870a2f03487c680fabd1d6c053f6d2d6b1"
+      },
+      {
+        "what": "yjs 13.6.33",
+        "licence": "MIT"
+      },
+      {
+        "what": "socket.io-client 4.8.4",
+        "licence": "MIT"
+      }
+    ]
+  },
+  "decisions": [
+    "Engine: the OFFICIAL AFFiNE image, stable 0.27.4 by digest; no fork, no patch, so any host can take upgrades by changing one digest.",
+    "Database: AFFiNE's own Postgres 16 container (pgvector/pgvector:pg16), database `affine`, because AFFiNE's migrations CREATE EXTENSION vector and the host's postgres:16-alpine has no pgvector.",
+    "Cache: its own Valkey 8 (BSD-3-Clause, Redis-wire-compatible, service docs-redis, appendonly), blobs and AFFiNE's private key on named volumes (docs-blobs, docs-config).",
+    "SSO without a fork: the host is an OpenID Connect provider for exactly one client (AFFiNE): authorization code + PKCE S256 (AFFiNE 0.27.4 requires PKCE), RS256 id_tokens, one-use 60-second codes stored hashed, a replayed code revokes what it issued; AFFiNE's built-in OIDC login points at it.",
+    "Provider paths: /oidc/docs/* (public, outside /api) for discovery, jwks, authorize, token, userinfo, because AFFiNE's server calls token/userinfo/jwks with no host session and the host guards all of /api/*; the one step that needs the person, approve, is /api/b/docs/oidc/approve behind the host's session guard.",
+    "One click: 'Mở Tài liệu' opens the workspace; without an AFFiNE session AFFiNE shows its sign-in page with 'Continue with OIDC'; the host approves without a consent screen (first party) and AFFiNE starts its own session.",
+    "Membership: before the code is issued the host makes sure the person has an enabled AFFiNE account (admin createUser/enableUser) and is an accepted member of the shared workspace (DOCS_WORKSPACE_NAME) (inviteMembers + acceptInviteById, AFFiNE's own path).",
+    "Lockout: every DOCS_SYNC_SECONDS (60) and on POST /api/b/docs/sync the block asks the host for its people (BlockHost.users(), an optional addition to the host contract); anyone deactivated, deleted or without docs.read is banned in AFFiNE (admin banUser ends every session and membership) and their tokens revoked; the token endpoint also re-asks the host at exchange time.",
+    "Emails: <username>@DOCS_EMAIL_DOMAIN; a username that is not already email-safe gets .<id> so two people never share an AFFiNE account.",
+    "Writes: AFFiNE's own native markdown<->doc functions (createDocWithMarkdown, updateDocWithMarkdown, addDocToRootDoc, parseDocToMarkdown) run in a stateless converter (docs-bridge) built from the same pinned image, and the bytes go in through AFFiNE's socket.io sync like its editor; the canary MCP write tools are not available on stable.",
+    "Agents: (a) a staff session on the JSON routes (create, read, update, list), the same rules as people; (b) read-only MCP credentials on AFFiNE's own MCP server (read_document, doc_search), minted by the CEO, shown once, revocable.",
+    "Off by default: compose profile 'docs'; without DOCS_OIDC_CLIENT_SECRET and DOCS_AFFINE_ADMIN_PASSWORD the block mounts only its status route (configured: false).",
+    "Settings as options (0.2.1): createDocsBlock({ env }) reads every DOCS_* setting from env, at mount and on each request, and never the process's environment (the default when env is left out); a host's config may also carry seedDir, templatesDir, locale and timeZone, each ahead of env."
+  ],
+  "capabilities": {
+    "docs.read": "status, recent docs, read a doc, sign in to AFFiNE",
+    "docs.write": "create and update docs",
+    "docs.manage": "agent tokens, lockout sync, seed pages"
+  },
+  "services": {
+    "docs-postgres": "AFFiNE's Postgres 16 + pgvector (database affine)",
+    "docs-redis": "AFFiNE's Valkey 8 (BSD-3-Clause, Redis-wire-compatible)",
+    "docs-migrate": "one-shot AFFiNE migrations (self-host-predeploy.js)",
+    "docs-affine": "AFFiNE server + web on :3010 (Caddy site :5281 / docs.<domain>)",
+    "docs-bridge": "AFFiNE's native markdown<->doc converter on :3011 (internal)"
+  },
+  "ports": {
+    "5281": "Caddy site for AFFiNE (published on 127.0.0.1 on a box; docs.<domain> on a VPS)"
+  },
+  "env": {
+    "COMPOSE_PROFILES": "include docs to run the sidecar",
+    "DOCS_DB_PASSWORD": "AFFiNE's Postgres password (secret)",
+    "DOCS_OIDC_CLIENT_SECRET": "the OIDC client secret shared by the host and AFFiNE, 16+ characters (secret)",
+    "DOCS_AFFINE_ADMIN_PASSWORD": "the block's AFFiNE service account, 8 to 32 characters (secret)",
+    "DOCS_PUBLIC_URL": "AFFiNE's browser origin (default http://127.0.0.1:5281)",
+    "DOCS_HOST_URL": "the host app's browser origin; required for sign-in and framing (unset: frame-ancestors 'none')",
+    "DOCS_SITE": "Caddy site address for AFFiNE (default :5281; VPS docs.<domain>)",
+    "DOCS_HTTP_PORT": "published port for the Docs site on a box (default 5281)",
+    "DOCS_OIDC_ISSUER": "issuer as AFFiNE reaches the host (default http://api:3001/oidc/docs)",
+    "DOCS_OIDC_AUTHORIZE_URL": "browser URL of authorize (default DOCS_PUBLIC_URL/oidc/docs/authorize)",
+    "DOCS_OIDC_CLIENT_ID": "default affine",
+    "DOCS_AFFINE_URL": "default http://docs-affine:3010",
+    "DOCS_BRIDGE_URL": "default http://docs-bridge:3011",
+    "DOCS_AFFINE_ADMIN_EMAIL": "default docs-admin@<DOCS_EMAIL_DOMAIN>",
+    "DOCS_EMAIL_DOMAIN": "default example.invalid (set your own: accounts are <username>@<domain>)",
+    "DOCS_WORKSPACE_NAME": "default DOCS_HOST_NAME",
+    "DOCS_SYNC_SECONDS": "lockout sweep interval, default 60 (0: only POST /sync)",
+    "DOCS_HOST_NAME": "default Agency OS: the name people see on the sign-in pages and the AFFiNE admin",
+    "DOCS_TEMPLATES_DIR": "the tenant pack's SOP templates (default templates/ beside the block: none in the release); config.templatesDir comes first",
+    "DOCS_SEED_DIR": "the tenant pack's seed pages (default seed/ beside the block: none in the release); config.seedDir comes first",
+    "DOCS_LOCALE": "default en-GB: the {{date}} format in templates; config.locale comes first",
+    "DOCS_TIME_ZONE": "default UTC: the {{date}} day in templates; config.timeZone comes first"
+  },
+  "host": {
+    "server": "the host mounts createDocsBlock() and runs migrateBlock on start; createDocsBlock({ env }) takes every DOCS_* setting from env instead of the process's environment, createDocsBlock({ config }) takes a DocsConfig (configFromEnv(env), plus the optional seedDir, templatesDir, locale, timeZone); its BlockHost gives can() for docs.read / docs.write / docs.manage and users()",
+    "web": "the host routes /b/docs/* to web/DocsPage.tsx and /b/docs/dang-nhap to web/SignInBridge.tsx, lending its kit and hostName",
+    "nav": "optional: the host wraps its app in BlockNavigationProvider (@siso-blocks/host/web) so the docs list can sit in the host's side nav",
+    "compose": "compose.yaml (profile docs): include it from the host's compose file",
+    "caddy": "block.caddy: import it at the top level of the host's Caddyfile"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "id": "ways",
+  "name": "How we do it",
+  "what": "Guides on how things are done here: what to read, changes proposed and agreed, courses, and answers that point.",
+  "door": ["index.ts", "answer.ts", "ask-say.ts", "beside.tsx", "course.ts", "missing.ts", "passages.ts", "point.tsx", "pointed.ts", "ready-app.ts", "ready.ts", "use-hear.ts", "ways.ts"],
+  "needs": ["agents", "base", "buying", "docs", "fields", "goods", "parts/desk", "people", "profit", "roles", "tour", "ui/button", "ui/field", "ui/input", "ui/skeleton", "ui/textarea", "ui/toast", "ui/tour"],
+  "versions": [
+    {"n":1,"on":"2026-12-24","what":"A page for each thing, and changes agreed before they stand","why":"So how things are done does not live in one head","at":"311ad885b35","seal":"d60d01613f928eac","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":2,"on":"2026-12-25","what":"Short courses, and a question answered by showing which button to press","why":"Being shown beats being told","at":"d8ae0227af1","seal":"0d1e593173afeafc","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":3,"on":"2026-12-25","what":"One scale of sizes and our own two-tone icons, by day and by night","why":"So every page looks like part of one app","seal":"f85c62549a00f7ad","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":4,"on":"2026-12-25","what":"Lay guides in two columns on wide screens and add completion light moves; updated imports after module cuts; One calm page for what is not here on missing guide; Ranking of pages can be asked for alone, for other shelves of answers; Rows and corners follow the look a business picked: close, normal or open; sharp, soft or round","seal":"2070d75574bb232d","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":5,"on":"2026-12-27","what":"Rank document passages locally in English and Vietnamese; Quote answers, expose review status and keep recent unanswered questions in owner inboxes","why":"Staff can check a source and owners can fill gaps locally","seal":"accf404ee4f942cc"}
+  ]
+}

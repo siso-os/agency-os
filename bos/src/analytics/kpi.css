@@ -1,0 +1,88 @@
+/* origin: siso build (x50-bank). One figure (./kpi-spark.tsx) and several side by side (./kpi-row.tsx), --sys roles only, logical properties. */
+@layer kit {
+.bos-kpi { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; min-width: 0; padding-block: 4px; }
+.bos-kpi[data-open] { box-sizing: border-box; inline-size: 100%; margin: 0; padding: 6px 8px; border: 0; border-radius: var(--sys-radius-control); background: transparent; color: inherit; font: inherit; text-align: start; text-decoration: none; cursor: pointer; transition: background var(--sys-dur-fast) var(--sys-ease-out); }
+.bos-kpi[data-open]:hover { background: var(--sys-surface-hover); }
+.bos-kpi[data-open]:active { transform: translateY(1px); }
+.bos-kpi[data-open]:focus-visible { outline: 2px solid var(--sys-focus); outline-offset: -2px; }
+.bos-kpi-text { display: grid; gap: 2px; min-width: 0; }
+.bos-kpi-label { min-width: 0; color: var(--sys-ink-muted); font-size: var(--sys-text-xs); }
+.bos-kpi-value { font-size: var(--sys-text-2xl); font-weight: 600; line-height: 1.15; overflow-wrap: anywhere; }
+.bos-kpi-value[data-neg], .bos-kpi[data-loud] .bos-kpi-value { color: var(--sys-crit-ink); }
+.bos-kpi-change { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; font-size: var(--sys-text-xs); font-weight: 500; }
+.bos-kpi-change > b { display: inline-flex; align-items: center; gap: 2px; font-weight: inherit; }
+.bos-kpi[data-tone="ok"] .bos-kpi-change { color: var(--sys-ok-ink); }
+.bos-kpi[data-tone="crit"] .bos-kpi-change { color: var(--sys-crit-ink); }
+.bos-kpi[data-tone="quiet"] .bos-kpi-change { color: var(--sys-ink-muted); }
+.bos-kpi[data-tone] .bos-kpi-said, .bos-kpi-row .bos-kpi[data-tone] .bos-kpi-said { color: var(--sys-ink); }
+.bos-kpi-spark { position: relative; flex: none; inline-size: 120px; block-size: 36px; }
+.bos-kpi-spark > svg { display: block; inline-size: 100%; block-size: 100%; overflow: visible; }
+.bos-kpi-line { fill: none; stroke: var(--sys-series-1); stroke-width: 1.75; stroke-linejoin: round; stroke-linecap: round; }
+.bos-kpi-before { fill: none; stroke: color-mix(in oklab, var(--sys-ink-muted) 50%, var(--sys-surface)); stroke-width: 1.25; stroke-linejoin: round; }
+.bos-kpi-ground { stop-color: var(--sys-series-1); }
+.bos-kpi-dot { position: absolute; inline-size: 7px; block-size: 7px; margin: -3.5px; border-radius: 50%; background: var(--sys-series-1); box-shadow: 0 0 0 2px var(--sys-surface); }
+.bos-kpi[data-tone="crit"] .bos-kpi-line { stroke: var(--sys-crit); }
+.bos-kpi[data-tone="crit"] :is(.bos-kpi-ground, .bos-kpi-dot) { stop-color: var(--sys-crit); background: var(--sys-crit); }
+[dir="rtl"] .bos-kpi-spark > svg { transform: scaleX(-1); }
+/* A bar each; the whole height of its place answers the pointer. The one the figure is stands in full colour. */
+.bos-kpi-parts { display: flex; align-items: stretch; justify-content: flex-end; }
+.bos-kpi-parts > i { flex: 1; max-inline-size: 13px; min-inline-size: 0; display: flex; align-items: flex-end; padding-inline: clamp(.5px, 1%, 2px); }
+.bos-kpi-parts b { flex: 1; min-block-size: 2px; border-radius: 2.5px 2.5px 1px 1px; background: color-mix(in oklab, var(--sys-series-1) 40%, var(--sys-surface)); transition: background var(--sys-dur-fast, 100ms) var(--sys-ease-out); }
+[data-mode="dark"] .bos-kpi-parts b { background: color-mix(in oklab, var(--sys-series-1) 62%, var(--sys-surface)); }
+.bos-kpi .bos-kpi-parts > [data-now] b { background: var(--sys-series-1); }
+.bos-kpi .bos-kpi-parts > [data-none] b { background: var(--sys-line-strong, var(--sys-line)); opacity: .6; }
+.bos-kpi .bos-kpi-parts > [data-at] b { background: color-mix(in oklab, var(--sys-series-1) 78%, var(--sys-surface)); }
+
+/* A figure that did not load: its name, one quiet line and Thử lại, in the tile's own place (no alarm colour). */
+.bos-kpi-calm { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 6px; min-width: 0; min-height: 96px; padding: 6px 8px; }
+.bos-kpi-calm-text { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); overflow-wrap: anywhere; }
+.bos-kpi-brief { display: none; }
+.bos-kpi-secondary { min-width: 0; color: var(--sys-ink-muted); font-size: var(--sys-text-xs); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 480px) { .bos-kpi-value { font-size: var(--sys-text-xl); } }
+
+/* KpiRow. It reaches 16px past the text beside it, so that the first figure begins where the page's own lines do. */
+.bos-kpi-row { --kpi-in: 16px; container: kpis / inline-size; overflow: hidden; margin-inline: calc(var(--kpi-in) * -1); }
+.bos-kpi-row > div { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); margin: 0; clip-path: inset(1px 0 0 1px); }
+.bos-kpi-row > div > div { container: kpi / inline-size; grid-column: span 2; min-inline-size: 0; display: flex; align-items: stretch; border-block-start: 1px solid var(--sys-line-faint, var(--sys-line)); border-inline-start: 1px solid var(--sys-line-faint, var(--sys-line)); }
+.bos-kpi-row > div[data-many="1"] > div { grid-column: 1 / -1; }
+.bos-kpi-row > div[data-many="2"] > div, .bos-kpi-row > div[data-many="5"] > div:nth-child(n + 4) { grid-column: span 3; }
+.bos-kpi-row > div[data-many="4"] { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+.bos-kpi-row .bos-kpi { position: relative; flex: 1; flex-wrap: nowrap; align-items: stretch; gap: 16px; padding: 12px var(--kpi-in) 13px; background: none; isolation: isolate; }
+.bos-kpi-row .bos-kpi-text { flex: 1 1 0; align-content: start; gap: 3px; }
+.bos-kpi-row .bos-kpi-label, .bos-kpi-row .bos-kpi-change, .bos-kpi-row .bos-kpi-secondary { font-size: var(--sys-text-sm); }
+.bos-kpi-row .bos-kpi-secondary { overflow: visible; white-space: normal; overflow-wrap: anywhere; }
+.bos-kpi-row .bos-kpi-value { font-family: var(--sys-font-display, inherit); font-weight: var(--sys-weight-display, 600); letter-spacing: -.015em; line-height: 1.18; }
+.bos-kpi-row .bos-kpi-spark { align-self: flex-end; inline-size: clamp(76px, 31%, 184px); block-size: 46px; margin-block-end: 3px; margin-inline-end: 4px; }
+.bos-kpi-row > div[data-many="1"] .bos-kpi-spark { inline-size: min(56%, 680px); block-size: 56px; }
+/* On a page with several of them a figure below last week's is no alarm: red is for what is wrong. */
+.bos-kpi-row .bos-kpi[data-tone="crit"] .bos-kpi-change { color: var(--sys-ink-muted); }
+.bos-kpi-row .bos-kpi[data-tone="crit"] .bos-kpi-line { stroke: var(--sys-series-1); }
+.bos-kpi-row .bos-kpi[data-tone="crit"] :is(.bos-kpi-ground, .bos-kpi-dot) { stop-color: var(--sys-series-1); background: var(--sys-series-1); }
+/* The one under the pointer: a wash inside its hairlines. */
+.bos-kpi-row .bos-kpi[data-open]::before { content: ''; position: absolute; z-index: -1; inset: 4px; border-radius: var(--sys-radius-field, 10px); background: var(--sys-surface-hover); opacity: 0; transition: opacity var(--sys-dur-fast, 100ms) var(--sys-ease-out); }
+.bos-kpi-row .bos-kpi[data-open]:hover { background: none; }
+.bos-kpi-row .bos-kpi[data-open]:hover::before { opacity: 1; }
+.bos-kpi-row .bos-kpi[data-open]:active { transform: none; }
+.bos-kpi-row .bos-kpi[data-open]:active::before { inset: 6px; }
+@container kpis (max-width: 859.98px) {
+  .bos-kpi-row > div:is([data-many="4"], [data-many="6"]) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@container kpis (max-width: 599.98px) {
+  .bos-kpi-row > div[data-many] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bos-kpi-row > div[data-many] > div { grid-column: span 1; }
+  .bos-kpi-row > div:is([data-many="1"], [data-many="3"], [data-many="5"]) > div:first-child { grid-column: 1 / -1; }
+}
+/* Too narrow for words beside the line: it stands by the figure alone, and the words have the whole of the row under both. */
+@container kpi (max-width: 249.98px) {
+  .bos-kpi-row .bos-kpi { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; align-self: stretch; align-items: end; gap: 3px 14px; }
+  .bos-kpi-row .bos-kpi-wide { display: none; }
+  .bos-kpi-row .bos-kpi-brief { display: inline; }
+  .bos-kpi-row .bos-kpi-text { display: contents; }
+  .bos-kpi-row .bos-kpi-label, .bos-kpi-row .bos-kpi-change, .bos-kpi-row .bos-kpi-secondary { grid-column: 1 / -1; }
+  .bos-kpi-row .bos-kpi-change, .bos-kpi-row .bos-kpi-secondary { font-size: var(--sys-text-xs); }
+  .bos-kpi-row .bos-kpi-value { grid-row: 2; }
+  .bos-kpi-row .bos-kpi .bos-kpi-spark { grid-area: 2 / 2; justify-self: end; align-self: center; container: spark / inline-size; inline-size: min(100%, 68px); block-size: 24px; margin: 0 4px 0 0; }
+}
+/* No room left beside a long sum: the sum matters, a picture two fingers wide does not. */
+@container spark (max-width: 39.98px) { .bos-kpi-row .bos-kpi-spark > * { display: none; } }
+}

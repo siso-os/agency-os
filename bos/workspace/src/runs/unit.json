@@ -1,0 +1,13 @@
+{
+  "id": "runs",
+  "name": "What runs by itself",
+  "what": "Every job the server does alone: when it last ran, whether it went well, when it is next.",
+  "door": ["names.ts", "runs.tsx", "use-runs.ts"],
+  "needs": ["base", "keys", "ui/button", "ui/toast"],
+  "versions": [
+    {"n":1,"on":"2026-12-24","what":"Each job with its last runs and its next","why":"So a job that stopped is noticed","at":"62f2d88d219","seal":"546111841d3d9702"},
+    {"n":2,"on":"2026-12-25","what":"Asking customers how it was, and who comes and goes, run here too","why":"So nobody has to remember","at":"d8ae0227af1","seal":"f5d509d54803e504","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":3,"on":"2026-12-25","what":"One scale of sizes and our own two-tone icons, by day and by night; Updated background job names for budgets, escalation, and shift accounts","why":"So every page looks like part of one app","seal":"b0b1d91831a8918d","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":4,"on":"2026-12-26","what":"Register the atwork background runner in the job catalogue; Web hooks have their own line among the jobs; register reports background job for scheduled report emails and threshold alerts; The job that writes repeating bills has a name; Hiring is wired in; Knows the letters by mail","why":"Show autonomous agent job runs in Settings > What runs by itself","seal":"c0e9febd467b586a"}
+  ]
+}

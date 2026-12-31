@@ -1,0 +1,19 @@
+/* from uiarc.dev (MIT) via siso-ui-hub app/src/arc/pagination, ported 2026-11-06 by packages/ui/scripts/arc-port.mjs */
+@layer kit {
+.nav { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: .25rem; }
+.nav button { position: relative; display: grid; width: var(--sys-control-sm); height: var(--sys-control-sm); place-items: center; border: 1px solid transparent; border-radius: var(--sys-radius-control); background: transparent; color: var(--sys-ink-muted); font: inherit; font-size: var(--sys-text-xs); font-variant-numeric: tabular-nums; cursor: pointer; transition: background-color var(--sys-dur-fast) var(--sys-ease-standard), color var(--sys-dur-fast) var(--sys-ease-standard); }
+.nav button[aria-current="page"] { color: var(--sys-ink); }
+/* One shared mark travels between pages. Before it has measured (server render), the button draws its own. */
+.mark { position: absolute; top: 0; left: 0; width: var(--sys-control-sm); height: var(--sys-control-sm); box-sizing: border-box; border: 1px solid var(--sys-line); border-radius: var(--sys-radius-control); background: var(--sys-surface); box-shadow: var(--sys-shadow-card); opacity: 0; pointer-events: none; }
+.nav[data-mark-ready] .mark { opacity: 1; }
+.nav:not([data-mark-ready]) button[aria-current="page"] { border-color: var(--sys-line); background: var(--sys-surface); box-shadow: var(--sys-shadow-card); }
+/* Only the arrows press in. Page numbers move with Motion, so they keep CSS off transform and opacity. */
+.nav .step { transition: background-color var(--sys-dur-fast) var(--sys-ease-standard), color var(--sys-dur-fast) var(--sys-ease-standard), opacity var(--sys-dur-fast) var(--sys-ease-standard), transform 580ms var(--sys-ease-spring); }
+.nav .step:active:not(:disabled) { transform: scale(.96); transition-duration: var(--sys-dur-fast), var(--sys-dur-fast), var(--sys-dur-fast), 100ms; transition-timing-function: var(--sys-ease-standard), var(--sys-ease-standard), var(--sys-ease-standard), ease-out; }
+.nav button:disabled { opacity: .4; cursor: not-allowed; }
+@media (hover: hover) and (pointer: fine) {
+  .nav button:hover:not(:disabled) { background: var(--sys-surface-sunken); color: var(--sys-ink); }
+  .nav[data-mark-ready] button[aria-current="page"]:hover { background: transparent; }
+}
+@media (prefers-reduced-motion: reduce) { .nav button, .nav .step { transition: none; } .nav .step:active:not(:disabled) { transform: none; } }
+}

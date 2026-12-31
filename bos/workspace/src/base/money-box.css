@@ -1,0 +1,9 @@
+/* origin: siso build. MoneyBox: currency sign inside the field and tabular digits across every screen. */
+@layer app {
+  .ws-buy-money { display: grid; gap: 4px; min-inline-size: 0; }
+  .ws-buy-money > label:not(.sr-only) { font-size: var(--sys-text-sm); font-weight: var(--sys-weight-strong); }
+  .ws-buy-money > span { position: relative; display: block; }
+  .ws-buy-money i { position: absolute; inset-block: 0; inset-inline-start: 11px; display: grid; place-items: center; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); font-style: normal; pointer-events: none; }
+  .ws-buy-money input { font-variant-numeric: tabular-nums; }
+  .ws-buy-money-err { color: var(--sys-crit-ink); font-size: var(--sys-text-xs); }
+}

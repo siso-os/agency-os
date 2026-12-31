@@ -1,0 +1,10 @@
+{
+  "id": "comms-router",
+  "name": "Sovereign Comms OS router",
+  "what": "Sovereign on-box Comms OS router connecting In-App, Zalo OA webhooks, and local WhatsApp loopback ingress to isolated-house case-wake events and 1-tap morning approval polls",
+  "door": ["index.ts"],
+  "needs": [],
+  "versions": [
+
+  ]
+}

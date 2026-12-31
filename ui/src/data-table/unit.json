@@ -1,0 +1,12 @@
+{
+  "id": "ui/data-table",
+  "name": "Data table",
+  "what": "A table that sorts, searches, pages and opens its rows, and turns into cards on a phone.",
+  "door": ["data-table.tsx", "row-open.tsx"],
+  "needs": ["ui/arc", "ui/format", "ui/i18n", "ui/skeleton", "ui/state-notice"],
+  "versions": [
+    {"n":1,"on":"2026-11-15","what":"Sorting, searching, pages, and rows that open","at":"b7fc184ef82","seal":"8156bbb9a2b7e4c0"},
+    {"n":2,"on":"2026-12-23","what":"Rows and heads for thicker data, and cards on a phone","at":"fd539cccbc6","seal":"81e17b6bbb45ef39"},
+    {"n":3,"on":"2026-12-25","what":"On a phone the headings stay, unless a table asks for cards; Phone sort button as 44 px icon matching Filter; Rows and corners follow the look a business picked: close, normal or open; sharp, soft or round","seal":"b13e263ce628f2cb"}
+  ]
+}

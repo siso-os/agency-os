@@ -1,0 +1,11 @@
+{
+  "id": "parts/grounds",
+  "name": "Grounds",
+  "what": "Twenty-six drawn grounds for covers and page heads, eight of which move.",
+  "door": ["index.ts", "types.ts"],
+  "needs": [],
+  "versions": [
+    {"n":1,"on":"2026-12-25","what":"Twenty-six grounds, eight of them living","why":"So a page without a photo still has a face","seal":"5727e70d8410838e"},
+    {"n":2,"on":"2026-12-25","what":"Add glass and dusk tide living grounds without canvases on small covers","seal":"024510c6ce7c161c"}
+  ]
+}

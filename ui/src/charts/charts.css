@@ -1,0 +1,47 @@
+/* origin: siso build. the kit's frame around the SISO charts (src/library/charts): their own type takes the kit's, tiles with
+   labels read in both themes, nothing wider than its box. Colours are --sys roles only. */
+@layer kit {
+.kit-chart { position: relative; min-width: 0; width: 100%; }
+.kit-chart-plot { height: 100%; width: 100%; padding: 0; }
+.kit-chart, .kit-chart-free { color: var(--sys-ink); font-family: var(--sys-font-body); font-size: var(--sys-text-xs); }
+/* The library greys its lines and words by the exact colour it expects in the markup, and misses them; said here once. */
+.kit-chart .recharts-cartesian-grid line, .kit-chart .recharts-polar-grid :is(path, line, circle) { stroke: var(--sys-line-strong); stroke-opacity: .7; }
+.kit-chart .recharts-cartesian-axis .recharts-text { fill: var(--sys-ink-muted); }
+.kit-chart .recharts-polar-angle-axis .recharts-text { fill: var(--sys-ink); }
+.kit-chart-middle { display: grid; place-content: center; justify-items: center; height: 100%; text-align: center; color: var(--sys-ink); }
+.kit-chart-middle[data-half] { place-content: end center; }
+.kit-chart-free { min-width: 0; overflow-x: auto; }
+.kit-chart-free figure { margin: 0; }
+.kit-chart-free figcaption { font-size: var(--sys-text-sm); }
+/* Inside a Widget the Widget's title says it: the chart's own caption stays for screen readers only. */
+.kit-widget .kit-chart-free figcaption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.kit-chart-free details { margin-top: 6px; color: var(--sys-ink-muted); }
+.kit-chart-free details summary { cursor: pointer; color: var(--sys-action-ink); width: fit-content; }
+.kit-chart-tiles svg text { fill: var(--sys-ink); }
+/* The heatmap's cells are buttons (h-9, 36 px, in the ported copy): a finger's 44 px on a phone. min-height wins over the
+   utility's height whatever the layer. */
+@media (pointer: coarse), (max-width: 640px) { .kit-chart-free [role="grid"] button[data-cell] { min-height: 44px; } }
+.kit-trend > * { border-radius: var(--sys-radius-surface); }
+/* Arc's charts read their colour from --accent (what ArcScope sets inline); here a class sets it from the series roles. */
+.kit-arc { --accent: var(--sys-series-1); --accent-strong: color-mix(in oklab, var(--sys-series-1) 80%, var(--sys-ink));
+  --accent-subtle: color-mix(in oklab, var(--sys-series-1) 12%, transparent); --accent-foreground: var(--sys-ink-on-action); min-width: 0; }
+/* Three type sizes a band: the gauge's % sign takes the label's size, not half the figure's. */
+.kit-gauge [class*='unit'] { font-size: var(--sys-text-sm); }
+.kit-ageing { display: grid; gap: 10px; margin: 0; min-width: 0; }
+.kit-ageing-bar { display: flex; gap: 2px; height: 14px; border-radius: var(--sys-radius-pill); overflow: hidden; background: var(--sys-surface-sunken); }
+.kit-ageing-bar span { min-width: 3px; }
+.kit-ageing-legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 6px 16px; margin: 0; }
+.kit-ageing-legend > div { display: grid; gap: 1px; }
+.kit-ageing-legend dt { display: flex; align-items: center; gap: 6px; color: var(--sys-ink-muted); font-size: var(--sys-text-xs); }
+.kit-ageing-legend dt i { width: 8px; height: 8px; border-radius: 2px; }
+.kit-ageing-legend dd { margin: 0; font-size: var(--sys-text-sm); font-weight: 600; font-variant-numeric: tabular-nums; }
+.kit-ageing-legend dd span { color: var(--sys-ink-muted); font-weight: 400; font-size: var(--sys-text-xs); }
+}
+/* The copies that bring a card of their own (heatmap, range area: Tailwind border and background utilities) draw flat
+   inside a Widget: one frame, not two. In overrides because utilities come after the kit layer. */
+@layer overrides {
+.kit-widget .kit-chart-free > section, .kit-widget .kit-chart-free > div > section { border: 0; border-radius: 0; background: transparent; box-shadow: none; padding: 0; }
+}
+
+/* The last day on an axis is centred on the last bar: half of it may stand in the card's edge, never cut. */
+.kit-chart-plot .recharts-surface { overflow: visible; }

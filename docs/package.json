@@ -1,0 +1,32 @@
+{
+  "name": "@siso-blocks/docs",
+  "version": "0.4.1",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Block: Docs (replaces Notion), upstream AFFiNE as a sidecar with the host as its OIDC provider.",
+  "exports": {
+    ".": "./src/server.ts",
+    "./web": "./web/DocsPage.tsx"
+  },
+  "dependencies": {
+    "@siso-blocks/host": "0.2.1",
+    "@siso-blocks/ui": "0.6.0",
+    "hono": "4.13.16",
+    "pg": "8.23.1",
+    "socket.io-client": "4.8.4",
+    "yjs": "13.6.33"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "react-dom": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
+  }
+}

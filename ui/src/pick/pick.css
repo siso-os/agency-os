@@ -1,0 +1,65 @@
+/* origin: siso build. The list every chooser opens: beside what was pressed on a desk, from the foot of the glass on a phone. */
+@layer kit {
+/* The browser's top layer brings a frame of its own for [popover]; this is only a place to stand. */
+.kit-pick-at { z-index: 90; }
+.kit-pick-at[popover] { margin: 0; padding: 0; border: 0; background: none; color: inherit; overflow: visible; inset: 0 auto auto 0; }
+.kit-pick {
+  --row: 36px;
+  box-sizing: border-box; display: flex; flex-direction: column; min-inline-size: 200px; max-inline-size: min(420px, calc(100vw - 16px)); max-block-size: min(420px, var(--available-height, 420px));
+  overflow: hidden; border: 1px solid var(--sys-line); border-radius: var(--sys-radius-field); background: var(--sys-surface-raised); color: var(--sys-ink); box-shadow: var(--sys-shadow-overlay);
+  font: var(--sys-weight-body) var(--sys-text-md)/1.35 var(--sys-font-body); text-align: start; outline: 0;
+  transform-origin: var(--transform-origin); transition: opacity 110ms var(--sys-ease-out), transform 140ms var(--sys-ease-out);
+}
+.kit-pick[data-starting-style], .kit-pick[data-ending-style] { opacity: 0; transform: scale(.97) translateY(-3px); }
+.kit-pick[data-side='top'][data-starting-style], .kit-pick[data-side='top'][data-ending-style] { transform: scale(.97) translateY(3px); }
+.kit-pick[data-ending-style] { transition-duration: 90ms; }
+.kit-pick-list { display: flex; flex-direction: column; min-block-size: 0; }
+.kit-pick-find { flex: none; display: flex; align-items: center; gap: 9px; padding-inline: 13px; border-block-end: 1px solid var(--sys-line-faint); color: var(--sys-ink-muted); cursor: text; }
+.kit-pick-find > svg { flex: none; }
+.kit-pick-find input { flex: 1; min-inline-size: 0; block-size: 42px; padding: 0; border: 0; outline: 0; background: none; color: var(--sys-ink); font: inherit; }
+.kit-pick-find input:focus-visible { outline: 0 !important; } /* in a list that stands on a page, the page's own frame would draw a square inside the field */
+.kit-pick-find input::placeholder { color: var(--sys-ink-faint); }
+.kit-pick-rows { position: relative; min-block-size: 0; overflow-y: auto; overscroll-behavior: contain; padding: 5px; outline: 0; scrollbar-width: thin; scrollbar-color: var(--sys-line-strong) transparent; scroll-padding-block: 5px; }
+.kit-pick-row { box-sizing: border-box; display: flex; align-items: center; gap: 10px; min-block-size: var(--row, 36px); padding: 6px 9px; border-radius: calc(var(--sys-radius-field) - 5px); cursor: default; user-select: none; -webkit-tap-highlight-color: transparent; }
+.kit-pick-row[data-now] { background: var(--sys-surface-hover); }
+.kit-pick-row:active { background: color-mix(in oklab, var(--sys-surface-hover), var(--sys-ink) 5%); }
+.kit-pick-row[aria-disabled] { opacity: .5; }
+.kit-pick-mark { flex: none; display: grid; place-items: center; inline-size: 22px; block-size: 22px; border-radius: var(--sys-radius-chip); overflow: hidden; color: var(--sys-ink-muted); }
+.kit-pick-mark > * { max-inline-size: 100%; max-block-size: 100%; }
+.kit-pick-mark > img { inline-size: 100%; block-size: 100%; object-fit: cover; }
+.kit-pick-tone { flex: none; inline-size: 10px; block-size: 10px; margin-inline: 1px; border-radius: 50%; box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--sys-ink) 14%, transparent); }
+.kit-pick-text { flex: 1; min-inline-size: 0; display: grid; gap: 1px; }
+.kit-pick-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kit-pick-name b { font-weight: var(--sys-weight-heavy); }
+.kit-pick-text small { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; color: var(--sys-ink-muted); font-size: var(--sys-text-xs); line-height: 1.35; }
+.kit-pick-meta { flex: none; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); font-variant-numeric: tabular-nums; }
+.kit-pick-tick { flex: none; margin-inline-start: 2px; color: var(--sys-action-mark); visibility: hidden; }
+.kit-pick-row[aria-selected='true'] { font-weight: var(--sys-weight-display); } .kit-pick-row[aria-selected='true'] .kit-pick-tick { visibility: visible; }
+.kit-pick-group { margin: 0; padding: 9px 9px 4px; color: var(--sys-ink-muted); font-size: var(--sys-text-xs); font-weight: var(--sys-weight-display); }
+.kit-pick-none { display: flex; align-items: center; gap: 8px; margin: 0; padding: 6px 14px 14px; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+.kit-pick-make { position: sticky; inset-block-end: -5px; margin-block-start: 4px; background: var(--sys-surface-raised); box-shadow: 0 -1px 0 var(--sys-line-faint); border-start-start-radius: 0; border-start-end-radius: 0; color: var(--sys-action-ink); }
+.kit-pick-make .kit-pick-mark { color: inherit; } .kit-pick-make .kit-pick-name { white-space: normal; }
+.kit-pick-foot { flex: none; padding: 5px; border-block-start: 1px solid var(--sys-line-faint); }
+.kit-pick-turn { animation: kit-pick-turn 900ms linear infinite; }
+@keyframes kit-pick-turn { to { rotate: 360deg; } }
+
+/* On a phone: a sheet, the page dimmed behind it, rows as tall as a thumb. */
+.kit-pick-at[data-phone] { position: fixed !important; inset: 0 !important; inline-size: auto !important; block-size: auto !important; max-inline-size: none; max-block-size: none; transform: none !important; box-sizing: border-box; padding: 0 8px calc(var(--kb, 0px) + max(8px, env(safe-area-inset-bottom))) !important; display: flex; align-items: flex-end; background: var(--sys-scrim); transition: background-color 200ms; }
+.kit-pick-at[data-phone]:is([data-starting-style], [data-ending-style]):has(> .kit-pick:is([data-starting-style], [data-ending-style])) { background: transparent; }
+.kit-pick-at[data-phone] > .kit-pick {
+  --row: 48px;
+  position: relative; inline-size: 100%; min-inline-size: 0; max-inline-size: none; max-block-size: min(76dvh, calc(100dvh - var(--kb, 0px) - 40px));
+  padding-block-start: 22px; border: 0; border-radius: var(--sys-radius-sheet); font-size: 16px; transform: none; transition: transform 240ms var(--sys-ease-out), opacity 200ms;
+}
+.kit-pick-at[data-phone] > .kit-pick::before { content: ''; position: absolute; inset: 9px auto auto calc(50% - 20px); inline-size: 40px; block-size: 4px; border-radius: var(--sys-radius-tick); background: var(--sys-line-strong); }
+.kit-pick-at[data-phone] > .kit-pick:is([data-starting-style], [data-ending-style]) { transform: translateY(40px); opacity: 0; }
+.kit-pick-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 2px 10px 6px 20px; font-size: var(--sys-text-lg); }
+.kit-pick-head > b { font-weight: var(--sys-weight-display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kit-pick-head > button { flex: none; display: grid; place-items: center; inline-size: 44px; block-size: 44px; border: 0; border-radius: 50%; background: none; color: var(--sys-ink-muted); }
+[data-phone] > .kit-pick .kit-pick-rows { padding: 4px 10px 12px; } [data-phone] > .kit-pick .kit-pick-row { padding-inline: 12px; gap: 13px; border-radius: var(--sys-radius-field); } [data-phone] > .kit-pick .kit-pick-row[data-now]:not(:active) { background: none; }
+[data-phone] > .kit-pick .kit-pick-row[aria-selected='true'] { background: var(--sys-surface-sunken) !important; } [data-phone] > .kit-pick .kit-pick-mark { inline-size: 28px; block-size: 28px; }
+[data-phone] > .kit-pick .kit-pick-text small { font-size: var(--sys-text-sm); } [data-phone] > .kit-pick .kit-pick-group { padding-inline: 12px; font-size: var(--sys-text-sm); }
+[data-phone] > .kit-pick .kit-pick-find { margin: 0 14px 6px; border: 0; border-radius: var(--sys-radius-field); background: var(--sys-surface-sunken); box-shadow: var(--sys-shadow-cut); } [data-phone] > .kit-pick .kit-pick-find input { block-size: 46px; font-size: 16px; }
+[data-phone] > .kit-pick .kit-pick-make { inset-block-end: -12px; padding-block: 12px; } [data-phone] > .kit-pick .kit-pick-foot button { min-block-size: 48px; }
+@media (prefers-reduced-motion: reduce) { .kit-pick, .kit-pick-at[data-phone] > .kit-pick { transition: opacity 80ms !important; transform: none !important; } .kit-pick-turn { animation: none; } }
+}

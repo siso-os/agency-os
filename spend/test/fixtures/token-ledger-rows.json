@@ -1,0 +1,5 @@
+[
+  { "day": "2026-11-03", "login": "seat-one@example.com", "model": "claude-test", "tokens_in": 120000, "tokens_out": 30000, "cache_read": 900000, "cache_write": 40000, "usd": 4.215, "calls": 42 },
+  { "day": "2026-11-03", "login": "seat-one@example.com", "model": "claude-test-small", "tokens_in": 5000, "tokens_out": 1000, "cache_read": 0, "cache_write": 0, "usd": 0.01, "calls": 3 },
+  { "day": "2026-11-04", "login": "seat-two@example.com", "model": "claude-test", "tokens_in": 64000, "tokens_out": 8000, "cache_read": 250000, "cache_write": 12000, "usd": 1.875, "calls": 17 }
+]

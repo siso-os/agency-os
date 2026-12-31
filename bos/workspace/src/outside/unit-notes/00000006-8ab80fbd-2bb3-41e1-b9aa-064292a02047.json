@@ -1,0 +1,1 @@
+{"on":"2026-12-30","what":"A calendar address that is wrong has a red frame","why":"It asked for a colour that does not exist, so only the words under it were red.","seal":"1f0bb53693718dce","repair":"8feadef14ba20e75","base":"1a91bb278fd7c0ff","was":{"outside.css":"c91df3bb99e5819348e992553c23d6feb367dad81bd371504896a0fc5f3e98d2"}}

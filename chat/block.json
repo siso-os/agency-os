@@ -1,0 +1,76 @@
+{
+  "id": "chat",
+  "name": "Chat",
+  "names": {
+    "vi": "Trò chuyện",
+    "en": "Chat"
+  },
+  "version": "0.4.1",
+  "replaces": "Discord",
+  "summary": "Rooms where staff and their AI agents talk; orders, stock alerts and approvals posted in by named bots.",
+  "origin": {
+    "provenance": "../CREDITS.md",
+    "upstream": {
+      "repo": "block/buzz",
+      "sha": "b50d75f19fa3bce7b8f5faf0083b3af7f2058848",
+      "relay_image": "ghcr.io/block/buzz@sha256:1fbf5d6c1269b43f28bf7167ced24be5316e037a7ccf1ea7c618e197c7cf18a1",
+      "relay_revision": "ef2aa1ae38fadcc0bc22b8bf6ed96b35933146be",
+      "licence": "Apache-2.0"
+    },
+    "other": [
+      {
+        "what": "valkey/valkey:8-alpine",
+        "licence": "BSD-3-Clause (Valkey 8)",
+        "digest": "sha256:082126f460d612af52b7266ca1b20e870a2f03487c680fabd1d6c053f6d2d6b1"
+      }
+    ]
+  },
+  "capabilities": {
+    "chat.read": "see the rooms the person's roles open, read history, live stream, people list",
+    "chat.write": "post, reply, react, delete own messages, sign relay events in own rooms",
+    "chat.manage": "create rooms, delete anyone's message, post as a named bot"
+  },
+  "services": [
+    "chat-db-init",
+    "chat-redis",
+    "chat-relay"
+  ],
+  "env": {
+    "api": [
+      "CHAT_IDENTITY_SECRET",
+      "CHAT_TENANT",
+      "CHAT_RELAY_URL",
+      "CHAT_PACK?",
+      "CHAT_STREAM_SECONDS?"
+    ],
+    "relay": [
+      "CHAT_RELAY_OWNER_PUBKEY",
+      "CHAT_RELAY_PRIVATE_KEY",
+      "CHAT_GIT_HMAC_SECRET",
+      "CHAT_BUZZ_DB_PASSWORD"
+    ],
+    "make": "node chat/scripts/env.ts >> <box env file>"
+  },
+  "settings": {
+    "CHAT_PACK": "a JSON file with the host's rooms and named bots ({rooms, bots}; chat/README.md); unset = one room for everyone",
+    "CHAT_TENANT": "the host's tenant id in every derived key (default \"default\")"
+  },
+  "ports": {
+    "relay": "3000 (compose network only, never published)"
+  },
+  "routes": {
+    "web": "/b/chat",
+    "api": "/api/b/chat/*",
+    "caddy": [
+      "/b/chat/relay*",
+      "/api/b/chat/bridge/*"
+    ]
+  },
+  "schema": "chat",
+  "data": {
+    "host_schema": "chat (rooms with category, members, bots, rosters, reads, bot post ledger)",
+    "relay_database": "buzz (the messages)"
+  },
+  "migrations": "migrations/0001_chat.sql, 0002_categories.sql, 0003_attachments.sql, 0004_category_ids.sql, 0005_person_rooms.sql (forward-only, own ledger via migrateBlock)",
+  "uninstall": "chat/uninstall.sql; remove the block from the host's list, the nav entry, the route and the include line; DROP DATABASE buzz only to delete the messages"
+}

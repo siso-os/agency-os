@@ -1,0 +1,51 @@
+.cr-sparkline {
+  display: block;
+  flex: none;
+  overflow: visible;
+  color: var(--cr-color-text-link);
+}
+
+.cr-sparkline__line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cr-sparkline__area {
+  fill: currentColor;
+  opacity: 0.1;
+}
+
+.cr-sparkline__dot {
+  fill: currentColor;
+}
+
+.cr-sparkline__bar {
+  fill: currentColor;
+  opacity: 0.3;
+}
+
+.cr-sparkline__bar[data-last] {
+  opacity: 1;
+}
+
+.cr-sparkline:not([data-variant='bars']) {
+  animation: cr-sparkline-draw var(--cr-motion-duration-draw) var(--cr-motion-easing-standard) backwards;
+}
+
+.cr-sparkline__bar {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: cr-sparkline-bar var(--cr-motion-duration-slow) var(--cr-motion-easing-spring) backwards;
+}
+
+@keyframes cr-sparkline-draw {
+  from { clip-path: inset(-6px 100% -6px -6px); }
+  to { clip-path: inset(-6px); }
+}
+
+@keyframes cr-sparkline-bar {
+  from { transform: scaleY(0); }
+}

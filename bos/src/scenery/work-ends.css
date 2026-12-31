@@ -1,0 +1,8 @@
+/* origin: own build. A finished list: its picture (./paper-scene.css), what is true, and the next thing to do. */
+@layer kit {
+  .lv-end { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px 12px; text-align: center; color: var(--sys-ink); }
+  .lv-end-copy { min-width: 0; overflow-wrap: anywhere; font-size: var(--sys-text-md); font-weight: 600; }
+  .lv-end-copy > :is(a, button) { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--sys-action-ink); font: inherit; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+  .lv-end-copy > :is(a, button):hover { text-decoration-thickness: 2px; }
+  .lv-end[data-small] { flex-direction: row; text-align: start; padding: 12px; gap: 14px; }
+}

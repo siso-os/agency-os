@@ -1,0 +1,1 @@
+{"on":"2026-12-30","what":"Expose NumberBand and its selection through the shared UI.","why":"Keep page imports on the Agency OS public API.","seal":"a60aafac1d627201","base":"4205f6af3fb7d585","was":{"index.ts":"3b7e521de8ce4899c8592616ddb0b2fffc532f537d7fb14dc003b4636a1e7cdb"}}

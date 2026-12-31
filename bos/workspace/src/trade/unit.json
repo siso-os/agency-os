@@ -1,0 +1,23 @@
+{
+  "id": "trade",
+  "name": "Trade customers",
+  "what": "Customers who buy all year: their prices, terms, agreements, quote versions, people and set-offs.",
+  "door": ["accord.ts", "acts.ts", "bulk.ts", "company.ts", "credit.ts", "firm-say.ts", "firm.tsx", "groups.tsx", "hush.ts", "look.tsx", "mine.ts", "offset.ts", "order.tsx", "page.css", "part.tsx", "parts.ts", "people.ts", "quote.tsx", "say.ts", "sent.ts", "sheet.ts", "stops.ts", "terms.ts", "versions.ts", "walls.ts", "web.ts"],
+  "needs": ["base", "buying", "calendar", "came", "customers", "debts", "docs", "doors", "fields", "money", "order-rules", "orders", "partners", "parts/desk", "parts/frame", "parts/money", "parts/shop", "pay", "print", "profit", "proof", "roles", "shop", "stock", "till", "ui/button", "ui/date", "ui/field", "ui/format", "ui/input", "ui/segmented-control", "ui/switch", "ui/toast"],
+  "versions": [
+    {"n":1,"on":"2026-12-25","what":"Prices and terms by customer, quotes with versions, and a page of their own","why":"So a promise to a dealer does not live in somebody's memory","at":"311ad885b35","seal":"d58b56e61c94a086","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":2,"on":"2026-12-25","what":"Firms and their people, who sent them, part paid ahead, and what is kept private","why":"A firm is more than one phone number","at":"d8ae0227af1","seal":"aaa60b498d3f87d5","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":3,"on":"2026-12-25","what":"One scale of sizes and our own two-tone icons, by day and by night","why":"So every page looks like part of one app","seal":"247f0fea01731f75","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":4,"on":"2026-12-25","what":"Add partner referral ledgers, signed agreements, partner portal pages, and seen sum checks; added trade/terms.ts door in front of price, kind, ahead, and set","seal":"71998822103d1713"},
+    {"n":5,"on":"2026-12-25","what":"Add Pay by card on accepted quotes and unpaid trade orders when Stripe is connected; Pays into the account of the main shop; Rows and corners follow the look a business picked: close, normal or open; sharp, soft or round","seal":"49f2e77651190544"},
+    {"n":6,"on":"2026-12-27","what":"Validate prices and discounts at confirmation","why":"Check staff discounts and prevent unauthorised sales below cost","seal":"ad8d37da008b160b"},
+    {"n":7,"on":"2026-12-27","what":"Keep decisions with the sent version and check them again on the buyer page","why":"Keep each quote conversion unique and refuse expired or unapproved prices","seal":"88b0a217e6ca87a6"},
+    {"n":8,"on":"2026-12-27","what":"Block unsettled refunds and incomplete replacement sales","why":"Post counter returns and replacement sales in one replayable checkout","seal":"2c092726653ed0c5"},
+    {"n":9,"on":"2026-12-27","what":"Prevent closing a month with an open drawer","why":"Reconcile blind drawer counts and prevent overlapping or unclosed shifts","seal":"91e33c8934c79516"},
+    {"n":10,"on":"2026-12-27","what":"Preview buyer balances, keep held submissions and check projected debt on confirmation","why":"Recheck live trade credit at confirmation and keep owner overrides on the order","seal":"3ea4061d8e1f9e86"},
+    {"n":11,"on":"2026-12-27","what":"Check refund identity, cashier, drawer and tender and share the credit warning","why":"Keep other cashiers’ counts private and bind refunds to their counter transaction","seal":"d76dfa2c5f899d5e"},
+    {"n":12,"on":"2026-12-27","what":"Use the portal's warning colour and button treatment for credit checks","why":"Keep till labels readable on phones and highlight balances over the limit","seal":"9b5e57c97785d948"},
+    {"n":13,"on":"2026-12-27","what":"Check pasted quantities and company spending limits alongside seller credit holds; Check company approval on seller confirmation and use shared buyer roles","why":"Preserve both holds on regular, bulk and repeat orders","seal":"7faf924043c101fb"},
+    {"n":14,"on":"2026-12-27","what":"Join trade company approvals, bulk orders, care rules, authenticity QR and single-use coupons","seal":"ea93aaac9f868cbd"}
+  ]
+}

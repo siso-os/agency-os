@@ -1,0 +1,19 @@
+{
+  "id": "settings",
+  "name": "Settings",
+  "what": "The business and you: name, look, blocks, roles, connections, notices, data.",
+  "door": ["door.ts", "finish-logo.ts", "index.ts", "own-colour.tsx", "page.tsx", "pour.ts", "scene.tsx", "step-first.tsx", "style.ts", "take-logo.ts", "way-in.tsx"],
+  "needs": ["agents", "ai-billing", "apps", "base", "chat", "departments", "doors", "dress", "fields", "hands", "home", "keys", "logins", "money", "outside", "own", "parts/account", "parts/art", "parts/forms", "parts/frame", "parts/hooks", "parts/lively", "parts/loved", "parts/moments", "parts/money", "parts/sounds", "parts/ui", "pay", "people", "print", "roles", "screens", "send", "server", "watch", "yours"],
+  "versions": [
+    {"n":1,"on":"2026-12-23","what":"Name, language and a few switches","why":"A start","at":"461a9dea366","seal":"05903d5b617b78b8","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":2,"on":"2026-12-24","what":"Make it yours: logo, colour, letters, frame, seen while you choose","why":"People stay with what looks like theirs","at":"c12345b7026","seal":"e73f9b7a9d16e481"},
+    {"n":3,"on":"2026-12-24","what":"Blocks as a wall of bricks that click in and out","why":"To see what there is, and take only what you need","at":"fb9294c4838","seal":"6f9a641c60e68f25","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":4,"on":"2026-12-24","what":"Outside services, second steps at the door, and what each block is for","why":"Connecting things was hidden","at":"d8ae0227af1","seal":"cd57318494195a09","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":5,"on":"2026-12-25","what":"Your logo dropped straight in, one switch to follow the device, and rows of one kind","why":"So a business wears its own look within a minute","seal":"d8e178e62f416c9d","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":6,"on":"2026-12-25","what":"Configure departments, toggle interface sounds in Look, and describe every module; updated imports after module cuts; A line under Data says how full the business is, long before it matters; Soft right fade on scrollable settings nav strip at 390/768 px; What a US dollar is worth, for a business that counts in another currency; Add owner 2FA policy controls, required-2FA banner, team status and lost-phone recovery log; A page at the door to turn on the second step; whoever asks others for it has it first; The page for the second step says what went wrong with a code; On the phone itself a button opens the app that keeps the codes, and printed codes stand in one column; The icon beside the page's name is gone","seal":"af94a2af5b88a974","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":7,"on":"2026-12-26","what":"Show pictures next to block names and offer editorial headings","seal":"1d0f38ba1d9d5b07"},
+    {"n":8,"on":"2026-12-26","what":"A whole style in one press, a second colour, corners, air and page; a look that comes with the business and can be locked; Sizes off the one scale","why":"Every client of an agency wants its own look, and one that nobody changes by accident","seal":"1547fbe8310ba076"},
+    {"n":9,"on":"2026-12-26","what":"Show what this runs on and what it has done here; Drawn faces, covers for twenty trades and the one phone look; Home arranged by its person, inside the one phone look; Each person's own things lie in a folder called yours; A copy of an online business opens anywhere; the last tab of Settings keeps to one line on a phone","why":"Owners can see real activity and check results in either language","seal":"79ad672c680b4356"},
+    {"n":10,"on":"2026-12-27","what":"Render role looks safely in sign-in audit history","why":"Audit history supports both person and role view-as records","seal":"5e1b00ac996c3df4"}
+  ]
+}

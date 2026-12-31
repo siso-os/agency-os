@@ -1,0 +1,14 @@
+
+/* The kit's look, in this library's names. */
+.clui.clui.clui {
+  --clui-surface: var(--sys-surface); --clui-ink: var(--sys-ink); --clui-ink-2: var(--sys-ink-muted); --clui-ink-3: var(--sys-ink-muted); --clui-grid: var(--sys-line-faint); --clui-axis: var(--sys-line-strong); --clui-border: var(--sys-line); --clui-context: var(--sys-ink-faint);
+  --clui-context-soft: var(--sys-line); --clui-total: var(--sys-ink-muted); --clui-neutral: var(--sys-ink-faint); --clui-s1: var(--sys-series-1); --clui-s2: var(--sys-series-2); --clui-s3: var(--sys-series-3); --clui-s4: var(--sys-series-4); --clui-s5: var(--sys-series-5);
+  --clui-s6: var(--sys-crit); --clui-s7: color-mix(in oklab, var(--sys-series-1) 55%, var(--sys-ink)); --clui-s8: color-mix(in oklab, var(--sys-series-2) 55%, var(--sys-surface)); --clui-s1-ink: var(--sys-ink-on-action); --clui-good: var(--sys-ok); --clui-bad: var(--sys-crit);
+  --clui-good-text: var(--sys-ok-ink); --clui-bad-text: var(--sys-crit-ink); --clui-warn: var(--sys-warn); --clui-warn-text: var(--sys-warn-ink); --clui-forecast-bg: color-mix(in oklab, var(--sys-ink) 4%, transparent); --clui-partial-bg: color-mix(in oklab, var(--sys-ink) 3%, transparent);
+  --clui-tooltip-bg: var(--sys-surface-raised); --clui-tooltip-shadow: var(--sys-shadow-overlay);
+  --clui-seq-1: color-mix(in oklab, var(--sys-action) 12%, var(--sys-surface)); --clui-seq-2: color-mix(in oklab, var(--sys-action) 26%, var(--sys-surface)); --clui-seq-3: color-mix(in oklab, var(--sys-action) 42%, var(--sys-surface)); --clui-seq-4: color-mix(in oklab, var(--sys-action) 60%, var(--sys-surface));
+  --clui-seq-5: color-mix(in oklab, var(--sys-action) 80%, var(--sys-surface)); --clui-seq-6: var(--sys-action); --clui-seq-7: color-mix(in oklab, var(--sys-action) 75%, var(--sys-ink));
+  --clui-seq-ink-1: var(--sys-ink); --clui-seq-ink-2: var(--sys-ink); --clui-seq-ink-3: var(--sys-ink); --clui-seq-ink-4: var(--sys-ink); --clui-seq-ink-5: var(--sys-ink-on-action); --clui-seq-ink-6: var(--sys-ink-on-action); --clui-seq-ink-7: var(--sys-surface);
+  --clui-div-n3: var(--sys-crit); --clui-div-n2: color-mix(in oklab, var(--sys-crit) 60%, var(--sys-surface)); --clui-div-n1: color-mix(in oklab, var(--sys-crit) 28%, var(--sys-surface)); --clui-div-0: var(--sys-surface-sunken);
+  --clui-div-p1: color-mix(in oklab, var(--sys-action) 28%, var(--sys-surface)); --clui-div-p2: color-mix(in oklab, var(--sys-action) 60%, var(--sys-surface)); --clui-div-p3: var(--sys-action); --clui-div-ink-n3: var(--sys-surface);
+}

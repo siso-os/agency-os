@@ -1,0 +1,10 @@
+{
+  "id": "claims",
+  "name": "External-sale claims",
+  "what": "Track staff external-sale claims with picture proof, explicit approval, and controlled payout",
+  "door": ["index.ts"],
+  "needs": ["base", "parts/desk", "parts/ui", "roles"],
+  "versions": [
+
+  ]
+}

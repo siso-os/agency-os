@@ -1,0 +1,32 @@
+/* origin: siso build on siso:stat-tile. */
+@layer kit {
+.kit-statband .st-tile:disabled { cursor: default; }
+.kit-statband .st-tile:disabled:hover { background: transparent; }
+.kit-statband-skel { display: inline-block; width: 6.5em; height: 1em; border-radius: 6px; background: var(--sys-surface-sunken); animation: kit-pulse 1.6s var(--sys-ease-standard) infinite; }
+.kit-statband-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--sys-ink-faint); flex: none; }
+.kit-statband-dot[data-tone="ok"] { background: var(--sys-ok); }
+.kit-statband-dot[data-tone="warn"] { background: var(--sys-warn); }
+.kit-statband-dot[data-tone="crit"] { background: var(--sys-crit); }
+.kit-statband-dot[data-tone="info"] { background: var(--sys-info); }
+.kit-statband-dot[data-tone="live"], .kit-statband-dot[data-tone="next"] { background: var(--sys-action); }
+@keyframes kit-pulse { 50% { opacity: .55; } }
+/* phone="row": under 640 px one compact row that scrolls sideways inside the band (never the page), hairlines between
+   the tiles, in place of stat-tile.css's two columns. */
+@media (max-width: 640px) {
+  .kit-statband[data-phone="row"] {
+    grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: minmax(8.5rem, max-content); gap: 0;
+    min-width: 0; max-width: 100%; background: var(--sys-surface); overflow-x: auto; overflow-y: hidden;
+    overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none;
+  }
+  .kit-statband[data-phone="row"]::-webkit-scrollbar { display: none; }
+  .kit-statband[data-phone="row"] .st-tile { min-height: 44px; padding: 8px 12px; gap: 0; border-right: 1px solid var(--sys-line); scroll-snap-align: start; }
+  .kit-statband[data-phone="row"] .st-tile:last-child { border-right: 0; }
+  .kit-statband[data-phone="row"] .st-tile:last-child:nth-child(odd) { grid-column: auto; }
+  .kit-statband[data-phone="row"] .st-value { font-size: var(--sys-text-md); }
+  .kit-statband[data-phone="row"] .st-label { font-size: var(--sys-text-xs); white-space: nowrap; }
+  /* The unit takes the label's step, so a row tile has two sizes (15 and 12) and the band keeps room for its heading:
+     the unit at 13 made four (12/13/15/17 with a 17 px title; a partner, 16 Nov 2026). */
+  .kit-statband[data-phone="row"] .st-value small { font-size: var(--sys-text-xs); padding-bottom: 1px; }
+}
+@media (prefers-reduced-motion: reduce) { .kit-statband-skel { animation: none; } }
+}

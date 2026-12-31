@@ -1,0 +1,10 @@
+{
+  "id": "parts/stage",
+  "name": "Stage",
+  "what": "Small solid things that can be turned, drawn without a 3D library.",
+  "door": ["index.ts"],
+  "needs": ["parts/art"],
+  "versions": [
+    {"n":1,"on":"2026-12-24","what":"Solid objects lit and turned by our own small code","why":"A 3D library would weigh more than the page","at":"fb9294c4838","seal":"af7164cb94e7b118"}
+  ]
+}

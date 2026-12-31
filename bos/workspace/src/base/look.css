@@ -1,0 +1,27 @@
+@layer app {
+  .ws-look-list { min-inline-size: 0; }
+  .ws-look-list > .bos-preview { block-size: auto; background: transparent; }
+  .ws-look-list .bos-preview-pane { position: sticky; inset-block-start: 8px; align-self: start; max-block-size: calc(100dvh - 112px); border: 1px solid var(--sys-line); border-radius: var(--sys-radius-control); background: var(--sys-surface); }
+  .ws-look-list .bos-preview-edge::after { position: sticky; inset-block-start: 45%; align-self: start; }
+  .ws-look-list [data-look-at][aria-current], .ws-look-list .kit-dt-row[data-active] { outline: 2px solid var(--sys-focus); outline-offset: -2px; }
+  .ws-look-list [data-look-at] { scroll-margin-block: 48px 12px; }
+  .ws-look-actions { display: flex; flex: none; }
+  .ws-look-actions :is(button, a) { display: grid; place-items: center; inline-size: 44px; block-size: 44px; padding: 0; border: 0; background: none; color: var(--sys-ink); }
+  .ws-look-actions svg { inline-size: 20px; block-size: 20px; }
+  .ws-look-actions button:disabled { opacity: .4; }
+  .ws-look-sheet .ds-sheet-head { padding-inline: 12px; gap: 4px; }
+  .ws-look-sheet .ds-sheet-head h2 { white-space: normal; overflow-wrap: anywhere; }
+  .ws-look-sheet :is(input, textarea, select) { font-size: 16px; }
+  .ws-look-body .ws-facts > div { grid-template-columns: minmax(80px, 29%) minmax(0, 1fr); }
+  .ws-look-body .ws-facts > div[data-type='email'] .ws-in { padding-inline-end: 0; }
+  /* What only shows stands where the fields beside it begin their words. */
+  .ws-look-list .ws-facts dd[data-still], .ws-look-body .ws-facts dd[data-still] { padding-inline-start: 8px; }
+  :is(.ws-look-list, .ws-look-body) .ws-facts :is(dd[data-still], .ws-field):empty::before { content: '–'; color: var(--sys-ink-muted); }
+  .bos-preview-pane .ws-look-person { padding-block-start: 12px; }
+  .ws-look-person { display: flex; align-items: center; gap: 12px; padding-block-end: 16px; margin-block-end: 8px; border-block-end: var(--hair); }
+  .ws-look-person > :first-child { flex: none; }
+  .ws-look-person .ws-thing-photo { inline-size: 64px; block-size: 64px; object-fit: contain; border-radius: var(--sys-radius-control); }
+  .ws-look-person > div { min-inline-size: 0; overflow-wrap: anywhere; }
+  .ws-look-person > div > div { color: var(--sys-ink-muted); font-variant-numeric: tabular-nums; }
+  .ws-look-list :is(.kit-thing-name, .gd-name) { color: inherit; text-decoration: none; }
+}

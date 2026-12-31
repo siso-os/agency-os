@@ -1,0 +1,55 @@
+{
+  "id": "sheets",
+  "name": "Bảng tính (Sheets)",
+  "version": "0.5.1",
+  "replaces": [
+    "Airtable",
+    "Google Sheets (team lists)"
+  ],
+  "origin": {
+    "provenance": "../CREDITS.md",
+    "licences": "the grid: @glideapps/glide-data-grid 6.0.4-alpha24, MIT; xlsx (SheetJS CE 0.20.3), Apache-2.0; formula engine: dream-num/univer @univerjs/{core,engine-formula,sheets,sheets-formula} 1.4.0, Apache-2.0",
+    "not_taken": "no AGPL code: the table this block first drew with is AGPL-3.0, so it was not brought; the grid is Glide Data Grid."
+  },
+  "grid_choice": "Glide Data Grid: MIT, canvas (100k rows), range copy/paste, fill handle, column resize, frozen first column; 6.0.4-alpha24 because it is the first build that declares React 19 support (the host runs React 19.2).",
+  "formula_engine": "Univer 1.4.0 headless on the server; existing Glide UI and JSONB records retained. Excel cell wrappers and = formula fields; legacy Airtable expressions unchanged. See README.md.",
+  "capabilities": {
+    "sheets.read": "see bases, tables, rows, views; export; watch live; search the ERP picker",
+    "sheets.write": "add, edit, paste, delete rows; undo your own last change; shared views",
+    "sheets.manage": "bases, tables, fields, access limits, import, the demo base; sees every table whatever its role limit"
+  },
+  "host_contract": {
+    "uses": [
+      "pool",
+      "user(c)",
+      "can(user, capability)"
+    ],
+    "optional": [
+      "lookup(kind, query): read host records (the lookupKind setting, default product: SKU → name) for the erpRecord field",
+      "datasets(kinds): read-only host lists (the erp.kinds setting, default stock, price_list, suppliers) for the ERP base",
+      "files: the host's private S3 store, for attachment fields"
+    ],
+    "options": [
+      "workspaceOf(user): the tenant a user's sheets live in (default: one workspace)",
+      "lookupKind, erp { kinds, baseName, currency }: the host words, as settings (src/settings.ts); each also reads an env var"
+    ]
+  },
+  "schema": "sheets",
+  "migrations": "migrations/0001_sheets.sql, 0002_erp_sync.sql, 0003_files.sql, 0004_erp_doors_closed.sql, 0005_currency_recorded.sql (forward-only, own ledger via migrateBlock)",
+  "server": "src/server.ts: createSheetsBlock(options) / sheetsBlock → ServerBlock, routes under /api/b/sheets/",
+  "web": "web/index.tsx: default export SheetsBlockApp({ apiBase, signInPath }) — the host routes /b/sheets to it; keeps its place in ?base=&table=&view=",
+  "services": [],
+  "env": [
+    "SHEETS_LOOKUP_KIND: the host lookup kind an ERP record field reads when it names none (default product)",
+    "SHEETS_ERP_KINDS: the host lists the ERP base copies, comma-separated (default stock,price_list,suppliers)",
+    "SHEETS_ERP_BASE_NAME: the ERP base's name (default \"Kho, giá, nhà cung cấp (ERP)\")",
+    "SHEETS_CURRENCY: the currency of a NEW ERP base and of a new money column that names none, ISO 4217 (default USD; a host in Vietnam sets VND)",
+    "SHEETS_DEMO_BASE_NAME: the demo base's name, found by it so the demo is made once (default \"Cửa hàng mẫu\")"
+  ],
+  "ports": [],
+  "limits": {
+    "rows_per_batch_request": 500,
+    "import": "20 MB / 50,000 rows / 1,000,000 cells / 100 tables / 200 fields per table",
+    "host_body_limit": "the host's 1 MB per request: the web sends big imports as tables first, then rows in batches"
+  }
+}

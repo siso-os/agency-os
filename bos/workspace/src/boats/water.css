@@ -1,0 +1,55 @@
+/* Only the crop changes on a wide desk. The sheet and the greeting stay put. */
+.ws .ws-hero:has(> .ws-water:not([data-air])) > .ws-lake { top: min(0px, calc(100% - 16vw - 236px)); }
+.ws-water { position: absolute; inset: auto 0 52px 46%; height: 100px; pointer-events: none; }
+.ws-water-in, .ws-stone-field { position: absolute; inset: 0; }
+.ws-water[data-air] { bottom: 42%; left: 67%; }
+.ws-water button { position:absolute; background:none; border:0; padding:0; pointer-events:auto; color:white; cursor:pointer; touch-action:pan-y; }
+.ws-water .ws-boat:focus-visible { outline: 2px solid white; outline-offset: 1px; border-radius: var(--sys-radius-control); }
+.ws-water .ws-skips { inset:auto 0 0; height:48px; width:100%; cursor:grab; }
+.ws-water .ws-skips:active { cursor:grabbing; }
+.ws-stone { position:absolute; z-index:1; inset:0; width:100%; height:100%; }
+.ws-water .ws-boat { width:44px; height:44px; left:-22px; top:-38px; transform-origin:22px 38px; }
+.ws-keel canvas { position:absolute; width:120px; height:120px; max-width:none; left:-38px; top:-34px; pointer-events:none; }
+.ws-keel { position:absolute; inset:0; transform-origin:22px 38px; pointer-events:none; }
+.ws-boat .ws-landing { position:absolute; left:-53px; top:21px; width:150px; height:34px; max-width:none; pointer-events:none; }
+.ws-boat[data-flying] { visibility:hidden; }
+.ws-water .ws-cargo { position:absolute; left:50%; transform:translateX(-50%); bottom:70px; display:block; white-space:nowrap; text-overflow:ellipsis; overflow:hidden; max-width:98%; width:max-content; padding:0 14px; background:var(--sys-surface); color:var(--sys-ink); border-radius: var(--sys-radius-panel); font: var(--sys-weight-display) var(--sys-text-md)/44px var(--sys-font-body); }
+.ws-water .ws-cargo { pointer-events:auto; }
+.ws-water:has(.ws-cargo) .ws-skip-result { display:none; }
+.ws-water:is(.ws-horizon-opening *) .ws-cargo { bottom:38px; line-height:44px; font-size: var(--sys-text-sm); }
+.ws-water .ws-cargo:focus-visible { outline:2px solid var(--sys-action); }
+.ws-water:is(.ws-horizon-opening > *) { inset:auto 0 0 0; }
+.ws-water[data-air]:is(.ws-horizon-opening > *) { inset:auto 2% 7% 58%; }
+@media (min-width:521px) and (max-width:980px) {
+  .ws-hero > .ws-water { left:48%; right:0; bottom:52px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .ws-keel { transition:scale 1.65s cubic-bezier(.23,.67,.23,1); }
+  .ws-water .ws-boat { transition:translate 1.65s cubic-bezier(.23,.67,.23,1),scale 1.65s cubic-bezier(.23,.67,.23,1); }
+  .ws-keel canvas { transform-origin:60px 72px; transition:transform .2s ease; animation: ws-drift 5s ease-in-out infinite; }
+  .ws-boat:is(:focus,:hover,[aria-expanded=true]) .ws-keel canvas { animation:none; transform:perspective(180px) rotateY(-22deg) scale(1.1); }
+  @keyframes ws-drift {
+    0%,100% { transform:translate(-4px,1px) rotate(-2deg); }
+    32% { transform:translate(1px,-1px) rotate(2deg); }
+    66% { transform:translate(5px,1px) rotate(-1deg); }
+    84% { transform:translate(0,-1px) rotate(1deg); }
+  }
+}
+/* Native pressed feedback is rectangular on a touch screen. Only ink the tick itself. */
+.ws-home:has(.ws-water) .ws-due button.ws-tick {
+  -webkit-tap-highlight-color: transparent;
+  box-shadow: none !important;
+  background: none !important;
+  border: none !important;
+  border-radius: 50%;
+}
+.ws-home:has(.ws-water) .ws-due button.ws-tick:active::before { background:var(--sys-action-tint); }
+.ws-water .ws-skip-result { position:absolute; bottom:8px; transform:translateX(-50%); color:var(--sys-lamp-ink); text-shadow:var(--sys-shadow-lamp-water); font: var(--sys-weight-heavy) var(--sys-text-xs)/14px var(--sys-font-body); white-space:nowrap; z-index:2; }
+.ws-skip-result .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+@media (prefers-reduced-motion:no-preference) {
+  .ws-water .ws-skip-result:not(:empty) { animation:ws-last-ring 1065ms ease-out both; }
+  @keyframes ws-last-ring { 0% { opacity:0; } 12%,62% { opacity:1; } 100% { opacity:0; } }
+}
+.ws-water .ws-cargo { z-index:4; }
+.ws .ws-water .ws-skips:focus-visible { outline:0; box-shadow:none; }
+.ws-water .ws-skips:focus-visible::after { content:''; position:absolute; left:31%; bottom:15px; width:14px; height:7px; border-radius:50%; transform:rotate(-14deg); background:var(--sys-stone); border:1px solid var(--sys-stone-light); outline:2px solid white; outline-offset:3px; }

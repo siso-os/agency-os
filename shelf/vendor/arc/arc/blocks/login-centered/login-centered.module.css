@@ -1,0 +1,100 @@
+/* The screen fills its container like a viewport. Bars share one height, so the stage center and the ring center stay the same point. */
+.screen { --bar: 64px; container: login-centered / inline-size; position: relative; isolation: isolate; display: grid; grid-template-rows: var(--bar) minmax(0, 1fr) var(--bar); width: 100%; min-width: 0; min-height: 640px; justify-self: stretch; align-self: stretch; overflow: hidden; border: 1px solid var(--arc-border); border-radius: var(--arc-radius-panel); background: var(--arc-background); color: var(--arc-foreground); font-family: var(--arc-font-body); letter-spacing: var(--arc-tracking-body); }
+.fullScreen { min-height: 100dvh; border: 0; border-radius: 0; }
+
+/* Quiet line backdrop. The mask only fades the outer rings into the canvas; nothing here is filled. */
+.backdrop { position: absolute; inset: 0; z-index: -1; pointer-events: none; -webkit-mask-image: radial-gradient(ellipse 72% 78% at 50% 50%, #000 38%, transparent 100%); mask-image: radial-gradient(ellipse 72% 78% at 50% 50%, #000 38%, transparent 100%); }
+.lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ring, .axis { fill: none; stroke: var(--arc-border-subtle); stroke-width: 1; }
+.ring { transform: translate(calc(var(--dx, 0px) * var(--k, 1)), calc(var(--dy, 0px) * var(--k, 1))); }
+.ringMajor { stroke: var(--arc-border); }
+.axis { transform: translate(var(--dx, 0px), var(--dy, 0px)); }
+
+.bar, .foot { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: var(--arc-space-4); padding: 0 var(--arc-space-6); }
+.mark { display: inline-flex; align-items: center; gap: var(--arc-space-2); font-size: var(--arc-text-base); font-weight: 500; line-height: 1; }
+.switch { display: inline-flex; min-width: 0; align-items: center; gap: var(--arc-space-1); margin: 0; color: var(--arc-text-secondary); font-size: var(--arc-text-sm); line-height: var(--arc-leading-body); white-space: nowrap; }
+.switchPrompt { position: relative; display: inline-grid; justify-items: end; }
+.switchPrompt > span, .switchButton > span { grid-area: 1 / 1; }
+
+.stage { display: grid; min-width: 0; place-items: center; padding: var(--arc-space-6) var(--arc-space-4); }
+.card { width: min(100%, 420px); min-width: 0; overflow: hidden; border: 1px solid var(--arc-border); border-radius: var(--arc-radius-surface); background: var(--arc-surface); box-shadow: var(--arc-shadow-resting); }
+/* Clips the leaving step while the height glides; steps carry their own padding. */
+.viewport { overflow: hidden; }
+.track { position: relative; }
+.step { display: grid; min-width: 0; padding: var(--arc-space-8); }
+
+.heading { display: grid; gap: var(--arc-space-2); margin-bottom: var(--arc-space-6); }
+.heading h2 { margin: 0; font-family: var(--arc-font-display); font-size: var(--arc-text-3xl); font-weight: 400; letter-spacing: var(--arc-tracking-display); line-height: var(--arc-leading-display); text-wrap: balance; }
+.heading p { margin: 0; color: var(--arc-text-secondary); font-size: var(--arc-text-sm); line-height: var(--arc-leading-body); text-wrap: pretty; }
+.address { color: var(--arc-foreground); overflow-wrap: anywhere; }
+
+.actions, .form { display: grid; gap: var(--arc-space-3); }
+.form { gap: var(--arc-space-4); }
+.wide { width: 100%; }
+/* Rings leave the fingerprint while the device is asked. They sit in the label, so they take the button's text color. */
+.pulse { position: relative; display: inline-grid; place-items: center; }
+.pulseRing { position: absolute; inset: -2px; border: 1.5px solid currentColor; border-radius: var(--arc-radius-pill); pointer-events: none; }
+
+.divider { display: flex; align-items: center; gap: var(--arc-space-3); margin: var(--arc-space-5) 0; color: var(--arc-text-muted); font-size: var(--arc-text-xs); line-height: 1; }
+.divider::before, .divider::after { flex: 1; height: 1px; background: var(--arc-border); content: ""; }
+.sso { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--arc-space-2); }
+.sso .ssoButton { min-width: 0; padding-inline: var(--arc-space-2); }
+
+.resendLabel { display: inline-flex; align-items: baseline; gap: .3em; white-space: nowrap; }
+.time { display: inline-flex; font-variant-numeric: tabular-nums; }
+.timeColumn { position: relative; display: inline-flex; justify-content: center; }
+.timeColumn > span { display: inline-block; }
+
+.success { display: block; width: 48px; height: 48px; margin-bottom: var(--arc-space-6); overflow: visible; color: var(--arc-success); }
+.details { display: grid; margin: calc(var(--arc-space-2) * -1) 0 var(--arc-space-6); border-top: 1px solid var(--arc-border); padding: 0; }
+.details div { display: flex; justify-content: space-between; gap: var(--arc-space-4); border-bottom: 1px solid var(--arc-border); padding: var(--arc-space-3) 0; font-size: var(--arc-text-sm); line-height: var(--arc-leading-body); }
+.details dt { color: var(--arc-text-secondary); }
+.details dd { margin: 0; text-align: right; }
+
+.foot { color: var(--arc-text-muted); font-size: var(--arc-text-xs); line-height: var(--arc-leading-body); }
+.status { position: relative; display: block; min-width: 0; flex: 1; }
+.status > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.legal { display: flex; flex: none; gap: var(--arc-space-1); }
+.legal a { display: inline-flex; min-height: 32px; align-items: center; border-radius: var(--arc-radius-pill); padding: 0 var(--arc-space-2); color: var(--arc-text-secondary); text-decoration: none; transition: color var(--arc-duration-fast) var(--arc-ease-standard), background-color var(--arc-duration-fast) var(--arc-ease-standard); }
+.legal a:active { color: var(--arc-foreground); }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (hover: hover) and (pointer: fine) {
+  .legal a:hover { color: var(--arc-foreground); background: var(--arc-surface-muted); }
+}
+
+@container login-centered (max-width: 520px) {
+  .bar, .foot { padding-inline: var(--arc-space-4); }
+  .stage { padding: var(--arc-space-4); }
+  .card { border-radius: var(--arc-radius-panel); }
+  .step { padding: var(--arc-space-6); }
+}
+@container login-centered (max-width: 400px) {
+  .stage { padding-inline: var(--arc-space-3); }
+  .step { padding-inline: var(--arc-space-5); }
+  .heading h2 { font-size: var(--arc-text-2xl); }
+  .sso .ssoButton { gap: 6px; padding-inline: var(--arc-space-1); font-size: var(--arc-text-xs); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ring, .axis { transform: none; }
+}
+/* The product mark takes the accent: the one spot of color before a person signs in. */
+.mark svg { color: var(--arc-accent); }
+
+.textButton { justify-self: center; }
+
+:root .heading h2 { font-size: var(--arc-v2-text-title); line-height: 1.3; }
+:root .heading p { font-size: var(--arc-v2-text-body); }
+:root .ssoButton { min-width: 0; }
+
+.step, .form { grid-template-columns: minmax(0, 1fr); }
+.form > div { min-width: 0; }
+@media (max-width: 360px) {
+  .sso .ssoButton { padding-inline: var(--arc-space-1); }
+}
+
+.codeField { grid-template-columns: minmax(0, 1fr); }
+
+@media (pointer: coarse) {
+  :root :is(.wide, .ssoButton) { min-height: 44px; }
+}

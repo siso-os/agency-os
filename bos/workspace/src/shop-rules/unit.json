@@ -1,0 +1,10 @@
+{
+  "id": "shop-rules",
+  "name": "Shop rules",
+  "what": "Calculate shop transactions and landed costs in memory before adoption",
+  "door": ["index.ts"],
+  "needs": [],
+  "versions": [
+
+  ]
+}

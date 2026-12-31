@@ -1,0 +1,19 @@
+{
+  "name": "@siso-blocks/atlas",
+  "version": "0.2.1",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Block: Atlas (one house's goals, its work hour by hour and day by day, and its tokens, from files the house keeps). Server: src/server.ts; pages: GET /b/atlas; static site: scripts/build.mjs.",
+  "exports": {
+    ".": "./src/server.ts",
+    "./pages": "./src/pages.ts"
+  },
+  "bin": {
+    "atlas-build": "./scripts/build.mjs"
+  },
+  "dependencies": {
+    "@siso-blocks/host": "0.2.1",
+    "hono": "4.13.16"
+  }
+}

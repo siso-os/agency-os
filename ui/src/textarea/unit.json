@@ -1,0 +1,11 @@
+{
+  "id": "ui/textarea",
+  "name": "Long text",
+  "what": "A text box of many lines.",
+  "door": ["textarea.tsx"],
+  "needs": [],
+  "versions": [
+    {"n":1,"on":"2026-11-15","what":"A box of many lines","at":"825de25b171","seal":"329303f3952d1ef2"},
+    {"n":2,"on":"2026-12-25","what":"Grows with what is written, and never shrinks at the first letter","why":"So the form does not jump under the finger","at":"fd539cccbc6","seal":"5650a3de6ea40ef6"}
+  ]
+}

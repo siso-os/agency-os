@@ -1,0 +1,18 @@
+{
+  "id": "home",
+  "name": "Home",
+  "what": "The first page of the day: your name, what waits for you, and how the work moves.",
+  "door": ["api.ts", "asks.tsx", "card.tsx", "first.tsx", "helper.tsx", "home.tsx"],
+  "needs": ["agents", "base", "calendar", "cash", "chat", "debts", "docs", "fields", "goods", "home-board", "numbers", "order-rules", "parts/analytics", "parts/art", "parts/hooks", "parts/loved", "parts/money", "parts/parts", "parts/pictures", "parts/ui", "people", "ready", "roles", "rota", "tables", "talk", "time", "today", "tour", "ways", "wins", "yes", "yours"],
+  "versions": [
+    {"n":1,"on":"2026-12-23","what":"A picture, your name, and where you were","why":"A day should begin calmly","at":"f02d93a1444","seal":"da2953731ed6931a"},
+    {"n":2,"on":"2026-12-23","what":"What every module is waiting for, in one list","why":"So nobody has to open ten pages to know what to do","at":"c320dd3ff8e","seal":"9569317f5be98a8b","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":3,"on":"2026-12-25","what":"A shop's day over the picture: sums, parcels, who comes","why":"A shop looks at its sales first","at":"d8ae0227af1","seal":"31b6d0e478c247e9","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":4,"on":"2026-12-25","what":"The day over the picture in larger cards, with something to see also where no photo is","why":"The first page is the one seen most","seal":"2617609a90322eaa","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":5,"on":"2026-12-25","what":"Show the top item waiting for you first and let modules supply cards; updated imports after module cuts; Fix 768 px hero clearance, compact 768 px ask buttons, and 44 px phone targets; The records an answer relies on stand under it, to press","why":"So one honest queue guides your day without hiding unreadable data","seal":"5b22fde083d1bf06","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":6,"on":"2026-12-26","what":"On a phone the words and the button share one line","why":"no wasted space, and no icon on top of text","seal":"92b7e8ec105b3386"},
+    {"n":7,"on":"2026-12-26","what":"Keep the greeting readable across the wide landscapes; Rows and corners follow the look a business picked: close, normal or open; sharp, soft or round","seal":"358e86bf63eb753b"},
+    {"n":8,"on":"2026-12-26","what":"Set the picture behind the greeting and put review and the day first on phones; Home arranged by its person, inside the one phone look; Each person's own things lie in a folder called yours; The phone's headings stand in our own letters, and a name is said once","why":"Keep the tabbed desktop layout and lead with the next task on a phone.","seal":"11584f57464b7332"},
+    {"n":9,"on":"2026-12-27","what":"Ask Docs beside any page and get quoted passages in Ask; Resolve document mentions using the reader's access in Ask","why":"Keep restricted titles out of assistant context","seal":"e6ff92c263f35625"}
+  ]
+}

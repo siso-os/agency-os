@@ -1,0 +1,12 @@
+{
+  "id": "print",
+  "name": "Papers",
+  "what": "Papers as they come out of a printer: invoices, slips, labels, contracts, to print, send or sign.",
+  "door": ["face.ts", "here.ts", "kept.ts", "labels.ts", "letterhead.tsx", "letters.ts", "make.ts", "older.ts", "onto.ts", "papers.ts", "picked.ts", "pictures.ts", "print.tsx", "reader.ts", "seen.tsx", "sheet.ts", "ttf.ts", "went.tsx", "zip.ts"],
+  "needs": ["base", "buying", "calendar", "docs", "doors", "fields", "goods-prices", "money", "order-rules", "outside", "parts/frame", "parts/money", "parts/ui", "pay", "proof", "repeats", "roles", "shop", "shop-brand", "stock", "supply"],
+  "versions": [
+    {"n":1,"on":"2026-12-24","what":"Papers from one design, labels with codes, and signing at a link","why":"So all of them look like the same business","at":"299913ec6e0","seal":"1b7eca0e09f59bba"},
+    {"n":2,"on":"2026-12-25","what":"Labels read the price at the moment they are printed","why":"So a page left open since yesterday prints no old price","at":"d8ae0227af1","seal":"2bc0bbd7ca2f47bd"},
+    {"n":3,"on":"2026-12-25","what":"One scale of sizes and our own two-tone icons, by day and by night; updated imports after module cuts; A paper for a sale without a name says how many pieces it is; One calm page for what is not here on missing print paper; Pay by card from the link of an unpaid bill; An order's paper has the name and mark of the shop it came through; A bill for a stretch of time prints its period","why":"So every page looks like part of one app","seal":"ae800e2713b8186a","pictures":["desk-light","desk-dark","phone-light","phone-dark"]}
+  ]
+}

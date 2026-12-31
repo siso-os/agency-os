@@ -1,0 +1,21 @@
+{
+  "id": "order-rules",
+  "name": "Order rules",
+  "what": "Order state machine, payment allocations, actions, quotes, shelf reservations, and sales summaries.",
+  "door": ["acts.ts", "api.ts", "board.ts", "book.ts", "door.ts", "heaps.ts", "index.ts", "new.ts", "next.ts", "order.ts", "pay.ts", "quotes.ts", "sales.ts", "say.ts", "selling.ts", "shelf.ts", "sold.ts", "waits.ts", "words.ts"],
+  "needs": ["base", "calendar", "customers", "debts", "deliver", "doors", "fields", "making", "money", "parts/money", "people", "prices", "proof", "roles", "server", "shop-rules", "stock", "supply", "till", "trade"],
+  "versions": [
+    {"n":1,"on":"2026-12-25","what":"Order state machine, payment allocations, actions, quotes, shelf reservations, and sales summaries; updated imports after module cuts","seal":"89f3e97063444cbb"},
+    {"n":2,"on":"2026-12-25","what":"Add sales board columns, amber rotting timer, weighted monthly forecast, and bill promo copy; A quote that should have closed by now counts in this month; Deduct and return set parts by snapshot when set orders confirm or cancel; What is made or sold as a set stands right in the books, and a code cannot sell it below what its parts cost; Two returns within a moment each take their cost back.","why":"Close sell-08 sales pipeline board and goods-07 billing","seal":"4c031500743233b3"},
+    {"n":3,"on":"2026-12-26","what":"Use the bundled cash book rules","why":"Payments stay balanced across updates","seal":"b8f72146064827f5"},
+    {"n":4,"on":"2026-12-27","what":"Compare exact discounts with delegated limits and tax-exclusive proceeds with cost","why":"Check staff discounts and prevent unauthorised sales below cost","seal":"2318fcb278869d3f"},
+    {"n":5,"on":"2026-12-27","what":"Check the saved version, business day and price group before conversion","why":"Keep each quote conversion unique and refuse expired or unapproved prices","seal":"086f76d1c2133485"},
+    {"n":6,"on":"2026-12-27","what":"Keep the return ticket and explain transfers still in flight","why":"Post counter returns and replacement sales in one replayable checkout","seal":"16fc118b4a993530"},
+    {"n":7,"on":"2026-12-27","what":"Explain a drawer count mismatch without exposing the balance","why":"Reconcile blind drawer counts and prevent overlapping or unclosed shifts","seal":"49df880971f81c22"},
+    {"n":8,"on":"2026-12-27","what":"Carry explicit credit consent on the confirmation step and protect the policy","why":"Recheck live trade credit at confirmation and keep owner overrides on the order","seal":"ca0ebcbbcbcecc38"},
+    {"n":9,"on":"2026-12-27","what":"Something without a code can be sold over the counter until a shop sets who may give what away","why":"A one-off item could only be rung up by the owner","seal":"4abee0fb160ecfe9"},
+    {"n":10,"on":"2026-12-27","what":"Check both sides of each posting and exact reversals, and identify historical exceptions","why":"A deposit, rounded cash sale or partial refund can balance while an invoice is still open","seal":"c76c6ae9cc38248e"},
+    {"n":11,"on":"2026-12-27","what":"Keep imported payment rows readable and identify duplicate reversals","why":"A malformed historical payment should not prevent an owner opening a sale","seal":"fe094d125a3e700d"},
+    {"n":12,"on":"2026-12-27","what":"Join Bedrock foundation guards, payment trial, retry budgets, machine host and offsite drill checks","seal":"f956554407a1cfb6"}
+  ]
+}

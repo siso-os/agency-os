@@ -1,0 +1,194 @@
+/* origin: siso build. The counter and what slides in beside it. The kit parts bring their own looks;
+   this sheet only lays them out. The page never scrolls on a desk: the tiles do, and the lines of the basket do. Under 768 px it is a phone. */
+@layer app {
+  .ws-pos { --in: 24px; box-sizing: border-box; display: flex; flex-direction: column; min-width: 0; height: 100%; min-height: 0; padding: calc(var(--notch-clear, 0px) + 12px) 0 0 var(--in); color: var(--sys-ink); }
+  .ws-pos [data-slot="button"] { min-height: var(--sys-control-md); }
+  .ws-pos-soft { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); font-weight: var(--sys-weight-body, 400); }
+  .ws-pos-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; margin: 0; }
+  .ws-pos > .ws-head { padding-inline-end: var(--in); }
+  .ws-pos-both { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) clamp(300px, 25vw, 372px); grid-template-rows: minmax(0, 1fr); min-height: 0; margin-top: calc(-1 * 12px); }
+  .ws-pos-goods { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; padding: 12px var(--in) 0 0; }
+  .ws-pos-goods > * { flex: none; }
+  .ws-pos-find { flex-wrap: nowrap; }
+  .ws-pos-find > .kit-search { flex: 1 1 0; max-width: none; min-height: var(--sys-control-lg); }
+  .ws-pos-find > [data-slot="button"], .ws-pos-find .ws-pos-select { min-height: var(--sys-control-lg); }
+  .ws-pos-find > * { flex: none; }
+  @media (min-width: 768px) and (max-width: 960px) {
+    .ws-pos-both { grid-template-columns: minmax(0, 1fr) 268px; }
+    .ws-pos-find { flex-wrap: wrap; }
+    .ws-pos-find > .kit-search { flex: 1 0 100%; }
+  }
+  .ws-pos-select { padding: 8px; border: 1px solid var(--sys-edge); border-radius: var(--sys-radius-control); background-color: var(--sys-control); box-shadow: var(--sys-shadow-control); color: var(--sys-ink); font-size: var(--sys-text-sm); font-weight: var(--sys-weight-display); }
+  .ws-pos-heaps { min-width: 0; margin-bottom: 4px; }
+  .ws-pos-heaps:empty { display: none; }
+
+  /* A thing for sale: a crisp pressable tile, same height as its neighbours, name on two lines at most, price at the foot. */
+  .ws-pos-goods > .ws-pos-grid { flex: 1 1 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 132px), 1fr)); grid-auto-rows: max-content; align-content: start; gap: 10px; min-height: 0; margin: 0; padding: 2px 2px 20px; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; }
+  .ws-pos-tile {
+    position: relative; box-sizing: border-box; display: grid; grid-template-rows: auto minmax(calc(2 * 1.3 * var(--sys-text-sm)), auto) auto; align-content: start; gap: 6px; min-width: 0; padding: 8px; content-visibility: auto; contain-intrinsic-size: auto 168px;
+    border: 1px solid var(--sys-line); border-radius: var(--sys-radius-field); background: var(--sys-surface); color: var(--sys-ink); font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+    transition: background var(--sys-dur-fast) var(--sys-ease-standard), border-color var(--sys-dur-fast) var(--sys-ease-standard), transform var(--sys-dur-fast) var(--sys-ease-out);
+  }
+  .ws-pos-tile:nth-child(-n + 24) { content-visibility: visible; }
+  .ws-pos-tile > .ws-pos-pic { box-sizing: border-box; aspect-ratio: auto; width: 100%; height: 96px; border-radius: var(--sys-radius-control); }
+  .ws-pos-tag { display: grid; place-items: center; inline-size: 24px; block-size: 24px; border-radius: var(--sys-radius-chip); background: var(--ct, var(--sys-surface-sunken)); color: var(--ci, var(--sys-ink-muted)); font-size: var(--sys-text-xs); font-weight: var(--sys-weight-heavy); line-height: 1; }
+  .ws-pos-n { position: absolute; top: 8px; right: 8px; z-index: 1; box-sizing: border-box; min-width: 24px; height: 24px; padding: 0 7px; border-radius: 99px; background: var(--sys-action); color: var(--sys-ink-on-action); box-shadow: 0 0 0 2px var(--sys-surface); font-size: var(--sys-text-xs); font-weight: var(--sys-weight-heavy); font-variant-numeric: tabular-nums; text-align: center; line-height: 24px; }
+  .ws-pos-tile[data-in] { border-color: var(--sys-action); background: color-mix(in oklab, var(--sys-action-tint, var(--sys-surface-sunken)) 52%, var(--sys-surface)); }
+  .ws-pos-tile[data-in] > .ws-pos-n { box-shadow: 0 0 0 2px color-mix(in oklab, var(--sys-action-tint, var(--sys-surface-sunken)) 52%, var(--sys-surface)); }
+  .ws-pos-tile:focus-visible { outline: 2px solid var(--sys-focus); outline-offset: -2px; }
+  .ws-pos-tile:active { transform: scale(.97); }
+  @media (hover: hover) { .ws-pos-tile:hover { background: var(--sys-surface-hover, var(--sys-surface-sunken)); border-color: var(--sys-line-strong); } .ws-pos-tile[data-in]:hover { background: var(--sys-action-tint, var(--sys-surface-sunken)); border-color: var(--sys-action); } }
+  .ws-pos-name { font-size: var(--sys-text-sm); font-weight: var(--sys-weight-strong); line-height: 1.3; overflow-wrap: anywhere; }
+  /* Keep price and stock together, with a second line on narrower tiles. */
+  .ws-pos-code { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--sys-ink-muted); font-size: var(--sys-text-xs); line-height: 1.35; font-variant-numeric: tabular-nums; }
+  .ws-pos-foot-line { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 6px; min-width: 0; min-height: calc(1.35 * var(--sys-text-md)); }
+  .ws-pos-price { flex: none; font-size: var(--sys-text-md); line-height: 1.35; font-weight: var(--sys-weight-display, 700); font-variant-numeric: tabular-nums; }
+  .ws-pos-left { flex: none; color: var(--sys-ink-muted); font-size: var(--sys-text-xs); line-height: 1.35; font-variant-numeric: tabular-nums; }
+  .ws-pos-tile[data-out] { border-style: dashed; background: var(--sys-surface-sunken); }
+  .ws-pos-tile[data-out] > .ws-pos-pic { opacity: .4; }
+  .ws-pos-tile[data-out] :is(.ws-pos-name, .ws-pos-price) { color: var(--sys-ink-muted); font-weight: var(--sys-weight-body); }
+  /* A shop without pictures: tiles line up within a row and grow with the name, price anchored at the foot. */
+  .ws-pos-grid[data-plain] { grid-template-columns: repeat(auto-fill, minmax(min(100%, 152px), 1fr)); gap: 10px; }
+  .ws-pos-grid[data-plain] > .ws-pos-tile { display: flex; flex-direction: column; gap: 8px; min-height: 116px; padding: 12px; contain-intrinsic-size: auto 116px; }
+  .ws-pos-grid[data-plain] > .ws-pos-tile > .ws-pos-n { top: 12px; right: 12px; }
+  .ws-pos-grid[data-plain] > .ws-pos-tile:not(:has(> .ws-pos-tag)) > .ws-pos-name { padding-inline-end: 28px; }
+  .ws-pos-grid[data-plain] .ws-pos-name { font-size: var(--sys-text-md); font-weight: var(--sys-weight-strong, 600); line-height: 1.25; }
+  .ws-pos-grid[data-plain] .ws-pos-foot-line { margin-top: auto; }
+
+  /* The basket: on a desk it stays in sight, its lines scroll in it, and the total and the button stay at its foot. */
+  .ws-pos-basket { display: flex; flex-direction: column; min-width: 0; min-height: 0; border-inline-start: 1px solid var(--sys-line); overflow: hidden; }
+  .ws-pos-basket > * { flex: none; }
+  .ws-pos-head { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 14px var(--in) 6px; }
+  .ws-pos-head h2 { flex: 1; min-width: 0; margin: 0; font-size: var(--sys-text-lg); font-weight: var(--sys-weight-display, 700); }
+  .ws-pos-who { padding: 0 var(--in) 8px; border-bottom: 1px solid var(--sys-line); }
+  .ws-pos-pick { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 0; border: 0; border-radius: var(--sys-radius-control); background: none; color: var(--sys-ink); font: inherit; font-size: var(--sys-text-md); text-align: left; cursor: pointer; }
+  .ws-pos-pick > span { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px; background: var(--sys-surface-sunken); color: var(--sys-ink-muted); }
+  .ws-pos-pick svg { width: 18px; height: 18px; }
+  :is(.ws-pos-pick, .ws-pos-member > button, .ws-pos-along button):focus-visible { outline: 2px solid var(--sys-focus); outline-offset: 2px; }
+  .ws-pos-member { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; margin-inline-end: -12px; }
+  .ws-pos-member > button:first-child { flex: 1; display: grid; min-width: 0; min-height: 44px; align-content: center; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+  .ws-pos-basket > .ws-pos-lines { flex: 1 1 0; display: flex; flex-direction: column; min-height: 88px; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 0 var(--in); }
+  .ws-pos-empty { flex: 1; display: grid; justify-items: center; align-content: center; gap: 6px; min-height: 220px; padding: 32px 16px; text-align: center; }
+  .ws-pos-empty > strong { margin-top: 8px; color: var(--sys-ink); font-size: var(--sys-text-md); font-weight: var(--sys-weight-display); line-height: 1.3; }
+  .ws-pos-empty > p { margin: 0; max-width: 28ch; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); line-height: 1.45; text-wrap: pretty; }
+  @media (prefers-reduced-motion: no-preference) { .ws-pos-empty > .bos-mark { animation: ws-pos-in 180ms var(--sys-ease-out); } }
+  @keyframes ws-pos-in { from { opacity: 0; transform: translateY(6px); } }
+  .ws-pos-line { min-width: 0; padding-block: 12px 8px; border-bottom: 1px solid var(--sys-line); }
+  .ws-pos-line:last-child { border-bottom: 0; }
+  .ws-pos-line > .ws-pos-row:first-child { align-items: flex-start; gap: 8px; }
+  .ws-pos-line > .ws-pos-row:first-child > .ws-pos-icon { margin: -8px -14px 0 0; color: var(--sys-ink-muted); }
+  .ws-pos-step { gap: 8px; margin-top: 4px; padding-inline-start: 40px; }
+  .ws-pos-line > .ws-pos-row:not(:has(.ws-faced)) + .ws-pos-step { padding-inline-start: 0; margin-inline-start: -14px; }
+  .ws-pos-many { display: flex; flex: none; align-items: center; }
+  .ws-pos-many [data-slot="button"], .ws-pos-icon { min-width: 44px; min-height: 44px; padding: 0; }
+  .ws-pos-many input { width: 48px; min-height: 40px; padding: 0 4px; font-weight: var(--sys-weight-display); text-align: center; -moz-appearance: textfield; appearance: textfield; }
+  .ws-pos-many input::-webkit-inner-spin-button { appearance: none; margin: 0; }
+  .ws-pos-line-price { min-inline-size: 4.5rem; margin-inline-start: auto; text-align: end; white-space: nowrap; font-size: var(--sys-text-md); font-weight: var(--sys-weight-display, 700); font-variant-numeric: tabular-nums; }
+  .ws-pos-change { display: grid; gap: 10px; padding-top: 10px; }
+  .ws-pos-cuts { display: flex; gap: 6px; }
+  .ws-pos-cuts > input { flex: 1; min-width: 72px; }
+  .ws-pos-along { padding: 12px var(--in) 4px; border-top: 1px solid var(--sys-line); }
+  .ws-pos-along h3 { margin: 0; font-size: var(--sys-text-sm); font-weight: var(--sys-weight-display, 700); color: var(--sys-ink-muted); }
+  .ws-pos-along button { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 56px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .ws-pos-along button > svg { flex: none; width: 18px; height: 18px; color: var(--sys-ink-muted); }
+  .ws-pos-sums, .ws-pos-pay { display: grid; gap: 8px; padding: 12px var(--in) 0; }
+  .ws-pos-sums { border-top: 1px solid var(--sys-line); }
+  .ws-pos-sums p { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0; font-size: var(--sys-text-sm); font-variant-numeric: tabular-nums; }
+  .ws-pos-sums p > span:last-child { text-align: end; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .ws-pos-pay { border-top: 1px solid var(--sys-line); }
+  .ws-pos-sums + .ws-pos-pay { border-top: 0; }
+  .ws-pos-pay { padding-bottom: var(--in); }
+  .ws-pos-total { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0; font-size: var(--sys-text-md); }
+  .ws-pos-total > span { color: var(--sys-ink-muted); font-weight: var(--sys-weight-strong); }
+  .ws-pos-total small { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); font-weight: var(--sys-weight-body); }
+  .ws-pos-total strong { font-size: var(--sys-text-3xl); line-height: 1.1; letter-spacing: -.03em; font-weight: var(--sys-weight-heavy); text-align: end; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .ws-pos-form > .ws-pos-total { padding-bottom: 14px; border-bottom: 1px solid var(--sys-line); }
+  .ws-pos .ws-pos-main, .ws-pos-foot .ws-pos-main { width: 100%; min-height: 56px; font-size: var(--sys-text-lg); }
+  .ws-pos-bar { display: none; }
+
+  /* What slides in beside it: the customer, paying, opening, what is on hold, the receipt. */
+  /* What is chosen among several is tinted; the one filled button is the one that goes on. */
+  :is(.ws-pos-chips, .ws-pos-notes, .ws-pos-cuts) > [data-slot="button"][aria-pressed="true"] { --mark-ground: var(--sys-action-soft, var(--sys-surface-sunken)); border-color: var(--sys-action); background: var(--sys-action-soft, var(--sys-surface-sunken)); color: var(--sys-action-ink, var(--sys-action)); }
+  .ws-pos-num { text-align: end; font-variant-numeric: tabular-nums; }
+  .ws-pos-open-note { display: flex; align-items: center; gap: 12px; }
+  .ws-pos-open-note > .ws-pos-note { flex: 1; min-width: 0; }
+  .ws-pos-form { display: grid; gap: 16px; min-width: 0; }
+  .ws-pos-form .kit-search { max-width: none; }
+  .ws-pos-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .ws-pos-field { display: grid; gap: 6px; min-width: 0; font-size: var(--sys-text-sm); }
+  .ws-pos-field > :is(input, select) { width: 100%; min-width: 0; min-height: 44px; }
+  .ws-pos-check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: var(--sys-text-md); }
+  .ws-pos-check input { width: 18px; height: 18px; accent-color: var(--sys-action); }
+  .ws-pos-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .ws-pos-chips > [data-slot="button"] { --mark-ground: var(--sys-surface); justify-content: flex-start; gap: 8px; min-height: 48px; padding-inline: 12px; text-align: start; }
+  .ws-pos-chips > [data-slot="button"] > .bos-mark, .ws-pos-chips > [data-slot="button"] > svg:first-child { flex: none; }
+  .ws-pos-way-check { flex: none; margin-inline-start: auto; color: var(--sys-action-ink, var(--sys-action)); }
+  .ws-pos-form > .ws-pos-row strong, .ws-pos-gap .ws-pos-row strong { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ws-pos-notes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .ws-pos-notes > * { min-width: 0; padding-inline: 4px; font-variant-numeric: tabular-nums; }
+  .dw:has(.ws-pos-form) [data-slot="button"] { min-height: 44px; }
+  .dw:has(.ws-pos-form) .ws-pos-foot > .ws-pos-main { min-height: 56px; }
+  /* What most sales skip: shut lines on hairlines, no box inside the sheet. */
+  .ws-pos-gaps { display: grid; border-top: 1px solid var(--sys-line); }
+  .ws-pos-gap > summary { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: var(--sys-text-sm); font-weight: var(--sys-weight-strong, 600); cursor: pointer; list-style: none; }
+  .ws-pos-gap > summary > span { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+  .ws-pos-gap > summary::-webkit-details-marker { display: none; }
+  .ws-pos-gap > summary::before { content: ""; flex: none; width: 6px; height: 6px; margin-inline: 3px 5px; border: solid var(--sys-ink-muted); border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); transition: transform var(--sys-dur-fast) var(--sys-ease-standard); }
+  .ws-pos-gap[open] > summary::before { transform: rotate(45deg); }
+  .ws-pos-gap > summary:focus-visible { outline: 2px solid var(--sys-focus); outline-offset: 2px; border-radius: var(--sys-radius-control); }
+  .ws-pos-gap > summary strong { min-width: 0; margin-inline-start: auto; overflow: hidden; color: var(--sys-ink-muted); font-weight: var(--sys-weight-body, 400); text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .ws-pos-gap > .ws-pos-form { padding: 4px 0 16px; }
+  .ws-pos-gaps > .ws-pos-gap + .ws-pos-gap { border-top: 1px solid var(--sys-line); }
+  .ws-pos-gifts { display: grid; gap: 8px; } .ws-pos-gifts > [data-slot="button"] { justify-content: flex-start; min-width: 0; } .ws-pos-gifts small { margin-inline-start: auto; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); font-weight: var(--sys-weight-body); } .ws-pos-gifts > [aria-pressed="true"] { border-color: var(--sys-action); background: var(--sys-action-soft, var(--sys-surface-sunken)); color: var(--sys-action-ink, var(--sys-action)); }
+  .ws-pos-note > b { color: var(--sys-ink); font-weight: var(--sys-weight-display); }
+  .ws-pos-note { margin: 0; font-size: var(--sys-text-sm); line-height: 1.6; color: var(--sys-ink-muted); }
+  .ws-pos-list { display: grid; margin: 0; padding: 0; list-style: none; }
+  .ws-pos-list > li { display: flex; align-items: center; gap: 4px; padding-block: 4px; border-bottom: 1px solid var(--sys-line); }
+  .ws-pos-list > li > :first-child { flex: 1; min-width: 0; height: auto; justify-content: space-between; padding: 8px 4px; text-align: left; white-space: normal; }
+  .ws-pos-list > li > :first-child > span:first-child { display: grid; gap: 2px; min-width: 0; }
+  .ws-pos-list small { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); font-weight: var(--sys-weight-body); }
+  /* The receipt in the sheet: what is read across the counter, what may be done with it, then the paper. */
+  .dw .ws-till-sold { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 20px; height: auto; padding: 0; overflow: visible; }
+  .dw .ws-till-sold > section { justify-items: stretch; gap: 6px; padding: 0; }
+  .dw .ws-till-sold > section > p { gap: 8px; margin: 0; font-size: var(--sys-text-md); }
+  .dw .ws-till-sold h1, .dw .ws-till-sold h1[data-long] { margin: 0; font: var(--sys-weight-display, 700) 40px/1.1 var(--sys-font-body); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .dw .ws-till-sold > section > small { font-size: var(--sys-text-sm); }
+  .dw .ws-till-sold > section > div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .dw .ws-till-sold > section > div > * { box-sizing: border-box; flex: 1 1 120px; justify-content: center; min-height: 44px; border-radius: var(--sys-radius-control); font-size: var(--sys-text-sm); }
+  .dw .ws-till-sold > section > div > .ws-do { flex-basis: 100%; min-height: 48px; }
+  .dw .ws-till-slip { justify-self: stretch; max-width: none; padding: 16px 0 0; border-top: 1px solid var(--sys-line); border-radius: 0; box-shadow: none; }
+  /* The button is held at the foot while the form scrolls; it covers the sheet's own 24 px under it. */
+  .ws-pos-foot { --day: calc(24px + env(safe-area-inset-bottom)); position: sticky; bottom: calc(-1 * var(--day)); z-index: 1; display: grid; gap: 6px; margin-bottom: calc(-1 * var(--day)); padding-block: 12px calc(16px + env(safe-area-inset-bottom)); border-top: 1px solid var(--sys-line); background: var(--sys-surface); }
+
+  /* A phone: the goods are the work, the basket is one tap away in the bar at the foot, its button stands at the foot of it. */
+  @media (max-width: 767.98px) {
+    .ws-pos { --in: 16px; overflow: auto; overscroll-behavior: contain; padding: calc(var(--notch-clear, 0px) + 10px) var(--in) 16px; }
+    .ws-pos > .ws-head { padding-inline-end: 0; }
+    .ws-pos [data-slot="button"] { min-height: 44px; }
+    .ws-pos-find > [data-slot="button"], .ws-pos-find > [data-more-menu] { min-width: 48px; min-height: 48px; }
+    .ws-pos input, .ws-pos select, .dw .ws-pos-form input, .dw .ws-pos-form select { font-size: 16px; }
+    .ws-pos > * { flex: none; }
+    .ws-pos-both { display: block; margin-top: 8px; }
+    .ws-pos-goods { padding: 0; }
+    .ws-pos[data-see="goods"] .ws-pos-basket, .ws-pos[data-see="basket"] .ws-pos-goods { display: none; }
+    .ws-pos-goods > .ws-pos-grid { flex: none; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; overflow: visible; }
+    .ws-pos-grid[data-plain] { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .ws-pos-grid[data-plain] > .ws-pos-tile { min-height: 112px; }
+    .ws-pos-tile > .ws-pos-pic { height: 124px; }
+    .ws-pos-tile { contain-intrinsic-size: auto 195px; }
+    .ws-pos-basket { border: 0; overflow: visible; }
+    .ws-pos-basket > .ws-pos-lines { flex: none; overflow: visible; }
+    .ws-pos[data-see="basket"] > .ws-pos-both { flex: 1 0 auto; display: flex; flex-direction: column; } .ws-pos[data-see="basket"] .ws-pos-basket { flex: 1 0 auto; } .ws-pos-pay { margin-top: auto; }
+    .ws-pos .ws-pos-main { min-height: 56px; }
+    .ws-pos-head { padding: 0 0 6px; } .ws-pos-back { margin-inline-start: -12px; }
+    .ws-pos-who { padding-inline: 0; } .ws-pos-basket > .ws-pos-lines, .ws-pos-along, .ws-pos-sums { padding-inline: 0; }
+    .ws-pos-pay { position: sticky; bottom: -16px; z-index: 1; margin-inline: calc(-1 * var(--in)); padding: 12px var(--in) calc(16px + env(safe-area-inset-bottom)); border-top: 1px solid var(--sys-line); background: var(--sys-surface); }
+    .ws-pos-sums { padding-bottom: 12px; }
+    .ws-pos-bar { position: sticky; bottom: -16px; z-index: 20; display: block; margin: auto calc(-1 * var(--in)) -16px; padding: 8px 16px calc(8px + env(safe-area-inset-bottom)); border-top: 1px solid var(--sys-line); background: var(--sys-surface); }
+    .ws-pos-bar > [data-slot="button"] { width: 100%; min-height: 48px; gap: 10px; }
+    .ws-pos-bar-n { color: var(--sys-ink-muted); font-weight: var(--sys-weight-body); }
+    .ws-pos-bar strong { font-variant-numeric: tabular-nums; }
+    .ws-pos-bar-go { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
+  }
+  @media (prefers-reduced-motion: reduce) { .ws-pos-tile { transition: none; } .ws-pos-tile:active { transform: none; } }
+}

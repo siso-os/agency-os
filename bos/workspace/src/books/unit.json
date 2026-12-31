@@ -1,0 +1,22 @@
+{
+  "id": "books",
+  "name": "Books",
+  "what": "The accounts, written by themselves out of what happens: journal, balance sheet, cash flow, tax, things owned, files for the accountant.",
+  "door": ["journal.ts", "nightly.ts", "pages.tsx", "plan.ts", "plans.tsx", "prepaid.ts", "say.ts", "sheets.tsx", "things.ts", "views.tsx", "xlsx.ts"],
+  "needs": ["base", "buying", "cash", "debts", "fields", "goods", "money", "order-rules", "parts/desk", "parts/forms", "parts/money", "print", "profit", "roles", "ui/button", "ui/date", "ui/field", "ui/format", "ui/input", "ui/switch", "ui/toast"],
+  "versions": [
+    {"n":1,"on":"2026-12-25","what":"The journal writes itself, with the balance sheet and cash flow behind it","why":"So nobody types a sale twice","at":"299913ec6e0","seal":"9640539786672538"},
+    {"n":2,"on":"2026-12-25","what":"One scale of sizes and our own two-tone icons, by day and by night; updated imports after module cuts; A workbook holds a sheet for each table; What is made or sold as a set stands right in the books, and a code cannot sell it below what its parts cost","why":"So every page looks like part of one app","seal":"7139bc04d5bd5383"},
+    {"n":3,"on":"2026-12-27","what":"Add What changed link to Profit views","why":"So What changed opens right beside the profit statement","seal":"bdaa6a7094cc8fbb"},
+    {"n":4,"on":"2026-12-27","what":"Add P&L plan view to Budget navigation and keep plan rows carrying COGS share or gap reasons","why":"So the P&L plan lives beside expense budgets and sales plans","seal":"bbd177df7b96d8e0"},
+    {"n":5,"on":"2026-12-27","what":"Add 13 weeks / Cash plan switcher to Ahead views","why":"So monthly cash plan sits right beside the 13-week rolling forecast","seal":"c8279af32ae6b56e"},
+    {"n":6,"on":"2026-12-27","what":"Add Sales / Check sales view switcher","why":"So stepped sale checks open right beside What sold","seal":"696d2391e9d5b996"},
+    {"n":7,"on":"2026-12-27","what":"Add Paid ahead book with cumulative-rounded monthly spread, GL check, journal posting and early write-off","why":"So prepaid expenses and supplies spread over their months and reconcile to the books","seal":"1d62072bbe1dc3e1"},
+    {"n":8,"on":"2026-12-27","what":"Check prepaid costs and sales alongside bank and stock records and make separate write-off approval optional","seal":"70fe12046b101d2a"},
+    {"n":9,"on":"2026-12-27","what":"Preserve approvals and explanations when a monthly sales plan is cleared","seal":"d9af0dcf128f1bdf"},
+    {"n":10,"on":"2026-12-27","what":"Download and return only missing product fields with current Excel choices and a reversible preview","why":"A returned sheet should fill blanks without changing newer work or exposing supplier costs","seal":"55eb051a09193cb9"},
+    {"n":11,"on":"2026-12-27","what":"Keep catalogue fact reviews and price batches together with saved filters and protected customer records","seal":"257ddd3429985e1c"},
+    {"n":12,"on":"2026-12-25","what":"One scale of sizes and our own two-tone icons, by day and by night; updated imports after module cuts; A workbook holds a sheet for each table; What is made or sold as a set stands right in the books, and a code cannot sell it below what its parts cost; Check closedUntil before dropping an asset in owned helpers and drawer","why":"Prevent deleting closed-period assets from the page","seal":"80c5c6705fc5df20"},
+    {"n":13,"on":"2026-12-27","what":"Join worst-faults-2 credit limits, call sight, SSE refresh, closed-month blocks and serial normalization","seal":"4b80b3a13a24e86c"}
+  ]
+}

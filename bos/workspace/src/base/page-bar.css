@@ -1,0 +1,7 @@
+/* origin: a partner's screen, taken over as code and set on the box. The way back over a page's name, and its "…" beside the one button. */
+@layer app {
+  .gd-back { display: inline-flex; align-items: center; gap: 4px; inline-size: fit-content !important; min-block-size: 28px; margin-inline: 0 !important; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); } .gd-back svg { inline-size: 16px; block-size: 16px; } .gd-back:hover { color: var(--sys-action-ink); } .gd-back:focus-visible { outline: 2px solid var(--sys-focus); outline-offset: 2px; border-radius: var(--sys-radius-tick); }
+  .gd-bar-own { display: contents; }
+  @media (max-width: 767.98px) { .gd-back { min-block-size: 44px; margin-block: -8px 0 !important; } }
+  @media (max-width: 520px) { .ws-head-do > [data-more-menu] { order: 0 !important; inline-size: 44px; block-size: 44px; } }
+}

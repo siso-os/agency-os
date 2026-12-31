@@ -1,0 +1,10 @@
+{
+  "id": "ui/chat-thread",
+  "name": "Chat thread",
+  "what": "One conversation read top to bottom. TeamChat is a whole chat page.",
+  "door": ["chat-thread.tsx", "use-stick.ts"],
+  "needs": ["ui/format", "ui/i18n", "ui/region"],
+  "versions": [
+    {"n":1,"on":"2026-11-15","what":"A conversation from top to bottom","at":"2a44676c4ca","seal":"97d5a24d9a1db84d"}
+  ]
+}

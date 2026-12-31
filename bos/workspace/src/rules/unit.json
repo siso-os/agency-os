@@ -1,0 +1,19 @@
+{
+  "id": "rules",
+  "name": "Automations",
+  "what": "When this happens, do that: rules shown as a drawing and a sentence, with how often each ran.",
+  "door": ["hand.ts", "ready.ts", "rules.css", "run.ts", "say.tsx", "turns.ts", "use-hand.ts", "watch.ts"],
+  "needs": ["agents", "base", "booking", "books", "calendar", "checks", "daily", "docs", "doors", "fields", "inbox", "money", "order-rules", "paper", "parts/art", "parts/hooks", "parts/loved", "parts/ui", "people", "print", "profit", "remind", "send", "stock", "tables", "talk", "time"],
+  "versions": [
+    {"n":1,"on":"2026-12-23","what":"Rules that read as a sentence and can be tried first","why":"To trust a rule you have to be able to read it","at":"461a9dea366","seal":"93fcce8777150a09","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":2,"on":"2026-12-23","what":"Rules start when a customer writes, and can answer: closed now, or hello","why":"So whoever writes hears something at once","at":"567b4ae4ae3","seal":"532a55815f5913a6","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":3,"on":"2026-12-25","what":"Notices what is done by hand again and again, and offers a rule for it","why":"People do not see their own habits","at":"2ef10e95dea","seal":"59e0fcc762b592da","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":4,"on":"2026-12-25","what":"One scale of sizes and our own two-tone icons, by day and by night","why":"So every page looks like part of one app","seal":"c095066edb3b39b7","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":5,"on":"2026-12-25","what":"Watch agent budgets and pending account closeouts, and gather module files; updated imports after module cuts; One calm page for what is not here on missing automation; Add signed outbound webhook action, inbound webhook trigger, and last-20 calls log; Use brand-neutral X-Hook-Signature label; A rule can take unsigned messages where it says so, reads names that lie deeper, and shows each message once however often it was tried; The names a program sent stand ready to press, and an agent is told that its words came from outside","seal":"b1b7bf756d5f951e","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":6,"on":"2026-12-26","what":"Automations with waits, nested branches up to 3 deep, for-each loops up to 200, failure policies, durable runs, fork previews, and four ready flows; Polish wait phrasing, nested phone rail alignment, and active run road order; Waits, conditions and what happens on a failure are one sentence each; a list writes to each one's own customer, a run waits for an agent's answer, dates come at eight; How often it ran is said of a thing it is about, not of a message from outside; The end of a sentence stays together, and a score is said in Vietnamese","why":"Support branching, waiting, looping, and resumable multi-step automations","seal":"a6ef3dff45b9408c"},
+    {"n":7,"on":"2026-12-26","what":"The last run of an automation has a column of its own","why":"no wasted space, and no icon on top of text","seal":"9dd3b16e4fe34627"},
+    {"n":8,"on":"2026-12-26","what":"Keep the run and step on jobs and branch on verified results","why":"Agent messages and prompts cannot decide a workflow.","seal":"1e4cdb76b3c5f750"},
+    {"n":9,"on":"2026-12-26","what":"Record the exact outbound turns and wake only matching run generations.","why":"Prevent stale replies and duplicate reminders.","seal":"7a505f1b8304eb13"},
+    {"n":10,"on":"2026-12-26","what":"Run reviewed status and reconciliation notes without a model and check the current owner before each write.","why":"Unknown inputs need a decision and incompatible programs must leave rows untouched.","seal":"d313400ce02f2c7e"}
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "id": "parts/ui",
+  "name": "Shared UI door",
+  "what": "Single shared UI door (@siso-blocks/bos/ui) for base primitives like Dialog and Table",
+  "door": ["index.ts"],
+  "needs": ["ui/data-table", "ui/dialog", "ui/table"],
+  "versions": [
+
+  ]
+}

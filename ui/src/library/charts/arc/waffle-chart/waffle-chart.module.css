@@ -1,0 +1,56 @@
+/* origin: SISO component library, revision 28ce326f2ae7 packages/ui/packages/siso-charts/src/arc/waffle-chart/waffle-chart.module.css (siso-vendor siso:sparkline, 2026-11-07) */
+/* ported 2026-11-07 by packages/ui/scripts/siso-port.mjs: the kit's --sys roles, @layer kit. Wrap it; do not edit it. */
+@layer kit {
+.figure { position: relative; min-width: 0; margin: 0; color: var(--sys-ink); font-family: var(--sys-font-body); letter-spacing: 0em; container-type: inline-size; }
+
+/* Series colors (--series-1 to --series-4) come from registry/foundation.css. */
+.body { display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr); align-items: center; gap: 1.5rem; }
+@container (min-width: 420px) {
+  .figure[data-legend] .body { grid-template-columns: minmax(0, 232px) minmax(0, 1fr); gap: 1.5rem; }
+}
+
+.board { min-width: 0; }
+.grid { position: relative; width: 100%; max-width: 300px; margin-inline: auto; outline: none; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; cursor: default; }
+
+/* Each cell is one unit. Its colour changes mid-flight with the same stagger as its travel. */
+.cell { --inner: 0 0 0 0 transparent; --outer: 0 0 0 0 transparent; position: absolute; top: 0; left: 0; border-radius: 22%; background: var(--cell); box-shadow: var(--inner), var(--outer); will-change: transform; transition: background-color var(--sys-dur-slow) var(--sys-ease-standard) var(--delay, 0s), border-radius var(--sys-dur-slow) var(--sys-ease-standard) var(--delay, 0s), box-shadow var(--sys-dur-slow) var(--sys-ease-standard) var(--delay, 0s), opacity var(--sys-dur-fast) var(--sys-ease-standard); }
+.grid[data-active] .cell:not([data-on]) { opacity: .26 !important; transition: background-color var(--sys-dur-slow) var(--sys-ease-standard) var(--delay, 0s), border-radius var(--sys-dur-slow) var(--sys-ease-standard) var(--delay, 0s), opacity var(--sys-dur-base) var(--sys-ease-standard); }
+.cell[data-cursor] { --outer: 0 0 0 2px var(--sys-surface), 0 0 0 3.5px color-mix(in oklab, var(--sys-ink) 55%, transparent); }
+
+/* Shape is the colour-free second channel: a cell morphs between these as it changes category. */
+.cell[data-shape="round"], .swatch[data-shape="round"], .tipSwatch[data-shape="round"] { border-radius: 50%; }
+.cell[data-shape="framed"] { --inner: inset 0 0 0 2.5px var(--cell), inset 0 0 0 3.25px var(--sys-surface); }
+.swatch[data-shape="framed"], .tipSwatch[data-shape="framed"] { box-shadow: inset 0 0 0 2px var(--cell), inset 0 0 0 3px var(--sys-surface); }
+
+.tooltip { position: absolute; top: 0; left: 0; z-index: 2; display: grid; min-width: 150px; max-width: min(240px, 100%); gap: 2px; padding: 8px 12px; border: 1px solid var(--sys-line); border-radius: 14px; background: var(--sys-surface-raised); box-shadow: var(--sys-shadow-overlay); opacity: 0; pointer-events: none; scale: .96; transition: opacity var(--sys-dur-fast) var(--sys-ease-standard), scale var(--sys-dur-fast) var(--sys-ease-standard); }
+.tooltip[data-shown] { opacity: 1; scale: 1; }
+.tipRow { display: flex; min-width: 0; align-items: center; gap: 8px; margin: 0; font-size: var(--sys-text-sm); line-height: 1.3; }
+.tipSwatch { width: 10px; height: 10px; flex: none; border-radius: 3px; background: var(--cell); transition: background-color var(--sys-dur-fast) var(--sys-ease-standard); }
+.tipName { min-width: 0; flex: 1; overflow: hidden; color: var(--sys-ink-muted); text-overflow: ellipsis; white-space: nowrap; }
+.tipValue { flex: none; margin-left: 8px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.tipMeta { margin: 0 0 0 18px; color: var(--sys-ink-muted); font-size: var(--sys-text-xs); line-height: 1.45; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.message { display: grid; min-height: 160px; place-items: center; margin: 0; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+
+/* The legend doubles as the reading: each share rolls to its new value. */
+.legend { display: grid; min-width: 0; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 2px .5rem; margin: 0; padding: 0; list-style: none; }
+@container (min-width: 420px) { .figure[data-legend] .legend { grid-template-columns: minmax(0, 1fr); } }
+/* Below the side-by-side layout two columns would clip names like "Wind and solar", so the legend reads as one list. */
+/* Stacked, the legend shares the grid's measure and its row padding hangs outside, so swatches and shares line up with the cell edges. */
+@container (max-width: 419px) { .legend { grid-template-columns: minmax(0, 1fr); margin-inline: max(-10px, calc((100% - 320px) / 2)); } }
+.item { display: grid; width: 100%; min-height: 36px; grid-template-columns: 10px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 4px 10px; border: 0; border-radius: 12px; background: transparent; color: var(--sys-ink-muted); cursor: pointer; font: inherit; font-size: var(--sys-text-sm); line-height: 1.45; text-align: left; -webkit-tap-highlight-color: transparent; transition: color var(--sys-dur-fast) var(--sys-ease-standard), background-color var(--sys-dur-fast) var(--sys-ease-standard), opacity var(--sys-dur-fast) var(--sys-ease-standard), transform 120ms var(--sys-ease-standard); }
+.item:active { transform: scale(.98); }
+.item[data-on] { color: var(--sys-ink); background: color-mix(in oklab, var(--sys-ink) 5%, transparent); }
+.item[data-dim] { opacity: .5; }
+.item[aria-pressed="true"] { color: var(--sys-ink); }
+@media (hover: hover) and (pointer: fine) { .item:hover { color: var(--sys-ink); } }
+.swatch { width: 10px; height: 10px; border-radius: 3px; background: var(--cell); }
+.itemLabel { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.itemShare { color: var(--sys-ink); font-size: var(--sys-text-md); font-weight: 500; font-variant-numeric: tabular-nums; text-align: right; min-width: 3.2em; }
+
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cell, .grid[data-active] .cell:not([data-on]), .tooltip, .tipSwatch, .item { transition: none; }
+}
+}

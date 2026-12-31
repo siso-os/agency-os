@@ -1,0 +1,18 @@
+{
+  "id": "bank",
+  "name": "Match the money",
+  "what": "Bank lines beside the bills they look like, and what did not match, until every line is explained.",
+  "door": ["bank.tsx", "books.ts", "check.ts", "csv.ts", "feed.ts", "figures.ts", "heaps.ts", "match.ts", "pick.ts", "read.ts", "rec-use.ts", "region.ts", "say.ts", "wrong.ts"],
+  "needs": ["base", "books", "buying", "cash", "debts", "fields", "logins", "money", "order-rules", "parts/art", "parts/desk", "parts/forms", "parts/hooks", "parts/money", "parts/ui", "profit", "roles", "server", "till", "ui/toast", "wires"],
+  "versions": [
+    {"n":1,"on":"2026-12-24","what":"Every paper in one table, the bank's lines beside what they look like","why":"To find which bill a payment belongs to","at":"311ad885b35","seal":"f43ed7622a4b42ec","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":2,"on":"2026-12-25","what":"The bank reports new money by itself, at a door of its own","why":"So nobody has to bring in a statement by hand","at":"d8ae0227af1","seal":"14527c4bf37d8458","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":3,"on":"2026-12-25","what":"One scale of sizes and our own two-tone icons, by day and by night","why":"So every page looks like part of one app","seal":"92b434465a0a7b48","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":4,"on":"2026-12-25","what":"Match platform statements, track held payouts, and see more rows on a phone; updated imports after module cuts; A long list of what a line was for no longer runs over the button below it; A list of what a line was for shows whole; One calm page for what is not here on missing statement or bank lines; Rows and corners follow the look a business picked: close, normal or open; sharp, soft or round","seal":"1eea5ab629670e80","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":5,"on":"2026-12-27","what":"Preview carrier receipts in table order, approve them together and export filtered Excel rows","why":"Keep blanks aligned and fees separate when settling a statement","seal":"13ac57cadddd4e70"},
+    {"n":6,"on":"2026-12-27","what":"Check receipt batches and named accountant rights against the saved workspace","why":"A refused row must leave the entire column untouched","seal":"da3b9b139a862505"},
+    {"n":7,"on":"2026-12-27","what":"Treat invoice lists as instructions and show the reason when the transfer cannot settle","why":"An amount match must never override invoices named by the payer","seal":"4233d27f34d17b95"},
+    {"n":8,"on":"2026-12-27","what":"Offer an owner-only feed switch for exact invoice receipts with a reversible system booking; Show the bank feed as the automatic reviewer in line history","why":"Staff can see which payments were booked automatically","seal":"60114838119065cb"},
+    {"n":9,"on":"2026-12-27","what":"Preview regional statement layouts and reject invalid rows or changed references before importing; Recognize replayed deliveries even after a file supplied the original row; Exclude supplier collections from the carrier column and recheck on write; Keep automatic file rules separate from signed feed approvals; A payment that names two invoices pays both for a customer known only by name, and an order keeps its match where an invoice has the same number; Guard bank CSV exports using shared formula-safe helper","why":"Prevent spreadsheet formula execution while keeping signed numbers","seal":"b033ad2972e3f9fb"}
+  ]
+}

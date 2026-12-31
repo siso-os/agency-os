@@ -1,0 +1,100 @@
+/* Isometric rooms: scheme tones, light/dark, states, motion, responsive layout. */
+@layer kit {
+  .rm-building, .rm-room {
+    --rm-g: var(--metal-gold, var(--sys-spark-light, var(--sys-warn)));
+    --rm-a: var(--sys-action-mark, var(--sys-action));
+    --rm-s: var(--sys-surface); --rm-hi: var(--sys-sheen); --rm-lo: var(--sys-shade);
+    --rm-edge: light-dark(color-mix(in oklab, var(--sys-ink) 14%, transparent), color-mix(in oklab, var(--rm-lo) 44%, transparent));
+    --rm-sh: light-dark(color-mix(in oklab, var(--rm-lo) 15%, transparent), color-mix(in oklab, var(--rm-lo) 42%, transparent));
+    --rm-sh-soft: light-dark(color-mix(in oklab, var(--rm-lo) 9%, transparent), color-mix(in oklab, var(--rm-lo) 26%, transparent));
+  }
+  .rm-room { display: block; inline-size: 100%; block-size: auto; overflow: visible; }
+  .rm-room :is(path, ellipse) { stroke-linejoin: round; stroke-linecap: round; }
+  .rm-room [data-t]:not([data-s='l']) { fill: var(--c); stroke: var(--rm-edge); stroke-width: .45; }
+  .rm-room [data-s='l'] { fill: none; stroke: var(--c); }
+  .rm-room [data-nl] { stroke: none !important; }
+  .rm-room [data-t='a-top'] { --c: light-dark(color-mix(in oklab, var(--rm-a) 32%, var(--rm-hi)), color-mix(in oklab, var(--rm-a) 68%, var(--rm-hi))); }
+  .rm-room [data-t='a-l'] { --c: var(--sys-action); }
+  .rm-room [data-t='a-r'] { --c: color-mix(in oklab, var(--rm-a) 68%, var(--rm-lo)); }
+  .rm-room [data-t='a-soft'] { --c: light-dark(color-mix(in oklab, var(--rm-a) 16%, var(--rm-s)), color-mix(in oklab, var(--rm-a) 20%, var(--rm-s))); }
+  .rm-room [data-t='a-deep'] { --c: color-mix(in oklab, var(--rm-a) 52%, var(--rm-lo)); }
+  .rm-room [data-t='p-top'] { --c: light-dark(color-mix(in oklab, var(--rm-s) 92%, var(--rm-hi)), color-mix(in oklab, var(--rm-s) 78%, var(--rm-hi))); }
+  .rm-room [data-t='p-l'] { --c: light-dark(color-mix(in oklab, var(--rm-s) 88%, var(--rm-lo)), color-mix(in oklab, var(--rm-s) 88%, var(--rm-hi))); }
+  .rm-room [data-t='p-r'] { --c: light-dark(color-mix(in oklab, var(--rm-s) 76%, var(--rm-lo)), color-mix(in oklab, var(--rm-s) 88%, var(--rm-lo))); }
+  .rm-room [data-t='w-top'] { --c: light-dark(color-mix(in oklab, var(--rm-s) 84%, var(--sys-action-tint)), color-mix(in oklab, var(--rm-s) 80%, var(--rm-hi))); }
+  .rm-room [data-t='w-l'] { --c: light-dark(color-mix(in oklab, var(--rm-s) 82%, var(--rm-lo)), color-mix(in oklab, var(--rm-s) 90%, var(--rm-hi))); }
+  .rm-room [data-t='w-r'] { --c: light-dark(color-mix(in oklab, var(--rm-s) 94%, var(--sys-action-tint)), color-mix(in oklab, var(--rm-s) 84%, var(--rm-hi))); }
+  .rm-room [data-t='s-top'] { --c: light-dark(color-mix(in oklab, var(--rm-s) 80%, var(--sys-ink)), color-mix(in oklab, var(--rm-s) 80%, var(--rm-hi))); }
+  .rm-room [data-t='s-l'] { --c: light-dark(color-mix(in oklab, var(--rm-s) 67%, var(--sys-ink)), color-mix(in oklab, var(--rm-s) 89%, var(--rm-hi))); }
+  .rm-room [data-t='s-r'] { --c: light-dark(color-mix(in oklab, var(--rm-s) 54%, var(--sys-ink)), color-mix(in oklab, var(--rm-s) 76%, var(--rm-lo))); }
+  .rm-room [data-t='g-top'] { --c: light-dark(color-mix(in oklab, var(--rm-g) 52%, var(--rm-hi)), color-mix(in oklab, var(--rm-g) 70%, var(--rm-s))); }
+  .rm-room [data-t='g-l'] { --c: light-dark(color-mix(in oklab, var(--rm-g) 72%, var(--rm-s)), color-mix(in oklab, var(--rm-g) 58%, var(--rm-s))); }
+  .rm-room [data-t='g-r'] { --c: color-mix(in oklab, var(--rm-g) 58%, var(--rm-lo)); }
+  .rm-room [data-t='g-soft'] { --c: light-dark(color-mix(in oklab, var(--rm-g) 24%, var(--rm-s)), color-mix(in oklab, var(--rm-g) 26%, var(--rm-s))); }
+  .rm-room [data-t='g-mid'] { --c: light-dark(color-mix(in oklab, var(--rm-g) 38%, var(--rm-s)), color-mix(in oklab, var(--rm-g) 42%, var(--rm-s))); }
+  .rm-room [data-t='g-deep'] { --c: color-mix(in oklab, var(--rm-g) 40%, var(--rm-lo)); }
+  .rm-room [data-t='i-top'] { --c: light-dark(color-mix(in oklab, var(--sys-ink) 56%, var(--rm-s)), color-mix(in oklab, var(--rm-s) 64%, var(--rm-hi))); }
+  .rm-room [data-t='i-l'] { --c: light-dark(color-mix(in oklab, var(--sys-ink) 74%, var(--rm-s)), color-mix(in oklab, var(--rm-s) 78%, var(--rm-hi))); }
+  .rm-room [data-t='i-r'] { --c: light-dark(color-mix(in oklab, var(--sys-ink) 90%, var(--rm-s)), color-mix(in oklab, var(--rm-s) 84%, var(--rm-lo))); }
+  .rm-room [data-t='ok-top'] { --c: light-dark(color-mix(in oklab, var(--sys-ok) 62%, var(--rm-hi)), color-mix(in oklab, var(--sys-ok) 72%, var(--rm-s))); }
+  .rm-room [data-t='ok-l'] { --c: light-dark(color-mix(in oklab, var(--sys-ok) 78%, var(--rm-hi)), color-mix(in oklab, var(--sys-ok) 60%, var(--rm-s))); }
+  .rm-room [data-t='ok-r'] { --c: light-dark(color-mix(in oklab, var(--sys-ok) 76%, var(--rm-lo)), color-mix(in oklab, var(--sys-ok) 58%, var(--rm-lo))); }
+  .rm-room [data-t='glass'] { --c: color-mix(in oklab, var(--rm-a) 18%, var(--rm-s)); opacity: .74; }
+  .rm-room [data-t='scr'] { --c: color-mix(in oklab, var(--rm-a) 68%, var(--rm-s)); }
+  .rm-room [data-t='scr-hi'] { --c: var(--rm-hi); }
+  .rm-room [data-t='scr-hi']:not([data-s='l']) { stroke: none; }
+  .rm-room [data-t='lamp'] { --c: color-mix(in oklab, var(--rm-g) 26%, transparent); stroke: none; }
+  .rm-room [data-t='warn'] { --c: var(--sys-warn); }
+  .rm-room [data-t='crit'] { --c: var(--sys-crit); }
+  .rm-room [data-t='sh'] { --c: var(--rm-sh); stroke: none; }
+  .rm-room [data-t='sh-soft'] { --c: var(--rm-sh-soft); stroke: none; }
+  .rm-lamp-pool { opacity: 0; transition: opacity 280ms var(--sys-ease-out); }
+  :is(.rm-tile, .rm-room)[data-state='busy'] .rm-lamp-pool { opacity: 1; }
+  :is(.rm-tile, .rm-room)[data-state='busy'] .rm-lamp-shade { --c: color-mix(in oklab, var(--rm-g) 72%, var(--rm-hi)); }
+  :is(.rm-tile, .rm-room)[data-state='busy'] [data-t='scr'] { --c: color-mix(in oklab, var(--rm-a) 82%, var(--rm-hi)); }
+  .rm-tile[data-state='closed'] .rm-room, .rm-room[data-state='closed'] { opacity: .6; filter: saturate(.38) brightness(.88); }
+  :is(.rm-tile, .rm-room)[data-state='closed'] [data-t='scr'] { --c: color-mix(in oklab, var(--sys-ink) 80%, var(--rm-s)); }
+  .rm-tile[data-state='quiet'] .rm-room, .rm-room[data-state='quiet'] { opacity: .94; }
+  .rm-building, .rm-tile, .rm-plate { box-sizing: border-box; }
+  .rm-building { container-type: inline-size; display: flex; flex-wrap: wrap; justify-content: center; --rm-gap: clamp(8px, 1.3vw, 18px); gap: clamp(12px, 1.8vw, 24px) var(--rm-gap); inline-size: 100%; padding: clamp(12px, 2vw, 24px); border-radius: var(--sys-radius-panel, 18px); background: linear-gradient(153deg, transparent 49.4%, color-mix(in oklab, var(--sys-line) 55%, transparent) 49.6%, color-mix(in oklab, var(--sys-line) 55%, transparent) 50.2%, transparent 50.4%) 0 0 / 56px 28px, color-mix(in oklab, var(--sys-surface-sunken, var(--rm-s)) 58%, var(--sys-canvas)); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--sys-line) 75%, transparent); contain: layout style; }
+  .rm-building[data-count='1'] { max-inline-size: 560px; margin-inline: auto; }
+  .rm-building[data-count='1'] .rm-plate { max-inline-size: 360px; }
+  .rm-tile { position: relative; flex: 0 0 calc((100% - (var(--rm-cols, 3) - 1) * var(--rm-gap)) / var(--rm-cols, 3)); min-inline-size: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; padding: 8px 4px 10px; border: 0; border-radius: var(--sys-radius-surface, 14px); background: transparent; color: var(--sys-ink); font: inherit; text-align: left; cursor: pointer; transition: transform 240ms var(--sys-ease-spring, cubic-bezier(.2, .9, .3, 1)), background-color 180ms var(--sys-ease-out); -webkit-tap-highlight-color: transparent; }
+  .rm-tile:hover, .rm-tile:focus-visible { transform: translateY(-6px); background: color-mix(in oklab, var(--rm-s) 44%, transparent); }
+  .rm-tile:active { transform: translateY(-2px); }
+  .rm-tile:focus-visible { outline: 2px solid var(--sys-focus, var(--sys-action)); outline-offset: 2px; }
+  .rm-stage { inline-size: 100%; max-inline-size: 320px; pointer-events: none; }
+  .rm-building[data-count='1'] .rm-stage { max-inline-size: 460px; }
+  .rm-building[data-count='2'] .rm-stage { max-inline-size: 400px; }
+  .rm-plate { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 7px; row-gap: 2px; inline-size: min(100%, 248px); padding: 6px 10px; border-radius: var(--sys-radius-control, 9px); background: var(--rm-s); box-shadow: 0 1px 2px color-mix(in oklab, var(--rm-lo) 8%, transparent), 0 0 0 1px color-mix(in oklab, var(--sys-line) 90%, transparent); }
+  .rm-dot { inline-size: 7px; block-size: 7px; border-radius: 999px; background: var(--sys-ink-faint, var(--sys-ink-muted)); }
+  .rm-tile[data-state='busy'] .rm-dot { background: var(--sys-ok); }
+  .rm-tile[data-state='needs'] .rm-dot { background: var(--sys-warn); }
+  .rm-tile[data-state='closed'] .rm-dot { background: var(--sys-line-strong, var(--sys-line)); }
+  .rm-tile[data-state='needs'] .rm-plate { box-shadow: 0 1px 2px color-mix(in oklab, var(--rm-lo) 8%, transparent), 0 0 0 1px color-mix(in oklab, var(--sys-warn) 70%, var(--sys-line)); }
+  .rm-name,.rm-fig{font-size:var(--sys-text-xs,12px);line-height:1.25;white-space:nowrap}
+  .rm-name{overflow:hidden;text-overflow:ellipsis;font-weight:600;color:var(--sys-ink)}
+  .rm-fig{font-weight:700;font-variant-numeric:tabular-nums;color:var(--sys-ink-muted)}
+  .rm-tile[data-state='busy'] .rm-fig{color:var(--sys-ink)}
+  .rm-tile[data-state='needs'] .rm-fig{color:var(--sys-warn-ink,var(--sys-warn))}
+  .rm-says{grid-column:2/4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;line-height:1.25;color:var(--sys-ink-muted)}
+  @container (max-width:620px){.rm-building{--rm-gap:10px;gap:12px 10px;padding:10px}.rm-tile{flex:0 0 calc((100% - 10px)/2);padding:6px 2px 8px}.rm-plate{inline-size:100%;padding:5px 8px}}
+  @media (max-width:640px){.rm-building{--rm-gap:10px;gap:12px 10px;padding:10px}.rm-tile{flex:0 0 calc((100% - 10px)/2);min-block-size:44px;padding:6px 2px 8px}.rm-plate{inline-size:100%;padding:5px 8px}}
+  @media (prefers-reduced-motion: no-preference) {
+    :is(.rm-tile, .rm-room)[data-state='busy'] .rm-anim-glide { animation: rm-glide 3.2s ease-in-out infinite; }
+    :is(.rm-tile, .rm-room)[data-state='busy'] .rm-anim-pulse { animation: rm-pulse 2.2s ease-in-out infinite; }
+    :is(.rm-tile, .rm-room)[data-state='busy'] .rm-anim-steam { animation: rm-steam 2.4s ease-in-out infinite; }
+    :is(.rm-tile, .rm-room)[data-state='busy'] .rm-anim-slide { animation: rm-slide 2.8s ease-in-out infinite; }
+    :is(.rm-tile, .rm-room)[data-state='busy'] .rm-anim-blink { animation: rm-blink 1.6s steps(2, end) infinite; }
+    :is(.rm-tile, .rm-room)[data-state='needs'] .rm-flag-cloth { animation: rm-wave 2s ease-in-out infinite; transform-box: fill-box; transform-origin: left center; }
+    .rm-tile[data-state='busy'] .rm-dot { animation: rm-dot 2.4s ease-in-out infinite; }
+  }
+  @keyframes rm-glide { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(6px, 3px); } }
+  @keyframes rm-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+  @keyframes rm-steam { 0% { opacity: .15; transform: translateY(2px); } 50% { opacity: .75; transform: translateY(-2px); } 100% { opacity: .15; transform: translateY(-6px); } }
+  @keyframes rm-slide { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-2px, 3px); } }
+  @keyframes rm-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: .2; } }
+  @keyframes rm-wave { 0%, 100% { transform: skewY(0deg) scaleX(1); } 50% { transform: skewY(-6deg) scaleX(.9); } }
+  @keyframes rm-dot { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
+  @media (prefers-reduced-motion: reduce) { .rm-tile { transition: none; } .rm-tile:hover, .rm-tile:focus-visible { transform: none; } }
+}

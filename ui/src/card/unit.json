@@ -1,0 +1,10 @@
+{
+  "id": "ui/card",
+  "name": "Card",
+  "what": "A plain box with a title, words and a foot.",
+  "door": ["card.tsx"],
+  "needs": [],
+  "versions": [
+    {"n":1,"on":"2026-11-15","what":"A box with a title, words and a foot","seal":"b596462d8cffa0d4"}
+  ]
+}

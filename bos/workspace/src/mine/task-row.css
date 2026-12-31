@@ -1,0 +1,31 @@
+/* origin: siso build. A single pen stroke, a short pause, then the room it occupied closes up. */
+@layer app {
+  .ws button.ws-task-tick { --tick-round: 50%; --tick-box: 22px; box-shadow: none; }
+  .ws button.ws-task-tick > svg { inline-size: 16px; block-size: 16px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; }
+  .ws button.ws-task-tick:not(:disabled) > svg { opacity: 0; color: var(--sys-action-mark); }
+  @media (hover: hover) { .ws button.ws-task-tick:hover > svg { opacity: .65; } }
+  .ws button.ws-task-tick[data-on] > svg { color: var(--sys-ink-on-action); opacity: 1; }
+  .ws-task-back { min-inline-size: 44px; color: var(--sys-action-ink); }
+  .ws .ws-task-sheet { display: flex; align-items: center; gap: 14px; }
+  .ws .ws-due li > :is(a, span):has(.ws-task-name) { flex: 1; min-inline-size: 0; }
+  .ws .ws-today-tasks .ws-task-name { font: inherit; color: inherit; }
+  .ws .ws-today-tasks a b:has(.ws-task-name) { white-space: normal; overflow-wrap: anywhere; }
+  .ws-task-name { overflow-wrap: anywhere; }
+  .ws-task-tick[data-on] ~ * .ws-task-name { text-decoration: line-through; }
+  @media (prefers-reduced-motion: no-preference) {
+    .ws-task-tick:active { transform: scale(.9); }
+    .ws-task-tick[data-on] path { stroke-dasharray: 1; animation: ws-draw-tick 155ms ease-out; }
+    .ws-task-tick[data-on] ~ * .ws-task-name {
+      text-decoration: none; background: linear-gradient(currentColor,currentColor) 0 55% / 100% 1px no-repeat;
+      animation: ws-strike-task 145ms 55ms ease-out both;
+      -webkit-box-decoration-break: clone; box-decoration-break: clone;
+    }
+    .ws li[data-task-leaving] { overflow: clip; animation: ws-fold-task 170ms var(--task-pause, 210ms) var(--sys-ease-out) both; }
+    @keyframes ws-draw-tick { from { stroke-dashoffset: 1; } }
+    @keyframes ws-strike-task { from { background-size: 0 1px; } }
+    @keyframes ws-fold-task {
+      from { block-size: var(--task-height); }
+      to { opacity: 0; block-size: 0; min-block-size: 0; padding-block: 0; border-block-width: 0; }
+    }
+  }
+}

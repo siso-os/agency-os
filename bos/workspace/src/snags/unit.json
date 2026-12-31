@@ -1,0 +1,15 @@
+{
+  "id": "snags",
+  "name": "Problems",
+  "what": "What is not right in the app, said by people or noticed by itself, and one press to put an agent on it.",
+  "door": ["ask-to-open.tsx", "ask.ts", "cause.ts", "fault.ts", "open.ts", "say.tsx", "snags.ts", "snags.tsx", "use-faults.ts"],
+  "needs": ["agents", "base", "roles", "ui/button", "ui/dialog", "ui/segmented-control", "ui/status-badge", "ui/toast", "watch"],
+  "versions": [
+    {"n":1,"on":"2026-12-24","what":"A button to say what is wrong, from any page","why":"So a fault is told where it happens","at":"fb9294c4838","seal":"ba80a23c0b4c74ec","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":2,"on":"2026-12-25","what":"Faults put together by their cause, also those nobody reported","why":"Ten reports can be one fault","at":"d8ae0227af1","seal":"7fa2fbff22dd38f0","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":3,"on":"2026-12-25","what":"One scale of sizes and our own two-tone icons, by day and by night","why":"So every page looks like part of one app","seal":"78388bae4e6d75f1","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":4,"on":"2026-12-25","what":"Show each fault with remedies tried, its owner, and ninety days of uptime; updated imports after module cuts; Rows and corners follow the look a business picked: close, normal or open; sharp, soft or round","seal":"1b5472ac19320b2b","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":5,"on":"2026-12-26","what":"Return the job created for a snag.","why":"Use the original job identity even when timestamps are reversed.","seal":"06d0a93b01912487"},
+    {"n":6,"on":"2026-12-27","what":"Staff ideas and complaints triage desk with diacritic-safe risk classifier, owner approve/decline decisions with sender notices, 30/24h cap, weekly summary and stale-triage watchdog","why":"Route risky reports to the owner and safe UI fixes to the team while telling every sender the outcome","seal":"8eb2fc46d41a6f79"}
+  ]
+}

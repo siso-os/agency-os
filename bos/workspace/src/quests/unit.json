@@ -1,0 +1,10 @@
+{
+  "id": "quests",
+  "name": "Quests",
+  "what": "Set daily team goals, track shared progress, and finish streaks together",
+  "door": ["acts.ts", "hand.ts", "marks.tsx", "measures.ts", "quests.ts", "sentence.ts"],
+  "needs": ["agents", "base", "calendar", "departments", "files", "goods-pics", "home", "money", "order-rules", "own", "parts/game", "parts/ui", "people", "roles", "ui/i18n", "wins"],
+  "versions": [
+    {"n":1,"on":"2026-12-25","what":"Set daily team goals, track shared progress, and finish streaks together; updated imports after module cuts; Rows and corners follow the look a business picked: close, normal or open; sharp, soft or round","seal":"ec55dc1cbece03e4","pictures":["desk-light","desk-dark","phone-light","phone-dark"]}
+  ]
+}

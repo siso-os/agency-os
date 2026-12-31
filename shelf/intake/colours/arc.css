@@ -1,0 +1,10 @@
+
+/* The kit's look, in Arc's names (written with arc- in front, so they never meet the page's own). */
+:root, [data-look] {
+  --arc-background: var(--sys-canvas); --arc-surface: var(--sys-surface); --arc-surface-raised: var(--sys-surface-raised); --arc-surface-muted: var(--sys-surface-sunken); --arc-foreground: var(--sys-ink); --arc-text-secondary: var(--sys-ink-muted); --arc-text-muted: var(--sys-ink-muted);
+  --arc-border: var(--sys-line); --arc-border-subtle: var(--sys-line-faint); --arc-border-strong: var(--sys-line-strong); --arc-accent: var(--sys-action); --arc-accent-strong: var(--sys-action-ink); --arc-accent-subtle: var(--sys-action-tint); --arc-accent-foreground: var(--sys-ink-on-action);
+  --arc-control-on: var(--sys-action); --arc-control-glyph: var(--sys-ink-on-action); --arc-control-track: var(--sys-line-strong); --arc-control-track-hover: var(--sys-ink-faint); --arc-control-thumb: light-dark(var(--sys-surface), var(--sys-ink)); --arc-control-thumb-on: var(--sys-ink-on-action); --arc-focus-ring: var(--sys-focus);
+  --arc-link-accent: var(--sys-action); --arc-success: var(--sys-ok); --arc-warning: var(--sys-warn); --arc-danger: var(--sys-crit); --arc-info: var(--sys-info); --arc-v2-green: var(--sys-ok); --arc-v2-amber: var(--sys-warn); --arc-v2-red: var(--sys-crit); --arc-scrim: var(--sys-scrim);
+  --arc-shadow-resting: var(--sys-shadow-card); --arc-shadow-raised: var(--sys-shadow-card); --arc-shadow-floating: var(--sys-shadow-overlay); --arc-font-display: var(--sys-font-display); --arc-font-body: var(--sys-font-body);
+  --arc-series-1: var(--sys-series-1); --arc-series-2: var(--sys-series-2); --arc-series-3: var(--sys-series-3); --arc-series-4: var(--sys-series-4);
+}

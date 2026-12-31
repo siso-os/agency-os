@@ -1,0 +1,10 @@
+{
+  "id": "where",
+  "name": "Addresses",
+  "what": "Addresses of a country whose places changed their names: the old one read, today's one offered.",
+  "door": ["today.tsx"],
+  "needs": ["base"],
+  "versions": [
+    {"n":1,"on":"2026-12-25","what":"An old address is offered as it is called today","why":"So a parcel finds a place that has a new name","seal":"83a8feef3ebc4b5e"}
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "id": "fields",
+  "name": "Fields",
+  "what": "Table field values, formulas, recurrence, live rollups, and field icons",
+  "door": ["api.ts", "comes.ts", "field-icon.ts", "formula.ts", "live.ts", "values.ts"],
+  "needs": ["base", "calendar", "parts/loved", "parts/money", "stock", "time", "ui/format", "ui/i18n", "ui/region"],
+  "versions": [
+    {"n":1,"on":"2026-12-25","what":"Table field values, formulas, recurrence, live rollups, and field icons; Sums are written with the decimals their currency has, on every machine; Rename field placeholders inside nested wait, if, and each automation steps","seal":"bc2293fa0881cc8e"}
+  ]
+}

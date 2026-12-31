@@ -1,0 +1,37 @@
+{
+  "name": "@siso-blocks/ui",
+  "version": "0.6.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Block kit: the web components every block's screens share (Base UI primitives in shadcn's shape, a side-nav frame, forms, money and dates, tables, charts, dashboard parts, Vietnamese and English words) on one neutral token set (tokens/default.css). Source only: a host's bundler reads it by path.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./i18n": "./src/i18n/i18n.ts",
+    "./region": "./src/region/region.ts",
+    "./touch": "./src/touch/index.ts",
+    "./number": "./src/number/number.tsx",
+    "./pull": "./src/pick/pull-down.ts",
+    "./css/*": "./css/*",
+    "./tokens/*": "./tokens/*"
+  },
+  "sideEffects": [
+    "*.css"
+  ],
+  "dependencies": {
+    "@base-ui/react": "1.8.0",
+    "@radix-ui/react-slot": "1.2.3",
+    "@zxing/browser": "0.2.1",
+    "class-variance-authority": "0.7.1",
+    "clsx": "2.1.1",
+    "driver.js": "1.11.0",
+    "framer-motion": "12.43.0",
+    "lucide-react": "1.24.0",
+    "recharts": "3.10.1",
+    "tailwind-merge": "3.6.0"
+  },
+  "peerDependencies": {
+    "react": ">=19",
+    "react-dom": ">=19"
+  }
+}

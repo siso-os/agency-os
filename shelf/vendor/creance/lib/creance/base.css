@@ -1,0 +1,69 @@
+.cr-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.cr-icon {
+  flex: none;
+  vertical-align: -0.125em;
+}
+
+/*
+ * Layers, public so apps can use them. Each is a solid surface with a hairline edge; what floats also casts a soft shadow.
+ *   .cr-window   the frame of a screen
+ *   .cr-surface  a tile on the page or in a window (cards, rows, panels)
+ *   .cr-glass    a sheet that floats above (requests, bars, drawers)
+ *   .cr-popover  menus, tooltips, popovers
+ * To make them see-through again, lower --cr-glass-opacity-* and set --cr-glass-filter-*. They stay solid
+ * under prefers-reduced-transparency, prefers-contrast: more, or data-transparency="reduce" on the root.
+ */
+.cr-window,
+.cr-glass,
+.cr-popover {
+  border: 1px solid var(--cr-color-glass-edge);
+  box-shadow: var(--cr-shadow-md), inset 0 1px 0 var(--cr-color-glass-highlight);
+}
+
+.cr-window {
+  background-color: var(--cr-color-glass-window);
+  -webkit-backdrop-filter: var(--cr-glass-filter-window);
+  backdrop-filter: var(--cr-glass-filter-window);
+}
+
+.cr-glass,
+.cr-popover {
+  background-color: var(--cr-color-glass-sheet);
+  -webkit-backdrop-filter: var(--cr-glass-filter-sheet);
+  backdrop-filter: var(--cr-glass-filter-sheet);
+  box-shadow: var(--cr-shadow-sheet), inset 0 1px 0 var(--cr-color-glass-highlight);
+}
+
+.cr-popover {
+  background-color: var(--cr-color-glass-popover);
+}
+
+.cr-surface {
+  border: 1px solid var(--cr-color-glass-edge);
+  background-color: var(--cr-color-glass-tile);
+  box-shadow: var(--cr-shadow-card);
+}
+
+/* Titles: semibold and slightly tightened. */
+.cr-display {
+  font-family: var(--cr-font-family-display);
+  font-weight: var(--cr-font-weight-bold);
+  letter-spacing: var(--cr-font-tracking-title);
+}
+
+/* A state change that deserves a glance: a check, a cross. */
+@keyframes cr-pop {
+  from { opacity: 0; transform: scale(0.4); }
+  45% { opacity: 1; transform: scale(1.25); }
+}

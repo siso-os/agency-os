@@ -1,0 +1,11 @@
+{
+  "id": "parts/customers",
+  "name": "Customer parts",
+  "what": "A customer's card, how old their debts are, and putting two customers together.",
+  "door": ["catalogue.ts", "demos.tsx", "index.ts", "words.ts"],
+  "needs": ["parts/core", "ui/avatar", "ui/button", "ui/format", "ui/i18n", "ui/money"],
+  "versions": [
+    {"n":1,"on":"2026-12-23","what":"A card, a bar for old debt, and a look before two become one","why":"Each trade needs these three","at":"c2721e9109e","seal":"8a963e4c39bc5e23"},
+    {"n":2,"on":"2026-12-26","what":"Show portraits on customer cards.","why":"Recognize returning customers without initials.","seal":"9c98315bbaf43d70"}
+  ]
+}

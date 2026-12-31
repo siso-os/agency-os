@@ -1,0 +1,11 @@
+{
+  "id": "ui/tooltip",
+  "name": "Tooltip",
+  "what": "What a small button does, said on hover.",
+  "door": ["tip.tsx", "tips.ts", "tooltip.css", "tooltip.tsx"],
+  "needs": [],
+  "versions": [
+    {"n":1,"on":"2026-11-15","what":"A word on hover","at":"825de25b171","seal":"0dfc1ed009ce7b1a"},
+    {"n":2,"on":"2026-12-25","what":"Opens softly from the side it stands on; the next one comes at once","seal":"0af6b29442e13bb0"}
+  ]
+}

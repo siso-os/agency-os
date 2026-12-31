@@ -1,0 +1,10 @@
+{
+  "id": "revshare",
+  "name": "Revenue-share invoicing",
+  "what": "Calculate period revenue-share invoices in integer minor units with fail-closed FX freshness",
+  "door": ["index.ts"],
+  "needs": [],
+  "versions": [
+
+  ]
+}

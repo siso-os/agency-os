@@ -1,0 +1,6 @@
+/* How a price went: two level lines in one drawing, the price in colour and the cost quiet, and what they say now. */
+@layer app {
+  .gh-chart { display: grid; gap: 6px; margin: 4px 0 8px; } .gh-chart svg { inline-size: 100%; block-size: 110px; overflow: visible; }
+  .gh-chart path { fill: none; stroke: var(--sys-action); stroke-width: 2.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; } .gh-chart path[data-cost] { stroke: var(--sys-ink-faint, var(--sys-ink-muted)); stroke-width: 2; }
+  .gh-chart figcaption { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); } .gh-chart figcaption > span { margin-inline-end: auto; } .gh-chart figcaption > b { display: inline-flex; align-items: center; gap: 6px; color: var(--sys-ink); font-weight: var(--sys-weight-display); } .gh-chart figcaption > b::before { content: ''; inline-size: 10px; block-size: 3px; border-radius: 2px; background: var(--sys-action); } .gh-chart figcaption > b[data-cost]::before { background: var(--sys-ink-faint, var(--sys-ink-muted)); }
+}

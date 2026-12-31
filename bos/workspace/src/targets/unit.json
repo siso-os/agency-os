@@ -1,0 +1,10 @@
+{
+  "id": "targets",
+  "name": "Monthly content targets",
+  "what": "Count monthly content targets from verified real published posts only",
+  "door": ["index.ts"],
+  "needs": [],
+  "versions": [
+
+  ]
+}

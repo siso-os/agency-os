@@ -1,0 +1,9 @@
+/* origin: siso build. Orders written overnight: a row for each supplier with its yes and its no, and the switch under the page. */
+@layer app {
+  .bn-night { margin-block: 20px 8px; } .bn-night h3 { margin: 0; font: var(--sys-weight-display) var(--sys-text-lg)/1.4 var(--sys-font-display); } .bn-night header p { margin: 0; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+  .bn-night ul { margin: 6px 0 0; padding: 0; list-style: none; } .bn-night li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 4px 20px; min-block-size: calc(64px * var(--sys-air, 1)); padding-block: 9px; border-block-end: 1px solid var(--sys-line-faint); }
+  .bn-night li > a { min-inline-size: 0; color: inherit; text-decoration: none; } .bn-night li a:hover b { text-decoration: underline; } .bn-night li b { font-weight: var(--sys-weight-display); } .bn-night li small { display: block; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); line-height: 1.5; }
+  .bn-night li a small:not(.bn-why) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .bn-sum { text-align: end; font-variant-numeric: tabular-nums; } .bn-do { display: flex; gap: 6px; }
+  .bn-turn { display: flex; align-items: center; gap: 16px; margin-block-start: 28px; padding-block: 14px; border-block-start: 1px solid var(--sys-line-faint); } .bn-turn > svg { flex: none; inline-size: 20px; color: var(--sys-ink-muted); } .bn-turn > span { flex: 1; min-inline-size: 0; } .bn-turn b { display: block; font-weight: var(--sys-weight-display); } .bn-turn small, .bn-only { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); line-height: 1.5; } .bn-only { margin-block-start: 28px; }
+  @media (max-width: 47.99rem) { .bn-night li { grid-template-columns: minmax(0, 1fr) auto; } .bn-do { grid-column: 1 / -1; } .bn-do > button { flex: 1; min-block-size: 44px; } }
+}

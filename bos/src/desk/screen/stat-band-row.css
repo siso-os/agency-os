@@ -1,0 +1,12 @@
+/* The glance band's phone row (packages/ui/screen/stat-band.tsx, phone 'row'): the kit sizes each tile at
+   minmax(8.5rem, max-content) in a row wider than the screen, so the tracks never grow past 8.5rem and a longer label
+   ran under the next tile (a 390 px phone as the owner: 63 labels on 34 of 83 screens, /m/core's "Tài khoản đang hoạt
+   động" among them;). Here each tile is as wide as its words, 8.5rem at least; the row still scrolls
+   sideways inside itself and fades at its edge (./scroll-rows.css). Held in the desk's layer until a release has it
+   (docs/BLOCKS-PIN.md). Test: bos/test/stat-band-phone.test.ts. */
+@layer kit {
+@media (max-width: 640px) {
+  .kit-statband[data-phone="row"] { grid-auto-columns: max-content; }
+  .kit-statband[data-phone="row"] .st-tile { min-width: 8.5rem; }
+}
+}

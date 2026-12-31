@@ -1,0 +1,37 @@
+/* origin: another SISO product, redrawn neutral. "Lọc" and "…" (./more.tsx) on the --sys roles. */
+@layer kit {
+  .ds-more-place { z-index: 50; }
+  .ds-more-box { display: grid; gap: 14px; width: min(320px, calc(100vw - 24px)); max-height: min(520px, var(--available-height)); overflow-y: auto; padding: 12px; border: 1px solid var(--sys-line); border-radius: var(--sys-radius-surface); background: var(--sys-surface-raised); box-shadow: var(--sys-shadow-overlay); outline: 0; transform-origin: var(--transform-origin); transition: opacity var(--sys-dur-fast), transform var(--sys-dur-fast) var(--sys-ease-out); }
+  .ds-more-box[data-starting-style], .ds-more-box[data-ending-style] { opacity: 0; transform: scale(.98); }
+  .ds-more-group { display: grid; gap: 1px; }
+  .ds-more-group > p { margin: 0 0 4px; padding: 0 8px; color: var(--sys-ink-muted); font-size: var(--sys-text-xs); font-weight: var(--sys-weight-display); }
+  .ds-more-group > button { display: flex; min-height: 32px; align-items: center; gap: 8px; padding: 0 8px; border: 0; border-radius: var(--sys-radius-control); background: transparent; color: var(--sys-ink); font: inherit; font-size: var(--sys-text-sm); text-align: left; cursor: pointer; }
+  .ds-more-group > button:hover { background: var(--sys-surface-sunken); }
+  .ds-more-group > button:focus-visible { outline: 2px solid var(--sys-focus); outline-offset: -2px; }
+  .ds-more-group > button[aria-checked="true"] { color: var(--sys-action-ink); font-weight: var(--sys-weight-display); }
+  .ds-more-group svg { width: 16px; height: 16px; flex: none; opacity: 0; }
+  .ds-more-group svg[data-on] { opacity: 1; }
+  .ds-more-group span { min-width: 0; flex: 1; }
+  .ds-more-group small { color: var(--sys-ink-muted); font-size: var(--sys-text-xs); font-variant-numeric: tabular-nums; }
+  .ds-more-foot { display: flex; justify-content: flex-end; }
+  :is(.ds-more-n, .dk-more-n) { min-width: 18px; padding: 0 5px; border-radius: 999px; background: var(--sys-action); color: var(--sys-ink-on-action); font-size: var(--sys-text-xs); font-weight: var(--sys-weight-display); font-variant-numeric: tabular-nums; line-height: 18px; text-align: center; }
+  [data-more-menu] { position: relative; }
+  .ds-more-dot { position: absolute; top: -4px; right: -4px; min-width: 17px; padding: 0 4px; border-radius: 999px; background: var(--sys-action); color: var(--sys-ink-on-action); box-shadow: 0 0 0 2px var(--sys-surface); font-size: var(--sys-text-xs); font-weight: var(--sys-weight-display); font-variant-numeric: tabular-nums; line-height: 17px; text-align: center; }
+  /* On a phone the button fills the bar: the count sits inside it, not above the screen's edge. In a list head, Filter is a 44 px icon button with a dot when active. */
+  @media (max-width: 767.98px) {
+    .ds-more-dot { top: 2px; right: 2px; }
+    .ds-more-group > button { min-height: 44px; }
+    :is(.dk-tools, .bos-list-bar) [data-filter-menu] { position: relative; flex: none; inline-size: 44px; block-size: 44px; min-inline-size: 44px; min-block-size: 44px; padding: 0; justify-content: center; gap: 0; border-color: var(--sys-line-strong); border-radius: var(--sys-radius-control); background: var(--sys-surface); }
+    :is(.dk-tools, .bos-list-bar) [data-filter-menu][data-on] { border-color: var(--sys-action-mark); color: var(--sys-action-ink); }
+    :is(.dk-tools, .bos-list-bar) [data-filter-menu] .ds-more-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    :is(.dk-tools, .bos-list-bar) [data-filter-menu] .ds-more-n { position: absolute; top: 8px; right: 8px; inline-size: 8px; block-size: 8px; min-width: 0; padding: 0; font-size: 0; line-height: 0; color: transparent; }
+  }
+
+  .ds-rowmenu { display: inline-flex; vertical-align: middle; }
+}
+/* Over the button's own utilities: quiet until pointed at. */
+@layer overrides {
+  .ds-rowmenu > [data-more-menu] { width: 28px; height: 28px; border-color: transparent; background: transparent; box-shadow: none; color: var(--sys-ink-muted); }
+  .ds-rowmenu > [data-more-menu]:is(:hover, [aria-expanded="true"]) { background: var(--sys-surface-sunken); color: var(--sys-ink); }
+  @media (max-width: 767.98px) { .ds-rowmenu > [data-more-menu] { width: 44px; height: 44px; } }
+}

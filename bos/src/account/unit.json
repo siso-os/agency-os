@@ -1,0 +1,10 @@
+{
+  "id": "parts/account",
+  "name": "Account and settings",
+  "what": "Settings pages: plan, billing, security, connections, roles, keys, inviting people, deleting an account.",
+  "door": ["catalogue.ts", "demos.tsx", "index.ts", "words.ts"],
+  "needs": ["parts/art", "parts/core", "parts/frame", "parts/game", "parts/hooks", "parts/parts", "ui/button", "ui/confirm", "ui/dialog", "ui/field", "ui/format", "ui/i18n", "ui/input", "ui/save-bar", "ui/segmented-control", "ui/status-badge", "ui/textarea"],
+  "versions": [
+    {"n":1,"on":"2026-12-23","what":"The pages behind a person's name, in every state; Called Agency OS in its words","why":"Every app needs them, and few enjoy drawing them","seal":"d7dd2282fa6afff1"}
+  ]
+}

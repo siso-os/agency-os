@@ -1,0 +1,10 @@
+{
+  "id": "post-views",
+  "name": "Post views ingestion",
+  "what": "Ingest and deduplicate connected-account post view snapshots with period deltas and stale-sync detection",
+  "door": ["index.ts"],
+  "needs": ["base", "parts/desk", "parts/hooks", "parts/ui", "targets"],
+  "versions": [
+
+  ]
+}

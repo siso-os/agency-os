@@ -1,0 +1,90 @@
+/* SISO dashboard components use the kit’s theme roles. */
+@layer kit {
+.kit-kpi { min-width: 0; }
+.kit-kpi > article { height: 100%; }
+.kit-leaderboard { min-width: 0; }
+.kit-leaderboard ol { list-style: none; margin: 0; padding: 0; }
+.kit-leaderboard li + li { border-block-start: 1px solid var(--sys-line); }
+.kit-standing {
+  display: grid;
+  grid-template-columns: minmax(2em, auto) minmax(0, 1fr) fit-content(42%);
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 4px;
+  border: 0;
+  background: transparent;
+  color: var(--sys-ink);
+  font: 600 var(--sys-text-md)/1.4 var(--sys-font-body);
+  font-variant-numeric: tabular-nums;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+button.kit-standing { cursor: pointer; border-radius: var(--sys-radius-control); }
+button.kit-standing:hover { background: var(--sys-surface-hover); }
+button.kit-standing:focus-visible { outline: 2px solid var(--sys-focus); outline-offset: -2px; }
+.kit-place {
+  text-align: center;
+  font-size: var(--sys-text-sm);
+  color: var(--sys-ink-muted);
+  border-radius: var(--sys-radius-chip);
+  padding: 4px;
+}
+.kit-leaderboard li:nth-child(-n+3) .kit-place { background: var(--sys-surface-sunken); color: var(--sys-ink); }
+.kit-leaderboard li:first-child .kit-place { background: var(--sys-action-tint); color: var(--sys-action-ink); }
+.kit-standing small, .kit-leaderboard [role='status'] {
+  display: block;
+  font-size: var(--sys-text-sm);
+  font-weight: 400;
+  color: var(--sys-ink-muted);
+}
+.kit-score { text-align: end; min-width: 0; }
+.kit-score small[data-direction='up'] { color: var(--sys-ok-ink); }
+.kit-score small[data-direction='down'] { color: var(--sys-crit-ink); }
+.kit-feed { display: grid; gap: 12px; min-width: 0; }
+.kit-feed-time { color: var(--sys-ink-muted); font-size: var(--sys-text-xs); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.kit-ring {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--sys-ink);
+}
+.kit-ring svg { color: var(--sys-action-mark); flex: none; }
+.kit-ring[data-tone='warn'] svg { color: var(--sys-warn-ink); }
+.kit-ring[data-tone='ok'] svg { color: var(--sys-ok-ink); }
+.kit-ring-track { stroke: var(--sys-line-strong); }
+.kit-progress { min-width: 0; }
+.kit-kanban { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(240px, 1fr); gap: 12px; overflow-x: auto; min-width: 0;
+  padding-bottom: 4px; scroll-snap-type: x proximity; }
+.kit-lane { display: grid; grid-template-rows: auto 1fr; gap: 8px; min-width: 0; padding: 10px; border-radius: var(--sys-radius-surface);
+  background: var(--sys-surface-sunken); scroll-snap-align: start; align-content: start; }
+.kit-lane-head { display: flex; align-items: baseline; gap: 8px; padding: 0 2px; }
+.kit-lane-head h4 { margin: 0; font-family: var(--sys-font-body); font-size: var(--sys-text-sm); font-weight: 600; }
+.kit-lane-count { color: var(--sys-ink-muted); font-size: var(--sys-text-xs); font-variant-numeric: tabular-nums; }
+.kit-lane-count[data-over] { color: var(--sys-warn-ink); font-weight: 600; }
+.kit-lane-total { margin-left: auto; color: var(--sys-ink-muted); font-size: var(--sys-text-xs); font-variant-numeric: tabular-nums; }
+.kit-lane[data-tone='warn'] .kit-lane-head h4 { color: var(--sys-warn-ink); }
+.kit-lane[data-tone='crit'] .kit-lane-head h4 { color: var(--sys-crit-ink); }
+.kit-lane-cards { display: grid; align-content: start; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.kit-card > button, .kit-card > div { display: grid; gap: 4px; width: 100%; padding: 10px 12px; border: 1px solid var(--sys-line); border-radius: var(--sys-radius-control);
+  background: var(--sys-surface); color: var(--sys-ink); text-align: left; font: inherit; }
+.kit-card > button { cursor: pointer; transition: border-color var(--sys-dur-fast) var(--sys-ease-standard), translate var(--sys-dur-fast) var(--sys-ease-standard); }
+.kit-card > button:hover { border-color: var(--sys-line-strong); }
+.kit-card > button:focus-visible { outline: 2px solid var(--sys-focus); outline-offset: 2px; }
+.kit-card > button:active { translate: 0 var(--sys-press); }
+/* A card that needs a hand gets a dot before its name, never an accent line down its side (house rule 14). */
+.kit-card:is([data-tone='crit'], [data-tone='warn']) .kit-card-title::before { content: ''; display: inline-block; width: 7px; height: 7px;
+  margin-right: 6px; border-radius: 50%; vertical-align: .1em; }
+.kit-card[data-tone='crit'] .kit-card-title::before { background: var(--sys-crit); }
+.kit-card[data-tone='warn'] .kit-card-title::before { background: var(--sys-warn); }
+.kit-card-title { font-size: var(--sys-text-sm); font-weight: 500; overflow-wrap: anywhere; }
+.kit-card-meta { color: var(--sys-ink-muted); font-size: var(--sys-text-xs); }
+.kit-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.kit-card-amount { margin-left: auto; font-size: var(--sys-text-sm); font-weight: 600; font-variant-numeric: tabular-nums; }
+.kit-lane-empty { margin: 0; padding: 8px 2px; color: var(--sys-ink-muted); font-size: var(--sys-text-xs); }
+@media (prefers-reduced-motion: reduce) { .kit-card > button { transition: none; } }
+}

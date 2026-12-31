@@ -1,0 +1,1 @@
+{"on":"2026-12-27","what":"Deduplicate ready report tabs whose title matches an existing custom board","why":"Money and Customers appeared twice in the Reports tab bar","seal":"190821c54232cba6","repair":"6a59492e714d938c","base":"6a59492e714d938c","was":{"numbers.tsx":"92594ec534197c083ecf3974b1a7e3865f0befc654e53cf0bdfaed0adc8419be"}}

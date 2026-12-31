@@ -1,0 +1,691 @@
+{
+  "notices": {
+    "shelf/credits/hugeicons.txt": {
+      "licence": "MIT",
+      "source": "https://www.npmjs.com/package/@hugeicons/core-free-icons/v/4.5.1",
+      "sha256": "deeffb0e4125a8933cb50272d6de17d23126eee4491f2208dffeefecb2c9993a"
+    },
+    "shelf/vendor/7ovr/licences/7ovr.txt": {
+      "source": "https://7ovr.com/license",
+      "licence": "MIT-0",
+      "sha256": "da17553b12157468bba8ef7b5e83749ad873b2945b427bd603c2cad305230865",
+      "evidence": "Free registry charts-1 through charts-7. MIT-0 text from SPDX."
+    },
+    "shelf/vendor/7ovr/licences/shadcn.txt": {
+      "source": "https://raw.githubusercontent.com/shadcn-ui/ui/main/LICENSE.md",
+      "licence": "MIT",
+      "sha256": "1564074e13439397221ffd522e2e504d56561994a23d371aa5e3ad43e4f5423f",
+      "upstreamBlob": "fad4d887a681dd49233e5ed01ee2c7a1513089a0"
+    },
+    "shelf/vendor/ai-elements/licences/ai-elements.txt": {
+      "source": "https://raw.githubusercontent.com/vercel/ai-elements/main/LICENSE",
+      "licence": "Apache-2.0",
+      "sha256": "a2acbf68dc5c6373b1830893d09759f13d17bb53e67868510faae2f3aa4cced2",
+      "upstreamBlob": "6c16c29f41168411dbf6e3ba3a063ce789c27334"
+    },
+    "shelf/vendor/ai-elements/licences/shadcn.txt": {
+      "source": "https://raw.githubusercontent.com/shadcn-ui/ui/main/LICENSE.md",
+      "licence": "MIT",
+      "sha256": "1564074e13439397221ffd522e2e504d56561994a23d371aa5e3ad43e4f5423f",
+      "upstreamBlob": "fad4d887a681dd49233e5ed01ee2c7a1513089a0"
+    },
+    "shelf/vendor/arc/licences/arc.txt": {
+      "source": "https://raw.githubusercontent.com/kuratlielia/uiarc/main/LICENSE",
+      "licence": "MIT",
+      "sha256": "1b73a3fbab233cb995e6e9b6a63d302f91975c74c1629919c8e9820902820dde",
+      "upstreamBlob": "f7411b5598f8c39c39fb201e530930578d9b8e07"
+    },
+    "shelf/vendor/ballmac/licences/ballmac.txt": {
+      "source": "https://raw.githubusercontent.com/vamsiy78/ballmac-ui/main/LICENSE",
+      "licence": "MIT",
+      "sha256": "adaad32a206f70e5f0bb0861d1200dcb6130cc0d30b4ea62bbe3e390057656d7",
+      "upstreamBlob": "f1f4d454d762dba5ecbc45a07429122aea0324c3"
+    },
+    "shelf/vendor/ballmac/licences/shadcn.txt": {
+      "source": "https://raw.githubusercontent.com/shadcn-ui/ui/main/LICENSE.md",
+      "licence": "MIT",
+      "sha256": "1564074e13439397221ffd522e2e504d56561994a23d371aa5e3ad43e4f5423f",
+      "upstreamBlob": "fad4d887a681dd49233e5ed01ee2c7a1513089a0"
+    },
+    "shelf/vendor/bklit/licences/bklit.txt": {
+      "source": "https://raw.githubusercontent.com/bklit/bklit-ui/main/LICENSE",
+      "licence": "MIT",
+      "sha256": "16be6cbd42d38503150a67e508a94aacf5a216ec91074cac82513b0cb0bab259",
+      "upstreamBlob": "db9ad82da56f13e480873ac276fa66adaffbb5ed"
+    },
+    "shelf/vendor/bklit/licences/charts-patterns-LICENSE-visx-pattern.txt": {
+      "source": "https://raw.githubusercontent.com/airbnb/visx/master/LICENSE",
+      "licence": "MIT",
+      "sha256": "8c766533b7d4200b4dfb1a1afff396e3665460d21d7b4c34d059efcb5a332c84",
+      "upstreamBlob": "3ea864f49cbafba314e1ba9df9fae4acc242f2a8"
+    },
+    "shelf/vendor/bklit/licences/shadcn.txt": {
+      "source": "https://raw.githubusercontent.com/shadcn-ui/ui/main/LICENSE.md",
+      "licence": "MIT",
+      "sha256": "1564074e13439397221ffd522e2e504d56561994a23d371aa5e3ad43e4f5423f",
+      "upstreamBlob": "fad4d887a681dd49233e5ed01ee2c7a1513089a0"
+    },
+    "shelf/vendor/bollard/licences/bollard.txt": {
+      "source": "https://raw.githubusercontent.com/Tusharkhadde/Bollard-UI/main/LICENSE",
+      "licence": "MIT",
+      "sha256": "0326053f9b973746a205e6d3e743e9e6c68237f9de95f3d5d4027457903dc9da",
+      "upstreamBlob": "1a94fad3f32ecaf8a75defdc7c9ae24469d110c3"
+    },
+    "shelf/vendor/bollard/licences/shadcn.txt": {
+      "source": "https://raw.githubusercontent.com/shadcn-ui/ui/main/LICENSE.md",
+      "licence": "MIT",
+      "sha256": "1564074e13439397221ffd522e2e504d56561994a23d371aa5e3ad43e4f5423f",
+      "upstreamBlob": "fad4d887a681dd49233e5ed01ee2c7a1513089a0"
+    },
+    "shelf/vendor/caliper/licences/caliper.txt": {
+      "source": "https://raw.githubusercontent.com/sarmaasis/caliperui/master/LICENSE",
+      "licence": "MIT",
+      "sha256": "5bdadd778d56fda300d4a02e40d7a1a294d5a1c333699d8d7c21df65dfac03c2",
+      "upstreamBlob": "1e3907088a6dd1989b2239c8167997ca9f89e39c"
+    },
+    "shelf/vendor/calmui/licences/calmui.txt": {
+      "source": "https://raw.githubusercontent.com/akash3444/calmui/main/LICENSE",
+      "licence": "MIT",
+      "sha256": "c5dd554ac7a01261a53ecbc0f3de9eae22ebaeeedc8edac3b9f33b0463f366da",
+      "upstreamBlob": "0f65a9326fc321eb8ff44ee867d072a7fcd66154"
+    },
+    "shelf/vendor/calmui/licences/shadcn.txt": {
+      "source": "https://raw.githubusercontent.com/shadcn-ui/ui/main/LICENSE.md",
+      "licence": "MIT",
+      "sha256": "1564074e13439397221ffd522e2e504d56561994a23d371aa5e3ad43e4f5423f",
+      "upstreamBlob": "fad4d887a681dd49233e5ed01ee2c7a1513089a0"
+    },
+    "shelf/vendor/chartslibraryui/licences/chartslibraryui.txt": {
+      "source": "https://raw.githubusercontent.com/chartslibraryui/chartslibraryui/main/LICENSE",
+      "licence": "MIT",
+      "sha256": "ae44022db8999c70788d191c789c4b24e4c17a0c56ebfd6ad4afce8c220443f8",
+      "upstreamBlob": "d9d9e13fbabd3915ef57c7b4a46554c2536dfa48"
+    },
+    "shelf/vendor/cnippet-2/licences/cnippet.txt": {
+      "source": "https://raw.githubusercontent.com/cnippet-dev/ui-cnippet/main/LICENSE",
+      "licence": "MIT",
+      "sha256": "881ae99939e593a73b27afea97e5a80bf1241aa615984971244ae4e41d9e9305",
+      "upstreamBlob": "4679a4e28578fb0ca7e2bff28b3684a69e0776a5"
+    },
+    "shelf/vendor/cnippet-2/licences/shadcn.txt": {
+      "source": "https://raw.githubusercontent.com/shadcn-ui/ui/main/LICENSE.md",
+      "licence": "MIT",
+      "sha256": "1564074e13439397221ffd522e2e504d56561994a23d371aa5e3ad43e4f5423f",
+      "upstreamBlob": "fad4d887a681dd49233e5ed01ee2c7a1513089a0"
+    },
+    "shelf/vendor/cnippet/licences/cnippet.txt": {
+      "source": "https://raw.githubusercontent.com/cnippet-dev/ui-cnippet/main/LICENSE",
+      "licence": "MIT",
+      "sha256": "881ae99939e593a73b27afea97e5a80bf1241aa615984971244ae4e41d9e9305",
+      "upstreamBlob": "4679a4e28578fb0ca7e2bff28b3684a69e0776a5"
+    },
+    "shelf/vendor/cnippet/licences/shadcn.txt": {
+      "source": "https://raw.githubusercontent.com/shadcn-ui/ui/main/LICENSE.md",
+      "licence": "MIT",
+      "sha256": "1564074e13439397221ffd522e2e504d56561994a23d371aa5e3ad43e4f5423f",
+      "upstreamBlob": "fad4d887a681dd49233e5ed01ee2c7a1513089a0"
+    },
+    "shelf/vendor/coss/licences/coss.txt": {
+      "source": "https://raw.githubusercontent.com/cosscom/ui/main/LICENSE",
+      "licence": "MIT",
+      "sha256": "c5fd4e7b2b9cc46c144299257369d50ad025fda76e7d731928c7301810c02227",
+      "upstreamBlob": "26ada3d446b25fd81fbb23f593d748400c0a4ea5"
+    },
+    "shelf/vendor/coss/licences/shadcn.txt": {
+      "source": "https://raw.githubusercontent.com/shadcn-ui/ui/main/LICENSE.md",
+      "licence": "MIT",
+      "sha256": "1564074e13439397221ffd522e2e504d56561994a23d371aa5e3ad43e4f5423f",
+      "upstreamBlob": "fad4d887a681dd49233e5ed01ee2c7a1513089a0"
+    },
+    "shelf/vendor/creance/licences/creance.txt": {
+      "source": "https://creance.pages.dev",
+      "licence": "MIT",
+      "sha256": "51a0dc3926e4dbdfa547c33c71786365b602f265b4fe150b1ec190c47288e2ea",
+      "evidence": "Maker site confirms MIT. Original grant retained from shelf intake. Repository unavailable."
+    },
+    "shelf/vendor/dashral/licences/dashral.txt": {
+      "source": "https://raw.githubusercontent.com/hasral/dashral/main/LICENSE",
+      "licence": "MIT",
+      "sha256": "cbaf7325bb88d845a61edcda02372efe4bde7a6ca975eeb656233fcd2d0a64e1",
+      "upstreamBlob": "0ba00ff59495db466f136683c262b85e9bd341fe"
+    },
+    "shelf/vendor/dresscode-2/licences/dresscode.txt": {
+      "source": "https://raw.githubusercontent.com/LinMonkey/dresscode/main/LICENSE",
+      "licence": "MIT",
+      "sha256": "dfcc8e4fb1831f7c2c5fdcdc01be55822701030f19692b5cf29609e1fc4a8406",
+      "upstreamBlob": "96740e6bbb7a8c929886416be2b422cf9fcdaf89"
+    },
+    "shelf/vendor/dresscode-2/licences/shadcn.txt": {
+      "source": "https://raw.githubusercontent.com/shadcn-ui/ui/main/LICENSE.md",
+      "licence": "MIT",
+      "sha256": "1564074e13439397221ffd522e2e504d56561994a23d371aa5e3ad43e4f5423f",
+      "upstreamBlob": "fad4d887a681dd49233e5ed01ee2c7a1513089a0"
+    },
+    "shelf/vendor/dresscode/licences/dresscode.txt": {
+      "source": "https://raw.githubusercontent.com/LinMonkey/dresscode/main/LICENSE",
+      "licence": "MIT",
+      "sha256": "dfcc8e4fb1831f7c2c5fdcdc01be55822701030f19692b5cf29609e1fc4a8406",
+      "upstreamBlob": "96740e6bbb7a8c929886416be2b422cf9fcdaf89"
+    },
+    "shelf/vendor/dresscode/licences/shadcn.txt": {
+      "source": "https://raw.githubusercontent.com/shadcn-ui/ui/main/LICENSE.md",
+      "licence": "MIT",
+      "sha256": "1564074e13439397221ffd522e2e504d56561994a23d371aa5e3ad43e4f5423f",
+      "upstreamBlob": "fad4d887a681dd49233e5ed01ee2c7a1513089a0"
+    },
+    "shelf/vendor/drift-ui/licences/drift-ui.txt": {
+      "source": "https://raw.githubusercontent.com/drift-ui/ui/main/LICENSE",
+      "licence": "MIT",
+      "sha256": "b6c2d445b5757ebf76f274cdea59409c997e72492d745427ff01b73487b695c9",
+      "upstreamBlob": "c1bbc9d1a85702a092aae1ee8cb1eafa02ad9cfd"
+    },
+    "shelf/vendor/drift-ui/licences/shadcn.txt": {
+      "source": "https://raw.githubusercontent.com/shadcn-ui/ui/main/LICENSE.md",
+      "licence": "MIT",
+      "sha256": "1564074e13439397221ffd522e2e504d56561994a23d371aa5e3ad43e4f5423f",
+      "upstreamBlob": "fad4d887a681dd49233e5ed01ee2c7a1513089a0"
+    },
+    "shelf/vendor/elements/licences/elements.txt": {
+      "source": "https://raw.githubusercontent.com/crafter-station/elements/main/LICENSE",
+      "licence": "MIT",
+      "sha256": "e010eef83778a3408f26d873349e61a4a5e159a7a1ab6ae1b843fab3b8a9e7e3",
+      "upstreamBlob": "a60a5944b83688867862571366c1fb2c558661ec"
+    },
+    "shelf/vendor/elements/licences/shadcn.txt": {
+      "source": "https://raw.githubusercontent.com/shadcn-ui/ui/main/LICENSE.md",
+      "licence": "MIT",
+      "sha256": "1564074e13439397221ffd522e2e504d56561994a23d371aa5e3ad43e4f5423f",
+      "upstreamBlob": "fad4d887a681dd49233e5ed01ee2c7a1513089a0"
+    },
+    "shelf/vendor/esuiss/licences/esuiss.txt": {
+      "source": "https://raw.githubusercontent.com/e-suiss/ui/main/LICENSE",
+      "licence": "MIT",
+      "sha256": "e85fe2f3d60dc2a34d2caf6096438314b14620affe83a2693662d0fbd631e40f",
+      "upstreamBlob": "c273a855a24fecd807ef3a6d467d3c4de5c243aa"
+    },
+    "shelf/vendor/evilcharts/licences/evilcharts.txt": {
+      "source": "https://raw.githubusercontent.com/legions-developer/evilcharts/main/LICENSE",
+      "licence": "MIT",
+      "sha256": "7b6baf25f6caa0de061a2c99a47205d6651cdefc6e636910bc51bb3853ed056e",
+      "upstreamBlob": "49228a9586c40ffca3c8762ab569138b7d9637dd"
+    },
+    "shelf/vendor/evilcharts/licences/shadcn.txt": {
+      "source": "https://raw.githubusercontent.com/shadcn-ui/ui/main/LICENSE.md",
+      "licence": "MIT",
+      "sha256": "1564074e13439397221ffd522e2e504d56561994a23d371aa5e3ad43e4f5423f",
+      "upstreamBlob": "fad4d887a681dd49233e5ed01ee2c7a1513089a0"
+    },
+    "shelf/vendor/goodui/licences/goodui.txt": {
+      "source": "https://raw.githubusercontent.com/emrahsinekli/goodui/main/LICENSE",
+      "licence": "MIT",
+      "sha256": "c648b4696fae28250849e1fd58502413806790e90931b3dfd253ca460c70b826",
+      "upstreamBlob": "afe84cdbd25c5e1a321651c9bde676be91b45ff2"
+    },
+    "shelf/vendor/goodui/licences/shadcn.txt": {
+      "source": "https://raw.githubusercontent.com/shadcn-ui/ui/main/LICENSE.md",
+      "licence": "MIT",
+      "sha256": "1564074e13439397221ffd522e2e504d56561994a23d371aa5e3ad43e4f5423f",
+      "upstreamBlob": "fad4d887a681dd49233e5ed01ee2c7a1513089a0"
+    },
+    "shelf/vendor/hyperblur/licences/hyperblur.txt": {
+      "source": "https://raw.githubusercontent.com/Hyperblur/Hyperblur/main/LICENSE",
+      "licence": "MIT",
+      "sha256": "1ca1a45d0d06801e0b896d5f6a9d7f5ea33db27fb01605554d9cfcacddd5dff7",
+      "upstreamBlob": "c8cfa91f008a4438c3a7e24e811450fca7511654"
+    },
+    "shelf/vendor/karaui/licences/karaui.txt": {
+      "source": "https://raw.githubusercontent.com/kamisama-v0/Karaui/main/LICENSE",
+      "licence": "MIT",
+      "sha256": "b5ce038960d7f02ee0dfe03213b0e96dc2a3ce987b6a9c460d26b43d87c427f9",
+      "upstreamBlob": "3a5f39c2873a02935f19bb2db0e4b72554c15ed5"
+    },
+    "shelf/vendor/kibo-ui/licences/kibo-ui.txt": {
+      "source": "https://raw.githubusercontent.com/shadcnblocks/kibo/main/license.md",
+      "licence": "MIT",
+      "sha256": "1fe9198b595ddadef7e2d99e3e1698c036db61c81e91c7b42df90d59f563b2ba",
+      "upstreamBlob": "e01f0f824a42e798cf03032f6f0f1e0023ae7f12"
+    },
+    "shelf/vendor/kibo-ui/licences/shadcn.txt": {
+      "source": "https://raw.githubusercontent.com/shadcn-ui/ui/main/LICENSE.md",
+      "licence": "MIT",
+      "sha256": "1564074e13439397221ffd522e2e504d56561994a23d371aa5e3ad43e4f5423f",
+      "upstreamBlob": "fad4d887a681dd49233e5ed01ee2c7a1513089a0"
+    },
+    "shelf/vendor/kokonutui/licences/kokonutui.txt": {
+      "source": "https://raw.githubusercontent.com/kokonut-labs/kokonutui/main/LICENSE",
+      "licence": "MIT",
+      "sha256": "b2e018ad1fd564608cc1ee0c2ad675ce5202c8ed9f5f68e6d09e7b6bc881d5d2",
+      "upstreamBlob": "c5ec4f31444e458c6662d6fecd38c01b9afe42db"
+    },
+    "shelf/vendor/kokonutui/licences/shadcn.txt": {
+      "source": "https://raw.githubusercontent.com/shadcn-ui/ui/main/LICENSE.md",
+      "licence": "MIT",
+      "sha256": "1564074e13439397221ffd522e2e504d56561994a23d371aa5e3ad43e4f5423f",
+      "upstreamBlob": "fad4d887a681dd49233e5ed01ee2c7a1513089a0"
+    },
+    "shelf/vendor/magicui/licences/magicui.txt": {
+      "source": "https://raw.githubusercontent.com/magicuidesign/magicui/main/LICENSE.md",
+      "licence": "MIT",
+      "sha256": "0147b84235ed916b8b4e89c1f80655351c5afe7d211b629be61f553a227b34ba",
+      "upstreamBlob": "30efc351ba9c469535dc012930ba6ee30c23f957"
+    },
+    "shelf/vendor/magicui/licences/shadcn.txt": {
+      "source": "https://raw.githubusercontent.com/shadcn-ui/ui/main/LICENSE.md",
+      "licence": "MIT",
+      "sha256": "1564074e13439397221ffd522e2e504d56561994a23d371aa5e3ad43e4f5423f",
+      "upstreamBlob": "fad4d887a681dd49233e5ed01ee2c7a1513089a0"
+    },
+    "shelf/vendor/mekai-ui/licences/mekai-ui.txt": {
+      "source": "https://raw.githubusercontent.com/mekai-ui/mekai-ui/main/LICENSE",
+      "licence": "MIT",
+      "sha256": "dff0da14bc61c019520c72ac63c863208ca013aa7ca9b101eca05e7302b6d5cb",
+      "upstreamBlob": "ca97b9b83e6d7306bb35d69f1e52721954d3b624"
+    },
+    "shelf/vendor/minidev/licences/minidev.txt": {
+      "source": "https://raw.githubusercontent.com/amankaushik481/minidev-ui/main/LICENSE",
+      "licence": "MIT",
+      "sha256": "204f4277e81a949a429a0ae78c50cafc57a8ce2ebcfdcdd8103517c966fd3166",
+      "upstreamBlob": "9c8a1b9d4bd2da509b3d6a722b4107a3fc154646"
+    },
+    "shelf/vendor/minidev/licences/shadcn.txt": {
+      "source": "https://raw.githubusercontent.com/shadcn-ui/ui/main/LICENSE.md",
+      "licence": "MIT",
+      "sha256": "1564074e13439397221ffd522e2e504d56561994a23d371aa5e3ad43e4f5423f",
+      "upstreamBlob": "fad4d887a681dd49233e5ed01ee2c7a1513089a0"
+    },
+    "shelf/vendor/ndeko/licences/ndeko.txt": {
+      "source": "https://raw.githubusercontent.com/NdekoCode/ndekoui/main/LICENCE.md",
+      "licence": "MIT",
+      "sha256": "bf2e409f95a0cde2c44d05c6525c24b46a40a868a21750b13a312ebcaa290b96",
+      "upstreamBlob": "5580c6a24ffeb39d3163f213cce04a4f76733ea7",
+      "notice": "https://github.com/NdekoCode/ndekoui/blob/15daf6761c84e87ae4af3ed011d922b4e426bd43/THIRD_PARTY_NOTICES.md"
+    },
+    "shelf/vendor/newtui/licences/newtui.txt": {
+      "source": "https://raw.githubusercontent.com/wolfstar-project/newtui/main/LICENSE",
+      "licence": "Apache-2.0",
+      "sha256": "92570574dc651886069455d3ded8c5d931d44732d26f664f5ad031f04d3bf904",
+      "upstreamBlob": "96ac34be5b8bb4741a0776d6db5e512471a716cb",
+      "notice": "https://raw.githubusercontent.com/wolfstar-project/newtui/main/NOTICE"
+    },
+    "shelf/vendor/newtui/licences/shadcn.txt": {
+      "source": "https://raw.githubusercontent.com/shadcn-ui/ui/main/LICENSE.md",
+      "licence": "MIT",
+      "sha256": "1564074e13439397221ffd522e2e504d56561994a23d371aa5e3ad43e4f5423f",
+      "upstreamBlob": "fad4d887a681dd49233e5ed01ee2c7a1513089a0"
+    },
+    "shelf/vendor/ombak/licences/ombak.txt": {
+      "source": "https://raw.githubusercontent.com/arishrdi/ombak-ui/main/LICENSE",
+      "licence": "MIT",
+      "sha256": "e1a8c621f51da67bcbcc0aba3a21efeb226277e645ccd06f2b7bc5469401ff60",
+      "upstreamBlob": "671cac3c3a137a5ebe1b027879e8930391aa18eb"
+    },
+    "shelf/vendor/ombak/licences/shadcn.txt": {
+      "source": "https://raw.githubusercontent.com/shadcn-ui/ui/main/LICENSE.md",
+      "licence": "MIT",
+      "sha256": "1564074e13439397221ffd522e2e504d56561994a23d371aa5e3ad43e4f5423f",
+      "upstreamBlob": "fad4d887a681dd49233e5ed01ee2c7a1513089a0"
+    },
+    "shelf/vendor/organui/licences/organui.txt": {
+      "source": "https://raw.githubusercontent.com/organui/organui/master/LICENSE",
+      "licence": "MIT",
+      "sha256": "46e98dd0037b8e707769c95187747742f66f191a21010759c74e9a1d8218b46a",
+      "upstreamBlob": "2cc6ce8a86a996ad4da5bb78304f4062adb0d32d"
+    },
+    "shelf/vendor/organui/licences/shadcn.txt": {
+      "source": "https://raw.githubusercontent.com/shadcn-ui/ui/main/LICENSE.md",
+      "licence": "MIT",
+      "sha256": "1564074e13439397221ffd522e2e504d56561994a23d371aa5e3ad43e4f5423f",
+      "upstreamBlob": "fad4d887a681dd49233e5ed01ee2c7a1513089a0"
+    },
+    "shelf/vendor/panelo/licences/panelo.txt": {
+      "source": "https://raw.githubusercontent.com/raycanvas-ai/paneloui/main/LICENSE",
+      "licence": "MIT",
+      "sha256": "7e2cff3c8c49c4ab44620a0adbf7eaf17b78a717093cc618a18481177f75cd4a",
+      "upstreamBlob": "810233b9487ee099f39ac852c281479d6d934cc1"
+    },
+    "shelf/vendor/pixikit/licences/pixikit.txt": {
+      "source": "https://raw.githubusercontent.com/pixikit/pixikit-react/main/LICENSE",
+      "licence": "MIT",
+      "sha256": "1f043a88878fcebe6930eb5f62953d5f6156a978bbc9381c769edc74ebbb3efd",
+      "upstreamBlob": "531507bc9e1f15595ed7d11c70634076f7a2b520"
+    },
+    "shelf/vendor/pixikit/licences/shadcn.txt": {
+      "source": "https://raw.githubusercontent.com/shadcn-ui/ui/main/LICENSE.md",
+      "licence": "MIT",
+      "sha256": "1564074e13439397221ffd522e2e504d56561994a23d371aa5e3ad43e4f5423f",
+      "upstreamBlob": "fad4d887a681dd49233e5ed01ee2c7a1513089a0"
+    },
+    "shelf/vendor/prompt-kit/licences/prompt-kit.txt": {
+      "source": "https://raw.githubusercontent.com/ibelick/prompt-kit/main/LICENCE.md",
+      "licence": "MIT",
+      "sha256": "0d87bada1c666f37016cce9215369bc422be009611f4cca57c2c2f4d659b4fa9",
+      "upstreamBlob": "ad07c97d26abdb91e2944fb7046f669113d8f6b0"
+    },
+    "shelf/vendor/prompt-kit/licences/shadcn.txt": {
+      "source": "https://raw.githubusercontent.com/shadcn-ui/ui/main/LICENSE.md",
+      "licence": "MIT",
+      "sha256": "1564074e13439397221ffd522e2e504d56561994a23d371aa5e3ad43e4f5423f",
+      "upstreamBlob": "fad4d887a681dd49233e5ed01ee2c7a1513089a0"
+    },
+    "shelf/vendor/reui/licences/reui.txt": {
+      "source": "https://raw.githubusercontent.com/keenthemes/reui/main/LICENSE.md",
+      "licence": "MIT",
+      "sha256": "09592ffefa6512b68dd7aa9031bc50d5d39cfcc9da08288f5eb1f9d236baca66",
+      "upstreamBlob": "f1d9c5be8d711b8ea964f8fb400c6cd4b3675e5f"
+    },
+    "shelf/vendor/reui/licences/shadcn.txt": {
+      "source": "https://raw.githubusercontent.com/shadcn-ui/ui/main/LICENSE.md",
+      "licence": "MIT",
+      "sha256": "1564074e13439397221ffd522e2e504d56561994a23d371aa5e3ad43e4f5423f",
+      "upstreamBlob": "fad4d887a681dd49233e5ed01ee2c7a1513089a0"
+    },
+    "shelf/vendor/shadcn-ui/licences/shadcn-ui.txt": {
+      "source": "https://raw.githubusercontent.com/shadcn-ui/ui/main/LICENSE.md",
+      "licence": "MIT",
+      "sha256": "1564074e13439397221ffd522e2e504d56561994a23d371aa5e3ad43e4f5423f",
+      "upstreamBlob": "fad4d887a681dd49233e5ed01ee2c7a1513089a0"
+    },
+    "shelf/vendor/shadcn-ui/licences/shadcn.txt": {
+      "source": "https://raw.githubusercontent.com/shadcn-ui/ui/main/LICENSE.md",
+      "licence": "MIT",
+      "sha256": "1564074e13439397221ffd522e2e504d56561994a23d371aa5e3ad43e4f5423f",
+      "upstreamBlob": "fad4d887a681dd49233e5ed01ee2c7a1513089a0"
+    },
+    "shelf/vendor/spimi/licences/spimi.txt": {
+      "source": "https://raw.githubusercontent.com/spimi1/spimi-ui/main/LICENSE",
+      "licence": "MIT",
+      "sha256": "c1ecc25d3d1d5e2acdb58838ec4395d82b8fe602da4b54028e8b6ca61ce2fb8d",
+      "upstreamBlob": "400bdd793a4bd498f64ace11d39bf337564b5901"
+    },
+    "shelf/vendor/ssych/licences/shadcn.txt": {
+      "source": "https://raw.githubusercontent.com/shadcn-ui/ui/main/LICENSE.md",
+      "licence": "MIT",
+      "sha256": "1564074e13439397221ffd522e2e504d56561994a23d371aa5e3ad43e4f5423f",
+      "upstreamBlob": "fad4d887a681dd49233e5ed01ee2c7a1513089a0"
+    },
+    "shelf/vendor/ssych/licences/ssych.txt": {
+      "source": "https://raw.githubusercontent.com/savvasicevs/ssych-ui/main/LICENSE",
+      "licence": "MIT",
+      "sha256": "1334e7456ac932d679a06eef32419cc7dabc86b22165d6060c322d16c2a3d6d7",
+      "upstreamBlob": "9aeb1715aca45db8d4ae759036e4b5dc9ed93498"
+    },
+    "shelf/vendor/themesdev/licences/shadcn.txt": {
+      "source": "https://raw.githubusercontent.com/shadcn-ui/ui/main/LICENSE.md",
+      "licence": "MIT",
+      "sha256": "1564074e13439397221ffd522e2e504d56561994a23d371aa5e3ad43e4f5423f",
+      "upstreamBlob": "fad4d887a681dd49233e5ed01ee2c7a1513089a0"
+    },
+    "shelf/vendor/themesdev/licences/themesdev.txt": {
+      "source": "https://raw.githubusercontent.com/themesdev/ui/main/LICENSE",
+      "licence": "MIT",
+      "sha256": "0c116ce01c9048424fdfbed939e63190cf35ed19e3177725135e7926a95b1c9d",
+      "upstreamBlob": "85fb18e3c131f35ffdc58ea6101b5c1b90fa9cb8"
+    },
+    "shelf/vendor/vip-ui/licences/vip-ui.txt": {
+      "source": "https://raw.githubusercontent.com/thevipinmishra/vip-ui/main/LICENSE",
+      "licence": "MIT",
+      "sha256": "0f59b2eddcab68c5930adc082ce35f1dcacbfd8f446ccd2ba9e78ee84bcfc9eb",
+      "upstreamBlob": "3030dee5e199d49123370d9ea7fd0d82463e90bd"
+    },
+    "shelf/vendor/watermelon/licences/shadcn.txt": {
+      "source": "https://raw.githubusercontent.com/shadcn-ui/ui/main/LICENSE.md",
+      "licence": "MIT",
+      "sha256": "1564074e13439397221ffd522e2e504d56561994a23d371aa5e3ad43e4f5423f",
+      "upstreamBlob": "fad4d887a681dd49233e5ed01ee2c7a1513089a0"
+    },
+    "shelf/vendor/watermelon/licences/watermelon.txt": {
+      "source": "https://raw.githubusercontent.com/WatermelonCorp/watermelon-platform/main/LICENSE",
+      "licence": "MIT",
+      "sha256": "53acf7b74b1e84b858c3340dbc2bcb809491eea857986132873041166ffcdfe0",
+      "upstreamBlob": "c76bf56983389c53194eecc9d088ac8de34debe1"
+    }
+  },
+  "files": {
+    "chat/web/File.tsx": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "docs/web/ToolFrame.tsx": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui-kit/siso.js": [
+      "shelf/credits/hugeicons.txt"
+    ],
+    "ui/css/arc.css": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/arc/calendar/calendar.module.css": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/arc/calendar/calendar.tsx": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/arc/combobox/combobox.module.css": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/arc/combobox/combobox.tsx": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/arc/date-picker/date-picker.module.css": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/arc/date-picker/date-picker.tsx": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/arc/date-range-picker/date-range-picker.module.css": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/arc/date-range-picker/date-range-picker.tsx": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/arc/lib/messages.ts": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/arc/lib/use-today.ts": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/arc/money-input/amount-edit.ts": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/arc/money-input/money-input.module.css": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/arc/money-input/money-input.tsx": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/arc/money-input/use-before-input.ts": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/arc/number-field/number-field.module.css": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/arc/number-field/number-field.tsx": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/arc/pagination/pagination.module.css": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/arc/pagination/pagination.tsx": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/arc/segmented-control/segmented-control.module.css": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/arc/segmented-control/segmented-control.tsx": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/arc/text-shimmer/text-shimmer.module.css": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/arc/text-shimmer/text-shimmer.tsx": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/arc/toast-stack/queue.tsx": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/arc/toast-stack/toast-stack.module.css": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/arc/toast-stack/toast-stack.tsx": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/bottom-sheet/bottom-sheet.css": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/bottom-sheet/bottom-sheet.tsx": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/button/button.tsx": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/chat-thread/chat-thread.css": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/chat-thread/chat-thread.tsx": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/command/arc.tsx": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/command/command.module.css": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/command/use-palette.ts": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/data-table/data-table.css": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/data-table/data-table.tsx": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/date/date-box.tsx": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/date/date.tsx": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/drawer/drawer.css": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/drawer/drawer.tsx": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/hover-card/hover-card.css": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/hover-card/hover-card.tsx": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/library/charts/blocks/shape-bars.tsx": [
+      "shelf/vendor/evilcharts/licences/evilcharts.txt"
+    ],
+    "ui/src/library/charts/charts/area-chart.tsx": [
+      "shelf/vendor/evilcharts/licences/evilcharts.txt"
+    ],
+    "ui/src/library/charts/charts/bar-chart.tsx": [
+      "shelf/vendor/evilcharts/licences/evilcharts.txt"
+    ],
+    "ui/src/library/charts/charts/composed-chart.tsx": [
+      "shelf/vendor/evilcharts/licences/evilcharts.txt"
+    ],
+    "ui/src/library/charts/charts/line-chart.tsx": [
+      "shelf/vendor/evilcharts/licences/evilcharts.txt"
+    ],
+    "ui/src/library/charts/charts/pie-chart.tsx": [
+      "shelf/vendor/evilcharts/licences/evilcharts.txt"
+    ],
+    "ui/src/library/charts/charts/radar-chart.tsx": [
+      "shelf/vendor/evilcharts/licences/evilcharts.txt"
+    ],
+    "ui/src/library/charts/charts/radial-chart.tsx": [
+      "shelf/vendor/evilcharts/licences/evilcharts.txt"
+    ],
+    "ui/src/library/charts/charts/sankey-chart.tsx": [
+      "shelf/vendor/evilcharts/licences/evilcharts.txt"
+    ],
+    "ui/src/library/charts/ui/background.tsx": [
+      "shelf/vendor/evilcharts/licences/evilcharts.txt"
+    ],
+    "ui/src/library/charts/ui/brush.tsx": [
+      "shelf/vendor/evilcharts/licences/evilcharts.txt"
+    ],
+    "ui/src/library/charts/ui/chart.tsx": [
+      "shelf/vendor/evilcharts/licences/evilcharts.txt"
+    ],
+    "ui/src/library/charts/ui/dot.tsx": [
+      "shelf/vendor/evilcharts/licences/evilcharts.txt"
+    ],
+    "ui/src/library/charts/ui/legend.tsx": [
+      "shelf/vendor/evilcharts/licences/evilcharts.txt"
+    ],
+    "ui/src/library/charts/ui/tooltip.tsx": [
+      "shelf/vendor/evilcharts/licences/evilcharts.txt"
+    ],
+    "ui/src/menu/menu.css": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/money/money.tsx": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/motion.ts": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/notification-bell/notification-bell.css": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/notification-bell/notification-bell.tsx": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/quantity/quantity.tsx": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/save-bar/save-bar.css": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/save-bar/save-bar.tsx": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/search-select/search-select.tsx": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/segmented-control/segmented-control.tsx": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/skeleton/shapes.tsx": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/skeleton/skeleton.css": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/state-notice/state-notice.tsx": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/switch/switch.tsx": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/tabs/tabs.css": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/tabs/tabs.tsx": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/timeline/timeline.css": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/timeline/timeline.tsx": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/toast/toast.tsx": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/toolbar/toolbar.tsx": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/tooltip/tooltip.css": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ],
+    "ui/src/touch/answer.ts": [
+      "shelf/vendor/arc/licences/arc.txt"
+    ]
+  }
+}

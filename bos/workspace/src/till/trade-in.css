@@ -1,0 +1,18 @@
+/* origin: siso build. What was handed in, on an order and in the till's settings. */
+@layer app {
+  .ws-trin { display: grid; gap: 10px; justify-items: start; margin-block-start: 18px; } .ws-trin h3 { margin: 0; font-size: var(--sys-text-sm); font-weight: var(--sys-weight-display); color: var(--sys-ink-muted); }
+  .ws-trin ul { display: grid; gap: 14px; inline-size: 100%; margin: 0; padding: 0; list-style: none; } .ws-trin li { display: grid; gap: 6px; }
+  .ws-trin li > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; } .ws-trin li > div:empty { display: none; } .ws-trin li b { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; } .ws-trin li strong { font-variant-numeric: tabular-nums; }
+  .ws-trin li small { color: var(--sys-ink-muted); overflow-wrap: anywhere; } .ws-trin li[data-off] :is(b, strong) { color: var(--sys-ink-muted); text-decoration: line-through; }
+  .ws-trin li form { display: grid; gap: 10px; } .ws-trin li form > div:last-child { display: flex; flex-wrap: wrap; gap: 8px; }
+  :is(.ws-trin, .ws-trin-form, .ws-trin-list) [role='alert'] { margin: 0; color: var(--sys-crit-ink); font-size: var(--sys-text-sm); }
+  .ws-trin li > div:has(> button) { align-items: center; } .ws-trin li form input { min-block-size: 44px; }
+  .ws-trin-fields { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: end; } .ws-trin-fields:has(> .ws-trin-worth) { grid-template-columns: minmax(0, 1fr); } .ws-trin-worth { margin: 0; color: var(--sys-ink-muted); }
+  .ws-trin-left { display: grid; gap: 6px; padding-block-start: 14px; border-block-start: 1px solid var(--sys-line); font-variant-numeric: tabular-nums; } .ws-trin-left p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; margin: 0; } .ws-trin-left :is(span, s) { color: var(--sys-ink-muted); } .ws-trin-left span { flex: 1; } .ws-trin-left strong[data-over] { color: var(--sys-crit-ink); }
+  .ws-trin-list:is(.ws-till-page[data-setup] *) > h2 { display: block; } .ws-trin-list:is(.ws-till-page[data-setup] *) > h2 > small { display: block; margin-block-start: 4px; }
+  .ws-trin-list ul { display: grid; gap: 10px; margin: 12px 0 18px; padding: 0; list-style: none; } .ws-trin-list form { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto auto; align-items: end; gap: 10px 12px; max-inline-size: 640px; } .ws-trin-list form > [role='alert'] { grid-column: 1 / -1; } .ws-trin-list form[data-off] input { color: var(--sys-ink-muted); }
+  .ws-trin-list form > button { min-block-size: 44px; } .ws-trin-on { display: flex; align-items: center; min-block-size: 44px; }
+  /* The first row says what the columns are; the others keep their labels for whoever hears the page. */
+  .ws-trin-list li + li :is(.ws-pos-field > label, label.ws-pos-field > span) { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  @media (max-width: 560px) { .ws-trin-list form { grid-template-columns: minmax(0, 1fr) minmax(0, 6.5rem) auto; } .ws-trin-list > form { grid-template-columns: minmax(0, 1fr) minmax(0, 6.5rem); } .ws-trin-list form > button[type='submit'] { grid-column: 1 / -1; } }
+}

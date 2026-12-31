@@ -1,0 +1,1 @@
+{"on":"2026-12-27","what":"Format local 0-prefixed phone numbers without a leading plus","why":"Vietnamese numbers like 0901234501 displayed as +090 123 4501 in ChatOrder","seal":"0593a2edf5006a1c","repair":"b1fc71d5cdc5b78c","base":"b1fc71d5cdc5b78c","was":{"phones.ts":"3e1d4b8869475744124ad010144dfcc493ab76c225a833702e578162768fa094"}}

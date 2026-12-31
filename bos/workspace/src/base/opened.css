@@ -1,0 +1,24 @@
+/* origin: siso build. */
+@layer app {
+  .ws-main:has(> .ws-opened) > * { grid-area: 1 / 1; } .ws-main:has(> .ws-opened) > :not(.ws-opened) { visibility: hidden; }
+  .ws-opened { position: relative; z-index: 1; box-sizing: border-box; min-inline-size: 0; overflow: auto; overscroll-behavior: contain; padding: 16px var(--pad) 72px; border-block-start: var(--notch-clear) solid transparent; background: var(--sys-canvas); outline: 0; animation: ws-page 220ms var(--sys-ease-out) backwards; }
+  .ws-opened-col { box-sizing: border-box; inline-size: 100%; max-inline-size: 880px; } .ws-opened[data-wide] > .ws-opened-col { max-inline-size: 1320px; }
+  .ws-opened-back { display: flex; align-items: center; gap: 7px; min-block-size: 32px; margin-block-end: 10px; padding: 0; border: 0; background: none; color: var(--sys-ink-muted); font: var(--sys-weight-strong) var(--sys-text-sm)/1 var(--sys-font-body); cursor: pointer; } .ws-opened-back:hover { color: var(--sys-ink); } .ws-opened-back svg { inline-size: 16px; }
+  .ws .ws-opened:focus-visible { outline: 0; }
+  .ws-opened .ws-opened-in { padding: 0; overflow: visible; }
+  /* a paper on a whole page: its name or its sum is the big thing, what is seldom needed is a list of lines, and the foot is as wide as the rest */
+  .ws-opened .ds-paper { gap: 22px; } .ws-opened .ds-paper-head { gap: 6px; } .ws-opened .ds-paper-name { font: var(--sys-weight-display) var(--sys-text-3xl)/1.2 var(--sys-font-display); letter-spacing: -.02em; } .ws-opened :is(.ds-paper-facts, .ds-paper-note) { font-size: var(--sys-text-md); }
+  .ws-opened .ds-paper-name > :is(small, [data-slot]) { letter-spacing: 0; }
+  .ws-opened .ds-lines > li { padding-block: 13px; } .ws-opened .ds-lines > li:first-child { padding-top: 13px; } .ws-opened .ds-facts { gap: 9px; font-size: var(--sys-text-md); } .ws-opened .ds-facts > div { grid-template-columns: 140px minmax(0, 1fr); }
+  .ws-opened .ds-folds { border: 0; border-block: 1px solid var(--sys-line); border-radius: 0; background: none; box-shadow: none; } .ws-opened .ds-folds > .ds-fold > summary { min-height: 52px; padding-inline: 0; font-size: var(--sys-text-md); font-weight: var(--sys-weight-display); } .ws-opened .ds-folds > .ds-fold > div { padding: 2px 0 20px 22px; max-inline-size: 620px; }
+  .ws-opened :is(select, [data-slot="select-trigger"]) { max-inline-size: 320px; }
+  @media (min-width: 768px) { .ws-opened .dw-body.dw-body .ds-foot[data-stick] { margin: 18px 0 0; padding: 12px 0; border: 0; background: var(--sys-canvas); } .ws-opened:has(.ds-foot[data-stick]) { padding-block-end: 12px; } }
+  @media (max-width: 860px) { .ws-opened { padding: 12px 18px 88px; } }
+  /* on a phone the buttons of a page stand at its foot, right on the places, also when the page is short */
+  @media (max-width: 767.98px) {
+    .ws-opened:has(.ds-foot[data-stick]) { display: flex; flex-direction: column; padding-block-end: 0; }
+    .ws-opened:has(.ds-foot[data-stick]) > .ws-opened-col, .ws-opened:has(.ds-foot[data-stick]) .ws-opened-in { display: flex; flex: 1 0 auto; flex-direction: column; }
+    .ws-opened .dw-body.dw-body .ds-foot[data-stick] { margin-inline: -18px; padding-inline: 18px; background: var(--sys-canvas); }
+  }
+  @media (max-width: 520px) { .ws-opened-back { display: none; } }
+}

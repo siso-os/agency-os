@@ -1,0 +1,11 @@
+@layer app {
+  .ws-back-in { box-sizing: border-box; inline-size: 100%; block-size: 100%; max-inline-size: none; max-block-size: none; margin: 0; padding: 24px; border: 0; background: var(--sys-surface); color: var(--sys-ink); overflow: auto; }
+  .ws-back-in[open] { display: grid; place-items: center; }
+  .ws-back-in::backdrop { background: var(--sys-surface); }
+  .ws-back-in > section { display: grid; justify-items: center; gap: 12px; inline-size: min(360px, 100%); text-align: center; }
+  .ws-back-in h2 { font-size: var(--sys-text-3xl); line-height: 1.15; font-weight: var(--sys-weight-display); margin: 6px 0 0; }
+  .ws-back-in p { margin: 0; color: var(--sys-ink-muted); text-wrap: pretty; }
+  .ws-back-in > section > div { display: grid; gap: 10px; margin-block-start: 8px; }
+  .ws-back-in > section > small { margin-block-start: 20px; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); text-wrap: balance; }
+  .ws-back-in [role='alert'] { color: var(--sys-crit-ink, var(--sys-crit)); }
+}

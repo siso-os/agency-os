@@ -1,0 +1,20 @@
+/* origin: kit build. One document in a drawer (./paper.tsx) on the --sys roles. */
+@layer kit {
+  .ds-paper { display: flex; min-width: 0; flex-direction: column; gap: 16px; }
+  .ds-paper-head { display: grid; gap: 2px; min-width: 0; }
+  .ds-paper-name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; color: var(--sys-ink); font-size: var(--sys-text-lg); font-weight: var(--sys-weight-strong); overflow-wrap: anywhere; }
+  .ds-paper-facts { display: flex; flex-wrap: wrap; align-items: center; margin: 0 0 0 -14px; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); overflow-wrap: anywhere; clip-path: inset(-6px -6px -6px 12px); }
+  /* every fact brings its dot along; the one that begins a line loses it, on whichever line that is */
+  .ds-paper-facts > * { position: relative; padding-inline-start: 14px; } .ds-paper-facts > *::before { position: absolute; inset-inline-start: 5px; content: '·'; }
+  .ds-paper-note { margin: 0; font-size: var(--sys-text-sm); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .ds-lines { display: grid; margin: 0; padding: 0; list-style: none; }
+  .ds-lines > li { display: grid; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--sys-line-faint); }
+  .ds-lines > li:first-child { padding-top: 0; }
+  .ds-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 2px 12px; font-size: var(--sys-text-md); line-height: 1.4; }
+  .ds-line > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+  .ds-line small { display: block; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); font-variant-numeric: tabular-nums; }
+  .ds-facts { display: grid; gap: 4px; margin: 0; font-size: var(--sys-text-sm); }
+  .ds-facts > div { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 0 12px; }
+  .ds-facts dt { color: var(--sys-ink-muted); }
+  .ds-facts dd { margin: 0; overflow-wrap: anywhere; }
+}

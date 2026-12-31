@@ -1,0 +1,173 @@
+{
+ "from": "2026-11-01",
+ "to": "2026-11-15",
+ "client": "Maple Street",
+ "by": "model",
+ "time_zone": "Europe/London",
+ "days": [
+  {
+   "day": "2026-11-12",
+   "client": "Maple Street",
+   "billed": false,
+   "currency": "USD",
+   "tokens_in": "300000",
+   "tokens_out": "86000",
+   "tokens_cache_read": "3010000",
+   "tokens_cache_write": "220000",
+   "requests": "235",
+   "value_minor": "1990",
+   "models": [
+    {
+     "provider": "anthropic",
+     "model": "claude-opus-5-5",
+     "tokens_in": "210000",
+     "tokens_out": "64000",
+     "tokens_cache_read": "2400000",
+     "tokens_cache_write": "180000",
+     "requests": "140",
+     "value_minor": "1850"
+    },
+    {
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "tokens_in": "90000",
+     "tokens_out": "22000",
+     "tokens_cache_read": "610000",
+     "tokens_cache_write": "40000",
+     "requests": "95",
+     "value_minor": "140"
+    }
+   ]
+  },
+  {
+   "day": "2026-11-13",
+   "client": "Maple Street",
+   "billed": false,
+   "currency": "USD",
+   "tokens_in": "380000",
+   "tokens_out": "111000",
+   "tokens_cache_read": "3900000",
+   "tokens_cache_write": "272000",
+   "requests": "291",
+   "value_minor": "2475",
+   "models": [
+    {
+     "provider": "anthropic",
+     "model": "claude-opus-5-5",
+     "tokens_in": "260000",
+     "tokens_out": "81000",
+     "tokens_cache_read": "3100000",
+     "tokens_cache_write": "220000",
+     "requests": "171",
+     "value_minor": "2290"
+    },
+    {
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "tokens_in": "120000",
+     "tokens_out": "30000",
+     "tokens_cache_read": "800000",
+     "tokens_cache_write": "52000",
+     "requests": "120",
+     "value_minor": "185"
+    }
+   ]
+  },
+  {
+   "day": "2026-11-13",
+   "client": "Maple Street",
+   "billed": true,
+   "currency": "USD",
+   "tokens_in": "40000",
+   "tokens_out": "9000",
+   "tokens_cache_read": "0",
+   "tokens_cache_write": "0",
+   "requests": "30",
+   "value_minor": "113",
+   "models": [
+    {
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "tokens_in": "40000",
+     "tokens_out": "9000",
+     "tokens_cache_read": "0",
+     "tokens_cache_write": "0",
+     "requests": "30",
+     "value_minor": "113"
+    }
+   ]
+  },
+  {
+   "day": "2026-11-14",
+   "client": "Maple Street",
+   "billed": false,
+   "currency": "USD",
+   "tokens_in": "180000",
+   "tokens_out": "52000",
+   "tokens_cache_read": "2000000",
+   "tokens_cache_write": "150000",
+   "requests": "110",
+   "value_minor": "1580",
+   "models": [
+    {
+     "provider": "anthropic",
+     "model": "claude-opus-5-5",
+     "tokens_in": "180000",
+     "tokens_out": "52000",
+     "tokens_cache_read": "2000000",
+     "tokens_cache_write": "150000",
+     "requests": "110",
+     "value_minor": "1580"
+    }
+   ]
+  },
+  {
+   "day": "2026-11-14",
+   "client": "Maple Street",
+   "billed": true,
+   "currency": "EUR",
+   "tokens_in": "12000",
+   "tokens_out": "3000",
+   "tokens_cache_read": "0",
+   "tokens_cache_write": "0",
+   "requests": "8",
+   "value_minor": "40",
+   "models": [
+    {
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "tokens_in": "12000",
+     "tokens_out": "3000",
+     "tokens_cache_read": "0",
+     "tokens_cache_write": "0",
+     "requests": "8",
+     "value_minor": "40"
+    }
+   ]
+  },
+  {
+   "day": "2026-11-14",
+   "client": "Another client",
+   "billed": false,
+   "currency": "USD",
+   "tokens_in": "999999",
+   "tokens_out": "999999",
+   "tokens_cache_read": "0",
+   "tokens_cache_write": "0",
+   "requests": "9",
+   "value_minor": "99999",
+   "models": [
+    {
+     "provider": "anthropic",
+     "model": "claude-opus-5-5",
+     "tokens_in": "999999",
+     "tokens_out": "999999",
+     "tokens_cache_read": "0",
+     "tokens_cache_write": "0",
+     "requests": "9",
+     "value_minor": "99999"
+    }
+   ]
+  }
+ ]
+}

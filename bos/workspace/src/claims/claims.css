@@ -1,0 +1,16 @@
+/* origin: siso build. Sale claims: one figure, a list, and a claim with its photos. */
+@layer app {
+  .cl-bar { display: flex; margin-block-end: var(--sys-space-3); }
+  .cl-sum { font-weight: var(--sys-weight-display); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .cl-form { display: grid; gap: var(--sys-space-4); min-inline-size: 0; max-inline-size: 36rem; } .cl-form > * { min-inline-size: 0; }
+  .cl-one .cl-form > button { justify-self: start; } :is(.cl-form, .cl-acts, .cl-photos) button { min-block-size: var(--sys-control-lg); }
+  .cl-photos { display: grid; gap: var(--sys-space-1); justify-items: start; } .cl-photos b { font-size: var(--sys-text-sm); font-weight: var(--sys-weight-display); } .cl-photos p { margin: 0; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+  .cl-photos ul { display: flex; flex-wrap: wrap; gap: var(--sys-space-2); margin: var(--sys-space-2) 0; padding: 0; list-style: none; } .cl-photos li { position: relative; } .cl-photos img { display: block; inline-size: 7rem; block-size: 7rem; border-radius: var(--sys-radius-field); object-fit: cover; }
+  .cl-photos li button { position: absolute; inset-block-start: 0; inset-inline-end: 0; display: grid; place-items: center; inline-size: var(--sys-control-lg); padding: 0; border: 0; background: none; cursor: pointer; }
+  .cl-photos li button svg { box-sizing: border-box; inline-size: 1.625rem; block-size: 1.625rem; padding: .3rem; border-radius: 50%; background: var(--sys-surface); color: var(--sys-ink); }
+  .cl-photos li button:focus-visible { outline: medium solid var(--sys-focus); outline-offset: -.25rem; }
+  .cl-one { display: grid; gap: var(--sys-space-6); max-inline-size: 40rem; } .cl-one header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sys-space-2) var(--sys-space-4); } .cl-one header strong { font: var(--sys-weight-display) var(--sys-text-3xl)/1.1 var(--sys-font-display); font-variant-numeric: tabular-nums; }
+  .cl-one dl { display: grid; margin: 0; } .cl-one dl > div { display: grid; grid-template-columns: minmax(7rem, 34%) minmax(0, 1fr); gap: var(--sys-space-3); padding-block: var(--sys-space-3); border-block-end: thin solid var(--sys-line); } .cl-one dt { color: var(--sys-ink-muted); } .cl-one dd { margin: 0; overflow-wrap: anywhere; }
+  .cl-said { display: grid; gap: var(--sys-space-2); margin: 0; padding: 0; list-style: none; color: var(--sys-ink-muted); } .cl-said:empty { display: none; } .cl-share { display: inline-flex; align-items: center; min-block-size: var(--sys-control-lg); color: var(--sys-action-ink); font-weight: var(--sys-weight-display); } .cl-acts { display: flex; flex-wrap: wrap; gap: var(--sys-space-2); }
+  .cl-form input:not([type='file'], [type='radio'], [role='combobox']) { min-block-size: var(--sys-control-lg); }
+}

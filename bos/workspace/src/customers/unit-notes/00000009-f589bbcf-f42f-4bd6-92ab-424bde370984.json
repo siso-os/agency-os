@@ -1,0 +1,1 @@
+{"on":"2026-12-27","what":"Wire CountryPack address tidying into typed customer address fields","why":"Keep local address formatting optional through the country pack","seal":"61b4607747b0c525","base":"7a70a90e204b0d9d","was":{"profile.tsx":"42fda7bac58aa0bf956ea6f41a3390db12171caad52d5c9bccd320fe61e78594"}}

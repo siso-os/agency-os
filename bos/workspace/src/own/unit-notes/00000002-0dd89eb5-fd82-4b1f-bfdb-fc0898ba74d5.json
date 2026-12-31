@@ -1,0 +1,1 @@
+{"on":"2026-12-27","what":"Preserve core module metadata on same-id own overrides and keep replaced ground/aside pages reachable","why":"Client page swaps in own/ should not drop core wiring or break internal links","seal":"3e8d9cfb5bb07937","base":"c0929ae4a3cc0393","was":{"block.ts":"c759cd3cd1b3085a780051ef5ec52872d20761f0c8e1c89dbf36d870f7957630"}}

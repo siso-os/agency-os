@@ -1,0 +1,80 @@
+/* origin: siso build. What the light does to more than one part (the tokens are tokens/default.css, "Material"). One file, in
+   layer kit, so any part or page can still say otherwise. A part's own drawing stays in its own folder. */
+@layer kit {
+  /* What lies over the page is nearer the light. By day it is as white as the sheet and its shadow parts them; by night it is
+     a step lighter, and so are the tiles, lines and hovers inside it, or they would sink out of sight. */
+  :where(.kit-popover, .ws-pop, .ws-menu, .ds-over, .dk-more-box, .dk-more-menu, .bos-me, .dw, .bs, .ds-sheet, .palette, .bos-face-card,
+    [data-slot='dialog-content'], [data-slot='sheet-content'], [data-slot='dropdown-menu-content'], [data-slot='tooltip-content'], [data-raised]) {
+    --sys-surface: var(--sys-surface-raised); --sys-surface-sunken: var(--ref-up-sunk, var(--ref-sunk)); --sys-surface-hover: var(--ref-up-sunk, var(--ref-sunk));
+    --sys-line: var(--ref-up-line, var(--ref-line)); --sys-line-faint: var(--ref-up-line, var(--ref-line));
+    --card: var(--sys-surface); --popover: var(--sys-surface); --secondary: var(--sys-surface-sunken); --muted: var(--sys-surface-sunken); --accent: var(--sys-surface-sunken); --border: var(--sys-line);
+  }
+
+  /* The focus ring lands: whichever rule draws it, it comes in from a little further out and settles. It never fades, so it is
+     there on the first frame. Fields open a band instead (ui/src/field/cut.css). */
+  :where(a, button, summary, [role='tab'], [role='switch'], [role='option'], [role='menuitem'], [role='radio'], [role='checkbox'], [tabindex='0']):where(:focus-visible) { animation: kit-ring 170ms var(--sys-ease-out); }
+  :where(.kit-button, a, button):where(:focus-visible) { outline: 2px solid var(--sys-focus); outline-offset: 2px; }
+  /* A bare link or button gets soft corners for its ring; a round one stays round. */
+  :where(a, button, summary):where(:focus-visible) { border-radius: var(--sys-radius-chip); }
+
+  /* A tick and a round choice, drawn on the browser's own box: a form, a keyboard and a reader need nothing more. The box is cut
+     into the page; chosen, it fills with the action colour and the tick is drawn from its short end. No specificity, so a page's
+     own size or place for it holds. */
+  :where(input[type='checkbox']:not([role='switch']), input[type='radio']) {
+    appearance: none; display: inline-grid; place-content: center; flex: none; box-sizing: border-box; inline-size: 18px; block-size: 18px; margin: 0; vertical-align: -.22em; cursor: pointer;
+    border: 1px solid var(--sys-line-strong); border-radius: calc(var(--sys-radius-chip) * .84); background: var(--sys-field); color: var(--sys-ink-on-action); box-shadow: var(--sys-shadow-cut);
+    transition: background-color 120ms var(--sys-ease-out), border-color 120ms var(--sys-ease-out), scale var(--sys-dur-fast) var(--sys-ease-out);
+  }
+  :where(input[type='radio']) { border-radius: 50%; }
+  :where(input[type='checkbox']:not([role='switch']), input[type='radio']):where(:hover:not(:disabled, :checked, :indeterminate)) { border-color: var(--sys-action-mark); }
+  :where(input[type='checkbox']:not([role='switch']), input[type='radio']):where(:active:not(:disabled)) { scale: .92; transition-duration: var(--sys-dur-press); }
+  :where(input[type='checkbox']:not([role='switch']), input[type='radio']):where(:checked, :indeterminate) { border-color: var(--sys-edge-action); background: var(--sys-action); box-shadow: inset 0 1px 0 color-mix(in oklab, var(--sys-sheen) 22%, transparent), 0 1px 1px color-mix(in oklab, var(--sys-cast) 16%, transparent); }
+  :where(input[type='checkbox']:not([role='switch']), input[type='radio'])::before { content: ''; inline-size: 12px; block-size: 12px; background: currentColor; }
+  :where(input[type='checkbox']:not([role='switch']))::before { clip-path: polygon(14% 50%, 25% 39%, 41% 55%, 76% 20%, 87% 31%, 41% 77%); -webkit-mask: linear-gradient(90deg, #000 50%, transparent 50%) 100% 0 / 200% 100% no-repeat; mask: linear-gradient(90deg, #000 50%, transparent 50%) 100% 0 / 200% 100% no-repeat; }
+  :where(input[type='checkbox']:not([role='switch'])):where(:checked)::before { -webkit-mask-position: 0 0; mask-position: 0 0; transition: -webkit-mask-position 170ms 40ms var(--sys-ease-out), mask-position 170ms 40ms var(--sys-ease-out); }
+  :where(input[type='checkbox']:not([role='switch'])):where(:indeterminate)::before { -webkit-mask: none; mask: none; clip-path: inset(42% 16% round 1px); }
+  :where(input[type='radio'])::before { inline-size: 7px; block-size: 7px; border-radius: 50%; scale: 0; transition: scale 150ms var(--sys-ease-out); }
+  :where(input[type='radio']):where(:checked)::before { scale: 1; }
+  :where(input[type='checkbox']:not([role='switch']), input[type='radio']):where(:disabled) { border-color: var(--sys-line); background: var(--sys-off); color: var(--sys-ink-off); box-shadow: none; cursor: not-allowed; }
+
+  /* The track and thumb of a switch, under a box (ui/switch) or in a button (role="switch"). The track is cut into the page,
+     the thumb stands on it. Off, the track still reads at 3:1 on the sheet, by day and by night. */
+  .kit-switch-track { --go: 18px; display: block; flex: none; box-sizing: border-box; inline-size: 42px; block-size: 24px; padding: 3px; border-radius: 99px; background: color-mix(in oklab, var(--sys-ink) 45%, var(--sys-surface)); box-shadow: inset 0 1px 3px color-mix(in oklab, var(--sys-shade) 26%, transparent); transition: background-color var(--sys-dur-base) var(--sys-ease-standard); }
+  .kit-switch-track i { display: block; inline-size: 18px; block-size: 18px; border-radius: 99px; background: var(--sys-sheen); box-shadow: 0 1px 1px color-mix(in oklab, var(--sys-shade) 22%, transparent), 0 2px 5px -1px color-mix(in oklab, var(--sys-shade) 34%, transparent); transition: translate var(--sys-dur-base) var(--sys-ease-out), inline-size var(--sys-dur-press) var(--sys-ease-out); }
+  .kit-switch-track:dir(rtl) { --go: -18px; }
+  :is(input:checked + .kit-switch-track, [aria-checked='true'] > .kit-switch-track) { background: var(--sys-action); }
+  :is(input:checked + .kit-switch-track, [aria-checked='true'] > .kit-switch-track) i { translate: var(--go) 0; background: var(--sys-ink-on-action); }
+  :is(input:active:not(:disabled) + .kit-switch-track, button:active:not(:disabled) > .kit-switch-track) i { inline-size: 22px; }
+  :is(input:active:checked:not(:disabled) + .kit-switch-track, [aria-checked='true']:active:not(:disabled) > .kit-switch-track) i { translate: calc(var(--go) * .78) 0; }
+  :is(input:focus-visible + .kit-switch-track, button:focus-visible > .kit-switch-track) { outline: 2px solid var(--sys-focus); outline-offset: 2px; }
+  :is(input:disabled + .kit-switch-track, button:disabled > .kit-switch-track) { opacity: .45; }
+
+  @media (prefers-reduced-motion: reduce) {
+    :where(a, button, summary, [role], [tabindex='0']):where(:focus-visible) { animation: none; }
+    .kit-switch-track, .kit-switch-track i { transition: none; }
+    :where(input[type='checkbox'], input[type='radio']), :where(input[type='checkbox'], input[type='radio'])::before { transition: none !important; }
+  }
+  /* A person who asked their device for its own colours gets the device's own box. */
+  @media (forced-colors: active) { :where(input[type='checkbox'], input[type='radio']) { appearance: auto; } :where(input[type='checkbox'], input[type='radio'])::before { content: none; } }
+
+  /* On a row the light is at its quietest: the edge and its own thin shadow, no second one, so seven buttons under each other
+     stay a list. Three layers, as everywhere, or a press could not run from one to the other. */
+  :where(tbody, [role='rowgroup']) {
+    --sys-shadow-control: inset 0 1px 0 var(--sys-lit), 0 1px 1px light-dark(color-mix(in oklab, var(--sys-cast) 6%, transparent), color-mix(in oklab, var(--sys-cast) 32%, transparent)), 0 0 0 transparent;
+    --sys-shadow-action: inset 0 1px 0 color-mix(in oklab, var(--sys-sheen) 20%, transparent), 0 1px 1px light-dark(color-mix(in oklab, var(--sys-cast) 16%, transparent), color-mix(in oklab, var(--sys-cast) 38%, transparent)), 0 0 0 transparent;
+  }
+
+  /* What the pages draw for themselves. The main button of the workspace and the pages' own chips are lit and pressed as the
+     kit's button is; their own fields are cut in as the kit's field is. New work takes Button, Input and Checkbox instead. */
+  :where(.ws-do, .ds-chips > button, .ws-came-heard > button, .ws-ord-parts-of > button, .ws-shopd-shelves > div > button:not([role]), .gk-chips button, .ws-mk-chips > button, .ws-mk-grounds > button, .ws-book fieldset button, .ws-fd-file, .bos-tender-chip, .bos-sell-step, .bos-biz-day-row button, .bos-keys-grace-opts button, .bos-chat-filter-btn) {
+    transition: background-color var(--sys-dur-fast) var(--sys-ease-out), border-color var(--sys-dur-fast) var(--sys-ease-out), color var(--sys-dur-fast) var(--sys-ease-out), box-shadow var(--sys-dur-fast) var(--sys-ease-out), translate var(--sys-dur-fast) var(--sys-ease-out);
+  }
+  :where(.ws-do) { box-shadow: var(--sys-shadow-action); }
+  :where(.ws-do[data-quiet], .ds-chips > button, .ws-came-heard > button, .ws-ord-parts-of > button, .ws-shopd-shelves > div > button:not([role]), .gk-chips button, .ws-mk-chips > button, .ws-mk-grounds > button, .ws-book fieldset button, .ws-fd-file, .bos-tender-chip, .bos-sell-step, .bos-biz-day-row button, .bos-keys-grace-opts button, .bos-chat-filter-btn) { box-shadow: var(--sys-shadow-control); }
+  :where(.ws-do, .ds-chips > button, .ws-came-heard > button, .ws-ord-parts-of > button, .ws-shopd-shelves > div > button:not([role]), .gk-chips button, .ws-mk-chips > button, .ws-mk-grounds > button, .ws-book fieldset button, .ws-fd-file, .bos-tender-chip, .bos-sell-step, .bos-biz-day-row button, .bos-keys-grace-opts button, .bos-chat-filter-btn):where(:active:not(:disabled)) { translate: 0 var(--sys-press); transition-duration: var(--sys-dur-press); }
+  :where(.ws-do, .ds-chips > button, .ws-came-heard > button, .ws-ord-parts-of > button, .ws-shopd-shelves > div > button:not([role]), .gk-chips button, .ws-mk-chips > button, .ws-mk-grounds > button, .ws-book fieldset button, .ws-fd-file, .bos-tender-chip, .bos-sell-step, .bos-biz-day-row button, .bos-keys-grace-opts button, .bos-chat-filter-btn):where(:active, [data-down], [aria-pressed='true'], [aria-expanded='true']) { box-shadow: var(--sys-shadow-press); }
+  :where(.ws-do, .ds-chips > button, .ws-came-heard > button, .ws-ord-parts-of > button, .ws-shopd-shelves > div > button:not([role]), .gk-chips button, .ws-mk-chips > button, .ws-mk-grounds > button, .ws-book fieldset button, .ws-fd-file, .bos-tender-chip, .bos-sell-step, .bos-biz-day-row button, .bos-keys-grace-opts button, .bos-chat-filter-btn):where(:disabled) { box-shadow: none; }
+  :where(.ws-cust-box, .ws-pos-select, .gd-write select, .gm-box, .rc-box, .rc-chip-box, .bos-shop-input, .bos-shop-select, .bos-shop-num-input, .bos-inbox-search, .bos-inbox-reply-box, .bos-composer, .bos-files-search) { box-shadow: var(--sys-shadow-cut); }
+  @media (prefers-reduced-motion: reduce) { :where(.ws-do, .ds-chips > button, .ws-came-heard > button, .ws-ord-parts-of > button, .ws-shopd-shelves > div > button:not([role]), .gk-chips button, .ws-mk-chips > button, .ws-mk-grounds > button, .ws-book fieldset button, .ws-fd-file, .bos-tender-chip, .bos-sell-step, .bos-biz-day-row button, .bos-keys-grace-opts button, .bos-chat-filter-btn):where(:active) { translate: none; } }
+}
+@keyframes kit-ring { from { outline-offset: 6px; } }

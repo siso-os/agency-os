@@ -1,0 +1,21 @@
+/* origin: siso build. The card that opens from a face (person-card.tsx). */
+@layer kit {
+  .bos-face-card { position: relative; box-sizing: border-box; inline-size: 304px; overflow: hidden; padding: 0 16px 16px; border-radius: var(--sys-radius-surface); background: var(--sys-surface); color: var(--sys-ink); box-shadow: 0 0 0 1px var(--sys-line), var(--sys-shadow-overlay); text-align: start; }
+  .bos-face-card p { margin: 0; overflow: hidden; font-size: var(--sys-text-sm); line-height: 1.45; text-overflow: ellipsis; white-space: nowrap; color: var(--sys-ink-muted); }
+  .bos-face-card-place { position: relative; block-size: 84px; margin-inline: -16px; overflow: hidden; background: color-mix(in oklab, var(--sys-action) 14%, var(--sys-surface)); } .bos-face-card-place > :first-child { position: absolute; inset: 0; }
+  /* Beside the face and not on the picture: white on it was under 3 to 1 at 13 of the 58 hours and places there are, and in the sky at 35. */
+  .bos-face-card > time { position: absolute; z-index: 1; inset: 95px 16px auto auto; pointer-events: none; color: var(--sys-ink); font: 400 22px/1 var(--sys-font-display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .bos-face-card-who { display: grid; color: inherit; text-decoration: none; } .bos-face-card-who:focus-visible { outline: 2px solid var(--sys-focus); outline-offset: 4px; border-radius: 6px; }
+  .bos-face-card-face { position: relative; z-index: 1; inline-size: 68px; block-size: 68px; margin-block: -38px 10px; line-height: 0; border-radius: 50%; box-shadow: 0 0 0 4px var(--sys-surface); background: var(--sys-surface); }
+  .bos-face-card-face i { position: absolute; inset: auto 1px 1px auto; box-sizing: border-box; inline-size: 16px; block-size: 16px; border: 3px solid var(--sys-surface); border-radius: 50%; background: var(--sys-ink-faint); } .bos-face-card-face i[data-now='here'] { background: var(--sys-ok); } .bos-face-card-face i[data-now='busy'] { background: var(--sys-crit); } .bos-face-card-face i[data-now='away'] { background: var(--sys-warn); }
+  .bos-face-card-who b { overflow: hidden; font: var(--sys-weight-display) var(--sys-text-lg)/1.25 var(--sys-font-display); letter-spacing: -.014em; text-overflow: ellipsis; white-space: nowrap; }
+  .bos-face-card-who small { overflow: hidden; margin-block-end: 10px; font-size: var(--sys-text-sm); line-height: 1.4; color: var(--sys-ink-muted); text-overflow: ellipsis; white-space: nowrap; }
+  .bos-face-card p.bos-face-card-now { color: var(--sys-ink); }
+  .bos-face-card-ways { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; margin-block-start: 14px; }
+  .bos-face-card-ways > * { min-inline-size: 0; }
+  /* Where it opens from. It grows out of the face and stays where it is. */
+  .bos-face-pop { position: fixed; inset: auto; z-index: 90; margin: 0; padding: 0; border: 0; overflow: visible; background: none; transform-origin: var(--from-x, 24px) var(--from-y, 0); animation: bos-face-pop 150ms cubic-bezier(.2, .8, .3, 1); }
+  @keyframes bos-face-pop { from { opacity: 0; transform: scale(.94); } }
+  @media (pointer: coarse) { .bos-face-card-ways > * { min-block-size: 44px; } }
+  @media (prefers-reduced-motion: reduce) { .bos-face-pop { animation: none; } }
+}

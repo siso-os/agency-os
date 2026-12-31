@@ -1,0 +1,8 @@
+/* origin: siso build. Their clock beside ours (there.tsx), and the word before somebody is woken (night.tsx). */
+@layer app {
+  .ws-there { display: flex; align-items: center; gap: 9px; margin: 0; padding: 4px 24px; border-block-end: 1px solid var(--sys-line); color: var(--sys-ink-muted); font-size: var(--sys-text-sm); font-variant-numeric: tabular-nums; } .ws-there > svg { flex: none; inline-size: 16px; block-size: 16px; }
+  .ws-there[data-night='all'] > svg { color: var(--sys-action); } .ws-there b { font-weight: var(--sys-weight-display); color: var(--sys-ink); } .ws-there > .ws-quiet { margin-inline-start: auto; white-space: nowrap; }
+  .ws-there-which { min-inline-size: 0; min-block-size: 32px; display: inline-flex; align-items: center; gap: 5px; padding: 0; border: 0; background: none; color: inherit; font: inherit; white-space: nowrap; } .ws-there-which > span { margin-inline-start: 9px; } button.ws-there-which { text-decoration: underline dotted; text-underline-offset: 4px; }
+  .ws-night { inline-size: min(400px, 92vw); display: grid; gap: 14px; justify-items: start; } .ws-night > svg { inline-size: 30px; block-size: 30px; color: var(--sys-action); } .ws-night > footer { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 4px; } .ws-night > footer > * { min-block-size: 40px; }
+  @media (max-width: 720px) { .ws-there { padding-inline: 16px; } .ws-there-which, .ws-there > .ws-quiet { min-block-size: 44px; } .ws-night > footer { inline-size: 100%; display: grid; } .ws-night > footer > * { min-block-size: 44px; } }
+}

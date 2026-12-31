@@ -1,0 +1,10 @@
+// origin: siso build. The front door of the order rules: what an order comes to, its quote, and what it may be sold for.
+export { cashBackOf } from './acts.ts'
+export * from './order.ts'
+export * from './quotes.ts'
+export * from './selling.ts'
+export { isBought, salesChannelOf, sellerOf, worthOfLine } from './sales.ts'
+export { editsSales, issued, lineColour, papersOf } from './sold.ts'
+export { shelved } from './shelf.ts'
+export { standWords, wayWords } from './words.ts'
+export { cardWords, dueNow, dueOn, type DueNow } from './due.ts'

@@ -1,0 +1,122 @@
+{
+  "id": "sso",
+  "name": "SSO: sign in with the host for the tools beside it",
+  "version": "0.3.1",
+  "replaces": "a separate password per open-source tool",
+  "summary": "Sign in with the host account, by role, to the open-source tools that run unmodified beside the host: listmonk and Postiz through the host's OpenID Connect provider, changedetection.io through Caddy forward_auth to the host.",
+  "origin": {
+    "derived_from": "shared provider in @siso-blocks/host (host/src/oidc.ts); originally derived from docs/src/oidc.ts",
+    "tools": [
+      {
+        "app": "mail",
+        "repo": "knadh/listmonk",
+        "licence": "AGPL-3.0",
+        "image": "listmonk/listmonk",
+        "version": "v6.2.0",
+        "digest": "sha256:f535d59e14991337a9f2d570273685378ae86b0d7698c3e00da444e3bc205286",
+        "signin": "OIDC (Settings > Security > OIDC; go-oidc, state + nonce, no PKCE)"
+      },
+      {
+        "app": "social",
+        "repo": "gitroomhq/postiz-app",
+        "licence": "AGPL-3.0",
+        "image": "ghcr.io/gitroomhq/postiz-app",
+        "version": "v2.26.4",
+        "digest": "sha256:cf0d1bb5be39dc5bbebbae9ba054045df4d78ac74504d7fd49812c144859d230",
+        "signin": "generic OAuth (POSTIZ_GENERIC_OAUTH, client_secret_post, userinfo email + sub)"
+      },
+      {
+        "app": "watch",
+        "repo": "dgtlmoon/changedetection.io",
+        "licence": "Apache-2.0",
+        "image": "ghcr.io/dgtlmoon/changedetection.io",
+        "version": "0.71.3",
+        "digest": "sha256:0f930879aec40b9b9d1d39b07136962393972c434f6b10b9e25046103c522480",
+        "signin": "none of its own: Caddy forward_auth to /sso/watch/gate"
+      },
+      {
+        "app": "mailbox",
+        "repo": "axllent/mailpit",
+        "licence": "MIT",
+        "image": "axllent/mailpit",
+        "version": "v1.35.1",
+        "digest": "sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721",
+        "signin": "none of its own: Caddy forward_auth to /sso/mailbox/gate"
+      },
+      {
+        "app": "paperless",
+        "repo": "paperless-ngx/paperless-ngx",
+        "licence": "GPL-3.0",
+        "image": "ghcr.io/paperless-ngx/paperless-ngx",
+        "version": "3.6.0",
+        "digest": "sha256:1b19c2776eac9188d3ce2dde9795ef97260c190ba8ad5abf77a3f8a74e2125d0",
+        "signin": "OIDC through this block; signed groups = the person's roles among SSO_PAPERLESS_ROLES"
+      }
+    ]
+  },
+  "decisions": [
+    "AGPL tools run beside us as separate services from their official images, pinned by digest, never copied into our code.",
+    "Roles: each tool is for CEO and MARKETING by default (SSO_<APP>_ROLES); the side nav lists only the tools the role may open; approve and the gate re-check the role and that the person is active on every sign-in, token exchange, userinfo and gated request.",
+    "Provider paths /oidc/<app>/* (public, outside /api): the tools' servers call token, userinfo, jwks and discovery with no host session; the browser's authorize is on the tool's own origin (Caddy routes /oidc/<app>/* there to the api); the one step that needs the person is /api/b/sso/approve behind the host's session guard (page /b/sso/vao).",
+    "PKCE per client: listmonk 6.2 and Postiz 2.25 send none (confidential clients, secret at /token); a request that carries a challenge is always checked.",
+    "A code is for one tool: another tool's token endpoint does not know it; a token reads userinfo only for its own tool.",
+    "Gate (changedetection.io): Caddy forward_auth asks /sso/watch/gate; no gate session -> 302 to the host's /b/sso/vao?app=watch&next=<path>; the host hands a one-use 60-second ticket that /sso/watch/callback on the tool's origin trades for a host-only HttpOnly cookie (12 hours, Secure on https). The host's own session cookie never reaches another origin.",
+    "Off by default: an app is on only when SSO_<APP>_PUBLIC_URL is set (and, for OIDC, SSO_<APP>_CLIENT_SECRET of 16+ characters).",
+    "x49: the side nav lands INSIDE each tool. listmonk 6.2 starts OIDC only on POST /auth/oidc with a nonce field equal to its HttpOnly nonce cookie: GET /sso/mail/start (on mail's origin) makes a nonce, asks listmonk server-side (SSO_MAIL_UPSTREAM, default MSG_LISTMONK_URL) and hands the browser the same cookie and listmonk's 302, only when that 302 is our own /oidc/mail/authorize.",
+    "x49: docs is a 'link' app (signs in through the docs block): its nav URL is AFFiNE's GET /oauth/login?provider=OIDC&redirect_uri=/ on DOCS_PUBLIC_URL, for every staff role (SSO_DOCS_ROLES).",
+    "Paperclip (the paperclip block) is a gate app: forward_auth to /sso/paperclip/gate before Paperclip's own sign-in, for every staff role (SSO_PAPERCLIP_ROLES); the host's people sync makes the Paperclip accounts.",
+    "x49: Mailpit (demo mailbox) is a gate app like changedetection.io (SSO_MAILBOX_PUBLIC_URL, CEO + MARKETING); a role the tool is not for gets the 'Không có quyền truy cập' page at /b/sso/vao.",
+    "Metabase (reports) and Gatus (status) are gate apps for the CEO only by default. The gate's 200 answer names the person in X-<Prefix>-User, -Email, -Name and -Roles (each encodeURIComponent'd, roles joined by \",\"); a Metabase that signs a person in by those four gets all of them from its door, with the door's secret (CEO = its admin, other roles = groups). Other doors copy only X-<Prefix>-User. Its signed-embed paths stay outside the gate on its door.",
+    "Paperless-ngx: unmodified archive with OIDC, signed the SSO_PAPERLESS_ROLES groups, no regular frontend password login. /sso/paperless/start performs allauth CSRF POST and returns state cookies."
+  ],
+  "capabilities": {
+    "sso.docs": "open the docs editor (AFFiNE) signed in",
+    "sso.mail": "open listmonk signed in",
+    "sso.mailbox": "open Mailpit through the gate",
+    "sso.paperclip": "open Paperclip through the gate",
+    "sso.help": "open Chatwoot (the customer inbox) through the gate",
+    "sso.paperless": "open Paperless-ngx signed in",
+    "sso.social": "open Postiz signed in",
+    "sso.watch": "open changedetection.io through the gate"
+  },
+  "env": {
+    "SSO_HOST_URL": "the host app's browser origin (the sign-in step /b/sso/vao); default DOCS_HOST_URL, else http://127.0.0.1:5280",
+    "SSO_VAO_PAGE": "on (1, true, yes): the block answers GET /b/sso/vao itself, for a host with no page of its own (default off)",
+    "SSO_SIGN_IN_PATH": "where the block's /b/sso/vao sends a visitor with no session, with ?next= (default /sign-in)",
+    "SSO_ISSUER_BASE": "how the tools' servers reach the api (default http://api:3001; the mini: http://host.docker.internal:5290)",
+    "SSO_EMAIL_DOMAIN": "default DOCS_EMAIL_DOMAIN, else example.invalid",
+    "SSO_MAIL_PUBLIC_URL / SSO_SOCIAL_PUBLIC_URL / SSO_WATCH_PUBLIC_URL": "each tool's browser origin; unset = that tool is off",
+    "SSO_MAIL_CLIENT_SECRET / SSO_SOCIAL_CLIENT_SECRET": "16+ characters, shared with the tool (secret)",
+    "SSO_<APP>_CLIENT_ID": "default <SSO_ID_PREFIX>-<app>",
+    "SSO_<APP>_ISSUER": "default SSO_ISSUER_BASE/oidc/<app>",
+    "SSO_<APP>_ROLES": "default CEO,MARKETING",
+    "SSO_MAILBOX_PUBLIC_URL": "Mailpit's browser origin (gate app); unset = off",
+    "SSO_PAPERCLIP_PUBLIC_URL": "Paperclip's browser origin (gate app, the paperclip block); unset = off. SSO_PAPERCLIP_ROLES default CEO,SUPPORT,SALES,PRODUCT,MARKETING",
+    "SSO_HELP_PUBLIC_URL": "Chatwoot's browser origin (gate app help, the chatwoot block); unset = off. SSO_HELP_ROLES default CEO,SUPPORT,SALES",
+    "SSO_REPORTS_PUBLIC_URL": "Metabase's browser origin (gate app reports); unset = off. SSO_REPORTS_ROLES default CEO",
+    "SSO_STATUS_PUBLIC_URL": "Gatus's browser origin (gate app status); unset = off. SSO_STATUS_ROLES default CEO",
+    "SSO_ANALYTICS_PUBLIC_URL": "Umami's browser origin (gate app analytics, web analytics); unset = off. SSO_ANALYTICS_ROLES default CEO,MARKETING",
+    "SSO_ANALYTICS_UPSTREAM": "Umami's own server as the API reaches it (e.g. http://analytics-umami:3000), for the start step, the only way into Umami (its door refuses Umami's own sign-in); unset = off",
+    "SSO_ANALYTICS_ADMIN_PASSWORD": "Umami's break-glass admin password, 8+ characters (secret), used by the start step only, never a person's session; SSO_ANALYTICS_ADMIN_USER default admin; unset = off",
+    "SSO_ANALYTICS_MANAGER_ROLES": "host roles whose people manage the shop's Umami team, team-manager (default CEO); everyone else allowed in is team-view-only. Nobody is a Umami admin through the door",
+    "SSO_ANALYTICS_TEAM_ID": "the Umami team that owns the shop's site; every person allowed in is put in it with the role above, set again on every start; unset = off",
+    "SSO_ANALYTICS_LINK_HOSTS": "the shop's hosts a campaign link (Umami Links, /q/<slug>) may point at, comma separated (e.g. shop.example,www.shop.example); https only; unset = links are listed, none can be made",
+    "SSO_MAIL_UPSTREAM": "listmonk on 127.0.0.1 for the GET start step (default MSG_LISTMONK_URL); unset = the nav links to mail's origin",
+    "DOCS_PUBLIC_URL": "(the docs block) when set, the nav also lists Docs, straight into AFFiNE's OIDC start",
+    "SSO_PAPERLESS_PUBLIC_URL": "Paperless archive browser origin; unset = off",
+    "SSO_PAPERLESS_CLIENT_SECRET": "16+ characters shared with Paperless (secret)",
+    "SSO_PAPERLESS_UPSTREAM": "Loopback Paperless URL for its CSRF-protected OIDC start, e.g. http://127.0.0.1:5293",
+    "SSO_PAPERLESS_ROLES": "default CEO,ACCOUNTANT; signed groups map archive permissions",
+    "SSO_DOCS_ROLES": "default CEO,SUPPORT,SALES,PRODUCT,MARKETING",
+    "SSO_ID_PREFIX": "default blocks: client ids <prefix>-<app>, gate cookies <prefix>_sso_<app>, Paperless provider id <prefix>, gate header X-<prefix>-User",
+    "SSO_HOST_NAME": "default DOCS_HOST_NAME, else Agency OS: the name people see (\"Đăng nhập bằng <name>\")",
+    "SSO_DOMAIN": "Caddy only: the parent domain of the tool sites (default localhost)",
+    "SSO_<APP>_SITE": "Caddy only: the first label of each tool's site under SSO_DOMAIN. Defaults: mail, mailbox, watch, social, paperless, and paper (SSO_PAPER_SITE, a second name for the archive). A host keeps its own site names this way"
+  },
+  "host": {
+    "server": "the host mounts createSsoBlock() and runs migrateBlock on start; its BlockHost gives users()",
+    "web": "the host routes /b/sso/vao to web/SsoBridge.tsx with its kit and hostName",
+    "caddy": "block.caddy (compose) or the host's own Caddyfile: one site per tool",
+    "compose": "each tool's own official image, pinned by digest (origin.tools), 127.0.0.1 only"
+  }
+}

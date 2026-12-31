@@ -1,0 +1,6 @@
+/* origin: siso build. The roster's card on the first page: up to four pictures side by side, as tall as the card gives them. */
+@layer app {
+  .tal-home { position: absolute; inset: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; }
+  .tal-home > span { position: relative; overflow: hidden; } .tal-home :is(.tal-pic, .tal-pic > :is(img, svg)) { display: block; inline-size: 100% !important; block-size: 100% !important; aspect-ratio: auto; border-radius: 0 !important; object-fit: cover; }
+  .tal-home > [data-on]::after { content: ''; position: absolute; inset-block-start: 10px; inset-inline-end: 10px; inline-size: 10px; block-size: 10px; border-radius: 50%; background: var(--sys-ok); box-shadow: 0 0 0 2px var(--sys-surface); }
+}

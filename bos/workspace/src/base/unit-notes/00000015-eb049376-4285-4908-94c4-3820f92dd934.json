@@ -1,0 +1,1 @@
+{"on":"2026-12-30","what":"A page asks a module for something once, however often it is pressed, and says it is done only when it was written down","why":"Pressing twice never writes money twice","seal":"4a43f8cf9e16aac0","base":"4617fb89b3de892d","was":{"ask-door.ts":null,"use-door.ts":null}}

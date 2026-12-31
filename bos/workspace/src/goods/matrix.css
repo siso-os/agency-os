@@ -1,0 +1,25 @@
+@layer app {
+  .gx { font-size:var(--sys-text-sm); }
+  .gx-act { padding-block:8px; border-block:1px solid var(--sys-line); font-variant-numeric:tabular-nums; }
+  .gx-act progress { inline-size:88px; block-size:8px; accent-color:var(--sys-action); }
+  .gx .gm-frame { flex:1 1 auto; min-block-size:250px; }
+  .gx .gm-table td { vertical-align:top; padding-block:12px; }
+  .gx .gx-choice { margin-block-start:5px; padding:3px 6px; border-radius: var(--sys-radius-control); color:var(--sys-action-ink); background:var(--sys-action-tint); overflow-wrap:anywhere; }
+  .gx-choice span { flex:1; min-inline-size:0; }
+  .gx-choice button { border:none; background:none; font-size: var(--sys-text-lg); color:inherit; cursor:pointer; min-inline-size:28px; min-block-size:30px; }
+  .gx-choice button:disabled { opacity:.45; cursor:default; }
+  .gx-name { display:none; }
+  .gx-skips { max-block-size:160px; overflow:auto; overflow-wrap:anywhere; }
+  .gx-skips summary { color:var(--sys-warn-ink); cursor:pointer; padding:5px; }
+  .gx-skips .gf-bar { padding-block:6px; }
+  @media (max-width:640px) {
+    .gx .gm-frame { flex:none; overflow:visible; }
+    .gx .gm-table, .gx .gm-table tbody, .gx .gm-table tr, .gx .gm-table td[data-wide], .gx .gm-table td:first-child:not([colspan]) { display:block; position:static; inline-size:100%; min-inline-size:0; max-inline-size:none; }
+    .gx .gm-table thead, .gx-keys, .gx .gm-table td:empty { display:none; }
+    .gx .gm-table tr { padding-block:14px; border-block-start:1px solid var(--sys-line); }
+    .gx .gm-table td { border:none; padding:5px; }
+    .gx .gx-name { display:block; margin-block-end:4px; color:var(--sys-ink-muted); }
+    .gx .gm-box, .gx-choice button { min-block-size:44px; }
+    .gx-choice button { min-inline-size:44px; }
+  }
+}

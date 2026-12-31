@@ -1,0 +1,10 @@
+{
+  "id": "kitchen",
+  "name": "Kitchen board",
+  "what": "Pin a photo, note or paper animal on the shared kitchen wall.",
+  "door": ["api.ts", "door.tsx"],
+  "needs": ["base", "files", "live", "parts/hooks", "parts/ui", "stickers"],
+  "versions": [
+
+  ]
+}

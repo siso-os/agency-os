@@ -1,0 +1,1 @@
+{"on":"2026-12-27","what":"Refuse approving expired quotes inside a buying company","why":"Match approval UI and prevent signing stale prices","seal":"8f10e8b266ebf15d","repair":"51b670fd5da138ad","base":"51b670fd5da138ad","was":{"company.ts":"8225e773c5894c2fe111667a470455fadb10621114faadc0a38191c35731c528"}}

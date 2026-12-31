@@ -1,0 +1,21 @@
+@layer app {
+  .ws-picking { display: inline-flex; align-items: center; min-height: 44px; gap: 6px; padding: 0 10px; background: none; border: 0; color: var(--sys-action-ink); font: var(--sys-weight-display) var(--sys-text-md) var(--sys-font-body); }
+  .ws-picking svg, .ws-picked svg { width: 20px; height: 20px; }
+  .bos-thumb:has(> .ws-picked) nav, .kit-tabbar:has(> .ws-picked) > .kit-tabbar-item, .kit-tabbar:has(> .ws-picked)::before, .kit-tabbar:has(> .ws-picked)::after { display: none; }
+  .bos-thumb:has(> .ws-picked) { block-size: calc(80px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; }
+  .ws-picked { position: fixed; inset: auto clamp(8px, 3vw, 22px) calc(15px + env(safe-area-inset-bottom, 0px)); z-index: 41; display: flex; align-items: center; gap: 2px; min-height: 56px; padding: 0 6px; border-radius: 99px; color: var(--sys-ink); background: var(--shell, var(--sys-surface)); box-shadow: var(--depth, var(--sys-shadow-overlay)); font: var(--sys-weight-display) var(--sys-text-md)/1.2 var(--sys-font-body); }
+  :is(.bos-thumb, .kit-tabbar) > .ws-picked { position: absolute; inset: 9px 3vw auto; }
+  .ws-picked > b { flex: 1; padding-inline: 10px 3px; font-weight: var(--sys-weight-display); font-variant-numeric: tabular-nums; }
+  .ws-picked > button { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: none; border-radius: 99px; padding: 0 10px; color: inherit; background: none; font: inherit; }
+  .ws-picked > button:first-of-type { background: var(--ws-light, var(--sys-action-tint)); color: var(--ws-night, var(--sys-action-ink)); padding-inline: 14px; }
+  .ws-picked > button:active { background: var(--sys-control-hover); }
+  .ws-picked > button:focus-visible { outline: 2px solid var(--sys-focus); }
+  .ws-picked-list :is(button, a) { display: flex; align-items: center; min-height: 44px; padding: 0 14px; border: none; background: none; color: var(--sys-ink); font: var(--sys-weight-display) var(--sys-text-md) var(--sys-font-body); text-align: start; overflow-wrap: anywhere; }
+  .ws-picked output { position: absolute; left: 50%; bottom: calc(100% + 8px); translate: -50% 0; padding: 8px 14px; border-radius: var(--sys-radius-panel); background: var(--sys-ink); color: var(--sys-canvas); animation: picked-notice 2s; }
+  @keyframes picked-notice { from, to { visibility: visible; } }
+  @media (max-width: 359px) { .ws-picked { font-size: var(--sys-text-xs); } .ws-picked > button { padding-inline: 6px; } .ws-picked > b { padding-inline-start: 6px; } }
+  @media (prefers-reduced-motion: no-preference) {
+    .ws-picked, .bos-thumb:has(> nav) > nav { animation: picked-in 200ms ease-out; }
+    @keyframes picked-in { from { opacity: .45; translate: 0 6px; } }
+  }
+}

@@ -1,0 +1,1 @@
+{"on":"2026-12-29","what":"Verify HMAC-signed storefront webhooks, apply idempotent inbound stock deltas, and queue coalesced outbound updates","seal":"db3cf6fe92570f49"}

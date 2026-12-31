@@ -1,0 +1,12 @@
+{
+  "id": "came",
+  "name": "Where they came from",
+  "what": "Which advert, link or channel brought each customer and order, what it cost and what it earned.",
+  "door": ["brought-tab.tsx", "brought.ts", "chat.ts", "door.ts", "links.tsx", "on-order.tsx", "route.ts", "source.ts", "touch.ts", "use.ts", "words.ts"],
+  "needs": ["base", "doors", "marketing", "order-rules", "outside", "parts/charts", "parts/desk", "profit", "roles", "server", "shop", "shop-brand", "till", "ui/button", "ui/field", "ui/format", "ui/input", "ui/segmented-control", "ui/status-badge", "ui/toast", "wires"],
+  "versions": [
+    {"n":1,"on":"2026-12-25","what":"Links that remember, and what each advert brought in orders","why":"To know which advert is worth its money","at":"299913ec6e0","seal":"85bbe692bd7e1395"},
+    {"n":2,"on":"2026-12-25","what":"One scale of sizes and our own two-tone icons, by day and by night; updated imports after module cuts; What brought somebody goes along to the shop's own address; The help centre is one of our own addresses, not an old one to be led on; Hiring is wired in; Knows the letters by mail","why":"So every page looks like part of one app","seal":"61620bc71357a02b"},
+    {"n":3,"on":"2026-12-27","what":"Let reports choose the referral window and disambiguate IDs by network","why":"Avoid attributing a phone sale to the wrong advert","seal":"627cb7fe93ddfabb"}
+  ]
+}

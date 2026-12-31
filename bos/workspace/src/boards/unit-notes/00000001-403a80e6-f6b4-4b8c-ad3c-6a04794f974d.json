@@ -1,0 +1,1 @@
+{"on":"2026-12-27","what":"A board's pictures use the same reader as every kept file","why":"It had its own copy of that code","seal":"cdfb3b621fa048eb","repair":"7a9fa8ad411ef25c","base":"7a9fa8ad411ef25c","was":{"mini.tsx":"5b5221103bb2a4d5572fc2ae719593744cd03434070a2f45ad0879f73544f9c1","use-boards.ts":"c1e77f161090763c03571d3b7e5431fbd11937803964912454e4381f1dfa84d9"}}

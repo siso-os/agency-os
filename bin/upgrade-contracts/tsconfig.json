@@ -1,0 +1,4 @@
+{
+  "extends": "../../tsconfig.json",
+  "include": ["**/*.ts", "../../host/bin/source-plan/**/*.ts"]
+}

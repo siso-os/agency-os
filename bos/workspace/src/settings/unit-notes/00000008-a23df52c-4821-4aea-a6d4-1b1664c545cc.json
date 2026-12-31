@@ -1,0 +1,1 @@
+{"on":"2026-12-30","what":"Bringing a file back in never writes over a newer record","why":"An old copy could undo later work","seal":"91279d4aaf1afe40","base":"00c40ca85a7eef77","was":{"places.tsx":"f69f8c2c7a7b5d68b4b6e25aa4c7112d0072a0f35b52b29bf5afdba00c327c9c","settings.tsx":"6ffdaf3a490ee0906348853587a13e4270fa16c71749b04a0f65e34b60ae7bb2"}}

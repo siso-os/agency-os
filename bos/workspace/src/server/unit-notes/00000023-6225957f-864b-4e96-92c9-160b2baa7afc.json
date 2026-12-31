@@ -1,0 +1,1 @@
+{"on":"2026-12-30","what":"A module's server call reads the shop's records once while it works, not anew for every product","why":"Agreeing to a supplier's sheet in a shop with 500 products and a month of orders stopped the whole server for minutes","seal":"8bbc3c8331123776","base":"8bbc3c8331123776","was":{}}

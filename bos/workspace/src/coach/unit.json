@@ -1,0 +1,10 @@
+{
+  "id": "coach",
+  "name": "Coach",
+  "what": "Review work against clear examples, practise aloud, and track team progress",
+  "door": ["hand.ts", "play.ts", "ready.ts", "score.ts"],
+  "needs": ["agents", "base", "calendar", "files", "goods", "hands", "home", "numbers", "parts/art", "parts/hooks", "rota", "ui/button", "ui/field", "ui/input", "ui/kbd", "ui/segmented-control", "ui/switch", "ui/textarea", "ui/toast", "ways"],
+  "versions": [
+    {"n":1,"on":"2026-12-25","what":"Review work against clear examples, practise aloud, and track team progress; updated imports after module cuts; One calm page for what is not here on missing coach record; Rows and corners follow the look a business picked: close, normal or open; sharp, soft or round","seal":"7ef58f731cdffa66","pictures":["desk-light","desk-dark","phone-light","phone-dark"]}
+  ]
+}

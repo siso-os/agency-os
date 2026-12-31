@@ -1,0 +1,10 @@
+/* origin: siso build. A field is cut into the page: the shadow of its own top edge lies in it, and its line reads at 3:1
+   (--sys-line-strong). Pointed at by keyboard or finger, the line takes the action colour and a band opens round it. */
+@layer kit {
+  .kit-cut {
+    box-shadow: var(--sys-shadow-cut); outline: 0 solid transparent; animation: none;
+    transition: border-color var(--sys-dur-fast) var(--sys-ease-out), background-color var(--sys-dur-fast) var(--sys-ease-out), outline-width 120ms var(--sys-ease-out);
+  }
+  .kit-cut:disabled { box-shadow: none; }
+  @media (prefers-reduced-motion: reduce) { .kit-cut { transition: none; } }
+}

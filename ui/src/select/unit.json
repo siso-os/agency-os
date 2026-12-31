@@ -1,0 +1,10 @@
+{
+  "id": "ui/select",
+  "name": "Select",
+  "what": "The browser's own field, with our list under it: same options, same onChange.",
+  "door": ["select.tsx"],
+  "needs": ["ui/pick"],
+  "versions": [
+    {"n":1,"on":"2026-12-30","what":"The browser's field, our list"}
+  ]
+}

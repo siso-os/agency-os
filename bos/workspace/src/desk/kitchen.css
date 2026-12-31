@@ -1,0 +1,11 @@
+/* origin: siso build. The whole counter shares the office paper grain and the wood below it. */
+.ds-kitchen .ds-wall { background-color: var(--ds-sage); background-blend-mode: soft-light; }
+.ds-kitchen .ds-light { background: radial-gradient(ellipse at 45% 56%, color-mix(in srgb,var(--ds-honey) 22%,transparent), transparent 41%, color-mix(in srgb,var(--ds-midnight) 62%,transparent)); }
+.ds-board { position: absolute; width: min(90%,56dvh); aspect-ratio: 4 / 3; left: 50%; top: 31%; translate: -50% -50%; }
+.ds-kettle { position: absolute; width: min(82%,50dvh); height: 31%; left: 50%; top: 54%; translate: -50% 0; }
+.ds-saucer { position: absolute; inset: 24% 0 0; transform: perspective(80dvh) rotateX(51deg); background: linear-gradient(var(--ds-oak),transparent 50%), url('./oak.webp') center/cover; border: 2.2cqw solid var(--sys-oak); border-radius: 10% / 16%; box-shadow: var(--sys-shadow-oak); }
+.ds-saucer::before, .ds-saucer::after { content: ''; position: absolute; top: 28%; bottom: 28%; width: 4%; background: var(--ds-walnut); border-radius: 50%; left: 4%; }
+.ds-saucer::after { left: auto; right: 4%; }
+.ds-kettle::before { content: ''; position: absolute; z-index: 1; inset: 40% 9% 12% 25%; background: radial-gradient(ellipse, var(--ds-umber),transparent 69%); opacity: .7; transform: rotate(8deg); pointer-events: none; }
+.ds-kettle button.tr-open { position: absolute; inset: 0 0 20%; width: 100%; height: 80%; z-index: 2; }
+.ds-kettle .tr-kettle { height: 100%; width: 68%; object-fit: contain; }

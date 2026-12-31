@@ -1,0 +1,10 @@
+{
+  "id": "punch",
+  "name": "Time card",
+  "what": "Press or pull a personal time card to stamp shifts and see the week.",
+  "door": ["door.tsx", "edge.tsx", "imprint.tsx", "machine.tsx"],
+  "needs": ["base", "parts/art", "parts/hooks", "parts/parts", "time"],
+  "versions": [
+
+  ]
+}

@@ -1,0 +1,85 @@
+/* uihub: arc:drawer. Rebuilt on the --sys roles from the source app's drawer.css. */
+@layer kit {
+/* The dialog is the panel's frame: pinned to the right edge, full height. */
+.dw {
+  --ease-drawer: cubic-bezier(.32, .72, 0, 1);
+  /* The drawer's type scale, decided once here: three sizes, on the source app's steps (tokens/default.css).
+       20 (--sys-text-xl)  the title, and a big figure (a money input, a score)
+       15 (--sys-text-md)  a section heading, a headline line, reading text
+       13 (--sys-text-sm)  labels, values, table cells, badges, help and notes
+     The steps between fold onto them inside a drawer: xs (12) reads 13, lg (17) reads 15, 2xl and 3xl (24, 28) read 20.
+     Kit parts and Tailwind's text-* utilities (theme.css is @theme inline) read these tokens, so a module's drawer lands
+     on the scale without naming it. Held by packages/ui/test/drawer-type.test.ts. */
+  --sys-text-xs: var(--sys-text-sm);
+  --sys-text-lg: var(--sys-text-md);
+  --sys-text-2xl: var(--sys-text-xl);
+  --sys-text-3xl: var(--sys-text-xl);
+  position: fixed; inset: 0 0 0 auto; margin: 0; padding: 0;
+  width: min(30rem, calc(100vw - 12px)); max-width: none; height: 100dvh; max-height: none;
+  border: 0; border-left: 1px solid var(--sys-edge); border-radius: 18px 0 0 18px;
+  background: var(--sys-surface-raised); background-clip: padding-box; color: var(--sys-ink); box-shadow: var(--sys-shadow-sheet);
+  overflow: hidden;
+  transform: translateX(0); opacity: 1;
+  transition: transform 260ms var(--ease-drawer), opacity 260ms var(--ease-drawer);
+}
+.dw::backdrop { background: var(--sys-scrim); transition: opacity 220ms var(--sys-ease-standard); }
+@starting-style {
+  .dw[open] { transform: translateX(100%); }
+  .dw[open]::backdrop { opacity: 0; }
+}
+.dw[data-leaving] { transform: translateX(100%); transition-duration: 180ms; transition-timing-function: var(--sys-ease-standard); }
+.dw[data-leaving]::backdrop { opacity: 0; }
+.dw:focus { outline: none; }
+
+.dw-panel { display: flex; flex-direction: column; height: 100%; }
+.dw-head { display: flex; align-items: flex-start; gap: 12px; padding: 20px 20px 16px; border-bottom: 1px solid var(--sys-line); }
+.dw-titles { flex: 1; min-width: 0; }
+.dw-title { margin: 0; font-family: var(--sys-font-display); font-size: var(--sys-text-xl); font-weight: 600; line-height: 1.25; }
+.dw-desc { margin: 4px 0 0; font-size: var(--sys-text-sm); color: var(--sys-ink-muted); }
+.dw-head .sb { margin-top: 3px; }
+.dw-close {
+  display: grid; place-items: center; flex: none; width: 36px; height: 36px; padding: 0;
+  border: 0; border-radius: var(--sys-radius-control); background: none; color: var(--sys-ink-muted); cursor: pointer;
+  transition: background-color var(--sys-dur-fast) var(--sys-ease-standard), color var(--sys-dur-fast) var(--sys-ease-standard), translate var(--sys-dur-fast) var(--sys-ease-out);
+}
+.dw-close:hover { background: var(--sys-surface-hover); color: var(--sys-ink); }
+.dw-close:active { translate: 0 var(--sys-press); transition-duration: var(--sys-dur-press); }
+.dw-close:focus-visible { outline: 2px solid var(--sys-action-mark); outline-offset: 1px; }
+.dw-body { flex: 1; min-height: 0; overflow: auto; padding: 4px 20px 24px; overscroll-behavior: contain; }
+/* DrawerSection: a heading at 15 (medium), a note at 13 (muted), an action at the right. */
+.dw-section { display: grid; gap: 8px; min-width: 0; }
+.dw-section-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px; }
+.dw-section-titles { min-width: 0; }
+.dw-section-title { margin: 0; font-size: var(--sys-text-md); font-weight: 500; line-height: 1.4; }
+.dw-section-note { margin: 2px 0 0; font-size: var(--sys-text-sm); line-height: 1.45; color: var(--sys-ink-muted); }
+
+@media (max-width: 640px) {
+  .dw { border-radius: 16px 0 0 16px; }
+  .dw-head { padding: 16px; }
+  .dw-body { padding: 4px 16px calc(24px + env(safe-area-inset-bottom)); }
+  .dw-close { width: 44px; height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dw, .dw[data-leaving] { transform: none; transition: opacity 120ms linear; }
+  @starting-style { .dw[open] { transform: none; opacity: 0; } }
+  .dw[data-leaving] { opacity: 0; }
+}
+}
+/* One frame: the drawer is the only box. A table, glance band or widget inside it is a band (hairlines above and
+   below, no side walls or corners); a notice draws flat, as it does inside a Widget (house rule 3, no box in a box). */
+@layer overrides {
+.dw-body .kit-dt-scroll, .dw-body .kit-statband, .dw-body .kit-widget { border-left: 0; border-right: 0; border-radius: 0; box-shadow: none; }
+.dw-body .kit-widget { padding-left: 0; padding-right: 0; }
+.dw-body .kit-notice { border: 0; background: transparent; box-shadow: none; padding: 4px 0; }
+/* Controls keep their states but lose their walls. A SegmentedControl is its tinted track and the raised pill. A
+   MoneyInput is a filled field: the tint, and an underline that hovers and focuses ink (2 px on focus) and turns crit on
+   an error; disabled still fades. The Arc copies are untouched: `label + div` is MoneyInput's shell (the label always
+   renders, sr-only when hidden), held by packages/ui/test/frames.test.ts. */
+.dw .kit-segmented { border: 0; }
+.dw .kit-money-input > div > label + div { border-width: 0 0 1px; border-radius: var(--sys-radius-control) var(--sys-radius-control) 0 0; background: var(--sys-surface-sunken); }
+.dw .kit-money-input > div > label + div[data-focused] { box-shadow: inset 0 -1px 0 var(--sys-ink); }
+.dw .kit-money-input > div > label + div[data-invalid] { box-shadow: inset 0 -1px 0 var(--sys-crit); }
+/* A chart's hover tooltip sits on the tint, as a quote does in a drawer: no border, no shadow (the SISO chart copy draws
+   both; utilities, so this is an override). */
+.dw-body .recharts-tooltip-wrapper > div { border: 0; box-shadow: none; background: var(--sys-surface-sunken); }
+}

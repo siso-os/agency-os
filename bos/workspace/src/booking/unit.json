@@ -1,0 +1,11 @@
+{
+  "id": "booking",
+  "name": "Booking",
+  "what": "Customer booking slots, iCal feeds, off-days, and confirmation notices.",
+  "door": ["ahead.ts", "book.ts", "feeds.ts", "free.ts", "ical.ts", "offdays.ts", "tell.ts", "tell.tsx"],
+  "needs": ["base", "calendar", "came", "doors", "fields", "inbox", "order-rules", "outside", "parts/hooks", "parts/loved", "remind"],
+  "versions": [
+    {"n":1,"on":"2026-12-25","what":"Customer booking slots, iCal feeds, off-days, and confirmation notices; updated imports after module cuts","seal":"01e516028fa260dd"},
+    {"n":2,"on":"2026-12-27","what":"Export a combined calendar through a separate personal phone subscription","why":"Keep existing links private to the events people already shared","seal":"070c137e26a60c83"}
+  ]
+}

@@ -1,0 +1,40 @@
+/* origin: siso build. Making, what a thing is made of, and its kinds in one table. */
+@layer app {
+  .mk-view { display: grid; gap: 14px; min-inline-size: 0; } .mk-soft { color: var(--sys-ink-muted); } .mk-note { max-inline-size: 62ch; margin: 0; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+  .mk-late { color: var(--sys-crit-ink); } .mk-lack { color: var(--sys-warn-ink); }
+  .mk-two { display: inline-grid; justify-items: end; line-height: 1.35; } .mk-two small { max-inline-size: 24ch; color: var(--sys-ink-muted); font-size: var(--sys-text-xs); white-space: normal; text-align: end; } .mk-two[data-bad] { color: var(--sys-crit-ink); } .mk-two[data-bad] small { color: inherit; }
+
+  /* a run, planned or under way */
+  .mk-plan, .mk-run, .mk-do { display: grid; gap: 22px; align-content: start; min-inline-size: 0; }
+  @media (min-width: 1080px) { .mk-run { grid-template-columns: minmax(0, 720px) minmax(240px, 320px); gap: 22px 72px; } } .mk-takes, .mk-story { min-inline-size: 0; }
+  :is(.mk-takes, .mk-story) h3 { margin: 0 0 4px; font: var(--sys-weight-display) var(--sys-text-md)/1.4 var(--sys-font-display); }
+  .mk-parts { margin: 0; padding: 0; list-style: none; } .mk-parts > li { display: flex; align-items: center; gap: 12px; min-block-size: 44px; padding-block: 4px; box-sizing: border-box; } .mk-parts > li + li { border-block-start: 1px solid var(--sys-line-faint, var(--sys-line)); }
+  .mk-n { flex: none; min-inline-size: 5ch; font-variant-numeric: tabular-nums; text-align: end; } .mk-parts .ws-fill { font-size: var(--sys-text-md) !important; } .mk-name { flex: 1 1 auto; min-inline-size: 0; color: var(--sys-ink); text-decoration: none; overflow-wrap: anywhere; } .mk-name:hover { color: var(--sys-action-ink); text-decoration: underline; }
+  .mk-end { display: flex; align-items: center; gap: 10px; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); font-variant-numeric: tabular-nums; white-space: nowrap; } .mk-parts > li[data-short] .mk-end { color: var(--sys-warn-ink); font-weight: var(--sys-weight-strong); } .mk-cost { min-inline-size: 8ch; color: var(--sys-ink); text-align: end; }
+  .mk-waste { display: inline-flex; align-items: center; gap: 2px; } .mk-waste .ws-fill { padding-inline: 6px; font-size: var(--sys-text-sm) !important; } .mk-waste[data-none] .ws-fill { background: none; color: inherit; }
+  .mk-missing { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 0 -10px; } .mk-missing .ws-quiet { color: var(--sys-action-ink); }
+  .mk-below { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 0; padding: 12px 14px; border-radius: var(--sys-radius-field); background: var(--sys-warn-tint); color: var(--sys-warn-ink); font-size: var(--sys-text-sm); } .mk-below p { flex: 1 1 260px; margin: 0; }
+  .mk-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .mk-sums { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 32px; margin: 0; } .mk-sums > div { display: grid; gap: 2px; } .mk-sums dt { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); } .mk-sums dd { margin: 0; font-size: var(--sys-text-md); font-variant-numeric: tabular-nums; } .mk-sums [data-sum] { order: -1; } .mk-sums [data-sum] dd { font: var(--sys-weight-display) var(--sys-text-2xl)/1.15 var(--sys-font-display); letter-spacing: -.02em; }
+  .mk-story ol { margin: 0; padding: 0; list-style: none; } .mk-story li { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 4px 16px; padding-block: 6px; font-size: var(--sys-text-sm); } .mk-story b { font-weight: var(--sys-weight-strong); } .mk-story li span { color: var(--sys-ink-muted); }
+
+  /* on the product's own page */
+  .mk-add { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 8px 0 0; } .mk-add .ws-fill { font-size: var(--sys-text-sm) !important; } .mk-add .ws-fill > svg:last-child:not(:first-child) { display: none; }
+  .mk-says { margin: 10px 0 0; font-size: var(--sys-text-md); font-variant-numeric: tabular-nums; } .mk-says[data-bad] { color: var(--sys-crit-ink); }
+  .mk-into { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 10px 0 0; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); } .mk-into a { color: var(--sys-action-ink); text-decoration: none; } .mk-into a:hover { text-decoration: underline; }
+
+  /* the kinds of one product */
+  .mk-axes { display: grid; gap: 14px; } .mk-axes > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .mk-axes > div > b { min-inline-size: 7ch; font-weight: var(--sys-weight-display); } .mk-axes p { margin: 0; } .mk-axes > div > :is(input:not(.ws-fill), .ds-input) { inline-size: 150px; } .mk-axes p .ws-fill { font-size: var(--sys-text-sm) !important; } .mk-axes p .ws-fill > svg:last-child { display: none; }
+  .mk-chip { display: inline-flex; align-items: center; gap: 2px; min-block-size: 32px; padding-inline: 12px 4px; border-radius: 99px; background: var(--sys-surface-sunken); font-size: var(--sys-text-sm); } .mk-chip button { display: grid; place-items: center; inline-size: 26px; block-size: 26px; padding: 0; border: 0; border-radius: 99px; background: none; color: var(--sys-ink-muted); cursor: pointer; } .mk-chip button:hover { color: var(--sys-ink); } .mk-chip svg { inline-size: 14px; block-size: 14px; }
+  .mk-back { justify-self: start; } .mk-all { display: grid; gap: 2px; padding-block-end: 12px; border-block-end: 1px solid var(--sys-line); } .mk-all p { margin: 0; } .mk-all .ws-quiet { color: var(--sys-action-ink); } .mk-all > p > .ws-quiet:only-child { margin-inline-start: -8px; }
+  .mk-kinds { inline-size: 100%; border-collapse: collapse; font-size: var(--sys-text-sm); } .mk-kinds :is(th, td) { padding: 5px 10px; border-block-end: 1px solid var(--sys-line-faint, var(--sys-line)); text-align: start; font-weight: inherit; } .mk-kinds [data-num] { text-align: end; font-variant-numeric: tabular-nums; }
+  .mk-kinds thead th { padding-block: 8px; border-block-end-color: var(--sys-line); color: var(--sys-ink-muted); font-size: var(--sys-text-xs); font-weight: var(--sys-weight-strong); white-space: nowrap; } .mk-kinds :is(th, td):first-child { padding-inline-start: 0; } .mk-kinds :is(td, thead th):has(> .ws-typed), .mk-kinds td:has(> .ws-typed) { padding-inline: 2px; }
+  .mk-kinds tbody th > :is(a, label) { display: flex; align-items: center; gap: 10px; min-block-size: 38px; color: var(--sys-ink); font-weight: var(--sys-weight-strong); text-decoration: none; } .mk-kinds tbody th a:hover span { text-decoration: underline; } .mk-kinds .gd-pic { flex: none; inline-size: 38px; border-radius: var(--sys-radius-control); } .mk-kinds input[type="checkbox"] { inline-size: 18px; block-size: 18px; margin: 0; accent-color: var(--sys-action); } .mk-kinds tr[data-off] th { color: var(--sys-ink-muted); }
+
+  @media (max-width: 767.98px) {
+    .mk-parts > li:has(.mk-waste) { flex-wrap: wrap; } .mk-parts > li:has(.mk-waste) .mk-end { margin-inline-start: auto; } .mk-acts > button { min-block-size: 44px; } .mk-story li { grid-template-columns: 84px minmax(0, 1fr); } .mk-chip { min-block-size: 44px; } .mk-chip button { inline-size: 40px; block-size: 40px; } .mk-missing .ws-quiet, .mk-into a { min-block-size: 44px; display: inline-flex; align-items: center; }
+    /* a kind is a small card of its own: its name on top, and under it two figures side by side */
+    .mk-kinds, .mk-kinds tbody { display: block; } .mk-kinds thead { display: none; } .mk-kinds tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; padding-block: 12px; border-block-end: 1px solid var(--sys-line-faint, var(--sys-line)); }
+    .mk-kinds tbody :is(th, td) { display: block; padding: 0; border: 0; } .mk-kinds tbody th, .mk-kinds td:has(> [data-wide]) { grid-column: 1 / -1; } .mk-kinds td[data-in]::before { content: attr(data-in); display: block; margin-block-end: 2px; color: var(--sys-ink-muted); font-size: var(--sys-text-xs); } .mk-kinds td[data-num], .mk-kinds .ws-typed[data-figure] { text-align: start; } .mk-kinds td:empty { display: none; }
+  }
+}

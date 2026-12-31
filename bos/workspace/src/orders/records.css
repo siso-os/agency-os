@@ -1,0 +1,50 @@
+/* origin: siso build. Product photographs and order details inside the kit record. */
+@layer app {
+  .ws-order-records .kit-thing-art > img { object-fit: contain; block-size: 100%; flex: 0 1 auto; }
+  .ws-order-records .kit-thing-art > img[data-scene] { object-fit: cover; inline-size: 100%; border-radius: var(--sys-radius-control); }
+  .ws-order-records .kit-thing-art > .gd-pic { inline-size: min(84px,100%); }
+  .ws-order-records .kit-thing-facts > span { display: flex; justify-content: space-between; gap: 8px; }
+  .ws-order-records .kit-thing-facts b { color: var(--sys-ink); text-align: end; }
+  .ws-order-records .kit-thing-acts label { display: grid; place-items: center; min-inline-size: 44px; min-block-size: 44px; }
+  .ws-order-records .kit-thing:not([data-size=row]) .ws-sale-sum { justify-items: start; text-align: start; }
+  .ws-order-records .kit-thing-sum small { font-size: var(--sys-text-sm); color: var(--sys-ink-muted); font-weight: var(--sys-weight-body); }
+  .ws-order-records[data-view=cards] > [data-late]:first-child { grid-column: span 2; }
+  .ws-order-records[data-view=cards] > [data-late]:first-child .kit-thing-art { block-size: 168px; }
+  [data-look-mode=light] .ws-thing-photo:not([data-scene]) { mix-blend-mode: multiply; }
+  .ws-order-records .kit-thing[data-size=row] { grid-template-columns: 90px minmax(0,1fr) 23% minmax(110px,15%) minmax(175px,18%); }
+  .ws-order-records .kit-thing-name { font-weight: var(--sys-weight-display); }
+  @media (max-width: 800px) {
+    .ws-order-records .kit-thing[data-size=row] { grid-template-columns: 58px 1fr auto; }
+  }
+  @media (max-width: 680px) {
+    .ws-order-page.ws-sale-part:has(.ws-order-records) { gap: 8px; padding-block-start: 0; }
+    .ws-order-page.ws-sale-part:has(.ws-order-records) > .ws-top { margin: 0; }
+    .ws-order-page .ws-top[data-long] > div { grid-template-columns: auto 1fr auto; }
+    .ws-order-page .ws-top[data-long] strong { font-size: min(var(--sys-text-2xl),calc(120cqi / var(--n))); }
+    .ws-order-page .ws-top[data-long] strong + span { grid-area: 1/2; }
+    .ws-order-page .ws-top[data-long] .ws-top-made { grid-area: 1/3; }
+    .ws-order-records .kit-thing[data-size=card] .kit-thing-title { gap: 1px 5px; }
+    .ws-order-records .kit-thing[data-size=card] { display: grid; column-gap: 6px; grid-template-columns: minmax(0,auto) minmax(0,1fr); align-content: start; }
+    .ws-order-records .kit-thing[data-size=card] > :is(.kit-thing-art,.kit-thing-meta,.kit-thing-acts) { grid-column: 1/-1; }
+    .ws-order-records .kit-thing[data-size=card] .kit-thing-title { display: contents; }
+    .ws-order-records .kit-thing[data-size=card] .kit-thing-name { grid-column: 1/-1; }
+    .ws-order-records .kit-thing[data-size=card] .kit-thing-line { margin: 0; align-self: center; text-align: end; }
+    .ws-order-records:lang(vi) .kit-thing[data-size=card] .kit-thing-line { grid-column: 1/-1; text-align: start; }
+    .ws-order-records .kit-thing[data-size=card]:has(.bos-face,[data-scene],.bos-clay) .kit-thing-line { grid-column: 1/-1; text-align: start; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .ws-order-records .kit-thing[data-size=card] .kit-thing-acts { padding: 0; flex-wrap: nowrap; }
+    .ws-order-records .kit-thing[data-size=card] .kit-thing-acts > .kit-button:first-child { min-inline-size: 0; flex-shrink: 1; flex-basis: 0; overflow-wrap: anywhere; }
+
+    .ws-order-records { gap: 10px; grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .ws-order-records .kit-thing[data-size=card] { padding: 10px 11px 0; }
+    .ws-order-records .kit-thing[data-size=card] .kit-thing-art { block-size: 52px; padding-block: 2px; }
+    .ws-order-records .kit-thing[data-size=card] .kit-thing-name { --thing-title: var(--sys-text-md); }
+    .ws-order-records .kit-thing-meta,.ws-order-records .kit-thing-line { font-size: var(--sys-text-xs); }
+    .ws-order-records .kit-thing-acts { gap: 0; }
+    .ws-order-records .kit-thing-acts > .kit-button:first-child { padding-inline: 0; font-size: var(--sys-text-sm); justify-content: start; }
+    .ws-order-records .kit-thing-acts > .kit-button:first-child svg { display: none; }
+    .ws-order-records .kit-thing[data-size=open] .kit-thing-acts > .kit-button:first-child { padding-inline: 12px; }
+    .ws-order-records[data-view=cards] > [data-late]:first-child { padding-inline-start: 39%; min-block-size: 112px; grid-template-columns: minmax(0,1fr); row-gap: 3px; }
+    .ws-order-records[data-view=cards] > [data-late]:first-child .kit-thing-line { text-align: start; margin-block-end: 4px; }
+    .ws-order-records[data-view=cards] > [data-late]:first-child .kit-thing-art { position: absolute; grid-column: auto; inset: 8px auto 8px 2%; inline-size: 35%; block-size: auto; }
+  }
+}

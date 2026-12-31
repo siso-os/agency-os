@@ -1,0 +1,40 @@
+/* origin: siso build (x50-bank). Stock components, --sys roles only. */
+@layer kit {
+.bos-qty { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; font-weight: 500; }
+.bos-qty[data-tone="crit"] { color: var(--sys-crit-ink); }
+.bos-qty[data-tone="quiet"] { color: var(--sys-ink-muted); }
+
+.bos-lot { gap: 8px; }
+.bos-lot-code { font-family: var(--sys-font-mono); font-weight: 600; }
+.bos-lot-exp { display: inline-flex; align-items: center; gap: 4px; }
+.bos-lot-first { padding-inline: 6px; border-radius: var(--sys-radius-pill); background: var(--sys-action-tint); color: var(--sys-action-ink); font-weight: 600; }
+.bos-low { max-inline-size: 28ch; }
+
+.bos-wh { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.bos-wh-legend { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; inline-size: 100%; padding: 0; margin-block-end: 4px; font-weight: 600; }
+.bos-wh-none { margin: 0; color: var(--sys-warn-ink); }
+.bos-wh-row { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto auto; align-items: center; gap: 4px 12px; min-block-size: 48px; padding: 6px 8px; border-radius: var(--sys-radius-control); cursor: pointer; transition: background var(--sys-dur-fast) var(--sys-ease-out); }
+.bos-wh-row:hover { background: var(--sys-surface-hover); }
+.bos-wh-row[data-checked] { background: var(--sys-action-tint); }
+.bos-wh-row[data-short] { cursor: not-allowed; color: var(--sys-ink-muted); }
+.bos-wh-row input { inline-size: 18px; block-size: 18px; margin: 0; accent-color: var(--sys-action); }
+.bos-wh-row input:focus-visible { outline: 2px solid var(--sys-focus); outline-offset: 2px; }
+.bos-wh-name { display: grid; min-width: 0; }
+.bos-wh-qty { white-space: nowrap; }
+.bos-wh-qty[data-tone="crit"] { color: var(--sys-crit-ink); }
+.bos-wh[disabled] .bos-wh-row { cursor: default; }
+@container (max-width: 480px) {
+  .bos-wh-row { grid-template-columns: 20px minmax(0, 1fr); min-block-size: 56px; }
+  .bos-wh-qty, .bos-wh-row > .bos-chip { grid-column: 2; justify-self: start; }
+}
+.bos-wh { container-type: inline-size; }
+/* BrandMark: his logo (a picture on its own white, so its corners are rounded and it sits on any theme) beside the
+   name; a long name ends in an ellipsis and keeps its full text on hover (title). */
+.bos-brand { display: inline-flex; align-items: center; gap: 8px; min-width: 0; max-width: 100%; vertical-align: middle; }
+/* One slot for every logo, so the names after them line up down a column whatever each logo's width. */
+.bos-brand-logo { flex: none; block-size: 22px; inline-size: 64px; object-fit: contain; object-position: left center; border-radius: 4px; }
+/* A logo a person uploaded (request #777) is often transparent: it sits on white (--sys-sheen, white in both modes, as a
+   product photo does) so a dark logo is seen on the dark theme too. */
+.bos-brand-logo[data-uploaded] { background: var(--sys-sheen); padding: 2px 4px; box-sizing: border-box; }
+.bos-brand-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}

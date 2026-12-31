@@ -1,0 +1,25 @@
+{
+  "id": "profit",
+  "name": "Profit",
+  "what": "What sold and what it earned, costs, budgets, closing a month, and the weeks ahead.",
+  "door": ["closed.ts", "closing.ts", "costs.ts", "earned.ts", "gate.ts", "parts.tsx", "period.ts", "pl.tsx", "reads.ts", "say.ts", "sellers.tsx", "statement.ts", "tell.ts", "use.ts"],
+  "needs": ["agents", "bank", "base", "books", "buying", "came", "cash", "debts", "fields", "goods", "logins", "money", "order-rules", "parts/art", "parts/desk", "parts/hooks", "parts/money", "proof", "roles", "rota", "stock", "till", "today", "ui/button", "ui/date", "ui/field", "ui/format", "ui/i18n", "ui/input", "ui/switch", "ui/toast"],
+  "versions": [
+    {"n":1,"on":"2026-12-24","what":"What each sale earned, costs and budgets, and thirteen weeks ahead","why":"A full till is not yet a profit","at":"c320dd3ff8e","seal":"b5b37e3d8c697618","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":2,"on":"2026-12-25","what":"What lies on the shelves is counted in, and costs are spread over the months they last","why":"So the profit agrees with the books","at":"311ad885b35","seal":"68e2ac03a2bb237e","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":3,"on":"2026-12-25","what":"Who sold what, by day, week or month","why":"To see it as those who sell see it","at":"d8ae0227af1","seal":"b27593506457e7b5","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":4,"on":"2026-12-25","what":"One scale of sizes and our own two-tone icons, by day and by night; Removed a repeated heading and tightened the phone profit chart height; updated imports after module cuts; Shared NotHere state and roomier 768 px statement label column; What is made or sold as a set stands right in the books, and a code cannot sell it below what its parts cost","why":"So every page looks like part of one app","seal":"dd3ae4155a0dcabf","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":5,"on":"2026-12-27","what":"Guard useSum() and useShortSum() with formatMetricValue instead of coercing missing values to 0","why":"Missing or non-finite figures on Profit and Books pages must render an em dash, never bash.00","seal":"5200401f5a59b76c"},
+    {"n":6,"on":"2026-12-27","what":"Require owner review of matching exceptions before requesting or approving a close","why":"An unresolved exception must not be locked into the month","seal":"2ad23a7ec7fbcfc5"},
+    {"n":7,"on":"2026-12-27","what":"Check all pending statement lines and each account balance through month-end","why":"An earlier line or an offsetting difference can hide in the total","seal":"d7be2c862a245379"},
+    {"n":8,"on":"2026-12-27","what":"Load bank evidence when checking a saved close","why":"The saved close must see the same records as the page","seal":"7370beb7af192641"},
+    {"n":9,"on":"2026-12-27","what":"What changed profit bridge across three periods (price, number sold, cost, mix, returns, spending) with unknown-cost isolation","why":"So the owner sees exactly why profit moved against the period before and a year earlier","seal":"1f474ca296f3b55d"},
+    {"n":10,"on":"2026-12-27","what":"Full P&L plan vs actual with COGS share, to-date proration, additive variance parts and append-only gap reasons","why":"So owners and bookkeepers can track profit and loss against plan and record why gaps happened","seal":"80d44a06ff4f4539"},
+    {"n":11,"on":"2026-12-27","what":"Monthly cash-flow plan vs actual with learned customer collection share and owner cash-floor warning","why":"So the owner sees cash plan against actual using how fast customers really pay and is warned before cash drops under their floor","seal":"9112ea4489163193"},
+    {"n":12,"on":"2026-12-27","what":"Per-sale 3-step verification chain with stale-tick detection, last-step-first undo and deterministic owner random sample","why":"So accountants, chief accountant and owner verify sales in order and the owner gets a fair random sample","seal":"bd0626c8eb78b430"},
+    {"n":13,"on":"2026-12-27","what":"Integrate paid-ahead costs into P&L, cash bridge, closed-month gate and dual-control write-off rules; Use SquareCheck, TriangleAlert, and CircleCheck from bos/src/icons; Map spans.was to spans.before in WhatChanged","why":"So costs paid ahead spread evenly across months and never distort one month's profit","seal":"51689c9969a9a20d"},
+    {"n":14,"on":"2026-12-27","what":"Check prepaid costs and sales alongside bank and stock records and make separate write-off approval optional","seal":"5953d3b2882bdbc4"},
+    {"n":15,"on":"2026-12-27","what":"Load bank evidence when checking a saved close; Guard make, batch, account, and house against closed-month edits","why":"Keep closed accounting periods immutable on the server","seal":"bd353cb0b4af2ccd"},
+    {"n":16,"on":"2026-12-27","what":"Join worst-faults-2 credit limits, call sight, SSE refresh, closed-month blocks and serial normalization","seal":"b4920acb48dc7bcb"}
+  ]
+}

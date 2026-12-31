@@ -1,0 +1,53 @@
+// origin: siso build. Pictures that ship with the kit: grounds to stand behind a page, and made-up people for demos.
+// A picture is loaded only by the page that shows it. Every person here was drawn by a model; none of them exists.
+export interface KitPicture { landscape?: true; name: string; url: string; /** Which side reads on it: 'dark' takes light words. */ side: 'light' | 'dark'; about: { vi: string; en: string } }
+
+export const GROUNDS: KitPicture[] = [
+  { name: 'first-light-harbour', landscape: true, url: new URL('./horizon-first-light-harbour.webp', import.meta.url).href, side: 'dark', about: { en: 'First light harbour', vi: 'Bình minh trên cảng' } },
+  { name: 'morning-sail', landscape: true, url: new URL('./horizon-morning-sail.webp', import.meta.url).href, side: 'dark', about: { en: 'Morning sail', vi: 'Buồm sớm' } },
+  { name: 'afternoon-hills', landscape: true, url: new URL('./horizon-afternoon-hills.webp', import.meta.url).href, side: 'dark', about: { en: 'Afternoon hills', vi: 'Đồi chiều' } },
+  { name: 'before-dawn-town', landscape: true, url: new URL('./horizon-before-dawn-town.webp', import.meta.url).href, side: 'dark', about: { en: 'Before dawn town', vi: 'Phố trước bình minh' } },
+  { name: 'dusk-town', landscape: true, url: new URL('./horizon-dusk-town.webp', import.meta.url).href, side: 'dark', about: { en: 'Dusk town', vi: 'Phố lúc hoàng hôn' } },
+  { name: 'noon-town', landscape: true, url: new URL('./horizon-noon-town.webp', import.meta.url).href, side: 'dark', about: { en: 'Noon town', vi: 'Phố giữa trưa' } },
+  { name: 'noon-viaduct', landscape: true, url: new URL('./horizon-noon-viaduct.webp', import.meta.url).href, side: 'dark', about: { en: 'Noon viaduct', vi: 'Cầu cạn buổi trưa' } },
+  { name: 'blue-hour-bridge', landscape: true, url: new URL('./horizon-blue-hour-bridge.webp', import.meta.url).href, side: 'dark', about: { en: 'Blue hour bridge', vi: 'Cầu lúc chạng vạng' } },
+  { name: 'afternoon-lake', landscape: true, url: new URL('./horizon-afternoon-lake.webp', import.meta.url).href, side: 'dark', about: { en: 'Afternoon lake', vi: 'Hồ chiều' } },
+  { name: 'morning-docks', landscape: true, url: new URL('./horizon-morning-docks.webp', import.meta.url).href, side: 'dark', about: { en: 'Morning docks', vi: 'Bến tàu buổi sáng' } },
+  { name: 'night-liner', landscape: true, url: new URL('./horizon-night-liner.webp', import.meta.url).href, side: 'dark', about: { en: 'Night liner', vi: 'Tàu đêm' } },
+  { name: 'rain-ferry', landscape: true, url: new URL('./horizon-rain-ferry.webp', import.meta.url).href, side: 'dark', about: { en: 'Rain ferry', vi: 'Phà trong mưa' } },
+  { name: 'harbour', url: new URL('./ground-harbour.webp', import.meta.url).href, side: 'light', about: { en: 'A fishing boat rests in a quiet harbour at first light.', vi: 'Một chiếc thuyền đánh cá nằm yên trong bến cảng lúc bình minh.' } },
+  { name: 'print workshop', url: new URL('./ground-print-workshop.webp', import.meta.url).href, side: 'light', about: { en: 'Stacks of paper sit on a wooden table in a print workshop.', vi: 'Những chồng giấy nằm trên bàn gỗ trong xưởng in.' } },
+  { name: 'parts shelf', url: new URL('./ground-parts-shelf.webp', import.meta.url).href, side: 'dark', about: { en: 'Rows of workshop parts catch a narrow beam of light on a shelf.', vi: 'Những hàng linh kiện trong xưởng hứng một vệt sáng trên kệ.' } },
+  { name: 'kitchen pass', url: new URL('./ground-kitchen-pass.webp', import.meta.url).href, side: 'light', about: { en: 'A clean kitchen pass waits before service begins.', vi: 'Quầy bếp sạch sẽ chờ trước giờ phục vụ.' } },
+  { name: 'law library', url: new URL('./ground-law-library.webp', import.meta.url).href, side: 'light', about: { en: 'A quiet corner of a law library holds a dark wooden bookcase.', vi: 'Một góc yên tĩnh của thư viện luật có tủ sách gỗ sẫm màu.' } },
+  { name: 'plant nursery', url: new URL('./ground-plant-nursery.webp', import.meta.url).href, side: 'light', about: { en: 'Leafy potted plants fill one side of a bright nursery.', vi: 'Những chậu cây xanh phủ kín một phía của nhà ươm sáng.' } },
+  { name: 'sound studio', url: new URL('./ground-sound-studio.webp', import.meta.url).href, side: 'dark', about: { en: 'A wooden acoustic wall and guitar stand in a sound studio.', vi: 'Một bức tường tiêu âm bằng gỗ và cây đàn đứng trong phòng thu.' } },
+  { name: 'mountain road', url: new URL('./ground-mountain-road.webp', import.meta.url).href, side: 'dark', about: { en: 'A mountain road curves through a valley at dusk.', vi: 'Con đường núi uốn qua thung lũng lúc chạng vạng.' } },
+  { name: 'folded cloth', url: new URL('./ground-folded-cloth.webp', import.meta.url).href, side: 'dark', about: { en: 'Deep green cloth lies folded on a dark tabletop.', vi: 'Vải xanh đậm được gấp trên mặt bàn tối màu.' } },
+  { name: 'terrazzo and brass', url: new URL('./ground-terrazzo-brass.webp', import.meta.url).href, side: 'light', about: { en: 'A rounded brass object rests on pale terrazzo.', vi: 'Một vật tròn bằng đồng nằm trên nền đá mài sáng.' } },
+  { name: 'fields and river', url: new URL('./ground-fields-river.webp', import.meta.url).href, side: 'dark', about: { en: 'Fields surround a winding river seen from above.', vi: 'Những cánh đồng bao quanh một con sông uốn khúc nhìn từ trên cao.' } },
+  { name: 'rainy city', url: new URL('./ground-rainy-city.webp', import.meta.url).href, side: 'dark', about: { en: 'Rain blurs a quiet city window at night.', vi: 'Mưa làm mờ khung cửa sổ thành phố yên tĩnh ban đêm.' } },
+  { name: 'bike workshop', url: new URL('./ground-bike-workshop.webp', import.meta.url).href, side: 'dark', about: { en: 'A bicycle waits on its stand in a workshop with late sun.', vi: 'Một chiếc xe đạp nằm trên giá sửa trong xưởng, nắng chiều hắt vào.' } },
+  { name: 'clinic room', url: new URL('./ground-clinic-room.webp', import.meta.url).href, side: 'light', about: { en: 'A steel table and a folded towel in a small, bright clinic.', vi: 'Bàn thép và chiếc khăn gấp trong phòng khám nhỏ sáng sủa.' } },
+  { name: 'salon mirror', url: new URL('./ground-salon-mirror.webp', import.meta.url).href, side: 'dark', about: { en: 'A leather chair before a round mirror in a hair salon.', vi: 'Chiếc ghế da trước gương tròn trong tiệm tóc.' } },
+  { name: 'building site', url: new URL('./ground-building-site.webp', import.meta.url).href, side: 'dark', about: { en: 'Bare timber and a sawhorse in a room that is being rebuilt.', vi: 'Khung gỗ trần và giá cưa trong căn phòng đang sửa.' } },
+  { name: 'clean lobby', url: new URL('./ground-clean-lobby.webp', import.meta.url).href, side: 'dark', about: { en: 'A stone lobby floor shines before anybody has come in.', vi: 'Sàn đá của sảnh sáng bóng khi chưa có ai tới.' } },
+  { name: 'gym floor', url: new URL('./ground-gym-floor.webp', import.meta.url).href, side: 'dark', about: { en: 'Kettlebells on a dark floor with one band of daylight.', vi: 'Tạ ấm trên sàn tối với một vệt nắng.' } },
+  { name: 'key hooks', url: new URL('./ground-key-hooks.webp', import.meta.url).href, side: 'dark', about: { en: 'Keys hang on brass hooks beside a deep blue door.', vi: 'Chìa khoá treo trên móc đồng cạnh cánh cửa xanh đậm.' } },
+  { name: 'long table', url: new URL('./ground-long-table.webp', import.meta.url).href, side: 'dark', about: { en: 'A long table laid outdoors, with candles, at blue hour.', vi: 'Bàn dài bày ngoài trời với nến lúc chạng vạng.' } },
+  { name: 'delivery vans', url: new URL('./ground-delivery-vans.webp', import.meta.url).href, side: 'dark', about: { en: 'White vans stand in a row at first light.', vi: 'Những chiếc xe tải trắng xếp hàng lúc rạng đông.' } },
+  { name: 'coffee roaster', url: new URL('./ground-coffee-roaster.webp', import.meta.url).href, side: 'dark', about: { en: 'Fresh beans cool in the tray of a coffee roaster.', vi: 'Cà phê vừa rang đang nguội trong khay máy rang.' } },
+]
+
+export const PEOPLE: KitPicture[] = [
+  { name: 'mechanic', url: new URL('./person-mechanic.webp', import.meta.url).href, side: 'light', about: { en: 'An invented adult mechanic in a navy work shirt.', vi: 'Một người thợ máy trưởng thành hư cấu mặc áo làm việc xanh navy.' } },
+  { name: 'chef', url: new URL('./person-chef.webp', import.meta.url).href, side: 'light', about: { en: 'An invented adult chef in a white jacket.', vi: 'Một đầu bếp trưởng thành hư cấu mặc áo trắng.' } },
+  { name: 'lawyer', url: new URL('./person-lawyer.webp', import.meta.url).href, side: 'light', about: { en: 'An invented adult lawyer in a charcoal blazer.', vi: 'Một luật sư trưởng thành hư cấu mặc áo khoác than.' } },
+  { name: 'warehouse lead', url: new URL('./person-warehouse-lead.webp', import.meta.url).href, side: 'light', about: { en: 'An invented adult warehouse lead in a rust overshirt.', vi: 'Một trưởng kho trưởng thành hư cấu mặc áo ngoài màu gỉ.' } },
+  { name: 'designer', url: new URL('./person-designer.webp', import.meta.url).href, side: 'light', about: { en: 'An invented adult designer in a cream shirt.', vi: 'Một nhà thiết kế trưởng thành hư cấu mặc áo màu kem.' } },
+  { name: 'driver', url: new URL('./person-driver.webp', import.meta.url).href, side: 'light', about: { en: 'An invented adult delivery driver in an olive jacket.', vi: 'Một tài xế giao hàng trưởng thành hư cấu mặc áo khoác xanh ô liu.' } },
+  { name: 'accountant', url: new URL('./person-accountant.webp', import.meta.url).href, side: 'light', about: { en: 'An invented adult accountant in a muted blue shirt.', vi: 'Một kế toán trưởng thành hư cấu mặc áo xanh dịu.' } },
+  { name: 'nurse', url: new URL('./person-nurse.webp', import.meta.url).href, side: 'light', about: { en: 'An invented adult nurse in a teal scrub top.', vi: 'Một y tá trưởng thành hư cấu mặc áo đồng phục xanh teal.' } },
+  { name: 'florist', url: new URL('./person-florist.webp', import.meta.url).href, side: 'light', about: { en: 'An invented adult florist in a rust apron.', vi: 'Một người bán hoa trưởng thành hư cấu mặc tạp dề màu gỉ.' } },
+  { name: 'sound engineer', url: new URL('./person-sound-engineer.webp', import.meta.url).href, side: 'light', about: { en: 'An invented adult sound engineer in a dark sweater.', vi: 'Một kỹ sư âm thanh trưởng thành hư cấu mặc áo len tối màu.' } },
+]

@@ -1,0 +1,1 @@
+{"on":"2026-12-30","what":"A shop that sells many different things all day no longer fills the server's memory","why":"Every product sold kept its own old copy of the list of all goods that ever moved","seal":"3b1cac8e77f48599","base":"a65803579b35c7c9","was":{"stock.ts":"827d48ff97769bd01e9a5b2a77ee3306056f66629c90cedde9a5249887f48748"}}

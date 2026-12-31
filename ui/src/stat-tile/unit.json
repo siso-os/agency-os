@@ -1,0 +1,10 @@
+{
+  "id": "ui/stat-tile",
+  "name": "Figure tile",
+  "what": "One figure in a tile.",
+  "door": ["stat-tile.tsx"],
+  "needs": [],
+  "versions": [
+    {"n":1,"on":"2026-11-15","what":"One figure, its name and its change","seal":"895d68875e4bc3cc"}
+  ]
+}

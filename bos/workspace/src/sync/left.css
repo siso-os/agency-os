@@ -1,0 +1,22 @@
+/* What a page that is gone had not sent, and what this one could not keep. It stands at the foot until that is settled, and the page ends above it: it hides nothing. */
+.ws-left-foot { --foot: 16px; position: fixed; z-index: 30; inset-inline: 0; inset-block-end: calc(var(--foot) + env(safe-area-inset-bottom)); display: grid; gap: 8px; inline-size: min(40rem, 100% - 32px); margin-inline: auto; }
+:root:has(.ws-left-foot) .ws-page { box-sizing: border-box; padding-block-end: calc(var(--ws-left-tall, 92px) + 32px); }
+.ws-left { display: flex; align-items: center; gap: 12px; padding: 12px 14px; box-sizing: border-box; border: 1px solid var(--sys-line-strong, var(--sys-line)); border-radius: var(--sys-radius-surface); background: var(--sys-surface); color: var(--sys-ink); box-shadow: var(--sys-shadow-overlay); }
+.ws-left > svg { flex: none; inline-size: 20px; block-size: 20px; }
+.ws-left > p { flex: 1; min-inline-size: 0; margin: 0; }
+/* Above the places at the foot of a phone. A page inside a page has none (`shell/side.css`), and there it stands at the edge. */
+@media (max-width: 767.98px) { :root:has(.kit-tabbar) .ws-left-foot { --foot: 84px; } }
+.ws-left[data-loose] { background: var(--sys-warn-tint); color: var(--sys-warn-ink); }
+.ws-left-pick ul { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.ws-left-pick li { display: grid; gap: 8px; min-inline-size: 0; }
+.ws-left-pick dl { display: grid; gap: 6px; margin: 0; padding: 12px; border: 1px solid var(--sys-line); border-radius: var(--sys-radius-surface); }
+.ws-left-pick dl div { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 12px; }
+.ws-left-pick dt { color: var(--sys-ink-soft, inherit); }
+.ws-left-pick dd { margin: 0; overflow-wrap: anywhere; }
+.ws-left-pick [data-yours] dd { font-weight: var(--sys-weight-display); }
+.ws-left-pick footer { display: flex; flex-wrap: wrap; gap: 8px; }
+/* One that was not taken over: why comes first, then what it was. */
+.ws-left-pick [data-refused] + [data-refused] { padding-block-start: 14px; border-block-start: 1px solid var(--sys-line); }
+.ws-left-pick [data-refused] > p { margin: 0; color: var(--sys-warn-ink); }
+.ws-left-pick [data-refused] > div { display: grid; gap: 8px; }
+.ws-left-pick [data-refused] dd > small { display: block; font-weight: normal; }

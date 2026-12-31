@@ -1,0 +1,1 @@
+{"on":"2026-12-27","what":"Group hourly unapproved-week looks by house timezone mondayOn","why":"So shifts starting Sunday evening UTC (Monday local) belong to the right payroll week","seal":"9b30221b59c23138","base":"affb6067e19abcf6","was":{"run.ts":"7c38fd04904074ba46d042d01c1638565ff53dfb65b217db9d80c06c6a10a592"}}

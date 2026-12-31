@@ -1,0 +1,32 @@
+/* origin: another SISO product, redrawn neutral. An icon with a body has two tones. A full fill means "you are here": the body fills in on the menu's current row and
+   the phone bar's current tab, nowhere else, and the marks inside it take the colour of that row (./draw.tsx thing). */
+@layer app {
+  /* The second tone of every icon with a body: the icon's own colour, thinly, so it goes with whatever it stands beside. A house picks
+     another way for all of them (`icons`): lines alone, or the second tone in its own colour. A part of a page can too, with the attribute. */
+  :where(:root) { --icon-tone: currentColor; --icon-tone-at: 17%; }
+  [data-icons='tone'] { --icon-tone: currentColor; --icon-tone-at: 17%; }
+  [data-icons='colour'] { --icon-tone: var(--look-second, var(--sys-action)); --icon-tone-at: 36%; }
+  [data-icons='line'] { --icon-tone-at: 0%; }
+  svg > [data-ic~="body"] { fill: color-mix(in oklab, var(--icon-tone, currentColor) var(--icon-tone-at, 17%), transparent); }
+
+  :is([data-sidebar="menu-button"], [data-sidebar="menu-sub-button"])[data-active="true"] > svg > [data-ic~="body"],
+  [aria-current="page"] > .kit-tabbar-icon > svg > [data-ic~="body"] { fill: currentColor; }
+  :is([data-sidebar="menu-button"], [data-sidebar="menu-sub-button"])[data-active="true"] > svg > [data-ic~="cut"],
+  [aria-current="page"] > .kit-tabbar-icon > svg > [data-ic~="cut"] { stroke: var(--icon-row, var(--sys-action-tint)); }
+  :is([data-sidebar="menu-button"], [data-sidebar="menu-sub-button"])[data-active="true"] > svg > [data-ic~="dot"],
+  [aria-current="page"] > .kit-tabbar-icon > svg > [data-ic~="dot"] { fill: var(--icon-row, var(--sys-action-tint)); }
+
+  /* Small moving marks (./marks.tsx). Someone who asked for less motion sees them standing still, and they still say it. */
+  @media (prefers-reduced-motion: no-preference) {
+    .ds-mark-saving { animation: ds-mark-turn .9s linear infinite; }
+    .ds-mark-done { animation: ds-mark-write .26s var(--sys-ease-out) both; }
+    .ds-mark-sending { animation: ds-mark-fly 1.1s var(--sys-ease-standard) infinite; }
+  }
+  @keyframes ds-mark-turn { to { rotate: 1turn; } }
+  @keyframes ds-mark-write { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+  @keyframes ds-mark-fly {
+    0% { translate: -30% 30%; opacity: 0; }
+    35%, 65% { translate: 0 0; opacity: 1; }
+    100% { translate: 30% -30%; opacity: 0; }
+  }
+}

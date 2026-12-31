@@ -1,0 +1,10 @@
+{
+  "id": "room-automations",
+  "name": "Client-scoped room automations",
+  "what": "Execute client-scoped room automations strictly inside the owning client room",
+  "door": ["filled.ts", "index.ts"],
+  "needs": ["base", "client-drive", "parts/desk", "parts/ui"],
+  "versions": [
+
+  ]
+}

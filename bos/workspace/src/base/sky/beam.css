@@ -1,0 +1,27 @@
+/* origin: siso build. A lighthouse seen from the side: its beam is long when it points along the shore and short when it looks at us, and then the lantern flashes. */
+@layer app {
+  .ws-lake:has(> .ws-beam) { container-type: size; }
+  .ws-beam {
+    --warm: rgb(255 238 196); --wide: max(100cqw, 259.77cqh); --high: max(100cqh, 38.495cqw);
+    position: absolute; inset-inline-start: calc((100cqw - var(--wide)) * var(--along)); inset-block-start: calc((100cqh - var(--high)) * var(--down));
+    inline-size: var(--wide); block-size: var(--high); opacity: var(--lit); pointer-events: none;
+  }
+  .ws-beam > * { position: absolute; inset-inline-start: var(--x); inset-block-start: var(--y); }
+  .ws-beam > i {
+    inline-size: 30%; block-size: 15%; margin-block-start: calc(var(--high) * -.075); transform-origin: 0 50%;
+    background: conic-gradient(from 83deg at 0 50%, transparent, color-mix(in oklab, var(--warm) 56%, transparent) 7deg, transparent 14deg); mask-image: linear-gradient(90deg, black, rgb(0 0 0 / .42) 34%, transparent); animation: ws-beam-round 12s linear infinite both;
+  }
+  .ws-beam > b {
+    inline-size: calc(var(--high) * .16); aspect-ratio: 1; margin: calc(var(--high) * -.08); border-radius: 50%;
+    background: radial-gradient(closest-side, color-mix(in oklab, var(--warm) 95%, transparent), color-mix(in oklab, var(--warm) 34%, transparent) 26%, transparent); animation: ws-beam-flash 12s linear infinite both;
+  }
+  /* From far left to far right as a turning thing is seen: slow at the ends, quick when it looks at us. Then it is behind the tower. */
+  @keyframes ws-beam-round {
+    0% { transform: scaleX(-1); opacity: 0; animation-timing-function: cubic-bezier(.37, 0, .63, 1); }
+    40% { transform: scaleX(1); opacity: 1; }
+    52%, 100% { transform: scaleX(.7); opacity: 0; }
+  }
+  @keyframes ws-beam-flash { 0%, 14% { opacity: .25; transform: scale(.7); } 20% { opacity: 1; transform: scale(1); } 28%, 100% { opacity: .25; transform: scale(.7); } }
+  [data-past] .ws-beam > :is(i, b) { animation-play-state: paused; }
+  @media (prefers-reduced-motion: reduce) { .ws-beam > i { animation: none; opacity: .55; } .ws-beam > b { animation: none; opacity: .5; transform: scale(.8); } }
+}

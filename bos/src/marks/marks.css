@@ -1,0 +1,25 @@
+/* The marks of the blocks (./README.md). One colour from the look, or the one the place gives (--mark): the line and what is solid wear it, the body has a
+   little of it, and the one bright point is the same colour with more light in it. --mark-ground: what it stands on, where that is not the page. */
+@layer kit {
+  .bos-mark { flex: none; overflow: visible; --mk: var(--mark, var(--sys-action-mark)); --mk-ground: var(--mark-ground, var(--sys-surface)); --mk-body: color-mix(in oklab, var(--mk) 18%, var(--mk-ground)); --mk-solid: var(--mk); --mk-over: var(--mk-ground);
+    --mk-point: oklch(from var(--mk) calc(l + (1 - l) * .52) calc(c * .95) h); --mk-spot: var(--mk-point); }
+  .bos-mark path { fill: none; stroke: var(--mk); stroke-width: var(--mk-line, 2px); stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .bos-mark [data-ink='body'] { fill: var(--mk-body); } .bos-mark [data-ink='wash'] { fill: var(--mk-body); stroke: none; } .bos-mark [data-ink='solid'] { fill: var(--mk-solid); }
+  .bos-mark [data-ink='point'] { fill: var(--mk-spot); stroke: var(--mk-point); } .bos-mark [data-ink='light'] { stroke: var(--mk-point); }
+  .bos-mark [data-ink='cut'] { stroke: var(--mk-over); } .bos-mark [data-ink='hole'] { fill: var(--mk-over); stroke: none; }
+  .bos-mark [data-ink='gap'] { fill: var(--mk-ground); stroke: var(--mk-ground); stroke-width: calc(var(--mk-line, 2px) * 3); }
+  .bos-mark[data-small] [data-ink='fine'] { display: none; }
+
+  /* Quiet: the same drawing in one line and in the colour of the words beside it, for a row of many where only the one you are in is filled. */
+  .bos-mark[data-quiet], .bos-notch-out .bos-mark, .bos-thumb-out .bos-mark, [data-sidebar='menu-button']:not([data-active='true']) .bos-mark, .kit-tabbar-item:not([aria-current='page']) .bos-mark { --mk: currentColor; --mk-body: none; --mk-solid: none; --mk-spot: none; --mk-point: var(--mk); --mk-over: var(--mk); }
+  .bos-mark[data-quiet] [data-ink='hole'], .bos-notch-out .bos-mark [data-ink='hole'], .bos-thumb-out .bos-mark [data-ink='hole'], [data-sidebar='menu-button']:not([data-active='true']) .bos-mark [data-ink='hole'], .kit-tabbar-item:not([aria-current='page']) .bos-mark [data-ink='hole'] { display: none; }
+  .bos-notch-out .bos-mark, .bos-thumb-out .bos-mark { --mk-ground: var(--bos-frame); } .bos-notch-bit :is(a, button) > .bos-mark { inline-size: 20px; block-size: 20px; }
+
+  /* It moves while somebody points at it or at what it stands in, once, and goes back. A menu stands still (nav). */
+  @media (prefers-reduced-motion: no-preference) {
+    .bos-mark [data-go] { transition: translate 300ms var(--sys-ease-out), rotate 300ms var(--sys-ease-out), scale 300ms var(--sys-ease-out); }
+    :is(a, button, summary, [data-wake], .bos-mark):is(:hover, :focus-visible) .bos-mark:not([data-still], nav *) [data-go], .bos-mark:not([data-still], nav *):hover [data-go] { translate: var(--x, 0) var(--y, 0); rotate: var(--turn, 0deg); scale: var(--wide, 1) var(--tall, 1); }
+    :is(a, button, summary, [data-wake]):is(:hover, :focus-visible) .bos-mark:not([data-still], nav *) [data-go='write'], .bos-mark:not([data-still], nav *):hover [data-go='write'] { animation: bos-mark-write 300ms var(--sys-ease-out); }
+  }
+  @keyframes bos-mark-write { from { clip-path: inset(-20% 100% -20% -20%); } to { clip-path: inset(-20%); } }
+}

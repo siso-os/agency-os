@@ -1,0 +1,1 @@
+{"on":"2026-12-27","what":"Fall back to item unitCost when lot-tracked stock is zero","why":"Sellers discounting out-of-stock pre-order items were wrongly blocked as missing cost","seal":"92571b0f6927404e","repair":"a5a89c41a6da3621","base":"a5a89c41a6da3621","was":{"selling.ts":"7f2f0965a3764e4d73664782e3cbb1ae8d9ed1d6a31ba5bc7042d5dca454f82d"}}

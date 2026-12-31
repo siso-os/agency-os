@@ -1,0 +1,10 @@
+{
+  "id": "stickers",
+  "name": "Stickers",
+  "what": "Peel a picture onto a chat message and hold a message to answer in clay.",
+  "door": ["api.ts", "door.ts"],
+  "needs": ["base", "parts/pictures", "parts/scenery", "parts/ui", "wins"],
+  "versions": [
+
+  ]
+}

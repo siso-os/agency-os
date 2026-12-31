@@ -1,0 +1,272 @@
+/* Grounds (bos/src/grounds): 26 reusable backgrounds coloured strictly from the look's --sys-* roles and --metal-gold.
+   No hex values, no glow, no glass. Every surface holds 4.5:1+ contrast for either --sys-ink or white (data-text). */
+@layer theme {
+  :root {
+    --gr-gold-base: var(--metal-gold, oklch(.77 .15 84));
+  }
+}
+
+@layer kit {
+  .gr {
+    --gr-surface: var(--sys-surface);
+    --gr-canvas: var(--sys-canvas);
+    --gr-sunken: var(--sys-surface-sunken);
+    --gr-action: var(--sys-action);
+    --gr-ink: var(--sys-ink);
+    --gr-muted: var(--sys-ink-muted);
+    --gr-line: var(--sys-line-strong);
+    --gr-gold: var(--gr-gold-base);
+    --gr-amp: 1;
+
+    /* Tonal ramp derived strictly from one look hue (safe for --sys-ink in light and dark modes). */
+    --gr-t1: color-mix(in oklab, var(--gr-action) calc(7% * var(--gr-amp)), var(--gr-surface));
+    --gr-t2: color-mix(in oklab, var(--gr-action) calc(13% * var(--gr-amp)), var(--gr-surface));
+    --gr-t3: color-mix(in oklab, var(--gr-action) calc(20% * var(--gr-amp)), var(--gr-surface));
+    --gr-t4: color-mix(in oklab, var(--gr-action) calc(27% * var(--gr-amp)), var(--gr-surface));
+    --gr-t5: color-mix(in oklab, var(--gr-action) calc(33% * var(--gr-amp)), var(--gr-surface));
+    --gr-gold-soft: color-mix(in oklab, var(--gr-gold) calc(34% * var(--gr-amp)), var(--gr-surface));
+    --gr-rim: light-dark(color-mix(in oklab, var(--sys-sheen) 70%, var(--gr-surface)), color-mix(in oklab, var(--sys-sheen) 18%, var(--gr-surface)));
+
+    /* Deep saturated ramp for white-text grounds & covers: clamped luminance keeps >= 4.5:1 in every look, even ink dark. */
+    --gr-deep-base: color-mix(in oklab, oklch(from var(--gr-action) min(l, .46) calc(c * .95) h) 70%, var(--sys-shade));
+    --gr-deep-0: color-mix(in oklab, var(--gr-deep-base) 82%, var(--sys-shade));
+    --gr-deep-1: color-mix(in oklab, var(--gr-deep-base) 88%, var(--sys-sheen) 12%);
+    --gr-deep-2: color-mix(in oklab, var(--gr-deep-base) 78%, var(--sys-sheen) 22%);
+    --gr-deep-3: color-mix(in oklab, var(--gr-deep-base) 70%, var(--sys-shade));
+    --gr-deep-lit: color-mix(in oklab, var(--sys-sheen) 18%, transparent);
+    --gr-deep-hair: color-mix(in oklab, var(--sys-sheen) 36%, transparent);
+    --gr-deep-gold: color-mix(in oklab, var(--gr-gold) 82%, var(--gr-deep-base));
+
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: hidden;
+    pointer-events: none;
+    background: var(--gr-surface);
+  }
+
+  .gr[data-quiet] {
+    --gr-amp: 0.48;
+  }
+
+  .gr[data-text='white'] {
+    background: var(--gr-deep-base);
+    color-scheme: dark;
+  }
+
+  /* ---- Shared SVG fill & stroke classes ---- */
+  .gr-svg {
+    position: absolute;
+    inset: 0;
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    pointer-events: none;
+  }
+
+  .gr-f-surface { fill: var(--gr-surface); }
+  .gr-f-tint-1 { fill: var(--gr-t1); }
+  .gr-f-tint-2 { fill: var(--gr-t2); }
+  .gr-f-tint-3 { fill: var(--gr-t3); }
+  .gr-f-tint-4 { fill: var(--gr-t4); }
+  .gr-f-tint-5 { fill: var(--gr-t5); }
+  .gr-f-gold-soft { fill: var(--gr-gold-soft); }
+  .gr-f-action-mark { fill: color-mix(in oklab, var(--gr-action) calc(52% * var(--gr-amp)), var(--gr-surface)); }
+
+  .gr-s-line { stroke: color-mix(in oklab, var(--gr-line) calc(72% * var(--gr-amp)), transparent); }
+  .gr-s-muted { stroke: color-mix(in oklab, var(--gr-muted) calc(48% * var(--gr-amp)), transparent); }
+  .gr-s-rim { stroke: color-mix(in oklab, var(--gr-rim) calc(75% * var(--gr-amp)), transparent); }
+  .gr-s-action-soft { stroke: color-mix(in oklab, var(--gr-action) calc(38% * var(--gr-amp)), transparent); }
+  .gr-s-gold { stroke: color-mix(in oklab, var(--gr-gold) calc(52% * var(--gr-amp)), var(--gr-surface)); }
+  .gr-s-gold-faint { stroke: color-mix(in oklab, var(--gr-gold) calc(28% * var(--gr-amp)), transparent); }
+  .gr-s-vein { stroke: color-mix(in oklab, var(--gr-surface) 64%, var(--gr-t4)); }
+
+  /* Terrazzo */
+  .gr-tz-soft { fill: var(--gr-t2); }
+  .gr-tz-main { fill: color-mix(in oklab, var(--gr-action) calc(26% * var(--gr-amp)), var(--gr-surface)); }
+  .gr-tz-deep { fill: color-mix(in oklab, var(--gr-ink) calc(14% * var(--gr-amp)), var(--gr-surface)); }
+  .gr-tz-ink { fill: color-mix(in oklab, var(--gr-muted) calc(24% * var(--gr-amp)), var(--gr-surface)); }
+  .gr-tz-gold { fill: color-mix(in oklab, var(--gr-gold) calc(42% * var(--gr-amp)), var(--gr-surface)); }
+
+  /* Woven cloth */
+  .gr-wc-warp { stroke: color-mix(in oklab, var(--gr-line) calc(48% * var(--gr-amp)), transparent); }
+  .gr-wc-weft { stroke: color-mix(in oklab, var(--gr-action) calc(11% * var(--gr-amp)), transparent); }
+  .gr-wc-hi { fill: color-mix(in oklab, var(--gr-surface) 72%, var(--gr-t1)); opacity: calc(0.55 * var(--gr-amp)); }
+  .gr-wc-sh { fill: color-mix(in oklab, var(--gr-action) calc(16% * var(--gr-amp)), var(--gr-surface)); opacity: 0.7; }
+
+  /* Paper cut waves */
+  .gr-pw-shadow { fill: color-mix(in oklab, var(--gr-ink) calc(6% * var(--gr-amp)), transparent); }
+
+  /* Dusk city (dark ground, white text) — layered dusk atmosphere separating 3 skylines + viaduct */
+  .gr-dc-sky-top { stop-color: color-mix(in oklab, var(--gr-deep-base) 80%, var(--sys-shade)); }
+  .gr-dc-sky-mid { stop-color: color-mix(in oklab, var(--gr-deep-base) 92%, var(--sys-sheen) 8%); }
+  .gr-dc-sky-low { stop-color: color-mix(in oklab, var(--gr-deep-base) 74%, var(--gr-gold) 16%); }
+  .gr-dc-moon { fill: color-mix(in oklab, var(--sys-sheen) 78%, var(--gr-gold) 22%); }
+  .gr-dc-star { fill: color-mix(in oklab, var(--sys-sheen) 56%, transparent); }
+  .gr-dc-far { fill: color-mix(in oklab, var(--gr-deep-base) 82%, var(--sys-sheen) 18%); }
+  .gr-dc-mid { fill: color-mix(in oklab, var(--gr-deep-base) 76%, var(--sys-shade)); }
+  .gr-dc-near { fill: color-mix(in oklab, var(--gr-deep-base) 44%, var(--sys-shade)); }
+  .gr-dc-bridge { fill: color-mix(in oklab, var(--gr-deep-base) 58%, var(--sys-shade)); }
+  .gr-dc-win { fill: color-mix(in oklab, var(--sys-sheen) 38%, transparent); }
+  .gr-dc-win-gold { fill: color-mix(in oklab, var(--gr-gold) 82%, var(--sys-sheen)); }
+
+  /* Plus fade */
+  .gr-pf-cross { stroke: color-mix(in oklab, var(--gr-muted) calc(60% * var(--gr-amp)), transparent); }
+  .gr-pf-major { stroke: color-mix(in oklab, var(--gr-action) calc(56% * var(--gr-amp)), transparent); }
+
+  /* Street map */
+  .gr-f-block { fill: color-mix(in oklab, var(--gr-action) calc(6% * var(--gr-amp)), var(--gr-surface)); }
+  .gr-f-park-bg { fill: color-mix(in oklab, var(--gr-action) calc(11% * var(--gr-amp)), var(--gr-surface)); }
+  .gr-s-park { stroke: color-mix(in oklab, var(--gr-action) calc(16% * var(--gr-amp)), transparent); }
+  .gr-s-river { stroke: color-mix(in oklab, var(--gr-action) calc(19% * var(--gr-amp)), var(--gr-surface)); }
+  .gr-s-river-bank { stroke: color-mix(in oklab, var(--gr-action) calc(30% * var(--gr-amp)), transparent); }
+  .gr-s-avenue { stroke: color-mix(in oklab, var(--gr-action) calc(34% * var(--gr-amp)), var(--gr-surface)); }
+
+  /* ---- Covers (anchored so 1200x160 and 340x120 stay crisp) ---- */
+  .gr-cv {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .gr-cv-full,
+  .gr-cv-bottom,
+  .gr-cv-ruler,
+  .gr-cv-right,
+  .gr-cv-corner-tl,
+  .gr-cv-corner-bl {
+    position: absolute;
+    display: block;
+    pointer-events: none;
+  }
+
+  .gr-cv-full { inset: 0; inline-size: 100%; block-size: 100%; }
+  .gr-cv-bottom { inset-inline: 0; inset-block-end: 0; inline-size: 100%; block-size: 74%; }
+  .gr-cv-ruler { inset-inline: 0; inset-block-end: 0; inline-size: 100%; block-size: 14px; }
+  .gr-cv-right { inset-block: 0; inset-inline-end: 0; block-size: 100%; inline-size: auto; max-inline-size: 92%; }
+  .gr-cv-right svg, .gr-cv-corner-tl svg, .gr-cv-corner-bl svg { display: block; }
+  .gr-cv-corner-tl { inset-block-start: 0; inset-inline-start: 0; inline-size: 28px; block-size: 28px; }
+  .gr-cv-corner-bl { inset-block-end: 0; inset-inline-start: 0; inline-size: 28px; block-size: 28px; }
+
+  .gr-cv-archway {
+    background: linear-gradient(108deg, var(--gr-deep-0) 0%, var(--gr-deep-base) 68%, var(--gr-deep-2) 100%);
+  }
+  .gr-cv-monolith {
+    background: linear-gradient(100deg, var(--gr-deep-0) 0%, var(--gr-deep-base) 72%, var(--gr-deep-1) 100%);
+  }
+  .gr-cv-blueprint {
+    background: linear-gradient(135deg, var(--gr-deep-0) 0%, var(--gr-deep-base) 100%);
+  }
+  .gr-cv-canopy {
+    background: linear-gradient(115deg, var(--gr-deep-0) 0%, var(--gr-deep-base) 70%, var(--gr-deep-1) 100%);
+  }
+  .gr-cv-folio,
+  .gr-cv-bookmark,
+  .gr-cv-ribbon {
+    background: var(--gr-surface);
+  }
+  .gr-cv-horizon {
+    background: linear-gradient(180deg, var(--gr-surface) 0%, var(--gr-t1) 100%);
+  }
+
+  .gr-cv-niche-1 { fill: color-mix(in oklab, var(--sys-sheen) 10%, var(--gr-deep-base)); }
+  .gr-cv-niche-2 { fill: color-mix(in oklab, var(--sys-sheen) 16%, var(--gr-deep-base)); }
+  .gr-cv-niche-3 { fill: color-mix(in oklab, var(--sys-sheen) 22%, var(--gr-deep-base)); }
+  .gr-cv-reveal { fill: color-mix(in oklab, var(--sys-shade) 30%, var(--gr-deep-base)); }
+  .gr-cv-step-1 { fill: color-mix(in oklab, var(--sys-sheen) 12%, var(--gr-deep-base)); }
+  .gr-cv-step-2 { fill: color-mix(in oklab, var(--sys-sheen) 18%, var(--gr-deep-base)); }
+  .gr-cv-step-3 { fill: color-mix(in oklab, var(--sys-shade) 20%, var(--gr-deep-base)); }
+  .gr-cv-lit { fill: var(--gr-deep-lit); }
+  .gr-cv-gold { fill: var(--gr-deep-gold); }
+  .gr-cv-hair { stroke: var(--gr-deep-hair); }
+  .gr-cv-grid { stroke: color-mix(in oklab, var(--sys-sheen) 11%, transparent); }
+
+  /* ---- Living shader canvas & CSS fallbacks ---- */
+  .gr-canvas,
+  .gr-fallback {
+    position: absolute;
+    inset: 0;
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    pointer-events: none;
+  }
+
+  .gr-canvas {
+    opacity: 0;
+    transition: opacity var(--sys-dur-base, 220ms) ease;
+  }
+
+  .gr-canvas[data-ready] {
+    opacity: 1;
+  }
+
+  .gr-fallback[data-fallback='silk'] {
+    background:
+      linear-gradient(122deg, var(--gr-t1) 0%, var(--gr-surface) 28%, var(--gr-t3) 54%, var(--gr-t1) 76%, var(--gr-t2) 100%);
+  }
+
+  .gr-fallback[data-fallback='aurora'] {
+    background:
+      radial-gradient(ellipse 90% 55% at 32% 40%, color-mix(in oklab, var(--gr-deep-2) 68%, transparent), transparent 72%),
+      radial-gradient(ellipse 75% 48% at 74% 62%, color-mix(in oklab, var(--gr-gold) 16%, transparent), transparent 70%),
+      linear-gradient(180deg, var(--gr-deep-0) 0%, var(--gr-deep-base) 100%);
+  }
+
+  .gr-fallback[data-fallback='ink-water'] {
+    background:
+      radial-gradient(circle at 22% 42%, var(--gr-t3) 0%, transparent 56%),
+      radial-gradient(circle at 78% 60%, var(--gr-t2) 0%, transparent 50%),
+      var(--gr-surface);
+  }
+
+  .gr-fallback[data-fallback='dawn-hills'] {
+    background:
+      radial-gradient(circle at 72% 44%, var(--gr-gold-soft) 0%, transparent 32%),
+      linear-gradient(180deg, var(--gr-surface) 0%, var(--gr-t1) 52%, var(--gr-t3) 100%);
+  }
+
+  .gr-fallback[data-fallback='contours'] {
+    background:
+      repeating-radial-gradient(ellipse 160px 110px at 30% 44%, transparent 0 18px, color-mix(in oklab, var(--gr-line) 50%, transparent) 18px 19.5px),
+      var(--gr-t1);
+  }
+
+  .gr-fallback[data-fallback='window-light'] {
+    background:
+      linear-gradient(108deg, transparent 22%, var(--gr-gold-soft) 22% 44%, transparent 44% 47%, var(--gr-gold-soft) 47% 69%, transparent 69%),
+      var(--gr-t1);
+  }
+
+  .gr-fallback[data-fallback='dot-field'] {
+    background:
+      radial-gradient(circle, color-mix(in oklab, var(--gr-action) 28%, transparent) 1.6px, transparent 1.9px) 0 0 / 20px 20px,
+      var(--gr-surface);
+  }
+
+  .gr-fallback[data-fallback='sand-ripples'] {
+    background:
+      repeating-linear-gradient(170deg, var(--gr-surface) 0 10px, var(--gr-t2) 10px 18px, var(--gr-gold-soft) 18px 22px);
+  }
+
+  .gr-fallback[data-fallback='caldera'] {
+    background:
+      radial-gradient(ellipse 46% 62% at 72% 48%, color-mix(in oklab, var(--gr-action) 38%, transparent), transparent 68%),
+      radial-gradient(ellipse 28% 36% at 68% 54%, color-mix(in oklab, var(--gr-gold) 24%, transparent), transparent 72%),
+      linear-gradient(145deg, color-mix(in oklab, var(--gr-deep-0) 45%, var(--sys-shade)) 0%, var(--sys-shade) 100%);
+  }
+
+  .gr-fallback[data-fallback='dusk-tide'] {
+    background:
+      radial-gradient(circle at 72% 58%, color-mix(in oklab, var(--gr-gold) 30%, transparent) 0%, transparent 26%),
+      linear-gradient(180deg, color-mix(in oklab, var(--gr-deep-0) 86%, var(--sys-shade)) 0%, var(--gr-deep-base) 56%, color-mix(in oklab, var(--gr-gold) 22%, var(--gr-deep-base)) 64%, color-mix(in oklab, var(--gr-deep-0) 80%, var(--sys-shade)) 100%);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gr-canvas {
+      transition: none;
+    }
+  }
+}

@@ -1,0 +1,32 @@
+/* origin: another SISO product, redrawn neutral. One line that opens where it is dealt with (watch-list.tsx).
+   In the app layer, so a page's own utilities still win. */
+@layer app {
+  .da-watch-row { display: flex; min-width: 0; min-height: 38px; align-items: center; gap: 10px; margin: 0; padding: 6px 12px; border: 1px solid var(--sys-line); border-radius: var(--sys-radius-control);
+    background: var(--sys-surface); color: var(--sys-ink); font-size: var(--sys-text-sm); line-height: 1.5; text-align: start; text-decoration: none; }
+  .da-watch-row-icon { display: grid; flex: none; width: 16px; height: 16px; place-items: center; color: var(--sys-ink-muted); }
+  .da-watch-row-icon svg { width: 16px; height: 16px; }
+  .da-watch-row-text { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .da-watch-row-end { flex: none; color: var(--sys-ink-muted); font-size: var(--sys-text-xs); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .da-watch-row[data-tone="warn"] .da-watch-row-end { color: var(--sys-warn-ink); font-weight: 600; }
+  .da-watch-row[data-tone="crit"] .da-watch-row-end { color: var(--sys-crit-ink); font-weight: 600; }
+  .da-watch-row-go { flex: none; width: 14px; height: 14px; color: var(--sys-ink-muted); }
+  :is(a, button).da-watch-row { cursor: pointer; }
+  button.da-watch-row { width: 100%; font-family: inherit; }
+  :is(a, button).da-watch-row:hover { background: var(--sys-surface-hover); text-decoration: none; }
+  :is(a, button).da-watch-row:focus-visible { outline: 2px solid var(--sys-focus); outline-offset: -2px; }
+
+  .da-watch { min-width: 0; padding: 10px 14px 6px; border: 1px solid transparent; border-radius: var(--sys-radius-surface); background: var(--sys-panel, var(--sys-surface)); box-shadow: var(--sys-shadow-card); }
+  .da-watch > header { display: flex; min-width: 0; min-height: 28px; align-items: center; justify-content: space-between; gap: 8px; }
+  .da-watch > header h3 { margin: 0; font-size: var(--sys-text-md); font-weight: 600; }
+  .da-watch-rows { display: grid; min-width: 0; }
+  .da-watch-rows .da-watch-row { min-height: 40px; margin-inline: -14px; padding: 6px 14px; border: 0; border-top: 1px solid var(--sys-line); border-radius: 0; background: transparent; }
+  .da-watch-rows > :first-child:is(.da-watch-row), .da-watch-rows > :first-child > :first-child:is(.da-watch-row) { border-top-color: transparent; }
+  .da-watch-rows button.da-watch-row { width: calc(100% + 28px); }
+  .da-watch-rows :is(a, button).da-watch-row:hover { background: var(--sys-surface-hover); }
+  .da-watch-empty { margin: 0; padding-block: 6px 8px; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+  .da-watch:has(.da-watch-rows > *) > .da-watch-empty { display: none; }
+  @media (max-width: 767.98px) {
+    .da-watch-row, .da-watch-rows .da-watch-row { min-height: 44px; }
+    .da-watch-row-text { white-space: normal; }
+  }
+}

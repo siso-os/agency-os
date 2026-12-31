@@ -1,0 +1,10 @@
+{
+  "id": "home-board",
+  "name": "Home Board",
+  "what": "The cards of Home: moved, made wider, put away and taken out on the page itself, by mouse, finger or keys, kept with each person",
+  "door": ["index.ts"],
+  "needs": ["base", "parts/boards", "yours"],
+  "versions": [
+
+  ]
+}

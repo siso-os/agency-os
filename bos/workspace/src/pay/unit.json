@@ -1,0 +1,16 @@
+{
+  "id": "pay",
+  "name": "Pay",
+  "what": "What people are paid: the month, overtime, shares of sales, payslips, each step with a yes.",
+  "door": ["abroad.ts", "index.ts", "kinds.ts", "of.tsx", "run.ts", "say.ts", "seen.ts", "slip.ts", "sold.ts", "use.ts", "week-acts.ts", "week-say.ts", "week.ts", "week.tsx"],
+  "needs": ["agents", "base", "buying", "calendar", "customers", "debts", "fields", "goods", "logins", "money", "order-rules", "parts/desk", "parts/money", "parts/ui", "print", "profit", "roles", "rota", "time", "ui/format", "ui/i18n"],
+  "versions": [
+    {"n":1,"on":"2026-12-24","what":"A month proposed, agreed and fixed, and everybody's own payslip","why":"So what was agreed is what is paid","at":"311ad885b35","seal":"65f06f538c831b97","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":2,"on":"2026-12-25","what":"Pay by the week, overtime, breaks, another currency, a payslip on paper","why":"Many people are paid by the week","at":"d8ae0227af1","seal":"2599d5283c4d05cf","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":3,"on":"2026-12-25","what":"One scale of sizes and our own two-tone icons, by day and by night","why":"So every page looks like part of one app","seal":"8a666435f33bf296","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":4,"on":"2026-12-25","what":"Pay weeks in parts with advances, overpay guards, seen sum checks, and corrections; updated imports after module cuts; Include paid leave and country public holidays in hourly pay breakdown","seal":"17eb2f4c33a2992b","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":5,"on":"2026-12-26","what":"Place month and approval state beside the total; Rows and corners follow the look a business picked: close, normal or open; sharp, soft or round","seal":"6102ac6a614444a3"},
+    {"n":6,"on":"2026-12-27","what":"Count commission on collected orders and client invoices with optional source splits and trial periods; Wait for the recorded bank day and export approved monthly commission totals","why":"Give payroll a cost-free record of earnings and trial accruals","seal":"2827f6cc9a789d39"},
+    {"n":7,"on":"2026-12-27","what":"A plain invoice marked paid counts for an ordinary share; a rule for client invoices still waits for the bank","why":"A small agency that keeps no payment records paid its sellers nothing","seal":"affb6067e19abcf6"}
+  ]
+}

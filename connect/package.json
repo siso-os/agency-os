@@ -1,0 +1,20 @@
+{
+  "name": "@siso-blocks/connect",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Standalone outside-service doors: OAuth 2 PKCE, verified webhooks, cursor sync, HTTP error matrix, and small provider modules. Runs in Node and Cloudflare Workers.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./http": "./src/http.ts",
+    "./oauth": "./src/oauth.ts",
+    "./webhook": "./src/webhook.ts",
+    "./sync": "./src/sync.ts",
+    "./provider": "./src/provider.ts",
+    "./providers/stripe": "./src/providers/stripe.ts",
+    "./providers/resend-inbound": "./src/providers/resend-inbound.ts",
+    "./providers/cloudflare-email": "./src/providers/cloudflare-email.ts",
+    "./providers/google-calendar": "./src/providers/google-calendar.ts"
+  }
+}

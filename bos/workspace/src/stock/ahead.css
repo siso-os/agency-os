@@ -1,0 +1,9 @@
+@layer app {
+  .stock-ahead { border-block: 1px solid var(--sys-line); font-size: var(--sys-text-sm); }
+  .stock-ahead:empty { display: none; }
+  .stock-ahead summary { padding: 12px 4px; cursor: pointer; font-weight: var(--sys-weight-strong); }
+  .stock-ahead details > div { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: baseline; padding: 10px 4px; border-block-start: 1px solid var(--sys-line); overflow-wrap: anywhere; }
+  .stock-ahead a { color: var(--sys-action); font-weight: var(--sys-weight-strong); }
+  .stock-ahead span { color: var(--sys-ink-muted); }
+  .stock-ahead div b { margin-inline-start: auto; font-variant-numeric: tabular-nums; }
+}

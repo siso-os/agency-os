@@ -1,0 +1,11 @@
+{
+  "id": "templates",
+  "name": "Ready tables",
+  "what": "Sets of ready-made tables for many trades and teams, with example rows.",
+  "door": ["list.ts", "make.ts", "pick.tsx", "trial.tsx"],
+  "needs": ["base", "fields", "ui/button", "ui/switch", "ui/toast"],
+  "versions": [
+    {"n":1,"on":"2026-12-23","what":"Eighty-seven sets of tables, linked, with examples","why":"The first table is the hardest","at":"1500817156f","seal":"91c9ced84a861858"},
+    {"n":2,"on":"2026-12-25","what":"Every set has a drawn cover; updated imports after module cuts","why":"To choose with the eyes","seal":"b365babdf9746b70"}
+  ]
+}

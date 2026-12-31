@@ -1,0 +1,1 @@
+{"on":"2026-12-27","what":"Scale sample agency job sums by currency minorDigits","why":"So zero-decimal currencies like VND and JPY are not shown 100x too small","seal":"74bf83a2ed516bb0","base":"5550e927e845de0a","was":{"agency/jobs.ts":"d16266af7b72b3e7b723bedcac41b2cdf1d4285f5d0ec7e4565eb154172dc0be"}}

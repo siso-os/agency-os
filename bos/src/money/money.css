@@ -1,0 +1,56 @@
+/* origin: siso build (x50-bank). Money components, --sys roles only. */
+@layer kit {
+.bos-tender { display: grid; gap: 12px; max-inline-size: 480px; }
+.bos-tender-due { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.bos-tender-big { font-size: var(--sys-text-2xl); font-weight: 600; }
+.bos-tender-quick { display: flex; flex-wrap: wrap; gap: 8px; }
+.bos-tender-chip { min-block-size: 36px; padding-inline: 10px; border: 1px solid var(--sys-edge); border-radius: var(--sys-radius-control); background: var(--sys-control) padding-box; color: var(--sys-ink); font: inherit; cursor: pointer; transition: background var(--sys-dur-fast) var(--sys-ease-out); }
+.bos-tender-chip:hover:not(:disabled) { background: var(--sys-surface-hover); }
+.bos-tender-chip:active:not(:disabled) { transform: translateY(1px); }
+.bos-tender-chip:disabled { opacity: 0.55; cursor: not-allowed; }
+.bos-tender-chip[aria-pressed="true"] { border-color: var(--sys-action-line); background: var(--sys-action-tint); color: var(--sys-action-ink); }
+.bos-tender-result { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0; padding-block-start: 10px; border-block-start: 1px solid var(--sys-line); font-size: var(--sys-text-md); font-weight: 600; }
+.bos-tender-result[data-tone="ok"] { color: var(--sys-ok-ink); }
+.bos-tender-result[data-tone="crit"] { color: var(--sys-crit-ink); }
+.bos-tender-result[data-tone="warn"] { color: var(--sys-warn-ink); }
+.bos-tender-action { display: grid; gap: 6px; }
+.bos-tender-why { display: flex; align-items: center; gap: 6px; margin: 0; font-size: var(--sys-text-xs); color: var(--sys-ink-muted); }
+.bos-tender-why[data-tone="crit"] { color: var(--sys-crit-ink); }
+.bos-tender-why[data-tone="warn"] { color: var(--sys-warn-ink); }
+
+.bos-fx { display: inline-grid; gap: 2px; min-width: 0; }
+.bos-fx-main { font-weight: 600; }
+.bos-fx-warn { display: inline-flex; align-items: center; gap: 4px; color: var(--sys-warn-ink); }
+
+.bos-tiers { min-width: 0; }
+.bos-tier-name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
+.bos-table .bos-tier-name .bos-chip { margin: 0; }
+.bos-tiers .bos-table { table-layout: auto; }
+@media (max-width: 480px) {
+  .bos-tiers .bos-table { font-size: var(--sys-text-xs); }
+  .bos-tiers .bos-table th,
+  .bos-tiers .bos-table td { padding-inline: 6px; }
+  .bos-tiers .bos-table th:nth-child(2),
+  .bos-tiers .bos-table td:nth-child(2) { white-space: nowrap; }
+  .bos-tiers .bos-table th:nth-child(3),
+  .bos-tiers .bos-table td:nth-child(3) { white-space: nowrap; }
+  .bos-tiers .bos-table th:nth-child(4),
+  .bos-tiers .bos-table td:nth-child(4) { display: none; }
+}
+
+.bos-pay { display: grid; gap: 6px; }
+.bos-pay[data-tone="ok"] .bos-bar > span { background: var(--sys-ok); }
+.bos-pay[data-tone="crit"] .bos-bar > span { background: var(--sys-crit); }
+.bos-pay[data-tone="warn"] .bos-bar > span { background: var(--sys-warn); }
+.bos-pay[data-tone="crit"] .bos-pay-due { color: var(--sys-crit-ink); }
+.bos-pay-left { font-weight: 600; }
+.bos-pay-awaiting { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--sys-warn-ink); }
+.bos-pay-notice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border: 1px solid var(--sys-line-strong); border-radius: var(--sys-radius-control); background: var(--sys-surface-sunken); font-size: var(--sys-text-xs); }
+.bos-pay-notice[data-tone="warn"] { border-color: var(--sys-warn); background: var(--sys-warn-tint); color: var(--sys-warn-ink); }
+.bos-pay-notice[data-tone="crit"] { border-color: var(--sys-crit); background: var(--sys-crit-tint); color: var(--sys-crit-ink); }
+.bos-pay-notice-text { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.bos-pay-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+@media (max-width: 480px) { .bos-tender-big { font-size: var(--sys-text-xl); } }
+/* The phone floor (siso-ui craft floor: 44 px on a phone): the quick-tender chips are taps at the till. */
+@media (max-width: 639.98px) { .bos-tender-chip { min-block-size: 44px; } }
+}

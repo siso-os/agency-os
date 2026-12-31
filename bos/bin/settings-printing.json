@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "business": { "name": "Xưởng In Mây Giấy", "kind": "retail-shop", "currency": "VND" },
+  "packs": { "vietnam": true, "shop": true },
+  "locale": { "lang": "vi", "zone": "Asia/Ho_Chi_Minh" },
+  "uploads": { "avatar": 5242880, "receipt": 10485760, "document": 26214400 },
+  "own": { "dir": "own/", "protected": true },
+  "roles": [
+    {
+      "id": "junior", "hideSuppliers": true, "name": "Nhân viên",
+      "opens": ["customers", "orders", "till", "stock", "yes"],
+      "parts": {
+        "customers": { "sees": "all", "add": true, "change": true },
+        "orders": { "sees": "all", "add": true, "change": true }
+      },
+      "tables": {
+        "buyers": { "sees": "all", "add": true, "change": true },
+        "stock": { "sees": "all", "money": "hidden", "columns": { "price": "read" } }
+      },
+      "cuts": true
+    },
+    {
+      "id": "manager", "name": "Quản lý",
+      "opens": ["customers", "orders", "till", "stock", "money", "tables", "yes"],
+      "parts": {
+        "customers": { "sees": "all", "add": true, "change": true },
+        "orders": { "sees": "all", "add": true, "change": true },
+        "bills": { "sees": "all", "add": true, "change": true }
+      },
+      "tables": {
+        "buyers": { "sees": "all", "add": true, "change": true },
+        "stock": { "sees": "all", "add": true, "change": true }
+      },
+      "cuts": true
+    }
+  ],
+  "rules": { "buyToSell": ["junior", "manager"], "agreedPrices": "countTowardCap", "band": 500, "caps": { "junior": 1000, "manager": 2000 } },
+  "approvals": [
+    { "id": "refund", "on": "refund", "approveBy": ["manager"] },
+    { "id": "invoice", "on": "send", "over": 5000000, "approveBy": ["manager"] },
+    { "id": "void", "on": "cancel", "approveBy": ["manager"] },
+    { "id": "cancel", "on": "off", "approveBy": ["manager"] },
+    { "id": "access", "on": "rights", "approveBy": ["owner"] }
+  ],
+  "tables": [
+    {
+      "id": "buyers", "name": "Khách hàng",
+      "fields": [
+        { "id": "name", "name": "Tên khách", "type": "text" },
+        { "id": "phone", "name": "Điện thoại", "type": "phone" }
+      ]
+    },
+    {
+      "id": "stock", "name": "Kho giấy",
+      "fields": [
+        { "id": "paper", "name": "Loại giấy", "type": "text" },
+        { "id": "count", "name": "Số tờ", "type": "number" },
+        { "id": "price", "name": "Giá bán", "type": "money" },
+        { "id": "cost", "name": "Giá vốn", "type": "money", "seenBy": ["manager"] },
+        { "id": "margin", "name": "Lãi", "type": "sum", "sum": "{price} - {cost}" }
+      ],
+      "stock": { "number": "count", "cost": "cost" },
+      "sell": { "price": "price" },
+      "rows": [{ "id": "blue", "values": { "paper": "Giấy xanh", "count": 200, "price": 12000, "cost": 7321 } }]
+    }
+  ]
+}

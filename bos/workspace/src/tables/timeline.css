@@ -1,0 +1,7 @@
+/* The phone shell already names the table. Keep its controls and leave the title above them. */
+@media (max-width: 520px) {
+  .ws-table[data-kind=timeline] .ws-table-head h1 > :first-child { display: none; }
+  body:has(.ws-table[data-kind=timeline]) .kit-toasts {
+    inset: auto 0 calc(88px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}

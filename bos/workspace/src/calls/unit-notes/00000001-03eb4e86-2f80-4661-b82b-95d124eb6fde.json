@@ -1,0 +1,1 @@
+{"on":"2026-12-27","what":"Hide doors to switched-off or closed pages behind shared pageOn/useHas check","why":"Pages never offer links, buttons or commands that open a switched-off notice","seal":"5fa47d0414c1c2c7","repair":"151f87a48515e30a","base":"151f87a48515e30a","was":{"calls.tsx":"34183a6309cea8aff58774e61a3e27ae92cd2e7728d52d7708c199b148bb3a6a"}}

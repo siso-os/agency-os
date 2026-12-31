@@ -1,0 +1,10 @@
+{
+  "id": "ui/segmented-control",
+  "name": "Segments",
+  "what": "Two to five choices side by side, one of them on.",
+  "door": ["segmented-control.tsx"],
+  "needs": ["ui/arc"],
+  "versions": [
+    {"n":1,"on":"2026-11-15","what":"Two to five choices, one on; Add horizontal scroll and edge fade for narrow phone strips","seal":"ca4fe60b194bfe29"}
+  ]
+}

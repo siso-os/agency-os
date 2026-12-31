@@ -1,0 +1,10 @@
+{
+  "id": "parts/control",
+  "name": "Under control",
+  "what": "Whether things run: health, warnings, working hours, a ledger, checks and what was spent.",
+  "door": ["catalogue.ts", "demos.tsx", "index.ts", "words.ts"],
+  "needs": ["parts/core", "parts/game", "parts/hooks", "parts/ops", "ui/button", "ui/format", "ui/money"],
+  "versions": [
+    {"n":1,"on":"2026-12-23","what":"Health, warnings, checks and spending as parts","why":"So trouble is seen before somebody asks","at":"c2721e9109e","seal":"a997d3fa257c424a"}
+  ]
+}

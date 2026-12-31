@@ -1,0 +1,19 @@
+{
+  "id": "docs",
+  "name": "Docs",
+  "what": "Pages to write in, in a tree: text, lists, tables, live things of the business, templates, older versions.",
+  "door": ["blocks.tsx", "card.tsx", "compare.ts", "doc.tsx", "docs.css", "door.ts", "editor.tsx", "html.ts", "keeper.ts", "mention.tsx", "pages.ts", "past.ts", "readable.ts", "sheet.css", "sheet.tsx", "templates.ts", "write.ts"],
+  "needs": ["agents", "apps", "base", "boards", "fields", "links", "live", "numbers", "parts/hooks", "roles", "tables", "ui/button", "ui/i18n", "ui/menu", "ui/skeleton", "ui/state-notice", "ui/toast", "ways"],
+  "versions": [
+    {"n":1,"on":"2026-12-23","what":"Pages in a tree, with blocks to write in","why":"A business needs one place for what it knows","at":"f02d93a1444","seal":"19bf29ebd121e4a0"},
+    {"n":2,"on":"2026-12-23","what":"Templates with a whole handbook, and \"I have read this\"","why":"So nobody starts at an empty page","at":"8190e324148","seal":"b45b6700944dc01a","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":3,"on":"2026-12-23","what":"Things beside each other, pieces shown in two places, bringing pages in, and older versions","why":"People who know other tools should miss nothing","at":"d8ae0227af1","seal":"692bd3c81d67ee68","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":4,"on":"2026-12-25","what":"One scale of sizes and our own two-tone icons, by day and by night","why":"So every page looks like part of one app","seal":"8d1285c79507e2f0","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":5,"on":"2026-12-25","what":"Show which agent edited a page and lay recent cards side by side; updated imports after module cuts; place editor caret on empty-line click and title Enter for Firefox; One calm page for what is not here on missing doc; Tables, bills, orders, jobs and talks named in a text can be pressed; Use forgiving search scoring with recency for docs search; Hiring is wired in","seal":"8f9dbd98c1eab48b","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
+    {"n":6,"on":"2026-12-26","what":"Words with a link in a line of plain writing become a link; A guest gets only what is shared with them; a page never opens its own books when the server is gone; the till says when the browser has no room","why":"Agents and samples write them, and they stood there as raw text","seal":"95e580446285ae54"},
+    {"n":7,"on":"2026-12-27","what":"Open individual blocks and filter search by document role; Recheck access after a reader's role changes; Hide restricted document mentions in search previews","why":"A readable page may link to a private one","seal":"612914d207537b97"},
+    {"n":8,"on":"2026-12-27","what":"Re-check write access before saving, preserve typed text on refusal, flush on pagehide, and show plain save state with retry","why":"An edit in long-form docs must never be lost","seal":"11e65b7e5d7d156e"},
+    {"n":9,"on":"2026-12-27","what":"Open individual blocks and filter search by document role; Recheck access after a reader's role changes; Hide restricted document mentions in search previews; Bound Word import sizes and allow only supported link addresses; Enforce document locks until unlocked separately and keep general page access for later hires","why":"Prevent bypassing page locks and stop per-person restrictions from closing the page to new hires","seal":"cd743ef1fb1b469e"},
+    {"n":10,"on":"2026-12-27","what":"Join worst-faults security, privacy, rounding, merge and mail fixes","seal":"880ca82a91cf1627"}
+  ]
+}

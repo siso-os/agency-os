@@ -1,0 +1,28 @@
+# The Paperclip block's site on the host's Caddy (import this file at the top level of the host's Caddyfile).
+# Paperclip wants its own origin. Every request passes the sso block's gate first (forward_auth to
+# /sso/paperclip/gate): someone the host removes or whose role is not let in is refused at their next request, whatever
+# Paperclip's own session says. Sign-up is refused at this door: the host's people sync makes every account.
+# VPS: PAPERCLIP_SITE=paperclip.<domain>, PAPERCLIP_PUBLIC_URL=https://paperclip.<domain>. A box runs this file in its
+# own Caddy container with PAPERCLIP_HOST_UPSTREAM pointing at the host (the box's compose.paperclip.yaml).
+{$PAPERCLIP_SITE::5766} {
+	encode zstd gzip
+	header X-Robots-Tag "noindex"
+	# A host that shares this host name on another port (a box) keeps its own session cookie away from Paperclip.
+	request_header Cookie "(^|;\s*){$PAPERCLIP_STRIP_COOKIE:session}=[^;]*" ""
+	@signUp path /api/auth/sign-up /api/auth/sign-up/*
+	handle @signUp {
+		respond "Accounts are made by the host's people sync" 403
+	}
+	# The gate's callback and the one-click sign-in answer from the host, on this origin.
+	@host path /sso/paperclip/callback /paperclip/enter
+	handle @host {
+		reverse_proxy {$PAPERCLIP_HOST_UPSTREAM:api:3001}
+	}
+	handle {
+		forward_auth {$PAPERCLIP_HOST_UPSTREAM:api:3001} {
+			uri /sso/paperclip/gate
+			copy_headers {$SSO_USER_HEADER:X-Blocks-User}
+		}
+		reverse_proxy {$PAPERCLIP_UPSTREAM:paperclip:3100}
+	}
+}

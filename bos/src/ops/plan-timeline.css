@@ -1,0 +1,153 @@
+/* origin: siso build. Dates run left to right in the same coordinate space as the links. */
+.bos-timeline-chart {
+  display: flex; flex-direction: column; height: 100%; min-width: 0; max-width: 100%;
+  background: var(--sys-surface); color: var(--sys-ink); font-size: var(--sys-text-sm);
+  font-variant-numeric: tabular-nums;
+}
+.bos-timeline-embed { height: auto; max-height: 400px; }
+.bos-timeline-scroll { overflow: auto; position: relative; flex: 1 1 auto; scrollbar-width: thin; direction: ltr; }
+.bos-timeline-sheet { position: relative; min-height: 100%; isolation: isolate; }
+.bos-timeline-sheet::before {
+  content: ''; position: absolute; inset: 0 0 0 var(--side);
+  background: repeating-linear-gradient(to right, var(--sys-line-faint, var(--sys-line)) 0 1px, transparent 1px var(--week));
+}
+.bos-timeline-head {
+  position: sticky; top: 0; z-index: 5; height: var(--head); background: var(--sys-surface-sunken);
+  box-shadow: 0 1px var(--sys-line); color: var(--sys-ink-muted);
+}
+.bos-timeline-head > span { position: absolute; inset-block: 0; display: flex; align-items: center; padding-left: 9px; border-left: 1px solid var(--sys-line); }
+.bos-timeline-head > strong, .bos-timeline-name, .bos-timeline-group > strong {
+  position: sticky; left: 0; display: flex; align-items: center; gap: 10px; height: 100%; width: var(--side);
+  box-sizing: border-box; padding-inline: 16px; border-right: 1px solid var(--sys-line); background: var(--sys-surface); z-index: 3;
+}
+.bos-timeline-head > strong { background: var(--sys-surface-sunken); color: var(--sys-ink); }
+.bos-timeline-head small { color: var(--sys-ink-muted); font-weight: 500; }
+.bos-timeline-now { position: absolute; top: calc(var(--head) - 5px); bottom: 0; width: 2px; background: var(--sys-crit); pointer-events: none; }
+.bos-timeline-now::before { content: ''; position: absolute; left: -3px; width: 8px; height: 8px; border-radius: 50%; background: inherit; }
+.bos-timeline-row, .bos-timeline-group { position: relative; height: var(--row); box-shadow: inset 0 -1px var(--sys-line-faint, var(--sys-line)); }
+.bos-timeline-group, .bos-timeline-group > strong { background: var(--sys-surface-sunken); }
+.bos-timeline-name { text-decoration: none; color: inherit; box-shadow: inherit; }
+.bos-timeline-name > span { min-width: 0; }
+.bos-timeline-name b, .bos-timeline-name small { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.bos-timeline-name b { font-weight: var(--sys-weight-display); }
+.bos-timeline-name small { margin-top: 3px; font-size: var(--sys-text-xs); color: var(--sys-ink-muted); }
+.bos-timeline-name > svg { margin-left: auto; flex-shrink: 0; color: var(--sys-crit); }
+.bos-timeline-name:hover { background: var(--sys-surface-hover); }
+.bos-timeline-row[data-target] { background: var(--sys-action-tint); }
+.bos-timeline-bar {
+  --c: var(--sys-action); --ci: var(--sys-action-ink); --ct: var(--sys-action-tint);
+  position: absolute; top: 13px; height: 38px; display: flex; align-items: center;
+  color: color-mix(in oklab, var(--ci) 78%, var(--sys-ink)); background: var(--ct);
+  border-radius: var(--sys-radius-field); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--c) 40%, transparent);
+  user-select: none; -webkit-touch-callout: none;
+}
+.bos-timeline-bar[data-active] { z-index: 2; box-shadow: 0 0 0 2px var(--c), var(--sys-shadow-overlay); }
+.bos-timeline-bar > i { position: absolute; inset: 0 auto 0 0; border-radius: inherit; pointer-events: none; background: color-mix(in oklab, var(--c) 25%, transparent); }
+.bos-timeline-bar > button, .bos-timeline-bar > a {
+  position: relative; padding: 0; height: 44px; display: flex; align-items: center; background: none; border: 0;
+  color: inherit; font-size: var(--sys-text-sm); font-weight: var(--sys-weight-display); text-decoration: none; touch-action: auto;
+}
+.bos-timeline-bar > [data-grip=move], .bos-timeline-bar > a { flex: 1; min-width: 0; overflow: clip; cursor: grab; }
+.bos-timeline-bar > a { cursor: pointer; padding-inline: 10px; }
+.bos-timeline-bar > :is(button, a) > span { position: sticky; left: calc(var(--side) + 10px); white-space: nowrap; }
+.bos-timeline-bar > :is([data-grip=start], [data-grip=end]) { flex: none; width: 24px; justify-content: center; cursor: ew-resize; }
+.bos-timeline-bar > :is([data-grip=start], [data-grip=end])::before { content: ''; height: 14px; width: 3px; border-radius: 2px; background: var(--c); }
+.bos-timeline-bar > [data-grip=line] { position: absolute; left: 100%; width: 36px; justify-content: center; cursor: crosshair; }
+.bos-timeline-bar > [data-grip=line] svg { box-sizing: content-box; background: var(--sys-surface); border: 1px solid var(--sys-line-strong); border-radius: 50%; padding: 4px; color: var(--sys-ink-muted); }
+.bos-timeline-bar > [data-grip=line]:is(:hover,[aria-pressed=true]) svg { background: var(--sys-action-tint); color: var(--sys-action-ink); border-color: var(--sys-action); }
+.bos-timeline-bar[data-short] > [data-grip=start] { position: absolute; right: 100%; }
+.bos-timeline-bar[data-short] > [data-grip=end] { position: absolute; left: 100%; }
+.bos-timeline-bar[data-short] > [data-grip=line] { left: calc(100% + 24px); }
+.bos-timeline-bar[data-short] > [data-grip=move] span { visibility: hidden; }
+.bos-timeline-lines { position: absolute; inset: 0; pointer-events: none; fill: none; stroke: var(--sys-ink-muted); stroke-width: 1.6; stroke-linejoin: round; }
+.bos-timeline-lines [data-drawing] { stroke: var(--sys-action); stroke-width: 2.5; }
+.bos-timeline-tip { pointer-events: none; position: fixed; z-index: 100; transform: translateX(-50%); border-radius: var(--sys-radius-field); background: var(--sys-ink); color: var(--sys-surface); padding: 9px 14px; max-width: 194px; overflow-wrap: anywhere; font-weight: var(--sys-weight-display); box-shadow: var(--sys-shadow-overlay); }
+.bos-timeline-notes { flex: none; overflow: auto; max-height: 30%; }
+.bos-timeline-notes > div, .bos-timeline-links > div { display: flex; align-items: center; gap: 8px; padding: 7px 14px; flex-wrap: wrap; background: var(--sys-surface-sunken); }
+.bos-timeline-links > div:first-child { padding-inline: 0; background: none; color: var(--sys-ink-muted); }
+.bos-timeline-links > div > span { display: inline-flex; align-items: center; max-width: 100%; gap: 5px; }
+.bos-timeline-links > div > span a { overflow-wrap: anywhere; color: var(--sys-action-ink); }
+.bos-timeline-links .bos-timeline-conflict, .bos-timeline-notes .bos-timeline-conflict, .bos-timeline-links [role=alert], .bos-timeline-notes [role=alert] { background: var(--sys-warn-tint); color: var(--sys-warn-ink); }
+.bos-timeline-conflict > span { flex: 1 1 160px; overflow-wrap: anywhere; }
+.bos-timeline-links button, .bos-timeline-links select, .bos-timeline-notes button { max-width: 100%; background: var(--sys-surface); color: var(--sys-ink); display: inline-flex; align-items: center; gap: 6px; font-weight: var(--sys-weight-display); border: 1px solid var(--sys-line); border-radius: var(--sys-radius-control); padding: 6px 9px; min-height: 34px; cursor: pointer; }
+.bos-timeline-chart[data-small] :is(.bos-timeline-name, .bos-timeline-head > strong, .bos-timeline-group > strong) { padding-inline: 9px; gap: 4px; }
+.bos-timeline-chart[data-small] .bos-timeline-name b { white-space: normal; line-height: 1.25; max-height: 2.5em; overflow-wrap: anywhere; }
+.bos-timeline-chart[data-small] :is(.bos-timeline-head > span, .bos-timeline-name small) { font-size: var(--sys-text-xs); }
+.bos-timeline-chart[data-small] .bos-timeline-head > span { padding-left: 5px; }
+/* Keep one-day bars true to scale with enough room to grab their centre or either end. */
+.bos-timeline-bar[data-tiny] > [data-grip=move] { position: absolute; width: 24px; left: calc(50% - 12px); }
+.bos-timeline-bar[data-tiny] > [data-grip=start] { right: calc(50% + 12px); }
+.bos-timeline-bar[data-tiny] > [data-grip=end] { left: calc(50% + 12px); }
+.bos-timeline-bar[data-tiny] > [data-grip=line] { left: calc(50% + 36px); }
+/* The header has a permanent footprint. A conflict takes over its space without shifting the bars. */
+.bos-timeline-chart { position: relative; }
+.bos-timeline-notes { position: absolute; inset: 0 0 auto; z-index: 7; max-height: var(--head); scrollbar-width: thin; }
+.bos-timeline-notes > div { box-sizing: border-box; min-height: var(--head); }
+.bos-timeline-chart[data-small] .bos-timeline-notes > div { padding: 4px 8px; font-size: var(--sys-text-xs); line-height: 1.25; gap: 5px; }
+.bos-timeline-face { flex: 0 0 26px; width: 26px; display: grid; }
+.bos-timeline-title { min-width: 0; flex: 1; }
+.bos-timeline-title a { text-decoration: none; color: inherit; }
+.bos-timeline-title small { display: flex; align-items: center; overflow: visible; line-height: 16px; }
+.bos-timeline-before { padding: 0 5px; color: var(--sys-ink-muted); background: none; border: 0; display: inline-flex; align-items: center; cursor: pointer; }
+.bos-timeline-before::before { content: ''; position: absolute; width: 24px; height: 28px; }
+.bos-timeline-before > span { display: none; position: absolute; top: 75%; left: 40%; width: max-content; max-width: 205px; background: var(--sys-ink); color: var(--sys-surface); padding: 8px 12px; white-space: normal; overflow-wrap: anywhere; border-radius: var(--sys-radius-field); box-shadow: var(--sys-shadow-overlay); }
+.bos-timeline-name:has(.bos-timeline-before:is(:hover,:focus-visible)) { z-index: 4; }
+.bos-timeline-before:is(:hover,:focus-visible) > span { display: block; }
+.bos-timeline-bar > [data-grip=line] { opacity: 0; pointer-events: none; }
+.bos-timeline-bar:is(:focus-within,[data-active]) > [data-grip=line],
+.bos-timeline-chart[data-joining] [data-grip=line] { opacity: 1; pointer-events: auto; }
+@media (hover: hover) {
+  .bos-timeline-bar:hover > [data-grip=line] { opacity: 1; pointer-events: auto; }
+}
+.bos-timeline-actions { display: flex; gap: 8px; flex-wrap: wrap; padding-block: 12px; }
+.bos-timeline-actions > :is(button,a) { cursor: pointer; background: var(--sys-surface-sunken); color: var(--sys-ink); min-height: 44px; display: inline-flex; gap: 6px; align-items: center; padding: 0 12px; border: 0; border-radius: var(--sys-radius-control); }
+/* The scale and the unplanned list stay above the scrolling calendar. */
+.bos-timeline-chart { --tools: 46px; }
+.bos-timeline-toolbar { display: flex; align-items: center; gap: 8px; padding-inline: 12px; height: var(--tools); flex: none; }
+.bos-timeline-toolbar > div { margin-left: auto; display: flex; gap: 2px; padding: 3px; border-radius: var(--sys-radius-field); background: var(--sys-surface-sunken); }
+.bos-timeline-toolbar button, .bos-timeline-drawer button, .bos-timeline-form button, .bos-timeline-mark-edit button, .bos-timeline-add-mark {
+  color: var(--sys-ink); border: 0; background: transparent; border-radius: var(--sys-radius-control); display: inline-flex;
+  align-items: center; justify-content: center; gap: 6px; cursor: pointer; min-height: 30px; padding: 4px 10px; font: inherit;
+}
+.bos-timeline-toolbar button:is(:hover,[aria-expanded=true]), .bos-timeline-drawer button:hover, .bos-timeline-mark-edit button:hover { background: var(--sys-surface-hover); }
+.bos-timeline-toolbar button[aria-pressed=true] { background: var(--sys-surface); font-weight: var(--sys-weight-display); box-shadow: 0 1px 3px var(--sys-line); }
+.bos-timeline-toolbar b { color: var(--sys-ink-muted); }
+.bos-timeline-chart[data-small] .bos-timeline-toolbar { padding-inline: 4px; gap: 3px; font-size: var(--sys-text-xs); }
+.bos-timeline-chart[data-small] .bos-timeline-toolbar button { padding-inline: 5px; gap: 3px; }
+.bos-timeline-chart[data-small] .bos-timeline-toolbar > button svg { display: none; }
+.bos-timeline-notes { top: var(--tools); }
+.bos-timeline-sheet::before { content: none; }
+.bos-timeline-tick, .bos-timeline-drop { position: absolute; inset-block: var(--head) 0; width: 1px; background: var(--sys-line-faint, var(--sys-line)); pointer-events: none; }
+.bos-timeline-drop { z-index: 2; background: var(--sys-action); opacity: .55; }
+.bos-timeline-bar { top: 20px; height: 36px; }
+.bos-timeline-diamond {
+  position: absolute; display: flex; align-items: center; left: 0; top: 0; margin-left: -12px; height: 24px; width: 24px;
+  border: 0; background: transparent; color: var(--sys-ink); padding: 0; justify-content: center; cursor: pointer; z-index: 1;
+}
+.bos-timeline-diamond svg { fill: var(--sys-ink); stroke: var(--sys-ink); flex: none; }
+.bos-timeline-diamond > b { position: absolute; color: var(--sys-surface); font-size: 10px; line-height: 1; }
+.bos-timeline-diamond > span { position: absolute; left: 25px; white-space: nowrap; font-size: var(--sys-text-xs); font-weight: var(--sys-weight-display); overflow: hidden; text-overflow: ellipsis; }
+.bos-timeline-diamond[data-missed] > span { color: var(--sys-crit-ink); }
+.bos-timeline-diamond:is(:hover,:focus-visible) svg { fill: var(--sys-action); stroke: var(--sys-action); }
+.bos-timeline-name .bos-timeline-add-mark { position: absolute; right: 4px; top: 4px; padding: 4px 6px; background: var(--sys-surface); opacity: 0; pointer-events: none; }
+.bos-timeline-name:is(:hover,:focus-within) .bos-timeline-add-mark { opacity: 1; pointer-events: auto; }
+.bos-timeline-drawer {
+  position: absolute; top: var(--tools); left: 0; width: min(290px, 95%); max-height: calc(100% - var(--tools));
+  display: grid; gap: 10px; padding: 14px; box-sizing: border-box; background: var(--sys-surface); color: var(--sys-ink);
+  z-index: 8; overflow: auto; border: 1px solid var(--sys-line); border-radius: var(--sys-radius-surface); box-shadow: var(--sys-shadow-overlay);
+}
+.bos-timeline-drawer[data-dragging] { opacity: .15; pointer-events: none; }
+.bos-timeline-drawer > div, .bos-timeline-form, .bos-timeline-mark-edit { display: flex; align-items: center; gap: 7px; }
+.bos-timeline-drawer > div { justify-content: space-between; }
+.bos-timeline-drawer > div > a { flex: 1; color: inherit; overflow-wrap: anywhere; }
+.bos-timeline-drawer small { color: var(--sys-ink-muted); line-height: 1.5; }
+.bos-timeline-drawer input, .bos-timeline-form input { min-width: 0; box-sizing: border-box; min-height: 38px; border: 1px solid var(--sys-line); border-radius: var(--sys-radius-control); padding: 5px 8px; color: var(--sys-ink); background: var(--sys-surface); font: inherit; }
+.bos-timeline-drawer button.bos-timeline-grab { cursor: grab; padding: 8px 4px; touch-action: auto; user-select: none; }
+.bos-timeline-drawer button[data-plan-date], .bos-timeline-form button[type=submit] { background: var(--sys-action-tint); color: var(--sys-action-ink); font-weight: var(--sys-weight-display); }
+.bos-timeline-mark-list { display: grid; gap: 7px; padding-block: 12px; color: var(--sys-ink); }
+.bos-timeline-mark-list small { color: var(--sys-crit-ink); }
+.bos-timeline-mark-edit > button:first-child { flex: 1; text-align: start; justify-content: flex-start; overflow-wrap: anywhere; }
+.bos-timeline-mark-edit svg, .bos-timeline-mark-edit time { flex: none; }
+.bos-timeline-mark-edit time { margin-inline-start: auto; color: var(--sys-ink-muted); font-variant-numeric: tabular-nums; }
+.bos-timeline-form { flex-wrap: wrap; }
+.bos-timeline-form input[name=name] { flex: 1 1 130px; }

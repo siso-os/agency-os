@@ -1,0 +1,16 @@
+/* origin: siso build. The kit's tip: dark on a light page, light on a dark one, over everything, in nobody's way. */
+@layer kit {
+  .kit-tip {
+    position: fixed; inset: auto; z-index: 120; box-sizing: border-box; inline-size: max-content; max-inline-size: min(280px, calc(100vw - 16px)); margin: 0; padding: 6px 10px; border: 0; overflow: visible; pointer-events: none;
+    border-radius: var(--sys-radius-control); background: color-mix(in oklab, var(--sys-ink) 94%, var(--sys-surface)); color: var(--sys-surface); box-shadow: 0 0 0 1px color-mix(in oklab, var(--sys-surface) 12%, transparent), 0 6px 18px color-mix(in srgb, var(--sys-shade) 22%, transparent);
+    font: var(--sys-weight-strong) var(--sys-text-sm)/1.4 var(--sys-font-body); text-align: start; text-wrap: pretty; overflow-wrap: anywhere; white-space: pre-line;
+    opacity: 0; translate: 0 3px; transition: opacity 90ms linear, translate 90ms linear;
+  }
+  .kit-tip[data-side='bottom'] { translate: 0 -3px; } .kit-tip[data-side='left'] { translate: 3px 0; } .kit-tip[data-side='right'] { translate: -3px 0; }
+  .kit-tip[data-on] { opacity: 1; translate: 0 0; transition: opacity 120ms var(--sys-ease-out), translate 160ms var(--sys-ease-out); }
+  /* From one to the next it is simply there. */
+  .kit-tip[data-warm][data-on] { transition: none; }
+  .kit-tip > span { display: inline-flex; gap: 3px; margin-inline-start: 8px; vertical-align: 1px; } .kit-tip > span:first-child { margin: 0; }
+  .kit-tip kbd { box-sizing: border-box; min-inline-size: 18px; padding: 0 5px; border-radius: 5px; background: color-mix(in oklab, var(--sys-surface) 20%, transparent); font: var(--sys-weight-strong) 11px/18px var(--sys-font-body); text-align: center; }
+  @media (prefers-reduced-motion: reduce) { .kit-tip, .kit-tip[data-on] { translate: 0 0; transition: opacity 80ms linear; } }
+}
