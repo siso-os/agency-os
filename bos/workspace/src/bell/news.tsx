@@ -45,7 +45,7 @@ export function NewsList({ notes, questions, now, complete }: { notes: Notice[];
       {!writable && enabled && fresh && one.alarm ? <button type="button" title={t.seen} aria-label={t.seen + ' · ' + title} onClick={open}><Check aria-hidden="true" /></button> : null}
     </div>
     return <div className="ws-bell-note" data-news={one.id} data-read={!fresh || undefined} data-picked={selected || undefined}>
-      {writable && !choosing && !pending ? <SwipeRow commitOnPull label={title} action={label} icon={fresh ? <CheckCheck /> : <Mail />} onAction={() => toggle(one)}>{content}</SwipeRow> : content}
+      {writable && !choosing && !pending ? <SwipeRow commitOnPull atHand label={title} action={label} icon={fresh ? <CheckCheck aria-hidden="true" /> : <Mail aria-hidden="true" />} onAction={() => toggle(one)}>{content}</SwipeRow> : content}
       {day && unsaid(day, me.id) && enabled ? <Answer day={day} onDone={open} /> : null}
     </div>
   }

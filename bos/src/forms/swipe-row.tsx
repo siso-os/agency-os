@@ -17,16 +17,18 @@ export interface SwipeRowProps extends BosCommon {
   /** Must offer undo when commitOnPull is on. */
   onAction: () => void
   commitOnPull?: boolean
+  /** With a mouse the action itself waits at the end of a row pointed at, one press away. Must offer undo, and needs an icon. */
+  atHand?: boolean
   /** Keep mouse dragging for an existing reorder gesture. */
   touchOnly?: boolean
   /** Reveal from the leading side, leaving the phone edge to browser Back. */
   leading?: boolean
 }
 
-export function SwipeRow({ label, children, action, icon, onAction, commitOnPull, touchOnly, leading, readOnly, className, ...frame }: SwipeRowProps) {
+export function SwipeRow({ label, children, action, icon, onAction, commitOnPull, atHand, touchOnly, leading, readOnly, className, ...frame }: SwipeRowProps) {
   const t = useBosT(), id = useId(), toggle = useRef<HTMLButtonElement>(null)
   const button = useRef<HTMLButtonElement>(null), { row, open, setOpen, hold, cancelHold } = useDisclosure(!!readOnly || !!touchOnly)
-  const [armed, arm] = useState(false)
+  const [armed, arm] = useState(false), now = !!atHand && !open
   const [offset, setOffset] = useState<number>(), suppress = useRef(false)
   const start = useRef<{ id: number; x: number; y: number; width: number; time: number; rtl: boolean } | null>(null)
   const end = (e: PointerEvent<HTMLDivElement>) => {
@@ -90,8 +92,9 @@ export function SwipeRow({ label, children, action, icon, onAction, commitOnPull
           else if (open && !toggle.current?.contains(e.target as Node)) { e.preventDefault(); e.stopPropagation(); close() }
         }}>
         {children}
-        <button type="button" className="bos-swipe-toggle" ref={toggle} aria-label={t(open ? 'swipe.close' : 'swipe.show', { name: label })} aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
-          {open ? <X aria-hidden="true" /> : <Ellipsis aria-hidden="true" />}
+        <button type="button" className="bos-swipe-toggle" ref={toggle} title={now ? action : undefined} aria-label={now ? action + ' · ' + label : t(open ? 'swipe.close' : 'swipe.show', { name: label })}
+          aria-expanded={now ? undefined : open} aria-controls={now ? undefined : id} onClick={() => now ? onAction() : setOpen(!open)}>
+          {now ? icon : open ? <X aria-hidden="true" /> : <Ellipsis aria-hidden="true" />}
         </button>
       </div>
       <button ref={button} type="button" id={id} className="bos-swipe-action" aria-hidden={!open} tabIndex={open ? 0 : -1}

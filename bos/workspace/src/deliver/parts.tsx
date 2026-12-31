@@ -20,8 +20,8 @@ export function Waits({ list }: { list: Parcel[] }) {
   return (
     <section className="ws-dlv-back" aria-label={t.toStore}>
       <h2>{t.toStore}</h2>
-      <ul>{list.map((one) => { const order = box.one('order', one.order), lines = order?.lines.flatMap((line) => { const part = one.part?.find((each) => each.line === line.id); return one.part && !part ? [] : [part ? { ...line, count: part.count } : line] }) ?? [], since = stepOf(one, 'back')?.on
-        return <li key={one.id}><Two mark={<Undo2 />} top={lines.map((line) => `${line.count > 1 ? `${line.count} × ` : ''}${line.words}`).join(', ') || one.number} under={[one.number, one.to.name, since ? fill(t.since, { d: day(since) }) : ''].filter(Boolean).join(' · ')} /><Things lines={lines} pictures={pictures} /><Button variant="outline" size="sm" onClick={() => go('deliver', 'at', one.id)}>{t.take}</Button></li> })}</ul>
+      <ul>{list.map((one) => { const order = box.one('order', one.order), lines = order?.lines.flatMap((line) => { const part = one.part?.find((each) => each.line === line.id); return one.part && !part ? [] : [part ? { ...line, count: part.count } : line] }) ?? [], since = stepOf(one, 'back')?.on, first = lines[0], says = first ? `${first.count > 1 ? `${first.count} × ` : ''}${first.words}` : '', what = lines.length > 1 ? fill(t.others, { w: says, n: lines.length - 1 }) : says
+        return <li key={one.id}><Two mark={<Undo2 />} top={one.to.name || one.number} under={[one.to.name ? one.number : '', since ? fill(t.since, { d: day(since) }) : '', what].filter(Boolean).join(' · ')} /><Things lines={lines} pictures={pictures} /><Button variant="outline" size="sm" onClick={() => go('deliver', 'at', one.id)}>{t.take}</Button></li> })}</ul>
     </section>
   )
 }

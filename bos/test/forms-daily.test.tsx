@@ -48,6 +48,23 @@ it('SwipeRow reveals without acting, dismisses with Escape, and returns focus af
 const key = (node: Element, key: string, isComposing = false) => act(() => {
   node.dispatchEvent(new KeyboardEvent('keydown', { key, isComposing, bubbles: true, cancelable: true }))
 })
+it('SwipeRow has its action at hand for a mouse: one press runs it, and once opened the same button closes the row', () => {
+  const run = vi.fn()
+  draw(<SwipeRow label="Studio" action="Done" icon={<i data-tick="" />} commitOnPull atHand onAction={run}><a href="#studio">Studio</a></SwipeRow>)
+  const near = host.querySelector<HTMLButtonElement>('.bos-swipe-face > button')!
+  expect(near.getAttribute('aria-label')).toBe('Done · Studio'); expect(near.title).toBe('Done'); expect(near.querySelector('[data-tick]')).toBeTruthy()
+  expect(near.hasAttribute('aria-expanded')).toBe(false)
+  press(near)
+  expect(run).toHaveBeenCalledOnce()
+  vi.useFakeTimers()
+  try {
+    pointerAt(host.querySelector('a')!, 'pointerdown', 220); act(() => { vi.advanceTimersByTime(500) }); pointerAt(host.querySelector('a')!, 'pointerup', 220)
+    expect(near.getAttribute('aria-expanded')).toBe('true'); expect(near.title).toBe('')
+    press(near)
+    expect(near.hasAttribute('aria-expanded')).toBe(false); expect(run).toHaveBeenCalledOnce()
+  } finally { vi.useRealTimers() }
+})
+
 it('SwipeRow only commits a deliberate long pull on release and ignores vertical motion and cancellation', () => {
   const run = vi.fn()
   draw(<SwipeRow label="Draft" action="Done" onAction={run} commitOnPull>Draft</SwipeRow>)

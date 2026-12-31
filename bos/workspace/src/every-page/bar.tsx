@@ -27,7 +27,7 @@ export default function RoundBar({ at, round }: { at: string; round: Round }) {
       <button type="button" className="ws-every-back" aria-label={t.back} disabled={!it.back} onClick={it.back}><ChevronLeft aria-hidden="true" /></button>
       <button type="button" className="ws-every-here" aria-expanded={open} aria-label={`${stop.label}, ${it.n} / ${it.of}. ${t.all}`} onClick={() => setOpen(true)}>
         <PagePicture id={stop.id} icon={stop.module.icon} size={40} />
-        <span><b>{stop.label}</b> <small>{it.n} / {it.of}</small><ChevronUp aria-hidden="true" /><em>{stop.line}</em></span>
+        <span><b><span>{stop.label}</span><ChevronUp aria-hidden="true" /></b> <span><small>{it.n} / {it.of}</small> <em>{stop.line}</em></span></span>
       </button>
       <button type="button" className="ws-every-show" title={t.show} disabled={it.away} onClick={() => showHow(stop.id)}><MousePointer2 aria-hidden="true" /><span>{t.show}</span></button>
       <Button size="lg" className="ws-every-next" title={on ? t.then.replace('{it}', on.label) : undefined} onClick={next}>{on ? t.next : t.done}{on ? <ChevronRight aria-hidden="true" /> : null}</Button>

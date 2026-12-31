@@ -60,11 +60,11 @@
   :is(.ws-ret-halves i, .ws-ret-key [data-half]::before):where(*) { background: var(--sys-ink); } .ws-ret-halves [data-is='booked'], .ws-ret-key [data-half='booked']::before { background: color-mix(in oklab, var(--sys-ink) 42%, var(--sys-surface)); } .ws-ret-halves [data-is='promised'], .ws-ret-key [data-half='promised']::before { background: var(--sys-ink); } .ws-ret-halves [data-is='off'], .ws-ret-key [data-half='off']::before { background: var(--sys-surface-sunken); } .ws-ret-halves [data-is='free'], .ws-ret-key [data-half='free']::before { border: 1px solid var(--sys-line-strong, var(--sys-line)); background: none; } .ws-ret-halves [data-is='over'] { background: var(--sys-crit); }
 
   /* signed quote -> retainer + repeating bill + first bill */
-  .ws-ret-ready { display: grid; gap: 10px; padding-block-end: 8px; border-block-end: 1px solid var(--sys-line-faint, var(--sys-line)); }
+  .ws-ret-ready { display: grid; gap: 8px; margin-block-start: 28px; } .ws-ret-ready > .ws-quiet { justify-self: start; margin-inline-start: -10px; }
   .ws-ret-ready > header { display: grid; gap: 2px; }
   .ws-ret-ready h2 { margin: 0; font-size: var(--sys-text-sm); font-weight: var(--sys-weight-display); }
-  .ws-ret-ready > header p { margin: 0; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
-  .ws-ret-ready-list { display: grid; gap: 8px; }
+  .ws-ret-ready > header p { margin: 0; max-inline-size: 78ch; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+  .ws-ret-ready-list { display: grid; } .ws-ret-ready-list > .ws-ret-signed { padding: 10px 0; border-width: 0 0 1px; border-color: var(--sys-line-faint, var(--sys-line)); border-radius: 0; background: none; } .ws-ret-ready-list > .ws-ret-signed:first-child { border-block-start-width: 1px; }
   .ws-ret-signed { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 12px 14px; border: 1px solid var(--sys-line); border-radius: var(--sys-radius-control); background: var(--sys-surface-raised, var(--sys-surface)); }
   .ws-ret-signed-info { display: grid; min-inline-size: 0; gap: 3px; }
   .ws-ret-signed-info b { font-weight: var(--sys-weight-strong); }

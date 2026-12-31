@@ -85,3 +85,23 @@ it('keeps the customer name in the phone shell and gives every desktop tool a ke
     expect(head.querySelectorAll('.ws-tool:not([data-tip]), .ws-whose:not([data-tip])')).toHaveLength(0)
   } finally { phone.mockRestore(); await act(async () => root.unmount()); host.remove() }
 })
+it('finishes a talk from the list in one press on its tick, without opening it, and gives it back with one Undo', async () => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+  vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }))
+  vi.stubGlobal('IntersectionObserver', class { observe() {} disconnect() {} })
+  vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} })
+  const { default: InboxPage } = await import('../workspace/src/inbox/inbox.tsx')
+  const thread = ['one', 'two'].map((id): Thread => ({ id, wire: 'web', who: { name: 'Sam ' + id }, at: 1, made: 1, since: 1, state: 'open', read: {} }))
+  const box = new Box(memorySource(), { ...bare({ name: 'Test' }), thread }), host = document.body.appendChild(document.createElement('div')), root = createRoot(host)
+  location.hash = '#/inbox'
+  try {
+    await act(async () => root.render(h(ToastProvider, null, h(BoxContext, { value: box }, h(InboxPage, { path: [] })))))
+    const tick = [...host.querySelectorAll<HTMLButtonElement>('.ws-inbox-list .bos-swipe-toggle')].find((one) => one.getAttribute('aria-label') === 'Done · Sam two')!
+    const before = location.hash
+    await act(async () => tick.click())
+    expect(box.one('thread', 'two')?.state).toBe('done'); expect(box.one('thread', 'one')?.state).toBe('open'); expect(location.hash).toBe(before)
+    const undo = [...host.querySelectorAll('button')].find((one) => one.textContent === 'Undo')!
+    await act(async () => undo.click())
+    expect(box.one('thread', 'two')?.state).toBe('open')
+  } finally { await act(async () => root.unmount()); host.remove() }
+})

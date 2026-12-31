@@ -95,6 +95,11 @@ it('keeps the bell open, ignores IME and alarms, rolls a refusal back and retrie
     expect(action().textContent).toBe('Undo')
     await act(async () => action().click())
     expect(box.one('notice', 'a')?.read).toBeFalsy()
+    // The mouse has it in one press too, with the same way back.
+    const tick = host.querySelector<HTMLButtonElement>('[data-news="b"] .bos-swipe-toggle')!
+    expect(tick.getAttribute('aria-label')).toBe(tick.title + ' · News b')
+    await act(async () => tick.click())
+    expect(box.one('notice', 'b')?.read).toBe(true); expect(action().textContent).toBe('Undo')
     expect(close).not.toHaveBeenCalled()
   } finally { await act(async () => root.unmount()); host.remove() }
 })

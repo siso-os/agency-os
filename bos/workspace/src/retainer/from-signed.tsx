@@ -19,6 +19,7 @@ const useT = words(
     heading: 'Ready from signed quotes',
     readyLine: 'Turn a signed price into a retainer, a repeating bill and the first invoice in one step.',
     start: 'Start retainer & billing',
+    all: 'See all {n}',
     started: 'Retainer, repeating bill and first invoice created.',
     already: 'Already set up from this signed price.',
     undone: 'Retainer, repeating bill and first invoice taken back.',
@@ -52,6 +53,7 @@ const useT = words(
     heading: 'Sẵn sàng từ báo giá đã ký',
     readyLine: 'Từ báo giá đã ký, tạo cùng lúc thỏa thuận theo tháng, hoá đơn định kỳ và hoá đơn đầu tiên.',
     start: 'Tạo gói tháng và hoá đơn',
+    all: 'Xem cả {n}',
     started: 'Đã tạo thỏa thuận theo tháng, hoá đơn định kỳ và hoá đơn đầu tiên.',
     already: 'Báo giá đã ký này đã được tạo trước đó.',
     undone: 'Đã hoàn tác việc tạo thỏa thuận theo tháng, hoá đơn định kỳ và hoá đơn đầu tiên.',
@@ -83,7 +85,8 @@ const useT = words(
   },
 )
 
-export function FromSigned({ source, compact }: { source: SignedSource; compact?: boolean }) {
+/** `listed`: one row among others, whose heading says the common line once and whose page has its own main button. */
+export function FromSigned({ source, compact, listed }: { source: SignedSource; compact?: boolean; listed?: boolean }) {
   const box = useBox(), t = useT(), { toast } = useToast(), house = useHouse(), { currency } = house
   useAll('deal'); useAll('repeat'); useAll('bill'); useAll('payment'); useAll('letter'); useAll('order'); useAll('commission'); useAll('round')
   const [unit, setUnit] = useState<MonthlyUnit>('care')
@@ -144,7 +147,7 @@ export function FromSigned({ source, compact }: { source: SignedSource; compact?
           {compact ? `${minor(resolved.worth, resolved.currency, resolved.currency === currency)} · ` : ''}
           {resolved.signedBy ? t.signedBy.replace('{name}', resolved.signedBy) : resolved.label}
         </small>
-        <small>{t.locked}</small>
+        {listed ? null : <small>{t.locked}</small>}
       </div>
       <div className="ws-ret-signed-acts">
         <SegmentedControl
@@ -156,18 +159,19 @@ export function FromSigned({ source, compact }: { source: SignedSource; compact?
             { value: 'hours', label: t.unitHours },
           ]}
         />
-        <Button size="sm" onClick={run}><Handshake aria-hidden="true" />{t.start}</Button>
+        <Button size="sm" variant={listed ? 'outline' : undefined} onClick={run}><Handshake aria-hidden="true" />{t.start}</Button>
       </div>
       {error ? <p className="text-crit" role="alert">{error}</p> : null}
     </section>
   )
 }
 
+const FIRST = 3
 /** Lists signed quotes and agreed bespoke prices that can become retainers in one click. Renders nothing when none wait. */
 export function ReadySigned() {
   const box = useBox(), t = useT()
   useAll('letter'); useAll('order'); useAll('commission'); useAll('deal'); useAll('repeat')
-  const house = useHouse()
+  const house = useHouse(), [all, setAll] = useState(false)
   if (!isOn(house, 'money') || !isOn(house, 'repeats')) return null
   const items = readyFromSigned(box)
   if (!items.length) return null
@@ -175,11 +179,12 @@ export function ReadySigned() {
     <section className="ws-ret-ready" aria-label={t.heading}>
       <header>
         <h2>{t.heading}</h2>
-        <p>{t.readyLine}</p>
+        <p>{t.readyLine} {t.locked}</p>
       </header>
       <div className="ws-ret-ready-list">
-        {items.map((item) => <FromSigned key={item.orderId} source={item.source} />)}
+        {(all ? items : items.slice(0, FIRST)).map((item) => <FromSigned key={item.orderId} source={item.source} listed />)}
       </div>
+      {all || items.length <= FIRST ? null : <button type="button" className="ws-quiet" onClick={() => setAll(true)}>{t.all.replace('{n}', String(items.length))}</button>}
     </section>
   )
 }

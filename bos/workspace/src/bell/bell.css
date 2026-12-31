@@ -50,6 +50,8 @@
 .ws-bell-all :is(a, button, input):focus-visible, .ws-news-times button:focus-visible { outline: 2px solid var(--sys-focus); outline-offset: -2px; border-radius: var(--sys-radius-control); }
 .ws-bell-all :is(a, button) { scroll-margin-block: 100px 54px; }
 .ws-bell-all :is(.ws-news-line button, .ws-news-mark) > svg { inline-size: 18px; block-size: 18px; }
+/* Beside the alarm clock, which is always there, the tick is too: an empty place would say nothing. */
+@media (hover: hover) and (pointer: fine) and (min-width: 768px) { .ws-bell-note .bos-swipe-face > .bos-swipe-toggle { opacity: 1; pointer-events: auto; } }
 @media (prefers-reduced-motion: reduce) { .ws-news :is(*, *::before, *::after) { animation: none !important; transition: none !important; } }
 }
 /* Calendar's button sizes are outside the app layer. Give each answer a full touch target here. */

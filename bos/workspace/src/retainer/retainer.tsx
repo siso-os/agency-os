@@ -35,11 +35,11 @@ export default function Retainer({ path: [at, act, month] }: { path: string[] })
     <div className="ws-sheet ws-work ws-ret">
       <Head title={t.title}><Do icon={<Plus aria-hidden="true" />} label={t.add} onClick={() => go('retainer', 'new')} /></Head>
       <PageTabs label={t.title} at={here} all={[{ id: 'now', label: t.customers, href: to('retainer') }, { id: 'room', label: t.room, href: to('retainer', 'room') }, ...(past.length ? [{ id: 'ended', label: t.ended, href: to('retainer', 'ended') }] : [])]} />
-      {here === 'room' ? <Room today={deals.today} /> : here === 'ended' && !past.length ? <Nothing under scene="evening-close" title={t.noEnded} /> : !on.length && here === 'now' ? <div className="ws-ret-page"><ReadySigned /><Nothing under scene="team-table" title={t.empty} line={t.emptyLine} /></div> : <div className="ws-ret-page">
-        {here === 'now' ? <ReadySigned /> : null}
+      {here === 'room' ? <Room today={deals.today} /> : here === 'ended' && !past.length ? <Nothing under scene="evening-close" title={t.noEnded} /> : !on.length && here === 'now' ? <div className="ws-ret-page"><Nothing under scene="team-table" title={t.empty} line={t.emptyLine} /><ReadySigned /></div> : <div className="ws-ret-page">
         {here === 'now' ? <Top figure={sum(month_.reduce((n, line) => n + termOn(line.one, deals.today).cents, 0))} says={month_.length === 1 ? t.monthOne : fill(t.monthOf, { n: month_.length })} line={over || soon || send ? <span className="ws-ret-says">{over ? <b style={TONE.crit}>{fill(t.overNow, { n: over })}</b> : null}{soon ? <b style={TONE.warn}>{fill(t.overSoon, { n: soon })}</b> : null}{send ? <span>{send === 1 ? t.toSendOne : fill(t.toSend, { n: send })}</span> : null}</span> : t.allFine} /> : null}
         {(here === 'ended' ? past : on).length > 7 ? <SearchInput value={find} onValueChange={setFind} label={t.find} placeholder={t.find} /> : null}
         {some.length ? <ul className="ws-ret-list">{some.map((line) => <Row key={line.one.id} line={line} today={deals.today} />)}</ul> : <p className="ws-none">{t.none}</p>}
+        {here === 'now' ? <ReadySigned /> : null}
       </div>}
       <Opened open={!!opens} onClose={home} title={title} wide={!!one && act !== 'terms'}>
         {!shown ? null : shown === 'new' ? <NewDeal today={deals.today} onDone={(id) => go('retainer', id)} /> : act === 'terms' && one ? <NewTerms key={one.id} one={one} today={deals.today} onDone={home} /> : act === 'send' && month && one ? <SendPage key={`${one.id}${month}`} one={one} month={month} now={deals.now} onDone={home} /> : act && MONTH.test(act) && one ? <MonthPage one={one} month={act} /> : <ClientPage key={shown} id={shown} deals={deals} />}

@@ -4,10 +4,12 @@ import { useMemo } from 'react'
 import { ArrowLeft, ChevronDown } from 'lucide-react'
 import { Face, useNow } from '@siso-blocks/bos'
 import { useAll, useBox } from '../base/box.ts'
+import { ContactFace } from '../base/bust.tsx'
 import type { Thread } from '../base/model.ts'
 import { PickList, Pop } from '../base/pop.tsx'
 import { to, when } from '../base/words.ts'
 import { zoneOf } from '../base/clock.ts'
+import { WireMark } from '../inbox/turns.tsx'
 import { Named, Reach, WhoRest } from '../inbox/who.tsx'
 import { minor } from '../money/sums.ts'
 import { worthOf } from '../order-rules/order.ts'
@@ -25,7 +27,7 @@ export function Beside({ thread }: { thread: Thread }) {
   return (
     <aside className="ws-inbox-who cv-beside-talk" aria-label={thread.who.name}>
       <a data-up="" className="ws-inbox-back" href={to('inbox', thread.id)}><ArrowLeft aria-hidden="true" />{t.talk}</a>
-      <header><Face name={thread.who.name} src={thread.who.photo} size={64} /><h2><Named thread={thread} /></h2><Reach thread={thread} />
+      <header><span className="ws-on-wire"><ContactFace name={thread.who.name} src={thread.who.photo} size={52} /><WireMark wire={thread.wire} /></span><h2><Named thread={thread} /></h2><Reach thread={thread} />
         <Pop label={t.sort} align="end" trigger={<button type="button" className="cv-who"><span>{desk?.name ?? t.sort}</span><ChevronDown aria-hidden="true" /></button>}>{(close) => <PickList label={t.sort} items={[...desksOf(box).map((one) => ({ id: one.id, label: one.name, mark: <Face name={one.name} size={28} /> })), { id: '', label: t.a_ofNone }]} chosen={thread.desk ? [thread.desk] : []} onPick={(id) => { sortTo(box, thread, id || undefined); close() }} />}</Pop></header>
       <section className="cv-next" data-do={next.do}><h3>{t.t_next}</h3><p>{says}</p></section>
       {them.promised ? <section><h3>{t.t_promised}</h3><p>{them.promised}</p></section> : null}

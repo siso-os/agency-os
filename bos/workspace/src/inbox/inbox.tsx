@@ -2,7 +2,7 @@
 // are at the right. inbox/<talk>, inbox/<talk>/who, inbox/<talk>/phone, inbox/settings.
 import { ListEnd } from '../base/work-ends.tsx'
 import { useMemo, useState } from 'react'
-import { ChevronRight, MessageCircle, Moon, Phone, Radio, Search, Settings, Smartphone, SquarePen, X } from 'lucide-react'
+import { Check, ChevronRight, MessageCircle, Moon, Phone, Radio, Search, Settings, Smartphone, SquarePen, X } from 'lucide-react'
 import { Button, useToast } from '@siso-blocks/bos/ui'
 import { ContactFace } from '../base/bust.tsx'
 import { SwipeRow, useNow } from '@siso-blocks/bos'
@@ -65,7 +65,7 @@ function Line({ thread, share, on, now, asked, draft, finish }: { finish?: () =>
   const back = heap !== 'open' ? '' : thread.returnedByReply ? (vi ? 'Khách đã trả lời' : 'Customer replied') : thread.state === 'later' ? (vi ? 'Đã đến giờ' : 'Back as scheduled') : ''
   const said = !last ? '' : last.words || (last.place ? t.place : last.card ? t.card : file?.type.startsWith('image/') ? t.picture : file?.type.startsWith('audio/') ? t.voice : file?.type.startsWith('video/') ? t.film : t.file)
   return (
-    <li><SwipeRow label={thread.who.name} action={t.done} readOnly={!finish || !!box.still} commitOnPull onAction={() => finish?.()}>
+    <li><SwipeRow label={thread.who.name} action={t.done} readOnly={!finish || !!box.still} commitOnPull atHand icon={<Check aria-hidden="true" />} onAction={() => finish?.()}>
       <a href={to('inbox', thread.id)} aria-current={on ? 'page' : undefined} data-fresh={(isFresh(thread, box.me) && heap === 'open') || undefined}>
       <span className="ws-on-wire"><ContactFace name={thread.who.name} src={thread.who.photo} size={44} /><WireMark wire={thread.wire} /></span>
       <span className="ws-line-in">
