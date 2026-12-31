@@ -1,7 +1,7 @@
 // uihub: siso:bos-greeting-banner
 // Wide cover band for the top of a home page or profile: a backdrop, one line of words, the person's picture if set,
 // and an optional action. Folds to a slim horizontal line on a phone.
-import { portraitOf } from '@siso-blocks/ui'
+import { Portrait } from '@siso-blocks/ui'
 import type { ReactElement, ReactNode } from 'react'
 import { Palette } from 'lucide-react'
 import { Avatar, AvatarFallback, AvatarImage, Button } from '@siso-blocks/ui'
@@ -54,7 +54,7 @@ export function GreetingBanner({
               {avatarUrl ? (
                 <Avatar className="bos-banner-avatar">
                   <AvatarImage src={avatarUrl} alt={person ?? line} />
-                  <AvatarFallback><img src={portraitOf(person ?? line)} alt="" /></AvatarFallback>
+                  <AvatarFallback><Portrait name={person ?? line} /></AvatarFallback>
                 </Avatar>
               ) : person ? (
                 <Face name={person} size={52} className="bos-banner-face" />

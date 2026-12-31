@@ -1,6 +1,6 @@
 // origin: siso build. Who answers to whom, as a drawing you can move through. Whoever has people stands tall over them; drag somebody
 // onto somebody else and they answer to them from then on. On a phone it is another page: you, who is above, who is below.
-import { portraitOf, ToolRow } from '@siso-blocks/bos/ui'
+import { Portrait as DrawnFace, ToolRow } from '@siso-blocks/bos/ui'
 import { useMemo, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { ChevronDown, ChevronUp, Maximize2, Minus, Plus, Search, ArrowUpRight } from 'lucide-react'
 import { Face } from '@siso-blocks/bos'
@@ -23,7 +23,7 @@ const TEAM: Tone[] = ['action', 'ok', 'warn', 'info']
 /** The colour of each team, the same wherever the drawing is opened. */
 function useTeams(people: Person[]) { return useMemo(() => new Map([...new Set(people.filter((one) => !one.agent && one.team).map((one) => one.team))].map((team, n) => [team, TEAM[n % TEAM.length]!])), [people]) }
 function Portrait({ person, tone, small }: { person: Person; tone: Tone; small?: boolean }) {
-  return person.photo && !person.agent ? <img src={person.photo} alt="" draggable={false} loading="lazy" /> : person.agent ? <AgentFace person={person} size={small ? 56 : 96} full /> : <em aria-hidden="true" style={TONE[tone]}><img src={portraitOf(person.name)} alt="" /></em>
+  return person.photo && !person.agent ? <img src={person.photo} alt="" draggable={false} loading="lazy" /> : person.agent ? <AgentFace person={person} size={small ? 56 : 96} full /> : <em aria-hidden="true" style={TONE[tone]}><DrawnFace name={person.name} /></em>
 }
 
 export function Chart({ at }: { at?: string }) {

@@ -1,6 +1,6 @@
 // uihub: siso:bos-my-desk
 import { useLayoutEffect, useState, useRef, type ReactNode, type PointerEvent } from 'react'
-import { portraitOf } from '@siso-blocks/bos/ui'
+import { portraitOf, useFaces } from '@siso-blocks/bos/ui'
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 import type { Person } from '../base/model.ts'
 import { clamp, defaults, validLayout } from './layout.ts'
@@ -16,7 +16,7 @@ type Props = {
 const noop = () => {}
 function Name({ person }: { person: Person }) {
   const [src, show] = useState('')
-  const drawn = portraitOf(person.name)
+  const drawn = portraitOf(person.name, useFaces())
   useLayoutEffect(() => {
     let active = true
     async function load() {

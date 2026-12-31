@@ -94,7 +94,7 @@ export async function openWorkspace(source: Source, first: () => Start | Promise
   if (source.days) void import('./days/beat.ts').then(({ keepBeat }) => keepBeat(source.days!), () => undefined)
   // Dressed again whenever the house changes: here, in another window, or by somebody else.
   let worn: House | undefined, last: ReturnType<typeof appearance> | undefined
-  const dress = () => { const house = box.one('house', 'house')!, look = appearance(box); if (house === worn && look.mode === last?.mode && look.spacing === last.spacing) return; last = look; worn = house; wear({ ...house, ...look }, !!box.source.icon); void keepIcon(box); if (house.logo?.rough && box.one('person', box.me)?.access === 'owner') void import('./settings/finish-logo.ts').then((all) => all.finishLogo(box), () => undefined) }
+  const dress = () => { const house = box.one('house', 'house')!, look = appearance(box); if (house === worn && look.mode === last?.mode && look.spacing === last.spacing) return; last = look; worn = house; wear({ ...house, ...look }, !!box.source.icon, (name) => box.all('person').some((one) => one.name === name)); void keepIcon(box); if (house.logo?.rough && box.one('person', box.me)?.access === 'owner') void import('./settings/finish-logo.ts').then((all) => all.finishLogo(box), () => undefined) }
   dress(); box.subscribe(dress)
   if (box.one('house', 'house')!.frame === 'side') await SideFrame.ready().catch(() => undefined)
   return box

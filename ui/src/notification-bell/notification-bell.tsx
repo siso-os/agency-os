@@ -6,7 +6,7 @@
 // (21st:ahmedmayara__notifications-menu): who, what, when, one line each.
 // Not a port: Arc's copy is built on Radix Popover, which the kit does not carry. Every state says what it is: loading
 // (rows at real size), offline or error (Thử lại), nothing waiting (one line), all read.
-import { portraitOf } from '../avatar/portrait.ts'
+import { Portrait } from '../avatar/portrait-image.tsx'
 import { useMemo, useState, type ReactNode } from 'react'
 import { kitT, useKitT } from '../i18n/kit.ts'
 import { hostDialog } from '../top-layer.ts'
@@ -60,7 +60,7 @@ export interface NotificationBellProps {
 
 
 function RowVisual({ item }: { item: BellItem }) {
-  if (item.actor) return <span className="nb-avatar" aria-hidden="true"><img src={portraitOf(item.actor)} alt="" /></span>
+  if (item.actor) return <span className="nb-avatar" aria-hidden="true"><Portrait name={item.actor} /></span>
   return (
     <span className="nb-icon" data-tone={item.tone ?? 'info'} aria-hidden="true">
       {item.tone === 'crit' || item.tone === 'warn' ? <CircleAlert size={16} strokeWidth={1.75} /> : <Inbox size={16} strokeWidth={1.75} />}

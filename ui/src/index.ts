@@ -99,5 +99,6 @@ export { LocaleProvider } from './i18n/provider.tsx'
 
 export { Tour, type TourProps, type TourStep } from './tour/tour.tsx'
 export { ScanButton, type ScanButtonProps } from './scan-button/scan-button.tsx'
-export { portraitOf, portraitGround } from './avatar/portrait.ts'
+export { dressFaces, lettersOf, portraitGround, portraitOf, type FaceDress } from './avatar/portrait.ts'
+export { Portrait, useFaces } from './avatar/portrait-image.tsx'
 export { Thing, type ThingProps, type ThingSize } from './thing/thing.tsx'

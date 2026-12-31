@@ -29,6 +29,8 @@
 
   .ws-yours-icons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; } .ws-yours-icons button { display: grid; gap: 7px; padding: 0; border: 0; background: none; font: var(--sys-weight-strong) var(--sys-text-sm)/1.3 var(--sys-font-body); color: var(--sys-ink-muted); text-align: center; }
   .ws-yours-icons button > i { display: grid; grid-template-columns: repeat(2, 20px); place-content: center; gap: 10px 14px; block-size: 76px; border-radius: var(--sys-radius-surface); background: var(--sys-surface-sunken); color: var(--sys-ink); } .ws-yours-icons svg { inline-size: 20px; block-size: 20px; }
+  .ws-yours-faces button > i { display: flex; align-items: center; justify-content: center; gap: 0; } .ws-yours-faces img { inline-size: 38px; block-size: 38px; border-radius: 50%; box-shadow: 0 0 0 2px var(--sys-surface-sunken); } .ws-yours-faces img + img { margin-inline-start: -6px; }
+  .ws-yours-faces + p { margin: 9px 0 0; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
   .ws-yours-icons button[aria-pressed='true'] { color: var(--sys-ink); font-weight: var(--sys-weight-display); } .ws-yours-icons button[aria-pressed='true'] > i { outline: 2.5px solid var(--sys-ink); outline-offset: 2px; }
 
   .ws-yours-letters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; } .ws-yours-letters button { min-inline-size: 0; display: grid; gap: 1px; min-block-size: 60px; padding: 8px 13px; border: 0; border-radius: var(--sys-radius-surface); background: var(--sys-surface-sunken); color: var(--sys-ink); text-align: start; } .ws-yours-letters button:hover { background: var(--sys-surface-hover); }

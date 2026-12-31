@@ -1,6 +1,6 @@
 // origin: siso build. Presentation only. The queue owns the current window, permissions and next action.
 import { useState } from 'react'
-import { Thing, portraitGround } from '@siso-blocks/bos/ui'
+import { Thing, portraitGround, useFaces } from '@siso-blocks/bos/ui'
 import { RowMenu } from '@siso-blocks/bos/desk'
 import { usePersonal } from '../yours/use-personal.ts'
 import type { RecordView } from '../yours/queue.tsx'
@@ -18,7 +18,7 @@ type Model = ReturnType<typeof useOrdersList>
 export function OrderRecords({ model, rows, view, pick }: { model: Model; rows: OrdersLine[]; view: RecordView; pick: (v: RecordView) => void }) {
   const { t, pictures, money, under, stateLabel, whoUnder, limits, wants, selection, does, otherLabel, totalText, pays } = model
   const [focus, setFocus] = useState(''), { choose } = useOrderRecordWords(), { safe } = usePersonal()
-  const portrait = useOrderPortrait(model.box)
+  const portrait = useOrderPortrait(model.box), faces = useFaces()
   const lead = rows.some(one => one.order.id === focus) ? focus : rows[0]?.order.id
   return <div className="kit-things ws-order-records" data-view={view} role="group" aria-label={t.orders}>
     {rows.map(one => {
@@ -46,7 +46,7 @@ export function OrderRecords({ model, rows, view, pick }: { model: Model; rows: 
         late={late} selected={selection.selecting && selected}
         state={<span>{late ? when.says : stateLabel(order)}</span>}
         who={<span>{view === 'list' ? whoUnder(order) : order.number}</span>}
-        accent={photos.length || work ? undefined : portraitGround(order.who || t.walkIn)}
+        accent={photos.length || work ? undefined : portraitGround(order.who || t.walkIn, faces)}
         picture={work ? <ThingPicture first src={work} name={job!.title} /> : photos.length ? photos.slice(0, 3).map((line, i) => <ThingPicture first={i === 0} key={line.id} src={pictures(line.stock)} name={line.words} />) : clay ? <ClaySpot name={clay} size={side} /> : order.who ? <ContactFace name={order.who} size={side} /> : <ThingPicture first name={t.what} />}
         sum={money ? <span className="ws-sale-sum"><span><span className="sr-only">{t.total} </span>{totalText(pot)}</span>{payment?.says ? <small data-pays={payment.is}>{payment.says}</small> : null}</span> : null}
         line={open ? description.join(' · ') : [late && stateLabel(order), !photos.length && lines[0]?.words, note, lines.length > 3 && `+${numbered(lines.length - 3)}`].filter(Boolean).join(' · ')}

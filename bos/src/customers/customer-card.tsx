@@ -2,7 +2,7 @@
 // A customer as a thing (house rule 7: cards are for things): name, code, phone, optional address/tax ID supplied by
 // the host with no country assumed, tier, what they owe (or their credit, plus optional two-way payable), last order
 // and order count, and one button that opens the record in place. Long names cut with … in either direction.
-import { portraitOf } from '@siso-blocks/ui'
+import { Portrait } from '@siso-blocks/ui'
 import { ChevronRight } from 'lucide-react'
 import { Money, formatNumber, getLocale, intlLocale } from '@siso-blocks/ui'
 import { BosFrame, Trunc } from '../core/frame.tsx'
@@ -155,7 +155,7 @@ export function CustomerCard({
       {() => (
         <article className={['bos bos-panel bos-customer', className].filter(Boolean).join(' ')} aria-label={name}>
           <header className="bos-customer-head">
-            <span className="bos-customer-avatar" aria-hidden="true"><img src={portraitOf(name)} alt="" /></span>
+            <span className="bos-customer-avatar" aria-hidden="true"><Portrait name={name} /></span>
             <div className="bos-customer-id">
               <h3 className="bos-title"><Trunc>{name}</Trunc></h3>
               <p className="bos-sub bos-num"><span dir="ltr">{code}</span>{' · '}{shownPhone ? <span dir="ltr">{shownPhone}</span> : t('customer.noPhone')}</p>

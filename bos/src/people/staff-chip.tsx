@@ -1,7 +1,7 @@
 // uihub: siso:bos-staff-chip
 // A person in a row: drawn portrait, name, role, and whether they are working now (a dot AND a word, never colour
 // alone). Long Vietnamese names cut with … and show in full on hover.
-import { portraitOf } from '@siso-blocks/ui'
+import { Portrait } from '@siso-blocks/ui'
 import { BosFrame, Trunc } from '../core/frame.tsx'
 import { useBosT } from './say.ts'
 import type { BosCommon } from '../core/types.ts'
@@ -44,7 +44,7 @@ export function StaffChip({ id, name, role, presence, compact, status, why, onRe
         const roleWord = role ?? t('staff.noRole')
         return (
           <span className={['bos bos-staff', className].filter(Boolean).join(' ')} title={t('staff.of', { name, role: roleWord, presence: presenceWord || '—' })}>
-            <span className="bos-staff-avatar" data-tone={avatarTone(id ?? name)} aria-hidden="true"><img src={portraitOf(name)} alt="" /></span>
+            <span className="bos-staff-avatar" data-tone={avatarTone(id ?? name)} aria-hidden="true"><Portrait name={name} /></span>
             <span className="bos-staff-text">
               <Trunc className="bos-staff-name">{name}</Trunc>
               <span className="bos-staff-role">

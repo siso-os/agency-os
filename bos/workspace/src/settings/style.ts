@@ -1,17 +1,17 @@
 // origin: siso build. The look of one business, as a file of its own: `own/style.json`. It lies with the business, so an update of the
 // workspace never touches it, and one business's folder can be dressed without a line of code:
-//   { "style": "paper", "look": "#0a7d5a", "second": "#f2b705", "corners": "round", "keeps": "Tarn Agency" }
+//   { "style": "paper", "look": "#0a7d5a", "second": "#f2b705", "corners": "round", "faces": "house", "keeps": "Tarn Agency" }
 // Its logo too, with a picture for each ground: "logo": { "url": "/logo/gold.webp", "day": "/logo/deep.webp", "wide": 1.3, "reads": "any" }, the pictures in `public/`.
 // Taken in once, and again when the file has changed; what the business picks afterwards stays. With `keeps`, somebody else looks
 // after it (an agency, for its client): it is worn at every start and nobody in the workspace can change it.
-import { CORNERS, FRAMES, GLOWS, ICONS, LETTERS, LOOKS, SHEETS, SPACINGS, STYLES, hexOf, isLogo, isStyle, lookFor } from '@siso-blocks/bos'
+import { CORNERS, FACES, FRAMES, GLOWS, ICONS, LETTERS, LOOKS, SHEETS, SPACINGS, STYLES, hexOf, isLogo, isStyle, lookFor } from '@siso-blocks/bos'
 import { covers } from '../base/covers.ts'
 import type { Box } from '../base/box.ts'
 import type { House } from '../base/model.ts'
 
 /** What of a house is its look. */
-export const LOOKS_OF = ['look', 'second', 'letters', 'frame', 'icons', 'corners', 'spacing', 'sheet', 'glow', 'logo', 'mark'] as const
-const ONE_OF = { letters: LETTERS, frame: FRAMES, icons: ICONS, corners: CORNERS, spacing: SPACINGS, sheet: SHEETS, glow: GLOWS } as const
+export const LOOKS_OF = ['look', 'second', 'letters', 'frame', 'icons', 'corners', 'spacing', 'sheet', 'glow', 'faces', 'logo', 'mark'] as const
+const ONE_OF = { letters: LETTERS, frame: FRAMES, icons: ICONS, corners: CORNERS, spacing: SPACINGS, sheet: SHEETS, glow: GLOWS, faces: FACES } as const
 const KNOWN = ['style', 'look', 'second', 'cover', 'logo', 'keeps', ...Object.keys(ONE_OF)]
 
 /** The file read through: what it says of the look, or a sentence about what is wrong in it. */

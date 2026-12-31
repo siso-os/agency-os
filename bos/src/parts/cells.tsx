@@ -3,23 +3,19 @@
 //   When     since when: "5 phút", "hôm qua 14:20", "12/12/2026"; the full time is its title. It keeps itself true.
 //   Amount   how much: the amount, under it the part that matters more (what is still owed, the old price struck out).
 //   Sums     how an amount came about: one line a part, the total last.
-import { portraitOf } from '@siso-blocks/ui'
+import { Portrait } from '@siso-blocks/ui'
 import { useSyncExternalStore, type ReactNode } from 'react'
 import { Money, formatNumber, formatVnDate, formatVnDateTime, useLocale, vnDateKey } from './kit.ts'
 import { MINUTE, ticks, watchMinute } from './minute.ts'
 import { partT, usePartT } from './words.ts'
 import './cells.css'
 
-/** "Nguyễn Thị Hoa" is TH: the last two words, as people are called here; one word gives one letter. */
-export function initials(name: string): string {
-  const words = name.replace(/\(.*?\)/g, ' ').split(/[\s.]+/).filter((w) => /\p{L}/u.test(w))
-  return words.slice(-2).map((w) => [...w.replace(/[^\p{L}]/gu, '')][0]?.toLocaleUpperCase('vi') ?? '').join('')
-}
+export { lettersOf as initials } from '@siso-blocks/ui'
 
 export function Person({ name, hint, face, className }: { name: string; hint?: ReactNode; /** Initials, or a small picture. */ face?: boolean | ReactNode; className?: string }) {
   return (
     <span className={['ds-person', className].filter(Boolean).join(' ')}>
-      {face === true ? <span className="ds-person-face" aria-hidden="true"><img src={portraitOf(name)} alt="" /></span> : face || null}
+      {face === true ? <span className="ds-person-face" aria-hidden="true"><Portrait name={name} /></span> : face || null}
       <span className="ds-person-main"><span title={name}>{name}</span>{hint ? <small>{hint}</small> : null}</span>
     </span>
   )

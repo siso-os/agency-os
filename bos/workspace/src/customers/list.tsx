@@ -1,7 +1,7 @@
 // origin: siso build. Every customer: what they owe together, who needs somebody now, and then everybody, each with what they bought, what is open and when
 // they were last here. A debt has its button on the row.
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Button, SearchInput, SegmentedControl, StateNotice, portraitGround } from '@siso-blocks/bos/ui'
+import { Button, SearchInput, SegmentedControl, StateNotice, portraitGround, useFaces } from '@siso-blocks/bos/ui'
 import { best, Drawer, FilterGroup, FilterMenu, type DeskColumn } from '@siso-blocks/bos/desk'
 import { useAll, useBox, useHouse, type Box } from '../base/box.ts'
 import { Dots, Two } from '../base/list.tsx'
@@ -102,7 +102,7 @@ const useCardWords = words({ last: 'Last bought', none: 'No purchases yet' }, { 
 const sideOf = (stands: Customer['known']['stands'], side: 'now' | 'ahead') => new Map([...stands].map(([currency, one]) => [currency, side === 'now' ? { ...one, ahead: 0 } : { ...one, now: 0, old: 0, late: 0 }]))
 function Rows({ rows, sell, now, q }: { rows: Customer[]; sell: boolean; now: number; q: string }) {
   const t = useT(), { currency, lang } = useHouse(), [taking, setTaking] = useState<Customer>(), [open, setOpen] = useState(false), none = <span className="ws-cust-soft">–</span>
-  const card = useCardWords(), sees = useSeesOwed(), photos = usePictures()
+  const card = useCardWords(), sees = useSeesOwed(), photos = usePictures(), faces = useFaces()
   const allowed = usePreviewAccess()
   const look: LookContent<Customer> = {
     allowed: one => allowed(one.row),
@@ -152,7 +152,7 @@ function Rows({ rows, sell, now, q }: { rows: Customer[]; sell: boolean; now: nu
       const purchases = size === 'open' ? known.deals.slice(0, 3).flatMap(linesOf).slice(0, 3) : []
       const visit = () => go('customers', one.id)
       return {
-        name, accent: portraitGround(name), picture: <ContactFace name={name} size={size === 'row' ? 40 : size === 'card' ? 100 : 160} />,
+        name, accent: portraitGround(name, faces), picture: <ContactFace name={name} size={size === 'row' ? 40 : size === 'card' ? 100 : 160} />,
         state: one.stage === 'again' ? null : <span>{stageName(one.stage, lang)}</span>, who: seen ? <span>{seen}</span> : null,
         sum: due ? <Owes stands={sideOf(known.stands, 'now')} at="end" /> : <span className="ws-cust-amount">{sees ? sums(known.spent) || none : none}<small>{t.boughtAll}</small></span>,
         compactLine: [contact && one[contact], due ? dueSays(known.stands) : one.stage === 'again' ? '' : stageName(one.stage, lang), items[0]?.split(',')[0] || (recent ? '' : card.none), seen].filter(Boolean).join(' · '),

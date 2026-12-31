@@ -2,7 +2,7 @@
   "id": "ui/avatar",
   "name": "Avatar",
   "what": "A person's picture or initials, and several of them overlapped.",
-  "door": ["avatar.tsx", "portrait.ts"],
+  "door": ["avatar.tsx", "portrait-image.tsx", "portrait.ts"],
   "needs": [],
   "versions": [
     {"n":1,"on":"2026-11-15","what":"A picture, or letters where there is none","seal":"5f9e8f3324eba47e"},

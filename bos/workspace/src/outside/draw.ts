@@ -1,5 +1,6 @@
 // origin: siso build. What a customer sees, as HTML: the server sends it, a page of the workspace shows the same in a window. Everything a
 // person wrote goes through `safe`, and only what is named here is ever shown.
+import { faceDress } from '@siso-blocks/bos'
 import { portraitOf } from '@siso-blocks/ui'
 import { isOwnDrawing } from '../base/cover.ts'
 import type { Box } from '../base/box.ts'
@@ -45,7 +46,7 @@ export const go = (on: Ctx, to: string, inside: string, cls = '', more = '') => 
 export const price = (on: Ctx, cents: number | undefined) => (cents === undefined ? '' : cents ? safe(minor(cents, houseOf(on).currency, true)) : tr(on)('Free', 'Miễn phí'))
 export const long = (on: Ctx, minutes: number) => { const t = tr(on), hours = Math.floor(minutes / 60), rest = minutes % 60; return hours ? `${hours} ${t('h', 'giờ')}${rest ? ` ${rest}` : ''}` : `${rest} ${t('min', 'phút')}` }
 export const art = (on: Ctx, cover: string | undefined, at = 50, or = 'hills') => { const url = isOwnDrawing(cover) ? undefined : on.pic(cover); return url ? `<img src="${safe(url)}" alt="" style="object-position:50% ${Math.round(at)}%">` : drawing(cover?.startsWith('drawn:') ? cover.slice(6) : or) }
-export const face = (on: Ctx, id: string | undefined, cls = '') => { const one = on.box.one('person', id); if (!one) return ''; const url = on.pic(one.photo) || portraitOf(one.name); return `<span class="ws-o-face ${cls}"><img src="${safe(url)}" alt=""></span>` }
+export const face = (on: Ctx, id: string | undefined, cls = '') => { const one = on.box.one('person', id); if (!one) return ''; const url = on.pic(one.photo) || portraitOf(one.name, faceDress(houseOf(on), () => true)); return `<span class="ws-o-face ${cls}"><img src="${safe(url)}" alt=""></span>` }
 export const nameOf = (on: Ctx, site?: Site) => site?.title || houseOf(on).name
 /** By day or by night, when somebody said which; else as the reader's own device has it. */
 const modeOf = (house: House, own?: Site) => own?.mode ?? (house.mode === 'system' ? undefined : house.mode)

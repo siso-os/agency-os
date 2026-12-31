@@ -1,6 +1,6 @@
 // origin: siso build. Language, money, time and the look, from the house's own settings.
-import { configureRegion, setLocale } from '@siso-blocks/ui'
-import { AGENCY_ICON, actOf, dressPage, frameOf, hexFrom, lookFor, squareOf, unnamed, wearLook, wearMode } from '@siso-blocks/bos'
+import { configureRegion, dressFaces, setLocale } from '@siso-blocks/ui'
+import { AGENCY_ICON, actOf, dressPage, faceDress, frameOf, hexFrom, lookFor, squareOf, unnamed, wearLook, wearMode } from '@siso-blocks/bos'
 import { dressApp } from './base/app.ts'
 import { clock } from './base/words.ts'
 import type { House } from './base/model.ts'
@@ -21,13 +21,15 @@ function syncSounds(on: boolean) {
 }
 let soundsAsked = false
 
-export function wear(house: House, served = false) {
+/** `ours`: whose name is one of the business's own people's. They wear its shirt where the faces wear its colours. */
+export function wear(house: House, served = false, ours?: (name: string) => boolean) {
   const look = lookFor(house.look) ?? 'harbour'
   setLocale(house.lang); configureRegion({ currency: house.currency, timeZone: house.zone })
   document.documentElement.lang = house.lang; document.title = house.name
   // Where an hour is written "11:48 AM", every column of hours is as wide as that needs (workspace.css, --ws-hour-*).
   document.documentElement.toggleAttribute('data-am-pm', /[AP]M$/.test(clock(0)))
   dressPage(`ws-${house.name}`, look, house.letters, house); wearLook(look, house.letters, house)
+  dressFaces(faceDress(house, ours))
   wearMode(house.mode); onTab(house, look); document.documentElement.dataset.icons = house.icons ?? 'tone'
   if (house.iconsMove !== false) { document.documentElement.dataset.iconMoves = ''; loadMoves() } else delete document.documentElement.dataset.iconMoves
   syncSounds(house.sounds === true)

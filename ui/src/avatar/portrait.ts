@@ -18,19 +18,67 @@ const palettes = [
   ['#ffd2a5', '#8ebbee'], ['#e7a275', '#ffe1a4'], ['#bd7757', '#ffbb9d'],
   ['#f7bb94', '#b0dcd4'], ['#a5644a', '#d3c4ff'], ['#ffdab8', '#ffa580'],
 ]
-const grounds: string[] = []
-const pictures = drawings.map((svg, index) => {
-  const [skin, sky] = palettes[index % palettes.length]!
-  const ink = svg.replaceAll('var(--ink)', '#111d36').replaceAll('var(--sheet)', '#fff6e2')
-    .replaceAll('var(--tint)', skin!).replaceAll('var(--tint-2)', sky!)
-  grounds.push(ink.match(/<circle [^>]*fill="([^"]+)"/)?.[1] ?? sky!)
-  return 'data:image/svg+xml,' + encodeURIComponent(ink)
-})
+/** What the drawn faces wear in one business. Nothing said: they are as they were drawn. */
+export interface FaceDress {
+  /** Two letters of the name in place of a drawing. */
+  letters?: boolean
+  /** The grounds behind a face, in the business's own colours. */
+  grounds?: readonly string[]
+  /** What the business's own people wear: its colour, and its logo (a picture written out) or its first letter on the chest. */
+  uniform?: { shirt: string; on: string; logo?: string; letter?: string }
+  /** Whose name is one of its own people's. Everybody else keeps their own shirt. */
+  ours?: (name: string) => boolean
+}
+const PLAIN: FaceDress = {}, SHIRT = '<path d="M5 67Q7 50 28 49H37Q56 49 60 67Z" fill="'
+const written = (svg: string) => 'data:image/svg+xml,' + encodeURIComponent(svg)
+const safe = (words: string) => words.replace(/[<>&"]/g, '')
 
-function portraitIndex(name: string) {
+/** "Nguyễn Thị Hoa" is TH: the last two words, as people are called here; one word gives one letter. */
+export function lettersOf(name: string): string {
+  const words = name.replace(/\(.*?\)/g, ' ').split(/[\s.]+/).filter((w) => /\p{L}/u.test(w))
+  return words.slice(-2).map((w) => [...w.replace(/[^\p{L}]/gu, '')][0]?.toLocaleUpperCase('vi') ?? '').join('')
+}
+
+function hashOf(name: string) {
   let hash = 2166136261
   for (let i = 0; i < name.length; i++) hash = Math.imul(hash ^ name.charCodeAt(i), 16777619)
-  return (hash >>> 0) % pictures.length
+  return hash >>> 0
 }
-export const portraitOf = (name: string) => pictures[portraitIndex(name)]!
-export const portraitGround = (name: string) => grounds[portraitIndex(name)]!
+// The logo sits on the wearer's left, where a shirt has it. A white one would be lost on white, so a letter stands on the shirt itself.
+const badge = ({ shirt, on, logo, letter }: NonNullable<FaceDress['uniform']>) => (logo
+  ? `<rect x="37.5" y="51.5" width="9" height="9" rx="2.4" fill="#fff"/><image href="${safe(logo)}" x="38.6" y="52.6" width="6.8" height="6.8"/>`
+  : letter ? `<rect x="37.5" y="51.5" width="9" height="9" rx="2.4" fill="${on}"/><text x="42" y="58.6" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="700" font-size="7.4" fill="${shirt}">${safe(letter)}</text>` : '')
+type Drawn = { url: string; ground: string }
+function draw(index: number, dress: FaceDress, ours: boolean): Drawn {
+  const [skin, sky] = palettes[index % palettes.length]!, { grounds, uniform } = dress
+  const plain = (words: string) => words.replaceAll('var(--ink)', '#111d36').replaceAll('var(--sheet)', '#fff6e2').replaceAll('var(--tint)', skin!).replaceAll('var(--tint-2)', sky!)
+  let svg = drawings[index]!, ground = plain(svg.match(/<circle [^>]*fill="([^"]+)"/)?.[1] ?? sky!)
+  if (grounds?.length) { ground = grounds[index % grounds.length]!; svg = svg.replace(/(<circle [^>]*fill=")[^"]+/, `$1${ground}`) }
+  if (uniform && ours) {
+    const at = svg.indexOf(SHIRT) + SHIRT.length
+    svg = (svg.slice(0, at) + uniform.shirt + svg.slice(svg.indexOf('"', at))).replace(/<\/svg>$/, `${badge(uniform)}</svg>`)
+  }
+  return { url: written(plain(svg)), ground }
+}
+/** Two letters, on one of twelve grounds that is always the same for the same name. */
+function lettered(name: string): Drawn {
+  const hue = (hashOf(name) % 12) * 30 + 12, ground = `oklch(.9 .055 ${hue})`, two = lettersOf(name) || '?'
+  return { ground, url: written(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="${ground}"/><text x="32" y="40.6" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="600" font-size="24" fill="oklch(.38 .09 ${hue})">${safe(two)}</text></svg>`) }
+}
+const made = new WeakMap<FaceDress, Map<string, Drawn>>()
+function faceOf(name: string, dress: FaceDress): Drawn {
+  let all = made.get(dress); if (!all) made.set(dress, all = new Map())
+  const index = hashOf(name) % drawings.length, ours = !dress.letters && !!dress.uniform && !!dress.ours?.(name), key = dress.letters ? name : `${index}${ours ? '+' : ''}`
+  let one = all.get(key); if (!one) all.set(key, one = dress.letters ? lettered(name) : draw(index, dress, ours))
+  return one
+}
+
+let now = PLAIN
+const ears = new Set<() => void>()
+/** Dresses every drawn face on the page, in the way of the business that is open. Nothing: as they were drawn. */
+export function dressFaces(dress?: FaceDress): void { now = dress ?? PLAIN; for (const ear of [...ears]) ear() }
+export const facesNow = (): FaceDress => now
+export const hearFaces = (ear: () => void) => { ears.add(ear); return () => { ears.delete(ear) } }
+/** The picture for a name. A server that serves many businesses says which dress; a page wears the one it was given. */
+export const portraitOf = (name: string, dress: FaceDress = now) => faceOf(name, dress).url
+export const portraitGround = (name: string, dress: FaceDress = now) => faceOf(name, dress).ground

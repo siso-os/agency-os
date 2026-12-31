@@ -33,6 +33,9 @@ export const isSheet = (value: unknown): value is SheetOf => (SHEETS as readonly
 export const GLOWS = ['plain', 'lit'] as const
 export type Glow = (typeof GLOWS)[number]
 export const isGlow = (value: unknown): value is Glow => (GLOWS as readonly unknown[]).includes(value)
+/** Somebody without a photo: drawn as the kit draws them, drawn in the business's own colours with its people in its shirt, or two letters. */
+export const FACES = ['drawn', 'house', 'letters'] as const
+export type Faces = (typeof FACES)[number]
 /** Everything of a look that is not its colour. */
 export interface Cut { frame?: Frame; letters?: Letters; icons?: Icons; corners?: Corners; spacing?: Spacing; sheet?: SheetOf; glow?: Glow }
 /** Whole styles, each good as it stands and none with a colour in it: a business brings its own, so any style goes with any brand. */
