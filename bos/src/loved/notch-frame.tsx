@@ -5,7 +5,7 @@
 // places go down to the thumb instead (ThumbBar), and the top edge has the way back.
 import { useId, useRef, useState, type ReactNode } from 'react'
 import { useKeyboardRoom, useListen } from '../hooks/page.ts'
-import { useRise, useRoom, useTellFit } from './use-room.ts'
+import { useHang, useRise, useRoom, useTellFit } from './use-room.ts'
 import { placeIcon } from './place-icon.tsx'
 import { movePlace } from './move-place.ts'
 import { inParts } from './in-parts.ts'
@@ -56,7 +56,7 @@ export interface NotchFrameProps extends BosCommon {
 export function NotchFrame({ page = 'main', frame, brand, places, current, panels = [], end, size = 'window', bleed, foot, phone: thumb, onFit, status, why, onRetry, className, children }: NotchFrameProps) {
   const t = useBosT(), id = useId(), notch = useRef<HTMLElement>(null)
   useKeyboardRoom()
-  const [open, setOpen] = useState(false), row = useRef<HTMLDivElement>(null)
+  const [open, setOpen] = useState(false), row = useRef<HTMLDivElement>(null), sheet = useRef<HTMLDivElement>(null)
   // As many places as there is room for stand in a row, the same ones on every page. The others are behind More, which says where
   // you are when that is not in the row. A place that is never in the row (the settings) stands at its end while you are in it.
   const some = places.filter((place) => !place.aside && !place.hidden).slice(0, 80), away = places.filter((place) => !place.aside && place.hidden), list = [...some, ...away], asides = places.filter((place) => place.aside), words = [...list, ...asides].map((place) => `${place.label}${place.tag ?? ''}`).join('|'), { fit, phone } = useRoom(notch, `${words} ${panels.length} ${away.length} ${brand.name}`), folds = fit < 3
@@ -64,6 +64,7 @@ export function NotchFrame({ page = 'main', frame, brand, places, current, panel
   const many = folds ? 0 : Math.min(fit, some.length)
   useTellFit(many, onFit)
   useRise(row, `${words} ${brand.name} ${fit} ${open}`, current)
+  useHang(row, sheet, open && rest.length > 0)
   const shut = () => { setOpen(false); [...notch.current?.querySelectorAll<HTMLElement>('[aria-controls]') ?? []].find((one) => one.getClientRects().length || one.classList.contains('bos-notch-now'))?.focus() }
   useListen('pointerdown', (event) => { if (!notch.current?.contains(event.target as Node)) setOpen(false) }, open)
   useListen('keydown', (event) => { if (event.key === 'Escape') shut() }, open)
@@ -84,7 +85,7 @@ export function NotchFrame({ page = 'main', frame, brand, places, current, panel
           <ul id={id} className={folds ? 'bos-notch-out' : undefined}>{list.map((place) => { const here = !folds && place.id === current && !rest.includes(place); return <li key={place.id} className={here ? undefined : 'bos-notch-out'} data-here={here ? '' : undefined} data-rest={rest.includes(place) || undefined} data-away={place.hidden || undefined}>{link(place, folds && open)}</li> })}
             {asides.map((place) => place === extra ? <li key={place.id} data-here="">{link(place)}</li> : <li key={place.id} data-aside=""><span className="bos-notch-aside" aria-hidden="true">{place.icon}<span>{place.label}</span></span></li>)}
             {panels.map((panel) => <li key={`panel ${panel.id}`} data-panel=""><button type="button" aria-pressed={panel.open} onClick={() => { setOpen(false); panel.onToggle() }}>{panel.icon}<span>{panel.label}</span>{panel.badge ? <i>{panel.badge}</i> : null}</button></li>)}</ul>
-          {rest.length ? <div className={`bos-notch-rest${behind ? '' : ' bos-notch-out'}`}><button type="button" data-here={behind ? '' : undefined} aria-controls={`${id}-rest`} {...toggle}>{behind ? <>{behind.icon}<span>{behind.label}<span className="sr-only">, {t('notch.more')}</span></span></> : <span>{t('notch.more')}</span>}<ChevronDown className="bos-notch-turn" aria-hidden="true" />{waits(rest)}</button>{open ? <div className="bos-notch-all bos-notch-out" data-parts={rest.some((place) => place.part) || undefined}><ul id={`${id}-rest`}>{inParts(rest).map(([part, some]) => part ? <li key={part} className="bos-notch-part" data-away={some[0]!.hidden || undefined}><b>{part}</b><ul>{some.map((place) => <li key={place.id}>{link(place, true)}</li>)}</ul></li> : some.map((place) => <li key={place.id}>{link(place, true)}</li>))}</ul></div> : null}</div> : null}
+          {rest.length ? <div className={`bos-notch-rest${behind ? '' : ' bos-notch-out'}`}><button type="button" data-here={behind ? '' : undefined} aria-controls={`${id}-rest`} {...toggle}>{behind ? <>{behind.icon}<span>{behind.label}<span className="sr-only">, {t('notch.more')}</span></span></> : <span>{t('notch.more')}</span>}<ChevronDown className="bos-notch-turn" aria-hidden="true" />{waits(rest)}</button>{open ? <div ref={sheet} className="bos-notch-all bos-notch-out" data-parts={rest.some((place) => place.part) || undefined}><ul id={`${id}-rest`}>{inParts(rest).map(([part, some]) => part ? <li key={part} className="bos-notch-part" data-away={some[0]!.hidden || undefined}><b>{part}</b><ul>{some.map((place) => <li key={place.id}>{link(place, true)}</li>)}</ul></li> : some.map((place) => <li key={place.id}>{link(place, true)}</li>))}</ul></div> : null}</div> : null}
         </nav>
         {!low?.heading && (panels.length || end) ? <div className="bos-notch-bit bos-notch-out" data-at="end">
           {panels.length ? <div className="bos-notch-panels" role="group" aria-label={t('notch.panels')}>{panels.map((panel) => <button key={panel.id} type="button" aria-pressed={panel.open} aria-label={`${panel.label}${panel.badge ? `, ${panel.badge}` : ''}`} title={panel.label} onClick={panel.onToggle}>{panel.icon}{panel.badge ? <i /> : null}</button>)}</div> : null}

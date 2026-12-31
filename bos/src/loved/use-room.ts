@@ -2,6 +2,8 @@
 // on a phone, they fold into a menu; the ones that do not fit go behind "More". And where the page rises: behind the place you are in.
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 
+/** `EDGE`: a sheet that hangs from the row keeps this much of the frame free on either side. */
+const EDGE = 12
 /** `SLIDE`: how long the page's slide lasts, in ms (loved.css); a place that moves a little meanwhile is followed, not jumped to. */
 const GAP = 4, SEEN = 28, TURN = 38, MORE = 112, PHONE = 520, SLIDE = 420
 export interface Room { fit: number; phone?: boolean }
@@ -43,6 +45,24 @@ export function useRoom(notch: RefObject<HTMLElement | null>, row: string): Room
   // The brand fills the phone row. Measure its natural width again after the thumb bar leaves.
   }, [notch, row, room.phone])
   return room
+}
+
+/** A sheet hangs under the middle of its button, and goes along as far as it must to keep both sides on the glass. */
+export function useHang(row: RefObject<HTMLElement | null>, sheet: RefObject<HTMLElement | null>, open: boolean) {
+  useLayoutEffect(() => {
+    const frame = row.current, one = sheet.current, hook = one?.parentElement
+    if (!open || !frame || !one || !hook) return
+    const hang = () => {
+      let from = 0
+      for (let at: HTMLElement | null = hook; at && at !== frame; at = at.offsetParent as HTMLElement | null) from += at.offsetLeft
+      const middle = from + (hook.offsetWidth - one.offsetWidth) / 2
+      one.style.left = `${Math.max(EDGE, Math.min(middle, frame.clientWidth - EDGE - one.offsetWidth)) - from}px`; one.style.right = 'auto'
+    }
+    hang()
+    const watch = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(hang)
+    for (const part of [frame, hook, one]) watch?.observe(part)
+    return () => watch?.disconnect()
+  }, [row, sheet, open])
 }
 
 /** Says where the page rises into the edge: behind what is marked `data-here`. It slides there from the last place, but the first
