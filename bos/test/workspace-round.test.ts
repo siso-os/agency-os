@@ -4,10 +4,14 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { modulesFor } from '../workspace/src/all.tsx'
 import { placeLine } from '../workspace/src/base/wall.ts'
+import dutyEn from '../workspace/src/every-page/duty-en.ts'
+import dutyVi from '../workspace/src/every-page/duty-vi.ts'
 import en from '../workspace/src/every-page/guide-en.ts'
 import vi from '../workspace/src/every-page/guide-vi.ts'
 import { guideOf, type Guides } from '../workspace/src/every-page/guides.ts'
 import { chaptersOf, restOf } from '../workspace/src/every-page/list.ts'
+import { readIn } from '../workspace/src/every-page/play.ts'
+import { mainOf } from '../workspace/src/every-page/whose.ts'
 
 const every = modulesFor('en'), ids = every.map((one) => one.id).sort(), stops = (chapters: ReturnType<typeof chaptersOf>) => chapters.flatMap((one) => one.stops)
 const root = join(import.meta.dirname, '../workspace')
@@ -42,6 +46,25 @@ describe('the round through every page', () => {
   it('says in a line what each page is for, in both languages', () => {
     const mute = (['en', 'vi'] as const).flatMap((lang) => modulesFor(lang).filter((one) => !(one.line ?? placeLine(one.id, lang))).map((one) => `${lang} ${one.id}`))
     expect(mute).toEqual([])
+  })
+})
+
+describe('what its card says', () => {
+  it('is there in both languages for each page: what the owner does, and what the team does', () => {
+    for (const all of [dutyEn, dutyVi] as Record<string, readonly string[]>[]) {
+      expect(Object.keys(all).sort()).toEqual(ids)
+      for (const [id, two] of Object.entries(all)) { expect(two, id).toHaveLength(2); expect(two[0], id).not.toBe(two[1]); for (const one of two) { expect(one.length, `${id}: ${one}`).toBeGreaterThan(12); expect(one.length, `${id}: ${one}`).toBeLessThanOrEqual(130) } }
+    }
+  })
+  it('stands long enough to be read when it plays by itself, and never for ages', () => {
+    expect(readIn('Open')).toBeGreaterThanOrEqual(2_600); expect(readIn('word '.repeat(300))).toBeLessThanOrEqual(9_000)
+  })
+})
+
+describe('the pages that matter most', () => {
+  it('begin with Home and what this house has in front, twelve at most, and only what is there', () => {
+    expect(mainOf(ids, ['till', 'goods']).slice(0, 3)).toEqual(['home', 'till', 'goods'])
+    expect(mainOf(ids)).toHaveLength(12); expect(mainOf(['home', 'money'], ['till'])).toEqual(['home', 'money'])
   })
 })
 

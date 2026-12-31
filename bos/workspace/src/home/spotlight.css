@@ -21,8 +21,8 @@
   .ws-first-stage .ws-first-one > .ws-first-art { display: grid; grid-template-rows: 1fr auto; align-items: center; justify-items: center; grid-column: auto; position: relative; }
   .ws-first-subject { display: flex; align-items: center; justify-content: center; inline-size: 100%; min-inline-size: 0; gap: 2%; }
   .ws-first-subject > .gd-pic { flex: 0 1 168px; min-inline-size: 0; aspect-ratio: 1; block-size: auto; border-radius: var(--sys-radius-panel); background: transparent; }
-  .ws-first-stage [data-stock] .ws-first-subject { isolation: isolate; background: color-mix(in oklab, var(--sys-action) 11%, var(--sys-surface)); border-radius: var(--sys-radius-panel); }
-  [data-mode=dark] .ws-first-stage [data-stock] .ws-first-subject { background: color-mix(in oklab, var(--sys-action) 16%, white); padding: 10px; }
+  /* Photographs of goods stand on white, by day and by night. */
+  .ws-first-stage [data-stock] .ws-first-subject { padding: 10px; background: var(--sys-sheen); border-radius: var(--sys-radius-panel); }
   .ws-first-stage .ws-first-subject > .gd-pic { mix-blend-mode: multiply; }
   .ws-first-subject > .gd-pic img { inline-size: 100%; block-size: 100%; object-fit: contain; }
   .ws-first-subject .ws-ask-face:not(:has(> :is([data-firm], .gd-pic))) { overflow: hidden; }

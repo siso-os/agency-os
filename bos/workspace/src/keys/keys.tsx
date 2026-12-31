@@ -4,6 +4,7 @@ import { useId, useState, type FormEvent } from 'react'
 import { Calendar, Check, ChevronDown, ClipboardCopy, CreditCard, ExternalLink, KeyRound, Mail, MessageCircle, Radar, Send, Smartphone, Sparkles } from 'lucide-react'
 import { Button, useToast } from '@siso-blocks/bos/ui'
 import { Moment } from '../base/art.tsx'
+import { FirmLogo } from '../base/firm.tsx'
 import { useBox, useHouse, usePeople } from '../base/box.ts'
 import type { Wired } from '../base/model.ts'
 import { to, when, words } from '../base/words.ts'
@@ -58,7 +59,7 @@ function One({ kept, service, ready, open, onOpen, load }: { kept: Joined; servi
       <small id={`${id}${one.id}h`} role={said ? 'alert' : undefined}>{said ? wrong.says : had?.set && one.secret && !had.from ? `${t.same}${had.end ? `, ${t.ends} ${had.end}` : ''}` : ''}</small></div>
   }
   return <li data-open={open || undefined}>
-    <button type="button" aria-expanded={open} aria-controls={id} disabled={!ready} onClick={() => onOpen(!open)}><i data-on={kept.on || undefined}><Icon aria-hidden="true" /></i><span><b>{service.kind?.[n] ?? service.name}</b><small>{kept.on && kept.line ? `${kept.line}${by && kept.at ? ` · ${t.by.replace('{who}', by).replace('{when}', when(kept.at))}` : ''}` : service.line?.[n] ?? t.own}</small></span><State on={kept.on} lost={!!kept.why} /><ChevronDown aria-hidden="true" /></button>
+    <button type="button" aria-expanded={open} aria-controls={id} disabled={!ready} onClick={() => onOpen(!open)}><i data-on={kept.on || undefined}><FirmLogo name={service.name} else={<Icon aria-hidden="true" />} /></i><span><b>{service.kind?.[n] ?? service.name}</b><small>{kept.on && kept.line ? `${kept.line}${by && kept.at ? ` · ${t.by.replace('{who}', by).replace('{when}', when(kept.at))}` : ''}` : service.line?.[n] ?? t.own}</small></span><State on={kept.on} lost={!!kept.why} /><ChevronDown aria-hidden="true" /></button>
     {open ? <form id={id} onSubmit={save} noValidate>
       {service.steps ? <section><b>{t.find}</b><ol>{service.steps.map(([en, vi]) => <li key={en}>{n ? vi : en}</li>)}</ol>{service.webhook ? <div className="ws-outkeys-hook"><small>{service.webhook.label[n]}</small><span><code>{webhookUrl}</code><button type="button" className="ws-quiet" aria-label={`${t.copy}: ${service.webhook.label[n]}`} title={copied ? t.copied : t.copy} onClick={() => void navigator.clipboard.writeText(webhookUrl).then(() => setCopied(true), () => {})}>{copied ? <Check aria-hidden="true" /> : <ClipboardCopy aria-hidden="true" />}</button></span></div> : null}{service.where ? <a href={service.where} target="_blank" rel="noopener noreferrer">{t.where} {service.name}<ExternalLink aria-hidden="true" /></a> : null}</section> : null}
       <section>{service.fields.map(field)}{wrong && !wrong.field ? <p role="alert">{wrong.says}</p> : null}

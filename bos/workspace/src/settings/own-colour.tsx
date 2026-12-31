@@ -21,15 +21,15 @@ export function OwnColour({ look, found, onTry, onPick }: { look: string; found:
   )
 }
 /** The other colour of a business that has two: the second line of a chart, the second tone of an icon. */
-export function SecondColour({ second, found, onPick }: { second?: string; found: string[]; onPick: (hex: string | undefined) => void }) {
+export function SecondColour({ second, found, onTry, onPick }: { second?: string; found: string[]; onTry?: (hex: string) => void; onPick: (hex: string | undefined, event?: MouseEvent) => void }) {
   const t = useT(), [draft, setDraft] = useState<string | null>(null), now = draft ?? second, all = [...new Set([...found.slice(0, 2), ...(now ? [now] : [])])], keep = () => { if (draft) { onPick(draft); setDraft(null) } }
   return (
     <div className="ws-yours-two">
       <span>{t.second}</span>
-      {all.map((hex) => <button key={hex} type="button" style={{ '--one': hex } as CSSProperties} aria-label={`${t.second} ${hex}`} title={hex} aria-pressed={now === hex} onClick={() => onPick(hex)} />)}
-      {second ? <button type="button" className="ws-quiet" aria-label={t.none} title={t.none} onClick={() => onPick(undefined)}><X aria-hidden="true" /></button> : null}
+      {all.map((hex) => <button key={hex} type="button" style={{ '--one': hex } as CSSProperties} aria-label={`${t.second} ${hex}`} title={hex} aria-pressed={now === hex} onClick={(event) => { setDraft(null); onPick(hex, event) }} />)}
+      {second ? <button type="button" className="ws-quiet" aria-label={t.none} title={t.none} onClick={(event) => { setDraft(null); onPick(undefined, event) }}><X aria-hidden="true" /></button> : null}
       <Pop label={t.second} className="ws-yours-pop" trigger={<button type="button" className="ws-yours-any" aria-label={t.second} title={t.second}><Palette aria-hidden="true" /></button>}>
-        <div onPointerUp={keep} onKeyUp={keep} onBlur={keep}><ColourPicker label={t.second} value={now ?? '#f2b705'} swatches={found} onChange={(said) => { const hex = hexOf(said); if (hex) setDraft(hex) }} /></div>
+        <div onPointerUp={keep} onKeyUp={keep} onBlur={keep}><ColourPicker label={t.second} value={now ?? '#f2b705'} swatches={found} onChange={(said) => { const hex = hexOf(said); if (hex) { setDraft(hex); onTry?.(hex) } }} /></div>
       </Pop>
     </div>
   )

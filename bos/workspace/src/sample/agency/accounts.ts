@@ -9,7 +9,7 @@ const shared: [string, string, string, string, string[], number, number, number]
   ['edits', 'Frame.io', 'North Street', 'clara', ['hugo'], 24, 4, 72],
   ['design', 'Figma', 'Paper Moon', 'clara', ['leila'], 32, 8, 1],
   ['receipts', 'Gmail', 'Paper Moon', 'bruno', [], 8, 9, 1],
-  ['sound', 'Soundstripe', 'Luna Records', 'hugo', ['clara'], 12, 12, 60],
+  ['sound', 'SoundCloud', 'Luna Records', 'hugo', ['clara'], 12, 12, 60],
   ['production', 'Dropbox', 'North Street', 'mateo', ['june'], 16, 18, 3],
   ['bookings', 'Gmail', 'Glass House', 'dara', ['iris'], 8, 22, 4],
 ]

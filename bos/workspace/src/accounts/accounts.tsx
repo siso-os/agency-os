@@ -1,9 +1,10 @@
 // uihub: accounts
 import { useState } from 'react'
-import { ArrowUpRight, Bot, KeyRound, Mail } from 'lucide-react'
+import { ArrowUpRight, Bot, KeyRound } from 'lucide-react'
 import { DataTable } from '@siso-blocks/bos/desk'
 import { SearchInput } from '@siso-blocks/bos/ui'
 import { useAll, useBox, useHouse, useMe, usePeople } from '../base/box.ts'
+import { FirmLogo } from '../base/firm.tsx'
 import { Head } from '../base/parts.tsx'
 import { PageTabs, Top, Two } from '../base/list.tsx'
 import { Nothing } from '../base/nothing.tsx'
@@ -52,7 +53,7 @@ export default function Accounts({ path: [first, second] }: { path: string[] }) 
       <div className="ac-index"><SearchInput label={t.search} placeholder={t.search} value={query} onValueChange={search}/>
       {matches.length ? <DataTable<Line> label={t.title} rows={matches} rowKey={row => row.id} columnFilters={false} maxHeight="none" pageSize={50} state="ready" openIn="name" onOpen={row => goTo(row.id)}
         columns={[
-          { id: 'name', header: t.account, value: row => row.login.name, cell: row => <Two top={row.login.name} under={row.login.user} mark={row.meta?.seat ? <Bot/> : row.login.name === 'Gmail' ? <Mail/> : <KeyRound/>}/> },
+          { id: 'name', header: t.account, value: row => row.login.name, cell: row => <Two top={row.login.name} under={row.login.user} mark={<FirmLogo name={row.login.name} url={row.login.url} else={row.meta?.seat ? <Bot/> : <KeyRound/>}/>}/> },
           { id: 'owner', header: t.owner + ' · ' + t.client, phone: 'line', value: owner, cell: row => <Two top={owner(row)} under={row.meta?.client || house.name}/> },
           { id: 'date', header: tab === 'idle' ? t.last : t.renewal, phone: 'named', value: row => tab === 'idle' ? row.since : row.cost?.renew ?? '', cell: row => tab === 'idle' ? (row.meta?.last ? date(new Date(row.since).toISOString().slice(0,10)) : t.never) : date(row.cost?.renew) },
           { id: 'cost', header: t.monthly, numeric: true, phone: 'end', value: row => row.cost?.monthly ?? null, cell: row => <b>{amount(row)}</b> },

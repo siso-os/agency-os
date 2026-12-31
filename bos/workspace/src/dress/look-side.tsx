@@ -6,7 +6,7 @@ import { useBox, useHouse } from '../base/box.ts'
 import { useSmallGround } from '../base/parts.tsx'
 import { triedOn, type Tried } from '../base/trying.ts'
 import { words } from '../base/words.ts'
-import { OwnColour, StyleCard } from '../settings/door.ts'
+import { OwnColour, SecondColour, StyleCard } from '../settings/door.ts'
 import { usePersonal } from '../yours/index.ts'
 import { choices } from './colours.ts'
 import { usePlaces } from './places.ts'
@@ -34,6 +34,7 @@ export default function LookSide({ boss, onLogo }: { boss: boolean; onLogo: (fro
       <section><h3>{t.colour}</h3><div className="ws-dp-dots" role="group" aria-label={t.colour}>
 {LOOKS.map(dot)}</div>
         <OwnColour look={house.look} found={found} onTry={(look) => { show(box, { look }) }} onPick={(look, event) => { take({ look }, event ?? {}) }} />
+        <SecondColour second={house.second} found={found.filter((one) => one !== house.look)} onTry={(second) => { show(box, { second }) }} onPick={(second, event) => { take({ second }, event ?? {}) }} />
       </section>
       <section><h3>{t.place}</h3><div className="ws-dp-places">{places.map(({ ground, name }) => <button key={ground} type="button" aria-pressed={house.ground === ground} {...over({ ground, groundChosen: true })} onClick={(event) => { take({ ground, groundChosen: true }, event) }}>{small(ground)}<b>{name}</b></button>)}</div></section>
       <section><h3>{t.style}</h3><div className="ws-styles">{(Object.keys(STYLES) as Style[]).map((one) => <div key={one} {...over(STYLES[one])}><StyleCard id={one} look={house.look} second={house.second} name={t[one]} on={style === one} onPick={(event) => { take(STYLES[one], event) }} /></div>)}</div></section>

@@ -3,6 +3,7 @@
 import { useState, type ReactNode, type MouseEvent } from 'react'
 import { Check, CheckCheck, CircleAlert, Clock, Contact, FileText, Globe, Heart, Image, Mail, MapPin, MessageCircle, PartyPopper, Pause, Play, Smartphone, ThumbsDown, ThumbsUp } from 'lucide-react'
 import { useBox, useHouse, useOne } from '../base/box.ts'
+import { FirmLogo } from '../base/firm.tsx'
 import type { Kept, Turn, Wire } from '../base/model.ts'
 import { clock, words } from '../base/words.ts'
 import { sizeWords, useKept } from '../files/use-kept.ts'
@@ -17,7 +18,7 @@ const useT = words(
 )
 const WIRES = { whatsapp: MessageCircle, email: Mail, web: Globe, pretend: Smartphone }
 /** The small mark of the wire, on the corner of a face or beside a word. */
-export function WireMark({ wire }: { wire: Wire }) { const Icon = WIRES[wire]; return <i className="ws-wire" data-wire={wire} aria-hidden="true"><Icon /></i> }
+export function WireMark({ wire }: { wire: Wire }) { const Icon = WIRES[wire]; if (wire === 'whatsapp') return <i className="ws-wire" data-wire={wire} aria-hidden="true"><FirmLogo name="WhatsApp" size={18} else={<Icon />} /></i>; return <i className="ws-wire" data-wire={wire} aria-hidden="true"><Icon /></i> }
 
 export function Ticks({ state }: { state: Turn['state'] }) {
   const t = useT()

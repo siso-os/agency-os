@@ -3,11 +3,12 @@
 // same frame. No React here, so a plain page can run it too.
 import { skyOf, type Sky } from './hour.ts'
 import { dayAt, labOf, lampsAt, lightAt, besideWords, moonAlong, narrowIn, seenIn, spotIn, sunAlong, type Seen } from './paint.ts'
+import type { Rgb } from './by-clock.ts'
 import { mixOf, sheetsOf, type Mix } from './plates.ts'
 import { FRAG, VERT, WORDS } from './shader.ts'
 import type { World } from './worlds.ts'
 
-export interface Wearing { zone: string; /** Red, green, blue of the house's first colour, worn as `HOUSE_IN_PICTURE` says; left out, the painting keeps its own. */ brand?: number[]; dark: boolean }
+export interface Wearing { zone: string; /** Red, green, blue of the house's first colour, worn as `HOUSE_IN_PICTURE` says; left out, the painting keeps its own. */ brand?: Rgb; dark: boolean }
 /** Left, top, right and bottom of some words on the picture, each of 0 to 1. `box`: no words, but it hides the sun: the search with all under it, and the bar at the top. */
 export type Said = readonly [left: number, top: number, right: number, bottom: number, box?: true]
 export interface Shown extends Wearing { at: number; world: World; /** `object-position` of the picture, 0 to 1. */ spot: readonly [number, number]; /** Where words stand on it now. The picture is kept dark under them. Left out, nothing is written on it and it is shown as it is painted. */ words?: () => readonly Said[] }

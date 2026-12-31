@@ -4,7 +4,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { WORLD_FACTS, WORLD_NAMES } from '../src/scenery/worlds.ts'
-import { byClock, clockLight, lightIn } from '../workspace/src/base/sky/by-clock.ts'
+import { brandOf, byClock, clockLight, lightIn, turned, turnedMatrix } from '../workspace/src/base/sky/by-clock.ts'
 import { skyOf } from '../workspace/src/base/sky/hour.ts'
 import { MOST, lightness, shadeFor, shadeOn, shaded } from '../workspace/src/base/sky/use-own.ts'
 import { besideWords, dayAt, lampsAt, seenIn, spotIn } from '../workspace/src/base/sky/paint.ts'
@@ -141,13 +141,23 @@ describe('words on a picture', () => {
 })
 
 describe('the colour of a client', () => {
-  it('goes into the dark behind the words and the land in shadow, and is a breath on the sky', () => {
-    expect(HOUSE_IN_PICTURE.sky).toBeLessThanOrEqual(.12)
-    expect(HOUSE_IN_PICTURE.land).toBeGreaterThan(HOUSE_IN_PICTURE.sky)
+  const PINK = brandOf('#d6336c')!, GREEN = brandOf('#2d6a4f')!, light = ([r, g, b]: readonly number[]) => r! * .2126 + g! * .7152 + b! * .0722
+  it('takes the place of the blue in the picture, in the sky as well as in the land and behind the words', () => {
+    for (const share of Object.values(HOUSE_IN_PICTURE)) expect(share).toBeGreaterThan(.6)
     expect(FRAG).toContain(`mix(${HOUSE_IN_PICTURE.sky.toFixed(3)},${HOUSE_IN_PICTURE.land.toFixed(3)}*`)
   })
+  it('turns a blue to its own side, as light as it was, and leaves what is warm alone', () => {
+    const night = [30, 52, 92] as const, dusk = [222, 160, 96] as const
+    expect(turned(night, GREEN)[1]).toBeGreaterThan(turned(night, GREEN)[2]); expect(turned(night, PINK)[0]).toBeGreaterThan(turned(night, PINK)[2])
+    for (const brand of [PINK, GREEN]) { expect(Math.abs(light(turned(night, brand)) - light(night))).toBeLessThan(9); expect(turned(dusk, brand)).toEqual([...dusk]) }
+  })
+  it('does the same to the painting that stands there where nothing is drawn', () => {
+    expect(turnedMatrix(GREEN)!.split(' ')).toHaveLength(20)
+    expect([turnedMatrix(undefined), turnedMatrix([20, 20, 20]), turnedMatrix([255, 255, 255])]).toEqual([undefined, undefined, undefined])
+    expect(brandOf('harbour')).toBeUndefined()
+  })
   it('is worn before the sun, the stars and the moon are laid on, so none of them can take it', () => {
-    const paint = FRAG.slice(FRAG.indexOf('void main()')), worn = paint.indexOf('c=house('), after = paint.slice(worn + 8)
+    const paint = FRAG.slice(FRAG.indexOf('void main()')), worn = paint.indexOf('c=house('), after = paint.slice(worn + 8, paint.indexOf('What is held back'))
     expect(worn).toBeGreaterThan(0)
     for (const one of ['u_sunny*', 'star(p', 'vec3 stone']) expect(paint.indexOf(one), one).toBeGreaterThan(worn)
     expect(after).not.toMatch(/u_brand|worn\(|house\(/)

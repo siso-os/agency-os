@@ -18,6 +18,7 @@ import { teamsOf } from '../base/teams.ts'
 import { firstName } from '../people/who.tsx'
 import { dayKey, dayWords } from '../fields/values.ts'
 import { Glyph } from '../base/glyph.tsx'
+import { FirmLogo } from '../base/firm.tsx'
 import { Marked } from '../base/marked.tsx'
 import { Face } from '@siso-blocks/bos'
 import { LONGEST_WORD, inOrder, keeps, mayReveal, needsNew, siteOf, strangers, usersOf } from './logins.ts'
@@ -28,7 +29,8 @@ import './logins.css'
 
 const ICON = { supplier: Store, social: AtSign, bank: Landmark, other: KeyRound } as const, KINDS_ = Object.keys(ICON) as LoginKind[]
 const bareSite = (url?: string) => url?.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
-const Mark = ({ kind }: { kind: LoginKind }) => { const Icon = ICON[kind] ?? KeyRound; return kind === 'other' ? <Marked id="doorKey" icon={<Icon aria-hidden="true" />} size={20} quiet /> : kind === 'bank' ? <Marked id="bank" icon={<Icon aria-hidden="true" />} size={20} quiet /> : <Icon aria-hidden="true" /> }
+const LoginMark = ({ one }: { one: Login }) => <FirmLogo name={one.name} url={one.url} else={<Kind kind={one.kind} />} />
+const Kind = ({ kind }: { kind: LoginKind }) => { const Icon = ICON[kind] ?? KeyRound; return kind === 'other' ? <Marked id="doorKey" icon={<Icon aria-hidden="true" />} size={20} quiet /> : kind === 'bank' ? <Marked id="bank" icon={<Icon aria-hidden="true" />} size={20} quiet /> : <Icon aria-hidden="true" /> }
 export function AddLogin() {
   const box = useBox(), t = useT(), me = useMe()
   if (me.access === 'guest' || !box.source.logins) return null
@@ -60,7 +62,7 @@ function Row({ one }: { one: Login }) {
   const box = useBox(), t = useT(), me = useMe(), { late, line } = useStands(one), word = useWord(one.id)
   return (
     <li>
-      <a href={to('people', 'logins', one.id)}><Two mark={<Mark kind={one.kind} />} top={one.name} under={[one.user, bareSite(one.url)].filter(Boolean).join(' · ') || t[one.kind]} /></a>
+      <a href={to('people', 'logins', one.id)}><Two mark={<LoginMark one={one} />} top={one.name} under={[one.user, bareSite(one.url)].filter(Boolean).join(' · ') || t[one.kind]} /></a>
       <Faces ids={usersOf(box, one).map((each) => each.id)} size={28} most={4} />
       <small data-asks={late || undefined}>{late || line}</small>
       {one.set && mayReveal(box, one, me) && box.source.logins ? <Pop label={t.word} align="end" open={!!word.asks || !!word.wrong} onOpen={(open) => { if (!open) word.hide() }} trigger={<button type="button" className="ws-quiet lg-copy" aria-label={`${t.copy}: ${one.name}`} title={t.copy} disabled={word.busy} onClick={(event) => { event.preventDefault(); word.take('copied') }}><TurnIcon from="copy" to="check" on={word.did} size={16} /><span>{word.did ? t.copied : t.copy}</span></button>}><Asks word={word} /></Pop> : <span />}
@@ -83,7 +85,7 @@ function One({ one }: { one: Login }) {
   return (
     <article className="lg-one">
       <a data-up="" className="ws-quiet" href={to('people', 'logins')}><ArrowLeft aria-hidden="true" />{t.back}</a>
-      <header><span className="ws-mark" aria-hidden="true"><Mark kind={one.kind} /></span><div><h1><EditName value={one.name} label={t.name} placeholder={t.name} readOnly={!mine} onChange={(name) => { if (name.trim()) set({ name: name.trim() }) }} /></h1><small>{t[one.kind]}{one.set ? ` · ${line}` : ''}</small></div></header>
+      <header><span className="ws-mark" aria-hidden="true"><LoginMark one={one} /></span><div><h1><EditName value={one.name} label={t.name} placeholder={t.name} readOnly={!mine} onChange={(name) => { if (name.trim()) set({ name: name.trim() }) }} /></h1><small>{t[one.kind]}{one.set ? ` · ${line}` : ''}</small></div></header>
       {late ? <p className="lg-late" role="status">{fill(left ? t.leftLine : t.knewLine, { who: names(late_) })}</p> : null}
       <dl>
         {one.user || mine ? <Line name={t.user}><EditName value={one.user ?? ''} label={t.user} placeholder="…" readOnly={!mine} onChange={(next) => set({ user: next.trim() || undefined })} />{one.user ? <button type="button" className="ws-quiet" onClick={copyUser}><TurnIcon from="copy" to="check" on={user} size={16} />{user ? t.copied : t.copyUser}</button> : null}</Line> : null}

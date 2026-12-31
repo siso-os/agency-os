@@ -15,9 +15,12 @@ const rank = (id: string) => { const at = ORDER.indexOf(id); return at < 0 ? ORD
 /** What stands in no menu, and is worth a stop in everybody's own house. */
 const ASIDE = new Set(['paper', 'settings'])
 
+/** Whether a page has a stop in this round. */
+export const hasStop = (one: Module, round: Pick<Round, 'all' | 'leave'>): boolean => (!one.aside || !!round.all || ASIDE.has(one.id)) && !round.leave?.includes(one.id)
+
 /** `open`: what this person may open here. `every`: all there are, for an example that says itself what it shows. */
 export function chaptersOf(open: Module[], every: Module[], round: Round, lang: Lang): Chapter[] {
-  const only = round.only && new Set(round.only), all = only ? every.filter((one) => only.has(one.id)) : open.filter((one) => (!one.aside || round.all || ASIDE.has(one.id)) && !round.leave?.includes(one.id))
+  const only = round.only && new Set(round.only), all = only ? every.filter((one) => only.has(one.id)) : open.filter((one) => hasStop(one, round))
   const left = new Map(all.map((one) => [one.id, one])), stop = (module: Module): Stop => ({ id: module.id, label: module.label, line: module.line ?? placeLine(module.id, lang) ?? '', module })
   const take = (ids: string[]) => ids.flatMap((id) => { const one = left.get(id); left.delete(id); return one ? [stop(one)] : [] }).sort((a, z) => rank(a.id) - rank(z.id))
   const known = CHAPTERS.map((group): Chapter => ({ name: groupName(group, lang), stops: take([...WALL.find(([id]) => id === group)![1], ...(group === 'team' ? ['dept'] : [])]) }))

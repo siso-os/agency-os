@@ -55,6 +55,13 @@ describe('the studio', () => {
     await press('Keep'); expect(triedOn(box)).toBeUndefined(); expect(house(box)).toMatchObject({ corners: 'round', letters: 'bookish' })
     await act(async () => { box.undo() }); expect(house(box).corners).toBe(was.corners); expect(house(box).letters).toBe(was.letters)
   })
+  it('picks the second colour of a business that has two, and does without it again', async () => {
+    const box = await studio()
+    await act(async () => { box.patch('house', 'house', { look: '#9147ff', logo: { url: 'x.svg', wide: 1, reads: 'any', colours: ['#9147ff', '#b5760a'] } }) })
+    await press('Second colour #b5760a'); expect(triedOn(box)).toEqual({ second: '#b5760a' }); expect(house(box).second).toBeUndefined()
+    await press('Keep'); expect(house(box)).toMatchObject({ look: '#9147ff', second: '#b5760a' })
+    await press('Do without a second colour'); await press('Keep'); expect(house(box).second).toBeUndefined(); expect(house(box).look).toBe('#9147ff')
+  })
   it('has day, night and auto side by side, auto when nothing was chosen, and none of them needs a reset to come back', async () => {
     const box = await studio(), light = 'Day or night, for you', kept = () => box.one('person', box.me!)!.personal?.['app.mode']?.value
     const on = () => [...document.querySelectorAll(`.ws-dp [role=group][aria-label="${light}"] [aria-pressed=true]`)].map((one) => one.textContent)

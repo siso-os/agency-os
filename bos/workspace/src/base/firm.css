@@ -1,0 +1,5 @@
+/* origin: siso build. A firm's logo keeps its own colours, so it stands on white in the dark setting too. */
+@layer app {
+  .ws-firm { display: inline-grid; flex: none; place-items: center; box-sizing: border-box; border: 1px solid var(--sys-line); border-radius: 28%; background: white; overflow: hidden; }
+  .ws-firm > img { inline-size: 62%; block-size: 62%; object-fit: contain; }
+}

@@ -1,6 +1,7 @@
 // origin: siso build. Who works in the made-up shop, who buys from it and who it buys from. Nobody and no firm in here exists: numbers and
 // addresses are from the ranges kept for stories.
 import type { Lang, Person, Row, Table } from '../../base/model.ts'
+import { coins, shown } from './goods.ts'
 import { say, type Both } from './words.ts'
 
 type Hand = [id: string, name: string, role: Both, team: Both, boss: string | undefined, face?: string, more?: Partial<Person>]
@@ -33,12 +34,12 @@ export function buyers(random: () => number): Buyer[] {
   const home = Array.from({ length: 120 }, (_, n): Buyer => ({ id: `home-${n + 1}`, name: `${FIRST[n % 30]} ${LAST[(n * 7 + Math.floor(n / 30) * 3) % 20]}`, trade: false, kind: 'home', town: TOWNS[Math.floor(random() * 8)]!, days: 0, off: 0 }))
   return [...trade, ...home]
 }
-export function buyerTable(all: Buyer[], { lang, by, start }: { lang: Lang; by: string; start: number }): { table: Table; rows: Row[] } {
+export function buyerTable(all: Buyer[], { lang, currency, by, start }: { lang: Lang; currency: string; by: string; start: number }): { table: Table; rows: Row[] } {
   const t = (en: string, vi: string) => say(lang, [en, vi]), mail = (name: string) => `${name.toLowerCase().replace(/[^a-z]+/g, '.')}@post.example`
   const table: Table = { id: 'customers', name: t('Customers', 'Khách hàng'), one: t('Customer', 'Khách hàng'), icon: 'Users:info', order: 2, star: true, by, at: start,
     fields: [{ id: 'name', name: t('Name', 'Tên'), type: 'text' }, { id: 'kind', name: t('Kind', 'Loại khách'), type: 'choice', options: [{ id: 'hotel', label: t('Hotel', 'Khách sạn'), tone: 'action' }, { id: 'interiors', label: t('Interior designer', 'Thiết kế nội thất'), tone: 'info' }, { id: 'lets', label: t('Lets homes', 'Cho thuê nhà'), tone: 'warn' }, { id: 'home', label: t('At home', 'Khách lẻ'), tone: 'neutral' }] }, { id: 'town', name: t('Town', 'Nơi ở'), type: 'text' }, { id: 'email', name: 'Email', type: 'email' }, { id: 'phone', name: t('Phone', 'Điện thoại'), type: 'phone' }, { id: 'days', name: t('Days to pay', 'Số ngày trả tiền'), type: 'number' }, { id: 'limit', name: t('Credit limit', 'Hạn mức nợ'), type: 'money' }, { id: 'off', name: t('Trade price, % less', 'Giảm giá sỉ, %'), type: 'percent' }, { id: 'asks', name: t('May be asked how it was', 'Đồng ý được hỏi thăm'), type: 'check' }, { id: 'who', name: t('Looked after by', 'Người phụ trách'), type: 'person' }, { id: 'address', name: t('Address', 'Địa chỉ'), type: 'text' }, { id: 'note', name: t('Note', 'Ghi chú'), type: 'long' }],
     views: [{ id: 'trade', name: t('Trade', 'Khách sỉ'), kind: 'grid', tests: [{ field: 'kind', is: 'not', value: 'home' }], sort: [], hidden: [] }, { id: 'all', name: t('Everybody', 'Tất cả'), kind: 'grid', tests: [], sort: [], hidden: [] }] }
-  return { table, rows: all.map((one, n): Row => ({ id: one.id, table: 'customers', order: n + 1, by, at: start, made: start, values: { name: one.name, kind: one.kind, town: one.town, email: mail(one.name), phone: `+44 20 7946 0${String(200 + n)}`, ...(one.trade ? { days: one.days, limit: [5000, 8000, 12_000][n % 3]!, off: one.off, who: [n % 4 === 1 ? 'nora' : 'bram'] } : n % 4 ? { asks: true } : {}) } })) }
+  return { table, rows: all.map((one, n): Row => ({ id: one.id, table: 'customers', order: n + 1, by, at: start, made: start, values: { name: one.name, kind: one.kind, town: one.town, email: mail(one.name), phone: `+44 20 7946 0${String(200 + n)}`, ...(one.trade ? { days: one.days, limit: shown(coins([5000, 8000, 12_000][n % 3]!, currency), currency), off: one.off, who: [n % 4 === 1 ? 'nora' : 'bram'] } : n % 4 ? { asks: true } : {}) } })) }
 }
 
 /** Who a room of the shop is bought from, and how. `slip`: how many days they are usually late. */

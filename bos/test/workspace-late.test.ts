@@ -3,7 +3,7 @@
 import { act, Component, createElement as h, Suspense, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, expect, it, vi } from 'vitest'
-import { Missing, late, useAhead } from '../workspace/src/base/late.ts'
+import { Missing, late, useAhead, useAheadAll } from '../workspace/src/base/late.ts'
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 let end = () => {}
@@ -59,4 +59,19 @@ it('leaves menu pages on demand on a touch screen', async () => {
   expect(load).not.toHaveBeenCalled()
   await Orders.ready()
   expect(load).toHaveBeenCalledOnce()
+})
+it('loads the page anew at once after a new version, instead of asking four times for a piece that is gone', async () => {
+  const mine = document.createElement('script'); mine.type = 'module'; mine.setAttribute('src', '/assets/begin-OLD.js'); mine.async = true
+  const own = vi.spyOn(document, 'querySelector').mockImplementation((all: string) => (all.startsWith('script[type="module"]') ? mine : null)), asked = vi.fn(async (_: string, how?: { method?: string }) => (how?.method === 'HEAD' ? { ok: true } : { ok: true, text: async () => '<script type="module" src="/assets/begin-NEW.js"></script>' }))
+  vi.stubGlobal('fetch', asked); vi.spyOn(console, 'error').mockImplementation(() => {}); const reload = vi.fn(); vi.stubGlobal('location', { pathname: '/workspace', search: '', reload })
+  vi.useFakeTimers(); const load = vi.fn(async () => { throw new Error('404') }), Gone = late(load as never), box = draw(h(Suspense, { fallback: 'waiting' }, h(Gone)))
+  await act(() => vi.advanceTimersByTimeAsync(100)); own.mockRestore()
+  expect(load).toHaveBeenCalledOnce(); expect(reload).toHaveBeenCalledOnce(); expect(box.textContent).toBe('waiting'); expect(sessionStorage.getItem('ws-anew')).not.toBeNull()
+})
+it('fetches every page of a round ahead, on a touch screen as well, one after the other', async () => {
+  vi.useFakeTimers(); vi.stubGlobal('requestIdleCallback', (run: () => void) => { run() }); vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(pointer: coarse)' }))
+  const loads = [1, 2, 3].map((n) => vi.fn(async () => ({ default: () => `page ${n}` }))), pages = loads.map((one) => late(one))
+  const Ahead = () => { useAheadAll(pages); return null }
+  draw(h(Ahead)); await act(() => vi.advanceTimersByTimeAsync(400)); expect(loads[0]).not.toHaveBeenCalled()
+  await act(() => vi.advanceTimersByTimeAsync(1_000)); for (const one of loads) expect(one).toHaveBeenCalledOnce()
 })

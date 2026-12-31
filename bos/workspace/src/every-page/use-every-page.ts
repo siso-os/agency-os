@@ -1,6 +1,7 @@
 // origin: siso build. Where somebody is in the round, which pages they have had, and the way on.
 import { use, useEffect, useMemo, useState } from 'react'
 import { useBox, useHouse } from '../base/box.ts'
+import { useAheadAll } from '../base/late.ts'
 import { go } from '../base/words.ts'
 import { EveryModule, ModulesContext } from '../modules.tsx'
 import { endRound, type Round } from './ask.ts'
@@ -19,8 +20,12 @@ export function useEveryPage(at: string, round: Round) {
   // The page after this one is there before it is asked for.
   const after = stops[here + 1]?.module.page as { ready?: () => Promise<unknown> } | undefined
   useEffect(() => { const wait = setTimeout(() => { void after?.ready?.().catch(() => {}) }, 400); return () => clearTimeout(wait) }, [after])
+  // The rest of them come while the first is read, so none is waited for.
+  useAheadAll(useMemo(() => stops.map((one) => one.module.page), [stops]))
+  // All the pages there are, whatever part of them is gone through now, for the question at the start.
+  const all = useMemo(() => chaptersOf(open, every, { ...round, only: undefined }, lang).flatMap((one) => one.stops.map(({ id }) => id)), [open, every, round, lang])
   const to = (id: string) => go(id, ...(round.start?.[id] ?? []))
-  const rest = useMemo(() => (round.next ? restOf(every, stops) : []), [round, every, stops]), before = round.before ?? 0
+  const rest = useMemo(() => (round.next && round.part !== 'main' ? restOf(every, stops) : []), [round, every, stops]), before = round.before ?? 0
   const on = here + 1 < stops.length ? { label: stops[here + 1]!.label, run: () => to(stops[here + 1]!.id) } : rest.length ? { label: round.next!.label, run: () => { location.href = round.next!.href(rest, before + stops.length) } } : undefined
-  return { chapters, stop: stops[here], away: found < 0, seen, on, back: here > 0 ? () => to(stops[here - 1]!.id) : undefined, n: before + here + 1, of: before + stops.length + rest.length, lang, end: endRound } as const
+  return { chapters, stop: stops[here], away: found < 0, seen, on, back: here > 0 ? () => to(stops[here - 1]!.id) : undefined, n: before + here + 1, of: before + stops.length + rest.length, lang, all, first: (only?: readonly string[]) => { const ids = chaptersOf(open, every, { ...round, only: only ? [...only] : undefined }, lang).flatMap((one) => one.stops); if (ids[0]) to(ids[0].id) }, end: endRound } as const
 }

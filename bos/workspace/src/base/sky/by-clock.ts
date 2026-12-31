@@ -1,5 +1,6 @@
 // origin: siso build. The light of an hour from the clock alone, small enough for the first page: no city, no painting. It is what stands in the
 // place of the greeting while its picture is on the way, and the light that lies on a picture of a client's own.
+import { colourOf } from '@siso-blocks/bos'
 import { DAY, HOUR, wall } from '../../calendar/clock.ts'
 import { mixOf, type Hour, type Mix } from './plates.ts'
 import type { Aloft } from './sun.ts'
@@ -32,5 +33,23 @@ export function clockLight(at: number, zone: string): Light {
   return lightIn(mixOf({ sun: byClock(at, zone), noon, top: byClock(noon, zone).height }, at))
 }
 export const css = (colour: Rgb) => `rgb(${colour.join(' ')})`
-/** For a style: `--h-deep`, `--h-top` and `--h-low`. */
-export const lightVars = ({ deep, top, low }: Light) => ({ '--h-deep': css(deep), '--h-top': css(top), '--h-low': css(low) }) as Record<string, string>
+/** The colour a house wears in its picture, red, green and blue. The first look of all is the blue the pictures were painted in: it has nothing to change. */
+export const brandOf = (look: string): Rgb | undefined => { if (look === 'harbour') return undefined; const hex = colourOf(look); return [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as unknown as Rgb }
+const LUMA = [.2126, .7152, .0722] as const, luma = (one: Rgb) => one.reduce((sum, v, i) => sum + v * LUMA[i]!, 0)
+/** Which way a house pulls red, green and blue. A house in black or white pulls nowhere. */
+const pullOf = (brand: Rgb) => { const wide = Math.max(...brand) - Math.min(...brand), own = luma(brand); return wide < 12 ? undefined : brand.map((v) => (v - own) / wide) }
+/** How soon a colour that is more blue than red counts as one of the blues. */
+const COOL = 6
+/** A colour of the hour as the house says it: the blue in it turns to the house's own colour, as light as it was, and what is warm stays. */
+export function turned(colour: Rgb, brand?: Rgb): Rgb {
+  const pull = brand && pullOf(brand); if (!pull) return colour
+  const cool = Math.max(0, colour[2] - colour[0]), share = Math.min(1, cool / 255 * COOL), light = luma(colour)
+  return colour.map((v, i) => Math.round(Math.min(255, Math.max(0, v + (light + cool * pull[i]! - v) * share)))) as unknown as Rgb
+}
+/** The same for a whole painting, as the numbers of an SVG colour matrix: the turned picture, seen as far as each point is blue. It is laid over the painting itself. */
+export function turnedMatrix(brand?: Rgb): string | undefined {
+  const pull = brand && pullOf(brand); if (!pull) return undefined
+  return [...pull.map((p) => [LUMA[0] - p, LUMA[1], LUMA[2] + p, 0, 0]), [-COOL, 0, COOL, 0, 0]].flat().map((v) => +v.toFixed(4)).join(' ')
+}
+/** For a style: `--h-deep`, `--h-top` and `--h-low`, in the colour of the house where one is given. */
+export const lightVars = ({ deep, top, low }: Light, brand?: Rgb) => ({ '--h-deep': css(turned(deep, brand)), '--h-top': css(turned(top, brand)), '--h-low': css(turned(low, brand)) }) as Record<string, string>

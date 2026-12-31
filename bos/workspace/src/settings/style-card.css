@@ -15,7 +15,7 @@
   .ws-style[aria-pressed='true'] { color: var(--sys-ink); font-weight: var(--sys-weight-display); } .ws-style[aria-pressed='true'] > span { outline: 2.5px solid var(--sys-ink); outline-offset: 2px; }
   @media (hover: hover) { .ws-style:not([aria-pressed='true']):not(:disabled):hover > span { outline: 2px solid var(--sys-line-strong); outline-offset: 2px; } }
 
-  .ws-yours-two { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-block-start: 12px; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); } .ws-yours-two > span { margin-inline-end: auto; }
+  .ws-yours-two { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-block-start: 12px; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); } .ws-yours-two > span { inline-size: 100%; }
   .ws-yours-two > button:not(.ws-quiet, .ws-yours-any) { inline-size: 44px; block-size: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--one); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--sys-ink) 16%, transparent); } .ws-yours-two > [aria-pressed='true'] { outline: 2.5px solid var(--sys-ink); outline-offset: 2px; }
   .ws-yours-kept { display: flex; align-items: center; gap: 10px; margin: 0; padding: 12px 14px; border-radius: var(--sys-radius-field); background: var(--sys-surface-sunken); font-size: var(--sys-text-sm); } .ws-yours-kept svg { flex: none; inline-size: 18px; block-size: 18px; color: var(--sys-ink-muted); }
 

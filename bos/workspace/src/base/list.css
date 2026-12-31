@@ -24,6 +24,7 @@
   .kit-dt-foot[data-whole] { display: none; } /* every row stands there already: how many there are is not said again */
   .kit-dt-open:has(.ws-faced):hover { text-decoration: none; } /* its ink says it; a line under the letters says nothing */
   .ws-mark { display: grid; inline-size: 40px; block-size: 40px; place-items: center; border-radius: 50%; background: var(--sys-surface-sunken); color: var(--sys-ink-muted); } .ws-mark > svg { inline-size: 20px; block-size: 20px; }
+  .ws-mark:has(> .ws-firm) { background: none; }
   .ws-duo { display: grid; min-inline-size: 0; max-inline-size: 100%; gap: 1px; }
   .ws-duo > * { min-inline-size: 0; white-space: normal; overflow-wrap: anywhere; }
   .ws-dots { display: flex; flex-wrap: wrap; margin-inline-start: -.85em; clip-path: inset(-2px -2px -2px .85em); } .ws-dots > span { position: relative; min-inline-size: 0; padding-inline-start: .85em; } .ws-dots i { position: absolute; inset-inline-start: 0; inline-size: .85em; font-style: normal; text-align: center; }

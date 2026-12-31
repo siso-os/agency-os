@@ -20,6 +20,9 @@
 .ws-water .ws-cargo:focus-visible { outline:2px solid var(--sys-action); }
 .ws-water:is(.ws-horizon-opening > *) { inset:auto 0 0 0; }
 .ws-water[data-air]:is(.ws-horizon-opening > *) { inset:auto 2% 7% 58%; }
+/* A phone has the day's line and its button beside the water: the boats lie lower there, and no line is left for them on the smallest. */
+@media (max-width:520px) { .ws-hero > .ws-water:not([data-air]) { bottom:24px; } }
+@media (max-width:359px) { .ws-hero > .ws-water { display:none; } }
 @media (min-width:521px) and (max-width:980px) {
   .ws-hero > .ws-water { left:48%; right:0; bottom:52px; }
 }

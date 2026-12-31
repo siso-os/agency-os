@@ -16,7 +16,7 @@ const firstToday = (day: string) => { try { if (localStorage.getItem(SEEN) === d
 
 // The complete Home can mount behind the opening screen. Give it the same painted canvas on release.
 const waiting = new Set<() => void>()
-function hang(at: HTMLElement, mix: Mix, setDrawn: (now: Drawn) => void, retry: () => void): (() => void) | undefined {
+function hang(at: HTMLElement, mix: Mix, brand: Shown['brand'], setDrawn: (now: Drawn) => void, retry: () => void): (() => void) | undefined {
   const lake = lakeOf(), frame = frameOf(at)
   if (!lake) { setDrawn('never'); return }
   if (lake.canvas.isConnected) {
@@ -25,7 +25,7 @@ function hang(at: HTMLElement, mix: Mix, setDrawn: (now: Drawn) => void, retry: 
   }
   lake.told = (painted, foot) => { setDrawn(painted ? 'here' : 'waits'); if (foot) wearFoot(frame, foot, shadeOn(foot)) }
   // The page before may have left the light of the hour here. Until the picture is painted, the tab has that too.
-  if (frame && !lake.painted) { for (const [name, value] of Object.entries(lightVars(lightIn(mix)))) frame.style.setProperty(name, value); wearFoot(frame, FOOT) }
+  if (frame && !lake.painted) { for (const [name, value] of Object.entries(lightVars(lightIn(mix), brand))) frame.style.setProperty(name, value); wearFoot(frame, FOOT) }
   const quiet = wordsMove(at, () => lake.again()), here = untilPast(at, frame)
   at.append(lake.canvas); if (lake.painted) setDrawn('here')
   return () => {
@@ -38,7 +38,7 @@ function hang(at: HTMLElement, mix: Mix, setDrawn: (now: Drawn) => void, retry: 
 export function useLake(host: RefObject<HTMLElement | null>, mix: Mix, shown: Omit<Shown, 'words'>, still: boolean): Drawn {
   const [drawn, setDrawn] = useState<Drawn>('waits'), { at: now, world, zone, dark, brand, spot } = shown
   const [turn, retry] = useReducer((n: number) => n + 1, 0)
-  useLayoutEffect(() => hang(host.current!, mix, setDrawn, retry), [turn])
+  useLayoutEffect(() => hang(host.current!, mix, brand, setDrawn, retry), [turn])
   useLayoutEffect(() => {
     const lake = lakeOf(), at = host.current
     if (!lake || !at?.contains(lake.canvas)) return

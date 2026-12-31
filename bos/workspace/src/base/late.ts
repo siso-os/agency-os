@@ -16,11 +16,18 @@ async function anew(error: unknown): Promise<never> {
 }
 
 const pause = (ms: number) => new Promise<void>((done) => setTimeout(done, ms))
+/** Whether the house has a newer version than the one this page was opened with: its first page names another beginning then. Without an answer, no. */
+async function newer(): Promise<boolean> {
+  const mine = typeof document === 'undefined' ? undefined : document.querySelector<HTMLScriptElement>('script[type="module"][src]')?.getAttribute('src')?.split('/').pop()
+  if (!mine) return false
+  try { const page = await fetch(location.pathname, { cache: 'no-store' }); const text = page.ok ? await page.text() : ''; return text.includes('type="module"') && !text.includes(mine) } catch { return false }
+}
 /** A piece that did not come is asked for again before the page is given up: right after a new version goes up, and on a line that drops for a moment, it is there a
  *  breath later. The waiting page stands meanwhile. Without any connection there is nothing to wait for. */
 async function patient<T>(get: () => Promise<T>): Promise<T> {
   for (const ms of [300, 1_200, 3_000]) {
-    try { return await get() } catch (error) { if (typeof navigator !== 'undefined' && navigator.onLine === false) throw error }
+    // A piece of an older version does not come back by waiting: the page is loaded anew at once.
+    try { return await get() } catch (error) { if ((typeof navigator !== 'undefined' && navigator.onLine === false) || (ms === 300 && await newer())) throw error }
     await pause(ms)
   }
   return get()
@@ -61,12 +68,21 @@ function fetchAhead(line: (() => Promise<unknown>)[]) {
   })
 }
 const sparing = () => !!(navigator as { connection?: { saveData?: boolean } }).connection?.saveData
+const aheadOf = (pages: readonly unknown[]) => pages.flatMap((one) => (one as { ahead?: () => Promise<unknown> } | undefined)?.ahead ?? [])
+/** Pages somebody is about to go through one after the other, on a phone as well: each is there before it is asked for. */
+export function useAheadAll(pages: readonly unknown[]) {
+  useEffect(() => {
+    if (!pages.length || sparing() || slowMs() > 0) return
+    const wait = setTimeout(() => fetchAhead(aheadOf(pages)), 500)
+    return () => clearTimeout(wait)
+  }, [pages])
+}
 /** `pages` are those whose places are in sight, in that order. The rest of the menu comes by `useWarm`. */
 export function useAhead(pages: readonly unknown[]) {
   const menu = useRef(pages); menu.current = pages
   useEffect(() => {
     if (window.matchMedia?.('(pointer: coarse)').matches || sparing() || slowMs() > 0) return
-    const wait = setTimeout(() => { fetchAhead(menu.current.flatMap((one) => (one as { ahead?: () => Promise<unknown> }).ahead ?? [])) }, 1_200)
+    const wait = setTimeout(() => { fetchAhead(aheadOf(menu.current)) }, 1_200)
     return () => clearTimeout(wait)
   }, [])
 }

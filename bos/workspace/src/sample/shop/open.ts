@@ -55,11 +55,11 @@ import { tradeOf } from './trade.ts'
 import { STORES, say } from './words.ts'
 import { dayOf, midnight, yearOf, type Year } from './year.ts'
 
-export interface ShopAsked { house?: Partial<House>; /** Where the pictures lie. Left out: none. */ pictures?: string; seed?: number; orders?: number; now?: number }
+export interface ShopAsked { house?: Partial<House>; /** Where the pictures lie. Left out: none. */ pictures?: string; /** Other goods than its own, for the example of one business: the same rooms and the same twelve kinds (`goods.json`). */ goods?: Family[]; seed?: number; orders?: number; now?: number }
 const HOUR = 3_600_000, MINUTE = 60_000
 
-export async function shopYear({ house = {}, seed, orders, now = Date.now() }: ShopAsked = {}): Promise<{ year: Year; around: Around; rate: Rate[] }> {
-  const goods = (await import('./goods.json')).default as unknown as Family[], lang = house.lang ?? 'en', currency = house.currency ?? 'USD', sold = yearOf({ now, currency, lang, goods, ...(seed === undefined ? {} : { seed }), ...(orders === undefined ? {} : { orders }) })
+export async function shopYear({ house = {}, seed, orders, now = Date.now(), goods: others }: ShopAsked = {}): Promise<{ year: Year; around: Around; rate: Rate[] }> {
+  const goods = others ?? (await import('./goods.json')).default as unknown as Family[], lang = house.lang ?? 'en', currency = house.currency ?? 'USD', sold = yearOf({ now, currency, lang, goods, ...(seed === undefined ? {} : { seed }), ...(orders === undefined ? {} : { orders }) })
   const { rate = [], ...landed } = landedIn(sold.held, { now, lang, currency }), full = { ...sold.held, ...landed }, year: Year = { ...sold, held: { ...full, buy: [...full.buy!, ...nightIn({ held: full, levels: sold.levels }, now)] } }
   return { year, rate, around: aroundOf(year, { lang, currency }) }
 }
@@ -74,7 +74,7 @@ export async function shop(options: ShopAsked = {}): Promise<Start> {
     ...options.house,
   } }
   const { year, around, rate } = await shopYear(asked), { now, start, held } = year, lang = asked.house?.lang ?? 'en', currency = asked.house?.currency ?? 'USD', t = (en: string, vi: string) => say(lang, [en, vi]), name = asked.house?.name ?? 'Hearth & Loam', by = 'nora', at = (day: number, hour: number, minute = 0) => Math.min(now, midnight(now, day) + hour * HOUR + minute * MINUTE)
-  const products = tableOf(year.items, { lang, currency, pictures: asked.pictures ?? '', by: 'mai', start, place: say(lang, STORES.back), levels: year.levels, coming: year.coming, lots: { on: dayOf(start), at: start } }), customers = buyerTable(year.buyers, { lang, by, start }), suppliers = makerTable({ lang, by, start }), people = [...team(lang, (job) => PEOPLE.find((one) => one.name === job)?.url), ...comers(lang, now)], empty = bare({ lang, currency }), tasks = empty.table![0]!
+  const products = tableOf(year.items, { lang, currency, pictures: asked.pictures ?? '', by: 'mai', start, place: say(lang, STORES.back), levels: year.levels, coming: year.coming, lots: { on: dayOf(start), at: start } }), customers = buyerTable(year.buyers, { lang, currency, by, start }), suppliers = makerTable({ lang, by, start }), people = [...team(lang, (job) => PEOPLE.find((one) => one.name === job)?.url), ...comers(lang, now)], empty = bare({ lang, currency }), tasks = empty.table![0]!
   // A customer was last touched when they last bought something.
   const lately = new Map(held.order.map((one) => [one.row, one.steps.at(-1)!.at] as const)), row = [...newIn(thinned(products.rows, year.items), now, lang), ...twiceIn(products.rows, year.now, lang), ...customers.rows.map((one) => ({ ...one, at: lately.get(one.id) ?? one.at })), ...suppliers.rows]
   const gate: Gate[] = [{ id: 'g-price', on: 'row', table: products.table.id, does: 'change', fields: ['price', 'was'], who: 'owner', by, at: start }, { id: 'g-off', on: 'off', who: ['idris'], by, at: start }, { id: 'g-refund', on: 'refund', over: coins(150, currency), who: ['idris', '@g-office'], by, at: start }, { id: 'g-send', on: 'send', over: coins(2000, currency), who: 'above', by, at: start }]

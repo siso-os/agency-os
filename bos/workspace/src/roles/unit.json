@@ -2,7 +2,7 @@
   "id": "roles",
   "name": "Roles",
   "what": "Who sees what and who may change what, in sentences, and looking at the app as somebody else.",
-  "door": ["api.ts", "as.ts", "assignment.ts", "bar.tsx", "came.ts", "exceptions.ts", "first.tsx", "hides.ts", "limits.ts", "may.tsx", "pages.ts", "picker.tsx", "ready.ts", "refused.ts", "rights.ts", "roles.tsx", "say.ts", "sees.ts", "things.ts", "use-as.ts"],
+  "door": ["api.ts", "as.ts", "assignment.ts", "bar.tsx", "came.ts", "door.ts", "exceptions.ts", "first.tsx", "hides.ts", "limits.ts", "may.tsx", "pages.ts", "picker.tsx", "ready.ts", "refused.ts", "rights.ts", "roles.tsx", "say.ts", "sees.ts", "things.ts", "use-as.ts"],
   "needs": ["agents", "apps", "base", "fields", "goods-prices", "making", "own", "parts/art", "parts/desk", "parts/ui", "print", "server", "till", "trade", "ui/toast"],
   "versions": [
     {"n":1,"on":"2026-12-24","what":"Roles written as sentences you can press","why":"A sentence is easier to check than a table of ticks","at":"fb9294c4838","seal":"7553d5ebc0961682"},

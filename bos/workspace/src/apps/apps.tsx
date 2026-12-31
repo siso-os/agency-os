@@ -4,6 +4,7 @@ import { useState, type FormEvent } from 'react'
 import { Sparkles, KeyRound, Laptop, Plus, X } from 'lucide-react'
 import { Button, Switch, useToast } from '@siso-blocks/bos/ui'
 import { TurnIcon, Waiting } from '../base/art.tsx'
+import { FirmLogo } from '../base/firm.tsx'
 import { useAll, useBox, useHouse, useMe, usePeople } from '../base/box.ts'
 import { daysTo, to, when, words } from '../base/words.ts'
 import { late } from '../base/late.ts'
@@ -54,7 +55,7 @@ function All() {
 }
 function One({ one, t, whose, onEnd }: { one: Linked; t: T; whose?: boolean; onEnd?: () => void }) {
   const people = usePeople(), who = people.get(one.person), Icon = one.kind === 'key' ? KeyRound : one.host && one.host in LOCAL ? Laptop : Sparkles, days = daysTo(one.until), name = one.name || t[one.for === 'app' ? 'keys' : one.for]
-  return <li data-over={onEnd ? undefined : ''}><i><Icon aria-hidden="true" /></i><span><b><a href={to('settings', 'apps', one.id)}>{name}</a>{whose ? <em>{who?.name ?? t.left}</em> : null}</b><small>{onEnd ? [one.reads ? t.reads : one.kind === 'key' && one.for !== 'all' ? t[one.for as 'goods'] : t.both, one.used ? t.used.replace('{when}', when(one.used)) : t.never, ...(one.kind === 'key' ? [`…${one.end}`, days < 1 ? t.last : t.until.replace('{n}', String(days))] : [])].join(' · ') : t.ended}</small></span>{onEnd ? <Button variant="outline" size="sm" aria-label={`${t.end}: ${name}${whose && who ? `, ${who.name}` : ''}`} onClick={onEnd}>{t.end}</Button> : null}</li>
+  return <li data-over={onEnd ? undefined : ''}><i>{one.kind === 'key' ? <Icon aria-hidden="true" /> : <FirmLogo name="" url={one.host} else={<Icon aria-hidden="true" />} />}</i><span><b><a href={to('settings', 'apps', one.id)}>{name}</a>{whose ? <em>{who?.name ?? t.left}</em> : null}</b><small>{onEnd ? [one.reads ? t.reads : one.kind === 'key' && one.for !== 'all' ? t[one.for as 'goods'] : t.both, one.used ? t.used.replace('{when}', when(one.used)) : t.never, ...(one.kind === 'key' ? [`…${one.end}`, days < 1 ? t.last : t.until.replace('{n}', String(days))] : [])].join(' · ') : t.ended}</small></span>{onEnd ? <Button variant="outline" size="sm" aria-label={`${t.end}: ${name}${whose && who ? `, ${who.name}` : ''}`} onClick={onEnd}>{t.end}</Button> : null}</li>
 }
 const LOCAL = { 'localhost': 1, '127.0.0.1': 1, '[::1]': 1 }
 function Copy({ text, t, label }: { text: string; t: T; label: string }) {

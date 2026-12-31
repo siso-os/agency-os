@@ -3,6 +3,12 @@ import { useSyncExternalStore } from 'react'
 
 /** What an example adds to it. In a real house there is nothing to add: the round is whoever's own menu. */
 export interface Round {
+  /** It opens with the question whose round it is: the owner's own, or that of one of the team. */
+  greet?: boolean
+  /** Which part of it was chosen, for its tick at the end. */
+  part?: string
+  /** What the example says about itself under the question, as that its numbers are made up. */
+  note?: string
   /** These pages and no others, in the order of the round. */
   only?: string[]
   /** How many went before, in another example. */
@@ -30,6 +36,8 @@ function put(next: Round | null) {
 }
 export const useRound = () => useSyncExternalStore((run) => { listeners.add(run); return () => { listeners.delete(run) } }, () => round, () => null)
 export const beginRound = (how: Round = {}) => put(how)
+/** The same round, a little different: other pages, or the question again. */
+export const turnRound = (part: Partial<Round>) => { if (round) put({ ...round, ...part }) }
 export function endRound() {
   const q = address()
   if (q.has('walk')) { q.delete('walk'); q.delete('before'); const rest = q.toString().replace(/=(?=&|$)/g, ''); history.replaceState(history.state, '', `${location.pathname}${rest ? `?${rest}` : ''}${location.hash}`) }
