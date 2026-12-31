@@ -12,12 +12,12 @@ import { phoneTabsFor } from './job-menu.ts'
 import { sideGroups } from './rows.ts'
 import { putAway } from './your-menu.ts'
 import { useTourActions } from '../tour/ask.ts'
-import { useGuide } from '../every-page/api.ts'
+import { showHow, useGuide } from '../every-page/api.ts'
 import './side.css'
 
 const useT = words(
-  { find: 'Search…', more: 'show what is under it', less: 'hide what is under it', all: 'More', nav: 'Places', fold: 'Show or hide the side bar', you: 'You', help: 'How to use', helpSteps: 'Quick steps', wrong: 'Feedback', ask: 'Ask', settings: 'Settings', phone: 'On your phone', pin: 'Pin', unpin: 'Unpin', pinned: 'Pinned', width: 'Side bar width', waits: 'waiting' },
-  { find: 'Tìm…', more: 'hiện các mục bên trong', less: 'ẩn các mục bên trong', all: 'Thêm', nav: 'Các mục', fold: 'Ẩn hoặc hiện thanh bên', you: 'Bạn', help: 'Cách dùng', helpSteps: '3 bước nhanh', wrong: 'Góp ý', ask: 'Hỏi', settings: 'Cài đặt', phone: 'Trên điện thoại', pin: 'Ghim', unpin: 'Bỏ ghim', pinned: 'Đã ghim', width: 'Độ rộng thanh bên', waits: 'đang chờ' },
+  { find: 'Search…', more: 'show what is under it', less: 'hide what is under it', all: 'More', nav: 'Places', fold: 'Show or hide the side bar', you: 'You', help: 'How to use', helpSteps: 'Quick steps', show: 'Show me on the page', wrong: 'Feedback', ask: 'Ask', settings: 'Settings', phone: 'On your phone', pin: 'Pin', unpin: 'Unpin', pinned: 'Pinned', width: 'Side bar width', waits: 'waiting' },
+  { find: 'Tìm…', more: 'hiện các mục bên trong', less: 'ẩn các mục bên trong', all: 'Thêm', nav: 'Các mục', fold: 'Ẩn hoặc hiện thanh bên', you: 'Bạn', help: 'Cách dùng', helpSteps: '3 bước nhanh', show: 'Chỉ cho tôi trên trang', wrong: 'Góp ý', ask: 'Hỏi', settings: 'Cài đặt', phone: 'Trên điện thoại', pin: 'Ghim', unpin: 'Bỏ ghim', pinned: 'Đã ghim', width: 'Độ rộng thanh bên', waits: 'đang chờ' },
 )
 /** As wide as the names in it need. */
 const WIDE = 232
@@ -141,7 +141,7 @@ function Page({ places, current, phone, foot, end, ask, onWrong, onFind, alone, 
           {guide ? <ol className="ws-side-guide-steps" aria-label={t.helpSteps}>
             {guide.steps.map((step, i) => <li key={i}><span className="ws-side-guide-n" aria-hidden="true">{i + 1}</span><span>{step}</span></li>)}
           </ol> : null}
-          {tour.map(action => <button type="button" className="ws-quiet" key={action.label} onClick={event => {
+          {[...(current ? [{ label: t.show, run: () => showHow(current) }] : []), ...tour].map(action => <button type="button" className="ws-quiet" key={action.label} onClick={event => {
             // Let the Help sheet release focus before the tour takes it.
             const sheet = event.currentTarget.closest('dialog')
             if (sheet?.open) sheet.addEventListener('close', action.run, { once: true })

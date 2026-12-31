@@ -14,8 +14,9 @@
   .ws-every-here > span { flex: 1; min-inline-size: 0; font-size: var(--sys-text-md); line-height: 1.35; } .ws-every-here b { font-weight: var(--sys-weight-display); }
   .ws-every-here :is(small, em) { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); font-style: normal; font-variant-numeric: tabular-nums; } .ws-every-here small { margin-inline-start: 4px; } .ws-every-here em { display: block; text-wrap: pretty; }
   .ws-every-here > span > svg { display: inline-block; inline-size: 16px; block-size: 16px; margin-inline-start: 4px; vertical-align: -2px; color: var(--sys-ink-muted); }
+  .ws-every-show { flex: none; display: flex; align-items: center; justify-content: center; gap: 8px; min-inline-size: 44px; min-block-size: 44px; padding: 0 14px; border: 0; border-radius: var(--sys-radius-control); background: var(--sys-action-tint); color: var(--sys-action-ink); font: inherit; font-weight: var(--sys-weight-strong); } .ws-every-show svg { inline-size: 20px; block-size: 20px; } .ws-every-show:enabled:hover { background: color-mix(in oklab, var(--sys-action) 18%, var(--sys-surface)); }
   .ws-every-next { flex: none; min-block-size: 44px; min-inline-size: 108px; }
-  @media (max-width: 620px) { .ws-every { gap: 8px; padding-inline: 12px; } .ws-every-here { flex: 1; padding-inline: 4px; } .ws-every-here > :not(span) { display: none; } .ws-every-next { min-inline-size: 92px; } }
+  @media (max-width: 620px) { .ws-every { gap: 8px; padding-inline: 12px; } .ws-every-here { flex: 1; padding-inline: 4px; } .ws-every-here > :not(span) { display: none; } .ws-every-next { min-inline-size: 92px; } .ws-every-show { padding: 0; } .ws-every-show span { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); } }
 
   .ws-every-all { display: grid; gap: 14px; } .ws-every-all :is(h3, h4, ul, ol) { margin: 0; padding: 0; list-style: none; }
   .ws-every-steps { counter-reset: step; display: grid; gap: 12px; } .ws-every-steps li { counter-increment: step; display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; line-height: 1.45; }

@@ -3,7 +3,7 @@
 @layer app {
   /* What is not meant goes darker, by night as well: the kit dims with the colour of the ink, which is light then. */
   .driver-overlay path { fill: var(--sys-scrim) !important; opacity: 1 !important; }
-  @media (max-width: 620px) { .driver-popover { min-inline-size: 0 !important; inline-size: calc(100vw - 32px) !important; max-inline-size: 360px !important; margin-inline: 0; } }
+  @media (max-width: 620px) { .driver-popover { min-inline-size: 0 !important; inline-size: calc(100vw - 32px) !important; max-inline-size: none !important; inset-inline: 16px !important; margin-inline: 0; } }
 }
 @layer app {
   .ws-main .ws-yq-list > li > a[data-tour-focus] { margin-inline: 12px; }

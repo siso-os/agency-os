@@ -1,7 +1,7 @@
 // origin: siso build. The conversation beside the page: what was asked, what is being read, the answer and the rows it stands on, and one line to write in.
 // It is beside the page on a desk and a whole sheet on a phone. What it says never moves once it stands, and the end is followed only by who is at the end.
 import { Suspense, useCallback, useContext, useMemo, useRef, useState, type KeyboardEvent } from 'react'
-import { ArrowDown, ChevronRight, PanelTop, SquarePen, X } from 'lucide-react'
+import { ArrowDown, ChevronRight, MousePointer2, PanelTop, SquarePen, X } from 'lucide-react'
 import { AnswerText, AskBox, AskSign, Button, useStick } from '@siso-blocks/bos/ui'
 import { PagePicture } from '../base/art.tsx'
 import { late } from '../base/late.ts'
@@ -10,6 +10,7 @@ import { isOwner, works } from '../base/line.ts'
 import { usePhone } from '../base/turn.ts'
 import { count, to, usePath, when } from '../base/words.ts'
 import { useAround } from '../chat/use-around.ts'
+import { showHow } from '../every-page/api.ts'
 import { EveryModule, type Module } from '../modules.tsx'
 import { useTableWords } from '../tables/table-words.ts'
 import { MissingQuestions, Told } from '../ways/index.ts'
@@ -73,7 +74,7 @@ export function Conversation({ modules, asked, onClose }: { modules: Module[]; /
   const { ear, into, turn: turnEar } = useHearing(lang === 'vi' ? 'vi' : 'en', ask), hears = ear.on || ear.state === 'ends', keepWords = (words: string) => { if (words) talk.write([talk.draft.trim(), words].filter(Boolean).join(' ')) }
   const onKeyDown = (event: KeyboardEvent) => { if (event.key !== 'Escape' || event.defaultPrevented) return; event.preventDefault(); event.stopPropagation(); if (hears) keepWords(ear.drop()); else if (talk.busy) talk.stop(); else onClose() }
   const offers = useMemo(() => (talk.turns.length ? [] : offersOn(box, at ?? 'home', modules, about)), [talk.turns.length, box, box.beat, at, modules, about?.id])
-  const sees = around.all.map((one) => one.words).join(', ')
+  const sees = around.all.map((one) => one.words).join(', '), here = modules.find((one) => one.id === (at ?? 'home'))
   return <div className="ask" onKeyDown={onKeyDown}>
     <header><h2><AskSign content={content} writing={last?.state === 'saying' ? last.say : undefined} level={ear.state === 'hears' && ear.measures ? ear.level : undefined} />{t.ask}</h2>
       {talk.turns.length ? <button type="button" aria-label={t.fresh} title={t.fresh} onClick={() => talk.fresh()}><SquarePen aria-hidden="true" /></button> : null}
@@ -82,7 +83,7 @@ export function Conversation({ modules, asked, onClose }: { modules: Module[]; /
     <div className="ask-scroll" ref={scroller} tabIndex={-1}>
       <div className="ask-turns" ref={content} role="log" aria-busy={talk.busy}>
         {talk.turns.length ? talk.turns.map((one) => <Said key={one.id} turn={one} talk={talk} fresh={one.at >= born.current} modules={modules} onAgain={() => void talk.again(one, { ...where.current, about: one.about, scope: one.scope })} onPass={() => talk.pass(one)} />)
-          : <div className="ask-hello"><h3>{t.hello}</h3>{offers.length ? <ul>{offers.map((one) => <li key={one.id}><button type="button" onClick={() => ask(one.words)}><span>{one.words}{one.line ? <small>{one.line}</small> : null}</span><ChevronRight aria-hidden="true" /></button></li>)}</ul> : null}{talk.before ? <><h4>{t.earlier}</h4><ul><li><button type="button" onClick={() => talk.resume()}><span>{talk.before.at(-1)!.asked}<small>{when(talk.before.at(-1)!.at)}{talk.before.length > 1 ? ` · ${t.asked.replace('{n}', String(talk.before.length))}` : ''}</small></span><ChevronRight aria-hidden="true" /></button></li></ul></> : null}{isOwner(me) && modules.some((one) => one.id === 'docs') ? <MissingQuestions /> : null}</div>}
+          : <div className="ask-hello"><h3>{t.hello}</h3>{offers.length ? <ul>{offers.map((one) => <li key={one.id}><button type="button" onClick={() => ask(one.words)}><span>{one.words}{one.line ? <small>{one.line}</small> : null}</span><ChevronRight aria-hidden="true" /></button></li>)}</ul> : null}{here ? <ul className="ask-how"><li><button type="button" onClick={() => { onClose(); showHow(here.id) }}><span>{t.how.replace('{page}', here.label)}<small>{t.howLine}</small></span><MousePointer2 aria-hidden="true" /></button></li></ul> : null}{talk.before ? <><h4>{t.earlier}</h4><ul><li><button type="button" onClick={() => talk.resume()}><span>{talk.before.at(-1)!.asked}<small>{when(talk.before.at(-1)!.at)}{talk.before.length > 1 ? ` · ${t.asked.replace('{n}', String(talk.before.length))}` : ''}</small></span><ChevronRight aria-hidden="true" /></button></li></ul></> : null}{isOwner(me) && modules.some((one) => one.id === 'docs') ? <MissingQuestions /> : null}</div>}
       </div>
     </div>
     <div className="ask-foot">

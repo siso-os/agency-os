@@ -34,6 +34,7 @@ import { pageName } from './base/title.ts'
 import { askWhat, useAskWhat } from './snags/open.ts'
 import { useShown } from './ways/pointed.ts'
 import { useRound } from './every-page/ask.ts'
+import { useHow } from './every-page/how.ts'
 import type { Asks } from './proof/again.tsx'
 import type { Waits } from './sync/kept.ts'
 import { tellOf, useFaults } from './snags/use-faults.ts'
@@ -69,7 +70,7 @@ import './shell/horizon.css'
 // Whoever is signed in never sees the door, so it is not fetched ahead.
 const Door = late(() => import('./door.tsx').then((all) => ({ default: all.Door })), 'large'), LetIn = late(() => import('./apps/ask.tsx'), 'large'), Own = late(() => import('./talent/space.tsx'), 'large'), Jot = late(() => import('./mine/jot.tsx').then((all) => ({ default: all.Jot }))), Say = late(() => import('./snags/say.tsx').then((all) => ({ default: all.Say })))
 // The other frame. A house that wears it has it before the first draw (openWorkspace).
-const TourHere = late(() => import('./tour/here.tsx')), RoundBar = late(() => import('./every-page/bar.tsx'), 'large')
+const TourHere = late(() => import('./tour/here.tsx')), RoundBar = late(() => import('./every-page/bar.tsx'), 'large'), HowHere = late(() => import('./every-page/how-here.tsx'))
 const SideFrame = late(() => import('./shell/side.tsx'), 'large'), Me = late(() => import('./shell/me.tsx')), DeptSwitch = late(() => import('./departments/switch.tsx'))
 const Stay = late(() => import('./own/stay.tsx'), 'large'), WayOut = late(() => import('./own/way-out.tsx'), 'large'), Sky = late(() => import('./shell/sky.tsx').then((all) => ({ default: all.Sky })))
 const Dress = late(() => import('./dress/host.tsx'))
@@ -244,7 +245,7 @@ function Shell({ pressed, stands: standsAt, outlined, modules, ownIds = OWN, as,
       <TeaRoom />
       <Finder open={finding} onOpen={setFinding} modules={modules} front={inFront} beside={besides} />
       <Suspense fallback={null}><FaceCards /></Suspense>
-      <Suspense fallback={null}><WinNews /><Night />{useShown() ? <Point /> : null}{useOut() ? <Again /> : null}{box.source.rules ? <LeftBehind loose={saving.state === 'waiting' && !kept ? t.loose : undefined} /> : null}{leaving ? <Leaving waits={leaving} onSay={(how) => { setLeaving(null); if (how) signOut(how) }} /> : null}{twice ? <Twice asks={twice} onDone={() => setTwice(null)} /> : null}</Suspense>
+      <Suspense fallback={null}><WinNews /><Night />{useShown() ? <Point /> : null}{useHow() ? <HowHere at={at} label={here?.label ?? ''} /> : null}{useOut() ? <Again /> : null}{box.source.rules ? <LeftBehind loose={saving.state === 'waiting' && !kept ? t.loose : undefined} /> : null}{leaving ? <Leaving waits={leaving} onSay={(how) => { setLeaving(null); if (how) signOut(how) }} /> : null}{twice ? <Twice asks={twice} onDone={() => setTwice(null)} /> : null}</Suspense>
       <Dialog open={wrong} onOpenChange={askWhat}><DialogContent className="ws-quick" showCloseButton={false}><DialogTitle className="sr-only">{t.wrong}</DialogTitle><Suspense fallback={null}><Say title={called || undefined} onDone={() => askWhat(false)} /></Suspense></DialogContent></Dialog>
       <Dialog open={jotting} onOpenChange={setJotting}><DialogContent className="ws-quick" showCloseButton={false}><DialogTitle className="sr-only">{t.task}</DialogTitle><Suspense fallback={null}><Jot big autoFocus onDone={(row) => { setJotting(false); toast({ type: 'success', title: rowName(box, row.id), action: { label: t.undo, onClick: undo } }) }} /></Suspense></DialogContent></Dialog>
       {pickingAs ? <Suspense fallback={null}><ViewAsPicker open={pickingAs} onOpenChange={setPickingAs} live={realBox} as={as} /></Suspense> : null}

@@ -7,7 +7,8 @@ import { KIT_MESSAGES } from '../i18n/kit.ts'
 import './tour.css'
 
 export interface TourStep {
-  element: string
+  /** What the light falls on: a selector, or a way to find it at that moment. Left out: the words stand in the middle of the page. */
+  element?: string | (() => Element)
   title: string
   body: string
   /** Safe UI preparation only, e.g. reveal a tab; never submit a business action. */
@@ -75,7 +76,7 @@ export function Tour({ open, onOpenChange, steps, locale: picked }: TourProps) {
       onElementMissing: (_element, _step, { index }) => { go((index ?? 0) + 1); return false },
       waitForElement: 1000,
       steps: steps.map((step, index) => ({
-        element: step.element,
+        ...(step.element ? { element: step.element } : {}),
         onHighlighted: (element, _step, { signal }) => {
           if (element && step.advanceOn) element.addEventListener(step.advanceOn, () => go(index + 1), { once: true, signal })
         },
