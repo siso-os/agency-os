@@ -60,3 +60,4 @@ export function heroOf(lang: Lang) {
   return { title: own(set.title, lang) || own(set.tagline, lang) || shop().house.name, line: own(set.line, lang), cover: set.cover ?? null, thing: first ? { href: productHref(lang, first), name: first.name, photo: first.photos[0]! } : null, all: href(lang, "collections/all") };
 }
 export const brandTiles = (lang: Lang) => brandsIn(shop().goods.products).slice(0, 14).map((one) => ({ name: one.name, href: searchHref(lang, one.name) }));
+export const panelsOf = (lang: Lang) => (shop().set.panels ?? []).filter((one) => one.picture && own(one.title, lang)).map((one) => ({ id: one.id, title: own(one.title, lang), note: own(one.note, lang), picture: one.picture, href: one.href ? href(lang, one.href.replace(/^\/+/, "")) : null }));

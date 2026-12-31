@@ -27,7 +27,7 @@ function Shape({ piece, across, ghost }: { piece: Piece; across: number; ghost?:
 function Thing({ lang, room, stood, to }: { lang: Lang; room: Stands; stood: Stood; to: string }) {
   const { spot, on, could } = stood, piece = on ?? could[0]!, drawn = piece.stand.wide !== undefined, name = own(spot.name, lang);
   return (
-    <li className="rm-spot" data-spot={spot.id} data-stands={on ? `${spot.id}~${on.variant.id}` : undefined} data-on={on ? "" : undefined} data-hangs={spot.hangs || undefined} data-wall={spot.wall || spot.hangs || undefined} data-glows={spot.glows || undefined} data-at={room.at === stood || undefined}
+    <li className="rm-spot" data-spot={spot.id} data-stands={on ? `${spot.id}~${on.variant.id}` : undefined} data-on={on ? "" : undefined} data-hangs={spot.hangs || undefined} data-wall={spot.wall || spot.hangs || undefined} data-lies={(spot.wall && (spot.y ?? 100) <= 2) || undefined} data-glows={spot.glows || undefined} data-at={room.at === stood || undefined}
       style={vars({ "--x": spot.x, "--y": spot.y ?? 0 })}>
       <a href={to} data-ask="still" data-again={`spot ${room.scene.id} ${spot.id}`} rel="nofollow" aria-current={room.at === stood ? "true" : undefined} className="rm-thing" aria-label={on ? `${name}: ${nameOn(on)}, ${money(lang, on.variant.price!)}` : `${name}: ${t(lang, "roomEmpty")}`}>
         {drawn && <Shape piece={piece} across={room.scene.across} ghost={!on} />}
@@ -48,9 +48,9 @@ export function Room({ lang, scene, ask, title: H = "h2" }: { lang: Lang; scene:
       <Cut />
       <input type="checkbox" id={`${id}-dusk`} className="sr-only" aria-label={t(lang, "roomLight")} />
       <section aria-labelledby={id} data-part={id} className="rm rounded-block bg-card shadow-card">
-        <div className="rm-head flex min-h-14 items-center justify-between gap-3 py-1.5 pl-4 pr-3">
+        <div className="rm-head flex min-h-14 items-center justify-between gap-3 py-2 pl-4 pr-3">
           <div className="min-w-0">
-            <H id={id} className="m-0 text-base font-semibold leading-tight text-ink lg:text-xl">{own(scene.title, lang)}</H>
+            <H id={id} className="m-0 font-display text-base font-semibold leading-tight text-ink lg:text-xl">{own(scene.title, lang)}</H>
             <p className="m-0 mt-1 flex items-center gap-2 text-[length:var(--text-xs-px)] font-semibold leading-none text-mute">
               <span className="sr-only">{t(lang, "roomCountLong", { n, of })}</span>
               <span aria-hidden="true" className="tabular-nums">{t(lang, "roomCount", { n, of })}</span>
@@ -65,11 +65,11 @@ export function Room({ lang, scene, ask, title: H = "h2" }: { lang: Lang; scene:
           <ul className="rm-spots" aria-label={own(scene.title, lang)}>
             {spots.map((one) => <Thing key={one.spot.id} lang={lang} room={room} stood={one} to={link(now, one.spot.id)} />)}
           </ul>
-          <div className="absolute inset-x-0 top-0 z-30 flex pl-3 pt-2">
-            <label htmlFor={`${id}-dusk`} title={t(lang, "roomLight")} className="rm-set rm-lamp rounded-full"><Lightbulb aria-hidden="true" className="size-4" /></label>
+          <div className="absolute inset-x-0 top-0 z-30 flex items-center pl-3 pt-2.5">
+            <label htmlFor={`${id}-dusk`} title={t(lang, "roomLight")} className="rm-set rm-lamp rounded-full shadow-card"><Lightbulb aria-hidden="true" className="size-4" /></label>
             {(scene.sets?.length ?? 0) > 1 && (
-              <ul aria-label={t(lang, "roomSets")} className="m-0 flex min-w-0 flex-1 list-none gap-1 overflow-x-auto p-0 px-2 [scrollbar-width:none]" data-rail>
-                {scene.sets!.map((one) => <li key={one.id} className="flex shrink-0"><a href={link(one.with)} data-ask="still" data-again={`set ${scene.id} ${one.id}`} rel="nofollow" aria-current={room.set === one.id ? "true" : undefined} className="rm-set rounded-full text-[length:var(--text-xs-px)]">{own(one.name, lang)}</a></li>)}
+              <ul aria-label={t(lang, "roomSets")} className="m-0 flex min-w-0 flex-1 list-none gap-1.5 overflow-x-auto p-0 px-2 [scrollbar-width:none]" data-rail>
+                {scene.sets!.map((one) => <li key={one.id} className="flex shrink-0"><a href={link(one.with)} data-ask="still" data-again={`set ${scene.id} ${one.id}`} rel="nofollow" aria-current={room.set === one.id ? "true" : undefined} className="rm-set rounded-full text-[length:var(--text-xs-px)] font-semibold shadow-card">{own(one.name, lang)}</a></li>)}
               </ul>
             )}
           </div>

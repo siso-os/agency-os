@@ -1,5 +1,5 @@
 // origin: a partner's screen, taken over as code and set on the box.
-import { ChevronDown, ChevronRight, MapPin, Store, Truck } from "lucide-react";
+import { ChevronDown, ChevronRight, MapPin } from "lucide-react";
 import type { ReactNode } from "react";
 import { t } from "../../lib/i18n.ts";
 import { giftWords } from "../../gift.ts";
@@ -24,7 +24,7 @@ function PlaceCard({ icon, title, children, first }: { icon: ReactNode; title: s
     </li>
   );
 }
-export function Footer({ shell, slim = false }: { shell: ShellData; slim?: boolean }) {
+export function Footer({ shell, slim = false, noPromises = false }: { shell: ShellData; slim?: boolean; noPromises?: boolean }) {
   const lang = shell.lang, vi = foreign(lang), help = shell.areas.some((one) => one.phone) || shell.chats.length > 0;
   const groups = [{ id: "about", title: t(lang, "footAbout"), links: shell.about }, { id: "policies", title: t(lang, "footPolicies"), links: shell.policy }].filter((g) => g.links.length > 0);
   const place = (p: PlaceInfo) => (
@@ -34,11 +34,13 @@ export function Footer({ shell, slim = false }: { shell: ShellData; slim?: boole
     </>
   );
   const near = shell.areas.filter((a) => a.place), places = near.length + shell.offices.length + (shell.stores.length ? 1 : 0);
+  const showPromises = !slim && !noPromises && shell.promises.length > 0;
+  const brandCols = ({ 3: "lg:grid-cols-3", 4: "lg:grid-cols-4", 5: "lg:grid-cols-5", 6: "lg:grid-cols-6" } as Record<number, string>)[shell.brands.length] ?? "lg:grid-cols-7";
   return (
-    <footer className={cn("relative rounded-t-block bg-foot text-cream lg:rounded-none", slim ? "mt-10" : "mt-20 lg:mt-24")} data-footer-slim={slim || undefined} data-footer>
+    <footer className={cn("relative rounded-t-block bg-foot text-cream lg:rounded-none", slim ? "mt-10" : showPromises ? "mt-20 lg:mt-24" : "mt-10 lg:mt-14")} data-footer-slim={slim || undefined} data-footer>
       <div className="wrap relative">
         {!slim && (<>
-          {shell.promises.length > 0 && (
+          {showPromises && (
             <ul className={cn("m-0 -mt-12 grid list-none grid-cols-2 gap-x-3 gap-y-5 rounded-block bg-card p-4 text-ink shadow-card lg:gap-6 lg:px-8 lg:py-6", ["", "lg:grid-cols-1", "lg:grid-cols-2", "lg:grid-cols-3", "lg:grid-cols-4"][shell.promises.length])} data-promise-card>
               {shell.promises.map((p) => (
                 <li key={p.id} className="flex flex-col items-center gap-2 text-center lg:flex-row lg:items-center lg:gap-4 lg:text-left">
@@ -76,10 +78,10 @@ export function Footer({ shell, slim = false }: { shell: ShellData; slim?: boole
             <section id="places" data-places aria-labelledby="ft-places" className="mt-8 scroll-mt-[calc(var(--hd-h)+16px)]">
               <h2 id="ft-places" className="m-0 mb-3 text-base font-semibold">{t(lang, "placesTitle")}</h2>
               <ul className={`relative -mx-[var(--pad)] flex list-none gap-3 overflow-x-auto scroll-px-[var(--pad)] px-[var(--pad)] pb-1 [scrollbar-width:none] ${RAIL_SNAP} max-lg:mask-r-from-[calc(100%-2rem)] max-lg:after:block max-lg:after:w-8 max-lg:after:shrink-0 max-lg:after:content-[''] lg:mx-0 lg:grid lg:grid-cols-4 lg:gap-4 lg:overflow-visible lg:px-0`} data-rail>
-                {near.map((a) => <PlaceCard key={a.key} first={a.key} title={a.place!.label} icon={<IconTile Icon={Store} />}>{place(a.place!)}</PlaceCard>)}
-                {shell.offices.map((p) => <PlaceCard key={p.id} title={p.label} icon={<IconTile Icon={MapPin} />}>{place(p)}</PlaceCard>)}
+                {near.map((a) => <PlaceCard key={a.key} first={a.key} title={a.place!.label} icon={<IconTile mark="store" />}>{place(a.place!)}</PlaceCard>)}
+                {shell.offices.map((p) => <PlaceCard key={p.id} title={p.label} icon={<IconTile mark="pin" />}>{place(p)}</PlaceCard>)}
                 {shell.stores.length > 0 && (
-                  <PlaceCard title={t(lang, "storesCount", { n: shell.stores.length })} icon={<IconTile Icon={Truck} />}>
+                  <PlaceCard title={t(lang, "storesCount", { n: shell.stores.length })} icon={<IconTile mark="truck" />}>
                     <details className="group/k mt-auto">
                       <summary className={cn(PILL, "cursor-pointer list-none [&::-webkit-details-marker]:hidden")}>{t(lang, "storesSee")}<ChevronDown aria-hidden="true" className="size-4 transition-[transform] group-open/k:rotate-180" /></summary>
                       <ul className="m-0 mt-3 list-none space-y-3 p-0">
@@ -97,7 +99,7 @@ export function Footer({ shell, slim = false }: { shell: ShellData; slim?: boole
           {shell.brands.length > 2 && (
             <section data-brands aria-labelledby="ft-brands" className="mt-8">
               <h2 id="ft-brands" className="m-0 mb-3 text-base font-semibold">{t(lang, "menuBrands")}</h2>
-              <ul className="m-0 grid list-none grid-cols-3 gap-2 p-0 lg:grid-cols-7">
+              <ul className={cn("m-0 grid list-none grid-cols-3 gap-2 p-0", brandCols)}>
                 {shell.brands.map((b) => <li key={b.name}><BrandTile name={b.name} href={searchHref(lang, b.name)} className="h-[44px]" /></li>)}
               </ul>
             </section>

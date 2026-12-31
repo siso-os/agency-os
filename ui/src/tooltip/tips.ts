@@ -70,7 +70,9 @@ function start(): () => void {
   const show = () => {
     if (!at?.isConnected) return leave()
     if (at.getAttribute('aria-expanded') === 'true' || at.closest('[data-tip="off"]')) return
-    const text = plain(at.dataset.tip ?? kept?.title ?? ''), keys = at.dataset.tipKeys ?? at.getAttribute('aria-keyshortcuts') ?? ''
+    const keys = at.dataset.tipKeys ?? at.getAttribute('aria-keyshortcuts') ?? '', said = keysOf(keys).join('')
+    // A title that ends in its keys, "Search (Ctrl K)", loses them here: they stand beside it as keys.
+    const text = plain(at.dataset.tip ?? kept?.title ?? '').replace(/\s*\(([^()]*)\)$/, (whole, inside: string) => (keys && inside.replace(/[\s+]+/g, '') === said ? '' : whole))
     if (!text && !keys) return
     // It would only say again what can be read there.
     if (!keys && text === plain(at.innerText ?? at.textContent ?? '') && !cut(at)) return

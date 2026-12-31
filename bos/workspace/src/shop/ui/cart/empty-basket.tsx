@@ -1,5 +1,5 @@
 // origin: a partner's screen, taken over as code and set on the box.
-import { ArrowRight, ShoppingCart } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import type { ReactNode } from "react";
 import { deliveryLine } from "../../lib/delivery.ts";
 import { t } from "../../lib/i18n.ts";
@@ -11,8 +11,8 @@ export function EmptyBasket({ shell, className = "", children }: { shell: ShellD
   const lang = shell.lang, way = deliveryLine(lang, 0), tiles = launcherTiles(lang);
   return (
     <div className={`grid gap-3 ${className}`} data-empty>
-      <div className="grid justify-items-center gap-3 rounded-card bg-card px-4 py-5 text-center shadow-card lg:py-8">
-        <span aria-hidden="true" className="grid size-[120px] place-items-center rounded-full bg-tint text-brand lg:size-[144px]" data-empty-art><ShoppingCart strokeWidth={1.5} className="size-[56px] lg:size-[64px]" /></span>
+      <div className="grid justify-items-center gap-3 rounded-card bg-card px-4 py-6 text-center shadow-card lg:py-10">
+        <span aria-hidden="true" className="grid size-[132px] place-items-center rounded-full bg-tint lg:size-[156px]" data-empty-art><OwnIcon mark="cart" bare className="size-[92px] lg:size-[112px]" /></span>
         <h1 className="m-0 text-pretty font-display text-xl leading-tight lg:text-3xl" data-focus tabIndex={-1}>{t(lang, "emptyTitle")}</h1>
         <p className="m-0 flex flex-wrap items-center justify-center gap-x-2 text-pretty text-sm text-mute lg:text-base">
           {t(lang, "emptyLine")}

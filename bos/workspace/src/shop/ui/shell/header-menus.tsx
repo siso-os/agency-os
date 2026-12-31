@@ -1,5 +1,5 @@
 // origin: a partner's screen, taken over as code and set on the box.
-import { ChevronDown, ChevronRight, Headset, MapPin, MessageCircle, ReceiptText, ShoppingCart, Truck } from "lucide-react";
+import { ChevronDown, ChevronRight, MapPin, MessageCircle, ReceiptText } from "lucide-react";
 import type { ReactNode } from "react";
 import { basketOf } from "../../lib/cart.ts";
 import { deliveryLine } from "../../lib/delivery.ts";
@@ -9,16 +9,17 @@ import { foreign, href, shop } from "../../lib/now.ts";
 import { productHref, type ShellData } from "../../lib/shell.ts";
 import { Photo } from "../product/photo.tsx";
 import { cn } from "../kit/cn.ts";
+import { OwnIcon, type OwnIconName } from "../kit/own-icon.tsx";
 const POP = "z-50 bg-card text-ink shadow-pop max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:max-h-[85dvh] max-lg:overflow-y-auto max-lg:overscroll-contain max-lg:rounded-t-block max-lg:px-4 max-lg:pb-[calc(16px+env(safe-area-inset-bottom))] max-lg:pt-2 " +
   "lg:absolute lg:top-[calc(100%+10px)] lg:w-[380px] lg:rounded-block lg:p-4 " +
   "transition-[transform,opacity] duration-200 ease-out starting:opacity-0 max-lg:starting:[transform:translateY(24px)] lg:starting:[transform:translateY(-6px)]";
 const BTN = "flex h-[52px] shrink-0 cursor-pointer list-none items-center gap-2 rounded-control bg-paper/15 pl-2 pr-3 text-cream hover:bg-paper/25 [&::-webkit-details-marker]:hidden";
 /** What a phone dials: the figures, and the plus of a country. */
 export const dial = (said: string) => said.replace(/[^\d+]/g, "");
-export function IconTile({ Icon, size = 36 }: { Icon: typeof MapPin; size?: 36 | 40 }) {
+export function IconTile({ Icon, mark, size = 36 }: { Icon?: typeof MapPin; mark?: OwnIconName; size?: 36 | 40 }) {
   return (
     <span aria-hidden="true" className={cn("grid shrink-0 place-items-center rounded-control bg-card", size === 36 ? "size-9" : "size-10")}>
-      <Icon className="size-5 text-brand" />
+      {mark ? <OwnIcon mark={mark} bare className={size === 36 ? "size-7" : "size-8"} /> : Icon ? <Icon className="size-5 text-brand" /> : null}
     </span>
   );
 }
@@ -32,7 +33,7 @@ export function AreaMenu({ data }: { data: ShellData }) {
   return (
     <details className="relative" data-area-menu data-header-sheet data-close-outside>
       <summary className={cn(BTN, "hidden lg:flex")}>
-        <IconTile Icon={MapPin} />
+        <IconTile mark="pin" />
         <span className="flex flex-col leading-tight">
           <span className="text-[length:var(--text-xs-px)] text-cream">{t(lang, "area")}</span>
           <span className="flex items-center gap-1 whitespace-nowrap text-[length:var(--text-sm-px)] font-semibold"><AreaWord data={data} of={(a) => a.name} /><ChevronDown aria-hidden="true" className="size-4" /></span>
@@ -45,7 +46,7 @@ export function AreaMenu({ data }: { data: ShellData }) {
         <p className="m-0 mt-1 text-sm text-mute">{t(lang, "areaNote")}</p>
         {data.areas.map((a) => (
           <label key={a.key} className="mt-3 flex cursor-pointer items-center gap-3 rounded-control bg-well p-3 has-[:checked]:bg-tint has-[:checked]:shadow-[inset_0_0_0_1.5px_var(--color-brand)]">
-            <IconTile Icon={MapPin} size={40} />
+            <IconTile mark="pin" size={40} />
             <span className="min-w-0 flex-1">
               <span className="block text-sm font-semibold">{a.name}</span>
               {a.place && <span className="block text-xs text-mute">{a.place.label}</span>}
@@ -65,7 +66,7 @@ export function HotlineRows({ data, tone = "light" }: { data: ShellData; tone?: 
       {data.areas.filter((a) => a.phone).map((a) => (
         <li key={a.id} data-area-first={a.key}>
           <a href={`tel:${dial(a.phone)}`} className={cn("flex flex-wrap items-center gap-x-3 gap-y-2 rounded-control p-2.5 no-underline", tone === "light" ? "bg-well text-ink" : "border border-paper/20 bg-paper/10 text-cream")}>
-            <IconTile Icon={Headset} size={40} />
+            <IconTile mark="headset" size={40} />
             <span className="min-w-0 flex-1 basis-[8rem]">
               <span className={cn("block text-xs", tone === "light" ? "text-mute" : "text-cream")}>{a.name}</span>
               <span className="block whitespace-nowrap text-base font-bold tabular-nums">{a.phone}</span>
@@ -95,7 +96,7 @@ export function HelpMenu({ data }: { data: ShellData }) {
   return (
     <details className="relative" data-help-menu data-header-sheet data-close-outside>
       <summary className={cn(BTN, "hidden lg:flex")}>
-        <IconTile Icon={Headset} />
+        <IconTile mark="headset" />
         <span className="sr-only xl:hidden">{t(lang, "help")}</span>
         <span className="hidden flex-col leading-tight xl:flex">
           <span className="whitespace-nowrap text-[length:var(--text-xs-px)] text-cream">{t(lang, "help")} {data.hours}</span>
@@ -132,7 +133,7 @@ export function CartLink({ data, always = false }: { data: ShellData; always?: b
   return (
     <a href={data.cartHref} data-cart-link aria-label={cartSays(data)} data-says={t(data.lang, "cartWithCount", { n: "#" })}
       className={cn("relative grid size-[48px] shrink-0 place-items-center rounded-control bg-card no-underline", !always && "lg:hidden")}>
-      <ShoppingCart aria-hidden="true" className="size-[22px] text-brand" strokeWidth={1.7} />
+      <OwnIcon mark="cart" bare className="size-[30px]" />
       <span className="absolute right-0.5 top-0.5"><CountPart /></span>
     </a>
   );
@@ -141,7 +142,7 @@ export function BasketMenu({ data }: { data: ShellData }) {
   return (
     <details className="relative hidden lg:block" data-basket-menu data-close-outside>
       <summary className={BTN} data-cart-link aria-label={cartSays(data)} data-says={t(data.lang, "cartWithCount", { n: "#" })}>
-        <IconTile Icon={ShoppingCart} />
+        <IconTile mark="cart" />
         <span aria-hidden="true" className="hidden whitespace-nowrap text-[length:var(--text-sm-px)] font-semibold xl:inline">{t(data.lang, "cart")}</span>
         <CountPart />
       </summary>
@@ -167,7 +168,7 @@ export function BasketPanel({ data }: { data: ShellData }) {
               </li>
             ))}
           </ul>
-          {way && <p className="m-0 mt-3 flex items-center gap-2 rounded-control bg-tint px-3 py-2 text-xs text-brand-deep"><Truck aria-hidden="true" className="size-5 shrink-0" strokeWidth={1.5} /><span>{[way.line, way.note].filter(Boolean).join(" · ")}</span></p>}
+          {way && <p className="m-0 mt-3 flex items-center gap-2 rounded-control bg-tint px-3 py-2 text-xs text-brand-deep"><OwnIcon mark="truck" bare className="size-6 shrink-0" /><span>{[way.line, way.note].filter(Boolean).join(" · ")}</span></p>}
           <p className="m-0 mt-3 flex items-baseline justify-between gap-3"><span className="text-sm">{t(lang, "subtotal")}</span><strong className="whitespace-nowrap text-xl font-bold tabular-nums">{money(lang, goods)}</strong></p>
           <p className="m-0 mt-3 grid grid-cols-2 gap-2">
             <a href={data.cartHref} className="flex min-h-11 items-center justify-center rounded-control bg-tint text-sm font-semibold text-brand no-underline hover:underline">{t(lang, "viewCart")}</a>

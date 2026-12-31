@@ -1,4 +1,6 @@
 @layer kit {
+  /* Filled, the note is one body of colour and its face is cut out of it. */
+  [data-ask][data-full] > path:first-child { fill: currentColor; } [data-ask][data-full] > :not(:first-child) { stroke: var(--ask-face, var(--sys-surface)); } [data-ask][data-full] > [data-fold] { fill: color-mix(in oklab, currentColor 55%, var(--ask-face, var(--sys-surface))); stroke: none; }
   [data-ask] :is([data-eyes], [data-voice] path) { transform-box: fill-box; transform-origin: center; }
   [data-ask] [data-voice] path:not(:first-child) { transform: scaleY(var(--volume, 0)); }
   @media (prefers-reduced-motion: no-preference) {

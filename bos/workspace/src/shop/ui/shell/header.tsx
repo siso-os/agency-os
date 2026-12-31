@@ -1,8 +1,9 @@
 // origin: a partner's screen, taken over as code and set on the box.
 import { logoTag } from "@siso-blocks/bos";
-import { ChevronDown, MapPin, Phone } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "../kit/cn.ts";
+import { OwnIcon } from "../kit/own-icon.tsx";
 import type { ShellData } from "../../lib/shell.ts";
 import { t } from "../../lib/i18n.ts";
 import { MegaMenu } from "./category-menu.tsx";
@@ -44,7 +45,7 @@ function Ticker({ data }: { data: ShellData }) {
         </div>
         {areas.length > 1 && <a href={data.placesHref ?? "#main"} data-area-toggle className="relative z-[1] -my-2 flex h-[44px] shrink-0 items-center gap-1 font-semibold text-cream no-underline lg:hidden [&>*]:relative">
           <span aria-hidden="true" className="absolute inset-x-0 top-1/2 h-[24px] -translate-y-1/2 rounded-full bg-paper/15" />
-          <span aria-hidden="true" className="ml-0.5 grid size-5 place-items-center rounded-full bg-card"><MapPin className="size-3.5 text-brand" strokeWidth={2} /></span>
+          <span aria-hidden="true" className="ml-0.5 grid size-5 place-items-center rounded-full bg-card"><OwnIcon mark="pin" bare className="size-4" /></span>
           <span className="sr-only">{t(data.lang, "area")}: </span><AreaWord data={data} of={(a) => a.name} /><ChevronDown aria-hidden="true" className="mr-2 size-3.5" />
         </a>}
         <ul className="m-0 hidden shrink-0 list-none items-center gap-5 p-0 lg:flex">
@@ -79,7 +80,7 @@ export function HeaderEnclosed({ data }: { data: ShellData }) {
         <div className="flex">
           {data.areas.filter((a) => a.phone).map((a) => (
             <a key={a.key} data-area-only={a.key} href={`tel:${dial(a.phone)}`} className="flex min-h-[44px] min-w-[44px] items-center gap-2 text-sm font-semibold text-cream no-underline">
-              <Phone aria-hidden="true" className="size-[22px] text-gold" strokeWidth={1.6} />
+              <OwnIcon mark="phone" bare className="size-[26px]" />
               <span className="max-md:sr-only">{t(data.lang, "callUs")} {a.phone}</span>
             </a>
           ))}

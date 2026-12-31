@@ -74,13 +74,13 @@ const openOf = (box: Box, me: Person, { whole }: (typeof ANSWERS)[number], plain
 const I = /(?<![\p{L}\p{N}])(I|my|me|mine|tôi)(?![\p{L}\p{N}])|^toi (da |dang )?(ban|co ca)\b/iu
 const timesOf = (box: Box) => ({ today: dayKey(Date.now()), now: Date.now(), nameOf: (row: string) => rowName(box, row) })
 /** Three things worth asking on this page now, each from its own rows: those of this place first, and nothing that would find nothing. */
-export function offersOn(box: Box, place: string, modules: Module[], about?: About): { id: string; words: string; line?: string }[] {
+export function offersOn(box: Box, place: string, modules: Module[], about?: About): { id: string; place: string; words: string; line?: string }[] {
   const me = box.one('person', box.me), house = box.one('house', 'house'); if (!me || !house) return []
-  const open = ANSWERS.filter((one) => one.offer && modules.some((each) => each.id === one.place)), rank = (one: (typeof ANSWERS)[number]) => { const n = one.at?.indexOf(place) ?? -1; return n < 0 ? 99 : n }, out: { id: string; words: string; line?: string }[] = []
+  const open = ANSWERS.filter((one) => one.offer && modules.some((each) => each.id === one.place)), rank = (one: (typeof ANSWERS)[number]) => { const n = one.at?.indexOf(place) ?? -1; return n < 0 ? 99 : n }, out: ReturnType<typeof offersOn> = []
   for (const one of [...open].sort((a, z) => rank(a) - rank(z))) {
-    if (out.length === 3) break
+    if (out.length === 5) break
     // A page that is still fetching its rows has no question yet, rather than a wrong one.
-    try { box.require(one.kinds); const part = openOf(box, me, one, ''), said = part?.is === 'closed' ? undefined : one.offer!({ box, ...(about ? { about } : {}), words: '', plain: '', lang: house.lang, me, modules, ...timesOf(box) }); if (said) out.push({ id: one.id, ...said, ...(part && said.line ? { line: `${house.lang === 'vi' ? 'Của bạn' : 'Yours'}: ${said.line}` } : {}) }) } catch { /* Not here yet. */ }
+    try { box.require(one.kinds); const part = openOf(box, me, one, ''), said = part?.is === 'closed' ? undefined : one.offer!({ box, ...(about ? { about } : {}), words: '', plain: '', lang: house.lang, me, modules, ...timesOf(box) }); if (said) out.push({ id: one.id, place: one.place, ...said, ...(part && said.line ? { line: `${house.lang === 'vi' ? 'Của bạn' : 'Yours'}: ${said.line}` } : {}) }) } catch { /* Not here yet. */ }
   }
   return out
 }

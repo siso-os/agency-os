@@ -35,6 +35,8 @@ export type CardLook = (typeof CARDS)[number]
 export const HOME = ['top', 'seen', 'banner', 'tiles', 'deals', 'rooms', 'groups', 'brands'] as const
 export type HomePart = (typeof HOME)[number]
 
+/** A photo panel on the first page (a story, collection or reason to buy from this shop). */
+export interface Panel { id: string; title: Said; note?: Said; picture: string; href?: string }
 /** A website the house has already, that stands in front instead of this shop: its first page in each language, and what comes after that for one thing, the
  *  basket and the checkout. What is not said has no button. */
 export interface OwnWeb { at: Said; thing?: string; basket?: string; checkout?: string }
@@ -65,6 +67,7 @@ export interface Shopfront {
   /** The widths its pictures are there in, where their addresses end with one of them (`cup-800.webp`): a small screen then asks for a small one. */ sizes?: number[]
   card?: CardLook; /** So many goods beside each other on a wide screen. */ across?: 3 | 4 | 5 | 6; /** The colour of the bar on top. */ bar?: 'brand' | 'ink' | 'plain'
   home?: { id: HomePart; off?: boolean }[]; scenes?: Scene[]; /** Searches it offers before anybody types. */ popular?: string[]
+  /** Photo panels on the first page, shown only when the house adds them. */ panels?: Panel[]
   /** One maker's own front instead of the big one: its first page and the page of each thing (`brand/`). */
   brand?: { on: boolean; front: Front }
 }

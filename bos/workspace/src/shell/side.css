@@ -31,7 +31,7 @@
   .ws-side-guide-notes { display: grid; gap: 10px; padding-block-start: 14px; border-block-start: 1px solid var(--sys-line); color: var(--sys-ink-muted); font-size: var(--sys-text-sm); line-height: 1.5; }
   .ws-side-guide-notes > p { margin: 0; }
   .ws-side-guide-notes b { color: var(--sys-ink); font-weight: var(--sys-weight-strong); }
-  @container bos-notch (max-width: 1000px) { .ws-side-do > span { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); } }
+  @container bos-notch (max-width: 1000px) { .ws-side-end > .ws-ask { padding-inline: 6px; } :is(.ws-side-do, .ws-side-end > .ws-ask) > span { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); } }
 }
 @layer overrides {
   .ws-side .ws-side-bar { border-color: var(--sys-line); } .ws-side-brand .ws-glyph { color: inherit; }

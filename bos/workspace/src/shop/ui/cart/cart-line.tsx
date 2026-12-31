@@ -26,7 +26,7 @@ export function CartLine({ lang, line, action }: { lang: Lang; line: BasketLine;
         <a className={`${WELL} lg:size-[72px] xl:size-[96px]`} href={href} tabIndex={-1} aria-hidden="true"><Photo of={p} photo={p.photos[Math.max(0, v.photoAt)]} sizes="96px" alt="" /></a>
         <a className="min-w-0 text-ink no-underline hover:[&>span:first-child]:underline" href={href}>
           <span className="block text-pretty font-semibold leading-snug [overflow-wrap:anywhere]" lang={said}>{p.name}</span>
-          {(v.label || v.code) && <span className="mt-1 block text-sm text-mute">{v.label && <span lang={said}>{v.label}</span>}{v.label && v.code ? " · " : ""}{v.code && <span className="[overflow-wrap:anywhere]">{t(lang, "codeShort")}&nbsp;{v.code}</span>}</span>}
+          {(v.label || v.code) && <span className="mt-1 flex flex-wrap items-baseline gap-x-2 text-sm text-mute">{v.label && <span lang={said}>{v.label}</span>}{v.code && <span className="[overflow-wrap:anywhere]">{t(lang, "codeShort")}&nbsp;{v.code}</span>}</span>}
           {wrong ? <span className="mt-1 block text-xs font-semibold text-sale">{wrong}</span> : v.state === "order" && <span className="mt-1 block text-xs font-semibold text-wait">{stateText(lang, "order")}</span>}
         </a>
         <button {...act("drop", id)} className={REMOVE} aria-label={t(lang, "without", { name })}><Cross /></button>

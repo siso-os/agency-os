@@ -131,7 +131,7 @@ function Page({ places, current, phone, foot, end, ask, onWrong, onFind, alone, 
           </> : <>
             <button type="button" className="ws-side-do" title={t.help} aria-expanded={guideOpen} onClick={() => setGuideOpen((open) => !open)}><CircleHelp aria-hidden="true" /><span>{t.help}</span></button>
             <button type="button" className="ws-side-do" title={t.wrong} onClick={onWrong}><MessageSquareWarning aria-hidden="true" /><span>{t.wrong}</span></button>
-            <button type="button" className="ws-side-do" title={t.ask} aria-expanded={ask.open} onClick={ask.onToggle}><AskSign reply={ask.reply} /><span>{t.ask}</span></button></>}
+            <button type="button" className="ws-ask" title={t.ask} aria-expanded={ask.open} onClick={ask.onToggle}><AskSign full reply={ask.reply} /><span>{t.ask}</span></button></>}
           {end}
         </div>
       </header>}

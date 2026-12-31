@@ -10,7 +10,7 @@ export function PriceSection({ view, chosen }: { view: BuyView; chosen: string |
   const saved = price !== null && list !== null && list > price ? list - price : 0;
   return (
     <div className="px-4 md:px-5" data-section="price">
-      <div className="grid min-h-24 content-center gap-1.5 rounded-card bg-tint px-4 py-3" data-price-box data-part="price" aria-live="polite">
+      <div className="grid min-h-24 content-center gap-1.5 rounded-card border border-tint-line bg-tint px-4 py-3.5" data-price-box data-part="price" aria-live="polite">
         <Price lang={view.lang} price={price} was={list} size="page" />
         {saved > 0 && (
           <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-mute" data-saved>

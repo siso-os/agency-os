@@ -1,5 +1,4 @@
 // origin: a partner's screen, taken over as code and set on the box.
-import { MessageCircle, Phone } from "lucide-react";
 import { t } from "../../lib/i18n.ts";
 import type { AreaInfo, ShellData } from "../../lib/shell.ts";
 import { OwnIcon } from "../kit/own-icon.tsx";
@@ -39,8 +38,8 @@ export function ShowroomCard({ shell }: { shell: ShellData }) {
           <p className="m-0 text-pretty text-sm text-mute">{a.place.address}</p>
           <div className="flex flex-wrap gap-2 [&>a]:flex-1 [&>a]:whitespace-nowrap">
             <a className={BTN} href={a.place.map} rel="noopener"><OwnIcon mark="pin" bare className="size-5" />{t(lang, "directions")}</a>
-            {a.phone && <a className={BTN} href={`tel:${dial(a.phone)}`} aria-label={`${t(lang, "callUs")} ${a.phone}`}><Phone aria-hidden="true" className="size-4" />{t(lang, "callUs")}</a>}
-            {chat && <a className={BTN} href={chat.href} rel="noopener"><MessageCircle aria-hidden="true" className="size-4" />{chat.name}</a>}
+            {a.phone && <a className={BTN} href={`tel:${dial(a.phone)}`} aria-label={`${t(lang, "callUs")} ${a.phone}`}><OwnIcon mark="phone" bare className="size-5" />{t(lang, "callUs")}</a>}
+            {chat && <a className={BTN} href={chat.href} rel="noopener"><OwnIcon mark="chat" bare className="size-5" />{chat.name}</a>}
           </div>
         </div>
       ))}

@@ -89,6 +89,7 @@ describe('a seller, who sees their own orders', () => {
     const box = as('sales'), currency = ownMoney(box), sold = takingsOf(whole.all('order').filter((one) => sellerOf(one) === NAME), currency, Date.now(), 'month').sold, said = (await ask(box, 'How much did I sell this month?')).say
     expect(said).toMatch(sold.many ? /^You sold for / : /^Nothing is down as sold by you /); if (sold.many) expect(said).toContain(sum(sold.cents, currency))
   })
+  it('every question offered first carries a page they can open, which its picture stands for', () => { const box = as('sales'), me = box.one('person', box.me)!, modules = openTo(pagesOf(box, me), modulesFor('en')), all = offersOn(box, 'home', modules); expect(all.length).toBeGreaterThan(0); expect(all.length).toBeLessThanOrEqual(5); for (const one of all) expect(modules.map((each) => each.id)).toContain(one.place) })
   it('what is offered on a page is called theirs', () => { const box = as('sales'), me = box.one('person', box.me)!; for (const one of offersOn(box, 'home', openTo(pagesOf(box, me), modulesFor('en')))) if (one.line && one.id !== 'needs') expect(one.line).toMatch(/^Yours: /) })
 })
 

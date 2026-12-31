@@ -1,14 +1,14 @@
 // origin: a partner's screen, taken over as code and set on the box.
-import { Truck } from "lucide-react";
 import { askHref, shop } from "../../../lib/now.ts";
 import { t } from "../../../lib/i18n.ts";
+import { OwnIcon } from "../../kit/own-icon.tsx";
 import { chosenVariant, type BuyView } from "../product-data.ts";
 function Arrives({ view }: { view: BuyView }) {
   const { arrives: a, lang } = view;
   if (!a) return null;
   return (
     <p className="-mt-2 m-0 flex items-center gap-2.5 px-4 text-sm leading-snug md:px-5" data-section="stock">
-      <Truck aria-hidden="true" className="size-5 flex-none text-brand" />
+      <OwnIcon mark="truck" bare className="size-8 flex-none" />
       <span className="grid">
         <span className="font-semibold">{t(lang, "arrives", { days: a.days })}</span>
         <span className="text-xs text-mute">{t(lang, a.tomorrow ? "confirmedNext" : "confirmedToday")}</span>

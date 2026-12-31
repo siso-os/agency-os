@@ -26,7 +26,7 @@ export function Gallery({ lang, id, name, photos, order }: Props) {
         <ul data-gallery aria-label={t(lang, "photos")}
           className="m-0 grid list-none snap-x snap-mandatory auto-cols-[100%] grid-flow-col overflow-x-auto rounded-control p-0 [scrollbar-width:none]">
           {order.map((i, n) => (
-            <li key={i} id={`photo-${i + 1}`} className="aspect-[4/3] snap-center overflow-hidden min-[900px]:aspect-[7/6]" data-i={i}>
+            <li key={i} id={`photo-${i + 1}`} className="aspect-[4/3] max-h-[280px] snap-center overflow-hidden min-[900px]:aspect-[7/6] min-[900px]:max-h-none" data-i={i}>
               <a href={srcOf(photos[i])} data-closeup className="block size-full cursor-zoom-in">
                 <Photo photo={photos[i]} sizes="(min-width: 1024px) 560px, 100vw" alt={t(lang, "photoOf", { n: i + 1, name })} eager={n === 0} className="p-[6%]" />
               </a>

@@ -1,8 +1,8 @@
 // origin: a partner's screen, taken over as code and set on the box.
-import { MessageCircle, Phone } from "lucide-react";
 import { money, t } from "../../../lib/i18n.ts";
 import { foreign } from "../../../lib/now.ts";
 import { cn } from "../../kit/cn.ts";
+import { OwnIcon } from "../../kit/own-icon.tsx";
 import { Photo } from "../../product/photo.tsx";
 import { dial } from "../../shell/header-menus.tsx";
 import { chosenVariant, type BuyView } from "../product-data.ts";
@@ -25,11 +25,11 @@ export function StickyBuy({ view, chosen }: { view: BuyView; chosen: string | nu
           <BarThing view={view} chosen={chosen} />
           <div className={cn("grid w-full gap-1 min-[900px]:flex min-[900px]:w-auto min-[900px]:gap-3", cols)}>
             {phones.map((one) => <a key={one.id} href={`tel:${dial(one.phone)}`} data-area-only={phones.length > 1 ? one.key : undefined} className={SIDE} aria-label={`${t(lang, "callUs")} ${one.phone}`}>
-              <span aria-hidden="true" className="grid size-6 place-items-center rounded-full bg-brand text-on-brand"><Phone className="size-3.5" /></span>
+              <OwnIcon mark="phone" bare className="size-7" />
               <span aria-hidden="true">{t(lang, "callUs")}</span>
             </a>)}
             {chat && <a href={chat.href} target="_blank" rel="noopener noreferrer" className={SIDE} aria-label={chat.name}>
-              <span aria-hidden="true" className="grid size-6 place-items-center rounded-full bg-brand text-on-brand"><MessageCircle className="size-3.5" /></span>
+              <OwnIcon mark="chat" bare className="size-7" />
               <span aria-hidden="true" className="max-w-full truncate">{t(lang, "chat")}</span>
             </a>}
             <button type="submit" form={BUY_FORM_ID} className={cn(ADD_CLASS, "group/add min-w-0 px-1.5 text-balance max-[389px]:text-sm min-[900px]:shrink-0 min-[900px]:px-5")} data-add-button><AddLabel lang={lang} icon="max-[899px]:hidden" /></button>

@@ -9,17 +9,18 @@ import { CategoryTiles, launcherTiles } from "../cart/category-tiles.tsx";
 import { AddedMoment } from "../cart/added-moment.tsx";
 import { HomeMenu } from "../shell/category-menu.tsx";
 import { cn } from "../kit/cn.ts";
-import { brandTiles, dealsView, featuredProducts, heroOf, pairsView, partsOf, scenesOf, seenCards, type RoomAsk } from "./home-data.ts";
+import { brandTiles, dealsView, featuredProducts, heroOf, pairsView, panelsOf, partsOf, scenesOf, seenCards, type RoomAsk } from "./home-data.ts";
 import { Room } from "./room.tsx";
-import { Brands, DealBanner, Deals, Featured, Hero, Pair, Seen } from "./sections.tsx";
+import { Brands, DealBanner, Deals, Featured, Hero, Pair, Panels, Promises, Seen } from "./sections.tsx";
 const BESIDE = 6;
 export function HomePage({ shell, ask }: { shell: ShellData; ask: RoomAsk }) {
   const { lang } = shell, parts = partsOf(), scenes = scenesOf().filter((one) => roomOf(shop().goods, one)), [first, ...rest] = scenes, deals = dealsView(lang), pairs = pairsView(lang), rooms = parts.includes("top") ? rest : scenes;
-  const hero = heroOf(lang), hasHeroArt = !!(hero.cover || hero.thing), hasMenu = shell.menu.length > 1;
+  const hero = heroOf(lang), hasHeroArt = !!(hero.cover || hero.thing), hasMenu = shell.menu.length > 1, panels = panelsOf(lang);
   const hasBands = !!(deals && deals.tabs.length > 0) || rooms.length > 0 || pairs.length > 0;
   // Without a picture the words on top are short: beside the shelves there is room for goods, so something to buy is seen at once.
   const beside = parts.includes("top") && !first && !hasHeroArt && hasMenu, featured = !hasBands ? featuredProducts(lang, hasMenu ? 8 : 10) : beside ? featuredProducts(lang, 4) : [];
   const showDeskInline = parts.includes("top") && !first && !hasHeroArt && featured.length > 0;
+  const showPromises = parts.includes("top") && shell.promises.length > 0;
   const draw: Record<HomePart, () => React.ReactNode> = {
     top: () => (
       <section aria-label={first ? own(first.title, lang) : shopName()} className={cn("wrap pt-3 lg:grid lg:gap-4 lg:pt-4", first || hasHeroArt ? "lg:items-stretch" : "sh-top-plain", hasMenu && "lg:grid-cols-[232px_minmax(0,1fr)]")} data-section="top">
@@ -28,7 +29,7 @@ export function HomePage({ shell, ask }: { shell: ShellData; ask: RoomAsk }) {
           {first ? <><h1 className="sr-only">{hero.title}</h1><Room lang={lang} scene={first} ask={ask} /></> : <Hero lang={lang} hero={hero} />}
           {showDeskInline && (
             <>
-              {hasMenu && <CategoryTiles lang={lang} label={t(lang, "byGroup")} tiles={launcherTiles(lang)} className="sh-cats-no-desk" section="tiles" hideOnDesk />}
+              {hasMenu && <CategoryTiles lang={lang} label={t(lang, "byGroup")} tiles={launcherTiles(lang)} className="min-w-0" section="tiles" />}
               <Featured lang={lang} products={featured} allHref={shell.allHref} wide={!hasMenu} />
             </>
           )}
@@ -37,7 +38,12 @@ export function HomePage({ shell, ask }: { shell: ShellData; ask: RoomAsk }) {
     ),
     seen: () => <Seen lang={lang} cards={seenCards(lang)} />,
     banner: () => deals && deals.count > 1 && <DealBanner lang={lang} deals={deals} />,
-    tiles: () => hasMenu && !showDeskInline && <CategoryTiles lang={lang} label={t(lang, "byGroup")} tiles={launcherTiles(lang)} className="wrap mt-4 sh-cats-no-desk" section="tiles" hideOnDesk />,
+    tiles: () => hasMenu && !showDeskInline && (
+      <>
+        <CategoryTiles lang={lang} label={t(lang, "byGroup")} tiles={launcherTiles(lang)} className="wrap mt-(--section) lg:mt-(--section-lg)" section="tiles" />
+        {showPromises && <Promises lang={lang} items={shell.promises} />}
+      </>
+    ),
     deals: () => deals && deals.tabs.length > 0 && <Deals lang={lang} deals={deals} />,
     rooms: () => rooms.map((one: Scene) => <div key={one.id} className="wrap mt-(--section) lg:mt-(--section-lg)" data-section="rooms"><Room lang={lang} scene={one} ask={ask} /></div>),
     groups: () => pairs.length > 0
@@ -45,12 +51,18 @@ export function HomePage({ shell, ask }: { shell: ShellData; ask: RoomAsk }) {
       : !showDeskInline && featured.length > 0
         ? <div className="wrap mt-4" data-section="featured"><Featured lang={lang} products={featured} allHref={shell.allHref} wide /></div>
         : null,
-    brands: () => <Brands lang={lang} brands={brandTiles(lang)} shell={shell} />,
+    brands: () => (
+      <>
+        <Brands lang={lang} brands={brandTiles(lang)} shell={shell} />
+        <Panels lang={lang} items={panels} />
+      </>
+    ),
   };
   return (
     <div className="pb-(--section) lg:pb-(--section-lg)" data-home>
       {!parts.includes("top") && <h1 className="sr-only">{hero.title}</h1>}
       {parts.map((one) => <Fragment key={one}>{draw[one]()}</Fragment>)}
+      {showPromises && (!parts.includes("tiles") || showDeskInline || !hasMenu) && <Promises lang={lang} items={shell.promises} />}
       <AddedMoment lang={lang} added={null} />
     </div>
   );

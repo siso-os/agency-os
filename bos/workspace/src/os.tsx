@@ -259,7 +259,7 @@ function Shell({ pressed, stands: standsAt, outlined, modules, ownIds = OWN, as,
       phone={{ ...said.phone, drawn: horizon, heading, head: low ? <div className="ws-horizon-tools">{said.phone.head}<a href={to('settings')}><Settings />{t.settings}</a></div> : said.phone.head }}
       panels={phone ? [{ id: 'helper', label: t.helper, icon: <AskSign reply={reply} />, open: beside === 'helper', onToggle: turnAsk }] : undefined}
       end={<div className="ws-end">{now}
-        {phone ? null : <button ref={askAt} type="button" className="ws-bell ws-ask" aria-expanded={beside === 'helper'} aria-keyshortcuts="Meta+J Control+J" title={`${t.helper} (${keyed('J')})`} onClick={turnAsk}><AskSign reply={reply} />{t.helper}</button>}
+        {phone ? null : <button ref={askAt} type="button" className="ws-ask" aria-expanded={beside === 'helper'} aria-keyshortcuts="Meta+J Control+J" title={`${t.helper} (${keyed('J')})`} onClick={turnAsk}><AskSign full reply={reply} />{t.helper}</button>}
         <button type="button" className="ws-bell" aria-label={t.search} aria-keyshortcuts="Meta+K Control+K" title={`${t.search} (${keyed('K')})`} onClick={() => setFinding(true)}><Search aria-hidden="true" /></button>
         <News needs={waits.needs} />
         <Suspense fallback={<button type="button" className="bos bos-me-open" data-person="" aria-busy="true" aria-label={me.name}><span className="bos-me-face"><Face name={me.name} src={me.photo} size={36} /></span></button>}><Me {...account} /></Suspense>

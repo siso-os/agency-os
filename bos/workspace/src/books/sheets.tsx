@@ -14,7 +14,7 @@ import { daySays, fill, periodSays, useSum, useT } from '../profit/say.ts'
 import { usePeriod } from '../profit/use.ts'
 import type { Entry } from './journal.ts'
 import { useB } from './say.ts'
-import { flowOf, sheetOf } from './sheet.ts'
+import { blindIn, flowOf, sheetOf } from './sheet.ts'
 import { flowParts, haveOf, type Page, type Told } from './told.ts'
 import { useBooksClosed, useEntries } from './use.ts'
 import { Views } from './views.tsx'
@@ -33,7 +33,7 @@ const Line = ({ one }: { one: Told }) => <Row name={one.name} all={one.all} {...
 const None = ({ start, book }: { start: string; book: boolean }) => { const b = useB(); return book ? <Nothing under scene="reading-room" title={fill(b.nothingYet, { d: daySays(start, true) })} line={b.nothingYetWhy} /> : <Nothing under scene="road-map" title={b.noOpen} line={b.noOpenWhy}><a href={to('cash')}>{b.open}</a></Nothing> }
 
 export function Have() {
-  const t = useT(), b = useB(), closed = useBooksClosed(), sum = useSum(), box = useBox(), { when, all, book, spans, start } = useSpans(), sheets = useMemo(() => spans.map((span) => (span ? sheetOf(box, all as Entry[], span.until) : null)), [box, all, spans.map((one) => one?.until).join()]), [now, was] = sheets, day = spans[0]?.until ?? when.one.until
+  const t = useT(), b = useB(), closed = useBooksClosed(), sum = useSum(), box = useBox(), { when, all, book, spans, start } = useSpans(), sheets = useMemo(() => { const unknown = blindIn(box); return spans.map((span) => (span ? sheetOf(box, all as Entry[], span.until, unknown) : null)) }, [box, all, spans.map((one) => one?.until).join()]), [now, was] = sheets, day = spans[0]?.until ?? when.one.until
   const parts = haveOf(b, sheets), heads = [daySays(day), ...headsOf(t, when)], given = useGiven({ title: b.haveTitle, says: daySays(day, true), heads: spans.map((one) => (one ? daySays(one.until, true) : '')), parts })
   if (closed) return <><Pick when={when}><Views at="have" /></Pick><ClosedTop says={b.yours} of={closed} /></>
   return <>
@@ -46,7 +46,7 @@ export function Have() {
   </>
 }
 export function FlowPage() {
-  const t = useT(), b = useB(), box = useBox(), { when, all, book, spans, start } = useSpans(), flows = useMemo(() => spans.map((span) => (span ? flowOf(box, all as Entry[], span) : null)), [box, all, spans.map((one) => (one ? one.from + one.until : '')).join()]), [now, was] = flows
+  const t = useT(), b = useB(), box = useBox(), { when, all, book, spans, start } = useSpans(), flows = useMemo(() => { const unknown = blindIn(box); return spans.map((span) => (span ? flowOf(box, all as Entry[], span, unknown) : null)) }, [box, all, spans.map((one) => (one ? one.from + one.until : '')).join()]), [now, was] = flows
   const parts = flowParts(b, flows), [flow, why] = parts, given = useGiven({ title: b.flow, says: periodSays(when.one), heads: [periodSays(when.one), ...headsOf(t, when)], parts, note: b.flowNote })
   return <>
     <Pick when={when}><Views at="flow" />{now && book ? given : null}</Pick>

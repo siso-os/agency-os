@@ -156,6 +156,11 @@ describe('tips', () => {
     }
   })
   it('writes keys as the machine has them', () => { expect(keysOf('Mod+K', true)).toEqual(['⌘', 'K']); expect(keysOf('Mod+Shift+k', false)).toEqual(['Ctrl', 'Shift', 'K']) })
+  it('says the keys once, also where the title ends in them', () => {
+    vi.useFakeTimers(); const stop = watchTips(); host.innerHTML = '<button aria-keyshortcuts="Control+K" title="Search (Ctrl K)"><svg></svg></button><button aria-keyshortcuts="E" title="Read (3 new)"><svg></svg></button>'
+    const [search, read] = host.querySelectorAll('button'), tip = () => [...document.querySelector('.kit-tip[data-on]')!.childNodes].map((one) => one.textContent), over = (on: Element) => { on.dispatchEvent(new MouseEvent('pointerover', { bubbles: true })); vi.advanceTimersByTime(500) }
+    over(search!); expect(tip()).toEqual(['Search', 'CtrlK']); over(read!); expect(tip()).toEqual(['Read (3 new)', 'E']); stop()
+  })
   it('waits, then follows at once, and gives the page its title back', async () => {
     vi.useFakeTimers(); const stop = watchTips(); host.innerHTML = '<button title="Bold"><svg></svg></button><button title="Italic"><svg></svg></button><button title="Send">Send</button>'
     const buttons = host.querySelectorAll('button'), bold = buttons[0]!, italic = buttons[1]!, send = buttons[2]!, over = (on: Element) => on.dispatchEvent(new MouseEvent('pointerover', { bubbles: true })), tip = () => document.querySelector('.kit-tip[data-on]')?.textContent

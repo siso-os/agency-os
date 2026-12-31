@@ -2,7 +2,7 @@
 import { ChevronRight } from "lucide-react";
 import { t } from "../../lib/i18n.ts";
 import { foreign, type Lang } from "../../lib/now.ts";
-import type { CardProduct, ShellData } from "../../lib/shell.ts";
+import type { CardProduct, PromiseCard, ShellData } from "../../lib/shell.ts";
 import { GRID_GAP, RAIL_SNAP } from "../cards/card-look.ts";
 import { ProductCard } from "../cards/product-card.tsx";
 import { cn } from "../kit/cn.ts";
@@ -15,9 +15,11 @@ import { Photo } from "../product/photo.tsx";
 import { ArrowRow } from "../shell/arrow-row.tsx";
 import { BrandTile } from "../shell/brand-tile.tsx";
 import { srcOf } from "../../lib/images.ts";
-import type { brandTiles, dealsView, heroOf, PairTab } from "./home-data.ts";
-const PANEL = "rounded-block bg-card p-3 lg:p-6", GO = "inline-flex min-h-9 items-center gap-1 rounded-full bg-card px-4 text-[length:var(--text-sm-px)] font-semibold text-brand";
+import type { brandTiles, dealsView, heroOf, PairTab, panelsOf } from "./home-data.ts";
+const PANEL = "rounded-block bg-card p-3 shadow-card lg:p-6", GO = "inline-flex min-h-9 items-center gap-1 rounded-full bg-card px-4 text-[length:var(--text-sm-px)] font-semibold text-brand transition-transform duration-150 [@media(hover:hover)]:hover:translate-x-0.5";
 const ROW = `relative -mx-4 flex list-none gap-2 overflow-x-auto scroll-px-4 px-4 pb-1 [scrollbar-width:none] ${RAIL_SNAP} max-lg:mask-r-from-[calc(100%-2rem)] max-lg:after:block max-lg:after:w-8 max-lg:after:shrink-0 max-lg:after:content-[''] lg:mx-0 lg:px-0`;
+const BRAND_COLS: Record<number, string> = { 3: "lg:grid-cols-3", 4: "lg:grid-cols-4", 5: "lg:grid-cols-5", 6: "lg:grid-cols-6" };
+const PROMISE_COLS = ["", "lg:grid-cols-1", "lg:grid-cols-2", "lg:grid-cols-3", "lg:grid-cols-4"];
 type Deals_ = NonNullable<ReturnType<typeof dealsView>>;
 
 /** On top when no room is shown: the shop's own words, and its picture. */
@@ -41,8 +43,8 @@ export function Hero({ lang, hero }: { lang: Lang; hero: ReturnType<typeof heroO
     );
   }
   return (
-    <div className="relative grid min-h-[220px] grid-cols-[minmax(0,1fr)_42%] items-center overflow-hidden rounded-block bg-tint text-ink lg:h-full lg:min-h-[340px]">
-      <div className="flex flex-col items-start gap-2 p-5 lg:p-8">
+    <div className="relative grid min-h-[220px] grid-cols-[minmax(0,1fr)_42%] items-center overflow-hidden rounded-block bg-tint text-ink shadow-card lg:h-full lg:min-h-[340px]">
+      <div className="relative z-10 flex flex-col items-start gap-2 p-5 lg:p-8">
         <h1 className="m-0 font-display text-xl leading-tight lg:text-3xl">{hero.title}</h1>
         {hero.line && <p className="m-0 max-w-[46ch] text-sm text-mute lg:text-base">{hero.line}</p>}
         <a href={hero.all} className="mt-2 inline-flex min-h-11 shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-brand px-5 text-[length:var(--text-sm-px)] font-semibold text-on-brand no-underline transition-colors duration-150 hover:bg-brand-deep">{t(lang, "allProducts")}<ChevronRight aria-hidden="true" className="size-4 shrink-0" /></a>
@@ -70,11 +72,29 @@ export function Featured({ lang, products, allHref, wide }: { lang: Lang; produc
     </section>
   );
 }
+export function Promises({ lang, items }: { lang: Lang; items: PromiseCard[] }) {
+  if (!items.length) return null;
+  return (
+    <section aria-label={t(lang, "promises")} className="wrap mt-(--section) lg:mt-(--section-lg)" data-section="promises">
+      <ul className={cn("m-0 grid list-none grid-cols-2 gap-3 rounded-block bg-card p-3.5 text-ink shadow-card lg:gap-6 lg:px-6 lg:py-4", PROMISE_COLS[Math.min(4, items.length)])}>
+        {items.map((p) => (
+          <li key={p.id} className="flex flex-col items-center gap-2 text-center lg:flex-row lg:items-center lg:gap-3.5 lg:text-left">
+            <OwnIcon mark={p.mark} className="size-12 shrink-0" />
+            <span className="min-w-0 [overflow-wrap:anywhere]">
+              <strong className="block text-sm font-semibold leading-snug text-ink">{p.title}</strong>
+              {p.note && <span className="mt-0.5 block text-xs leading-normal text-mute">{p.note}</span>}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 export function Seen({ lang, cards }: { lang: Lang; cards: CardProduct[] }) {
   if (!cards.length) return null;
   return (
     <section aria-labelledby="seen-title" className="wrap mt-(--section) lg:mt-(--section-lg)" data-section="seen">
-      <h2 id="seen-title" className="m-0 text-base font-semibold text-ink lg:text-xl">{t(lang, "goOn")}</h2>
+      <h2 id="seen-title" className="m-0 font-display text-base font-semibold text-ink lg:text-xl">{t(lang, "goOn")}</h2>
       <ul data-rail className={`relative -mx-[var(--pad)] mb-0 mt-3 flex list-none overflow-x-auto scroll-px-[var(--pad)] px-[var(--pad)] pb-1 [scrollbar-width:none] max-lg:mask-r-from-[calc(100%-2rem)] lg:mx-0 lg:scroll-px-0 lg:px-0 ${GRID_GAP} ${RAIL_SNAP}`}>
         {cards.map((one) => <li key={one.id} className="w-[46%] min-w-[11rem] shrink-0 md:w-[13rem] xl:w-[calc((100%-5*var(--grid-gap-lg))/6)]"><ProductCard lang={lang} product={one} variant="framed" /></li>)}
       </ul>
@@ -84,15 +104,24 @@ export function Seen({ lang, cards }: { lang: Lang; cards: CardProduct[] }) {
 export function DealBanner({ lang, deals }: { lang: Lang; deals: Deals_ }) {
   return (
     <section aria-label={t(lang, "onSaleN", { n: deals.count })} className="wrap mt-(--section) lg:mt-(--section-lg)" data-section="banner">
-      <a href={deals.all} className="relative block overflow-hidden rounded-block bg-brand-deep text-on-brand no-underline">
+      <a href={deals.all} className="group/ban relative block overflow-hidden rounded-block bg-brand-deep text-on-brand shadow-card no-underline">
+        <svg className="pointer-events-none absolute inset-y-0 right-0 h-full w-[58%]" viewBox="0 0 420 140" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+          <circle cx="350" cy="70" r="118" fill="var(--sys-surface)" fillOpacity="0.06" />
+          <circle cx="350" cy="70" r="78" fill="var(--sys-surface)" fillOpacity="0.07" />
+          <path d="M120 140C190 95 260 112 318 40S392 14 420 20V140H120Z" fill="var(--sys-action)" fillOpacity="0.28" />
+        </svg>
         <span className="relative flex items-center gap-3 pr-4 lg:gap-6 lg:pr-8">
-          <span className="flex min-h-[104px] min-w-0 flex-1 flex-col items-start justify-center gap-1 py-4 pl-4 lg:min-h-[128px] lg:pl-8">
-            <span className="text-[length:var(--text-sm-px)] font-semibold lg:text-[length:var(--text-base-px)]">{t(lang, "onSaleN", { n: deals.count })}</span>
-            <span className="text-xl font-bold leading-tight lg:text-3xl">{t(lang, "upTo", { n: deals.most })}</span>
-            <span className={cn(GO, "mt-1")}>{t(lang, "seeNow")}<ChevronRight aria-hidden="true" className="size-4" /></span>
+          <span className="flex min-h-[108px] min-w-0 flex-1 flex-col items-start justify-center gap-1 py-4 pl-5 lg:min-h-[136px] lg:pl-8">
+            <span className="text-[length:var(--text-sm-px)] font-semibold text-cream lg:text-[length:var(--text-base-px)]">{t(lang, "onSaleN", { n: deals.count })}</span>
+            <span className="font-display text-xl font-bold leading-tight text-on-brand lg:text-3xl">{t(lang, "upTo", { n: deals.most })}</span>
+            <span className={cn(GO, "mt-1.5")}>{t(lang, "seeNow")}<ChevronRight aria-hidden="true" className="size-4" /></span>
           </span>
-          <span className="flex shrink-0 gap-1.5 max-md:[&>*:nth-child(n+3)]:hidden md:gap-3">
-            {deals.photos.map((one) => <span key={one} className="size-14 overflow-hidden rounded-control bg-card p-1.5 md:size-24 md:p-2"><Photo photo={one} sizes="96px" alt="" /></span>)}
+          <span className="flex shrink-0 items-center gap-1.5 max-md:[&>*:nth-child(n+3)]:hidden md:gap-3">
+            {deals.photos.map((one, idx) => (
+              <span key={one} className={cn("grid size-14 place-items-center overflow-hidden rounded-card bg-card p-1.5 shadow-pop transition-transform duration-200 md:size-24 md:p-2", idx % 2 === 1 && "md:-translate-y-1 [@media(hover:hover)]:group-hover/ban:translate-y-0")}>
+                <Photo photo={one} sizes="96px" alt="" eager />
+              </span>
+            ))}
           </span>
         </span>
       </a>
@@ -102,14 +131,14 @@ export function DealBanner({ lang, deals }: { lang: Lang; deals: Deals_ }) {
 export function Deals({ lang, deals }: { lang: Lang; deals: Deals_ }) {
   const { tabs } = deals, vi = foreign(lang);
   return (
-    <section id="deals" aria-label={t(lang, "todayDeals")} className="wrap mt-4 scroll-mt-[calc(var(--hd-h)+12px)] lg:mt-6" data-section="deals">
+    <section id="deals" aria-label={t(lang, "todayDeals")} className="wrap mt-(--section) scroll-mt-[calc(var(--hd-h)+12px)] lg:mt-(--section-lg)" data-section="deals">
       <div className="overflow-hidden rounded-block border border-tint-line bg-tint" data-tabs>
         {tabs.map((one, i) => <input key={one.key} type="radio" name="deals" id={`deals-${one.key}`} defaultChecked={i === 0} className="sr-only" aria-label={one.label} />)}
         <ul className="m-0 flex list-none overflow-x-auto p-0 [scrollbar-width:none] max-lg:mask-r-from-[calc(100%-2rem)] max-lg:after:block max-lg:after:w-8 max-lg:after:shrink-0 max-lg:after:content-['']" data-tab-list>
           {tabs.map((one, i) => (
             <li key={one.key} className="shrink-0 lg:min-w-0 lg:flex-1">
-              <label htmlFor={`deals-${one.key}`} className="flex min-h-12 cursor-pointer items-center justify-center gap-2 whitespace-nowrap px-3 text-sm font-semibold text-mute lg:px-4 lg:text-base">
-                {i === 0 && <OwnIcon mark="gift" bare className="size-6" />}{one.label}
+              <label htmlFor={`deals-${one.key}`} className="flex min-h-12 cursor-pointer items-center justify-center gap-2 whitespace-nowrap px-3 text-sm font-semibold text-mute transition-colors hover:text-ink lg:px-4 lg:text-base">
+                {i === 0 && <OwnIcon mark="gift" bare className="size-7" />}{one.label}
               </label>
             </li>
           ))}
@@ -118,7 +147,7 @@ export function Deals({ lang, deals }: { lang: Lang; deals: Deals_ }) {
           {tabs.map((one) => (
             <div key={one.key} className="hidden p-3 lg:p-4" data-deal-tab>
               {one.pills.length > 0 && (
-                <ArrowRow lang={lang} className="mb-2">
+                <ArrowRow lang={lang} className="mb-3">
                   <PillRow label={one.label}>
                     <Pill href={one.href} data-g="" aria-current="true" surface="ground">{t(lang, "all")}</Pill>
                     {one.pills.map((pill) => <Pill key={pill.g} href={pill.href} data-g={pill.g} surface="ground" lang={vi}>{pill.label}</Pill>)}
@@ -137,14 +166,23 @@ export function Deals({ lang, deals }: { lang: Lang; deals: Deals_ }) {
   );
 }
 function Banner({ lang, tab }: { lang: Lang; tab: PairTab }) {
+  const hasPhoto = !!srcOf(tab.photo);
   return (
-    <a href={tab.href} className="relative flex min-h-[168px] items-center overflow-hidden rounded-block bg-brand-deep text-on-brand no-underline lg:row-span-2 lg:min-h-0 lg:flex-col lg:items-stretch" data-banner>
-      <span className="relative flex min-w-0 max-w-[62%] flex-1 flex-col items-start gap-1 p-4 lg:max-w-none lg:flex-none">
-        <span className="text-sm">{t(lang, "items", { n: tab.count })}</span>
-        <span className="text-xl font-bold leading-tight lg:text-3xl" lang={foreign(lang)}>{tab.title}</span>
-        <span className={cn(GO, "mt-2")}>{t(lang, "explore")}<ChevronRight aria-hidden="true" className="size-4" /></span>
+    <a href={tab.href} className="group/pb relative flex min-h-[156px] items-center justify-between gap-3 overflow-hidden rounded-block bg-brand-deep text-on-brand no-underline lg:row-span-2 lg:min-h-0 lg:flex-col lg:items-stretch lg:justify-between" data-banner>
+      <svg className="pointer-events-none absolute inset-0 size-full" viewBox="0 0 260 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <circle cx="220" cy="40" r="120" fill="var(--sys-surface)" fillOpacity="0.06" />
+        <path d="M0 240C72 195 168 260 260 205V360H0Z" fill="var(--sys-action)" fillOpacity="0.26" />
+      </svg>
+      <span className="relative flex min-w-0 max-w-[62%] flex-1 flex-col items-start gap-1 p-4 lg:max-w-none lg:flex-none lg:p-5">
+        <span className="text-xs font-semibold text-cream">{t(lang, "items", { n: tab.count })}</span>
+        <span className="font-display text-xl font-bold leading-tight text-on-brand lg:text-3xl" lang={foreign(lang)}>{tab.title}</span>
+        <span className={cn(GO, "mt-2.5")}>{t(lang, "explore")}<ChevronRight aria-hidden="true" className="size-4" /></span>
       </span>
-      {srcOf(tab.photo) && <span className="grid size-[136px] shrink-0 place-items-center overflow-hidden rounded-card bg-card p-3 max-lg:mr-4 lg:mx-4 lg:mb-4 lg:mt-auto lg:aspect-square lg:h-auto lg:w-auto"><Photo photo={tab.photo} alt="" sizes="(min-width: 1024px) 200px, 136px" /></span>}
+      {hasPhoto && (
+        <span className="relative mr-3 grid size-[116px] shrink-0 place-items-center overflow-hidden rounded-card bg-card p-2.5 shadow-pop max-lg:ml-auto lg:mx-4 lg:mb-4 lg:mt-auto lg:mr-4 lg:aspect-square lg:h-auto lg:w-auto lg:p-4">
+          <Photo photo={tab.photo} alt="" eager sizes="(min-width: 1024px) 200px, 116px" className="transition-[transform] duration-200 ease-out [@media(hover:hover)]:group-hover/pb:scale-105" />
+        </span>
+      )}
     </a>
   );
 }
@@ -158,7 +196,7 @@ export function Pair({ lang, tabs, n }: { lang: Lang; tabs: PairTab[]; n: number
         <div className="col-span-2 mt-3">
           {tabs.map((one, i) => (
             <div key={one.id} className={pane[i]}>
-              <div className="[display:grid] grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-[232px_minmax(0,1fr)] lg:gap-x-4 lg:gap-y-2">
+              <div className="[display:grid] grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-[232px_minmax(0,1fr)] lg:gap-x-4 lg:gap-y-2.5">
                 <Banner lang={lang} tab={one} />
                 {one.pills.length > 0 && (
                   <ArrowRow lang={lang}>
@@ -182,14 +220,36 @@ export function Pair({ lang, tabs, n }: { lang: Lang; tabs: PairTab[]; n: number
 }
 export function Brands({ lang, brands, shell }: { lang: Lang; brands: ReturnType<typeof brandTiles>; shell: ShellData }) {
   if (brands.length < 3) return null;
+  const cols = BRAND_COLS[brands.length] ?? "lg:grid-cols-7";
   return (
     <section aria-labelledby="h-brands" className="wrap mt-(--section) lg:mt-(--section-lg)" data-section="brands">
       <div className={PANEL}>
         <div className="mb-4 flex min-h-11 items-center justify-between gap-3 lg:gap-6"><h2 id="h-brands" className="m-0 min-w-0 flex-1 font-display text-base leading-tight text-ink lg:text-xl">{t(lang, "brands")}</h2>{shell.allBrands > brands.length && <SeeAll href={shell.allHref}>{t(lang, "allProducts")}</SeeAll>}</div>
-        <ul className={`relative -mx-3 grid list-none auto-cols-[31%] grid-flow-col ${brands.length > 6 ? "grid-rows-2" : "grid-rows-1"} gap-2 overflow-x-auto scroll-px-3 px-3 pb-1 [scrollbar-width:none] ${RAIL_SNAP} max-lg:mask-r-from-[calc(100%-2.5rem)] lg:mx-0 lg:grid-flow-row lg:grid-cols-7 lg:grid-rows-none lg:gap-3 lg:overflow-visible lg:px-0`} data-rail>
+        <ul className={cn("relative -mx-3 grid list-none auto-cols-[31%] grid-flow-col gap-2 overflow-x-auto scroll-px-3 px-3 pb-1 [scrollbar-width:none] max-lg:mask-r-from-[calc(100%-2.5rem)] lg:mx-0 lg:grid-flow-row lg:grid-rows-none lg:gap-3 lg:overflow-visible lg:px-0", brands.length > 6 ? "grid-rows-2" : "grid-rows-1", RAIL_SNAP, cols)} data-rail>
           {brands.map((one) => <li key={one.name}><BrandTile name={one.name} href={one.href} className="h-[56px] lg:h-[64px]" /></li>)}
         </ul>
       </div>
+    </section>
+  );
+}
+export function Panels({ lang, items }: { lang: Lang; items: ReturnType<typeof panelsOf> }) {
+  if (!items.length) return null;
+  return (
+    <section aria-label={t(lang, "footAbout")} className="wrap mt-(--section) lg:mt-(--section-lg)" data-section="panels">
+      <ul className={cn("relative -mx-[var(--pad)] m-0 flex list-none gap-3 overflow-x-auto scroll-px-[var(--pad)] px-[var(--pad)] pb-1 [scrollbar-width:none] max-md:mask-r-from-[calc(100%-2rem)] md:mx-0 md:grid md:gap-4 md:overflow-visible md:px-0", items.length === 1 ? "md:grid-cols-1" : items.length === 2 ? "md:grid-cols-2" : "md:grid-cols-3", RAIL_SNAP)} data-rail>
+        {items.map((one) => {
+          const inner = (
+            <span className="flex h-full flex-col overflow-hidden rounded-block bg-card shadow-card">
+              <span className="block aspect-[16/9] w-full overflow-hidden bg-well"><Photo photo={one.picture} fit="cover" alt="" sizes="(min-width: 768px) 400px, 80vw" /></span>
+              <span className="block p-3.5 lg:p-4">
+                <strong className="block font-display text-sm font-semibold leading-snug text-ink lg:text-base" lang={foreign(lang)}>{one.title}</strong>
+                {one.note && <span className="mt-1 block text-xs leading-relaxed text-mute lg:text-sm" lang={foreign(lang)}>{one.note}</span>}
+              </span>
+            </span>
+          );
+          return <li key={one.id} className="w-[80%] shrink-0 md:w-auto">{one.href ? <a href={one.href} className="block h-full no-underline">{inner}</a> : inner}</li>;
+        })}
+      </ul>
     </section>
   );
 }

@@ -26,7 +26,7 @@ import { CategoryGrid } from "./ui/category/category-page.tsx";
 import { CategoryTools } from "./ui/category/filter-panel.tsx";
 import { chooseBy, listView } from "./ui/category/list-data.ts";
 import { HomePage, OneRoom } from "./ui/home/home-page.tsx";
-import { heroOf } from "./ui/home/home-data.ts";
+import { heroOf, partsOf } from "./ui/home/home-data.ts";
 import { Footer } from "./ui/footer/footer.tsx";
 import { productView } from "./ui/product-page/product-data.ts";
 import { ProductPage } from "./ui/product-page/product-page.tsx";
@@ -160,7 +160,7 @@ function Body({ sheet, shell }: { sheet: Sheet; shell: ShellData }) {
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-control focus:bg-card focus:px-4 focus:py-3 focus:text-ink">{t(shell.lang, "skip")}</a>
       {sheet.bare ? <HeaderEnclosed data={shell} /> : <Header data={shell}><SearchBox data={shell} asked={sheet.asked} /></Header>}
       <main id="main" tabIndex={-1} className="outline-none">{sheet.main(shell)}</main>
-      <Footer shell={shell} slim={!!sheet.bare} />
+      <Footer shell={shell} slim={!!sheet.bare} noPromises={sheet.at === "home" && partsOf().includes("top")} />
       {!sheet.bare && !sheet.alone && <FloatContact data={shell} at={sheet.at ?? null} bar={!sheet.bar} />}
     </>
   );

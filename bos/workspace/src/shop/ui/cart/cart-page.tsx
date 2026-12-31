@@ -1,6 +1,6 @@
 // origin: a partner's screen, taken over as code and set on the box. The basket. What stands in it comes from the shopper's own browser; what
 // it costs, whether it is still there and what is missing until delivery is free are worked out from the store each time it is drawn.
-import { ArrowRight, ChevronRight, MessageCircle, Phone } from "lucide-react";
+import { ArrowRight, ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
 import { ReceiveBasket, ShareBasket } from "./share.tsx";
 import { basketOf, writeCart } from "../../lib/cart.ts";
@@ -112,8 +112,8 @@ export function CartPage({ shell, told = {} }: { shell: ShellData; told?: Told }
               {go(BTN)}
               <ShareBasket basket={basket} lang={lang} />
               {!ready && <p className="m-0 text-pretty text-sm text-mute">{t(lang, "notReady")}</p>}
-              <ByArea shell={shell} of={(phone) => <a href={`tel:${dial(phone)}`} className={`${TINT} ${BTN} flex-nowrap`}><Phone aria-hidden="true" className="size-5" /><span>{t(lang, "callOrder")} <span className="whitespace-nowrap">{phone}</span></span></a>} />
-              {shell.chats[0] && <a href={shell.chats[0].href} rel="noopener" className={`${TINT} ${BTN}`}><MessageCircle aria-hidden="true" className="size-5" />{shell.chats[0].name}</a>}
+              <ByArea shell={shell} of={(phone) => <a href={`tel:${dial(phone)}`} className={`${TINT} ${BTN} text-sm`}><OwnIcon mark="phone" bare className="size-6 shrink-0" /><span className="min-w-0 truncate">{t(lang, "callOrder")} <span className="whitespace-nowrap tabular-nums">{phone}</span></span></a>} />
+              {shell.chats[0] && <a href={shell.chats[0].href} rel="noopener" className={`${TINT} ${BTN} text-sm`}><OwnIcon mark="chat" bare className="size-6 shrink-0" />{shell.chats[0].name}</a>}
               {shell.hours && <p className="m-0 text-pretty text-sm text-mute">{t(lang, "askHours", { h: shell.hours })}</p>}
             </div>
           </section>
