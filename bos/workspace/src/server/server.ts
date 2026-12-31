@@ -76,7 +76,7 @@ import { openZalo } from './zalo.ts'
 import { sessions as accountSessions, type AccountsHost } from '../accounts/sessions.ts'
 import { seesCosts } from '../profit/earned.ts'
 import { openLogins } from './vault-logins.ts'
-import { customerPage, mayRequest, notAll, ownRecord, recordsFor, requestsOf, scopedFiles, scopedSecrets, seesTheirPage } from './requests.ts'
+import { customerPage, mayRequest, notAll, ownRecord, recordsFor, requestsOf, scopedFiles, scopedKv, scopedSecrets, seesTheirPage } from './requests.ts'
 import { openSure } from './sure.ts'
 import { touches, veiled, veilHeld, veilSteps } from './veil.ts'
 import { turnedDown } from '../hatch/hatch.ts'
@@ -781,7 +781,7 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
     for (const ear of ears) if (box.one('person', ear.who))
       ear.all(() => view(ear.who, false, ear.hushed?.()), at, ear.who === writer ? posted : undefined)
   }
-  for (const [name, { bridge }] of Object.entries(ownDoors ?? {})) if (bridge) bridges.set(name, bridge({ box, inTurn, changed, getKeys: () => vault.get(`own-${name}`), env: env ?? ((one) => process.env[one]), fetch: way }))
+  for (const [name, { bridge }] of Object.entries(ownDoors ?? {})) if (bridge) bridges.set(name, bridge({ box, inTurn, changed, getKeys: () => vault.get(`own-${name}`), env: env ?? ((one) => process.env[one]), fetch: way, media: { get: (id) => keep.file(id), put: (id, file) => keep.putFile(id, file), drop: (id) => keep.dropFile(id) }, kv: scopedKv(`own-${name}/`, keep.secrets), ...(reach ? { reach } : {}) }))
   const whatsappLink = async () => { for (const one of bridges.values()) { const got = await one.whatsapp?.(); if (got) return got } return null }
   const post = postRoom({ keep, box, inTurn, beside: (also) => { along = also }, body: bodyOf, seal, may: send.talk, sendEmail: async (msg) => { const res = await send.add(msg); if ('id' in res) void jobs.now('send'); return res }, ourEmails: async () => { const em = await vault.get('email'); return em?.from ? [em.from] : [] }, resendKey: async () => (await vault.get('email'))?.key, once: doOnceGate(keep), staff: (came) => chats?.staff(came) ?? Promise.resolve(came), came: (turn, at) => replies(turn, address?.replace(/\/$/, '') ?? at), link: whatsappLink, fetch: way })
   postRef = post

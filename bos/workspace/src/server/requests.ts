@@ -1,6 +1,7 @@
 // A module describes an exact signed-in request. It never gets the live Box, the store, the session or a write function.
 import type { Kind, Kinds, Person } from '../base/model.ts'
 import type { ModuleReply, ModuleRequest, ScopedFiles, ScopedSecrets, ServerHere } from '../base/server-kind.ts'
+import type { ScopedKv } from '../own/sdk.ts'
 import { gatheredRequests } from '../server-kinds.ts'
 import { pagesOf } from '../customers/join.ts'
 import { isIn } from '../trade/mine.ts'
@@ -77,6 +78,13 @@ export function scopedFiles(prefix: string, keep: Pick<Keep, 'file' | 'putFile'>
   return {
     get: (key) => keep.file(safeKey(prefix, key)),
     put: (key, file) => keep.putFile(safeKey(prefix, key), file),
+  }
+}
+
+export function scopedKv(prefix: string, secrets: Pick<Keep['secrets'], 'get' | 'put'>): ScopedKv {
+  return {
+    get: (key) => secrets.get(safeKey(prefix, key)),
+    put: (key, value) => secrets.put(safeKey(prefix, key), value),
   }
 }
 

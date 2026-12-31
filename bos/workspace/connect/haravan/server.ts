@@ -1,7 +1,9 @@
 // origin: siso build. The server side of a Haravan shop beside our own: its orders come in at the web shop's `/webhooks/haravan`, what was missed is fetched,
 // and what is left and what it costs goes out by a way the owner turns on under the other places that sell our goods. All of it is off until then.
 import { door, type OwnDoor } from '../../src/server/own.ts'
+import type { OwnBridge } from '../../src/own/sdk.ts'
 import { mainShop, pathOf } from '../../src/shop/shops.ts'
+import { createPhotoDesk } from './photos.ts'
 import { API, API_SHAPE, askerOf, eventOf, haravanWay, lately, readSaid, SINCE_SHAPE, sinceOf } from './wire.ts'
 
 export const keys: NonNullable<OwnDoor['keys']> = {
@@ -37,9 +39,24 @@ export const jobs: NonNullable<OwnDoor['jobs']> = [{
   },
 }]
 
-export default door(async (request, who, box, getKeys) => {
+const statusDoor = door(async (request, who, box, getKeys) => {
   if (request.method !== 'GET' || new URL(request.url).pathname !== '/status') return Response.json({ why: 'Not found.' }, { status: 404 })
   if (who.access !== 'owner') return Response.json({ why: 'An owner sets up Haravan.' }, { status: 403 })
   const held = await getKeys(), site = mainShop(box)
   return Response.json({ ready: !!held, since: held?.since ?? null, fetches: !!held?.token, tells: !!held?.token && !!held.location, path: site ? `${pathOf(site)}/webhooks/haravan` : null })
 })
+
+export const bridge: OwnBridge = ({ box, inTurn, changed, getKeys, fetch: way, media, kv, reach }) => {
+  const photos = createPhotoDesk({ box, inTurn, changed, getKeys, fetch: way, media, kv, reach })
+  return {
+    open: door(async (request, who, seatBox, seatKeys) => {
+      const path = new URL(request.url).pathname
+      if (path === '/photos' || path.startsWith('/photos/')) {
+        return photos.handle(request, who.id, request.signal)
+      }
+      return statusDoor(request, who, seatBox, seatKeys)
+    }),
+  }
+}
+
+export default statusDoor

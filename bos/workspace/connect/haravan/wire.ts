@@ -123,3 +123,193 @@ export async function* lately(ask: Ask, since: number, signal: AbortSignal, now 
   // The job goes wrong with this, and the watch tells the owners: these are not fetched, and nobody else would say so.
   throw new Error(`More than a thousand Haravan orders changed in a week: not all of them were looked at. Compare the newest ones there with the orders here.`)
 }
+
+export interface HaravanProductPhoto {
+  key: string
+  productId: number
+  variantId: number | null
+  sku: string
+  productTitle: string
+  variantTitle: string
+  src: string
+  position: number
+  imageId: number | null
+}
+
+export interface HaravanPhotoFault {
+  kind: 'rate_limited' | 'unreachable' | 'unconfigured' | 'refused'
+  waitMs?: number
+  status?: number
+  message: { en: string; vi: string }
+}
+
+export interface HaravanProductsResult {
+  photos: HaravanProductPhoto[]
+  pagesRead: number
+  nextPage: number
+  complete: boolean
+  truncated: boolean
+  fault?: HaravanPhotoFault
+}
+
+const PHOTO_MOST_PAGES = 100
+const httpUrl = (value: unknown): string => {
+  if (typeof value !== 'string') return ''
+  const raw = value.trim()
+  if (!raw || !URL.canParse(raw)) return ''
+  const url = new URL(raw)
+  return (url.protocol === 'https:' || url.protocol === 'http:') && !url.username && !url.password ? url.href : ''
+}
+
+/** Extract variant-linked product photos from Haravan `/products.json` payloads using the same SKU/variant link used for stock and price. */
+export function photosOfProducts(products: unknown[]): HaravanProductPhoto[] {
+  const out: HaravanProductPhoto[] = []
+  const seen = new Set<string>()
+  for (const raw of products) {
+    if (!raw || typeof raw !== 'object') continue
+    const product = raw as Thing
+    const productId = Number(product.id)
+    if (!Number.isSafeInteger(productId) || productId <= 0) continue
+    const productTitle = text(product.title, 200)
+    const rawImages: Thing[] = Array.isArray(product.images) ? product.images.filter((each: unknown): each is Thing => !!each && typeof each === 'object') : []
+    const images = [...rawImages].sort((a, z) => (Number(a.position) || 0) - (Number(z.position) || 0))
+    const imageById = new Map<number, Thing>()
+    for (const img of images) {
+      const id = Number(img.id)
+      if (Number.isSafeInteger(id) && id > 0) imageById.set(id, img)
+    }
+    const primary = product.image && typeof product.image === 'object' ? (product.image as Thing) : undefined
+    const fallbackImages = images.length ? images : primary ? [primary] : []
+
+    const variants: Thing[] = Array.isArray(product.variants) ? product.variants.filter((each: unknown): each is Thing => !!each && typeof each === 'object') : []
+    for (const variant of variants) {
+      const sku = text(variant.sku, 100)
+      if (!sku) continue
+      const variantId = Number.isSafeInteger(Number(variant.id)) && Number(variant.id) > 0 ? Number(variant.id) : null
+      const variantTitle = text(variant.title, 120)
+      const linked = variantId !== null
+        ? images.filter((img) => Array.isArray(img.variant_ids) && img.variant_ids.some((id: unknown) => Number(id) === variantId))
+        : []
+      const byVariantImageId = variant.image_id !== undefined && variant.image_id !== null ? imageById.get(Number(variant.image_id)) : undefined
+      const chosen = linked.length ? linked : byVariantImageId ? [byVariantImageId] : fallbackImages
+      for (let i = 0; i < chosen.length; i += 1) {
+        const img = chosen[i]!
+        const src = httpUrl(img.src)
+        if (!src) continue
+        const dedupe = `${sku}\0${src}`
+        if (seen.has(dedupe)) continue
+        seen.add(dedupe)
+        const imageId = Number.isSafeInteger(Number(img.id)) && Number(img.id) > 0 ? Number(img.id) : null
+        out.push({
+          key: `${productId}:${variantId ?? 0}:${imageId ?? i}:${sku}`,
+          productId,
+          variantId,
+          sku,
+          productTitle,
+          variantTitle,
+          src,
+          position: Number(img.position) || i + 1,
+          imageId,
+        })
+      }
+    }
+  }
+  return out
+}
+
+function photoFaultOf(error: unknown): HaravanPhotoFault {
+  if (error instanceof Unsure) {
+    if (error.wait !== undefined) {
+      const secs = Math.max(1, Math.ceil(error.wait / 1000))
+      return {
+        kind: 'rate_limited',
+        waitMs: error.wait,
+        status: 429,
+        message: {
+          en: `Haravan is rate limiting requests. Kept what was read; try again in ${secs} s.`,
+          vi: `Haravan đang giới hạn lượt gọi. Đã giữ lại những ảnh đọc được; thử lại sau ${secs} giây.`,
+        },
+      }
+    }
+    const status = /^Haravan:\s*(\d{3})$/.exec(error.message)?.[1]
+    return {
+      kind: 'unreachable',
+      ...(status ? { status: Number(status) } : {}),
+      message: {
+        en: 'Could not reach the Haravan shop. Kept what was read; you can continue later.',
+        vi: 'Không kết nối được cửa hàng Haravan. Đã giữ lại những ảnh đọc được; có thể đọc tiếp sau.',
+      },
+    }
+  }
+  if (error instanceof Refused) {
+    if (error.message === 'Haravan is not set up.') {
+      return {
+        kind: 'unconfigured',
+        message: {
+          en: 'Haravan access token is not set up yet.',
+          vi: 'Chưa cài mã truy cập Haravan.',
+        },
+      }
+    }
+    const status = /^Haravan:\s*(\d{3})$/.exec(error.message)?.[1]
+    return {
+      kind: 'refused',
+      ...(status ? { status: Number(status) } : {}),
+      message: {
+        en: 'Haravan refused the request to read product photos.',
+        vi: 'Haravan từ chối yêu cầu đọc ảnh sản phẩm.',
+      },
+    }
+  }
+  return {
+    kind: 'unreachable',
+    message: {
+      en: 'Could not reach the Haravan shop. Kept what was read; you can continue later.',
+      vi: 'Không kết nối được cửa hàng Haravan. Đã giữ lại những ảnh đọc được; có thể đọc tiếp sau.',
+    },
+  }
+}
+
+/** Read-only scan of Haravan products and their photos (GET only; never sends write requests). Keeps pages read before any fault. */
+export async function readProductPhotos(
+  ask: Ask,
+  { startPage = 1, maxPages = PHOTO_MOST_PAGES, signal }: { startPage?: number; maxPages?: number; signal: AbortSignal },
+): Promise<HaravanProductsResult> {
+  const photos: HaravanProductPhoto[] = []
+  const begin = Math.max(1, Math.floor(startPage))
+  const limitPages = Math.max(1, Math.min(PHOTO_MOST_PAGES, Math.floor(maxPages)))
+  let pagesRead = 0
+  let page = begin
+  for (; page < begin + limitPages; page += 1) {
+    if (signal.aborted) {
+      return {
+        photos,
+        pagesRead,
+        nextPage: page,
+        complete: false,
+        truncated: false,
+        fault: {
+          kind: 'unreachable',
+          message: {
+            en: 'Photo reading was paused. Kept what was read; you can continue later.',
+            vi: 'Đã tạm dừng đọc ảnh. Đã giữ lại những ảnh đọc được; có thể đọc tiếp sau.',
+          },
+        },
+      }
+    }
+    let got: Thing
+    try {
+      const params = new URLSearchParams({ limit: String(PAGE), page: String(page) })
+      got = await ask(`/products.json?${params}`, { method: 'GET', signal })
+    } catch (error) {
+      return { photos, pagesRead, nextPage: page, complete: false, truncated: false, fault: photoFaultOf(error) }
+    }
+    const all: unknown[] = Array.isArray(got.products) ? got.products : []
+    photos.push(...photosOfProducts(all))
+    pagesRead += 1
+    if (all.length < PAGE) {
+      return { photos, pagesRead, nextPage: 1, complete: true, truncated: false }
+    }
+  }
+  return { photos, pagesRead, nextPage: page, complete: false, truncated: true }
+}

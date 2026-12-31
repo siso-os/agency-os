@@ -146,13 +146,29 @@ export interface OwnBridgeLive {
   stop?: () => Promise<void> | void
 }
 
+/** Prefix-scoped non-secret key-value state for a Layer 5 own-block server bridge. */
+export interface ScopedKv {
+  get(key: string): Promise<string | null>
+  put(key: string, value: string): Promise<void>
+}
+
+/** Workspace media store handed to Layer 5 own-block server bridges so accepted media survives external outages. */
+export interface OwnMediaStore {
+  get(id: string): Promise<{ bytes: Uint8Array<ArrayBuffer>; type: string; by: string } | null>
+  put(id: string, file: { bytes: Uint8Array<ArrayBuffer>; type: string; by: string }): Promise<void>
+  drop(id: string): Promise<boolean>
+}
+
 export type OwnBridge = (ctx: {
-  changed?: () => void
+  changed?: (writer?: string, posted?: string) => void
   box: Box
   inTurn: <T>(run: () => Promise<T>) => Promise<T>
   getKeys: GetKeys
   env: (name: string) => string | undefined
   fetch: typeof fetch
+  media?: OwnMediaStore
+  kv?: ScopedKv
+  reach?: (address: string, most?: number, how?: { sealed?: boolean }) => Promise<{ bytes: Uint8Array<ArrayBuffer>; type: string; at: string }>
 }) => OwnBridgeLive
 
 /** Agent tools exposed by a Layer 5 block alongside the workspace's built-in tools. */

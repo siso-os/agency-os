@@ -2,10 +2,13 @@
 // The pictures of the products, in Files: which product has no good one yet, every picture found by any word, and one shelf a product, where a picture is
 // brought, put on the product, replaced and taken home.
 import { useMemo, useRef, useState, type ReactNode } from 'react'
-import { ArrowUpToLine, Download, History, ImagePlus, MinusCircle, Package, RefreshCw, Trash2 } from 'lucide-react'
+import { ArrowUpToLine, Download, History, ImagePlus, MinusCircle, Package, RefreshCw, Store, Trash2 } from 'lucide-react'
 import { Button, SearchInput, SegmentedControl, StateNotice, formatNumber, useToast } from '@siso-blocks/bos/ui'
 import { MoreMenu, Sheet, type MoreItem } from '@siso-blocks/bos/desk'
-import { useAll, useBox } from '../base/box.ts'
+import { useAll, useBox, useHouse } from '../base/box.ts'
+import { isOn } from '../own/block.ts'
+import { OWN } from '../own/find.ts'
+import { pageOn } from '../roles/api.ts'
 import { Top } from '../base/list.tsx'
 import type { Kept } from '../base/model.ts'
 import { NotHere } from '../base/nothing.tsx'
@@ -35,9 +38,10 @@ export default function Pics({ id }: { id?: string }) {
 }
 
 function Every({ all }: { all: Thing[] }) {
-  const files = useAll('file'), t = usePicsT(), [tab, setTab] = useState<'lacks' | 'all'>(), [words, setWords] = useState(''), [most, setMost] = useState(STEP)
+  const box = useBox(), house = useHouse(), mayRow = useMayChange(), files = useAll('file'), t = usePicsT(), [tab, setTab] = useState<'lacks' | 'all'>(), [words, setWords] = useState(''), [most, setMost] = useState(STEP)
   const sold = useMemo(() => all.filter((one) => one.table.sell!.picture), [all]), known = useMemo(() => byRef(files), [files]), byId = useMemo(() => new Map(sold.map((one) => [one.id, one])), [sold]), lacking = useMemo(() => sold.flatMap((one) => { const why = picLack(one, known); return why ? [{ one, why }] : [] }), [sold, known]), every = useMemo(() => findPics(files, byId, ''), [files, byId])
   const now = tab ?? (lacking.length ? 'lacks' : 'all'), some = now === 'lacks' ? lacking.filter(({ one }) => says(one, words)) : [], found = useMemo(() => (now === 'all' ? findPics(files, byId, words).sort((a, z) => z.at - a.at) : []), [now, files, byId, words]), n = now === 'lacks' ? some.length : found.length
+  const canShopPhotos = isOn(house, 'haravan') && pageOn(box, 'haravan', undefined, OWN) && (sold.length ? sold.some((one) => mayRow(one.table, one.row, one.table.sell!.picture!)) : box.all('table').some((tb) => !!tb.sell?.picture && mayRow(tb, undefined, tb.sell.picture)))
   const whose = (one: Kept) => one.shows!.flatMap((id) => byId.get(id) ?? [])[0], turn = (next: () => void) => { next(); setMost(STEP) }
   return (
     <div className="ws-sheet gd-page">
@@ -46,6 +50,7 @@ function Every({ all }: { all: Thing[] }) {
       <div className="gi-tools">
         <SegmentedControl label={t.title} value={now} onValueChange={(next) => turn(() => setTab(next as 'all'))} options={[{ value: 'lacks', label: t.lacks, accessory: <span className="gd-n">{formatNumber(lacking.length)}</span> }, { value: 'all', label: t.all, accessory: <span className="gd-n">{formatNumber(every.length)}</span> }]} />
         <SearchInput label={t.find} placeholder={t.find} value={words} onValueChange={(next) => turn(() => setWords(next))} />
+        {canShopPhotos ? <a className="ws-quiet" href={to('haravan', 'photos')}><Store aria-hidden="true" />{t.shopPhotos}</a> : null}
       </div>
       {!n ? <StateNotice kind="empty" title={words ? t.nothing : now === 'lacks' ? t.fine : t.empty} />
         : now === 'lacks' ? <ul className="gl-shelf">{some.slice(0, most).map(({ one, why }, at) => { const first = known.get(one.pictures[0] ?? ''); return <li key={one.id}><Picture src={one.pictures[0]} soon={at < 12} className="gd-pic-row" /><button type="button" className="gl-of" onClick={() => go('files', 'products', one.id)}><span>{one.name}</span><small>{plainCodeOf(one)}</small></button><span className="gl-end"><b>{why === 'few' ? fill(t.few, { n: formatNumber((one.table.sell!.photos ?? 1) - one.pictures.length) }) : t[why]}{why === 'small' && first ? ` · ${across(first)}` : ''}</b></span></li> })}</ul>
