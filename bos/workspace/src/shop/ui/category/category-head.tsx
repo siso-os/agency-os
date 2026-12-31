@@ -3,7 +3,7 @@ import { ChevronRight } from "lucide-react";
 import { makeKey, makeSize } from "../../../base/make.tsx";
 import { offOf, type Product } from "../../goods.ts";
 import { t } from "../../lib/i18n.ts";
-import { foreign, shop } from "../../lib/now.ts";
+import { foreignShelf, shop } from "../../lib/now.ts";
 import type { StagePic } from "../../lib/scenery.ts";
 import { toCard, type ShellData } from "../../lib/shell.ts";
 import { cn } from "../kit/cn.ts";
@@ -18,7 +18,7 @@ const TILE = "grid h-11 min-w-0 place-items-center rounded-card bg-card px-1 tex
 /** `all`: every thing of this category, before anybody narrowed it down. */
 export function CategoryHead({ view, all, title, own, choose, shell, stage }: { view: ListView; all: Product[]; title: string; /** The name is written by the house, in its own language. */ own: boolean; choose: ChooseBy | null; shell: ShellData; stage: StagePic }) {
   const lang = view.lang, sale = all.filter((one) => one.state !== "out" && offOf(one.price, one.was) > 0), pick = [...sale, ...all].find((one) => one.photos.length), tiles = view.brands.slice(0, 8);
-  const words = sale.length < all.length ? t(lang, "onSaleN", { n: sale.length }) : t(lang, "upTo", { n: Math.max(0, ...sale.map((one) => offOf(one.price, one.was))) }), name = own ? foreign(lang) : undefined;
+  const words = sale.length < all.length ? t(lang, "onSaleN", { n: sale.length }) : t(lang, "upTo", { n: Math.max(0, ...sale.map((one) => offOf(one.price, one.was))) }), name = own ? foreignShelf(lang, title) : undefined;
   return (
     <section className="wrap pb-1" data-section="category-head">
       <div>

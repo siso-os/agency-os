@@ -257,11 +257,11 @@ export function Room({ lang, scene, ask, title: H = "h2" }: { lang: Lang; scene:
 export function InRoom({ lang, product, row }: { lang: Lang; product: Product; row?: string }) {
   const found = roomWith(shop().goods, scenesOf(), product, row); if (!found) return null;
   const { room, spot } = found, { scene } = room, n = room.spots.filter((one) => one.on).length, pics = roomPicsFor(scene), light = pics?.night ? lightOf(n, room.spots.length) : null, stood = room.spots.find((one) => one.spot.id === spot.id)!;
-  const to = `${href(lang)}?room=${scene.id}&stand=${writeStand(standing(room))}&at=${spot.id}#rm-${scene.id}`;
+  const to = `${href(lang)}?room=${scene.id}&stand=${writeStand(standing(room))}&at=${spot.id}#rm-${scene.id}`, { wide = 0, cut = [0, 0, 100, 100], shape = 1, alone } = stood.on!.stand, tall = alone ? wide / shape : (wide * cut[3]) / (cut[2] * shape);
   return (
     <section data-section="in-room" data-part="in-room" aria-labelledby="h-in-room" className="overflow-hidden rounded-card bg-card shadow-card">
       <div className="rm-lit" data-follows={light ? "" : undefined} data-photo={pics ? "" : undefined}>
-        <div className="rm rm-near" style={vars({ "--eye": spot.x, "--eyes": spot.xSmall ?? spot.x, ...(light ? { "--evening": light.evening, "--night": light.night } : {}) })}>
+        <div className="rm rm-near" data-from-top={spot.hangs || undefined} style={vars({ "--eye": spot.x, "--eyes": spot.xSmall ?? spot.x, "--up": spot.hangs ? 0 : spot.y ?? 0, "--tall": Math.round(tall), ...(light ? { "--evening": light.evening, "--night": light.night } : {}) })}>
           <div className="rm-scene" style={vars({ "--across": scene.across, "--across-s": scene.acrossSmall ?? scene.across })}>
             <Walls pics={pics} late />
             <ul className="rm-spots" aria-label={own(scene.title, lang)} data-worktop={scene.worktop}>

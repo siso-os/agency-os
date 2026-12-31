@@ -2,7 +2,7 @@
 import { cn } from "../kit/cn.ts";
 import { srcOf } from "../../lib/images.ts";
 import { groupHref, inGroup, photoOf } from "../../lib/shell.ts";
-import { foreign, shop, type Lang } from "../../lib/now.ts";
+import { foreignShelf, shop, type Lang } from "../../lib/now.ts";
 import { Photo } from "../product/photo.tsx";
 export type Tile = { label: string; href: string; photo: string | null };
 export const launcherTiles = (lang: Lang): Tile[] => shop().goods.groups.filter((one) => !one.parent).slice(0, 10).map((one) => ({ label: one.name, href: groupHref(lang, one), photo: photoOf(inGroup(one)) }));
@@ -25,7 +25,7 @@ export function CategoryTiles({ lang, label, tiles, className, section }: { lang
                     <span aria-hidden="true" className="font-display text-xl font-bold leading-none text-brand">{c.label.trim().slice(0, 1)}</span>
                   )}
                 </span>
-                <span className="-mx-0.5 line-clamp-2 [overflow-wrap:anywhere]" lang={foreign(lang)}>{c.label}</span>
+                <span className="-mx-0.5 line-clamp-3 [overflow-wrap:anywhere]" lang={foreignShelf(lang, c.label)}>{c.label}</span>
               </a>
             </li>
           );

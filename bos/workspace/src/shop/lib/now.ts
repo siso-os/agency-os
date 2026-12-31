@@ -8,6 +8,7 @@ import type { Shot } from '../shots.ts'
 import type { Found } from '../found.ts'
 import type { Purse } from '../perks.ts'
 import { said, type Shopfront } from '../settings.ts'
+import { shelvesIn } from '../shelf-names.ts'
 
 export type { Lang } from '../../base/model.ts'
 export interface CartLine { id: string; qty: number }
@@ -30,12 +31,16 @@ export interface Shop {
 }
 let now: Shop | undefined
 export const shop = (): Shop => { if (!now) throw new Error('No shop is being drawn'); return now }
-export function inShop<T>(one: Shop, run: () => T): T { const was = now; now = one; try { return run() } finally { now = was } }
+/** Its shelves are called what they are called in the language of the page. */
+const spoken = (one: Shop): Shop => { const goods = one.lang === (one.langs[0] ?? one.house.lang) ? one.goods : shelvesIn(one.goods, one.set.shelfNames, one.lang); return goods === one.goods ? one : { ...one, goods } }
+export function inShop<T>(one: Shop, run: () => T): T { const was = now; now = spoken(one); try { return run() } finally { now = was } }
 
 /** The language its goods are written in. */
 export const ownLang = (): Lang => shop().langs[0] ?? shop().house.lang
 /** For words of the goods on a page in another language: which language they are in. */
 export const foreign = (lang: Lang): Lang | undefined => (ownLang() === lang ? undefined : ownLang())
+/** The same for the name of a shelf, which may have one in the language of the page too. */
+export const foreignShelf = (lang: Lang, name: string): Lang | undefined => (Object.values(shop().set.shelfNames ?? {}).some((one) => one[lang]?.trim() === name) ? undefined : foreign(lang))
 /** `products/cup/r1` in this language: the first language has no name of its own in an address. */
 export const href = (lang: Lang, path = ''): string => `${shop().base}/${[lang === ownLang() ? '' : lang, path].filter(Boolean).join('/')}`
 /** The shop's ask page address, optionally scoped to one product and a question. */

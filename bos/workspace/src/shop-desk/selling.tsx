@@ -38,6 +38,9 @@ export function Selling(tab: Tab) {
       <Flip label={t.remembers} on={!!shop.remembers} onChange={(on) => set({ remembers: on || undefined })} /><p className="ws-shopd-none">{t.remembersWhy}</p>
       <Choose label={t.langs} value={langs.join()} all={[{ id: 'en', label: 'English' }, { id: 'vi', label: 'Tiếng Việt' }, { id: house.lang === 'vi' ? 'vi,en' : 'en,vi', label: 'English + Tiếng Việt' }]} onPick={(all) => set({ langs: all.split(',') as ('en' | 'vi')[] })} />
     </Part>
+    {goods.groups.length ? langs.slice(1).map((other) => { const name = { lang: t[other === 'vi' ? 'inVi' : 'inEn'] }; return <Part key={other} title={fill(t.shelfNames, name)} line={fill(t.shelfNamesWhy, name)}>
+      {goods.groups.map((one) => <Say key={one.id} label={one.name} words={shop.shelfNames?.[one.id]} lang={other} onKeep={(words) => { const { [one.id]: _was, ...rest } = shop.shelfNames ?? {}, next = words ? { ...rest, [one.id]: words } : rest; set({ shelfNames: Object.keys(next).length ? next : undefined }) }} />)}
+    </Part> }) : null}
     <SupplierStock {...tab} />
     {shop.rings ? null : <>
       <Part title={t.ways} act={<button type="button" className="ws-quiet" onClick={() => set({ ways: [...ways, newWay()] })}><Plus aria-hidden="true" />{t.addWay}</button>}>

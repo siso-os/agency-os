@@ -76,6 +76,7 @@ export interface Shopfront {
   card?: CardLook; /** So many goods beside each other on a wide screen. */ across?: 3 | 4 | 5 | 6; /** The colour of the bar on top. */ bar?: 'brand' | 'ink' | 'plain'
   home?: { id: HomePart; off?: boolean }[]; scenes?: Scene[]; /** Searches it offers before anybody types. */ popular?: string[]
   /** Photo panels on the first page, shown only when the house adds them. */ panels?: Panel[]; art?: Art
+  /** What a shelf is called in the shop's other languages, by its id (`table.option`). In the first one it is called what the list of goods calls it. */ shelfNames?: Record<string, Said>
   /** Optional house photo behind a shelf's name, keyed by group id or slug. */ stagePictures?: Record<string, string | Stage>
   /** One maker's own front instead of the big one: its first page and the page of each thing (`brand/`). */
   brand?: { on: boolean; front: Front }

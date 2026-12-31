@@ -2,7 +2,7 @@
 import type { CSSProperties } from "react";
 import { ChevronRight } from "lucide-react";
 import { t } from "../../lib/i18n.ts";
-import { foreign, shop, type Lang } from "../../lib/now.ts";
+import { foreign, foreignShelf, shop, type Lang } from "../../lib/now.ts";
 import type { CardProduct, PromiseCard, ShellData } from "../../lib/shell.ts";
 import { GRID_GAP, RAIL_SNAP } from "../cards/card-look.ts";
 import { ProductCard } from "../cards/product-card.tsx";
@@ -136,7 +136,7 @@ export function DealBanner({ lang, deals }: { lang: Lang; deals: Deals_ }) {
   );
 }
 export function Deals({ lang, deals }: { lang: Lang; deals: Deals_ }) {
-  const { tabs } = deals, vi = foreign(lang);
+  const { tabs } = deals;
   return (
     <section id="deals" aria-label={t(lang, "todayDeals")} className="wrap mt-(--section) scroll-mt-[calc(var(--hd-h)+12px)] lg:mt-(--section-lg)" data-section="deals">
       <div className="overflow-hidden rounded-block border border-tint-line bg-tint" data-tabs>
@@ -157,7 +157,7 @@ export function Deals({ lang, deals }: { lang: Lang; deals: Deals_ }) {
                 <ArrowRow lang={lang} className="mb-3">
                   <PillRow label={one.label}>
                     <Pill href={one.href} data-g="" aria-current="true" surface="ground">{t(lang, "all")}</Pill>
-                    {one.pills.map((pill) => <Pill key={pill.g} href={pill.href} data-g={pill.g} surface="ground" lang={vi}>{pill.label}</Pill>)}
+                    {one.pills.map((pill) => <Pill key={pill.g} href={pill.href} data-g={pill.g} surface="ground" lang={foreignShelf(lang, pill.label)}>{pill.label}</Pill>)}
                   </PillRow>
                 </ArrowRow>
               )}
@@ -180,7 +180,7 @@ function Banner({ lang, tab }: { lang: Lang; tab: PairTab }) {
       <span aria-hidden="true" className="sh-stage-scrim pointer-events-none absolute inset-0" />
       <span className="relative z-10 flex min-w-0 max-w-[62%] flex-1 flex-col items-start gap-1 p-4 lg:max-w-none lg:flex-none lg:p-5">
         <span className="text-xs font-semibold text-cream">{t(lang, "items", { n: tab.count })}</span>
-        <span className="font-display text-xl font-bold leading-tight text-cream lg:text-3xl" lang={foreign(lang)}>{tab.title}</span>
+        <span className="font-display text-xl font-bold leading-tight text-cream lg:text-3xl" lang={foreignShelf(lang, tab.title)}>{tab.title}</span>
         <span className={cn(GO, "mt-2.5")}>{t(lang, "explore")}<ChevronRight aria-hidden="true" className="size-4" /></span>
       </span>
       {hasPhoto && (
@@ -192,11 +192,11 @@ function Banner({ lang, tab }: { lang: Lang; tab: PairTab }) {
   );
 }
 export function Pair({ lang, tabs, n }: { lang: Lang; tabs: PairTab[]; n: number }) {
-  const legend = tabs.map((one) => one.title).join(", "), more = ["hidden group-has-[input[value='0']:checked]/pair:inline-flex", "hidden group-has-[input[value='1']:checked]/pair:inline-flex"], pane = ["hidden group-has-[input[value='0']:checked]/pair:block", "hidden group-has-[input[value='1']:checked]/pair:block"], vi = foreign(lang);
+  const legend = tabs.map((one) => one.title).join(", "), more = ["hidden group-has-[input[value='0']:checked]/pair:inline-flex", "hidden group-has-[input[value='1']:checked]/pair:inline-flex"], pane = ["hidden group-has-[input[value='0']:checked]/pair:block", "hidden group-has-[input[value='1']:checked]/pair:block"];
   return (
     <section aria-label={legend} className="wrap mt-(--section) lg:mt-(--section-lg)" data-section="groups">
       <div className={`${PANEL} group/pair grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3`}>
-        <PairedTabs name={`pair-${n}`} legend={legend} lang={vi} items={tabs.map((one, i) => ({ value: String(i), label: one.title }))} className="justify-self-start" />
+        <PairedTabs name={`pair-${n}`} legend={legend} items={tabs.map((one, i) => ({ value: String(i), label: one.title, lang: foreignShelf(lang, one.title) }))} className="justify-self-start" />
         <p className="m-0 max-lg:hidden">{tabs.map((one, i) => <span key={one.id} className={more[i]}><SeeAll href={one.href}>{t(lang, "viewAll")}<span className="sr-only"> {one.title}</span></SeeAll></span>)}</p>
         <div className="col-span-2 mt-3">
           {tabs.map((one, i) => (
@@ -207,7 +207,7 @@ export function Pair({ lang, tabs, n }: { lang: Lang; tabs: PairTab[]; n: number
                   <ArrowRow lang={lang}>
                     <PillRow label={one.title}>
                       <Pill href={one.href} aria-current="true">{t(lang, "all")}</Pill>
-                      {one.pills.map((pill) => <Pill key={pill.href} href={pill.href} photo={srcOf(pill.photo)} lang={vi}>{pill.label}</Pill>)}
+                      {one.pills.map((pill) => <Pill key={pill.href} href={pill.href} photo={srcOf(pill.photo)} lang={foreignShelf(lang, pill.label)}>{pill.label}</Pill>)}
                     </PillRow>
                   </ArrowRow>
                 )}

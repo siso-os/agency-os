@@ -58,7 +58,7 @@ export function slugFor(here: Here, name: string): string {
   return slug
 }
 /** What a further shop begins with: how the house sells and is paid is the same until somebody changes it; what it wears is its own. */
-const SAME = ['langs', 'areas', 'places', 'hours', 'ways', 'closes', 'pays', 'bank', 'scan', 'seller', 'asks', 'ahead', 'counts', 'back', 'ask', 'sizes', 'remembers'] as const
+const SAME = ['langs', 'areas', 'places', 'hours', 'ways', 'closes', 'pays', 'bank', 'scan', 'seller', 'asks', 'ahead', 'counts', 'back', 'ask', 'sizes', 'remembers', 'shelfNames'] as const
 export const startsWith = (main: Shopfront | undefined): Shopfront => Object.fromEntries(SAME.flatMap((key) => (main?.[key] === undefined ? [] : [[key, main[key]]])))
 /** The address of a website as somebody types it: also without what stands before it. */
 export const webAt = (typed: string) => (/^\/(?!\/)/.test(typed) ? typed : `https://${typed.replace(/^(https?:)?\/\//i, '')}`)

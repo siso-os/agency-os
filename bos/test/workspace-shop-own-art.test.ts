@@ -39,6 +39,11 @@ describe('a thing in the room it fits', () => {
     const curtain = goods.products.find((one) => one.group.endsWith('.textile') && !set.scenes!.some((scene) => scene.spots.some((spot) => spot.things.some((thing) => one.variants.some((each) => each.id === thing.row)))))!
     expect(roomWith(goods, set.scenes!, curtain)).toBeNull()
   })
+  it('is framed so that all of it is seen: by its own height where it stands, and from the top where it hangs', () => {
+    const { goods } = shopOf(held), frame = (row: string) => /<div class="rm rm-near"[^>]*>/.exec(drawn(held, ['products', goods.of.get(row)!.slug, row]))![0], tall = (row: string) => Number(/--tall:(\d+)/.exec(frame(row))![1])
+    expect(tall('lever-espresso-steel')).toBeGreaterThan(tall('tall-kettle-evergreen')); expect(frame('lever-espresso-steel')).not.toContain('data-from-top')
+    expect(frame('five-globe-light-brass')).toContain('data-from-top')
+  })
   it('is shown on its page, and not on the page of a thing without a room', () => {
     const { goods } = shopOf(held), page = (row: string) => { const one = goods.of.get(row)!; return drawn(held, ['products', one.slug, row]) }
     expect(page('tall-kettle-evergreen')).toContain('rm-near'); expect(page(goods.products.find((one) => one.group.endsWith('.textile') && !one.variants.some((each) => shopOf(held).set.scenes!.some((scene) => scene.spots.some((spot) => spot.things.some((thing) => thing.row === each.id)))))!.variants[0]!.id)).not.toContain('rm-near')
