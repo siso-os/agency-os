@@ -44,7 +44,7 @@ import {
   signWebhookPayload,
 } from './index.ts'
 
-const secret = 'sample-webhook-secret-01'
+const secret = process.env.WEBHOOK_SIGNING_SECRET ?? '<YOUR_WEBHOOK_SECRET>'
 const nowMs = 1_700_000_000_000
 const rawBody = JSON.stringify({
   eventId: 'evt-1001',

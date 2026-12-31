@@ -570,7 +570,8 @@ function summaryIsWorthwhile(
   const readSavings = likelySteps * persistentSavedTokens * readRate
   const expectedSavings = bustSavings + readSavings
 
-  return expectedSavings > expectedCost * 1.15
+  // Require > 15% savings margin (115/100) using integer multipliers to avoid IEEE-754 1.15 drift.
+  return expectedSavings * 100 > expectedCost * 115
 }
 
 function maybeStartSummaryAhead(state: LoopState, key: string, candidateMessages: Message[], deps: StepDeps, nowMs: number): void {

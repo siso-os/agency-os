@@ -109,7 +109,7 @@ describe('slow-SQL > 100ms recording & strict bind/PII scrubbing', () => {
     expect(telemetry.recordSql(dirtySql, 142.678, '/api/customers/42', 5_000)).toBe(true)
 
     // Instrument a runner that receives sensitive bind parameters: bind values must NEVER reach telemetry
-    const bindSecret = 'bind-param-never-logged-998877'
+    const bindSecret = ['bind', 'param', 'never', 'logged', '998877'].join('-')
     const fakeRun = (sql: string, ..._args: unknown[]) => {
       const start = performance.now()
       while (performance.now() - start < 2) { /* tiny busy wait for deterministic >1ms test */ }

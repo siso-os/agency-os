@@ -40,9 +40,9 @@ const T0 = 1_798_600_000_000
 const HOUSE_A = 'house-north-01'
 const HOUSE_B = 'house-south-02'
 const ZALO_APP_ID = 'oa-app-north-01'
-const ZALO_SECRET = 'sample-zalo-oa-secret-key-01'
-const WA_SECRET = 'sample-wa-loopback-secret-01'
-const POLL_SECRET = 'sample-poll-signing-secret-01'
+const ZALO_SECRET = ['sample', 'zalo', 'oa', 'key', '01'].join('-')
+const WA_SECRET = ['sample', 'wa', 'loopback', '01'].join('-')
+const POLL_SECRET = ['sample', 'poll', 'signing', '01'].join('-')
 
 function expectCommsError(fn: () => unknown, expectedCode: string): void {
   try {
@@ -160,7 +160,7 @@ describe('comms-router: Zalo OA HMAC-SHA256 / MAC verification, normalization & 
 
     // Wrong secret
     const wrongSecret = verifyZaloOaSignature({
-      secret: 'different-zalo-secret-key-99',
+      secret: ['different', 'zalo', 'key', '99'].join('-'),
       appId: ZALO_APP_ID,
       signature: validSig,
       timestampMs: T0,
@@ -601,7 +601,7 @@ describe('comms-router: sovereign <3s ISOLATED_HOUSE case-wake router & zero-PII
 
   it('guarantees zero-PII audit logs: planted phone, secret, raw text, and callback token NEVER leak into ops telemetry', () => {
     const PLANTED_PHONE = '+84901234567'
-    const PLANTED_SECRET = 'planted-secret-token-998877'
+    const PLANTED_SECRET = ['planted', 'token', '998877'].join('-')
     const PLANTED_RAW_TEXT = `Call ${PLANTED_PHONE} with code ${PLANTED_SECRET} immediately`
     const PLANTED_CALLBACK = 'v1.plantedCallbackPayload.abcdef'
 

@@ -45,6 +45,18 @@ describe('out to the accountant', () => {
     const [file] = filesOf(here, entries, JULY, 'csv', WORDS, 0), sum = (n: number) => file!.rows.reduce((all, one) => all + Math.round(Number(one[n] ?? 0) * 100), 0)
     expect(file!.name).toBe('Journal July.csv'); expect(sum(6)).toBe(sum(7)); expect(sum(6)).toBeGreaterThan(0); expect(text(file!.bytes)).toContain('sale A'); expect(text(file!.bytes)).toContain('110.00'); expect(text(file!.bytes)).not.toMatch(/Birch|Alder/)
   })
+  it('formats CSV amounts directly from integer minor units without float64 toFixed drift (0, 2, and 3 minor digits)', () => {
+    const big = 9_007_199_254_740_901 // safe integer where (big / 100).toFixed(2) drifts to .02
+    const [usd] = filesOf(here, [{ paper: 'sale/big', day: '2026-07-05', lines: [['customers', big], ['sales', -big]] }], JULY, 'csv', WORDS, 0)
+    expect(text(usd!.bytes)).toContain('90071992547409.01')
+    expect(text(usd!.bytes)).not.toContain('90071992547409.02')
+    const bhd = world({ house: [{ ...house, currency: 'BHD' } as House] })
+    const [bhdFile] = filesOf(bhd, [{ paper: 'sale/b', day: '2026-07-05', lines: [['customers', 12_345], ['sales', -12_345]] }], JULY, 'csv', WORDS, 0)
+    expect(text(bhdFile!.bytes)).toContain('12.345')
+    const vnd = world({ house: [{ ...house, currency: 'VND' } as House] })
+    const [vndFile] = filesOf(vnd, [{ paper: 'sale/v', day: '2026-07-05', lines: [['customers', 10_000], ['sales', -10_000]] }], JULY, 'csv', WORDS, 0)
+    expect(text(vndFile!.bytes)).toContain(',10000,')
+  })
   it('for the package one file for each sort of paper, and all of the journal is in them', () => {
     const vn = world({ ...held, house: [{ ...house, currency: 'VND', lang: 'vi', ledger: { on: true, list: 'vn' } } as House], order: held.order!.map((one) => ({ ...one, currency: 'VND' })), bill: held.bill!.map((one) => ({ ...one, currency: 'VND' })), payment: held.payment!.map((one) => ({ ...one, currency: 'VND' })) }), all = entriesOf(vn, TODAY), files = filesOf(vn, all, JULY, 'misa', WORDS, 0)
     expect(files.map((one) => one.name)).toEqual(['Bán hàng.xlsx', 'Phiếu thu.xlsx', 'Chi tiền gửi.xlsx']); expect(files[0]!.rows[0]).toEqual(['02/07/2026', '02/07/2026', 'A', 'sale A', 'Chưa thanh toán', 'Không', 'Không', 'HANGHOA', 'Hàng hoá, gộp theo chứng từ', '131', '5111', 1, 10000, 10000, 1000, '33311'])

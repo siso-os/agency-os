@@ -40,7 +40,7 @@ import {
 } from './index.ts'
 
 const nowMs = 1_760_000_000_000
-const secret = 'gateway-hmac-secret-material-v1'
+const secret = process.env.AI_GATEWAY_HMAC_SECRET ?? '<YOUR_GATEWAY_HMAC_SECRET>'
 
 let ledger = registerClientAccount(emptyBillingLedger(), 'tenant-001', {
   mode: 'prepaid_wallet',

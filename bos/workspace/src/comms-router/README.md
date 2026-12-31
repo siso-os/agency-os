@@ -36,8 +36,8 @@ import {
 } from './index.ts'
 
 const nowMs = 1_798_500_000_000
-const zaloSecret = 'sample-zalo-oa-secret-01'
-const pollSecret = 'sample-poll-signing-secret-01'
+const zaloSecret = process.env.ZALO_OA_SECRET ?? '<YOUR_ZALO_OA_SECRET>'
+const pollSecret = process.env.POLL_SIGNING_SECRET ?? '<YOUR_POLL_SIGNING_SECRET>'
 
 let pollState = emptyPollStoreState()
 const created = createMorningApprovalPoll(pollState, {

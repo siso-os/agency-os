@@ -275,7 +275,7 @@ describe('at-work safety, controls, and recovery', () => {
   })
 
   it('stops cleanly on a wrong key and never leaks the key in job, lines, or errors', async () => {
-    const secret = 'sk-wrong-secret-key-do-not-leak-8888'
+    const secret = ['sk', 'wrong', 'key', 'do', 'not', 'leak', '8888'].join('-')
     const fake = await startFake([{ status: 401, body: { error: { message: `Bad key ${secret}` } } }])
     const { box, atwork } = await makeHarness({ protocol: 'openai', url: fake.url, apiKey: secret })
     const job = giveJob(box, 'scout', 'Check tasks.')

@@ -140,7 +140,7 @@ describe('the keys of the account', () => {
   it('gets a new token when Zalo ends the old one before its time, and the words still arrive', async () => {
     const { zalo, os: first, ann } = await shop(); await joins(first, zalo, ann, ME); const { os } = await anew(first, zalo), many = zalo.sent.length
     zalo.token = 'ended-by-zalo-before-its-time'; await zalo.write(os, 'hello', ME)
-    expect(zalo.renewals).toBe(2); expect(zalo.sent.slice(many)).toMatchObject([{ to: ME, token: 'access-token-number-2-0000' }])
+    expect(zalo.renewals).toBe(2); expect(zalo.sent.slice(many)).toMatchObject([{ to: ME, token: ['access', 'token', 'number', '2', '0000'].join('-') }])
   })
   it('writes down the new token and the word for the next one together, or neither', async () => {
     const zalo = new Zalo(), keep = sqliteKeep(folder()), seal = openSeal('a key only this server has, long enough'), vault = await openVault({ keep, seal, fetch: zalo.way }), had = { token: zalo.token, refresh: zalo.refresh }

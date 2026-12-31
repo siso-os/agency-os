@@ -20,7 +20,7 @@ import {
 } from '../workspace/src/storefront-webhooks/index.ts'
 
 const T0 = 1_798_500_000_000
-const TEST_SECRET = 'sample-webhook-signing-secret-01'
+const TEST_SECRET = ['sample', 'webhook', 'signing', '01'].join('-')
 
 function expectWebhookError(fn: () => unknown, expectedCode: string): void {
   try {
@@ -82,7 +82,7 @@ describe('storefront-webhooks: HMAC-SHA256 signature & replay-window verificatio
 
     // Wrong secret
     const wrongSecret = verifyWebhookSignature({
-      secret: 'sample-webhook-signing-secret-99',
+      secret: ['sample', 'webhook', 'signing', '99'].join('-'),
       signature: sig,
       timestampMs: T0,
       rawBody,

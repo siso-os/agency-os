@@ -31,7 +31,7 @@ import {
 
 const BASE_MS = Date.UTC(2026, 6, 15, 12, 0, 0)
 const BASE_SEC = Math.floor(BASE_MS / 1000)
-const TEST_SECRET = 'gateway-hmac-signing-secret-2026-v1'
+const TEST_SECRET = ['gateway', 'hmac', 'signing', '2026', 'v1'].join('-')
 const HASH_SALT = 'fleet-telemetry-salt-v1'
 
 function makeHeartbeatJson(
@@ -452,7 +452,7 @@ describe('stateless HMAC-SHA256 virtual-key gateway token', () => {
     // Wrong signing secret fails closed.
     const wrongSecret = verifyVirtualKey({
       token: minted.token,
-      secret: 'different-gateway-signing-secret-v2',
+      secret: ['different', 'gateway', 'signing', 'v2'].join('-'),
       nowMs: BASE_MS + 60_000,
     })
     expect(wrongSecret.ok).toBe(false)

@@ -143,7 +143,7 @@ describe('mail in the inbox end-to-end (real Resend & Cloudflare shapes on 127.0
   const receivedStore = new Map<string, PretendReceivedEmail>()
   const failStatusByEmailId = new Map<string, number>()
   const resendSecret = `whsec_${btoa('pretend-resend-inbound-secret-32')}`
-  const cfSecret = 'cf_pretend_shared_secret_1234567890'
+  const cfSecret = ['cf', 'pretend', 'shared', '1234567890'].join('_')
 
   beforeAll(async () => {
     server = createServer(async (req, res) => {

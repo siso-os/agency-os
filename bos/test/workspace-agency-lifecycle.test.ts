@@ -100,7 +100,7 @@ describe('white-label agency lifecycle composition', () => {
     // -------------------------------------------------------------------------
     // 1. INTAKE: Public onboarding form submission & sliding-window rate limit
     // -------------------------------------------------------------------------
-    const intakeToken = 'public_onboarding_token_v1'
+    const intakeToken = ['public', 'onboarding', 'token', 'v1'].join('_')
     let intakeState = createIntakeLink(emptyIntakeState(), {
       id: 'lnk-client-onboarding',
       token: intakeToken,

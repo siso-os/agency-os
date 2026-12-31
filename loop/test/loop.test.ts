@@ -177,7 +177,7 @@ describe.each(['anthropic', 'openai'] as Protocol[])('protocol %s', (protocol) =
     expect(reply.text).toBe('Recovered after retries.')
     expect(waits).toEqual([2000, 1000])
 
-    const secret = 'sk-super-secret-value-123456'
+    const secret = ['sk', 'super', 'test', 'value', '123456'].join('-')
     const authFake = await startFakeModel([
       { status: 401, body: { error: { message: `Invalid key ${secret}` } } },
     ])

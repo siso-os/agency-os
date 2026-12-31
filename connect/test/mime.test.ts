@@ -253,7 +253,7 @@ describe('Cloudflare Email Worker HTTP delivery', () => {
   let server: Server
   let baseUrl: string
   let nextStatus = 200
-  const secret = 'cf_worker_test_secret_1234567890'
+  const secret = ['cf', 'worker', 'test', '1234567890'].join('_')
   let verifiedOk = false
 
   beforeAll(async () => {

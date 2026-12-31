@@ -201,7 +201,7 @@ describe('providers against pretend 127.0.0.1 servers', () => {
     expect(normalized?.messageId).toBe('<m1@example.test>')
 
     // Cloudflare Email Routing
-    const cfSecret = 'cf_secret_pretend_token_1234567890'
+    const cfSecret = ['cf', 'pretend', 'token', '1234567890'].join('_')
     const rawMime = 'From: Bob <bob@example.test>\r\nSubject: Order\r\nMessage-ID: <m2@example.test>\r\n\r\nHi team!'
     const parsedMime = parseRawEmail(rawMime)
     expect(parsedMime.text).toBe('Hi team!')

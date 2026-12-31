@@ -25,13 +25,23 @@ const within = <T extends JournalEntry>(entries: readonly T[], span: Span) => en
 export const printOf = (entries: readonly JournalEntry[], span: Span): string => markOf(within(entries, span).map((one) => `${one.day}|${one.paper}|${JSON.stringify([...one.lines].sort(([a], [z]) => (a < z ? -1 : 1)))}`).sort())
 export const changed = (entries: readonly JournalEntry[], one: Handed): boolean => printOf(entries, one) !== one.print
 
+/** Formats whole minor units as exact decimal text using BigInt placement (no float division or toFixed). */
+const decimalOf = (minor: number, digits: number): string => {
+  const value = BigInt(Math.round(minor))
+  if (digits === 0) return value.toString()
+  const sign = value < 0n ? '-' : ''
+  const raw = (value < 0n ? -value : value).toString().padStart(digits + 1, '0')
+  return `${sign}${raw.slice(0, -digits)}.${raw.slice(-digits)}`
+}
+
 export function filesOf(here: Here, all: readonly Entry[], span: Span, way: Way, words: Words, at: number): Made[] {
-  const entries = within(all, span), named = namedIn(here), accounts: Accounts = accountsOf(here), digits = minorDigits(here.one('house', 'house')!.currency), amount = (cents: number) => Number((cents / 10 ** digits).toFixed(digits))
+  const entries = within(all, span), named = namedIn(here), accounts: Accounts = accountsOf(here), digits = minorDigits(here.one('house', 'house')!.currency), amount = (cents: number) => Number(decimalOf(cents, digits))
   const about = (paper: string) => { const { name } = named(paper); return { name, words: [words.what(paper), name].filter(Boolean).join(' ') } }
   if (way === 'misa') return misa({ entries, before: new Set(all.filter((one) => one.day < span.from).map((one) => one.paper)), amount, about, at }, accounts, here.one('house', 'house')?.misaItem)
-  const rows = entries.flatMap((one) => one.lines.map(([to, cents]): Cell[] => { const { no, name } = accounts.of(to); return [one.day, one.no ?? '', about(one.paper).words, one.own ?? one.day, no, name, cents > 0 ? amount(cents) : undefined, cents < 0 ? amount(-cents) : undefined] }))
-  const text = (cents: Cell) => (typeof cents === 'number' ? cents.toFixed(digits) : cents)
-  return [{ name: `${words.file}.csv`, bytes: new TextEncoder().encode(toCsv(words.head, rows.map((one) => one.map(text)))), rows }]
+  const lines = entries.flatMap((one) => one.lines.map(([to, cents]) => { const { no, name } = accounts.of(to); return { head: [one.day, one.no ?? '', about(one.paper).words, one.own ?? one.day, no, name] as const, cents } }))
+  const rows: Cell[][] = lines.map(({ head, cents }) => [...head, cents > 0 ? amount(cents) : undefined, cents < 0 ? amount(-cents) : undefined])
+  const csvRows: Cell[][] = lines.map(({ head, cents }) => [...head, cents > 0 ? decimalOf(cents, digits) : undefined, cents < 0 ? decimalOf(-cents, digits) : undefined])
+  return [{ name: `${words.file}.csv`, bytes: new TextEncoder().encode(toCsv(words.head, csvRows)), rows }]
 }
 
 const through = async (bytes: Uint8Array<ArrayBuffer>, by: CompressionStream | DecompressionStream) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(by)).arrayBuffer())

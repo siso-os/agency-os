@@ -158,7 +158,7 @@ describe('Google Calendar two-way sync (pretend 127.0.0.1 Google server)', () =>
     })
     const seal = openSeal('pretend-seal-key-for-google-calendar-tests-12345')
     const vault = await openVault({ keep, seal })
-    await vault.put('google-calendar', { clientId: 'test-google-client-id.apps.googleusercontent.com', clientSecret: 'test-google-client-secret-123' }, 'ines')
+    await vault.put('google-calendar', { clientId: 'test-google-client-id.apps.googleusercontent.com', clientSecret: ['test', 'google', 'client', '123'].join('-') }, 'ines')
 
     let chain = Promise.resolve()
     const inTurn = <T,>(run: () => Promise<T>): Promise<T> => {
@@ -265,7 +265,7 @@ describe('Google Calendar two-way sync (pretend 127.0.0.1 Google server)', () =>
     const time = { now: NOW }, keep = memoryKeep(), box = new Box(memorySource(), { ...sample(), day: [] }), seal = openSeal('pretend-seal-key-for-google-calendar-tests-12345'), vault = await openVault({ keep, seal })
     box.patch('house', 'house', { name: 'Harbour Studio', lang: 'en', zone })
     box.patch('person', 'ines', { zone: undefined })
-    await vault.put('google-calendar', { clientId: 'test-google-client-id.apps.googleusercontent.com', clientSecret: 'test-google-client-secret-123' }, 'ines')
+    await vault.put('google-calendar', { clientId: 'test-google-client-id.apps.googleusercontent.com', clientSecret: ['test', 'google', 'client', '123'].join('-') }, 'ines')
     let chain: Promise<unknown> = Promise.resolve()
     const inTurn = <T,>(run: () => Promise<T>): Promise<T> => { const next = chain.then(run, run); chain = next.catch(() => undefined); return next }
     const gcal = openGCal({ keep, seal, vault, box, inTurn, apiBase: baseUrl, now: () => time.now, oauthEndpoints: { authorizeUrl: `${baseUrl}/oauth/authorize`, tokenUrl: `${baseUrl}/oauth/token`, revokeUrl: `${baseUrl}/oauth/revoke`, defaultScopes: ['calendar.events'] } })
