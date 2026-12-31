@@ -60,8 +60,8 @@ describe('the screen that faces the customer', () => {
     expect((await (await came(os, 'gus')).say('POST', '/api/display', { till: 'Quầy 1', said })).status).toBe(404)
     expect((await ann.say('POST', '/api/display', { till: 'Another', said })).status).toBe(400)
     const back = await ann.say<Back>('POST', '/api/display', { till: 'Quầy 1', said: { ...said, transfer: 9_999_999, all: 1, qr: { payload: 'x', account: '666' }, basket: { ...said.basket, who: 'Chị Hoa', note: 'VIP', lines: lines.map((one) => ({ ...one, note: 'secret', cost: 5 })) } } })
-    // More than the sale by transfer: no code at all.
-    expect(back.shown.qr).toBeUndefined(); expect(back.shown.all).toBe(2_500_000); expect(JSON.stringify(back)).not.toMatch(/Hoa Đặng|Chị Hoa|VIP|secret|666/)
+    // More than the sale by transfer: no code at all. The address is made up anew each time and may hold any letters by chance, so it is looked at without it.
+    expect(back.shown.qr).toBeUndefined(); expect(back.shown.all).toBe(2_500_000); expect(JSON.stringify({ ...back, path: '' })).not.toMatch(/Hoa Đặng|Chị Hoa|VIP|secret|666/); expect(back.path).toMatch(/^\/display\/[\w-]{20,}$/)
     // Guessing at addresses ends.
     let last = 0; for (let n = 0; n < 70; n += 1) last = (await look(os, `/display/${String(n).padStart(24, 'b')}`, '10.6.6.6')).status; expect(last).toBe(429)
   })

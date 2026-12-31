@@ -4280,6 +4280,7 @@
 62d7339801374cf56d668b1b11328db9b92a819a5db367026aed47322a5ffae3  bos/workspace/src/people/leaving.ts
 62d93b70cae36deefa7634480312779a28482db32a3d227e09d63cc7e9eda71c  bos/src/marks/ceramic/deliver-96.webp
 62dcae9a40d15d7685159a72c3f233504d0f141730eb7c738a5e990517b15ae2  shelf/vendor/bklit/charts/radial-geometry.ts
+62e22847dd113ea22dd1cfca18092e73fb9fe6a3e42e3f2c227aa78eba6e658f  .github/workflows/ci.yml
 62e3487cbcb213db6378f60ca6983368a04340f0b86423c63ad428715d6de65f  bos/workspace/src/shop-rules/unit.json
 62e4dbccc82c55ed5303d993c76fe81a74a245cb5d413230ae85f432c5e4177a  bos/workspace/src/outside/unit-notes/00000006-5031eeab-ede5-459d-948c-72ad836fab0d.json
 62ec22c4e923fd1c65f439bcb09efb2e65230f003d59c02274baadd191c7ae8d  bos/src/lively/say.ts
@@ -8767,6 +8768,7 @@ cc497019afd30a90ccd71813af38ac7903976ff242b778f4c47db96e2543aac3  bos/workspace/
 cc59b0e3e864cb0e8ca9f5a06d5bbedd1a9195abd990283eaa9c5454e3dacd29  bos/workspace/src/till/use-old.ts
 cc59f73c77530c7e0520bc1512ed14cdefdcc3c67686587cfb7e883893e549b5  bos/workspace/src/till/unit-notes/00000008-5995c205-489d-4578-b62d-ca99ded01170.json
 cc5beec84aec072fb7f5362739e75e9defe9813e6ed571a5979649d22816623f  shelf/vendor/bklit/charts/use-value-morph.ts
+cc5edec478dc3c5c923b5209f9a24980fea205a6eecccab24c8cf5c8bff7721b  bos/test/live-wire-till.test.ts
 cc65de36b186a03d95d3107a69ca8a97da928c69ded97d0133951cf111fb19e7  bos/test/two-clients/full.mjs
 cc7191330a0cf65dbafcba8c45fbc0024945e29c51c413b4c660e3274cdd8862  bos/src/awards/use-won.ts
 cc72ca006fc0d2a9261b1596599f36f941608b27335584f648c1d6c1f9ada5e2  bos/workspace/src/yes/many.css
@@ -8776,7 +8778,6 @@ cc9187aa2d88e7522c3c115c7726fbc3919f104247c6f3ac627c4ee91e152e7c  bos/workspace/
 cc9a89af9adaa583d5b30db3811082b2d50a5e57abfa8928e5876a4420a095e4  bos/workspace/ops/restore/drill.mjs
 cc9ba0b972ed9c4e73cd7de4cf6bf69cb1b86a9a5c8f8904422b5959ae4568c2  bos/workspace/src/books/accounts-vn.ts
 cc9c8fe413fdfabac22de33b671484bae65ebeab04fdbe5daa651c379a68346b  bos/test/client-gets-checks-planted.test.ts
-cca790dca4ac29071f6751c96cad67141e30d3d6713bec2694399c28c57ce877  bos/test/live-wire-till.test.ts
 cca991d7400dd71c89b41ca40d422f1fec296c4b4bf2276c0a397dc1cb147968  bos/src/game/game.css
 ccb0ed28a04ef6d0f7da2d823d9f4cf56521c1b308439e7c8688822442f78779  bos/workspace/src/marketing/copy/parts.tsx
 ccb2029eed8cc78a5c782c323435f4b05d2a75fb615ac3bebfb9883f664a9bec  bos/workspace/src/rules/road.tsx
@@ -10003,7 +10004,6 @@ ea9ef74d3e384347d85254991a5c4887ddb6bae797874920765ad62d276d6cd1  spend/test/fix
 ea9f3a634af15a53de6e5333c89f1507ae392e4bdce76133fab8ee4b0a4d3b92  bos/test/called.test.ts
 eaa0d4c84becd6e088a519107fd6002490795918bb2c648ebd876df4a19a2cd5  bos/workspace/src/stickers/rules.test.ts
 eaa2d39343844f7902bb737d76ee40857bd62221390fa028dd5a9909b35a73ba  bos/workspace/src/goods/spec-write.ts
-eaa936048bbdf6bb5402b88d018411a2250d52da3fa3e9d4204d0346b5af4641  .github/workflows/ci.yml
 eaace7dc34fb388cece83bba927ccfd1a1d51a5001d38e397c0277927bf210de  bos/workspace/src/marketing/adverts/today.ts
 eaadd398feb76ba03ca377b26f3d31889a6c611522c13c8f1da92ad5b77d64c4  bos/workspace/src/talk/note.css
 eaae2d71f4f7aa56029fab28dd798d4aa787a68a4d913b4a00865985496ed8a1  shelf/vendor/ndeko/chart/_parts/path.ts
