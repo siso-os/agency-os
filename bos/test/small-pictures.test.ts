@@ -24,12 +24,14 @@ describe.runIf(HAS)('Settings, Look', () => {
 
   it('fetches no large picture for its list, and one large picture when one is chosen', async () => {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' }), page = await context.newPage(), got: string[] = []
-    page.on('request', (one) => { const { pathname } = new URL(one.url()); if (/\/(pictures|covers|clay|worlds\/[^/]+)\/[^/]+\.webp$/.test(pathname) && !pathname.includes('/person-')) got.push(pathname.split('/').at(-1)!) })
+    // The sky behind the page is the lake, and it asks for its own two or three large pictures in its own time, its lamps last of all at night. They are no part of the list; that the lake's tile is a small one is asked below, with the rest.
+    page.on('request', (one) => { const { pathname } = new URL(one.url()); if (!pathname.includes('/worlds/lake/') && /\/(pictures|covers|clay|worlds\/[^/]+)\/[^/]+\.webp$/.test(pathname) && !pathname.includes('/person-')) got.push(pathname.split('/').at(-1)!) })
     try {
       await page.goto(`${at}#/settings/look`); await page.waitForFunction(() => 'startSee' in window, undefined, { timeout: 60_000 })
       await page.evaluate((how) => (window as unknown as { startSee: (how: object) => Promise<void> }).startSee(how), { id: 'settings', lang: 'en', mode: 'light', rows: {}, pictures: '' })
       const list = page.locator('.ws-grounds'), shown = () => list.locator('img').evaluateAll((all) => all.every((one) => (one as HTMLImageElement).complete && (one as HTMLImageElement).naturalWidth > 0))
-      await page.locator('.ws-ground-now button').waitFor(); await expect.poll(() => got.length).toBeGreaterThan(0); await page.waitForLoadState('networkidle')
+      // The page has one large picture of its own, the harbour. From there on nothing large may come.
+      await page.locator('.ws-ground-now button').waitFor(); await expect.poll(() => [...new Set(got)], { timeout: 20_000 }).toEqual(['horizon-first-light-harbour.webp'])
       const before = got.length
       await page.locator('.ws-ground-now button').click(); await list.waitFor()
       // To its end, so that whatever comes only when it is in sight has been asked for.

@@ -138,11 +138,12 @@ export function swap(hash: string) {
   moved = null; history.replaceState({ ws: at }, '', hash); window.dispatchEvent(new HashChangeEvent('hashchange'))
 }
 /** A link in a page that leads up to the page we came from goes back to it: that one stands as it was left, scrolled and filtered, and not anew
- *  from the top. A link that names a filter of its own, or that opens elsewhere, stays a link, and so does every place in the bar. */
+ *  from the top. A link that names a filter of its own or one thing on that page (`/at/…`: a message in a talk), or that opens elsewhere, stays a link,
+ *  and so does every place in the bar. */
 function upward(event: MouseEvent) {
   const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>(`${PANE} a[href^="#"]`) : null, from = link && before()
   if (!link || !from || link.target || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-  const to = where(link.hash)
-  if (to.join('/') !== where(from.hash).join('/') || (!('up' in link.dataset) && (link.hash.includes('?') || level(to) >= level(where(location.hash))))) return
+  const to = where(link.hash), whole = partsOf(link.hash), one = whole.length > to.length && whole.join('/') !== partsOf(from.hash).join('/')
+  if (to.join('/') !== where(from.hash).join('/') || (!('up' in link.dataset) && (one || link.hash.includes('?') || level(to) >= level(where(location.hash))))) return
   event.preventDefault(); history.go(-from.steps)
 }

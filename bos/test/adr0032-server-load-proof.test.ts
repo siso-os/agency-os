@@ -1,7 +1,7 @@
 // ADR-0032. Set ADR0032_FULL=1 and TMPDIR to a disk with room for the import, WAL and backup
 // to run at the original size. The ordinary regression uses the same importer and HTTP paths.
 import { once } from 'node:events'
-import { mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
@@ -53,7 +53,9 @@ function latency(samples: number[]) {
 
 it('saves from ten sessions during a paged report, live backup, PDF, calendar and first MCP seat', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'adr0032-')), copy = join(dir, 'copy.db'), file = join(dir, 'business.db')
-  const built = mkdtempSync(join(import.meta.dirname, '../.adr0032-'))
+  // Under node_modules: the build finds its packages from there, and whoever makes an app of what lies in bos/ passes it by. update-os.test.ts, beside this one, once took the build along.
+  const cache = join(import.meta.dirname, '../node_modules/.cache'); mkdirSync(cache, { recursive: true })
+  const built = mkdtempSync(join(cache, 'adr0032-'))
   let server: Worker | undefined, origin = ''
   const command = async (action: 'figures' | 'backup' | { link: string }) => {
     server!.postMessage(action)

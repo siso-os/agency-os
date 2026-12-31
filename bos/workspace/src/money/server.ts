@@ -1,7 +1,7 @@
 // origin: siso build. Server-only sight, write and erase rules for Money. Never imported by pages.
 import type { ForgetFor, SeesFor, WritesFor } from '../base/server-kind.ts'
 import { editsSales, issued } from '../order-rules/sold.ts'
-import { potFor } from '../order-rules/pay.ts'
+import { potFor } from '../order-rules/door.ts'
 import { assigned, billCustomer, limitsOf, showsOwed, shutTo } from '../roles/api.ts'
 import { leashOf } from '../hands/may.ts'
 import { mayAnswerFor, payOf } from '../base/line.ts'

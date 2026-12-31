@@ -27,6 +27,18 @@ describe('data table', () => {
     press(row?.querySelector('.kit-dt-open'))
     expect(onOpen).toHaveBeenCalledTimes(2)
   })
+  it('puts the link of a row on its name, never on the ticks before it, also where the name is a small line on a phone', () => {
+    const onOpen = vi.fn(), tick = { id: 'pick', header: '', cell: () => h('input', { type: 'checkbox', 'aria-label': 'Tick' }) }
+    for (const name of [{ id: 'name', header: 'Name' }, { id: 'name', header: 'Name', phone: 'sub' }, { id: 'called', header: 'Name', value: (r: Row) => r.name }]) {
+      show({ onOpen, rowHref: (r: Row) => `#/things/${r.id}`, columns: [tick, name, columns[1]] })
+      const links = [...box.querySelectorAll('tbody a')]
+      expect(links.map((one) => [one.textContent, one.getAttribute('href')])).toEqual([['Beans', '#/things/a'], ['Mug', '#/things/b']])
+      expect(links.some((one) => one.querySelector('input'))).toBe(false)
+    }
+    press(box.querySelector('tbody a')); expect(onOpen).toHaveBeenCalledTimes(1)
+    show({ onOpen, rowHref: () => '#/', columns })
+    expect(box.querySelector('tbody td a')?.textContent).toBe('Beans')
+  })
   it('leaves a row alone when there is nowhere to open', () => {
     show({})
     expect(box.querySelector('[data-opens]')).toBeNull()

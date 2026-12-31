@@ -160,6 +160,8 @@ export function DataTable<T>({
   const allKeys = select ? visible.map(rowKey) : [], ticked = select ? allKeys.filter((key) => select.keys.has(key)).length : 0
   const placeOf = (column: Column<T>, index: number) => (index > 0 ? column.phone : undefined)
   const phoneRow = columns.some((column, index) => placeOf(column, index))
+  // The link of a row is read out, so it stands on the first column that has something to say. A tick box before it says nothing, and a control inside a link is no link at all.
+  const named = rowHref ? columns.findIndex((column) => column.value || (rows[0] && column.id in (rows[0] as object))) : 0, opensAt = named < 0 ? 0 : named
 
   const toggleSort = (id: string) => {
     setSort((now) => (now?.id !== id ? { id, dir: 'asc' } : now.dir === 'asc' ? { id, dir: 'desc' } : null))
@@ -213,18 +215,19 @@ export function DataTable<T>({
               {columns.map((column, index) => {
                 const content = column.cell ? column.cell(row) : (valueOf(column, row) ?? '—')
                 const place = placeOf(column, index)
+                const shown = index === opensAt && onOpen && rowHref ? <a className="kit-dt-open" href={rowHref(row)} onClick={event => {
+                  if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
+                  event.preventDefault()
+                  onOpen(row)
+                }}>{content}</a> : index === opensAt && onOpen ? <button type="button" className="kit-dt-open" onClick={() => onOpen(row)}>{content}</button> : content
                 if (place) {
-                  return <td key={column.id} className="kit-dt-cell" data-numeric={column.numeric || undefined} data-priority={column.priority ?? 1} data-phone={place}>{content}</td>
+                  return <td key={column.id} className="kit-dt-cell" data-numeric={column.numeric || undefined} data-priority={column.priority ?? 1} data-phone={place}>{shown}</td>
                 }
                 return (
                   <td key={column.id} className="kit-dt-cell" data-numeric={column.numeric || undefined} data-priority={column.priority ?? 1} data-lead={index === 0 || undefined}>
                     {index > 0 ? <span className="kit-dt-label">{column.header}</span> : null}
                     <div className="kit-dt-value">
-                      {index === 0 && onOpen && rowHref ? <a className="kit-dt-open" href={rowHref(row)} onClick={event => {
-                        if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
-                        event.preventDefault()
-                        onOpen(row)
-                      }}>{content}</a> : index === 0 && onOpen ? <button type="button" className="kit-dt-open" onClick={() => onOpen(row)}>{content}</button> : content}
+                      {shown}
                     </div>
                   </td>
                 )

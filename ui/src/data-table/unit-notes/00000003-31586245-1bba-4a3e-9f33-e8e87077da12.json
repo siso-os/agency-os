@@ -1,0 +1,1 @@
+{"on":"2026-12-31","what":"A list whose first column is a tick box puts the link of a row on its name","why":"A screen reader says what the row opens, and a tick never opens it","seal":"f6939d909f8b2087","base":"96b0874ac870974c","was":{"data-table.tsx":"a9ecf83a998a1507bed3d7f0c4a8a811cf1f51b2a7277c62c699b30a6b248a0e"}}

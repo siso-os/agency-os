@@ -1774,7 +1774,8 @@ describe.skipIf(!chromePath())('Vietnamese retail shop capability matrix in real
 
           const beforeOrders = vnStack.os.box.all('order').length
           const addBtn = guestPage.locator('form[action*="/s/cart"] button[type="submit"], button[name="do"][value="add"]').first()
-          await addBtn.click()
+          // The basket is the shop's, not the page's: gone on before the shop has answered, and there is nothing to pay for.
+          await Promise.all([guestPage.waitForResponse((one) => one.request().method() === 'POST' && new URL(one.url()).pathname.includes('/s/cart')), addBtn.click()])
           await guestPage.goto(vnStack.url + 's/checkout')
           await guestPage.locator('form[action*="/s/checkout"]').first().waitFor()
           expect(await checkHorizontalFit(guestPage)).toEqual([])

@@ -18,7 +18,7 @@ const box = { me: 'ann', one: (_: string, id: string) => rows.find((one) => one.
 let root: Root | undefined, stood: Stood | undefined, list: Row[] = []
 const tick = () => new Promise((done) => setTimeout(done, 30)), at = (hash: string) => act(async () => { location.hash = hash; await tick() })
 const List = ({ of }: { of: View }) => { useShown(table, of, list); return null }
-const One = ({ id }: { id: string }) => { const row = rows.find((one) => one.id === id)!; stood = useStood(box, table, row, rows); return createElement('main', { className: 'ws-main' }, createElement('a', { 'data-up': '', href: stood.href }), createElement('a', { id: 'plain', href: '#/tables/jobs/mine' }), createElement('a', { id: 'late', href: '#/tables/jobs/mine?q=late' })) }
+const One = ({ id }: { id: string }) => { const row = rows.find((one) => one.id === id)!; stood = useStood(box, table, row, rows); return createElement('main', { className: 'ws-main' }, createElement('a', { 'data-up': '', href: stood.href }), createElement('a', { id: 'plain', href: '#/tables/jobs/mine' }), createElement('a', { id: 'late', href: '#/tables/jobs/mine?q=late' }), createElement('a', { id: 'thing', href: '#/tables/jobs/mine/at/c' })) }
 const App = () => { useTurns((path) => path.length - 1); const [, , where, id] = usePath(); return where === 'row' ? createElement(One, { key: id, id: id! }) : createElement(List, { of: table.views.find((one) => one.id === where) ?? table.views[0]! }) }
 const open = async (hash: string) => { history.replaceState(null, '', hash); root = createRoot(document.body.appendChild(document.createElement('div'))); await act(async () => { root!.render(createElement(App)); await tick() }) }
 
@@ -48,6 +48,10 @@ it('goes back by any link in the page that leads up to where we came from, but n
   await act(async () => { document.querySelector<HTMLElement>('#late')!.click(); await tick(); await tick() }); expect(location.hash).toBe('#/tables/jobs/mine?q=late'); expect(history.length).toBe(long + 1)
 })
 
+it('goes to the one thing a link names on the page we came from, such as the message a task was made of', async () => {
+  await open('#/tables/jobs/mine'); await at('#/tables/jobs/row/b'); const long = history.length
+  await act(async () => { document.querySelector<HTMLElement>('#thing')!.click(); await tick(); await tick() }); expect(location.hash).toBe('#/tables/jobs/mine/at/c'); expect(history.length).toBe(long + 1)
+})
 it('is the first view of the table when it was opened from elsewhere, and leaves out what was thrown away since', async () => {
   await open('#/home'); await at('#/tables/jobs/row/c')
   expect(stood).toMatchObject({ at: 2, many: 4, prev: 'b', next: 'd', href: '#/tables/jobs' })
