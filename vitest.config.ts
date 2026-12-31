@@ -19,6 +19,8 @@ export default defineConfig({
     sequence: { sequencer: Evenly },
     // For the names above only: a test that starts Vitest itself brings its own.
     env: { TESTS_NAMED: "" },
+    // Vitest hands every stylesheet over empty. The web shop's server sends this one with each page, and a page without it is not the page a customer sees.
+    css: { include: [/\/(?:shop|docs)\/sheet\.css/] },
     maxWorkers: 3,
     testTimeout: 180_000,
     hookTimeout: 180_000,

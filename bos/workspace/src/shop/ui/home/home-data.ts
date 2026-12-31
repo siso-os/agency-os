@@ -6,11 +6,14 @@ import { money, t } from "../../lib/i18n.ts";
 import { href, own, shop, type Lang } from "../../lib/now.ts";
 import { brandsIn, dealsIn, groupHref, inGroup, photoOf, productHref, searchHref, toCard, type CardProduct } from "../../lib/shell.ts";
 import { HOME, type HomePart, type Scene } from "../../settings.ts";
+import { stagePicFor, whyBannersFor, type WhyBannerItem } from "../../lib/scenery.ts";
+import type { PromiseCard } from "../../lib/shell.ts";
+import type { ResponsivePic } from "@siso-blocks/bos/pictures/shop";
 
 /** What an address asks of a room on this page: which room, what stands in it, and for which spot one is choosing. */
 export type RoomAsk = { room?: string | null; stand?: string | null; at?: string | null };
 export type DealTab = { key: string; label: string; href: string; pills: { g: string; label: string; href: string }[]; items: (CardProduct & { g: string })[] };
-export type PairTab = { id: string; title: string; href: string; photo: string | null; count: number; pills: { label: string; href: string; photo: string | null }[]; items: CardProduct[] };
+export type PairTab = { id: string; slug: string; title: string; href: string; photo: string | null; stage: { src: string | ResponsivePic; own: boolean }; count: number; pills: { label: string; href: string; photo: string | null }[]; items: CardProduct[] };
 const PER_PILL = 5, PILLS = 6, PAIRS = 3, PER_SHELF = 8, FEW = 4;
 
 export const partsOf = (): HomePart[] => { const set = shop().set.home ?? [], known = set.filter((one) => HOME.includes(one.id)); return [...known.filter((one) => !one.off).map((one) => one.id), ...HOME.filter((id) => !known.some((one) => one.id === id))]; };
@@ -37,9 +40,11 @@ function pillsOf(lang: Lang, group: Group, all: Product[]): PairTab["pills"] {
 }
 /** The shelves two by two: of each what can be had, with what costs less than it did first. */
 export function pairsView(lang: Lang): PairTab[][] {
+  const ownStages = shop().set.stagePictures ?? {};
   const tabs = shop().goods.groups.filter((one) => !one.parent).map((group): PairTab => {
     const all = inGroup(group), ready = all.filter((one) => one.state !== "out" && one.photos.length), deals = dealsIn(ready), items = [...deals, ...ready.filter((one) => !deals.includes(one))].slice(0, PER_SHELF);
-    return { id: group.id, title: group.name, href: groupHref(lang, group), photo: photoOf(all), count: all.length, pills: pillsOf(lang, group, all), items: items.map((one) => toCard(lang, one)) };
+    const customStage = ownStages[group.id] ?? ownStages[group.slug] ?? null;
+    return { id: group.id, slug: group.slug, title: group.name, href: groupHref(lang, group), photo: photoOf(all), stage: stagePicFor(group.name, customStage), count: all.length, pills: pillsOf(lang, group, all), items: items.map((one) => toCard(lang, one)) };
   }).filter((one) => one.items.length >= FEW).slice(0, 2 * PAIRS);
   return tabs.flatMap((one, i) => (i % 2 ? [] : [tabs.slice(i, i + 2)]));
 }
@@ -60,4 +65,4 @@ export function heroOf(lang: Lang) {
   return { title: own(set.title, lang) || own(set.tagline, lang) || shop().house.name, line: own(set.line, lang), cover: set.cover ?? null, thing: first ? { href: productHref(lang, first), name: first.name, photo: first.photos[0]! } : null, all: href(lang, "collections/all") };
 }
 export const brandTiles = (lang: Lang) => brandsIn(shop().goods.products).slice(0, 14).map((one) => ({ name: one.name, href: searchHref(lang, one.name) }));
-export const panelsOf = (lang: Lang) => (shop().set.panels ?? []).filter((one) => one.picture && own(one.title, lang)).map((one) => ({ id: one.id, title: own(one.title, lang), note: own(one.note, lang), picture: one.picture, href: one.href ? href(lang, one.href.replace(/^\/+/, "")) : null }));
+export const panelsOf = (lang: Lang, promises: readonly PromiseCard[] = []): WhyBannerItem[] => whyBannersFor(lang, shop().set, promises, (path) => href(lang, path));

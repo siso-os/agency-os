@@ -15,7 +15,7 @@ import { Brands, DealBanner, Deals, Featured, Hero, Pair, Panels, Promises, Seen
 const BESIDE = 6;
 export function HomePage({ shell, ask }: { shell: ShellData; ask: RoomAsk }) {
   const { lang } = shell, parts = partsOf(), scenes = scenesOf().filter((one) => roomOf(shop().goods, one)), [first, ...rest] = scenes, deals = dealsView(lang), pairs = pairsView(lang), rooms = parts.includes("top") ? rest : scenes;
-  const hero = heroOf(lang), hasHeroArt = !!(hero.cover || hero.thing), hasMenu = shell.menu.length > 1, panels = panelsOf(lang);
+  const hero = heroOf(lang), hasHeroArt = !!(hero.cover || hero.thing), hasMenu = shell.menu.length > 1, panels = panelsOf(lang, shell.promises);
   const hasBands = !!(deals && deals.tabs.length > 0) || rooms.length > 0 || pairs.length > 0;
   // Without a picture the words on top are short: beside the shelves there is room for goods, so something to buy is seen at once.
   const beside = parts.includes("top") && !first && !hasHeroArt && hasMenu, featured = !hasBands ? featuredProducts(lang, hasMenu ? 8 : 10) : beside ? featuredProducts(lang, 4) : [];

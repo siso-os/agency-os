@@ -1,6 +1,6 @@
-// origin: siso build. The shop's two-tone soft SVG icon set: filled, layered, tactile marks dressed strictly in the house's own colour tokens
-// (--sys-action, --shop-deep, --sys-action-tint, --shop-gold, --sys-surface, --sys-warn-ink), so every shop wears them in its own palette.
+// origin: siso build. The shop's icon set: 3D glaze-tinted WebP marks (28 px and larger) backed by our two-tone SVG set for smaller sizes and fallback.
 import type { ReactNode } from "react";
+import { GLAZE_URL, SHOP_ICONS, type ShopIconName } from "@siso-blocks/bos/marks/shop";
 import type { Mark } from "../../settings.ts";
 import { cn } from "./cn.ts";
 
@@ -14,7 +14,10 @@ export type OwnIconName =
   | "chat"
   | "cart"
   | "clock"
-  | "phone";
+  | "phone"
+  | "tag"
+  | "award"
+  | "measure";
 
 const M = "var(--ico-main)";
 const D = "var(--ico-deep)";
@@ -384,6 +387,36 @@ const ART: Record<Exclude<OwnIconName, "warranty" | "return" | "pay" | "headset"
       <path d="m20.8 27.6 2.3 2.3 4.4-4.6" fill="none" stroke={H} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
     </>
   ),
+
+  tag: () => (
+    <>
+      <Shadow cx={24} cy={42} rx={12.5} ry={2.2} />
+      <path d="M10 14a4 4 0 0 1 4-4h12l13 13a3.5 3.5 0 0 1 0 5L28 39a3.5 3.5 0 0 1-5 0L10 26V14Z" fill={D} />
+      <path d="M9.5 13a4 4 0 0 1 4-4h12l13 13a3.5 3.5 0 0 1 0 5L27.5 38a3.5 3.5 0 0 1-5 0l-13-13V13Z" fill={M} />
+      <circle cx="17.5" cy="17" r="3.4" fill={A} />
+      <circle cx="17.5" cy="17" r="1.5" fill={H} />
+    </>
+  ),
+
+  award: () => (
+    <>
+      <Shadow cx={24} cy={43} rx={11} ry={2} />
+      <path d="m17 29-3 14 7-3.5L24 43l3-3.5 7 3.5-3-14" fill={D} />
+      <circle cx="24" cy="20" r="13.5" fill={AD} />
+      <circle cx="24" cy="19.2" r="12.5" fill={A} />
+      <circle cx="24" cy="19.2" r="9.2" fill={M} />
+      <path d="m24 12.6 2 4.1 4.5.6-3.3 3.2.8 4.5-4-2.1-4 2.1.8-4.5-3.3-3.2 4.5-.6 2-4.1Z" fill={H} />
+    </>
+  ),
+
+  measure: () => (
+    <>
+      <Shadow cx={24} cy={42} rx={15} ry={2.2} />
+      <rect x="6" y="17" width="36" height="15" rx="3.5" fill={D} />
+      <rect x="6" y="16" width="36" height="14" rx="3.5" fill={A} />
+      {[12, 18, 24, 30, 36].map((x, i) => <rect key={x} x={x} y="16" width="2" height={i % 2 === 0 ? 7.5 : 5} rx="1" fill={D} />)}
+    </>
+  ),
 };
 
 const ALIAS: Record<"warranty" | "return" | "pay" | "headset", keyof typeof ART> = {
@@ -401,19 +434,45 @@ export const DRAWN: Record<OwnIconName, () => ReactNode> = {
   headset: ART.help,
 };
 
-export function OwnIcon({ mark, className, bare = false }: { mark: OwnIconName; className?: string; bare?: boolean }) {
-  const key = mark in ALIAS ? ALIAS[mark as keyof typeof ALIAS] : (mark as keyof typeof ART);
+const pxOf = (className?: string): number => {
+  if (!className) return 48;
+  const arb = className.match(/\bsize-\[(\d+)px\]/);
+  if (arb) return Number(arb[1]);
+  const scale = className.match(/\bsize-(\d+(?:\.\d+)?)\b/);
+  if (scale) return Number(scale[1]) * 4;
+  return 48;
+};
+
+/** 3D glaze-tinted WebP for marks at 28 px or larger; drawn SVG for smaller sizes and fallback. */
+export function OwnIcon({ mark, className, bare = false, size }: { mark: OwnIconName; className?: string; bare?: boolean; size?: number }) {
+  const key = (mark in ALIAS ? ALIAS[mark as keyof typeof ALIAS] : mark) as ShopIconName;
   const draw = ART[key] ?? ART.shield;
-  const svg = (
+  const px = size ?? pxOf(className);
+  const pic = px >= 28 ? SHOP_ICONS[key] : undefined;
+  const inner = pic ? (
+    <img
+      src={pic.src}
+      srcSet={pic.srcSet}
+      sizes={`${Math.max(28, Math.round(px))}px`}
+      width={pic.width}
+      height={pic.height}
+      alt=""
+      loading="lazy"
+      decoding="async"
+      draggable={false}
+      style={{ filter: GLAZE_URL }}
+      className={cn("own-icon-3d object-contain", bare ? cn("shrink-0", className) : "size-[84%]")}
+    />
+  ) : (
     <svg viewBox="0 0 48 48" aria-hidden="true" className={cn("own-icon-svg", bare ? cn("shrink-0", className) : "size-[74%]")}>
       {draw()}
     </svg>
   );
   return bare
-    ? svg
+    ? inner
     : (
       <span aria-hidden="true" className={cn("own-icon-plate grid shrink-0 place-items-center rounded-card bg-tint", className)}>
-        {svg}
+        {inner}
       </span>
     );
 }

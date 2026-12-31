@@ -2,7 +2,7 @@
   "id": "parts/marks",
   "name": "Marks",
   "what": "Two-tone pictures for the places of the app: orders, till, products, people and the rest.",
-  "door": ["index.ts"],
+  "door": ["index.ts", "shop/index.ts"],
   "needs": [],
   "versions": [
     {"n":1,"on":"2026-12-24","what":"A mark for every place, drawn from a few shapes","why":"So a place is found by its picture","at":"2ef10e95dea","seal":"179fa0ee1bded24d"},

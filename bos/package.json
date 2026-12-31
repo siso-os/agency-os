@@ -16,6 +16,8 @@
     "./ui": "./src/ui/index.ts",
     "./desk": "./src/desk/index.ts",
     "./marks": "./src/marks/index.ts",
+    "./marks/shop": "./src/marks/shop/index.ts",
+    "./pictures/shop": "./src/pictures/shop/index.ts",
     "./awards": "./src/awards/index.ts",
     "./crew": "./src/crew/index.ts",
     "./grounds": "./src/grounds/index.ts",

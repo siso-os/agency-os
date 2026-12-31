@@ -61,4 +61,7 @@ export function shellData(lang: Lang, { current = null, bare = false }: { curren
   };
 }
 export type ShellData = ReturnType<typeof shellData>;
-export const photoOf = (all: Product[]): string | null => all.find((one) => one.photos.length && one.state !== "out")?.photos[0] ?? all.find((one) => one.photos.length)?.photos[0] ?? null;
+export const photoOf = (all: Product[]): string | null => {
+  const seen = all.filter((one) => one.photos.length), here = seen.filter((one) => one.state !== "out");
+  return (here.length ? here : seen).reduce<Product | undefined>((best, one) => (best && (best.price ?? 0) >= (one.price ?? 0) ? best : one), undefined)?.photos[0] ?? null;
+};

@@ -5,6 +5,7 @@ import type { CSSProperties } from "react";
 import { srcOf, widthsOf } from "../../lib/images.ts";
 import { money, t } from "../../lib/i18n.ts";
 import { foreign, href, own, shop, type Lang } from "../../lib/now.ts";
+import { roomPicsFor } from "../../lib/scenery.ts";
 import { productHref } from "../../lib/shell.ts";
 import { nextEmpty, roomOf, standing, withOn, writeStand, type Piece, type Room as Stands, type Stood } from "../../room.ts";
 import type { Scene } from "../../settings.ts";
@@ -36,16 +37,33 @@ function Thing({ lang, room, stood, to }: { lang: Lang; room: Stands; stood: Sto
     </li>
   );
 }
-/** The filter that makes white fall away. One is enough for a page. */
-export const Cut = () => <svg aria-hidden="true" width="0" height="0" className="absolute"><filter id="rm-cut" x="0" y="0" width="1" height="1" colorInterpolationFilters="sRGB"><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 -9 -9 -9 26.4 0" /></filter></svg>;
+/** Makes the white round a product's photo fall away. The rim of such a photo is half product, half white, and on a photographed room that half shines as a
+ *  white line: so the rim takes the darkest colour beside it (`dark`), and the photo itself begins a little further in (`core`). What is plainly dark is the thing
+ *  itself and always stays (`sure`): the thin legs of a table, a lamp's pole. One is enough for a page. */
+export const Cut = () => (
+  <svg aria-hidden="true" width="0" height="0" className="absolute">
+    <filter id="rm-cut" x="0" y="0" width="1" height="1" colorInterpolationFilters="sRGB">
+      <feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 -9 -9 -9 26.4 0" result="cut" />
+      <feMorphology in="SourceGraphic" operator="erode" radius="1.5" result="dark" />
+      <feGaussianBlur in="cut" stdDeviation="0.8" result="near" />
+      <feComponentTransfer in="near" result="edge"><feFuncA type="linear" slope="2" intercept="-0.95" /></feComponentTransfer>
+      <feComposite in="dark" in2="edge" operator="in" result="rim" />
+      <feGaussianBlur in="cut" stdDeviation="1.4" result="far" />
+      <feComponentTransfer in="far" result="core"><feFuncA type="linear" slope="4" intercept="-3" /></feComponentTransfer>
+      <feComposite in="SourceGraphic" in2="core" operator="in" result="body" />
+      <feColorMatrix in="SourceGraphic" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 -4 -4 -4 8.4 0" result="sure" />
+      <feMerge><feMergeNode in="rim" /><feMergeNode in="body" /><feMergeNode in="sure" /></feMerge>
+    </filter>
+  </svg>
+);
 
 export function Room({ lang, scene, ask, title: H = "h2" }: { lang: Lang; scene: Scene; ask: RoomAsk; title?: "h1" | "h2" }) {
   const room = roomOf(shop().goods, scene, ask.room === scene.id ? ask : {}); if (!room) return null;
   const { spots, at, n, total } = room, of = spots.length, next = nextEmpty(room), vi = foreign(lang), id = `rm-${scene.id}`;
   const link = (on: Record<string, string>, spot = at.spot.id) => `${href(lang)}?room=${scene.id}&stand=${writeStand(on)}&at=${spot}`, now = standing(room);
+  const pics = roomPicsFor(scene), hasEvening = !!pics?.evening;
   return (
-    <div className="rm-lit" data-room>
-      <Cut />
+    <div className="rm-lit" data-room data-photo={pics ? "" : undefined} data-has-evening={hasEvening || undefined}>
       <input type="checkbox" id={`${id}-dusk`} className="sr-only" aria-label={t(lang, "roomLight")} />
       <section aria-labelledby={id} data-part={id} className="rm rounded-block bg-card shadow-card">
         <div className="rm-head flex min-h-14 items-center justify-between gap-3 py-2 pl-4 pr-3">
@@ -60,16 +78,31 @@ export function Room({ lang, scene, ask, title: H = "h2" }: { lang: Lang; scene:
           <button type="button" hidden data-share={link(now)} data-done={t(lang, "linkCopied")} aria-label={t(lang, "share")} title={t(lang, "share")} className={ROUND}><Share aria-hidden="true" className="size-5" /></button>
         </div>
         <div className="rm-scene" style={vars({ "--across": scene.across })}>
-          {scene.picture ? <span className="rm-photo"><Photo photo={scene.picture} fit="cover" alt="" eager sizes="(min-width: 1024px) 760px, 100vw" /></span> : <><span className="rm-wall" /><span className="rm-floor" /></>}
+          {pics ? (
+            <>
+              <span className="rm-photo rm-photo-day">
+                {typeof pics.day === "string"
+                  ? <Photo photo={pics.day} fit="cover" alt="" eager sizes="(min-width: 1024px) 760px, 100vw" />
+                  : <img src={pics.day.src} srcSet={pics.day.srcSet} sizes="(min-width: 1024px) 760px, 100vw" width={pics.day.width} height={pics.day.height} alt="" loading="eager" decoding="sync" fetchPriority="high" className="size-full object-cover" />}
+              </span>
+              {pics.evening && (
+                <span className="rm-photo rm-photo-evening">
+                  {typeof pics.evening === "string"
+                    ? <Photo photo={pics.evening} fit="cover" alt="" sizes="(min-width: 1024px) 760px, 100vw" />
+                    : <img src={pics.evening.src} srcSet={pics.evening.srcSet} sizes="(min-width: 1024px) 760px, 100vw" width={pics.evening.width} height={pics.evening.height} alt="" loading="lazy" decoding="async" className="size-full object-cover" />}
+                </span>
+              )}
+            </>
+          ) : <><span className="rm-wall" /><span className="rm-floor" /></>}
           <span className="rm-dusk" />
           <ul className="rm-spots" aria-label={own(scene.title, lang)}>
             {spots.map((one) => <Thing key={one.spot.id} lang={lang} room={room} stood={one} to={link(now, one.spot.id)} />)}
           </ul>
           <div className="absolute inset-x-0 top-0 z-30 flex items-center pl-3 pt-2.5">
             <label htmlFor={`${id}-dusk`} title={t(lang, "roomLight")} className="rm-set rm-lamp rounded-full shadow-card"><Lightbulb aria-hidden="true" className="size-4" /></label>
-            {(scene.sets?.length ?? 0) > 1 && (
+            {room.sets.length > 1 && (
               <ul aria-label={t(lang, "roomSets")} className="m-0 flex min-w-0 flex-1 list-none gap-1.5 overflow-x-auto p-0 px-2 [scrollbar-width:none]" data-rail>
-                {scene.sets!.map((one) => <li key={one.id} className="flex shrink-0"><a href={link(one.with)} data-ask="still" data-again={`set ${scene.id} ${one.id}`} rel="nofollow" aria-current={room.set === one.id ? "true" : undefined} className="rm-set rounded-full text-[length:var(--text-xs-px)] font-semibold shadow-card">{own(one.name, lang)}</a></li>)}
+                {room.sets.map((one) => <li key={one.id} className="flex shrink-0"><a href={link(one.with)} data-ask="still" data-again={`set ${scene.id} ${one.id}`} rel="nofollow" aria-current={room.set === one.id ? "true" : undefined} className="rm-set rounded-full text-[length:var(--text-xs-px)] font-semibold shadow-card">{own(one.name, lang)}</a></li>)}
               </ul>
             )}
           </div>

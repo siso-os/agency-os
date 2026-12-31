@@ -48,6 +48,7 @@ import { askedOf, unpricedIn, waitingOf } from './waiting.ts'
 import { provedOf } from './proof.ts'
 import { hatchesOf } from './hatches.ts'
 import { loginsOf } from './logins.ts'
+import { MAKES } from './makes.ts'
 import { lateOf, posted, talked } from './talk.ts'
 import { landedIn, newIn, nightIn, pricedOf, tagsIn, theirsIn, twiceIn } from './shelves.ts'
 import { othersIn } from './supply.ts'
@@ -123,7 +124,7 @@ The photos are from the Amazon Berkeley Objects dataset, licence CC BY 4.0. Cred
   const out: Held = { house: [{
     callRestDays: { fresh: 2, pending: 4, interested: 7, retry: 2, winBack: 28 },
     survey: { responseDays: 7, gapDays: 28, minimum: 10 },
-    liveSale: { minutes: 15, most: 5 }, contactReasons: ['talking/back', 'no/refused', 'no/wrong'],
+    makes: MAKES, liveSale: { minutes: 15, most: 5 }, contactReasons: ['talking/back', 'no/refused', 'no/wrong'],
     ...base,
   }], person: people, table: [products.table, customers.table, suppliers.table, { ...tasks, order: 4 }], row, ...held, order: askedOf(waitingOf(year, around, { lang, currency }), (id) => row.some((one) => one.id === id && one.values.asks === true), { lang, now: year.now }), bill: [...held.bill, draft, struck], ...unpricedIn(held), gate, deed, room: rooms, message, day, doc, ...marketedShop(year, around, { lang, currency }), site: [frontOf({ lang, currency, name, by, start })] }
   // The bank reads the same bills and payments, and says on which of its days each one came.

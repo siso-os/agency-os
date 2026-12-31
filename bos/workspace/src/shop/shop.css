@@ -428,9 +428,21 @@ body:has([data-cart-empty]) [data-legal] { margin-top: 0; border-top: 0; }
 .rm { isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr); overflow: hidden; }
 .rm-scene { --wall: color-mix(in oklab, var(--sys-action) 14%, white); --floor: color-mix(in oklab, var(--sys-action) 7%, oklch(0.86 0.025 75)); position: relative; aspect-ratio: 4 / 3; overflow: clip; container-type: inline-size; background: var(--wall); }
 .rm-photo, .rm-dusk, .rm-spots { position: absolute; inset: 0; }
+.rm-photo-evening { opacity: 0; transition: opacity 500ms var(--ease-snap); pointer-events: none; }
+.rm-lit > input:checked ~ .rm .rm-photo-evening { opacity: 1; }
+.sh-stage-scrim { background: linear-gradient(90deg, color-mix(in oklab, var(--shop-deep) 92%, black) 0%, color-mix(in oklab, var(--shop-deep) 76%, transparent) 52%, transparent 86%); }
+@media (min-width: 1024px) {
+  /* The words stand in the first 170 px, however tall the panel is; under them the room comes out. */
+  .sh-stage-scrim { background: linear-gradient(180deg, color-mix(in oklab, var(--shop-deep) 92%, black) 0, color-mix(in oklab, var(--shop-deep) 78%, transparent) 170px, color-mix(in oklab, var(--shop-deep) 22%, transparent) 320px, transparent 440px); }
+}
+.sh-band-scrim { background: linear-gradient(90deg, color-mix(in oklab, var(--shop-deep) 88%, black) 0%, color-mix(in oklab, var(--shop-deep) 68%, transparent) 56%, color-mix(in oklab, var(--shop-deep) 44%, transparent) 100%); }
+.sh-why-scrim { background: linear-gradient(90deg, color-mix(in oklab, var(--shop-deep) 92%, black) 0%, color-mix(in oklab, var(--shop-deep) 74%, transparent) 54%, transparent 88%); }
+.sh-foot-scrim { background: color-mix(in oklab, var(--shop-foot) 50%, transparent); }
+.sh-cutout img, :root[data-mode="dark"] .sh-cutout img { filter: var(--cut) drop-shadow(0 7px 6px oklch(0.2 0 0 / 0.3)); mix-blend-mode: normal; }
+.own-icon-3d { display: block; max-width: 100%; max-height: 100%; }
 .own-icon-plate { border: 1px solid var(--shop-tint-line); background: linear-gradient(155deg, color-mix(in oklab, var(--sys-surface) 82%, var(--sys-action-tint)), var(--sys-action-tint)); }
 :root[data-mode="dark"] .own-icon-plate { background: color-mix(in oklab, var(--sys-action) 16%, var(--sys-surface)); }
-:root[data-mode="dark"] { --ico-deep: color-mix(in oklab, var(--sys-action), black 18%); --ico-soft: color-mix(in oklab, var(--sys-action) 52%, white); --ico-accent: color-mix(in oklab, var(--sys-warn-ink) 85%, white); --ico-accent-deep: color-mix(in oklab, var(--sys-warn-ink), black 22%); }
+:root[data-mode="dark"] { --shop-deep: color-mix(in oklab, var(--sys-action), black 52%); --shop-foot: color-mix(in oklab, var(--sys-action), black 64%); --shop-cream: white; --ico-deep: color-mix(in oklab, var(--sys-action), black 18%); --ico-soft: color-mix(in oklab, var(--sys-action) 52%, white); --ico-accent: color-mix(in oklab, var(--sys-warn-ink) 85%, white); --ico-accent-deep: color-mix(in oklab, var(--sys-warn-ink), black 22%); }
 /* The room wall and floor when no room photo is set: subtle daylight, panelling and baseboard in house tones. */
 .rm-wall { position: absolute; inset: 0 0 28%; background: linear-gradient(180deg, color-mix(in oklab, var(--wall) 78%, white) 0%, var(--wall) 68%, color-mix(in oklab, var(--wall), black 5%) 100%); }
 .rm-wall::before { content: ""; position: absolute; inset: 0 0 auto; height: 68%; background: radial-gradient(ellipse 68% 85% at 50% 0%, color-mix(in oklab, white 58%, transparent), transparent 72%); pointer-events: none; }
@@ -445,24 +457,31 @@ body:has([data-cart-empty]) [data-legal] { margin-top: 0; border-top: 0; }
 .rm-thing:focus-visible { outline-offset: 2px; border-radius: var(--shop-r-tag); }
 .rm-spot[data-hangs] .rm-thing { transform-origin: 50% 0; }
 .rm-shape { position: relative; display: block; width: calc(var(--w) * var(--cm)); margin-inline: auto; overflow: hidden; }
-.rm-shape img { position: absolute; max-width: none; height: auto; filter: url(#rm-cut); transition: filter 500ms var(--ease-snap); }
+/* The white of a photo falls away by its colour, until the page has cut the thing out properly (`cut-live.ts`). */
+.rm-shape img, .sh-cutout img { --cut: url(#rm-cut); }
+.rm-shape img[data-cut="yes"], .sh-cutout img[data-cut="yes"] { --cut: opacity(1); }
+.rm-shape img { position: absolute; max-width: none; height: auto; filter: var(--cut); transition: filter 500ms var(--ease-snap); }
 .rm-shape[data-ghost] { opacity: 0.55; }
-.rm-shape[data-ghost] img { filter: url(#rm-cut) brightness(0) invert(1); }
+.rm-shape[data-ghost] img { filter: var(--cut) brightness(0) invert(1); }
+/* On a photo the empty places only whisper: its own plants and shelves stand there. The one somebody is choosing for speaks up. */
+.rm-lit[data-photo] .rm-shape[data-ghost] { opacity: 0.12; transition: opacity 200ms var(--ease-snap); }
+.rm-lit[data-photo] :is(.rm-spot[data-at], .rm-thing:hover, .rm-thing:focus-visible) .rm-shape[data-ghost] { opacity: 0.32; }
 .rm-spot[data-on]:not([data-wall])::before { content: ""; position: absolute; left: 4%; right: 4%; bottom: calc(-1.5 * var(--cm)); height: calc(5 * var(--cm)); border-radius: 50%; background: black; opacity: 0.28; filter: blur(calc(1.6 * var(--cm))); }
-.rm-plus { position: absolute; left: 50%; top: 50%; display: grid; place-items: center; width: 32px; height: 32px; margin: -16px 0 0 -16px; background: var(--sys-surface); color: var(--sys-action-ink); box-shadow: var(--shop-shadow-card); }
+.rm-plus { position: absolute; left: 50%; top: 50%; display: grid; place-items: center; width: 32px; height: 32px; margin: -16px 0 0 -16px; border: 2px solid color-mix(in oklab, var(--sys-ink) 14%, transparent); background: var(--sys-surface); color: var(--sys-action-ink); box-shadow: var(--shop-shadow-card); }
 /* A rug lies under the rest of the room: its plus stands where nothing stands on it. */
 .rm-spot[data-lies] .rm-plus { left: 29%; top: 78%; }
 .rm-spot[data-at] .rm-plus { background: var(--sys-action); color: var(--sys-ink-on-action); }
 .rm-spot[data-at][data-on]::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 12px; height: 12px; margin: 0 0 -6px -6px; border: 3px solid white; border-radius: var(--radius-full); background: var(--sys-action); box-shadow: var(--shop-shadow-card); pointer-events: none; }
-@media (hover: hover) { .rm-thing:hover .rm-shape:not([data-ghost]) img { filter: url(#rm-cut) brightness(1.06); } .rm-thing:hover .rm-plus { background: var(--sys-action); color: var(--sys-ink-on-action); } }
+@media (hover: hover) { .rm-thing:hover .rm-shape:not([data-ghost]) img { filter: var(--cut) brightness(1.06); } .rm-thing:hover .rm-plus { background: var(--sys-action); color: var(--sys-ink-on-action); } }
 .rm-set { display: inline-flex; align-items: center; flex: none; height: 44px; padding: 0 12px; border: 4px solid transparent; background: var(--sys-surface) padding-box; color: var(--sys-ink); line-height: 1; white-space: nowrap; text-decoration: none; }
 .rm-set[aria-current="true"] { background-color: var(--sys-action); color: var(--sys-ink-on-action); font-weight: 600; }
 .rm-set:focus-visible { outline-offset: -2px; }
 .rm-lit > input:checked ~ .rm .rm-lamp { background-color: var(--sys-action); color: var(--sys-ink-on-action); }
 .rm-lit > input:focus-visible ~ .rm .rm-lamp { outline: 2px solid var(--sys-action-mark); outline-offset: -2px; }
 .rm-lit > input:checked ~ .rm .rm-dusk { opacity: 0.62; }
-.rm-lit > input:checked ~ .rm .rm-shape:not([data-ghost]) img { filter: url(#rm-cut) brightness(0.62); }
-.rm-lit > input:checked ~ .rm .rm-spot[data-glows] .rm-shape:not([data-ghost]) img { filter: url(#rm-cut) brightness(1.12) drop-shadow(0 0 calc(9 * var(--cm)) oklch(0.88 0.12 85)); }
+.rm-lit[data-has-evening] > input:checked ~ .rm .rm-dusk { opacity: 0.08; }
+.rm-lit > input:checked ~ .rm .rm-shape:not([data-ghost]) img { filter: var(--cut) brightness(0.62); }
+.rm-lit > input:checked ~ .rm .rm-spot[data-glows] .rm-shape:not([data-ghost]) img { filter: var(--cut) brightness(1.12) drop-shadow(0 0 calc(9 * var(--cm)) oklch(0.88 0.12 85)); }
 .rm-lit > input:checked ~ .rm .rm-spot[data-glows] .rm-shape:not([data-ghost]) { overflow: visible; }
 .rm-choices { position: relative; display: flex; gap: 8px; min-height: 170px; margin: 0; padding: 2px 16px 4px; overflow-x: auto; list-style: none; scroll-snap-type: x proximity; scroll-padding-inline: 16px; scrollbar-width: none; }
 .rm-choice { flex: 0 0 132px; scroll-snap-align: start; }
@@ -481,7 +500,8 @@ body:has([data-cart-empty]) [data-legal] { margin-top: 0; border-top: 0; }
 .rm-spot[data-land] .rm-thing { animation: rm-drop 420ms calc(var(--step, 0) * 65ms) both; }
 .rm-spot[data-land][data-hangs] .rm-thing { animation: rm-hang 620ms calc(var(--step, 0) * 65ms) ease-out both; }
 @media (min-width: 1024px) {
-  .rm-scene { aspect-ratio: 1440 / 885; }
+  /* As tall as the list of groups beside it asks: the photo covers the rest, never a white strip under the floor. */
+  .rm-scene { width: 100%; min-height: 100%; aspect-ratio: 1440 / 885; }
   .rm-lit, .rm { height: 100%; }
 }
 @media (min-width: 1280px) {

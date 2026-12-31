@@ -28,7 +28,7 @@ export interface Stand { row: string; wide?: number; cut?: [number, number, numb
 export interface Spot { id: string; name: Said; x: number; y?: number; hangs?: boolean; /** On the wall: it casts no shadow on the floor. */ wall?: boolean; /** It shines when the lights are on. */ glows?: boolean; things: Stand[] }
 /** A room whose things can be bought. Without a `picture` its wall and floor are drawn in the colours of the house. `across`: how many
  *  centimetres of wall one sees. `sets`: what stands where, ready made; the first one stands there when somebody comes in. */
-export interface Scene { id: string; title: Said; picture?: string; across: number; spots: Spot[]; sets?: { id: string; name: Said; with: Record<string, string> }[]; off?: boolean }
+export interface Scene { id: string; title: Said; picture?: string; /** Optional evening photo for the light switch; without it the day photo dims. */ pictureEvening?: string; across: number; spots: Spot[]; sets?: { id: string; name: Said; with: Record<string, string> }[]; off?: boolean }
 export const CARDS = ['framed', 'gallery', 'editorial', 'row'] as const
 export type CardLook = (typeof CARDS)[number]
 /** What its first page is made of, from top to bottom. */
@@ -68,6 +68,7 @@ export interface Shopfront {
   card?: CardLook; /** So many goods beside each other on a wide screen. */ across?: 3 | 4 | 5 | 6; /** The colour of the bar on top. */ bar?: 'brand' | 'ink' | 'plain'
   home?: { id: HomePart; off?: boolean }[]; scenes?: Scene[]; /** Searches it offers before anybody types. */ popular?: string[]
   /** Photo panels on the first page, shown only when the house adds them. */ panels?: Panel[]
+  /** Optional house photo for a category panel, keyed by group id or slug. */ stagePictures?: Record<string, string>
   /** One maker's own front instead of the big one: its first page and the page of each thing (`brand/`). */
   brand?: { on: boolean; front: Front }
 }

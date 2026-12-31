@@ -11,6 +11,7 @@ import { goodsIn, type Goods } from '../shop/goods.ts'
 import { useTurn } from '../goods/clock.ts'
 import { inShop, type Shop } from '../shop/lib/now.ts'
 import { basketOf } from '../shop/lib/cart.ts'
+import { cutLive, cutOut } from '../shop/cut-live.ts'
 import { checkoutSheet, clothesOf, isTurn, paper, sheetFor, type Sheet } from '../shop/page.tsx'
 import { readFilled } from '../shop/placing.ts'
 import { readShop, type Shopfront } from '../shop/settings.ts'
@@ -81,8 +82,8 @@ export function useView(frame: RefObject<HTMLIFrameElement | null>, view: View) 
       if (form.method === 'post') { latest.current.onBuy(); return }
       const asked = new URLSearchParams([...new FormData(form, event.submitter)].filter((one): one is [string, string] => typeof one[1] === 'string' && one[1] !== '')); const [path = '', at = ''] = (form.getAttribute('action') ?? '').split('#'); jump.current = at; follow(`${path}?${asked}`)
     }
-    doc.addEventListener('click', press); doc.addEventListener('submit', send)
-    return () => { doc.removeEventListener('click', press); doc.removeEventListener('submit', send) }
+    doc.addEventListener('click', press); doc.addEventListener('submit', send); const whole = cutLive(cutOut, doc)
+    return () => { whole(); doc.removeEventListener('click', press); doc.removeEventListener('submit', send) }
   }, [box, frame])
   const spot = view.spot
   // A section that says nothing yet is not drawn: it comes into sight once it is.

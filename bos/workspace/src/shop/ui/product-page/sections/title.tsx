@@ -5,6 +5,7 @@ import { foreign } from "../../../lib/now.ts";
 import { StockState } from "../../product/stock-state.tsx";
 import { Rated } from "./heard.tsx";
 import { chosenVariant, type BuyView } from "../product-data.ts";
+import { BrandTile } from "../../shell/brand-tile.tsx";
 function NameWords({ name }: { name: string }) {
   return <>{name.split(/(\s+)/).map((w, i) => (/\p{L}-\p{L}/u.test(w) ? <span key={i} className="whitespace-nowrap">{w}</span> : w))}</>;
 }
@@ -12,7 +13,7 @@ export function StateLine({ view, chosen }: { view: BuyView; chosen: string | nu
   const { lang, maker, product } = view, v = chosenVariant(view, chosen), state = v?.state ?? product.state, code = v?.code || (product.variants.length === 1 ? product.variants[0]!.code : "");
   return (
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1" data-part="state">
-      {maker && <a href={maker.href} className="inline-flex h-11 items-center rounded-tag bg-well px-2 text-sm font-semibold text-ink no-underline">{maker.name}</a>}
+      {maker && <BrandTile name={maker.name} href={maker.href} className="h-11 max-w-[148px] min-w-[72px]" />}
       {maker && maker.count > 1 && (
         <a href={maker.href} className="inline-flex min-h-11 items-center gap-0.5 text-sm font-semibold text-brand no-underline hover:underline">
           {t(lang, "seeBrand", { n: maker.count })}<ChevronRight aria-hidden="true" className="size-4" />

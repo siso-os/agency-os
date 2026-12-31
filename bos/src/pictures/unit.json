@@ -2,7 +2,7 @@
   "id": "parts/pictures",
   "name": "Pictures",
   "what": "Photographs and made-up faces that come with the kit.",
-  "door": ["index.ts"],
+  "door": ["index.ts", "shop/index.ts"],
   "needs": [],
   "versions": [
     {"n":1,"on":"2026-12-23","what":"Grounds for many trades, and faces of people who do not exist","why":"So a new business never opens grey","at":"c2721e9109e","seal":"cf6397b48b052b08"},

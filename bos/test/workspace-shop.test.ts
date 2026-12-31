@@ -91,6 +91,10 @@ describe('a room whose things can be bought', () => {
     expect(roomOf(goods, { ...ROOM, spots: ROOM.spots.slice(2) })).toBeNull(); expect(roomOf(goodsIn(boxOf()), ROOM), 'nothing has a photo').toBeNull()
   })
   it('starts with the first ready-made set, and says what is still empty', () => { const room = shown(); expect(standing(room)).toEqual({ light: 'lamp' }); expect(room.set).toBe('one'); expect(room.at.spot.id).toBe('pot'); expect(room.n).toBe(1) })
+  it('puts the next of its kind where a thing of a ready-made set is sold out, and leaves empty what the set leaves empty', () => {
+    const room = roomOf(goods, { ...ROOM, sets: [{ id: 'one', name: { en: 'With a kettle' }, with: { pot: 'jug' } }, ROOM.sets![1]!] })!
+    expect(standing(room)).toEqual({ pot: 'kettle-green' }); expect(room.set).toBe('one'); expect(room.sets.map((one) => one.with)).toEqual([{ pot: 'kettle-green' }, { light: 'globe', pot: 'kettle-green' }])
+  })
   it('reads the room out of an address and writes it back', () => {
     const room = shown('light~globe.pot~kettle-green'); expect(room.set).toBe('two'); expect(room.total).toBe(goods.of.get('globe')!.variants[0]!.price! + 4900); expect(readStand(writeStand(standing(room)))).toEqual(standing(room)); expect(nextEmpty(room)).toBeUndefined()
     expect(writeStand(withOn(room, 'pot', null))).toBe('light~globe'); expect(standing(shown(writeStand({})))).toEqual({}); expect(nextEmpty(shown('none', 'light'))!.spot.id).toBe('pot')

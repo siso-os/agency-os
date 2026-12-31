@@ -9,6 +9,7 @@ import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { dirname, join, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
+import { fileURLToPath } from 'node:url'
 import type { Browser, BrowserContext, Page } from 'playwright-core'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { createVietnamCountryPack } from '../workspace/packages/vietnam/country-pack.ts'
@@ -1755,6 +1756,8 @@ describe.skipIf(!chromePath())('Vietnamese retail shop capability matrix in real
             serviceWorkers: 'block',
           })
           openContexts.push(guestCtx)
+          // This server runs from its source, where a picture's address is its own file in the kit. What a built one gives: workspace-shop-served.test.ts.
+          await guestCtx.route('**/bos/src/**/*.webp*', route => route.fulfill({ path: fileURLToPath(new URL('../..' + new URL(route.request().url()).pathname, import.meta.url)), contentType: 'image/webp' }))
           const guestPage = await guestCtx.newPage()
           guestPage.setDefaultTimeout(18_000)
           guestPage.on('pageerror', err => errors.push(`[webshop] pageerror: ${err.message}`))
@@ -1766,8 +1769,10 @@ describe.skipIf(!chromePath())('Vietnamese retail shop capability matrix in real
           })
 
           await guestPage.goto(vnStack.url + 's/')
-          await guestPage.locator('main').getByText(LAMP_NAME).first().waitFor()
+          await guestPage.locator('main').getByText(LAMP_NAME).filter({ visible: true }).first().waitFor()
           expect(await checkHorizontalFit(guestPage)).toEqual([])
+          // Dressed: a page whose stylesheet came over empty keeps the browser's own margin, and nothing measured on it says what a customer sees.
+          expect(await guestPage.evaluate(() => getComputedStyle(document.body).margin)).toBe('0px')
 
           // Open product page and add to cart via real browser click
           await guestPage.locator('main').getByRole('link', { name: new RegExp(LAMP_NAME) }).first().click()
@@ -1778,6 +1783,12 @@ describe.skipIf(!chromePath())('Vietnamese retail shop capability matrix in real
           const addBtn = guestPage.locator('form[action*="/s/cart"] button[type="submit"], button[name="do"][value="add"]').first()
           // The basket is the shop's, not the page's: gone on before the shop has answered, and there is nothing to pay for.
           await Promise.all([guestPage.waitForResponse((one) => one.request().method() === 'POST' && new URL(one.url()).pathname.includes('/s/cart')), addBtn.click()])
+          // The narrowest phone still sold: the button to order by phone breaks between its words and never pushes the page wide.
+          await guestPage.setViewportSize({ width: 320, height: 640 })
+          await guestPage.goto(vnStack.url + 's/cart')
+          await guestPage.locator('#h-sum').waitFor()
+          expect(await checkHorizontalFit(guestPage)).toEqual([])
+          await guestPage.setViewportSize({ width: viewport.width, height: viewport.height })
           await guestPage.goto(vnStack.url + 's/checkout')
           await guestPage.locator('form[action*="/s/checkout"]').first().waitFor()
           expect(await checkHorizontalFit(guestPage)).toEqual([])

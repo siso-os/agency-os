@@ -36,6 +36,8 @@ import { SearchPage } from "./ui/search/search-page.tsx";
 import { Breadcrumbs } from "./ui/shell/breadcrumbs.tsx";
 import { FloatContact } from "./ui/shell/float-contact.tsx";
 import { BasketPanel, CountPart } from "./ui/shell/header-menus.tsx";
+import { GLAZE_FILTER_INNER } from "@siso-blocks/bos/marks/shop";
+import { Cut } from "./ui/home/room.tsx";
 import { Header, HeaderEnclosed } from "./ui/shell/header.tsx";
 import { pageId } from "./found.ts";
 import { leafPath, saidIn, shotsIn } from "../found/leaf.ts";
@@ -152,11 +154,13 @@ function Gone({ lang }: { lang: Lang }) {
 }
 
 function Body({ sheet, shell }: { sheet: Sheet; shell: ShellData }) {
-  if (sheet.whole) return sheet.main(shell);
+  const filters = <><svg aria-hidden="true" width="0" height="0" className="absolute" dangerouslySetInnerHTML={{ __html: GLAZE_FILTER_INNER }} /><Cut /></>;
+  if (sheet.whole) return <>{filters}{sheet.main(shell)}</>;
   const front = frontOf();
-  if (front) return <Framed shop={shopOf(shell.lang, front)} bare={sheet.bare}>{sheet.main(shell)}</Framed>;
+  if (front) return <>{filters}<Framed shop={shopOf(shell.lang, front)} bare={sheet.bare}>{sheet.main(shell)}</Framed></>;
   return (
     <>
+      {filters}
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-control focus:bg-card focus:px-4 focus:py-3 focus:text-ink">{t(shell.lang, "skip")}</a>
       {sheet.bare ? <HeaderEnclosed data={shell} /> : <Header data={shell}><SearchBox data={shell} asked={sheet.asked} /></Header>}
       <main id="main" tabIndex={-1} className="outline-none">{sheet.main(shell)}</main>
