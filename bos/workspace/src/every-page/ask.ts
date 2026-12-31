@@ -1,0 +1,33 @@
+// origin: siso build. The round through every page: whether it is on. `?walk` in the address begins it, so one link does. It outlives a reload and ends with its tab.
+import { useSyncExternalStore } from 'react'
+
+/** What an example adds to it. In a real house there is nothing to add: the round is whoever's own menu. */
+export interface Round {
+  /** These pages and no others, in the order of the round. */
+  only?: string[]
+  /** How many went before, in another example. */
+  before?: number
+  /** Also the pages that stand in no menu. */
+  all?: boolean
+  /** Another example, for the pages this one has no use for. */
+  next?: { label: string; href: (rest: string[], before: number) => string }
+  /** The same page of the round in the other language. */
+  other?: { label: string; lang: string; href: () => string }
+}
+const KEPT = 'ws-every-page', listeners = new Set<() => void>()
+const address = () => new URLSearchParams(typeof location === 'undefined' ? '' : location.search)
+const kept = () => { try { return sessionStorage.getItem(KEPT) === '1' } catch { return false } }
+let round: Round | null = address().has('walk') || kept() ? {} : null
+
+function put(next: Round | null) {
+  round = next
+  try { if (next) sessionStorage.setItem(KEPT, '1'); else sessionStorage.removeItem(KEPT) } catch { /* A private window goes without. */ }
+  for (const run of listeners) run()
+}
+export const useRound = () => useSyncExternalStore((run) => { listeners.add(run); return () => { listeners.delete(run) } }, () => round, () => null)
+export const beginRound = (how: Round = {}) => put(how)
+export function endRound() {
+  const q = address()
+  if (q.has('walk')) { q.delete('walk'); q.delete('before'); const rest = q.toString().replace(/=(?=&|$)/g, ''); history.replaceState(history.state, '', `${location.pathname}${rest ? `?${rest}` : ''}${location.hash}`) }
+  put(null)
+}

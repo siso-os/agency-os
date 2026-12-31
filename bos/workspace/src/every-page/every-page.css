@@ -1,0 +1,28 @@
+/* origin: siso build. The bar of the round stands under the app in room of its own; the phone's own bar is away meanwhile, for the round is the way about. */
+@layer app {
+  div:has(> .ws-every) { display: grid; grid-template-rows: minmax(0, 1fr) auto; block-size: calc(100dvh - var(--kb, 0px)); }
+  div:has(> .ws-every):has(> .ws-as) { grid-template-rows: auto minmax(0, 1fr) auto; }
+  div:has(> .ws-every) > :is(.bos-notch, .ws-side) { block-size: auto; min-block-size: 0; }
+  div:has(> .ws-every) > .ws-side { contain: layout; } div:has(> .ws-every) > .ws-side .ws-side-bar { block-size: 100% !important; }
+  div:has(> .ws-every) .bos-thumb { display: none; }
+  .ws-every { position: relative; z-index: 6; display: flex; align-items: center; justify-content: center; gap: 12px; box-sizing: border-box; min-block-size: 68px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); border-block-start: 1px solid var(--sys-line); background: var(--sys-surface); color: var(--sys-ink); }
+  .ws-every-line { position: absolute; inset-block-start: -1px; inset-inline-start: 0; block-size: 3px; background: var(--sys-action); border-start-end-radius: 99px; border-end-end-radius: 99px; }
+  .ws-every-back { flex: none; display: grid; place-items: center; inline-size: 44px; block-size: 44px; padding: 0; border: 0; border-radius: var(--sys-radius-control); background: var(--sys-surface-sunken); color: var(--sys-ink); } .ws-every-back:disabled { opacity: .4; }
+  .ws-every-back svg { inline-size: 20px; block-size: 20px; }
+  .ws-every-here { flex: 0 1 460px; display: flex; align-items: center; gap: 12px; min-inline-size: 0; min-block-size: 48px; padding: 2px 10px; border: 0; border-radius: var(--sys-radius-control); background: none; color: inherit; text-align: start; }
+  .ws-every-here:hover, .ws-every-back:enabled:hover { background: var(--sys-surface-hover); }
+  .ws-every-here > span { flex: 1; min-inline-size: 0; font-size: var(--sys-text-md); line-height: 1.35; } .ws-every-here b { font-weight: var(--sys-weight-display); }
+  .ws-every-here :is(small, em) { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); font-style: normal; font-variant-numeric: tabular-nums; } .ws-every-here small { margin-inline-start: 4px; } .ws-every-here em { display: block; text-wrap: pretty; }
+  .ws-every-here > span > svg { display: inline-block; inline-size: 16px; block-size: 16px; margin-inline-start: 4px; vertical-align: -2px; color: var(--sys-ink-muted); }
+  .ws-every-next { flex: none; min-block-size: 44px; min-inline-size: 108px; }
+  @media (max-width: 620px) { .ws-every { gap: 8px; padding-inline: 12px; } .ws-every-here { flex: 1; padding-inline: 4px; } .ws-every-here > :not(span) { display: none; } .ws-every-next { min-inline-size: 92px; } }
+
+  .ws-every-all { display: grid; gap: 14px; } .ws-every-all :is(h3, h4, ul, ol) { margin: 0; padding: 0; list-style: none; }
+  .ws-every-steps { counter-reset: step; display: grid; gap: 12px; } .ws-every-steps li { counter-increment: step; display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; line-height: 1.45; }
+  .ws-every-steps li::before { content: counter(step); display: grid; place-items: center; block-size: 24px; border-radius: 99px; background: var(--sys-action-tint); color: var(--sys-action-ink); font-size: var(--sys-text-xs); font-weight: var(--sys-weight-display); }
+  .ws-every-all footer { display: flex; flex-wrap: wrap; gap: 8px; } .ws-every-all footer > button { min-block-size: 44px; }
+  .ws-every-all h3 { padding-block-start: 14px; border-block-start: 1px solid var(--sys-line); font-size: var(--sys-text-md); font-weight: var(--sys-weight-display); } .ws-every-all h4 { margin-block-end: 4px; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); font-weight: var(--sys-weight-strong); }
+  .ws-every-all li > a { display: flex; align-items: center; gap: 12px; min-block-size: 48px; margin-inline: -8px; padding: 4px 8px; border-radius: var(--sys-radius-control); color: var(--sys-ink); text-decoration: none; } .ws-every-all li > a:hover, .ws-every-all li > a[aria-current] { background: var(--sys-surface-hover); }
+  .ws-every-all li span { flex: 1; min-inline-size: 0; } .ws-every-all li b { display: block; font-weight: var(--sys-weight-strong); } .ws-every-all li small { display: block; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+  .ws-every-all li svg[role='img'] { flex: none; inline-size: 18px; block-size: 18px; color: var(--sys-ok-ink); }
+}

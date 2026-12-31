@@ -298,6 +298,8 @@ describe('who sees what', () => {
   it('a guest gets what was shared with them and nothing else', async () => {
     const os = await open(), ann = await enter(os, 'ann'), gus = await enter(os, 'gus'), page = os.box.one('doc', 'welcome')!, had = async () => { const { held } = await gus.all(); return Object.fromEntries(KINDS.filter((kind) => held[kind]?.length).map((kind) => [kind, names(held, kind)])) }
     await ann.put(edit('doc', null, { ...page, id: 'plan', title: 'Plan', with: undefined, must: 1 }), edit('doc', null, { ...page, id: 'under', title: 'Under it', parent: 'welcome', with: undefined }))
+    // How the house looks is theirs to see too, every part of it.
+    await ann.put(edit('house', os.box.one('house', 'house')!, { ...os.box.one('house', 'house')!, glow: 'lit', corners: 'round' } as never)); expect((await gus.all()).held.house![0]).toMatchObject({ glow: 'lit', corners: 'round' })
     // Those they know: whoever stands in a room with them, or wrote or keeps the page they were given.
     expect(await had()).toEqual({ house: ['house'], person: ['ann', 'gus'], doc: ['under', 'welcome'], room: ['desk'], message: ['m-desk'] })
     await ann.put(edit('doc', page, { ...page, with: undefined }), edit('room', os.box.one('room', 'desk')!, null)); expect(await had()).toEqual({ house: ['house'], person: ['gus'] })

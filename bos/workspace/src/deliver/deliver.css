@@ -1,7 +1,7 @@
 /* origin: siso build. The pages about parcels: white, a hairline between rows, one figure on top (base/list.css). A drawer holds one parcel, one file, or a form. */
 @layer app {
   .ws-dlv-part { display: grid; min-inline-size: 0; gap: 18px; padding-block-start: 14px; } .ws-dlv-part > * { min-inline-size: 0; } .ws-dlv-part > .ws-top { margin-block: 0 12px; }
-  .ws-dlv-views { min-inline-size: 0; overflow-x: auto; scrollbar-width: none; }
+  .ws-dlv-views { min-inline-size: 0; gap: 8px; overflow-x: auto; scrollbar-width: none; }
   .ws-dlv-sum { font-weight: var(--sys-weight-display); text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .ws-dlv-do { display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
   .ws-dlv-do > [data-slot="button"] { justify-content: center; white-space: nowrap; }

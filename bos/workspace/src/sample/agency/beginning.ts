@@ -53,8 +53,9 @@ const TASKS: [en: string, vi: string, who: string, state: 'todo' | 'doing' | 'do
   ['New first page for the talent guide', 'Trang đầu mới cho sổ tay nghệ sĩ', 'grace', 'done', -1], ['Pick the ten clips of the month', 'Chọn mười clip của tháng', 'leila', 'todo', 4],
 ]
 
-/** An agency keeps no shelf and has no counter; what only few businesses need is on, and what its people open all day stands first. */
-const AWAY = ['till', 'goods', 'stock', 'buying', 'supply', 'deliver', 'after', 'shop', 'words', 'found', 'cash', 'debts', 'marketing', 'adverts', 'bank', 'haravan'], FRONT = ['home', 'shows', 'studio', 'talent', 'cover', 'inbox', 'accounts', 'reach', 'money', 'partners', 'quests']
+/** An agency keeps no shelf and has no counter, so what lives off goods is away: Marketing pushes what is in stock, Found reads the shop's pages. Its money is as anybody's: who owes, the cash book and the bank stand there.
+ *  What only few businesses need is on, and what its people open all day stands first. */
+const AWAY = ['till', 'goods', 'stock', 'buying', 'supply', 'deliver', 'after', 'shop', 'words', 'found', 'marketing', 'adverts', 'haravan'], FRONT = ['home', 'shows', 'studio', 'talent', 'cover', 'inbox', 'accounts', 'reach', 'money', 'partners', 'quests']
 
 /** `media`: where its films and pictures lie. A copy of the kit has no such place, and shows the agency without them. */
 export function beginning(house: Partial<House> = {}, media = '') {

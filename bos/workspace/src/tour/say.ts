@@ -26,7 +26,7 @@ export const TOLD = {
   },
 }
 export const useTold = words(TOLD.en, TOLD.vi)
-export const useT = words({ back: 'Back', next: 'Next', done: 'Done', skip: 'Skip', start: 'Take a tour', again: 'Start over', resume: 'Resume tour' }, { back: 'Quay lại', next: 'Tiếp', done: 'Xong', skip: 'Bỏ qua', start: 'Xem hướng dẫn', again: 'Xem từ đầu', resume: 'Xem tiếp' })
+export const useT = words({ back: 'Back', next: 'Next', done: 'Done', skip: 'Skip', start: 'Take a tour', again: 'Start over', resume: 'Resume tour', every: 'Walk through every page' }, { back: 'Quay lại', next: 'Tiếp', done: 'Xong', skip: 'Bỏ qua', start: 'Xem hướng dẫn', again: 'Xem từ đầu', resume: 'Xem tiếp', every: 'Xem lần lượt từng trang' })
 
 export const useEmpty = words(
   { money: 'Create your first invoice here.', orders: 'Start your first order here.', inbox: 'Try a customer conversation on your phone.', goods: 'Choose the table that holds your products.', people: 'Invite a teammate to join you.', yes: 'Requests that need your approval appear here.' },

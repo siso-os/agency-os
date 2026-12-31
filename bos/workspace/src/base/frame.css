@@ -32,7 +32,9 @@
     .ws-work { padding-bottom: 40px; }
     .ws-work-foot > .kit-pagehead-actions { position: fixed; inset: auto 0 var(--kit-tabbar-top, 0px); z-index: 20; display: flex; align-items: center; gap: 8px; margin: 0; padding: 8px 12px; border-top: 1px solid var(--sys-line); background: var(--sys-surface); }
     .ws-work-foot > .kit-pagehead-actions > [data-slot="button"] { flex: 1 1 auto; min-height: 48px; }
-    .ws-work-line > .ws-work-slide { order: 1; flex: 1 1 0; min-width: 0; max-width: none; display: flex; overflow: visible; }
+    /* Choices are as wide as their words: where they do not fit beside the rest they take a line of their own, never one under the other. */
+    .ws .dk-tools > :is(.kit-segmented, :has(> .kit-segmented)) { flex: 1 1 auto; } .ws .dk-tools .kit-segmented button { padding-inline: 7px; font-size: var(--sys-text-sm); }
+    .ws-work-line > .ws-work-slide { order: 1; flex: 1 1 auto; min-width: 0; max-width: none; display: flex; overflow: visible; }
     .ws-work-line > .ws-work-long, .ws-work-line > .ws-work-slide.ws-work-long { flex: 1 0 100%; min-width: 0; }
   }
   [data-jump-hit] { outline: 2px solid var(--sys-focus); outline-offset: 2px; border-radius: var(--sys-radius-surface); }

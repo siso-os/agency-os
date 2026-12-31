@@ -35,6 +35,7 @@ import { accountsOf } from './accounts.ts'
 import { claimsOf, clientroomsOf, clientworkOf, driveOf, postsOf, shareOf } from './clientwork.ts'
 import { trainingOf } from './training.ts'
 import { rolesOf } from './roles.ts'
+import { purseOf } from './purse.ts'
 export const PARTS: ((a: Agency) => Held)[] = [
   saidOf,
   departmentsOf,
@@ -73,6 +74,8 @@ export const PARTS: ((a: Agency) => Held)[] = [
   clientroomsOf,
   trainingOf,
   ({ now, house }) => newsSample(now, house.lang === 'vi' ? 'vi' : 'en', 'iris'),
+  // After every bill and payment: the bank shows what they moved.
+  purseOf,
   // Last: it reads the tables everybody else laid.
   rolesOf,
 ]

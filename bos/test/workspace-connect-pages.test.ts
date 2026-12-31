@@ -394,7 +394,7 @@ describe('connect pages house-style and scale hygiene', () => {
   })
 
   it('sends nobody from the demo to an address that does not exist', () => {
-    expect(readFileSync(resolve(connectDir, 'pretend.ts'), 'utf8')).not.toMatch(/https?:\/\/[\w.-]*example\./)
+    expect(readFileSync(resolve(connectDir, 'pretend.ts'), 'utf8')).not.toMatch(/https?:\/\/[\w.-]*example\.|127\.0\.0\.1|localhost/)
   })
 
   it('uses no inline style props, no uppercase text-transform, and enforces 44px phone targets', () => {

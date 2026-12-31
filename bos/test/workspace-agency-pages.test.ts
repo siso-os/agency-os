@@ -47,6 +47,25 @@ describe.each(DAYS.flatMap((when) => [[when, 'en', 'GBP'], [when, 'vi', 'VND']] 
     expect(claims.some((one) => one.state === 'submitted' && now - one.at > 7 * 86_400_000)).toBe(true)
   })
 
+  it('has one account at the bank, whose statement adds up and is booked but for its last lines, and a cash book from the same day', () => {
+    const sheet = held.statement![0]!, lines = held.entry!, book = held.house![0]!.book!, coins = currency === 'VND' ? 25_000 : 100
+    expect([held.account!.length, held.statement!.length, sheet.many, lines.every((one) => one.statement === sheet.id)]).toEqual([1, 1, lines.length, true])
+    expect([sheet.opens, book.bank, book.on]).toEqual([{ on: book.on, cents: book.bank }, sheet.opens!.cents, held.account![0]!.opens!.on])
+    let after = sheet.opens!.cents; for (const one of lines) { after += one.cents; expect(one.after, one.words).toBe(after); expect(one.after!, one.words).toBeGreaterThanOrEqual(12_000 * coins) }
+    expect(sheet.closes!.cents).toBe(after)
+    // What is booked is a payment or a bill of this very agency; what waits is the last that came in, and three lines nobody has a paper for.
+    const kept = new Set([...held.payment!, ...held.bill!].map((one) => one.id)), acts = lines.flatMap((one) => one.did?.acts ?? [])
+    expect(acts.length).toBeGreaterThan(8); expect(new Set(acts.map((one) => (one as { id: string }).id)).size).toBe(acts.length); expect(acts.every((one) => kept.has((one as { id: string }).id))).toBe(true)
+    expect(lines.filter((one) => !one.did).length).toBe(5)
+    // The app has learnt what one of them is.
+    expect(lines.some((one) => !one.did && one.words === held.habit![0]!.words)).toBe(true)
+  })
+
+  it('shows its money, and hides only what lives off a shelf or a counter', () => {
+    const away = held.house![0]!.places!.filter((one) => one.startsWith('-')).map((one) => one.slice(1))
+    expect(['money', 'debts', 'cash', 'bank'].filter((one) => away.includes(one))).toEqual([]); expect(away).toEqual(expect.arrayContaining(['till', 'goods', 'stock', 'shop', 'marketing', 'adverts', 'found']))
+  })
+
   it('sends every share invoice as a bill of the same sum, and works each out by the rules', () => {
     const today = dayIn(now, zoneOf(worldOf(held))), late: string[] = []
     for (const one of held.shareinvoice!) {

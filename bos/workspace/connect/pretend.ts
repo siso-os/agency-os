@@ -1,9 +1,10 @@
-// origin: siso build. Stand-in answers for the three connect blocks (WhatsApp, Client page, Task board) when looking around without a server.
+// origin: siso build. Stand-in answers for the four connect blocks (WhatsApp, Client page, Task board, Haravan) when looking around without a server.
 // Uses only the sample businesses' own names, RFC-safe fictional numbers (+1-555-01xx), and RFC 2606 .example addresses.
 import type { Box } from '../src/base/box.ts'
 import type { Source } from '../src/base/model.ts'
 import { dayKey } from '../src/fields/values.ts'
 import type { ClientDeskStatus } from './client-desk/client.ts'
+import type { HaravanStatus } from './haravan/page.tsx'
 import type { TaskOsStatus } from './task-os/client.ts'
 import type { LinkStatusView } from './whatsapp/wire.ts'
 
@@ -40,7 +41,7 @@ export function pretendConnect(box: Box): Required<Pick<Source, 'own'>> {
       if (id === 'whatsapp') {
         // RFC-safe fictional 555-0100..0199 range.
         const phone = isAgency ? '+1 555 0142' : isShop ? '+1 555 0184' : '+1 555 0105'
-        const address = 'http://127.0.0.1:5480'
+        const address = t('Made up for this example', 'Chỉ có trong bản xem thử')
 
         if (path === '/sync') {
           extraSynced += 2
@@ -125,7 +126,7 @@ export function pretendConnect(box: Box): Required<Pick<Source, 'own'>> {
 
       if (id === 'task-os' && path === '/status') {
         const houseId = isAgency ? 'paper-moon' : isShop ? 'hearth-loam' : 'sample-house'
-        const address = 'http://127.0.0.1:5495'
+        const address = t('Made up for this example', 'Chỉ có trong bản xem thử')
         if (state === 'unconfigured') {
           return { configured: false, enabled: true, reachable: false } satisfies TaskOsStatus
         }
@@ -164,6 +165,8 @@ export function pretendConnect(box: Box): Required<Pick<Source, 'own'>> {
           items,
         } satisfies TaskOsStatus
       }
+
+      if (id === 'haravan' && path === '/status') return { ready: true, since: new Date(now - 40 * DAY).toISOString(), fetches: true, tells: true, path: '/in/haravan/example' } satisfies HaravanStatus
 
       throw new Error(`Unknown stand-in path: ${id}${path}`)
     },

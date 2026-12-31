@@ -1,6 +1,7 @@
 // origin: siso build. Help can be opened on Home itself, where changing the route alone would do nothing.
 import { useSyncExternalStore } from 'react'
 import { useBox, useHouse, useMe } from '../base/box.ts'
+import { beginRound } from '../every-page/api.ts'
 import { useT } from './say.ts'
 
 const listeners = new Set<() => void>()
@@ -28,5 +29,5 @@ export function useTourActions() {
   const box = useBox(), me = useMe(), key = useTourKey(), t = useT(), from = saved(key)
   if (box.still || me.agent || me.left || me.access === 'guest') return []
   const start = (id?: string) => announce({ key, origin: location.hash, from: id })
-  return [...(from ? [{ label: t.resume, run: () => start(from) }] : []), { label: from ? t.again : t.start, run: () => start() }]
+  return [...(from ? [{ label: t.resume, run: () => start(from) }] : []), { label: from ? t.again : t.start, run: () => start() }, { label: t.every, run: () => beginRound() }]
 }

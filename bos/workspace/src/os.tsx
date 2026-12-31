@@ -33,6 +33,7 @@ import { noteBeen } from './find-been.ts'
 import { pageName } from './base/title.ts'
 import { askWhat, useAskWhat } from './snags/open.ts'
 import { useShown } from './ways/pointed.ts'
+import { useRound } from './every-page/ask.ts'
 import type { Asks } from './proof/again.tsx'
 import type { Waits } from './sync/kept.ts'
 import { tellOf, useFaults } from './snags/use-faults.ts'
@@ -68,7 +69,7 @@ import './shell/horizon.css'
 // Whoever is signed in never sees the door, so it is not fetched ahead.
 const Door = late(() => import('./door.tsx').then((all) => ({ default: all.Door })), 'large'), LetIn = late(() => import('./apps/ask.tsx'), 'large'), Own = late(() => import('./talent/space.tsx'), 'large'), Jot = late(() => import('./mine/jot.tsx').then((all) => ({ default: all.Jot }))), Say = late(() => import('./snags/say.tsx').then((all) => ({ default: all.Say })))
 // The other frame. A house that wears it has it before the first draw (openWorkspace).
-const TourHere = late(() => import('./tour/here.tsx'))
+const TourHere = late(() => import('./tour/here.tsx')), RoundBar = late(() => import('./every-page/bar.tsx'), 'large')
 const SideFrame = late(() => import('./shell/side.tsx'), 'large'), Me = late(() => import('./shell/me.tsx')), DeptSwitch = late(() => import('./departments/switch.tsx'))
 const Stay = late(() => import('./own/stay.tsx'), 'large'), WayOut = late(() => import('./own/way-out.tsx'), 'large'), Sky = late(() => import('./shell/sky.tsx').then((all) => ({ default: all.Sky })))
 const Dress = late(() => import('./dress/host.tsx'))
@@ -205,6 +206,7 @@ function Shell({ pressed, stands: standsAt, outlined, modules, ownIds = OWN, as,
   // What Customize has to know of it: how it comes, how many stand in front, and whether the others lie under one another.
   const arranges = { usual: menu.usual, front: phone ? (atSide || horizon ? 3 : 4) : atSide ? menu.daily : fit, under: atSide && !phone && !menu.daily, flat: menu.daily > 0, dept: atSide ? undefined : dept }
   usePhoneSheets(low)
+  const round = useRound()
   const [title, setTitle] = useState<HTMLElement | null>(null), [actions, setActions] = useState<HTMLElement | null>(null)
   const bar = useMemo(() => ({ name: title, does: actions, low: true, back: !!back, everywhere:()=>setFinding(true) }), [title, actions, !!back])
   const desk = useMemo(() => ({ title, actions, notes: null }), [title, actions])
@@ -231,7 +233,7 @@ function Shell({ pressed, stands: standsAt, outlined, modules, ownIds = OWN, as,
             <Suspense fallback={<PageOutline module={outline} />}>{outlined && Page ? <PageOutline key={at} module={outline} delayMs={0} /> : as && !as.person && ownIds.has(at) ? <Stop scene="locked" title={t.asRole} line={t.asRoleLine}><Button onClick={() => go('home')}>{t.home}</Button></Stop> : Page && counts && counts !== house.currency ? <Stop scene="locked" title={t.counts.replace('{it}', counts).replace('{ours}', house.currency)} line={t.countsLine}><Button onClick={() => go('home')}>{t.home}</Button></Stop> : Page ? sheet : out ? <Stop scene="locked" title={t.isOut.replace('{it}', out.label)} line={me.access === 'owner' ? t.isOutLine : t.isOutAsk}>{me.access === 'owner' ? <Button onClick={() => putBack(out)}>{t.putBack}</Button> : <Button onClick={() => go('home')}>{t.home}</Button>}</Stop> : <Stop scene="page-not-found" title={t.gone} line={t.goneLine}><Button onClick={() => go('home')}>{t.home}</Button><Button variant="ghost" onClick={() => setFinding(true)}>{t.search}</Button></Stop>}</Suspense>
           </Catch>
         </div>
-        {as || past ? null : <Suspense fallback={null}><TourHere at={at} outlined={outlined} /></Suspense>}
+        {as || past || round ? null : <Suspense fallback={null}><TourHere at={at} outlined={outlined} /></Suspense>}
         {ran ? <Suspense fallback={null}><Stay modules={modules} here={runs ? block : undefined} onTitle={setNamed} /></Suspense> : null}
         {beside ? <aside className="ws-beside" aria-label={beside === 'talk' ? t.talk : t.helper}><Catch at={beside} notice={broken} onBroke={wrote(beside === 'talk' ? t.talk : t.helper)}><Suspense fallback={<SkeletonText lines={6} />}>{beside === 'talk' ? <BesideTalk onClose={() => setBeside(null)} /> : <Helper modules={modules} asked={stands?.asked} onClose={turnAsk} />}</Suspense></Catch></aside> : null}
       </div>
@@ -248,7 +250,7 @@ function Shell({ pressed, stands: standsAt, outlined, modules, ownIds = OWN, as,
       {pickingAs ? <Suspense fallback={null}><ViewAsPicker open={pickingAs} onOpenChange={setPickingAs} live={realBox} as={as} /></Suspense> : null}
   </>
   // Whose eyes it is seen through, or that only a few see it yet, stands over all of it.
-  const few = !as && here && house.trial?.[here.id] && me.access === 'owner' ? here : undefined, over = (frame: ReactNode) => <div className="ws-over ws-skied" data-horizon={horizon ? at : undefined} data-open-at={alone ? undefined : at}><span role="status" className="sr-only">{reply ? t.answered : null}</span>{horizon ? <Suspense fallback={null}><Sky place={at} /></Suspense> : null}{as || few ? <Suspense fallback={null}><AsBar as={as} page={few} /></Suspense> : null}{frame}</div>
+  const few = !as && here && house.trial?.[here.id] && me.access === 'owner' ? here : undefined, over = (frame: ReactNode) => <div className="ws-over ws-skied" data-horizon={horizon ? at : undefined} data-open-at={alone ? undefined : at}><span role="status" className="sr-only">{reply ? t.answered : null}</span>{horizon ? <Suspense fallback={null}><Sky place={at} /></Suspense> : null}{as || few ? <Suspense fallback={null}><AsBar as={as} page={few} /></Suspense> : null}{frame}{round ? <Suspense fallback={null}><RoundBar at={at} round={round} /></Suspense> : null}</div>
   if (house.frame === 'side') return over(<Suspense fallback={null}><SideFrame {...said} daily={menu.daily} alone={alone} account={account} onFind={() => setFinding(true)} onWrong={() => askWhat(true)} ask={{ reply, open: beside === 'helper', onToggle: turnAsk }} end={<div className="ws-end">{now}<News needs={waits.needs} /></div>}>{inside}</SideFrame></Suspense>)
   return over(
     <NotchFrame className={alone ? 'ws ws-alone' : 'ws'} page={block?.alone ? 'div' : 'main'} bleed frame={house.frame} {...said} onFit={setFit}

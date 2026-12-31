@@ -12,7 +12,7 @@ import { phoneTabsFor } from './job-menu.ts'
 import { sideGroups } from './rows.ts'
 import { putAway } from './your-menu.ts'
 import { useTourActions } from '../tour/ask.ts'
-import { guideFor } from './screen-guides.ts'
+import { useGuide } from '../every-page/api.ts'
 import './side.css'
 
 const useT = words(
@@ -114,7 +114,7 @@ function Page({ places, current, phone, foot, end, ask, onWrong, onFind, alone, 
   const [name, setName] = useState<HTMLElement | null>(null), [does, setDoes] = useState<HTMLElement | null>(null), [notes, setNotes] = useState<HTMLElement | null>(null), [guideOpen, setGuideOpen] = useState(false)
   useEffect(() => { setGuideOpen(false) }, [current])
   const tour = useTourActions()
-  const guide = useMemo(() => guideFor(current ?? '', locale === 'vi' ? 'vi' : 'en'), [current, locale])
+  const guide = useGuide(current ?? '', locale === 'vi' ? 'vi' : 'en', guideOpen)
   const goesBack = isMobile && !!phone?.back, bar = useMemo(() => ({ name, does, low: isMobile, back: goesBack }), [name, does, isMobile, goesBack]), desk = useMemo(() => ({ title: name, actions: does, notes: guideOpen ? notes : null }), [name, does, guideOpen, notes])
   const row = phone?.first ? phone.first.slice(0, 3).flatMap((id) => places.filter((one) => one.id === id)) : phoneTabsFor(places).tabs, moreBadge = places.reduce((n, one) => n + (one.aside || row.includes(one) ? 0 : one.badge ?? 0), 0)
   const tab = (one: NotchPlace): BottomTab => ({ id: one.id, label: one.label, short: one.short, icon: one.icon, badge: one.badge, badgeLabel: t.waits, active: one.id === current, render: <a href={one.href} onClick={() => { if (one.id === current) phone?.onAgain?.() }} /> })
@@ -136,11 +136,11 @@ function Page({ places, current, phone, foot, end, ask, onWrong, onFind, alone, 
         </div>
       </header>}
       <div role={alone ? undefined : 'main'} className="ws-side-page bos-notch-page"><BarContext value={bar}><PageBarProvider value={desk}>{children}</PageBarProvider></BarContext></div>
-      {alone ? null : <Sheet open={guideOpen} onClose={() => setGuideOpen(false)} title={here ? `${t.help} · ${here.label}` : t.help} description={guide.summary} size="narrow">
+      {alone ? null : <Sheet open={guideOpen} onClose={() => setGuideOpen(false)} title={here ? `${t.help} · ${here.label}` : t.help} description={guide?.line || undefined} size="narrow">
         <div className="ws-side-guide">
-          <ol className="ws-side-guide-steps" aria-label={t.helpSteps}>
+          {guide ? <ol className="ws-side-guide-steps" aria-label={t.helpSteps}>
             {guide.steps.map((step, i) => <li key={i}><span className="ws-side-guide-n" aria-hidden="true">{i + 1}</span><span>{step}</span></li>)}
-          </ol>
+          </ol> : null}
           {tour.map(action => <button type="button" className="ws-quiet" key={action.label} onClick={event => {
             // Let the Help sheet release focus before the tour takes it.
             const sheet = event.currentTarget.closest('dialog')

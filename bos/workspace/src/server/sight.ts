@@ -136,7 +136,7 @@ function metBy(here: Here, me: Person): Set<string> {
 /** All a guest may be shown, and each only as far as its own rule below goes. A kind that is not named here is not theirs, whatever its module says. */
 const GUEST_SEES = new Set<Kind>(['house', 'person', 'doc', 'remark', 'room', 'message', 'notice', 'snag', 'role', 'login', 'file', 'feed'])
 /** What a guest is told of the house (how it is called and looks, what is on) and of somebody else: their card. Every other part stays in. */
-const GUEST_HOUSE = ['id', 'name', 'mark', 'logo', 'line', 'look', 'second', 'mode', 'currency', 'zone', 'lang', 'ground', 'groundChosen', 'frame', 'letters', 'icons', 'corners', 'spacing', 'sheet', 'iconsMove', 'sounds', 'keeps', 'icon', 'places', 'front', 'trial', 'me']
+const GUEST_HOUSE = ['id', 'name', 'mark', 'logo', 'line', 'look', 'second', 'mode', 'currency', 'zone', 'lang', 'ground', 'groundChosen', 'frame', 'letters', 'icons', 'corners', 'spacing', 'sheet', 'glow', 'iconsMove', 'sounds', 'keeps', 'icon', 'places', 'front', 'trial', 'me']
 const GUEST_PERSON = ['id', 'name', 'called', 'role', 'team', 'email', 'access', 'photo', 'cover', 'about', 'zone', 'phone', 'presence', 'agent', 'icon', 'left']
 function forGuest<T>(who: string, of: Kind, item: Kinds[Kind], some: T): T {
   const keep = of === 'house' ? GUEST_HOUSE : of === 'person' && item.id !== who ? GUEST_PERSON : undefined

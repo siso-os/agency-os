@@ -7,7 +7,7 @@ import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { setLocale } from '@siso-blocks/ui'
 import { HelpField, HelpNote } from '@siso-blocks/bos/desk'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { bare } from '../workspace/src/bare.ts'
 import { Box, BoxContext } from '../workspace/src/base/box.ts'
 import { memorySource } from '../workspace/src/base/browser.ts'
@@ -95,6 +95,9 @@ async function mount(box: Box, element: ReturnType<typeof createElement>) {
   return { host, root, rerender: async (next: ReturnType<typeof createElement>) => { await act(async () => { root.render(createElement(BoxContext.Provider, { value: box }, next)) }) } }
 }
 
+/** The steps of a page come once its sheet is open. */
+const stepsIn = (dialog: Element) => vi.waitFor(async () => { await act(async () => {}); expect(dialog.querySelectorAll('.ws-side-guide-steps li')).toHaveLength(3) }, { timeout: 5_000 })
+
 describe('SideFrame "How to use" / "Cách dùng" sheet and HelpNote portal', () => {
   it('keeps HelpNote and HelpField off the page while shut, then portals them alongside the 3-step guide when opened', async () => {
     const box = makeBox('en')
@@ -120,7 +123,7 @@ describe('SideFrame "How to use" / "Cách dùng" sheet and HelpNote portal', () 
     const dialog = document.querySelector('dialog[open]')
     expect(dialog).toBeTruthy()
     expect(dialog!.textContent).toContain('How to use · Orders')
-    expect(dialog!.querySelectorAll('.ws-side-guide-steps li')).toHaveLength(3)
+    await stepsIn(dialog!)
     expect(dialog!.textContent).toContain('Orders are sorted longest-waiting first.')
     expect(dialog!.textContent).toContain('Status Shows what needs action next.')
 
@@ -152,7 +155,7 @@ describe('SideFrame "How to use" / "Cách dùng" sheet and HelpNote portal', () 
     const dialog = document.querySelector('dialog[open]')
     expect(dialog).toBeTruthy()
     expect(dialog!.textContent).toContain('Cách dùng')
-    expect(dialog!.querySelectorAll('.ws-side-guide-steps li')).toHaveLength(3)
+    await stepsIn(dialog!)
     expect(dialog!.textContent).toContain('Dòng đã ghi không bị xoá mất.')
   })
 })

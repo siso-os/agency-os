@@ -1,4 +1,4 @@
-// origin: siso build. Who the made-up agency works for, its account at the bank, and what is done for each client: the sales somebody claims, our share of
+// origin: siso build. Who the made-up agency works for, and what is done for each client: the sales somebody claims, our share of
 // what they sold, their drive, their posts and their room. One file and one set: every client is one of the roster (talent.ts), every person one of the
 // agency, and every sum also stands where it is paid (pay.ts, Money). Nothing here exists. parts.ts says in which order it is laid.
 import type { Bill, Held, Kept, Kinds, Message, Payment, Room, Row, Table } from '../../base/model.ts'
@@ -10,10 +10,7 @@ import { billFor, madeInvoice } from '../../revshare/index.ts'
 import { filled } from '../../room-automations/filled.ts'
 import type { Agency } from './open.ts'
 
-type Account = Kinds['account']
-type Entry = Kinds['entry']
 type Habit = Kinds['habit']
-type Statement = Kinds['statement']
 type Claim = Kinds['saleclaim']
 type Rate = Kinds['fxrate']
 type Sale = Kinds['sharesale']
@@ -37,8 +34,7 @@ export const CLIENTS: [id: string, name: string, mail: string, keeper: string, s
   ['cl-theo', 'Theo Lark', 'theo', 'grace', 'new', 1],
 ]
 
-export const clientworkOf = ({ t, at, on, now, currency }: Agency): Held => {
-  const coins = (n: number) => (['VND', 'JPY', 'KRW'].includes(currency) ? n * 25_000 : n * 100)
+export const clientworkOf = ({ t, at, on, now }: Agency): Held => {
   /** A moment that has passed, `days` back. */
   const ago = (days: number, hour = 10) => Math.min(at(-days, hour), now - HOUR / 4)
 
@@ -55,14 +51,10 @@ export const clientworkOf = ({ t, at, on, now, currency }: Agency): Held => {
   }
   const row: Row[] = CLIENTS.map(([id, stage, mail, keeper, state, due], n) => ({ id, table: clients.id, order: n + 1, by: 'iris', at: ago(60), made: ago(60), values: { name: stage, inbox: `${mail}@papermoon.example`, state, who: [keeper], due: on(due) } }))
 
-  // The agency's account at the bank: what came in and went out lately, each line still waiting for somebody to say what it was.
-  const banks: Account[] = [{ id: 'cw-bank', name: t('Agency account', 'Tài khoản công ty'), currency, by: 'bruno', at: ago(40) }]
-  const lines: [days: number, n: number, words: string, who?: string][] = [[6, 4200, 'LARKFIELD SPRING FILM', 'Larkfield'], [5, -380, 'STUDIO LAMPS'], [3, 1250, 'HARBOUR RECORDING'], [2, -96, 'TRAIN FARES'], [1, 640, 'THEATRE SCHOOL']]
-  const entry: Entry[] = lines.map(([days, n, words, who], i) => ({ id: `cw-bank-${i + 1}`, account: 'cw-bank', statement: 'cw-statement', n: i + 1, on: on(-days), cents: coins(n), words, ...(who ? { who } : {}), by: 'bruno', at: ago(0, 8) }))
-  const statement: Statement[] = [{ id: 'cw-statement', account: 'cw-bank', name: 'agency-account.csv', format: 'csv', from: on(-6), until: on(-1), many: entry.length, twice: 0, by: 'bruno', at: ago(0, 8) }]
+  // What the agency's bank page has learnt: money out with these words is travel.
   const habit: Habit[] = [{ id: 'cw-habit', words: 'TRAIN FARES', way: 'out', heap: t('Travel', 'Đi lại'), by: 'bruno', at: ago(30) }]
 
-  return { account: banks, statement, entry, habit, table: [clients], row }
+  return { habit, table: [clients], row }
 }
 
 // Sale claims: sales people made outside the app, each with a photo of its slip. Laid before the pay, which counts the agreed ones into the first month

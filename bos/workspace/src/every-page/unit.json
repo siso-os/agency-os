@@ -1,0 +1,10 @@
+{
+  "id": "every-page",
+  "name": "Every page",
+  "what": "One page after another with a Next button, and how each is used in three steps.",
+  "door": ["api.ts", "ask.ts", "bar.tsx"],
+  "needs": ["base"],
+  "versions": [
+
+  ]
+}
