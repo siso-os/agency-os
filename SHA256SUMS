@@ -750,6 +750,7 @@
 11753065b51f0a40fafe2e372dc4f58364db6dc063f56839684d38839ef2fc49  shelf/vendor/bklit/charts/area-value-label-layout.ts
 1178e6c531b92e4d129c7f6eedece0f08d10ac00798826af9b97104437b820b8  shelf/vendor/vip-ui/charts/chart-line-step.tsx
 117f588b1086525c908907a7f56c302c010ef73347e664c3932859c1776233d5  shelf/vendor/arc/arc/expanding-search/expanding-search.module.css
+1182a2755f8c96817d7414323ed62d9699bc318a8eefd3ba69065180331284f8  bos/docs/bank.json
 118472af34f4824f878fa26c53a2dec78a8ebfb49d25d9894ea3b5bd0a26f2e3  ui/test/button-link.test.ts
 118cf6e19773d1990b04d8791d51d49d8701681e16944f500944ed4fa341825e  shelf/vendor/bklit/charts/pie-chart.tsx
 1193bf393b2ac240341f167b523b716ee9bf47f46ca8acc1af4b176268fea128  bos/workspace/src/templates/kept/healthcare-facility-management.json
@@ -7154,7 +7155,6 @@ a25a77ad29762ad4f055b1b066f8e64a7b6acc73ad6993ccca194ee54cd85e14  bos/workspace/
 a261749afd9e39ebe24ea4409fec83dc7220b6b13288c42c53825227b24a00d1  bos/workspace/src/outside/retainer.ts
 a26c994e9d21cce4bcaca35cfc7bfcecf4cae8944a5ef6f7f6fb66e949b31960  ui/src/scan-button/session.ts
 a26d298219dd961df9dfb19e468e5aeeca8294f08f57923340459ae63ad674b3  bos/src/stock/stock-ledger.ts
-a2784caffddec116a25a8e48f97688fd01c452b7ccdf473389c01ee0caf2139d  bos/docs/bank.json
 a27cca0d970983b9e368b96327244b44482e41b0af09fd56a0af8e333915a8e7  bos/workspace/src/shop-rules/tenders.ts
 a27fc2cde1279ef5a022e2f5a11ddc9677997efb6d02a05969041c145f27f409  bos/workspace/src/mine/task-row.css
 a28ae90bcc253b8736e029da96cb93632cf2195183508ae4c02ba06513a846dd  bin/upgrade-contracts/fixtures/bundle.ts
