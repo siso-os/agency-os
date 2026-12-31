@@ -16,6 +16,7 @@ import type { ShellData } from "../../lib/shell.ts";
 import type { Pay } from "../../settings.ts";
 import { maySay } from "../../../outside/after.ts";
 import { payWords } from "../../placing.ts";
+import { srcOf, widthsOf } from "../../lib/images.ts";
 import { OwnIcon } from "../kit/own-icon.tsx";
 import { Photo } from "../product/photo.tsx";
 import { OrderPerks } from "../perks/perks.tsx";
@@ -32,12 +33,14 @@ export function OrderPage({ order, pot, card, shell }: { order: Order; pot: Pot;
   const row = (what: string, says: ReactNode, look = "") => <div className={look}><dt>{what}</dt><dd>{says}</dd></div>;
   // A deposit or one of the agreed parts is called so, and all of it can be paid at once.
   const byCard = card.is === "all" ? undefined : cardWords(card, (cents) => money(lang, cents, order.currency));
+  /** The gifts drawn for this house, where it has them. */
+  const gift = srcOf(set.art?.gift);
   const step = (mark: "bag" | "card" | "help" | "gift" | "truck" | "store", title: string, line: string) => <li><OwnIcon mark={mark} className="size-14" /><span><strong>{title}</strong><span>{line}</span></span></li>;
   return (
     <section id="new" className={`wrap od ${open ? "od-on" : ""}`} data-part="od" data-order>
       {open ? (
         <div className="od-moment">
-          <div className="od-art" aria-hidden="true"><span className="od-glow" /><span className="od-cf">{BITS.map((one, i) => <i key={i} className={one.gold ? "od-gold" : undefined} style={{ "--x": `${one.x}px`, "--y": `${one.y}px`, "--turn": `${one.turn}deg`, "--at": `${one.at}ms` } as object} />)}</span><OwnIcon mark="gift" className="od-gift" /></div>
+          <div className="od-art" aria-hidden="true"><span className="od-glow" /><span className="od-cf">{BITS.map((one, i) => <i key={i} className={one.gold ? "od-gold" : undefined} style={{ "--x": `${one.x}px`, "--y": `${one.y}px`, "--turn": `${one.turn}deg`, "--at": `${one.at}ms` } as object} />)}</span>{gift ? <img src={gift} srcSet={widthsOf(gift)} sizes="(min-width: 1024px) 420px, 300px" alt="" decoding="async" className="od-gift od-own" style={{ aspectRatio: set.art?.giftShape ?? 1 }} /> : <OwnIcon mark="gift" bare size={184} className="od-gift" />}</div>
           <h1 className="od-title">{t(lang, "thanks")}</h1>
           <div className="od-receipt">
             {photos.length > 0 && <span className="od-photos">{photos.map((one, i) => <span key={i} className="od-photo"><Photo photo={one} alt="" sizes="56px" eager /></span>)}</span>}

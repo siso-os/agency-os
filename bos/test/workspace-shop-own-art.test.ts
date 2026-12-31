@@ -6,12 +6,13 @@ import { Box } from '../workspace/src/base/box.ts'
 import { memorySource } from '../workspace/src/base/browser.ts'
 import type { Held, Lang } from '../workspace/src/base/model.ts'
 import type { Family } from '../workspace/src/sample/shop/goods.ts'
+import { tillOf } from '../workspace/src/order-rules/pay.ts'
 import { shop as sample } from '../workspace/src/sample/shop/open.ts'
 import { kitchenAt } from '../workspace/src/sample/shop/room.ts'
 import { goodsIn } from '../workspace/src/shop/goods.ts'
 import { inShop } from '../workspace/src/shop/lib/now.ts'
 import { stageOf } from '../workspace/src/shop/lib/scenery.ts'
-import { paper, sheetFor } from '../workspace/src/shop/page.tsx'
+import { orderSheet, paper, sheetFor } from '../workspace/src/shop/page.tsx'
 import { lightOf, roomOf, roomWith } from '../workspace/src/shop/room.ts'
 
 const AT = 'https://pictures.example/shop', read = (name: string) => JSON.parse(readFileSync(new URL(`../workspace/src/sample/shop/${name}`, import.meta.url), 'utf8')), GOODS = read('goods.json') as Family[], DRAWN = read('drawn.json') as string[]
@@ -93,5 +94,18 @@ describe('a stage', () => {
     const own = { 'g.cook': { url: 'cook.webp', stand: 20 }, lamps: 'lamps.webp' }, cook = { id: 'g.cook', slug: 'cooking', name: 'Cooking' }
     expect(stageOf(cook, undefined, own).src).toEqual({ src: 'cook.webp', stand: 20 }); expect(stageOf({ id: 'g.pans', slug: 'pans', name: 'Pans' }, cook, own).src).toEqual({ src: 'cook.webp', stand: 20 })
     expect(stageOf({ id: 'g.light', slug: 'lamps', name: 'Lamps' }, undefined, own).src).toBe('lamps.webp'); expect(stageOf({ id: 'g.rugs', slug: 'rugs', name: 'Rugs' }, undefined, own)).toMatchObject({ own: false, kind: 'rugs' })
+  })
+})
+
+describe('the page after an order', () => {
+  it('shows the gifts drawn for this house, and those of the kit where it has none', () => {
+    const thanks = (from: Held) => {
+      const { house, site, set, goods } = shopOf(from), box = new Box(memorySource(), from), got = box.all('order').find((one) => one.placed)!, order = { ...got, web: { ...got.web, key: 'a-key-of-its-own' } } as typeof got
+      return inShop({ base: '/s', lang: 'en', langs: set.langs, area: 0, path: '', house, site, set, goods, seen: [], cart: [], later: [], now: Date.UTC(2026, 9, 14, 9), zone: 'UTC', once: 'test', pic: (ref: string) => ref || undefined } as never, () => paper('en', orderSheet('en', order, tillOf(box).order(got)), { at: 'https://shop.example', css: [], js: '' }))
+    }
+    const own = shopOf(held).set.art!.gift!; expect(own).toContain(AT); expect(thanks(held)).toMatch(new RegExp(`<img src="${own.replace(/[.?]/g, '\\$&')}"[^>]*od-own`))
+    expect(thanks(plain)).not.toContain('od-own'); expect(thanks(plain)).toContain('od-gift')
+    // The telephone stands on a white tile there, as everything on the bar does: its own green would be lost on it.
+    expect(thanks(held)).toMatch(/href="tel:[^"]+"[^>]*><span[^>]*bg-card/)
   })
 })

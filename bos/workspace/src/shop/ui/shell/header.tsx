@@ -8,7 +8,7 @@ import type { ShellData } from "../../lib/shell.ts";
 import { t } from "../../lib/i18n.ts";
 import { shop } from "../../lib/now.ts";
 import { MegaMenu } from "./category-menu.tsx";
-import { AreaMenu, AreaWord, BasketMenu, CartLink, dial, HelpMenu } from "./header-menus.tsx";
+import { AreaMenu, AreaWord, BasketMenu, CartLink, dial, HelpMenu, IconTile } from "./header-menus.tsx";
 /** Its own colours where they can be seen on the bar, gold on green; else its outline, or a plate under it. */
 const ONBAR = { day: "light", night: "dark", none: "colour" } as const;
 /** The logo of the house where it has one, on the bar's own ground; else its name. */
@@ -83,7 +83,7 @@ export function HeaderEnclosed({ data }: { data: ShellData }) {
         <div className="flex">
           {data.areas.filter((a) => a.phone).map((a) => (
             <a key={a.key} data-area-only={a.key} href={`tel:${dial(a.phone)}`} className="flex min-h-[44px] min-w-[44px] items-center gap-2 text-sm font-semibold text-cream no-underline">
-              <OwnIcon mark="phone" bare className="size-[26px]" />
+              <IconTile mark="phone" size={40} />
               <span className="max-md:sr-only">{t(data.lang, "callUs")} {a.phone}</span>
             </a>
           ))}

@@ -60,6 +60,12 @@ describe('the web shop a visitor opens', () => {
       const set = room.locator('[data-rail] a:not([aria-current])').first(), name = await set.textContent(); await set.click(); await room.locator('[data-rail] a[aria-current="true"]', { hasText: name! }).waitFor()
       expect((await stands()).box).toEqual([0, 0, 1440, 900])
       await page.keyboard.press('Escape'); await room.waitFor({ state: 'detached' }); expect(await stands()).toMatchObject({ box: undefined, header: false, at: true }); expect(await page.locator('[inert]').count()).toBe(0); expect(wrong).toEqual([])
+      // Where something hangs from the ceiling, all that stands there is below the row of buttons and above the foot, in a high window and in a low one.
+      for (const [width, height] of [[1440, 900], [1920, 950], [1366, 640]] as const) {
+        await page.setViewportSize({ width, height }); await page.locator('.rm-lit:has([data-hangs][data-on]) [data-room-grow]').click(); await room.waitFor()
+        const out = await page.evaluate(() => { const edge = (at: string) => document.querySelector(`.rm-lit[data-whole] ${at}`)!.getBoundingClientRect(), least = edge('.rm-head').bottom, most = edge('.rm-tray').top; return [...document.querySelectorAll('.rm-lit[data-whole] .rm-spot[data-on] .rm-shape')].map((one) => one.getBoundingClientRect()).filter((one) => one.top < least || one.bottom > most + 1).length })
+        expect(out, `${width} × ${height}`).toBe(0); await page.keyboard.press('Escape'); await room.waitFor({ state: 'detached' })
+      }
       // On a phone the room is as wide as the window already.
       const phone = await open(390, 844); await phone.locator('[data-share]:not([hidden])').first().waitFor({ state: 'attached' }); expect(await phone.locator('[data-room-grow]').first().isVisible()).toBe(false)
     } finally { await browser.close() }
