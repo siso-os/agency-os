@@ -152,7 +152,7 @@ export function jot(box: Box, said: Read, { inside, from, start }: { inside?: Ro
   })
 }
 /** This minute, on the clock of the house. */
-export const nowIn = (box: Box, now = Date.now()) => { const day = dayIn(now, zoneOf(box)); return { day, minute: Math.floor((now - fromWall(wallOf(day), zoneOf(box))) / MINUTE) } }
+export const nowIn = (box: Box, now = Date.now()) => { const day = dayIn(now, zoneOf(box)); return { day, minute: Math.floor((now - fromWall(wallOf(day), zoneOf(box))) / MINUTE), vi: box.one('house', 'house')?.lang === 'vi' } }
 
 /** The next three when the day is busy. Keep a day of four intact, including past times. */
 export function agendaOf<T extends { start: number; end: number; all?: boolean }>(entries: T[], now: number, expanded: boolean) {

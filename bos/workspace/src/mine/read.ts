@@ -9,12 +9,25 @@ import { dayAfter, keyOf } from '../calendar/times.ts'
 export interface Known { words: string; is: 'who' | 'choice' | 'link' | 'table'; field?: string; value: string; many?: boolean }
 export interface Mark { from: number; until: number; is: 'day' | 'time' | 'again' | Known['is'] }
 export interface Read { /** A spoken assignment needs a choice. */ which?: string[]; title: string; day?: string; /** Minutes of the day. */ time?: number; until?: number; again?: Repeat; /** So long after it was done, not by the calendar. */ after?: true; /** It cannot be begun before that day. */ notBefore?: string; who: string[]; table?: string; values: Record<string, string | string[]>; marks: Mark[]; /** Written after a sign and nobody or nothing is called that: it stays in the title, and whoever typed it is told. */ missed?: string[] }
-interface Now { day: string; minute: number }
+interface Now { day: string; minute: number; /** The house speaks Vietnamese. */ vi?: boolean }
 
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'], MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'], NTH = ['hai', 'ba', 'tu', 'nam', 'sau', 'bay']
 const WEEKDAY = '(monday|tuesday|wednesday|thursday|friday|saturday|sunday|mon|tues?|wed|thurs?|thu|fri|sat|sun)', MONTH = '(january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec)', THU = '(thu (?:hai|ba|tu|nam|sau|bay|[2-7])|t[2-7]|chu nhat|cn)'
 const start = '(?<![\\p{L}\\p{N}_@.#!/-])', stop = '(?![\\p{L}\\p{N}_@]|[./:-]\\p{N})'
 const re = (body: string) => new RegExp(`${start}(?:${body})${stop}`, 'dgu')
+/** Letters only Vietnamese has: a line with one of them is Vietnamese, whatever the house speaks. */
+const VIET = /[ăđĩũơư\u1ea0-\u1ef9]/i
+/** What a number after "thu" (to collect) counts: money, or things. */
+const COUNTED = /^(?:,\d| ?%| (?:triệu|trieu|tr|nghìn|nghin|ngàn|ngan|trăm|tram|chục|tỷ|tỉ|ty|k|đồng|đ|vnd|khoản|khoan|đơn|hoá đơn|hóa đơn|cái|chiếc|bộ|phần|lần|tháng(?! (?:sau|tới|này|\d)))(?![\p{L}\p{N}]))/u
+/** "Thứ hai", "thu 2" and "T2" are days. "Thử 2 bản", "chị Thu Hải", "thu 2 triệu", "lần thứ 2" and "đèn chữ nhật" are not, though without their marks they look the same. */
+function isWeekday(before: string, said: string, after: string) {
+  if (said.startsWith('ch')) return said === 'chủ nhật' || said === 'chu nhat'
+  const [first, nth] = said.split(' ')
+  if (!nth) return true
+  if (/(?:^|\s)(?:lần|đợt) $/.test(before)) return false
+  if (!/^(?:[2-7]|hai|ba|tư|năm|sáu|bảy|bẩy|tu|nam|sau|bay)$/.test(nth)) return false
+  return first === 'thứ' || (first === 'thu' && /^[\da-z]+$/.test(nth) && !COUNTED.test(after))
+}
 /** Small letters without marks, one for one, so a place in it is the same place in the line. */
 const flat = (text: string) => Array.from({ length: text.length }, (_, n) => fold(text[n]!)[0] ?? text[n]!).join('')
 const weekday = (said: string) => { const own = DAYS.indexOf(said.slice(0, 3)); if (own >= 0 && !said.startsWith('thu ')) return own + 1; if (said === 'cn' || said === 'chu nhat') return 7; const nth = said.replace(/^(thu |t)/, ''); return /^\d$/.test(nth) ? Number(nth) - 1 : NTH.indexOf(nth) + 1 }
@@ -28,7 +41,9 @@ const minutes = (hour: number, minute: number, half = '') => { let h = hour; if 
 export function readLine(line: string, now: Now, known: Known[] = [], mdy = false, mode: readonly Mark[] | boolean = []): Read {
   const review = mode === true
   const literal = typeof mode === 'boolean' ? [] : mode
-  const text = line.normalize('NFC'), low = flat(text), out: Read = { title: '', who: [], values: {}, marks: [] }, own = (from: number, until: number) => text.slice(from, until).toLowerCase()
+  const text = line.normalize('NFC'), low = flat(text), out: Read = { title: '', who: [], values: {}, marks: [] }, own = (from: number, until: number) => text.slice(from, until).toLowerCase(), vi = !!now.vi || VIET.test(text)
+  /** English is written without marks: "món" is no Monday, and "2 máy" not the second of May. */
+  const plain = (from: number, until: number) => own(from, until) === low.slice(from, until)
   const free = (from: number, until: number) => !literal.some(one => from < one.until && until > one.from) && !out.marks.some((one) => from < one.until && until > one.from)
   /** The first place this stands and means something. `read` gives false when it does not. */
   const take = (is: Mark['is'], body: string, read: (found: RegExpExecArray, from: number, until: number) => boolean | number) => {
@@ -65,7 +80,12 @@ export function readLine(line: string, now: Now, known: Known[] = [], mdy = fals
   take('again', '(?:again )?(\\d+|an?|one) (day|week|month|year)s? after (?:it.?s |it is )?(?:done|finished)|(?:lam |lap )?(?:lai )?(?:sau khi xong )(\\d+) (ngay|tuan|thang|nam)|(?:lai )?(\\d+) (ngay|tuan|thang|nam) sau khi xong', (found) => { const n = steps(/^(a|an|one)$/.test(found[1] ?? '') ? '1' : found[1] ?? found[3] ?? found[5]); if (!n) return false; out.after = true; return again(unit((found[2] ?? found[4] ?? found[6])!, n)) })
     || take('again', 'every (?:weekday|work(?:ing )?day)s?|(?:moi|hang) ngay (?:thuong|lam viec)', () => again(week([1, 2, 3, 4, 5])))
     || take('again', `every (other |\\d+ )?${WEEKDAY}s?((?:(?:,| and|, and) ${WEEKDAY}s?)*)`, (found) => { const n = found[1] === 'other ' ? 2 : steps(found[1]), more = found[3] ? [...found[3].matchAll(new RegExp(WEEKDAY, 'g'))].map((one) => weekday(one[0])) : []; return n ? again(week([...new Set([weekday(found[2]!), ...more])].sort((a, z) => a - z), n)) : false })
-    || take('again', `(?:moi|hang) ${THU}(?: hang tuan)?|${THU} hang tuan`, (found) => again(week([weekday((found[1] ?? found[2])!)])))
+    || take('again', `(?:moi|hang) ${THU}(?: hang tuan)?|${THU} hang tuan`, (found, from) => {
+      const said = (found[1] ?? found[2])!, at = from + found[0].indexOf(said), end = at + said.length, lead = own(from, at).trim(), each = !lead || /^(?:mỗi|moi|hằng)$/.test(lead)
+      // "Giao hàng thứ hai" brings goods on Monday, once. "Giao hàng thứ hai hàng tuần" does so every week, and the goods stay in its name.
+      if (!isWeekday(own(0, at), own(at, end), own(end, text.length)) || (!each && !found[0].endsWith('hang tuan'))) return false
+      again(week([weekday(said)])); return each ? true : at
+    })
     || take('again', 'every (?:month on )?(?:the )?(\\d{1,2})(?:st|nd|rd|th)|(?:ngay|mung) (\\d{1,2}) hang thang', (found) => { const date = Number(found[1] ?? found[2]); return date >= 1 && date <= 31 ? again({ every: 'month', date }) : false })
     || take('again', 'every (other |\\d+ )?(day|week|month|year)s?', (found) => { const n = found[1] === 'other ' ? 2 : steps(found[1]); return n ? again(unit(found[2]!, n)) : false })
     || take('again', '(?:moi|hang) (\\d+ )?(ngay|tuan|thang|nam)(?! (?:\\d|mai|kia|mot|nay))', (found, from, until) => { const n = steps(found[1]); return n && !/^m[oớ]i|^hàng (ngày|tuần|tháng|năm) hoá/.test(own(from, until)) ? again(unit(found[2]!, n)) : false })
@@ -84,11 +104,13 @@ export function readLine(line: string, now: Now, known: Known[] = [], mdy = fals
     || take('day', '(\\d{4})-(\\d{1,2})-(\\d{1,2})', (found) => day(real(Number(found[1]), Number(found[2]), Number(found[3]))))
     || take('day', '(?:on |ngay )?(\\d{1,2})/(\\d{1,2})(?:/(\\d{4}|\\d{2}))?', (found) => { const [a, z] = [Number(found[1]), Number(found[2])], first = mdy && a <= 12, [month, date] = first || z > 12 ? [a, z] : [z, a]; return day(found[3] ? real(Number(found[3].padStart(4, '20')), month, date) : nearest(today, month, date)) })
     || take('day', '(?:ngay )?(\\d{1,2}) thang (\\d{1,2})(?: nam (\\d{4}))?', (found) => day(found[3] ? real(Number(found[3]), Number(found[2]), Number(found[1])) : nearest(today, Number(found[2]), Number(found[1]))))
-    || take('day', `(?:on )?(?:the )?(\\d{1,2})(?:st|nd|rd|th)?(?: of)? ${MONTH}(?: (\\d{4}))?`, (found) => { const month = MONTHS.indexOf(found[2]!.slice(0, 3)) + 1; return day(found[3] ? real(Number(found[3]), month, Number(found[1])) : nearest(today, month, Number(found[1]))) })
-    || take('day', `(?:on )?${MONTH} (\\d{1,2})(?:st|nd|rd|th)?(?:,? (\\d{4}))?`, (found) => { const month = MONTHS.indexOf(found[1]!.slice(0, 3)) + 1; return day(found[3] ? real(Number(found[3]), month, Number(found[2])) : nearest(today, month, Number(found[2]))) })
+    || take('day', `(?:on )?(?:the )?(\\d{1,2})(?:st|nd|rd|th)?(?: of)? ${MONTH}(?: (\\d{4}))?`, (found, from, until) => { if (!plain(from, until)) return false; const month = MONTHS.indexOf(found[2]!.slice(0, 3)) + 1; return day(found[3] ? real(Number(found[3]), month, Number(found[1])) : nearest(today, month, Number(found[1]))) })
+    || take('day', `(?:on )?${MONTH} (\\d{1,2})(?:st|nd|rd|th)?(?:,? (\\d{4}))?`, (found, from, until) => { if (!plain(from, until)) return false; const month = MONTHS.indexOf(found[1]!.slice(0, 3)) + 1; return day(found[3] ? real(Number(found[3]), month, Number(found[2])) : nearest(today, month, Number(found[2]))) })
     || take('day', 'in (\\d{1,3}|a) (day|week|month)s?|(\\d{1,3}) (ngay|tuan|thang) nua', (found) => { const n = found[1] === 'a' ? 1 : Number(found[1] ?? found[3]), one = (found[2] ?? found[4])!; return n > 0 && day(/^(day|ngay)/.test(one) ? dayAfter(today, n) : /^(week|tuan)/.test(one) ? dayAfter(today, n * 7) : nextRepeats({ every: 'month', step: n }, today, dayAfter(today), 1)[0]) })
-    || take('day', `(?:on )?(next |this )?${WEEKDAY}`, (found, from, until) => { const short = found[2]!.length < 4 && !found[1] && !found[0].startsWith('on '), last = !text.slice(until).trim() || /^[\s,]*(at )?\d/.test(text.slice(until)); return (!short || last || !['sat', 'sun', 'wed'].includes(found[2]!) || /^[A-Z]/.test(text.slice(from))) && !(found[2] === 'thu' && new RegExp(`^${THU}`).test(low.slice(from))) && day(coming(today, weekday(found[2]!), found[1] === 'next ')) })
-    || take('day', `${THU}(?: (tuan sau|tuan toi|toi|sau|nay|tuan nay))?`, (found) => day(coming(today, weekday(found[1]!), /^tuan (sau|toi)$/.test(found[2] ?? ''))))
+    || take('day', `(?:on )?(next |this )?${WEEKDAY}`, (found, from, until) => { const short = found[2]!.length < 4 && !found[1] && !found[0].startsWith('on '), last = !text.slice(until).trim() || /^[\s,]*(at )?\d/.test(text.slice(until)); return (!short || last || !['sat', 'sun', 'wed'].includes(found[2]!) || /^[A-Z]/.test(text.slice(from))) && plain(from, until)
+      // "Thu" by itself is to collect, or somebody's name, where Vietnamese is spoken.
+      && !(found[2] === 'thu' && ((vi && short) || new RegExp(`^${THU}${stop}`, 'u').test(low.slice(from)))) && day(coming(today, weekday(found[2]!), found[1] === 'next ')) })
+    || take('day', `${THU}(?: (tuan sau|tuan toi|toi|sau|nay|tuan nay))?`, (found, from) => { const end = from + found[1]!.length; return isWeekday(own(0, from), own(from, end), own(end, text.length)) && day(coming(today, weekday(found[1]!), /^tuan (sau|toi)$/.test(found[2] ?? ''))) })
     || take('day', 'next week|tuan sau|tuan toi', () => day(dayAfter(today, 8 - weekdayOf(today))))
     || take('day', 'next month|thang sau|thang toi', () => { const [year = 0, month = 0] = today.split('-').map(Number); return day(keyOf(Date.UTC(year, month, 1))) })
     // A name has a capital, the day has none.
