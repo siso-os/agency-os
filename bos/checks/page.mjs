@@ -45,6 +45,9 @@ export async function demo(app = APP) {
   } catch (error) { await stop(); throw error }
 }
 
+/** Waits until the page itself is there, and not only the line that says its records are on their way: on a machine with other work that took longer than the
+ * wait below, and a good version was refused for it (31 Dec 2026). */
+export const pageStands = (page, timeout = 20_000) => page.waitForFunction(() => document.querySelector('#root')?.childElementCount && !document.querySelector('#root [data-waiting]'), undefined, { timeout })
 /** What a page says to whoever reads it: its words, and the name of every picture that has one. A logo that is the name in letters is such a picture. */
 export async function pageSays(page) {
   const pictures = await page.$$eval('img[alt], [role="img"][aria-label]', (all) => all.filter((one) => one.checkVisibility({ visibilityProperty: true })).map((one) => one.getAttribute('alt') ?? one.getAttribute('aria-label')))
@@ -60,7 +63,7 @@ export async function openPage(path = '/', { app = APP, width = 1280, height = 8
     page.on('pageerror', (error) => errors.push(String(error?.message ?? error)))
     page.on('console', (line) => { if (line.type() === 'error') errors.push(line.text()) })
     await page.goto(served.url + path, { waitUntil: 'load' })
-    await page.waitForTimeout(wait)
+    await pageStands(page); await page.waitForTimeout(wait)
     return { page, errors, text: () => pageSays(page), close: async () => { await browser.close(); await served.stop() } }
   } catch (error) { await browser?.close(); await served.stop(); throw error }
 }

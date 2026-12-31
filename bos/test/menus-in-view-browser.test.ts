@@ -6,7 +6,7 @@ import type { Browser, Page } from 'playwright-core'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { chromePath, launch } from '../bin/look/run.mjs'
 import { serve } from '../bin/see-app.mjs'
-import { pageSays } from '../checks/page.mjs'
+import { pageSays, pageStands } from '../checks/page.mjs'
 
 const has = !!process.env.CI || existsSync(chromePath() ?? '')
 // Laptops and their full screens, a wide screen, and a window beside another: there the places fold behind the one you are in, and that is the sheet.
@@ -77,6 +77,13 @@ describe.skipIf(!has)('what a page says, as an app\'s own test reads it', () => 
     try {
       await page.setContent('<h1>Today</h1><img alt="Tarn" width="40" height="20"><span role="img" aria-label="Rowan">x</span><img alt="Hidden" style="display:none"><img alt="">')
       const said = await pageSays(page); expect(said).toContain('Today'); expect(said).toContain('Tarn'); expect(said).toContain('Rowan'); expect(said).not.toContain('Hidden')
+    } finally { await page.close() }
+  })
+  it('waits for the page, however long its records are on their way', async () => {
+    const page = await browser.newPage()
+    try {
+      await page.setContent('<div id="root"></div><script>const root = document.querySelector("#root"); setTimeout(() => { root.innerHTML = "<p data-waiting>Loading</p>" }, 50); setTimeout(() => { root.innerHTML = "<h1>Today</h1>" }, 900)</script>')
+      await pageStands(page); expect(await pageSays(page)).toBe('Today')
     } finally { await page.close() }
   })
 })

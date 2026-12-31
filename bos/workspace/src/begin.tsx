@@ -27,7 +27,7 @@ export async function begin(root: HTMLElement, browser: Source | (() => Promise<
     const house = held.house![0]!
     wear(house)
     if (recent) return
-    const waiting = <p role="status">{house.lang === 'vi' ? 'Đang tải dữ liệu…' : 'Loading records…'}</p>
+    const waiting = <p role="status" data-waiting="">{house.lang === 'vi' ? 'Đang tải dữ liệu…' : 'Loading records…'}</p>
     const home = !location.hash || /^#\/(home)?$/.test(location.hash)
     if (!home || house.frame !== 'side' || !summary || (summary !== 'soon' && summary.zone !== Intl.DateTimeFormat().resolvedOptions().timeZone) ||
         !(counts.order || counts.bill || counts.payment) || !(counts.order || counts.row || counts.drawer || (counts.table ?? 0) > 1)) return show(waiting)
@@ -70,7 +70,7 @@ function Newest({ orders, vi }: { orders: RecentOrder[]; vi: boolean }) {
   const date = new Intl.DateTimeFormat(vi ? 'vi' : 'en', { month: 'short', day: 'numeric' })
   return <main className="ws-newest">
     <h1>{vi ? 'Đơn hàng mới nhất' : 'Latest orders'}</h1>
-    <p role="status">{vi ? 'Đang tải các đơn còn lại và tính tổng…' : 'Loading the remaining records and calculating totals…'}</p>
+    <p role="status" data-waiting="">{vi ? 'Đang tải các đơn còn lại và tính tổng…' : 'Loading the remaining records and calculating totals…'}</p>
     <div className="ds-folds">{orders.map(order => <Fold key={order.id} title={order.who || order.number} says={[order.who && order.number, order.at != null && date.format(order.at)].filter(Boolean).join(' · ')}>
       {order.lines.map((line, i) => <p key={i}>{line.count} × {line.words}</p>)}
     </Fold>)}</div>
