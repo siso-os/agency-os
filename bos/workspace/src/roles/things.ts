@@ -3,13 +3,16 @@
 import { GATHERED_ALWAYS, GATHERED_PAGE_PART, GATHERED_PART } from '../base/gather.ts'
 import type { Kind, Lot, RolePart, Role, TableLot } from '../base/model.ts'
 
-export const PARTS: RolePart[] = ['customers', 'orders', 'days', 'plan', 'hours', 'wages', 'bills', 'docs', 'files', 'checks', 'numbers', 'screens', 'boards', 'jobs', 'outside', 'marketing']
+export const PARTS: RolePart[] = ['customers', 'orders', 'days', 'plan', 'hours', 'wages', 'owed', 'bills', 'docs', 'files', 'checks', 'numbers', 'screens', 'boards', 'jobs', 'outside', 'marketing']
 export const PART: Record<Kind, RolePart | 'rows' | null> = {
   table: 'rows', row: 'rows',
   job: 'jobs', outlet: 'marketing', pitch: 'marketing', advert: 'marketing', copy: 'marketing', route: 'marketing',
   house: null, person: null, remark: null, room: null, message: null, notice: null, deed: null, later: null, snag: null, gate: null, role: null, letter: null, stay: null, login: null, hatch: null, department: null,
   ...GATHERED_PART,
 }
+/** What customers owe us, and nothing of what we owe: the invoices to them, their old debts and the money that is on its way ("owed"). All of these are a part of
+ *  "bills" too, with the bills of suppliers, the bank and the books, so whoever has those needs no more. This one is for whoever sells, and asks for the money. */
+export const owedOf = (of: Kind, item: unknown): boolean => (of === 'bill' ? (item as { way?: string }).way === 'in' : of === 'openingDebt' || of === 'transit')
 /** Those of which "their own" says something. */
 export const OWN = new Set<RolePart>(['customers', 'orders', 'docs', 'days', 'hours', 'wages', 'bills', 'files', 'checks', 'jobs'])
 /** The page each stands on: opening the page and seeing what is on it are one switch. Wages have none. */

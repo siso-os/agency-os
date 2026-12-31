@@ -14,7 +14,7 @@ export type Right = What & { exception?: string[]; id: string; sees: Lot['sees']
 
 const ACTS = ['add', 'change', 'drop'] as const, RANK = { none: 0, own: 1, all: 2 } as const
 /** What only whoever is above somebody sees, and an owner: theirs and their people's, unless a role shows all of it. */
-const CLOSE = new Set<RolePart>(['bills', 'wages', 'hours'])
+const CLOSE = new Set<RolePart>(['owed', 'bills', 'wages', 'hours'])
 const least = (some: Lot['sees'][]) => some.reduce((a, z) => (RANK[a] <= RANK[z] ? a : z), 'all' as Lot['sees'])
 const most = (some: Lot['sees'][]) => some.reduce((a, z) => (RANK[a] >= RANK[z] ? a : z), 'none' as Lot['sees'])
 /** Every limit has to allow it, and of the roles in one limit any will do. */
@@ -29,9 +29,9 @@ export function rightsOf(here: World, person: Person): Right[] {
   const rules = exceptions(here.all('person'))
   const access = principals(here, person).flatMap(p => rules.get(p.id) ?? [])
   for (const part of PARTS) {
-    const by = limits.length ? held(limits, (role) => lotOf(role, part)) : full
+    const by = limits.length ? held(limits, (role) => (part === 'owed' && lotOf(role, 'bills').sees === 'all' ? lotOf(role, 'bills') : lotOf(role, part))) : full
     // Nobody's roles take their own hours and their own pay from them.
-    const sees = owner ? 'all' : CLOSE.has(part) ? (by.sees === 'all' && limits.length ? 'all' : part === 'bills' ? least([by.sees, 'own']) : 'own') : by.sees
+    const sees = owner ? 'all' : CLOSE.has(part) ? (by.sees === 'all' && limits.length ? 'all' : part === 'bills' || part === 'owed' ? least([by.sees, 'own']) : 'own') : by.sees
     out.push({ of: 'part', part, id: `part ${part}`, ...by, sees, hidden: [], read: [] })
   }
   for (const table of tables) {

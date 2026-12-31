@@ -6,14 +6,16 @@ import type { Closed } from '../base/reading.ts'
 import { called } from '../base/called.ts'
 import { isOwner, type World } from '../base/line.ts'
 import { principals } from './exceptions.ts'
-import { limitsOf, RAISED, raises, shutFrom, takesIn } from './rights.ts'
+import { limitsOf, RAISED, raises, showsOwed, shutFrom, takesIn } from './rights.ts'
 import { lotOf, PART } from './things.ts'
 
 const ORDER: Lot['sees'][] = ['none', 'own', 'all']
 /** What their role says of these kinds, the least of them. A table has its own rules, column by column, so it is asked there and not here. */
 export function roleSees(here: World, who: Person | undefined, kinds: readonly Kind[]): Lot['sees'] {
   if (!who || kinds.some((of) => shutFrom(limitsOf(here, who), of))) return 'none'
-  const least = kinds.flatMap((of) => { const part = PART[of]; if (of === 'invoice') return limitsOf(here, who).map(({ roles }) => (takesIn(here, roles) ? 2 : 1)); return part === null || part === 'rows' ? [] : limitsOf(here, who).map(({ roles }) => Math.max(0, ...roles.map((role) => ORDER.indexOf(lotOf(role, part).sees)))) })
+  // What customers owe may be shown without the other bills (`owedOf`): then a question about that alone, which names all it is made of, is answered whole.
+  const owed = showsOwed(limitsOf(here, who)), ofOwed = OWED.every((of) => kinds.includes(of))
+  const least = kinds.flatMap((of) => { if (owed && (of === 'payment' || of === 'openingDebt' || of === 'transit' || (of === 'bill' && ofOwed))) return []; const part = PART[of]; if (of === 'invoice') return limitsOf(here, who).map(({ roles }) => (takesIn(here, roles) ? 2 : 1)); return part === null || part === 'rows' ? [] : limitsOf(here, who).map(({ roles }) => Math.max(0, ...roles.map((role) => ORDER.indexOf(lotOf(role, part).sees)))) })
   return ORDER[Math.min(ORDER.length - 1, ...least)]!
 }
 /** What they are really given of these kinds (`server/sight.ts`). Of what only a role shows of somebody else (`RAISED`), somebody without one is given their

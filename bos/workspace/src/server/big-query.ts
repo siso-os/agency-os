@@ -9,7 +9,7 @@ import { ledBy } from '../base/teams.ts'
 import { dayKey } from '../fields/values.ts'
 import { leashOf } from '../hands/may.ts'
 import { sellers } from '../roles/assignment.ts'
-import { hiddenSupplier, limitsOf, raises, teamRestricted } from '../roles/rights.ts'
+import { hiddenSupplier, limitsOf, raises, showsOwed, teamRestricted } from '../roles/rights.ts'
 import { lotOf, tableLot } from '../roles/things.ts'
 import { isTalent } from '../talent/who.ts'
 import { hushed } from '../trade/hush.ts'
@@ -40,6 +40,8 @@ function personVisibility(world: Here, p: Person | undefined, kind: BigKind): Vi
   }
   if (kind === 'bill') {
     if (isOwner(p)) return 'all'
+    // Of the bills they are shown those to customers, and no others.
+    if (tills && showsOwed(limits) && !limits.every((l) => l.roles.some((r) => lotOf(r, 'bills').sees === 'all'))) return 'some'
     if (p.agent) {
       if (!tills) return 'none'
       if (!limits.length) return 'all'

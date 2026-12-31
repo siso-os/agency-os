@@ -93,7 +93,7 @@ export function resolveWords<T extends Record<string, string>>(
   return out as T
 }
 export type Reach = 'rows' | 'pages' | 'talk' | 'customers' | 'days' | 'money' | 'setup' | 'people' | 'delete'
-export type RolePart = 'customers' | 'orders' | 'days' | 'plan' | 'hours' | 'wages' | 'bills' | 'docs' | 'files' | 'checks' | 'numbers' | 'screens' | 'boards' | 'jobs' | 'outside' | 'marketing'
+export type RolePart = 'customers' | 'orders' | 'days' | 'plan' | 'hours' | 'wages' | 'owed' | 'bills' | 'docs' | 'files' | 'checks' | 'numbers' | 'screens' | 'boards' | 'jobs' | 'outside' | 'marketing'
 export type MenuGroup = 'day' | 'keep' | 'sell' | 'shelf' | 'purse' | 'push' | 'team' | 'self'
 export type SideGroup = 'sell' | 'shelf' | 'purse' | 'push' | 'team' | 'keep' | 'self' | 'alone'
 

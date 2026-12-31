@@ -53,7 +53,9 @@ export async function world(seed: number, many: number) {
   await save(['house', 'house', { id: 'house', name: 'Made up', currency: 'VND', me: 'olga', teams: [{ id: 't1', name: 'North', lead: 'lead' }], groups: [{ id: 'vip', name: 'VIP' }], upTo: 500_000 }], ...tables.map((one): Put => ['table', one.id, one]))
   const drafts = READY.map((id) => ({ ...draftOf(box, id, false), id: `r-${id}`, order: 1, by: 'olga', at: 1 }) as unknown as Any)
   const own = { sees: 'own', add: true, change: true }
-  const roles = [...drafts, { id: 'r-own', name: 'Own only', icon: 'User', order: 1, by: 'olga', at: 1, opens: ['orders'], parts: { orders: own, bills: own, customers: own }, tables: { goods: { sees: 'none' }, jobs: own }, rest: own } as unknown as Any]
+  const roles = [...drafts, { id: 'r-own', name: 'Own only', icon: 'User', order: 1, by: 'olga', at: 1, opens: ['orders'], parts: { orders: own, bills: own, customers: own }, tables: { goods: { sees: 'none' }, jobs: own }, rest: own } as unknown as Any,
+    // Whoever sells and asks for the money: every order, and of the bills those to customers.
+    { id: 'r-owed', name: 'Asks for the money', icon: 'User', order: 1, by: 'olga', at: 1, opens: ['orders', 'debts'], parts: { orders: { sees: 'all', add: true }, owed: { sees: 'all', add: true, change: true }, bills: { sees: 'none' }, customers: own }, tables: { goods: { sees: 'none' }, people: own }, rest: { sees: 'all' }, hideSuppliers: true } as unknown as Any]
   await save(...roles.map((one): Put => ['role', one.id, one]))
   const person = (id: string, more: object = {}): Any => ({ id, name: id, role: '', team: '', email: '', access: 'member', ...more })
   const staff: Any[] = [
@@ -61,6 +63,7 @@ export async function world(seed: number, many: number) {
     ...READY.map((id) => person(`p-${id}`, { roles: [`r-${id}`], boss: 'olga' })),
     person('lead', { roles: ['r-sales'], team: 'North', boss: 'p-manager' }), person('north', { roles: ['r-sales'], team: 'North', boss: 'lead' }),
     person('mixed', { roles: ['r-sales', 'r-warehouse'] }), person('mixed2', { roles: ['r-own', 'r-sales'] }), person('own', { roles: ['r-own'], boss: 'lead' }), person('books', { roles: ['r-own', 'r-accounts'] }),
+    person('asks', { roles: ['r-owed'], team: 'North', boss: 'lead' }), person('bot-asks', { agent: { does: 'work' }, boss: 'asks', roles: ['r-owed'] }),
     person('plain', { boss: 'olga' }), person('chief', { boss: 'olga' }), person('under', { boss: 'chief' }),
     person('bot', { agent: { does: 'work', leash: { money: 'ask' } }, boss: 'north' }),
     // An agent works for each sort of person there is, and sees no more than they do.

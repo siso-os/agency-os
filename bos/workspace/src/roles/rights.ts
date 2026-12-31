@@ -17,7 +17,7 @@ import type { Chosen } from '../print/onto.ts'
 import { assigned, assignee, billCustomer, follows, sellers } from './assignment.ts'
 import { exceptions, principals, restricted } from './exceptions.ts'
 import { columnIn, COSTLESS, isAmount, limitsOf, type Limit } from './limits.ts'
-import { FULL, READ, lotOf, OWN, PART, PARTS, tableLot } from './things.ts'
+import { FULL, READ, lotOf, OWN, owedOf, PART, PARTS, tableLot } from './things.ts'
 
 export { columnIn, isAmount, limitsOf, type Limit }
 
@@ -41,6 +41,8 @@ const partOf = ({ roles }: Limit, part: RolePart) => best(roles.map((role) => lo
 /** Every limit lets them see all of it. */
 const whole = (limits: Limit[], part: RolePart) => limits.every((one) => partOf(one, part) === 'all')
 
+/** They are shown what customers owe, by the bills of the business or by that alone (`owedOf` in `things.ts`). Nothing of a supplier comes with it. */
+export const showsOwed = (limits: Limit[]): boolean => limits.length > 0 && limits.every((one) => partOf(one, 'bills') === 'all' || partOf(one, 'owed') === 'all')
 /** This person, or an agent that works for them. */
 const mine = (here: World, who: Person, id: string | undefined): boolean => { if (!id) return false; if (id === who.id) return true; const one = here.one('person', id); return !!one?.agent && one.boss === who.id }
 /** With customers, orders and rows, whoever leads a team has those of everybody in it as their own: it is they who look after them. */
@@ -317,6 +319,8 @@ function lets(here: World, limit: Limit, limits: Limit[], of: Kind, item: Any, s
   }
   // Their own hours, and those of people under them, are never taken from anybody.
   if (part === 'hours') return true
+  // What a customer owes goes with the customer: who is not theirs to see is no debtor to them either.
+  if (sight !== 'all' && owedOf(of, item) && partOf(limit, 'owed') === 'all' && ofCustomer(here, of, item, sees)) return true
   if (sight === 'none') return false
   if (of === 'card' || of === 'goal' || of === 'alarm') return figures(here, limits, item as Card | Goal, of !== 'card')
   if (of === 'digest') {
@@ -362,6 +366,15 @@ function lets(here: World, limit: Limit, limits: Limit[], of: Kind, item: Any, s
     case 'job': return own((item as Job).by) || own((item as Job).agent)
     default: return true
   }
+}
+function ofCustomer(here: World, of: Kind, item: Any, sees: Sees): boolean {
+  if (of === 'transit') {
+    const { order, bill, opening } = item as Kinds['transit'], there = ([['order', order], ['bill', bill], ['openingDebt', opening]] as const).flatMap(([kind, id]) => (id ? [[kind, here.one(kind, id)] as const] : []))
+    return there.length > 0 && there.every(([kind, one]) => !!one && sees(kind, one))
+  }
+  const id = (item as Bill | Kinds['openingDebt']).row ?? (of === 'bill' ? here.one('order', (item as Bill).order)?.row : undefined), row = here.one('row', id)
+  // What a supplier owes us is filed under a customer as well, and tells who they are and how we stand with them.
+  return !row || (!onlySupplier(here, row.id) && sees('row', row))
 }
 /** What customers find on their own page is nothing these roles hide. Its address would open it to whoever has it. */
 const openMine = (here: World, limits: Limit[], site: Site | undefined) => (!site?.table || openTable(here, limits, site.table)) && (site?.bills === false || whole(limits, 'bills'))
@@ -463,6 +476,9 @@ export function cut<T>(here: World, limits: Limit[], of: Kind, item: Any, some: 
       return rest as T
     }
   }
+  // Set against what we owed them, or held for us by a supplier: they are told that it is off the debt, or on its way, and not that.
+  if (of === 'payment' && (item as Payment).offset && shutTo(limits, 'offset')) { const { offset: _offset, ...safe } = some as Partial<Payment>; return { ...safe, instead: 'three' } as T }
+  if (of === 'transit' && (item as Kinds['transit']).collector && hiddenSupplier(limits)) { const { collector: _whose, holder: _holder, code: _code, ...safe } = some as Partial<Kinds['transit']>; return safe as T }
   if (of === 'buy') {
     const buy = noPrices(here, limits, item as Buy) ? cheapless(some as Partial<Buy>) : some as Partial<Buy>
     if (!hiddenSupplier(limits)) return buy as T
@@ -636,8 +652,22 @@ export function stopped(here: World, me: Person, limits: Limit[], of: Kind, was:
   if (!part || part === 'hours' || part === 'rows' || (of === 'file' && act === 'add')) return
   if (was && now && moved(was, now).every((key) => ME[of]?.includes(key))) return
   if (of === 'order' && act !== 'drop' && !limits.every(({ roles }) => roles.some((role) => role.cuts)) && cutsAt(here, was as Order | null, now as Order | null, now && (now as Order).row ? (good, at) => (good ? priceFor(here, (now as Order).row, good, at) : undefined) : undefined)) return { why: 'cuts' }
-  const parts: RolePart[] = isChase(of, was, now) ? [part, 'bills'] : [part]
+  if (takesOwed(here, limits, of, was, now, sees)) return
+  const parts: RolePart[] = isChase(of, was, now) ? [part, 'bills', 'owed'] : [part]
   if (limits.some(({ roles }) => !roles.some((role) => parts.some((each) => { const lot = lotOf(role, each); return lot.sees !== 'none' && lot[act] })))) return { why: 'part', does: act, name: part }
+}
+/** Whoever is shown what customers owe, and may add to it, takes the money in: a payment, what came for an old debt, or that it is on its way. The invoice
+ *  that is covered by it says so (`money/server.ts` counts that it is). Money that goes back, and what an invoice says, stay with the bills. */
+function takesOwed(here: World, limits: Limit[], of: Kind, was: Any | null, now: Any | null, sees: Sees): boolean {
+  const may = (act: Does) => limits.every(({ roles }) => roles.some((role) => (['owed', 'bills'] as const).some((part) => { const lot = lotOf(role, part); return lot.sees === 'all' && !!lot[act] })))
+  if (!now || !showsOwed(limits)) return false
+  if (of === 'payment') { const pay = now as Payment, bill = here.one('bill', pay.bill); return !was && pay.dir === 'in' && !pay.offset && !pay.instead && !!bill && bill.way === 'in' && sees('bill', bill) && may('add') }
+  if (of === 'transit') return !(now as Kinds['transit']).collector && ofCustomer(here, of, now, sees) && may(was ? 'change' : 'add')
+  if (!was) return false
+  const keys = moved(was, now)
+  if (of === 'bill') return (was as Bill).way === 'in' && (was as Bill).state === 'sent' && (now as Bill).state === 'paid' && keys.every((key) => key === 'state' || key === 'paid') && may('add')
+  if (of === 'openingDebt') return keys.every((key) => key === 'paid') && ((now as Kinds['openingDebt']).paid ?? []).slice((was as Kinds['openingDebt']).paid?.length ?? 0).every((pay) => !pay.turns) && may('add')
+  return false
 }
 const ownViewsOnly = (me: Person, was: Table | null, now: Table | null) => !!was && !!now && moved(was, now).every((key) => ['views', 'at', 'by'].includes(key)) && [...was.views, ...now.views].every((one) => one.own === me.id || same(was.views.find((each) => each.id === one.id), now.views.find((each) => each.id === one.id)))
 /** They set for everybody how the labels of a table look: whoever may build it and sees all of its columns. */
@@ -669,7 +699,7 @@ const covers = (here: World, { roles }: Limit, other: Role): boolean => {
   if (other.cuts && (caps[other.id] ?? 0) > Math.max(0, ...roles.map(r => r.cuts ? caps[r.id] ?? 0 : 0))) return false
   if (here.all('gate').some(g => g.approveBy?.includes(other.id) && !roles.some(r => g.approveBy!.includes(r.id)))) return false
   if (!other.hideSuppliers && roles.every(r => r.hideSuppliers)) return false
-  return other.opens.every((id) => roles.some((role) => role.opens.includes(id))) && PARTS.every((part) => roles.some((role) => holdsLot(lotOf(role, part), lotOf(other, part)))) && [...ids].every((id) => roles.some((role) => table(role, other, id)))
+  return other.opens.every((id) => roles.some((role) => role.opens.includes(id))) && PARTS.every((part) => roles.some((role) => holdsLot(lotOf(role, part), lotOf(other, part)) || (part === 'owed' && holdsLot(lotOf(role, 'bills'), lotOf(other, part))))) && [...ids].every((id) => roles.some((role) => table(role, other, id)))
     && (!other.rest || roles.some((role) => !!role.rest && holdsLot(role.rest, other.rest!) && OPEN[role.rest.money ?? 'free'] >= OPEN[other.rest!.money ?? 'free'])) && (!other.builds || roles.some((role) => role.builds)) && (!other.gives || roles.some((role) => role.gives)) && (!other.cuts || roles.some((role) => role.cuts)) && (!other.passes || roles.some((role) => role.passes))
 }
 /** An agent that knows no more than they do. One that works for somebody else could be asked for what is not for them. */

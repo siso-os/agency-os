@@ -24,7 +24,7 @@ export function nameOf(box: Pick<Box, 'one'>, right: Right, lang: Lang, pages: R
 const DOES = { read: ['only looks', 'chỉ xem'], add: ['adds', 'thêm'], change: ['adds and changes', 'thêm và sửa'], drop: ['adds, changes and takes away', 'thêm, sửa và xoá'] } as const
 /** "Everything: adds and changes. Not: Cost". */
 export function rightSays(box: Pick<Box, 'one'>, right: Right, lang: Lang): string {
-  const vi = lang === 'vi', n = vi ? 1 : 0, close = right.of === 'part' && (right.part === 'bills' || right.part === 'wages' || right.part === 'hours')
+  const vi = lang === 'vi', n = vi ? 1 : 0, close = right.of === 'part' && (right.part === 'owed' || right.part === 'bills' || right.part === 'wages' || right.part === 'hours')
   if (right.sees === 'none') return vi ? 'Không xem được' : 'Does not see it'
   if (right.of === 'also' || right.of === 'page') return vi ? 'Có' : 'Yes'
   const whose = right.sees === 'all' ? (vi ? 'Tất cả' : 'Everything') : right.of === 'part' && right.part === 'docs' ? (vi ? 'Những gì được chia sẻ' : 'What is shared with them') : close ? (vi ? 'Của mình và của người dưới quyền' : 'Their own, and of the people under them') : vi ? 'Phần của mình' : 'Only their own'

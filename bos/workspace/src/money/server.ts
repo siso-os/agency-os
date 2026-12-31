@@ -1,7 +1,8 @@
 // origin: siso build. Server-only sight, write and erase rules for Money. Never imported by pages.
 import type { ForgetFor, SeesFor, WritesFor } from '../base/server-kind.ts'
 import { editsSales, issued } from '../order-rules/sold.ts'
-import { assigned, billCustomer } from '../roles/api.ts'
+import { potFor } from '../order-rules/pay.ts'
+import { assigned, billCustomer, limitsOf, showsOwed, shutTo } from '../roles/api.ts'
 import { leashOf } from '../hands/may.ts'
 import { mayAnswerFor, payOf } from '../base/line.ts'
 import { onlyPapers } from '../proof/papers.ts'
@@ -19,6 +20,7 @@ export const sees: SeesFor<typeof money> = {
     || (!me.agent && inside(me) && (!!one.order || assignedBill(here, me.id, one)))
     || (one.way === 'in' && one.seller === me.id && !me.agent && inside(me))
     || (one.way === 'out' && !me.agent && inside(me) && mayAnswerFor(here, me.id, one.by, payOf(one, here)))
+    || (one.way === 'in' && !me.agent && inside(me) && showsOwed(limitsOf(here, me)))
     || (!!me.agent && leashOf(me, 'money') !== 'never'),
   payment: (me, one, { here, tills, sees: canSee }) => {
     if (!tills(me)) return false
@@ -43,6 +45,8 @@ export const writes: WritesFor<typeof money> = {
     if ('amountHidden' in now) return 'server'
     if (was?.unled !== now.unled) return 'fixed'
     if (was && was.by !== now.by) return 'fixed'
+    // Whoever is shown no more than what customers owe says that an invoice is paid when the money for it is here, and not before.
+    if (was?.state === 'sent' && now.state === 'paid' && showsOwed(limitsOf(here, me)) && shutTo(limitsOf(here, me), 'bill')) { const pot = potFor(here, { bill: now.id }); if (!pot?.paid || pot.owes) return 'fixed' }
     const beforeFixes = was?.buyerFixes ?? [], afterFixes = now.buyerFixes ?? []
     if (!same(beforeFixes, afterFixes)) {
       if (!was) return 'fixed'

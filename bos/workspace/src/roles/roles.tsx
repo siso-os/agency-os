@@ -1,6 +1,6 @@
 // origin: siso build. Roles: who sees what, and who changes what. Each is a few sentences; opened, every marked word of it can be pressed.
 import { Suspense, useState, type ReactNode } from 'react'
-import { ArrowLeft, BadgePercent, Banknote, Bot, CalendarClock, CalendarDays, ChartNoAxesCombined, Clock, Coins, Eye, FileText, Files, Globe, GraduationCap, Inbox, KeyRound, ListTodo, Megaphone, Palette, PanelsTopLeft, Plus, PackageCheck, ShoppingBag, Sparkles, Table2, Trash2, UserPlus, X, type LucideIcon } from 'lucide-react'
+import { ArrowLeft, BadgePercent, Banknote, Bot, CalendarClock, CalendarDays, ChartNoAxesCombined, Clock, Coins, Eye, FileText, Files, Globe, GraduationCap, HandCoins, Inbox, KeyRound, ListTodo, Megaphone, Palette, PanelsTopLeft, Plus, PackageCheck, ShoppingBag, Sparkles, Table2, Trash2, UserPlus, X, type LucideIcon } from 'lucide-react'
 import { Select, Switch } from '@siso-blocks/bos/ui'
 import { Drawer } from '@siso-blocks/bos/desk'
 import { Who } from '../agents/face.tsx'
@@ -34,7 +34,7 @@ const useT = words(
     sees: 'Xem', all: 'tất cả', mine: 'phần của mình', no: 'không gì cả', and: 'và', read: 'chỉ đọc', adds: 'được thêm', change: 'được thêm và sửa', drops: 'được cả xoá', columns: 'Các cột', every: 'Mọi cột', not: 'Trừ', free: 'xem và sửa', only: 'chỉ xem', hidden: 'không xem', amounts: 'Mọi khoản tiền', amountsLine: 'Các cột có số tiền, cả cột tạo sau này', which: 'Của ai', what: 'Được làm gì', mineRows: 'Dòng có tên họ, hoặc do họ thêm vào. Trưởng nhóm có thêm dòng của người trong nhóm', owner: 'Chỉ chủ mới tạo được vai trò.', mineLine: 'Những gì có tên họ', headLine: 'Những gì có tên họ. Trưởng nhóm có thêm phần của người trong nhóm', shared: 'những gì được chia sẻ', sharedLine: 'Trang được chia sẻ đích danh hoặc theo vai trò này, trang mọi người cần đọc, và trang của chính họ', under: 'Của những người dưới quyền họ', daily: 'Menu hàng ngày', dailyLine: 'Các trang hiện trước cho công việc này (tối đa 7). Mọi trang khác vẫn mở được trong mục Thêm. Bỏ trống để giữ menu mặc định.', dailyReset: 'Dùng menu mặc định' },
 )
 const Second = late(() => import('./second.tsx'))
-const ICONS: Record<RolePart, LucideIcon> = { customers: Inbox, orders: ShoppingBag, days: CalendarDays, plan: CalendarClock, hours: Clock, wages: Coins, bills: Banknote, docs: FileText, files: Files, checks: ListTodo, numbers: ChartNoAxesCombined, screens: PanelsTopLeft, boards: Palette, jobs: Bot, outside: Globe, marketing: Megaphone }
+const ICONS: Record<RolePart, LucideIcon> = { customers: Inbox, orders: ShoppingBag, days: CalendarDays, plan: CalendarClock, hours: Clock, wages: Coins, owed: HandCoins, bills: Banknote, docs: FileText, files: Files, checks: ListTodo, numbers: ChartNoAxesCombined, screens: PanelsTopLeft, boards: Palette, jobs: Bot, outside: Globe, marketing: Megaphone }
 const big = (word: string) => word[0]!.toUpperCase() + word.slice(1)
 
 function RoleMark({ icon, size = 28 }: { icon: string; size?: number }) {
@@ -58,9 +58,9 @@ function One({ role, modules }: { role: Role; modules: Module[] }) {
   const look = useSeeAs()
   const box = useBox(), t = useT(), { lang } = useHouse(), owner = isOwner(useMe()), tables = [...useAll('table')].sort((a, z) => a.order - z.order), held = useAll('person').some((one) => !one.left && one.roles?.includes(role.id)), n = lang === 'vi' ? 1 : 0, courses = useAll('doc').filter((one) => one.course && !one.bin && !one.shelf && !one.only)
   const set = (part: Partial<Role>) => box.patch('role', role.id, { ...chosen(box, role, part), at: Date.now() }), opened = new Set(role.opens)
-  const pagesOf = (part: RolePart) => [...Object.entries(PAGE).filter(([, of]) => of === part).map(([id]) => id), ...(part === 'customers' ? ['calls'] : [])]
+  const pagesOf = (part: RolePart) => [...Object.entries(PAGE).filter(([, of]) => of === part).map(([id]) => id), ...(part === 'customers' ? ['calls'] : part === 'owed' ? ['debts'] : [])]
   // What is on a page and the page itself are one thing to whoever sets it.
-  const part = (id: RolePart, lot: Lot) => { const pages = pagesOf(id), left = role.opens.filter((one) => !pages.includes(one)); set({ parts: { ...role.parts, [id]: lot }, opens: lot.sees === 'none' ? left : [...left, ...pages] }) }
+  const part = (id: RolePart, lot: Lot) => { const kept_ = id === 'bills' ? 'owed' : id === 'owed' ? 'bills' : undefined, pages = pagesOf(id), left = role.opens.filter((one) => !pages.includes(one) || (one === 'debts' && !!kept_ && lotOf(role, kept_).sees !== 'none')); set({ parts: { ...role.parts, [id]: lot }, opens: lot.sees === 'none' ? left : [...left, ...pages] }) }
   const table = (id: string, lot: TableLot) => { const next = { ...role.tables, [id]: lot }, any = Object.values(next).some((one) => one.sees !== 'none') || (role.rest?.sees ?? 'none') !== 'none', left = role.opens.filter((one) => one !== 'tables'); set({ tables: next, opens: any ? [...left, 'tables'] : left }) }
   const rest = (lot: TableLot) => set({ rest: lot, opens: lot.sees === 'none' && !Object.values(role.tables).some((one) => one.sees !== 'none') ? role.opens.filter((one) => one !== 'tables') : [...new Set([...role.opens, 'tables'])] })
   const more = modules.filter((one) => !ALWAYS.has(one.id) && one.id !== 'tables' && one.id !== 'calls' && !PAGE[one.id])
