@@ -25,6 +25,8 @@ const WIDE = 232
 export interface SideFrameProps extends Pick<NotchFrameProps, 'brand' | 'places' | 'current' | 'phone' | 'foot' | 'end' | 'children'> {
   account: Omit<AccountMenuProps, 'face' | 'side' | 'align' | 'onPicked'>
   onFind: () => void; onWrong: () => void
+  /** The bar stands on the business's own colour taken deep, and the page lies on it as a sheet. */
+  deep?: boolean
   /** What is open brings a frame of its own: this one is away. */
   alone?: boolean
   /** The helper beside the page. */
@@ -38,7 +40,7 @@ export default function SideFrame(props: SideFrameProps) {
   // On a tablet the page needs the room: the places stand as icons, and open until the app is opened again.
   const tablet = useMedia(TABLET), [shown, setShown] = useState(false)
   return (
-    <SidebarProvider open={tablet ? shown : prefs.open ?? true} onOpenChange={(open) => (tablet ? setShown(open) : change({ open }))} className="ws ws-side" style={{ '--sidebar-width': `${width}px`, '--sidebar-width-icon': '3.25rem' } as CSSProperties}>
+    <SidebarProvider open={tablet ? shown : prefs.open ?? true} onOpenChange={(open) => (tablet ? setShown(open) : change({ open }))} className="ws ws-side" data-side={props.deep && !props.alone ? 'deep' : undefined} style={{ '--sidebar-width': `${width}px`, '--sidebar-width-icon': '3.25rem' } as CSSProperties}>
       {props.alone ? null : <Sidebar collapsible="icon" className="ws-side-bar">
         <Places {...props} folds={prefs.folds ?? {}} onFold={(id, open) => change({ folds: { ...prefs.folds, [id]: open } })} />
         <Edge width={width} words={t} onWidth={(next, done) => { setDrag(done ? null : next); if (done) change({ width: next === SIDE_BASE ? WIDE : next }) }} />
@@ -75,10 +77,10 @@ function Folded({ id, name, places, away = [], current, open, onFold }: { id: st
 }
 /** Selling is what a shop does all day, so what lies under it is in sight until somebody folds it. */
 const OPEN = new Set(['orders'])
-function Places({ brand, places, current, account, onFind, folds, onFold, daily }: SideFrameProps & { folds: Record<string, boolean>; onFold: (id: string, open: boolean) => void }) {
+function Places({ brand, deep, places, current, account, onFind, folds, onFold, daily }: SideFrameProps & { folds: Record<string, boolean>; onFold: (id: string, open: boolean) => void }) {
   const t = useT(), { isMobile, setOpenMobile } = useSidebar(), shut = () => setOpenMobile(false), rows = useMemo(() => sideGroups(places), [places]), there = places.filter((one) => !one.aside && !one.hidden), curated = daily ? { daily: there.slice(0, daily), more: there.slice(daily) } : null, away = places.filter((one) => one.hidden), { person } = account
   return <>
-    <SidebarHeader>
+    <SidebarHeader className={deep ? 'ws-side-deep' : undefined}>
       {brand.pick ? brand.pick : <a className="ws-side-brand" href={brand.href} onClick={shut} aria-label={brand.name}>{brand.alone ? <span className="ws-side-logo">{brand.mark}</span> : <><i aria-hidden="true">{brand.mark ?? initials(brand.name)}</i><b>{brand.name}</b></>}</a>}
       <button type="button" className="ws-side-find" aria-label={t.find} aria-keyshortcuts="Meta+K Control+K" onClick={() => { shut(); onFind() }}><Search aria-hidden="true" /><span>{t.find}</span><kbd>{keyed('K')}</kbd></button>
     </SidebarHeader>

@@ -3,7 +3,7 @@
 import type { House } from './model.ts'
 
 /** What of a house may be tried on: how it looks, never what it knows. */
-export type Tried = Partial<Pick<House, 'look' | 'second' | 'letters' | 'frame' | 'icons' | 'corners' | 'spacing' | 'sheet' | 'glow' | 'logo' | 'ground' | 'groundChosen'>>
+export type Tried = Partial<Pick<House, 'look' | 'second' | 'letters' | 'frame' | 'icons' | 'corners' | 'spacing' | 'sheet' | 'glow' | 'side' | 'logo' | 'ground' | 'groundChosen'>>
 let now: { on: object; part: Tried } | null = null
 const ears = new Set<() => void>(), laid = new WeakMap<House, { part: Tried; house: House }>()
 

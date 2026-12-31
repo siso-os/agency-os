@@ -75,8 +75,8 @@ export async function serve() {
     import { createRoot } from 'react-dom/client'
     import { Workspace, memorySource, openWorkspace } from '${src}/index.ts'
     import { shop } from '${src}/sample/shop/open.ts'
-    window.startSee = async ({ id, lang, mode, staff, held, rows, pictures: customPictures }) => {
-      const data = held || await shop({house: {lang, mode}, pictures: customPictures ?? ${pictures}})
+    window.startSee = async ({ id, lang, mode, dress, staff, held, rows, pictures: customPictures }) => {
+      const data = held || await shop({house: {lang, mode, ...dress}, pictures: customPictures ?? ${pictures}})
       const house = data.house[0]
       if (!held) {
         house.places.push('+' + id)

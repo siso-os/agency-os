@@ -9,7 +9,7 @@ import { PagePicture, useFamily } from './base/art.tsx'
 import { Suspense, useContext, useMemo, useRef, useState, type ComponentProps, type ReactNode } from 'react'
 import { Bell, CloudOff, Eye, Flag, History, LifeBuoy, LogOut, MessagesSquare, RotateCcw, Search, Settings, SlidersHorizontal, Smartphone, UserRound, UsersRound } from 'lucide-react'
 import { Button, Dialog, DialogContent, DialogTitle, SkeletonText, Tips, ToastProvider, useToast } from '@siso-blocks/bos/ui'
-import { ClockContext, DaySky, Face, LogoMark, NotchFrame, movePlace, placeIcon, isWord, squareOf, useAfter, useListen, type AccountMenuProps, type Availability, onFrame } from '@siso-blocks/bos'
+import { ClockContext, DaySky, Face, LogoMark, NotchFrame, groundOf, movePlace, placeIcon, isWord, squareOf, useAfter, useListen, type AccountMenuProps, type Availability, onFrame } from '@siso-blocks/bos'
 import type { SceneryName } from '@siso-blocks/bos/scenery'
 import { Who } from './agents/face.tsx'
 import { TurnIcon } from './base/art.tsx'
@@ -167,14 +167,14 @@ function Shell({ pressed, stands: standsAt, outlined, modules, ownIds = OWN, as,
   const dark = personal.mode === 'dark' || (personal.mode === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
   // What both frames are told: whose it is, where one can go, and everything about you.
   const basePlaces = modules.flatMap((one, n) => [{ aside: !shown.includes(one) || (one.id === 'company' && (!lens.enabled || !lens.canSeeCompany)), id: one.id, label: day && one.id === 'home' ? t.today : one.label, short: day && one.id === 'day' ? undefined : one.short, icon: one.icon, menuIcon: <PagePicture id={one.id} icon={one.icon} />, href: to(one.id), badge: waits.of.get(one.id) || undefined }, ...(n ? [] : pinned)])
-  const houseMark = house.logo ? <LogoMark of={house.logo} on={onFrame(house.frame, undefined, house.logo, house.look)} name={house.name} size={isWord(house.logo) ? Math.max(24, Math.min(28, 118 / house.logo.wide)) : 28} /> : house.mark ? <Glyph icon={house.mark} size={18} /> : undefined
+  const houseMark = house.logo ? <LogoMark of={house.logo} on={onFrame(groundOf(house), undefined, house.logo, house.look)} name={house.name} size={isWord(house.logo) ? Math.max(24, Math.min(28, 118 / house.logo.wide)) : 28} /> : house.mark ? <Glyph icon={house.mark} size={18} /> : undefined
   const brandPick = lens.enabled && lens.depts.length > 0 ? <Suspense fallback={<HouseFirst mark={houseMark} name={lens.depts.find((one) => one.id === lens.activeId)?.name ?? house.name} alone={lens.locked} />}><DeptSwitch houseName={house.name} houseMark={houseMark} depts={lens.depts} activeId={lens.activeId} canSeeCompany={lens.canSeeCompany} locked={lens.locked} onPick={lens.pick} /></Suspense> : undefined
   const lit = ([id = 'home', one]: string[]) => (id === 'screens' && own.some((each) => each.id === one) ? `screens/${one}` : id)
   // The menu, once for every frame: as the business sorts it, or the job of this person, and over that what they moved and put away.
   const atSide = house.frame === 'side', dept = lens.activeDept && !lens.locked ? lens.activeDept.name : undefined, chosen = personal.active[`menu.${personal.screen}`]?.value
   const menu = yourMenu({ places: atSide ? sideOrder(lens.applyPlaces(basePlaces, (items) => items), ownIds) : lens.applyPlaces(basePlaces, (items) => topRows(items, sells, leadFront)), thumb: [...thumbTop(sells, leadFront).filter((id) => shown.some((one) => one.id === id)), ...shown.map((one) => one.id)].filter((id, n, all) => all.indexOf(id) === n).slice(0, 4), phone, side: atSide, daily: jobDaily, choice: chosen, held: (one) => !atSide && !!dept && one.part === dept })
   const said = {
-    brand: { name: house.name, href: lens.canSeeCompany ? '#/company' : '#/home', alone: isWord(house.logo), short: house.logo && <LogoMark of={squareOf(house.logo) ?? house.logo} on={onFrame(house.frame, undefined, house.logo, house.look)} name={house.name} size={house.logo.symbol ? 28 : Math.min(28, 100 / house.logo.wide)} />, mark: houseMark, pick: brandPick },
+    brand: { name: house.name, href: lens.canSeeCompany ? '#/company' : '#/home', alone: isWord(house.logo), short: house.logo && <LogoMark of={squareOf(house.logo) ?? house.logo} on={onFrame(groundOf(house), undefined, house.logo, house.look)} name={house.name} size={house.logo.symbol ? 28 : Math.min(28, 100 / house.logo.wide)} />, mark: houseMark, pick: brandPick },
     current: lit(pressed),
     places: menu.places,
     phone: { first: menu.first, back, whole: !bars && here?.whole?.(path), head: <button type="button" className="ws-low-find" onClick={() => setFinding(true)}><Search aria-hidden="true" />{t.anything}</button>, onAgain: () => { for (const one of main.current?.querySelectorAll('*') ?? []) if (one.scrollTop > 0) one.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' }) } },
@@ -253,7 +253,7 @@ function Shell({ pressed, stands: standsAt, outlined, modules, ownIds = OWN, as,
   </>
   // Whose eyes it is seen through, or that only a few see it yet, stands over all of it.
   const few = !as && here && house.trial?.[here.id] && me.access === 'owner' ? here : undefined, over = (frame: ReactNode) => <div className="ws-over ws-skied" data-horizon={horizon ? at : undefined} data-open-at={alone ? undefined : at}><span role="status" className="sr-only">{reply ? t.answered : null}</span>{horizon ? <Suspense fallback={null}><Sky place={at} /></Suspense> : null}{as || few ? <Suspense fallback={null}><AsBar as={as} page={few} /></Suspense> : null}{frame}{round ? <Suspense fallback={null}><RoundBar at={at} round={round} /></Suspense> : null}</div>
-  if (house.frame === 'side') return over(<Suspense fallback={null}><SideFrame {...said} daily={menu.daily} alone={alone} account={account} onFind={() => setFinding(true)} onWrong={() => askWhat(true)} ask={{ reply, open: beside === 'helper', onToggle: turnAsk }} end={<div className="ws-end">{now}<News needs={waits.needs} /></div>}>{inside}</SideFrame></Suspense>)
+  if (house.frame === 'side') return over(<Suspense fallback={null}><SideFrame {...said} deep={house.side === 'deep'} daily={menu.daily} alone={alone} account={account} onFind={() => setFinding(true)} onWrong={() => askWhat(true)} ask={{ reply, open: beside === 'helper', onToggle: turnAsk }} end={<div className="ws-end">{now}<News needs={waits.needs} /></div>}>{inside}</SideFrame></Suspense>)
   return over(
     <NotchFrame className={alone ? 'ws ws-alone' : 'ws'} page={block?.alone ? 'div' : 'main'} bleed frame={house.frame} {...said} onFit={setFit}
       phone={{ ...said.phone, drawn: horizon, heading, head: low ? <div className="ws-horizon-tools">{said.phone.head}<a href={to('settings')}><Settings />{t.settings}</a></div> : said.phone.head }}

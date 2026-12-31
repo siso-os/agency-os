@@ -45,6 +45,11 @@ export async function demo(app = APP) {
   } catch (error) { await stop(); throw error }
 }
 
+/** What a page says to whoever reads it: its words, and the name of every picture that has one. A logo that is the name in letters is such a picture. */
+export async function pageSays(page) {
+  const pictures = await page.$$eval('img[alt], [role="img"][aria-label]', (all) => all.filter((one) => one.checkVisibility({ visibilityProperty: true })).map((one) => one.getAttribute('alt') ?? one.getAttribute('aria-label')))
+  return [await page.innerText('body'), ...pictures.filter(Boolean)].join('\n')
+}
 /** Opens one page: `errors` holds every error the page threw or wrote, `text()` what it says. */
 export async function openPage(path = '/', { app = APP, width = 1280, height = 800, wait = 1500 } = {}) {
   const { chromium } = await import('playwright-core'), served = await demo(app)
@@ -56,6 +61,6 @@ export async function openPage(path = '/', { app = APP, width = 1280, height = 8
     page.on('console', (line) => { if (line.type() === 'error') errors.push(line.text()) })
     await page.goto(served.url + path, { waitUntil: 'load' })
     await page.waitForTimeout(wait)
-    return { page, errors, text: () => page.innerText('body'), close: async () => { await browser.close(); await served.stop() } }
+    return { page, errors, text: () => pageSays(page), close: async () => { await browser.close(); await served.stop() } }
   } catch (error) { await browser?.close(); await served.stop(); throw error }
 }

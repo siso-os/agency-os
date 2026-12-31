@@ -61,6 +61,10 @@ describe('the look of one business, as a file of its own', () => {
   it('puts a style on, with one part of it otherwise', () => {
     expect(readStyle({ style: 'paper', look: '0A7D5A', corners: 'round' })).toEqual({ ...STYLES.paper, look: '#0a7d5a', corners: 'round' })
   })
+  it('takes a side bar in the colour of the business, taken deep, and no other word for it', () => {
+    expect(readStyle({ frame: 'side', side: 'deep' })).toEqual({ frame: 'side', side: 'deep' })
+    expect(() => readStyle({ side: 'wine' })).toThrow('own/style.json: side is one of soft, deep')
+  })
   it('is taken in once, and what the business picks afterwards stays', () => {
     const box = fresh(), said = { style: 'studio', look: '#0a7d5a' }
     expect(dress(box, said)).toBe(true)

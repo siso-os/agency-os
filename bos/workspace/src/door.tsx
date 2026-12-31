@@ -82,5 +82,5 @@ function Ask({ to: key }: { to: string }) {
 }
 function Card({ face, title, line, children }: { face?: ReactNode; title: string; line?: ReactNode; children: ReactNode }) {
   const house = useHouse()
-  return <main className="ws ws-way"><Behind /><section><p>{house.logo ? <LogoMark of={house.logo} name={house.name} size={isWord(house.logo) ? 26 : 30} /> : <Glyph icon={house.mark} or="Layers" size={20} />}{isWord(house.logo) ? null : house.name}</p>{face}<h1>{title}</h1>{line ? <p>{line}</p> : null}<div>{children}</div><MadeWith /></section></main>
+  return <main className="ws ws-way"><Behind /><section><p>{house.logo ? <LogoMark of={house.logo} name={house.name} size={isWord(house.logo) ? 26 : 30} /> : <Glyph icon={house.mark} or="Layers" size={20} />}{isWord(house.logo) ? null : house.name}</p>{face}<h1>{title}</h1>{line ? <p>{line}</p> : null}<div>{children}</div>{unnamed(house) ? <MadeWith /> : null}</section></main>
 }

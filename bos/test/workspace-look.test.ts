@@ -3,7 +3,7 @@
 // it arrives where others see it.
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { setLocale } from '@siso-blocks/ui'
-import { colourOf, contrast, isLogo, lchOf, logoTag, readLogo, worn, wornTag, type Logo, type Pixels } from '../src/frame/index.ts'
+import { colourOf, contrast, groundOf, isLogo, lchOf, logoTag, readLogo, worn, wornTag, type Logo, type Pixels } from '../src/frame/index.ts'
 import { logoDrawn, seenOn } from '../src/frame/logo.ts'
 import { onFrame } from '../src/frame/logo-mark.tsx'
 import { iconStamp } from '../src/frame/app-icon.ts'
@@ -158,6 +158,11 @@ describe('a logo on the colour of the business', () => {
     for (const look of ['#c0392b', '#d9a441']) { expect(seenOn(GOLD, look)).toBeUndefined(); expect(onFrame('colour', undefined, GOLD, look)).toBe('colour') }
     expect(logoDrawn(GOLD, 28, 'colour')).toMatchObject({ one: true, plate: false, style: { '--logo': 'url("/tones.png")' } })
     expect(seenOn({ ...GOLD, one: '#be8f44' }, '#2c103d')).toBeUndefined(); expect(seenOn({ ...GOLD, colours: undefined }, '#2c103d')).toBeUndefined()
+  })
+  it('stands on night in a deep side bar, and on the page in any other', () => {
+    expect(onFrame(groundOf({ frame: 'side', side: 'deep' }), undefined, GOLD)).toBe('night')
+    for (const side of [undefined, 'soft'] as const) expect(onFrame(groundOf({ frame: 'side', side }), 'day', GOLD)).toBe('day')
+    expect(groundOf({ frame: 'pale', side: 'deep' })).toBe('pale')  // it is the side bar's only
   })
   it('a dark logo on a dark colour needs its night version', () => {
     const dark: Logo = { url: '/a.png', wide: 1, reads: 'light', colours: ['#c98b3a'] }

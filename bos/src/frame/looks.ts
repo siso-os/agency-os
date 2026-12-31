@@ -33,11 +33,16 @@ export const isSheet = (value: unknown): value is SheetOf => (SHEETS as readonly
 export const GLOWS = ['plain', 'lit'] as const
 export type Glow = (typeof GLOWS)[number]
 export const isGlow = (value: unknown): value is Glow => (GLOWS as readonly unknown[]).includes(value)
+/** The side nav's ground: the page's own grey, or the look's hue taken deep. */
+export const SIDES = ['soft', 'deep'] as const
+export type Side = (typeof SIDES)[number]
+/** The ground a logo in the frame stands on. A side bar is the page's own, and a deep one is night. */
+export const groundOf = ({ frame, side }: { frame?: Frame; side?: Side }): Frame | undefined => (frame === 'side' && side === 'deep' ? 'night' : frame)
 /** Somebody without a photo: drawn as the kit draws them, drawn in the business's own colours with its people in its shirt, or two letters. */
 export const FACES = ['drawn', 'house', 'letters'] as const
 export type Faces = (typeof FACES)[number]
 /** Everything of a look that is not its colour. */
-export interface Cut { frame?: Frame; letters?: Letters; icons?: Icons; corners?: Corners; spacing?: Spacing; sheet?: SheetOf; glow?: Glow }
+export interface Cut { frame?: Frame; letters?: Letters; icons?: Icons; corners?: Corners; spacing?: Spacing; sheet?: SheetOf; glow?: Glow; /** Of the frame `side`. */ side?: Side }
 /** Whole styles, each good as it stands and none with a colour in it: a business brings its own, so any style goes with any brand. */
 export const STYLES = {
   night: { frame: 'night', letters: 'lively', icons: 'tone', corners: 'soft', spacing: 'normal', sheet: 'white' },
@@ -48,7 +53,7 @@ export const STYLES = {
   press: { frame: 'colour', letters: 'tall', icons: 'line', corners: 'sharp', spacing: 'close', sheet: 'white' },
   gallery: { frame: 'side', letters: 'wide', icons: 'line', corners: 'sharp', spacing: 'open', sheet: 'white' },
   club: { frame: 'night', letters: 'bookish', icons: 'tone', corners: 'soft', spacing: 'normal', sheet: 'tint' },
-} as const satisfies Record<string, Required<Omit<Cut, 'glow'>>>
+} as const satisfies Record<string, Required<Omit<Cut, 'glow' | 'side'>>>
 export type Style = keyof typeof STYLES
 export const isStyle = (value: unknown): value is Style => typeof value === 'string' && Object.hasOwn(STYLES, value)
 /** The style somebody wears, when what they picked is one of ours to the last part. */
@@ -61,8 +66,5 @@ export function wearMode(mode: Mode | undefined): void {
   if (mode === 'light' || mode === 'dark') root.dataset.mode = mode
   else delete root.dataset.mode
 }
-/** The side nav's ground: the page's own grey, or the look's hue taken deep. */
-export const SIDES = ['soft', 'deep'] as const
-export type Side = (typeof SIDES)[number]
 export const SHUTS = ['icons', 'away'] as const
 export type Shut = (typeof SHUTS)[number]

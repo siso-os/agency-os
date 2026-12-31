@@ -1,7 +1,7 @@
 export { OsFrame, type OsFrameProps, type OsPlace, type OsPlaceGroup, type OsView } from './os-frame.tsx'
 export { Edge } from './os-side.tsx'
 export { StageFlow, StageMark, StageRail, stageShare, type FlowStage, type RailStage } from './stage-flow.tsx'
-export { CORNERS, FACES, FRAMES, GLOWS, ICONS, LETTERS, LOOKS, MODES, SHEETS, SHUTS, SIDES, SPACINGS, STYLES, isCorners, isFrame, isGlow, isIcons, isLetters, isLook, isSheet, isSpacing, isStyle, styleOf, wearMode, type Corners, type Cut, type Faces, type Frame, type Glow, type Icons, type Letters, type Look, type Mode, type SheetOf, type Shut, type Side, type Spacing, type Style } from './looks.ts'
+export { CORNERS, FACES, FRAMES, GLOWS, ICONS, LETTERS, LOOKS, MODES, SHEETS, SHUTS, SIDES, SPACINGS, STYLES, groundOf, isCorners, isFrame, isGlow, isIcons, isLetters, isLook, isSheet, isSpacing, isStyle, styleOf, wearMode, type Corners, type Cut, type Faces, type Frame, type Glow, type Icons, type Letters, type Look, type Mode, type SheetOf, type Shut, type Side, type Spacing, type Style } from './looks.ts'
 export { actOf, colourOf, contrast, frameOf, inOklch, hexFrom, hexOf, lchOf, lookFor, wearLook, worn, wornTag, type Lch, type Rest } from './own-look.ts'
 export { faceDress } from './faces.ts'
 export { LogoMark, onFrame } from './logo-mark.tsx'
