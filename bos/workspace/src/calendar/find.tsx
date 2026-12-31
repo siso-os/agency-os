@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { ArrowLeft, Clock, Layers, Plus, X } from 'lucide-react'
 import { Switch } from '@siso-blocks/bos/ui'
-import { useNow } from '@siso-blocks/bos'
+import { useMedia, useNow } from '@siso-blocks/bos'
 import { Who } from '../agents/face.tsx'
 import { useAll, useBox, useHouse, useMe, usePeople } from '../base/box.ts'
 import { called } from '../base/called.ts'
@@ -27,7 +27,7 @@ const useT = words(
 )
 const LENGTHS = [30, 60, 90, 120, 240]
 export function FindTime({ who: first, draft, onPick, onBack }: { who: string[]; /** What was being written when somebody went to look. */ draft?: Day; onPick: (start: number, end: number, who: string[], books: string[]) => void; onBack: () => void }) {
-  const box = useBox(), t = useT(), me = useMe(), house = useHouse(), people = usePeople(), now = useNow(60_000), work = workOf(house), rows = useAll('row'), long = draft && !draft.all ? Math.round((draft.end - draft.start) / MINUTE) : 60
+  const box = useBox(), t = useT(), me = useMe(), narrow = useMedia('(max-width: 720px)'), house = useHouse(), people = usePeople(), now = useNow(60_000), work = workOf(house), rows = useAll('row'), long = draft && !draft.all ? Math.round((draft.end - draft.start) / MINUTE) : 60
   const [who, setWho] = useState(first), [books, setBooks] = useState(draft?.books ?? []), [minutes, setMinutes] = useState(long), [monday, setMonday] = useState(() => mondayOf(Math.max(draft?.start ?? 0, Date.now())))
   useAll('day'); useAll('leave'); const resources = useAll('resource')
   const rooms = rows.filter((row) => !row.bin && box.one('table', row.table)?.use === 'book'), this_ = mondayOf(now), start = Math.max(monday, dayStart(now)), days = Array.from({ length: 14 }, (_, n) => daysOn(start, n)).filter((day) => work.days.includes(((new Date(day).getDay() + 6) % 7) + 1)).slice(0, 5)
@@ -47,7 +47,7 @@ export function FindTime({ who: first, draft, onPick, onBack }: { who: string[];
       {!who.length && !books.length ? <p className="ws-none">{t.nobody}</p> : <ol className="ws-free-days" style={{ '--span': span } as object}>
         <li aria-hidden="true"><span /><div>{Array.from({ length: Math.floor(span / 2) + 1 }, (_, n) => <time key={n} style={{ insetInlineStart: `${n * 2 / span * 100}%` }}>{String(work.from + n * 2).padStart(2, '0')}</time>)}</div></li>
         {days.map((day, n) => { const off = who.filter((id) => offOn(box, people.get(id)!, dayKey(day), dayKey(now))); return (
-          <li key={day} data-today={day === dayStart(now) || undefined}><span><b>{new Date(day).getDate()}</b>{say(day, { weekday: matchMedia('(max-width: 720px)').matches ? 'short' : 'long' })}</span>
+          <li key={day} data-today={day === dayStart(now) || undefined}><span><b>{new Date(day).getDate()}</b>{say(day, { weekday: narrow ? 'short' : 'long' })}</span>
             <div className="ws-free-lane" style={{ '--who': Math.max(1, who.length + books.length) } as object}>
               {[...who.map((id) => ({ id, own: times.filter((one) => isIn(one, id)) })), ...books.map((id) => ({ id, own: times.filter((one) => one.books?.includes(id)) }))].map(({ id, own }, row) => own.filter((one) => one.end > day + work.from * HOUR && one.start < day + work.until * HOUR).map((one) => <i key={`${id}${one.id}`} aria-hidden="true" title={`${people.get(id)?.name ?? rowName(box, id)} ${clock(one.start)} – ${clock(one.end)}`} style={{ ...place(one.start, one.end, day), '--row': row } as object} />))}
               {off.length ? null : who.flatMap((id, row) => { const person = people.get(id); return !person || person.agent ? [] : without([{ from: day + work.from * HOUR, until: day + work.until * HOUR }], hoursOf(box, person, day, daysOn(day, 1))).map((one) => <i key={`${id}${one.from}`} data-shut="" aria-hidden="true" title={person.name} style={{ ...place(one.from, one.until, day), '--row': row } as object} />) })}

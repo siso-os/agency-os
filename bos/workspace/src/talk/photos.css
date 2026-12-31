@@ -13,6 +13,7 @@
 .ws-attachments progress { appearance:none; position:absolute; inset:auto 8px 10px; width:calc(100% - 16px); height:6px; border:0; border-radius: var(--sys-radius-pill); overflow:hidden; background:color-mix(in srgb, var(--sys-shade) 55%, transparent); accent-color:white; }
 .ws-attachments progress::-webkit-progress-bar { background:transparent; }
 .ws-attachments progress::-webkit-progress-value { background:white; }
+.ws-attachments progress::-moz-progress-bar { background:white; }
 .ws-attachments [role="alert"] { position:absolute; inset:auto 0 0; padding-top:6px; text-align:center; background:color-mix(in srgb, var(--sys-shade) 80%, transparent); color:white; font-size:var(--sys-text-sm); }
 .ws-attachments li > div button { gap:4px; width:100%; font-weight:var(--sys-weight-display); }
 }

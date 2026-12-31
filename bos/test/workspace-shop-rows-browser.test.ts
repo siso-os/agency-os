@@ -1084,6 +1084,7 @@ describe.skipIf(!chromePath())('Vietnamese retail shop capability matrix in real
           await ownerPage.getByPlaceholder('Tên, số điện thoại, email hoặc mã tài khoản').fill('0901234502')
           await ownerPage.getByText('0901234501', { exact: false }).first().waitFor({ state: 'hidden' })
           await ownerPage.getByText('Anh Tuấn Bùi', { exact: true }).first().click()
+          await ownerPage.getByRole('link', { name: 'Mở toàn trang' }).click()
           await ownerPage.waitForURL('**/#/customers/c-tuan')
           await ownerPage.getByText('Anh Tuấn Bùi').first().waitFor()
         })
@@ -1248,6 +1249,7 @@ describe.skipIf(!chromePath())('Vietnamese retail shop capability matrix in real
           })
           await btn(ownerPage, 'Đã làm xong').click()
           await btn(ownerPage, 'Giao hàng').click()
+          await btn(ownerPage, 'Để sau').click()
           await btn(ownerPage, 'Sửa hoá đơn đã bán').click()
           await btn(ownerPage, 'Giá đại lý · ' + LAMP_NAME).click()
           await ownerPage.locator('.ws-sale-code ' + PROTECTED_CODE).filter({ hasText: '8936001000010' }).first().waitFor()
@@ -1311,6 +1313,7 @@ describe.skipIf(!chromePath())('Vietnamese retail shop capability matrix in real
           openContexts.push(seller.context)
           await go(seller.page, vnStack.url, 'inbox/th-hoa-1')
           await seller.page.getByRole('log', { name: 'Chị Hoa Đặng' }).getByText('Nồi gang tráng men 24cm').waitFor()
+          if (viewport.width < 600) await seller.page.getByRole('button', { name: 'Thao tác khác', exact: true }).click()
           await seller.page.getByRole('link', { name: 'Tạo đơn từ chat này' }).click()
           await seller.page.waitForURL('**/#/orders/chat/th-hoa-1')
           const propText = await seller.page.locator('.ws-co').innerText()
@@ -1604,7 +1607,12 @@ describe.skipIf(!chromePath())('Vietnamese retail shop capability matrix in real
         await recordCheck('stock-low-reorder-shelf', ownerPage, async () => {
           await go(ownerPage, vnStack.url, 'tables/products')
           await ownerPage.locator('.ws-table').waitFor()
-          await ownerPage.getByRole('link', { name: 'Cần đặt' }).first().waitFor()
+          // On a phone the views are one button that says the view, and a sheet with the others.
+          if (viewport.width < 600) {
+            await ownerPage.getByRole('button', { name: 'Tất cả' }).click()
+            await ownerPage.getByRole('option', { name: 'Cần đặt' }).click()
+            await ownerPage.waitForURL('**/#/tables/products/order')
+          } else await ownerPage.getByRole('link', { name: 'Cần đặt' }).first().waitFor()
           expect(await checkHorizontalFit(ownerPage)).toEqual([])
 
           await go(ownerPage, vnStack.url, 'tables/products/order')

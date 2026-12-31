@@ -7,7 +7,8 @@ import { dirname, join, resolve } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { headlessShell, lookAt } from '../bin/check-app.mjs'
 import { SCOPE, main as domMain, proveDom } from '../bin/prove-screens-dom.mjs'
-import { buildInItsOwnProcess, buildKey, closuresOf, harnessHash, launchBrowser, lookAgain, openReceipts, proveScreens, REQUIRED_ROLES, REQUIRED_VIEWPORTS } from '../bin/prove-screens.mjs'
+import type { Page } from 'playwright-core'
+import { besideWhatLiesOnIt, buildInItsOwnProcess, buildKey, closuresOf, harnessHash, launchBrowser, lookAgain, openReceipts, proveScreens, REQUIRED_ROLES, REQUIRED_VIEWPORTS } from '../bin/prove-screens.mjs'
 
 vi.setConfig({ testTimeout: 240_000, hookTimeout: 240_000 })
 const KIT = resolve(import.meta.dirname, '../..'), scratch = mkdtempSync(join(tmpdir(), 'prove-fast-'))
@@ -221,6 +222,29 @@ describe('pages looked at side by side', () => {
     expect(headlessShell({ HOME: home, PATH: '' })).toBe(shell('159.0.2'))
     const { browser, executablePath } = await launchBrowser({ ...process.env, HOME: home, CHROME_PATH: '', CHROME: '', BEDROCK_CHROMIUM: '', AGENT_BROWSER_EXECUTABLE_PATH: '' })
     await browser.close(); expect(executablePath).not.toContain(home)
+  })
+
+  it('presses a line without words beside what lies on it, and never through something from outside the line', async () => {
+    const { browser } = await launchBrowser(), page: Page = await browser.newPage()
+    try {
+      const top = async (outside: string) => {
+        await page.setContent(`<style>body{margin:0}div{position:relative;height:48px}button,i,b{position:absolute;inset:0}i{left:45%;right:45%}</style><div><button aria-label="Skip a stone"></button><i></i></div>${outside}`)
+        const at = await page.evaluate(() => ({ x: innerWidth / 2, y: 24, name: 'Skip a stone' })); await page.evaluate(besideWhatLiesOnIt, at)
+        return page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.tagName, at)
+      }
+      expect(await top('')).toBe('BUTTON'); expect(await top('<b></b>')).toBe('B')
+    } finally { await browser.close() }
+  })
+
+  it('a page that asks about speech on the device does not bring the browser down', async () => {
+    const { browser } = await launchBrowser(), page: Page = await browser.newPage()
+    try {
+      await page.route('**/*', (route) => route.fulfill({ contentType: 'text/html', body: '<h1>Ask</h1>' })); await page.goto('http://127.0.0.1/')
+      expect(await page.evaluate(async () => {
+        const ears = (globalThis as unknown as { webkitSpeechRecognition?: { available?: (what: object) => Promise<string> } }).webkitSpeechRecognition
+        return String(await ears?.available?.({ langs: ['en-US'], processLocally: true }))
+      })).not.toBe('available')
+    } finally { await browser.close() }
   })
 })
 

@@ -3,7 +3,7 @@ import { createServer } from 'node:http'
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { mkdir } from 'node:fs/promises'
 import { extname, join, resolve } from 'node:path'
-import { fromPlaywright } from '../../checks/page.mjs'
+import { fromPlaywright, NO_SPEECH } from '../../checks/page.mjs'
 import { SIZES, englishLeft, viewsOf } from './judge.mjs'
 
 export const PAGE_RULES = readFileSync(new URL('./page.js', import.meta.url), 'utf8')
@@ -17,7 +17,7 @@ export function chromePath() {
 
 export async function launch(args = []) {
   const { chromium } = await import('playwright-core').catch(() => { throw new Error('This needs playwright-core: npm install -D playwright-core') })
-  return chromium.launch({ executablePath: chromePath(), args: ['--no-sandbox', '--disable-gpu', ...args] })
+  return chromium.launch({ executablePath: chromePath(), args: ['--no-sandbox', '--disable-gpu', NO_SPEECH, ...args] })
 }
 
 /** A built folder is served from this machine; an address is taken as it is. */

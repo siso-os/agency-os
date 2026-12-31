@@ -16,7 +16,7 @@ import { createRequire } from 'node:module'
 import { dirname, extname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
-import { findBrowser, fromPlaywright } from '../checks/page.mjs'
+import { findBrowser, fromPlaywright, NO_SPEECH } from '../checks/page.mjs'
 import { affected } from './before-after/choose.mjs'
 import { checkOpenPages, FREEZE_CSS, freeze, headlessShell } from './check-app.mjs'
 import { placesIn } from './places.mjs'
@@ -261,7 +261,7 @@ export async function launchBrowser(env = process.env) {
         ...(cand.executablePath ? { executablePath: cand.executablePath } : {}),
         env: launchEnv,
         ...shm,
-        args: ['--no-sandbox', '--disable-gpu', ...shm.args, ...pressFlags],
+        args: ['--no-sandbox', '--disable-gpu', NO_SPEECH, ...shm.args, ...pressFlags],
       })
       return { browser, executablePath: cand.executablePath ?? chromium.executablePath(), libraryPath: launchEnv.LD_LIBRARY_PATH }
     } catch (err) {
@@ -748,7 +748,8 @@ function seededShuffle(items, seedText) {
 const EXTRA_PROBE_JS = `(() => {
   const SKIP = '[data-look-skip],[data-uihub-exempt],[aria-hidden="true"],[hidden],[inert],.sr-only'
   const vis = (el) => {
-    if (!el || el.closest(SKIP)) return false
+    // What lies in a closed fold keeps its measures but is not on the page: the browser itself knows.
+    if (!el || el.closest(SKIP) || !el.checkVisibility()) return false
     const cs = getComputedStyle(el)
     if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0) return false
     const r = el.getBoundingClientRect()
@@ -873,10 +874,8 @@ const EXTRA_PROBE_JS = `(() => {
   const unreachableButtons = []
   let mainButtonsChecked = 0
   const candidates = allMainButtons.filter((el) => {
+    if (!vis(el)) return false
     const cs = getComputedStyle(el)
-    if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0) return false
-    const r = el.getBoundingClientRect()
-    if (r.width <= 1 || r.height <= 1) return false
     const isPrimary = el.matches('[type="submit"],[data-primary],[data-variant="primary"],.bos-btn-primary') ||
       (cs.backgroundColor && cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent')
     return isPrimary
@@ -1110,6 +1109,14 @@ export async function throughReload(page, look) {
     await waitForAppSettle(page)
     return look()
   })
+}
+
+// A wide line without words can be a button with things lying on it (the water of Home, and its boats). A person presses beside them; the tester only knows
+// the middle, so what lies there, from the same line, lets that press through. Anything from outside the line still covers it.
+export function besideWhatLiesOnIt({ x, y, name }) {
+  const here = document.elementsFromPoint(x, y), under = here.findIndex((one) => one.getAttribute('aria-label') === name && !one.textContent.trim())
+  if (under < 1 || !here.slice(0, under).every((one) => here[under].parentElement.contains(one))) return
+  for (const one of here.slice(0, under)) one.style.pointerEvents = 'none'
 }
 
 // Wait for layout, including the frame that delivers ResizeObserver callbacks.
@@ -1558,6 +1565,8 @@ async function pressVisitor(browser, { PressPage, thingFor }, origin, screen, en
       if (target.kind !== 'key' && target.kind !== 'fill') {
         const until = performance.now() + 2_000
         while (!thingFor(await tab.found(), target) && performance.now() < until) await painted(page)
+        const at = thingFor(await tab.found(), target)
+        if (at) await page.evaluate(besideWhatLiesOnIt, { x: at.x, y: at.y, name: at.name })
       }
       return tab.press(target, expected)
     },

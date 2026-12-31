@@ -161,9 +161,7 @@ export function Stones({ owner, still, air, children }: { owner: string; still: 
         className="ws-skips"
         aria-label={t.skip}
         title={t.skip}
-        onClick={(e) => {
-          if (!e.detail) toss(12, true, 4)
-        }}
+        onClick={() => toss(12, true, 4)}
       />
       <canvas ref={canvas} className="ws-stone" aria-hidden="true" />
       <span className="ws-skip-result" role="status" style={{ left: result?.x }}>

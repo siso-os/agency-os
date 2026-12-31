@@ -11,6 +11,9 @@ import { fileURLToPath } from 'node:url'
 
 const APP = resolve(dirname(fileURLToPath(import.meta.url)), '../../..')
 const INSTALLED = ['/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/Applications/Chromium.app/Contents/MacOS/Chromium']
+/** The headless shell has no speech on the device, and a page that only asks whether it has (Ask, the microphone in My day) falls over there: the press then never
+ * comes back. With this the question is not there to be asked, as in a browser that does not know it. A full Chrome answers it by itself. */
+export const NO_SPEECH = '--disable-blink-features=OnDeviceWebSpeechAvailable'
 /** The newest Chromium that Playwright brought to this machine. */
 export function fromPlaywright() {
   const home = process.env.PLAYWRIGHT_BROWSERS_PATH || join(homedir(), process.platform === 'darwin' ? 'Library/Caches/ms-playwright' : '.cache/ms-playwright')
@@ -47,7 +50,7 @@ export async function openPage(path = '/', { app = APP, width = 1280, height = 8
   const { chromium } = await import('playwright-core'), served = await demo(app)
   let browser
   try {
-    browser = await chromium.launch({ executablePath: findBrowser(), args: ['--no-sandbox', '--disable-gpu'] })
+    browser = await chromium.launch({ executablePath: findBrowser(), args: ['--no-sandbox', '--disable-gpu', NO_SPEECH] })
     const page = await browser.newPage({ viewport: { width, height } }), errors = []
     page.on('pageerror', (error) => errors.push(String(error?.message ?? error)))
     page.on('console', (line) => { if (line.type() === 'error') errors.push(line.text()) })

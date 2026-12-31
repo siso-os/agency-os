@@ -3,6 +3,7 @@
 // 2. WebKit-only pseudo-elements require standard or Gecko counterparts.
 // 3. Chromium-only CSS features without Gecko support are forbidden without a fallback.
 // 4. Hidden date-input overlays using `::-webkit-calendar-picker-indicator` wire `showPicker` so clicks open the calendar in Gecko.
+// 5. A part that is drawn by the window's width follows it (`useMedia`): read once, a phone turned upright keeps the wide page.
 import { readFileSync, readdirSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { expect, it } from 'vitest'
@@ -145,4 +146,10 @@ it('hidden date-picker overlays using ::-webkit-calendar-picker-indicator also w
     if (!/\bshowPicker\b/.test(siblings)) missing.push(relative(root, cssFile))
   }
   expect(missing).toEqual([])
+})
+
+it('a part follows the width of the window, and does not read it once', () => {
+  // Dress looks for the page beside it at the moment it opens, and shuts when that page goes.
+  const once = tsxFiles.filter((file) => /matchMedia\((['\"`])[^'\"`]*\b(?:max|min)-width[^'\"`]*\1\)\.matches/.test(readFileSync(file, 'utf8'))).map((file) => relative(root, file))
+  expect(once).toEqual(['bos/workspace/src/dress/studio.tsx'])
 })

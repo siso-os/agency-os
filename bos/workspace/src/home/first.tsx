@@ -50,7 +50,8 @@ const usePanel = words(
   { title: 'Needs you', stock: '{n} products are running low', single: 'One product is running low', order: 'Review restock order', more: 'and {n} more', undo: 'Undo', last: 'Undo last', answered: '{n} answered' },
   { title: 'Cần bạn', stock: '{n} mặt hàng sắp hết', single: 'Một mặt hàng sắp hết', order: 'Xem đơn nhập hàng', more: 'và {n} mặt hàng khác', undo: 'Rút lại', last: 'Rút lại lần cuối', answered: 'Đã trả lời {n} mục' },
 )
-export function First() {
+/** A client's own Home from before 30 Dec 2026 still hands over `opening` and `review`. Both are taken and no longer change anything. */
+export function First(_: { opening?: boolean; review?: string } = {}) {
   const has = useHas()
   return <><FirstRequest/>{has('talk') && <CatchButton home/>}</>
 }

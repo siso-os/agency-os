@@ -81,6 +81,11 @@ const PAGES: Record<string, string> = {
     const button = document.querySelector('button')
     new MutationObserver(() => { document.elementFromPoint = () => { button.style.display = 'none'; return null } }).observe(button, { attributeFilter: ['data-prove-ref'] })
   </script></body></html>`,
+  // The button in the closed fold lies, by its measures, under what comes after it. Nobody can see it, so nobody can be kept from it.
+  '/folded': `<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><style>
+    body { margin: 0; font-family: sans-serif; } button { background: #1d4ed8; color: #fff; border: 0; padding: 12px 24px; } h2 { margin: 0; padding: 40px 0; }
+    .line { overflow: hidden; width: 40px; white-space: nowrap; }
+  </style></head><body><main><details><summary>Requests</summary><p class="line">Tomorrow morning</p><button type="button" data-primary>Review</button></details><h2>This week</h2><p>Two things wait.</p></main></body></html>`,
   '/covered-button': `<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><style>
     body { margin: 0; font-family: sans-serif; padding: 16px; }
     button { background: #1d4ed8; color: #fff; border: 0; padding: 12px 24px; }
@@ -235,6 +240,8 @@ describe('prove-screens planted faults and fail-closed invariants', () => {
     expect(boundary.ok).toBe(false)
     expect(boundary.pages[0]?.findings.some((f: { code: string }) => f.code === 'error-boundary')).toBe(true)
 
+    const folded = await runPlanted('/folded')
+    expect(folded.pages[0]?.findings).toEqual([])
     const covered = await runPlanted('/covered-button')
     expect(covered.ok).toBe(false)
     expect(covered.pages[0]?.findings.some((f: { code: string }) => f.code === 'main-button-unreachable')).toBe(true)

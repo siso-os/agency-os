@@ -17,7 +17,7 @@ import { delimiter, dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { availableParallelism, homedir, totalmem } from 'node:os'
 import { createRequire } from 'node:module'
-import { demo, findBrowser } from '../checks/page.mjs'
+import { demo, findBrowser, NO_SPEECH } from '../checks/page.mjs'
 import { placesIn } from './places.mjs'
 import { addUp, buildMark, pagesOfPart, parsePart, partFile, opened, partReports, summary } from './press-parts.mjs'
 
@@ -85,7 +85,7 @@ export function headlessShell(env = process.env) {
 }
 /** Opens the headless shell, or, when there is none or it does not start, the Chrome or Chromium this machine has. */
 async function openBrowser(chromium, env = process.env) {
-  const open = (executablePath) => chromium.launch({ executablePath, args: ['--no-sandbox', '--disable-gpu'] })
+  const open = (executablePath) => chromium.launch({ executablePath, args: ['--no-sandbox', '--disable-gpu', NO_SPEECH] })
   const shell = env.CHROME_PATH ? undefined : headlessShell(env)
   if (shell) try { return await open(shell) } catch { /* the full browser below, whose own error is the one to read */ }
   return open(findBrowser(env))

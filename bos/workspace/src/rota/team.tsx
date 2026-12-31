@@ -2,6 +2,7 @@
 // the pieces who. A change stays here until everybody is told.
 import { useMemo, useRef, useState, type ReactNode } from 'react'
 import { ArrowRight, Check, ChevronLeft, ChevronRight, Copy, Megaphone, Plus, Sparkles, Undo2, Users, X } from 'lucide-react'
+import { useMedia } from '@siso-blocks/bos'
 import { useToast } from '@siso-blocks/bos/ui'
 import { useAll, useBox, useHouse, useOne } from '../base/box.ts'
 import { called } from '../base/called.ts'
@@ -31,7 +32,7 @@ import { sayMinutes, useT, type T } from './words.ts'
 interface Offer { monday: string; puts: Put[]; left: Blank[] }
 interface Open { duty?: string; gap?: Gap; id: string; style: object }
 export function Plan({ nav, side, monday, at }: { nav: ReactNode; side: Side; monday: string; at?: string }) {
-  const t = useT(), box = useBox(), { toast } = useToast(), narrow = matchMedia('(max-width: 720px)').matches, SPAN = { day: 'numeric', month: narrow ? 'numeric' : 'short' } as const, zone = zoneOf(box), today = dayAt(Date.now(), zone), [hold] = useState(() => new Hold()), board = useRef<HTMLDivElement>(null)
+  const t = useT(), box = useBox(), { toast } = useToast(), narrow = useMedia('(max-width: 720px)'), SPAN = { day: 'numeric', month: narrow ? 'numeric' : 'short' } as const, zone = zoneOf(box), today = dayAt(Date.now(), zone), [hold] = useState(() => new Hold()), board = useRef<HTMLDivElement>(null)
   const [offers, setOffers] = useState<Offer | null>(null), offer = offers?.monday === monday ? offers : null, [open, setOpen] = useState<Open | null>(null), [fresh, setFresh] = useState(''), [told, setTold] = useState(false), [more, setMore] = useState<string[]>([]), /** Tried as it stands now, and nobody could. */ [stuck, setStuck] = useState('')
   const [picked, setDay] = useState(today), day = picked >= monday && picked < dayAfter(monday, 7) ? picked : monday
   const all = useAll('duty'), staff = useAll('person'), house = useHouse(), [near, setNear] = useState(false), team = useMemo(() => (near && staff && house ? mineOf(box, box.me) : undefined), [near, box, staff, house])

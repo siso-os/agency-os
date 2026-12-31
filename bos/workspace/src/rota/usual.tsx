@@ -1,6 +1,7 @@
 // origin: siso build. How many are needed in a usual week: said once in one line, then seen as blocks that can be pressed.
 import { useMemo, useState } from 'react'
 import { CornerDownLeft, Plus, Trash2 } from 'lucide-react'
+import { useMedia } from '@siso-blocks/bos'
 import { useAll, useBox, useHouse, useMe } from '../base/box.ts'
 import { TONE, TONES } from '../base/glyph.tsx'
 import { newId, type Need, type Post } from '../base/model.ts'
@@ -20,7 +21,7 @@ import { useT } from './words.ts'
 /** Any Monday: only the days of the week count here. */
 const MONDAY = '2024-01-01'
 export function Usual() {
-  const t = useT(), box = useBox(), me = useMe(), { lang } = useHouse(), kinds = useAll('post'), zone = zoneOf(box), today = dayAt(Date.now(), zone), [typed, setTyped] = useState(''), [open, setOpen] = useState<string | null>(null), [wrong, setWrong] = useState(false)
+  const t = useT(), box = useBox(), me = useMe(), narrow = useMedia('(max-width: 720px)'), { lang } = useHouse(), kinds = useAll('post'), zone = zoneOf(box), today = dayAt(Date.now(), zone), [typed, setTyped] = useState(''), [open, setOpen] = useState<string | null>(null), [wrong, setWrong] = useState(false)
   const posts = useMemo(() => kinds.filter((one) => !one.bin).sort((a, z) => a.order - z.order), [kinds]), days = weekFrom(MONDAY), said = readNeeds(typed, today)
   const usual = useMemo(() => posts.map((one) => ({ ...one, dates: undefined })), [posts]), axis = useMemo(() => axisOf(needSpans(usual, weekFrom(MONDAY))), [usual]), per = axis.span / 15
   const shape = useMemo(() => { const from = wallOf(MONDAY) + axis.cut * MINUTE, cover = coverOf([], usual, from, from + 7 * DAY, zone), tops = Array.from({ length: 7 }, (_, day) => Array.from({ length: per }, (_, at) => cover.posts.reduce((n, one) => n + (one.need[day * (DAY / SLOT) + at] ?? 0), 0))), most = Math.max(2, ...tops.flat()); return path(tops, 7, per, most * 1.06) }, [usual, axis, per, zone])
@@ -37,7 +38,7 @@ export function Usual() {
         <div className="ws-rota-top">
           <div className="ws-rota-corner" />
           <div className="ws-rota-shape"><svg viewBox={`0 0 ${7 * per} 100`} preserveAspectRatio="none" aria-hidden="true"><path data-of="need" d={shape} style={{ d: `path("${shape}")` } as object} /></svg></div>
-          <span /><div className="ws-rota-days">{days.map((day) => <span key={day}><b>{sayDay(day, { weekday: matchMedia('(max-width: 720px)').matches ? 'narrow' : 'short' }, lang)}</b></span>)}</div>
+          <span /><div className="ws-rota-days">{days.map((day) => <span key={day}><b>{sayDay(day, { weekday: narrow ? 'narrow' : 'short' }, lang)}</b></span>)}</div>
         </div>
         <div className="ws-rota-rows">
           <div className="ws-rota-back" aria-hidden="true">{days.map((day, n) => <i key={day} data-weekend={n > 4 || undefined} />)}</div>

@@ -15,6 +15,7 @@
   .bos-catch progress { appearance:none; inline-size:100%; block-size:4px; border:none; border-radius: var(--sys-radius-chip); overflow:hidden; accent-color:var(--sys-action); }
   .bos-catch progress::-webkit-progress-bar { background:var(--sys-line); }
   .bos-catch progress::-webkit-progress-value { background:var(--sys-action); }
+  .bos-catch progress::-moz-progress-bar { background:var(--sys-action); }
   .bos-catch button { min-inline-size:44px; min-block-size:44px; padding:4px 8px; border:0; border-radius: var(--sys-radius-field); background:transparent; justify-content:center; color:var(--sys-action-ink); font:inherit; font-weight:var(--sys-weight-strong); cursor:pointer; }
   .bos-catch button:hover { background:var(--sys-surface-hover); }
   .bos-catch button:active { transform:scale(.97); }
