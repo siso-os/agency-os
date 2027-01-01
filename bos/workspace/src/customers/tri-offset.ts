@@ -26,6 +26,7 @@ export type TriOffsetStop =
   | 'moved'
   | 'owner'
   | 'self'
+  | 'alone'
   | 'state'
   | 'gone'
 
@@ -229,6 +230,8 @@ export function planUndoTriOffset(
   const was = here.one('triOffset', clean(input.id))
   if (!was) return { ok: false, stop: 'gone' }
   if (was.state !== 'done') return { ok: false, stop: 'state' }
+  // The yes is another owner's. With nobody to give it, it would wait for ever.
+  if (!here.all('person').some((one) => one.access === 'owner' && !one.agent && !one.left && one.id !== me.id && !samePerson(one, me))) return { ok: false, stop: 'alone' }
   const why = clean(input.why)
   if (!why || why.length > 500) return { ok: false, stop: 'reason' }
 

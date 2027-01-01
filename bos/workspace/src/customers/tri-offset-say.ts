@@ -28,6 +28,7 @@ const STOPS: Record<TriOffsetStop | 'away' | 'other' | 'wait', [en: string, vi: 
   moved: ['One of the two debts has gone down since it was asked. Say no, and ask again with a smaller sum.', 'Một trong hai khoản nợ đã giảm từ lúc xin. Hãy từ chối, rồi xin lại với số nhỏ hơn.'],
   owner: ['Only an owner can do this.', 'Chỉ chủ mới làm được việc này.'],
   self: ['Another owner has to say yes to what you asked for.', 'Bạn xin thì một chủ khác phải duyệt.'],
+  alone: ['Another owner has to say yes to this, and there is nobody else yet. Add a second owner under People.', 'Việc này cần một chủ khác duyệt, mà hiện chưa có ai. Hãy thêm một chủ nữa trong mục Mọi người.'],
   state: ['This was answered already.', 'Việc này đã được trả lời.'],
   gone: ['That is not here any more.', 'Mục này không còn nữa.'],
   wait: ['Waiting: {words}', 'Đang chờ: {words}'],

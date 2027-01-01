@@ -18,6 +18,7 @@ const STATUS: Record<TriOffsetStop, number> = {
   moved: 409,
   state: 409,
   owner: 403,
+  alone: 409,
   self: 403,
 }
 

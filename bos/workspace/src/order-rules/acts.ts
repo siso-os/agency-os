@@ -4,7 +4,7 @@ import type { Box } from '../base/box.ts'
 import { newId, type Bill, type Change, type Deed, type House, type Order, type OrderBack, type OrderState, type PayWay, type Payment } from '../base/model.ts'
 import { same } from '../base/merge.ts'
 import { inDays, newBill } from '../money/sums.ts'
-import { answers, samePerson, works, type World } from '../base/line.ts'
+import { answers, isOwner, samePerson, works, type World } from '../base/line.ts'
 import { approveReversal, DutyRefusal, type ReversalKind } from '../shop-rules/index.ts'
 import { aheadOf, heldAhead, isPassed, onPaper, termFor } from '../trade/terms.ts'
 import { reasoned, type Because } from '../proof/reasons.ts'
@@ -116,7 +116,7 @@ export const isKept = async (box: Box) => (await box.settled()).state !== 'refus
 // ---- what goes back needs a second person
 type Edited = Pick<Change, 'of' | 'item' | 'was' | 'now'> & Partial<Pick<Change, 'by'>>
 /** Goods or money of one sale that go back. `hands`: who wrote the sale and who took money for it. */
-export interface Reversal { kind: ReversalKind; key: string; sale: string; amount: number; currency: string; why: string; hands: string[]; /** Given back over a counter. Whoever sold it often gives it back too, so there anybody but whoever asks may say yes. */ till?: boolean }
+export interface Reversal { kind: ReversalKind; key: string; sale: string; amount: number; currency: string; why: string; hands: string[]; /** Given back over a counter. Whoever sold it often gives it back too, so there anybody but whoever asks may say yes. */ till?: boolean; /** A set-off between three that is undone: no money goes back, and two owners agreed to it. Another owner than whoever asks says yes, also the one who booked it. */ owner?: true }
 /** Whoever wrote the sale and whoever took its money. What came in over the web, from a marketplace or from a buyer's own page was written by nobody here. An agent's hands are those of whom it works for. */
 export function handsOn(here: Pick<World, 'all' | 'one'>, order: Order | undefined, bill?: Bill): string[] {
   const all = new Set<string>(), add = (id: string | undefined) => { const one = here.one('person', id); if (!id) return; all.add(id); if (one?.agent && one.boss) all.add(one.boss) }
@@ -125,9 +125,13 @@ export function handsOn(here: Pick<World, 'all' | 'one'>, order: Order | undefin
   for (const one of (order || bill ? potFor(here, order ? { order: order.id } : { bill: bill!.id }) : undefined)?.entries ?? []) if (one.dir === 'in' && !one.turns) add(one.by)
   return [...all]
 }
+/** The payments that set-offs wrote which these edits undo as a whole. One that says money moved (`way`) is not among them. */
+const setOffBack = (here: Pick<World, 'one'>, changes: readonly Edited[]): Set<string> => new Set(changes.flatMap(({ of, item, now }) =>
+  of === 'triOffset' && (now as { state?: string } | null)?.state === 'undone' ? here.one('triOffset', item)?.settled?.payments ?? [] : []))
 /** What of these edits gives goods or money back: a return, a payment out or turned round, and an order that is called off after somebody paid for it. */
 export function reversalsIn(here: Pick<World, 'all' | 'one'>, changes: readonly Edited[]): Reversal[] {
   const sale = (id: string) => here.one('order', id) ?? changes.findLast((one) => one.of === 'order' && one.item === id)?.now as Order | undefined
+  const setOff = setOffBack(here, changes)
   return changes.flatMap(({ of, item, was, now }): Reversal[] => {
     if (of === 'order' && was && now) {
       const had = was as Order, next = now as Order, at = { sale: had.id, currency: had.currency, hands: handsOn(here, had) }, paid = next.state === 'cancelled' && had.state !== 'cancelled' ? potFor(here, { order: had.id })?.paid ?? 0 : 0
@@ -136,7 +140,7 @@ export function reversalsIn(here: Pick<World, 'all' | 'one'>, changes: readonly 
     }
     if (of !== 'payment' || was || (now as Payment | null)?.dir !== 'back') return []
     const one = now as Payment, bill = here.one('bill', one.bill), order = one.order ?? bill?.order
-    return [{ kind: 'refund', key: item, sale: order ?? one.bill ?? item, amount: one.amount, currency: one.currency, why: one.why ?? '', hands: handsOn(here, order ? sale(order) : undefined, bill), ...(one.drawer ? { till: true, hands: [] } : {}) }]
+    return [{ kind: 'refund', key: item, sale: order ?? one.bill ?? item, amount: one.amount, currency: one.currency, why: one.why ?? '', hands: handsOn(here, order ? sale(order) : undefined, bill), ...(one.drawer ? { till: true, hands: [] } : one.way === 'other' && one.turns && setOff.has(one.turns) ? { owner: true, hands: [] } : {}) }]
   })
 }
 /** So much cash goes back over the counter on one person's word. The shop sets it; until then it is about forty dollars. */
@@ -160,7 +164,7 @@ const tag = (id: string) => `id/${encodeURIComponent(id).replace(/[^A-Za-z0-9._:
 /** May this one say yes to it? Somebody who works here, who did not ask for it, did not write the sale and took no money for it. Being an owner changes nothing. */
 export function maySecond(here: Pick<World, 'one'>, one: Omit<Reversal, 'till'>, approver: string, requester: string, at = Date.now()): boolean {
   const who = here.one('person', approver)
-  if (!who || !works(who)) return false
+  if (!who || !works(who) || (one.owner && !isOwner(who))) return false
   // A hand that is the approver's own other login is their own hand.
   const by = (id: string) => tag(samePerson(who, here.one('person', id)) ? approver : id)
   const access = { actor: tag(approver), grants: ['orders-pos.read', 'orders-pos.write', 'orders-pos.credit.issue', 'orders-pos.void'], verified: one.kind === 'void' ? 'orders-pos.void' : 'orders-pos.credit.issue' }, why = one.why.trim()

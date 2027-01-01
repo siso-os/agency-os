@@ -52,15 +52,14 @@ describe('a set-off between three', () => {
     await ask.yes!.run(); await expect(Promise.resolve(ask.yes!.run())).rejects.toThrow('This was answered already.'); owner.shut()
     expect(made.os.box.one('triOffset', one.id)).toMatchObject({ state: 'done' }); expect(made.owed()).toEqual([0, 1000]); expect(made.os.box.one('bill', 'inv')!.state).toBe('paid')
 
-    // Money that goes back waits for a person who neither asks for it nor booked it. Then both debts are back.
-    made.os.box.put('person', { ...made.os.box.one('person', 'olga')!, id: 'pia', name: 'Pia', email: 'pia@team.test' }); await made.os.box.settled()
+    // No money goes back, so the other owner says yes, also when she booked it: a business with two owners can undo it. Then both debts are back.
     const again = await screen(made, 'ann'); await again.page.press('Undo it'); await again.page.fill('Why it is undone', 'The memo was withdrawn'); await again.page.press('Undo it', 2)
     await again.page.until(() => again.page.text().includes('Waiting: '), 'the question'); expect(again.asked.filter((each) => each.path === DOOR && each.body?.action === 'undo')).toHaveLength(1)
     expect(made.os.box.one('triOffset', one.id)!.state, 'nothing moves before the yes').toBe('done'); expect(made.owed()).toEqual([0, 1000])
     // It says what it is, to whoever asked and to whoever is asked: no money is given back to anybody, and it is not asked for twice.
-    again.page.shut(); again.shut(); shut = []; const later = await screen(made, 'ann'); await later.page.until(() => later.page.text().includes('Undo the set-off Alpha Dealer ↔ Gamma Maker Waits for '), 'what waits'); expect(later.page.text()).toMatch(/Waits for .*Pia/); expect(later.page.button('Undo it')).toBeUndefined()
-    const third = await deskOf(made.os, await came(made.os, 'pia')), asks = asksFor('en').yes!(third.box); expect(asks.map((each) => [each.title, each.line])).toEqual([['Undo the set-off Alpha Dealer ↔ Gamma Maker', 'The memo was withdrawn']]); third.shut()
-    await expect(secondYes(made.os, 'olga'), 'not whoever booked it').rejects.toThrow(); await secondYes(made.os, 'pia')
+    again.page.shut(); again.shut(); shut = []; const later = await screen(made, 'ann'); await later.page.until(() => later.page.text().includes('Undo the set-off Alpha Dealer ↔ Gamma Maker Waits for '), 'what waits'); expect(later.page.text()).toMatch(/Waits for olga/); expect(later.page.button('Undo it')).toBeUndefined()
+    const third = await deskOf(made.os, made.olga), asks = asksFor('en').yes!(third.box); expect(asks.map((each) => [each.title, each.line])).toEqual([['Undo the set-off Alpha Dealer ↔ Gamma Maker', 'The memo was withdrawn']]); third.shut()
+    await expect(secondYes(made.os, 'bob'), 'not a member, who cannot open it').rejects.toThrow(); await secondYes(made.os, 'olga')
     expect(made.os.box.one('triOffset', one.id)!.state).toBe('undone'); expect(made.owed()).toEqual([8000, 9000]); expect(made.os.box.one('bill', 'inv')!.state).toBe('sent')
   }, 90_000)
 
