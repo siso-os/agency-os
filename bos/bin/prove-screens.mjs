@@ -476,7 +476,8 @@ boot().catch((err) => {
       root,
       configFile: false,
       envFile: false,
-      publicDir: false,
+      // A made app's own files are part of it: its logo is public/logo.svg. The kit itself has none.
+      publicDir: made ? join(root, 'public') : false,
       logLevel: 'error',
       define: { SHOP_PICTURES: '""', COMMON_PICTURES: '""', AGENCY_MEDIA: '""', VERSION_PICTURES: '""' },
       plugins: [
@@ -497,6 +498,9 @@ boot().catch((err) => {
           writeBundle(_, bundle) {
             const srcDir = join(root, made ? 'src' : 'bos/workspace/src')
             const pages = closuresOf(bundle, (id) => this.getModuleInfo(id), discoverPages(root, made), srcDir)
+            // Any page may show one of the app's own files, so a change to one ends every page's receipt.
+            const own = made && existsSync(join(root, 'public')) ? readdirSync(join(root, 'public'), { recursive: true, withFileTypes: true }).filter((one) => one.isFile()).map((one) => relative(join(root, 'public'), join(one.parentPath, one.name))) : []
+            for (const files of Object.values(pages)) files.push(...own)
             writeFileSync(join(distDir, 'package.json'), '{"type":"module"}\n') // For the DOM tier, which has Node read these scripts.
             writeFileSync(join(distDir, 'page-closures.json'), `${JSON.stringify({ pages }, null, 1)}\n`)
           },

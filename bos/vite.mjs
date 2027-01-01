@@ -75,8 +75,8 @@ export function handsOut(file) {
   for (const [, from] of text.matchAll(/^export \* from ['"]([^'"]+)['"]/gm)) for (const [name, where] of handsOut(to(from))) if (!out.has(name)) out.set(name, where)
   return out
 }
-/** On a server a picture beside the code has the address the page finds it at, and not the one it has on that machine's disk. */
-export const addressed = (code) => { const lines = [], out = code.replace(/new URL\((['"])(\.{1,2}\/[^'"]+\.(?:webp|avif|png|jpe?g|gif|svg|mp3|mp4))\1, import\.meta\.url\)\.href/g, (_, quote, file) => { lines.push(`import __at${lines.length} from ${JSON.stringify(file)};`); return `__at${lines.length - 1}` }); return lines.join('') + out }
+/** On a server a picture, film or paper beside the code has the address the page finds it at, and not the one it has on that machine's disk. */
+export const addressed = (code) => { const lines = [], out = code.replace(/new URL\((['"])(\.{1,2}\/[^'"]+\.(?:webp|avif|png|jpe?g|gif|svg|mp3|mp4|webm|pdf))\1, import\.meta\.url\)\.href/g, (_, quote, file) => { lines.push(`import __at${lines.length} from ${JSON.stringify(file)};`); return `__at${lines.length - 1}` }); return lines.join('') + out }
 /** The style sheets a door brings along by itself, for whatever is taken from it. */
 const dressOf = (file) => [...readFileSync(file, 'utf8').matchAll(/^import ['"](\.[^'"]+\.css)['"]/gm)].map(([, css]) => `import ${JSON.stringify(resolve(dirname(file), css))}`)
 const FROM_A_DOOR = new RegExp(`^import \\{([^}]*)\\} from (['"])(${Object.keys(DOORS).map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})\\2;?`, 'gm')

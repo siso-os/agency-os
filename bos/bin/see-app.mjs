@@ -92,7 +92,7 @@ export async function serve() {
       createRoot(document.getElementById('root')).render(createElement(Workspace, {box}))
     }`
   const server = await createServer({
-    root, configFile: false, envFile: false, publicDir: false, logLevel: 'silent',
+    root, configFile: false, envFile: false, publicDir: made ? resolve(root, 'public') : false, logLevel: 'silent',
     server: { host: '127.0.0.1', port: 0, hmr: false, fs: { deny: ['**/.env*', '**/.git/**', '**/data/**', '**/*.{pem,key,db}'] } },
     optimizeDeps: { entries: [src.slice(1) + '/index.ts'] },
     plugins: [css(), blocks({ icons: 'first' }), {

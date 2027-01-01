@@ -110,7 +110,7 @@ describe.each(DAYS.flatMap((when) => [[when, 'en', 'GBP'], [when, 'vi', 'VND']] 
     expect([...states('driveitem')].sort()).toEqual(['archived', 'new', 'reviewed'])
     for (const one of held.driveitem!) {
       const file = held.file!.find((each) => each.id === one.id)!
-      expect([file.of, file.type, file.size, prints.get(file.url)?.sha]).toEqual([`row/${one.client}`, one.type, one.size, one.sha])
+      expect([file.of, file.type, file.size, prints.get(file.url!)?.sha]).toEqual([`row/${one.client}`, one.type, one.size, one.sha])
       expect(normalizeDrivePath(one.path)).toBe(one.path); expect(one.path).toMatch(/^[ -~]+$/)
     }
     expect(new Set(held.driveitem!.map((one) => `${one.client} ${one.sha}`)).size).toBe(held.driveitem!.length)

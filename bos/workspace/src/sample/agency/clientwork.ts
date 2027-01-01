@@ -62,36 +62,34 @@ export const clientworkOf = ({ t, at, on, now }: Agency): Held => {
 
 // The example's own files: small pictures, films and papers that lie beside this file. The app fetches one when somebody looks at it, never with its
 // first page.
-/** Where one lies. A server without an address of its own cannot say, and lists it without a preview. */
-const laid = (type: string, size: number, sha: string, where: () => URL) => {
-  try { return { type, size, sha, url: where().href } } catch { return { type, size, sha, url: undefined } }
-}
+// Each address is written out as `new URL(file, import.meta.url).href`: only so does a server's build give the one a browser opens (vite.mjs, `addressed`).
+const laid = (type: string, size: number, sha: string, url: string) => ({ type, size, sha, url })
 /** What each is, its bytes and their SHA-256. */
 export const SAMPLE_BLOBS = {
-  'juno-day.webp': laid('image/webp', 26_288, 'ef0379d31be97436108b5b5eb192523a26103c38a7510cf16a9205cf51eeb601', () => new URL('./drive/juno-day.webp', import.meta.url)),
-  'juno-warm-up.webm': laid('video/webm', 32_546, 'd7dfc2c01ca876c3f8a73edd52c204d5509699d9c65fc51bf400f71201fa289f', () => new URL('./drive/juno-warm-up.webm', import.meta.url)),
-  'juno-guitar.webp': laid('image/webp', 50_726, '1e4186626d7e77e4162f8fc0250bf3975ecd353a1c29ba482d4e07df92afe45f', () => new URL('./drive/juno-guitar.webp', import.meta.url)),
-  'juno-poster.webp': laid('image/webp', 46_010, '5147795a473d544435486dbd25d66fb97bebfb417d5d4d3ea40933d6824afd0d', () => new URL('./drive/juno-poster.webp', import.meta.url)),
-  'juno-portrait.webp': laid('image/webp', 29_430, '9fb329ba563df5b4194fe9ab8f13632a207c07f2072f927c09301c73378f2230', () => new URL('./drive/juno-portrait.webp', import.meta.url)),
-  'juno-full.webp': laid('image/webp', 14_614, '0cf8bee0949cb0c994e5187fd1ab4a9f01fecb70bb92445300092c8b66636c9c', () => new URL('./drive/juno-full.webp', import.meta.url)),
-  'juno-close.webp': laid('image/webp', 34_886, '59e97756d342f8c6e126cf736a0f218bea2a13de427ef7f3eedb8282b5d0026c', () => new URL('./drive/juno-close.webp', import.meta.url)),
-  'juno-brief.pdf': laid('application/pdf', 125_153, '6a662477f59f82018f12a035baec14e15346e3f34ef9188befe8e9131f7634e6', () => new URL('./drive/juno-brief.pdf', import.meta.url)),
-  'juno-agreement.pdf': laid('application/pdf', 44_668, '1edafc8e9ef7f9774c02afaba3d20e8625adecae22ef182b7338258c3c3adb36', () => new URL('./drive/juno-agreement.pdf', import.meta.url)),
-  'vela-trailer.webm': laid('video/webm', 17_721, '7a6add9b130a8e59acf3a1d1e18b915ffb6bfa095fdbbd4176d921d01e48374b', () => new URL('./drive/vela-trailer.webm', import.meta.url)),
-  'vela-portrait.webp': laid('image/webp', 26_870, '5f11b9bebde757e478443ae033d93015aa04aa5e56189d5dc3bf93b50596db2d', () => new URL('./drive/vela-portrait.webp', import.meta.url)),
-  'kit-portrait.webp': laid('image/webp', 13_746, 'd6b7dfb1f879602d9f0d3c3fe25a60af083bdfef695a374509fa9ca5ae51494b', () => new URL('./drive/kit-portrait.webp', import.meta.url)),
-  'kit-lights.webm': laid('video/webm', 20_002, '02ab902cfdf5af6c8e8a1cf54a3382d0ecc43164280722824ad4f56721ba2575', () => new URL('./drive/kit-lights.webm', import.meta.url)),
-  'theo-portrait.webp': laid('image/webp', 30_730, '66416ab02346cf8b0828c794803e4ba3fa57cb2ef375a8f9ab9d454963218701', () => new URL('./drive/theo-portrait.webp', import.meta.url)),
+  'juno-day.webp': laid('image/webp', 26_288, 'ef0379d31be97436108b5b5eb192523a26103c38a7510cf16a9205cf51eeb601', new URL('./drive/juno-day.webp', import.meta.url).href),
+  'juno-warm-up.webm': laid('video/webm', 32_546, 'd7dfc2c01ca876c3f8a73edd52c204d5509699d9c65fc51bf400f71201fa289f', new URL('./drive/juno-warm-up.webm', import.meta.url).href),
+  'juno-guitar.webp': laid('image/webp', 50_726, '1e4186626d7e77e4162f8fc0250bf3975ecd353a1c29ba482d4e07df92afe45f', new URL('./drive/juno-guitar.webp', import.meta.url).href),
+  'juno-poster.webp': laid('image/webp', 46_010, '5147795a473d544435486dbd25d66fb97bebfb417d5d4d3ea40933d6824afd0d', new URL('./drive/juno-poster.webp', import.meta.url).href),
+  'juno-portrait.webp': laid('image/webp', 29_430, '9fb329ba563df5b4194fe9ab8f13632a207c07f2072f927c09301c73378f2230', new URL('./drive/juno-portrait.webp', import.meta.url).href),
+  'juno-full.webp': laid('image/webp', 14_614, '0cf8bee0949cb0c994e5187fd1ab4a9f01fecb70bb92445300092c8b66636c9c', new URL('./drive/juno-full.webp', import.meta.url).href),
+  'juno-close.webp': laid('image/webp', 34_886, '59e97756d342f8c6e126cf736a0f218bea2a13de427ef7f3eedb8282b5d0026c', new URL('./drive/juno-close.webp', import.meta.url).href),
+  'juno-brief.pdf': laid('application/pdf', 125_153, '6a662477f59f82018f12a035baec14e15346e3f34ef9188befe8e9131f7634e6', new URL('./drive/juno-brief.pdf', import.meta.url).href),
+  'juno-agreement.pdf': laid('application/pdf', 44_668, '1edafc8e9ef7f9774c02afaba3d20e8625adecae22ef182b7338258c3c3adb36', new URL('./drive/juno-agreement.pdf', import.meta.url).href),
+  'vela-trailer.webm': laid('video/webm', 17_721, '7a6add9b130a8e59acf3a1d1e18b915ffb6bfa095fdbbd4176d921d01e48374b', new URL('./drive/vela-trailer.webm', import.meta.url).href),
+  'vela-portrait.webp': laid('image/webp', 26_870, '5f11b9bebde757e478443ae033d93015aa04aa5e56189d5dc3bf93b50596db2d', new URL('./drive/vela-portrait.webp', import.meta.url).href),
+  'kit-portrait.webp': laid('image/webp', 13_746, 'd6b7dfb1f879602d9f0d3c3fe25a60af083bdfef695a374509fa9ca5ae51494b', new URL('./drive/kit-portrait.webp', import.meta.url).href),
+  'kit-lights.webm': laid('video/webm', 20_002, '02ab902cfdf5af6c8e8a1cf54a3382d0ecc43164280722824ad4f56721ba2575', new URL('./drive/kit-lights.webm', import.meta.url).href),
+  'theo-portrait.webp': laid('image/webp', 30_730, '66416ab02346cf8b0828c794803e4ba3fa57cb2ef375a8f9ab9d454963218701', new URL('./drive/theo-portrait.webp', import.meta.url).href),
   // The slip of each sale claim: a photo, as the rules ask, with the number the claim names and no word of a language or sum of a currency on it.
-  'slip-box-2041.webp': laid('image/webp', 5_004, 'cb7806e9098ea63505f456c80807430b2eecd58eb2d726b6405fe74dcb377958', () => new URL('./drive/slip-box-2041.webp', import.meta.url)),
-  'slip-stall-188.webp': laid('image/webp', 5_632, '312f9fb8ff7413bad323a8127632b71ccdd30d47f633d6aecb4383bd5bfecfa9', () => new URL('./drive/slip-stall-188.webp', import.meta.url)),
-  'slip-tel-71.webp': laid('image/webp', 4_804, 'a6e27e991ced08da3b3f58a20e916025d1ee6d9e164d0b862fb9779007049b5d', () => new URL('./drive/slip-tel-71.webp', import.meta.url)),
-  'slip-tel-77.webp': laid('image/webp', 4_628, '8c2d974bee8f0d25d5cb58f7cd26c60f64c8263e862fa0fd6d9f58a7bcc787c8', () => new URL('./drive/slip-tel-77.webp', import.meta.url)),
-  'slip-box-2017.webp': laid('image/webp', 5_014, 'e15fde3f9ce39fd270d18b87b62b7d9c2375a502b462748bb0b92452873f6deb', () => new URL('./drive/slip-box-2017.webp', import.meta.url)),
-  'slip-box-1993.webp': laid('image/webp', 5_154, 'a36d9252453d0cd780901cc4a10feb8c07097e340b9ac1d069fb9a8ac6ce6857', () => new URL('./drive/slip-box-1993.webp', import.meta.url)),
-  'slip-web-5520.webp': laid('image/webp', 6_894, 'b2040bfa3ee0288ac1d8345c944e505dfbaaa44937796ff21d86e6465d3280a0', () => new URL('./drive/slip-web-5520.webp', import.meta.url)),
-  'slip-stall-164.webp': laid('image/webp', 5_958, 'e40e4a6b4f4536451fecb47522f705318567396fa1697a6a55ebd33575033643', () => new URL('./drive/slip-stall-164.webp', import.meta.url)),
-  'slip-web-5387.webp': laid('image/webp', 6_168, '7b51ac172b230638b63ae6905267d5724e380f81c24e1f9cc149e6b1ba8e83b3', () => new URL('./drive/slip-web-5387.webp', import.meta.url)),
+  'slip-box-2041.webp': laid('image/webp', 5_004, 'cb7806e9098ea63505f456c80807430b2eecd58eb2d726b6405fe74dcb377958', new URL('./drive/slip-box-2041.webp', import.meta.url).href),
+  'slip-stall-188.webp': laid('image/webp', 5_632, '312f9fb8ff7413bad323a8127632b71ccdd30d47f633d6aecb4383bd5bfecfa9', new URL('./drive/slip-stall-188.webp', import.meta.url).href),
+  'slip-tel-71.webp': laid('image/webp', 4_804, 'a6e27e991ced08da3b3f58a20e916025d1ee6d9e164d0b862fb9779007049b5d', new URL('./drive/slip-tel-71.webp', import.meta.url).href),
+  'slip-tel-77.webp': laid('image/webp', 4_628, '8c2d974bee8f0d25d5cb58f7cd26c60f64c8263e862fa0fd6d9f58a7bcc787c8', new URL('./drive/slip-tel-77.webp', import.meta.url).href),
+  'slip-box-2017.webp': laid('image/webp', 5_014, 'e15fde3f9ce39fd270d18b87b62b7d9c2375a502b462748bb0b92452873f6deb', new URL('./drive/slip-box-2017.webp', import.meta.url).href),
+  'slip-box-1993.webp': laid('image/webp', 5_154, 'a36d9252453d0cd780901cc4a10feb8c07097e340b9ac1d069fb9a8ac6ce6857', new URL('./drive/slip-box-1993.webp', import.meta.url).href),
+  'slip-web-5520.webp': laid('image/webp', 6_894, 'b2040bfa3ee0288ac1d8345c944e505dfbaaa44937796ff21d86e6465d3280a0', new URL('./drive/slip-web-5520.webp', import.meta.url).href),
+  'slip-stall-164.webp': laid('image/webp', 5_958, 'e40e4a6b4f4536451fecb47522f705318567396fa1697a6a55ebd33575033643', new URL('./drive/slip-stall-164.webp', import.meta.url).href),
+  'slip-web-5387.webp': laid('image/webp', 6_168, '7b51ac172b230638b63ae6905267d5724e380f81c24e1f9cc149e6b1ba8e83b3', new URL('./drive/slip-web-5387.webp', import.meta.url).href),
 }
 
 export const claimsOf = ({ t, at, on, now, currency }: Agency): Held => {
