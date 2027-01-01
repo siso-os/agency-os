@@ -3,7 +3,8 @@ import { useEffect, useState } from 'react'
 import type { Lang } from '../base/kind.ts'
 
 /** For the owner, and for the team. */
-export type Duty = readonly [you: string, team: string]
+/** `looks`: what it is for somebody whose job may only look there, where the line for the team says to change something. */
+export type Duty = readonly [you: string, team: string, looks?: string]
 export type Duties = Record<string, Duty>
 export type When = 'morning' | 'day' | 'evening' | 'week' | 'month' | 'need' | 'once'
 /** How often an owner opens it. Whatever is not here is for when it is needed. */

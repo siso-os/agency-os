@@ -53,7 +53,8 @@ describe('what its card says', () => {
   it('is there in both languages for each page: what the owner does, and what the team does', () => {
     for (const all of [dutyEn, dutyVi] as Record<string, readonly string[]>[]) {
       expect(Object.keys(all).sort()).toEqual(ids)
-      for (const [id, two] of Object.entries(all)) { expect(two, id).toHaveLength(2); expect(two[0], id).not.toBe(two[1]); for (const one of two) { expect(one.length, `${id}: ${one}`).toBeGreaterThan(12); expect(one.length, `${id}: ${one}`).toBeLessThanOrEqual(130) } }
+      for (const [id, two] of Object.entries(all)) { expect([2, 3], id).toContain(two.length); // A third, for a job that only looks.
+        expect(two[0], id).not.toBe(two[1]); for (const one of two) { expect(one.length, `${id}: ${one}`).toBeGreaterThan(12); expect(one.length, `${id}: ${one}`).toBeLessThanOrEqual(130) } }
     }
   })
   it('stands long enough to be read when it plays by itself, and never for ages', () => {

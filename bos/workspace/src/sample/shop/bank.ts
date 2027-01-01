@@ -58,6 +58,9 @@ export function banked({ bill, payment, drawer }: Required<Pick<Held, 'bill' | '
     all.sort((a, z) => (a.on < z.on ? -1 : a.on > z.on ? 1 : 0)).forEach((one, n) => { after += one.cents; entry.push({ id: `${id}-${n + 1}`, account: id, statement: `st-${id}`, n, after, by: 'owen', at: read, ...one }) })
     statement.push({ id: `st-${id}`, account: id, name, format: 'csv', from: first, until: last, opens: opens!, closes: { on: last, cents: after }, many: all.length, twice: 0, by: 'owen', at: read })
   }
+  // Goods of another business cost and sell for other sums. The account begins with enough that it never stands below nought.
+  let stood = 0, least = 0; for (const one of [...lines].sort((a, z) => (a.on < z.on ? -1 : 1))) { stood += one.cents; least = Math.min(least, stood) }
+  accounts[0]!.opens = { on: before, cents: Math.max(cents(104_600), cents(24_000) - least) }
   file(accounts[0]!, 'everyday.csv', lines); file(accounts[1]!, 'savings.csv', saved)
   // The bank reports itself here: what happened today is there already, without anybody bringing a file.
   const fed = [...open.slice(4), ...soon].slice(0, 2).map((one, n): Line => ({ on: dayOf(now), cents: worth(one), words: `${one.who.toUpperCase()} ${n ? 'THANK YOU' : one.number}`, who: one.who })), today: Line[] = [...fed.slice(0, 1), { on: dayOf(now), cents: -cents(31.5), words: 'CARD 4417 HARBOUR HARDWARE' }, ...fed.slice(1)], from = Math.max(midnight(now), now - 2.4 * HOUR), n0 = lines.length; let after = statement[0]!.closes!.cents

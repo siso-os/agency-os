@@ -5,6 +5,10 @@ import { useSyncExternalStore } from 'react'
 export interface Round {
   /** It opens with the question whose round it is: the owner's own, or that of one of the team. */
   greet?: boolean
+  /** It is the round of this job, from a link made for whoever has it: it begins there, without the question, and stops there. */
+  job?: string
+  /** The link for one job, where a link may open the app as somebody: only in an example. */
+  link?: (job: string) => string
   /** Which part of it was chosen, for its tick at the end. */
   part?: string
   /** What the example says about itself under the question, as that its numbers are made up. */
@@ -40,6 +44,6 @@ export const beginRound = (how: Round = {}) => put(how)
 export const turnRound = (part: Partial<Round>) => { if (round) put({ ...round, ...part }) }
 export function endRound() {
   const q = address()
-  if (q.has('walk')) { q.delete('walk'); q.delete('before'); const rest = q.toString().replace(/=(?=&|$)/g, ''); history.replaceState(history.state, '', `${location.pathname}${rest ? `?${rest}` : ''}${location.hash}`) }
+  if (q.has('walk')) { for (const one of ['walk', 'before', 'job']) q.delete(one); const rest = q.toString().replace(/=(?=&|$)/g, ''); history.replaceState(history.state, '', `${location.pathname}${rest ? `?${rest}` : ''}${location.hash}`) }
   put(null)
 }
