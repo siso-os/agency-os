@@ -23,7 +23,8 @@ export interface Link { id: string; label: Said; href: string; group?: 'about' |
  *  picture of the room already, and only a sign points at it. `cut`: which part of its photo it fills (left, top, width, height, in hundredths), and
  *  `shape`: how wide that photo is for its height, when it is not a square. */
 export interface Stand { row: string; wide?: number; cut?: [number, number, number, number]; shape?: number
-  /** A picture of the thing alone, on nothing: it stands in the room as it is, and `shape` is that picture's own. */ alone?: string }
+  /** A picture of the thing alone, on nothing: it stands in the room as it is, and `shape` is that picture's own. */ alone?: string
+  /** A lamp: where its shade is in the picture alone, in hundredths: its middle from the left, its middle from the top, and how wide it is. In an evening room it is lit. */ light?: [number, number, number] }
 /** A place in the room, and what could stand there. `x`: its middle, `y`: its foot above the lower edge, both in hundredths of the picture. What
  *  `hangs` comes from the ceiling. What is written first stands furthest back. */
 export interface Spot { id: string; name: Said; x: number; /** Its middle on a phone, where things stand bigger. */ xSmall?: number; y?: number; hangs?: boolean; /** On the wall: it casts no shadow on the floor. */ wall?: boolean; /** It shines when the lights are on. */ glows?: boolean; /** It gives a little steam when it is put down. */ steams?: boolean; things: Stand[] }
@@ -32,6 +33,10 @@ export interface SceneGame { spots?: string[]; title?: Said }
 /** A room whose things can be bought. Without a `picture` its wall and floor are drawn in the colours of the house. `across`: how many
  *  centimetres of wall one sees. `sets`: what stands where, ready made; the first one stands there when somebody comes in. */
 export interface Scene { id: string; title: Said; picture?: string; /** Optional evening photo for the light switch; without it the day photo dims. */ pictureEvening?: string; /** The same room at night. With it the day goes by as the room fills: a full one stands in the evening light. */ pictureNight?: string; /** What stands here stands on a worktop: it shows a little in the stone. */ worktop?: true; across: number; /** And on a phone. */ acrossSmall?: number; spots: Spot[]; sets?: { id: string; name: Said; with: Record<string, string> }[]; game?: SceneGame; off?: boolean }
+/** What stands at the head of a category, side by side, each as large as it is beside the others. A place holds everything that could stand there, and the
+ *  first of it that can be bought does. Without a `picture` the kit's own room for a category of that name lies behind it. `shape`: how wide the picture is for
+ *  its height, `stand`: how far up it things stand, in hundredths. */
+export interface Lineup { picture?: string; shape?: number; stand?: number; /** A worktop or a table: things show a little in it. */ worktop?: true; /** They lie on the floor. */ lies?: true; /** It is evening there, and what gives light is on. */ evening?: true; places: Stand[][] }
 export const CARDS = ['framed', 'gallery', 'editorial', 'row'] as const
 export type CardLook = (typeof CARDS)[number]
 /** What its first page is made of, from top to bottom. */
@@ -78,6 +83,7 @@ export interface Shopfront {
   /** Photo panels on the first page, shown only when the house adds them. */ panels?: Panel[]; art?: Art
   /** What a shelf is called in the shop's other languages, by its id (`table.option`). In the first one it is called what the list of goods calls it. */ shelfNames?: Record<string, Said>
   /** Optional house photo behind a shelf's name, keyed by group id or slug. */ stagePictures?: Record<string, string | Stage>
+  /** The room at the head of a category and what stands in it, by group id or slug. Left out: what stands in a room of the first page already. */ lineups?: Record<string, Lineup>
   /** One maker's own front instead of the big one: its first page and the page of each thing (`brand/`). */
   brand?: { on: boolean; front: Front }
 }

@@ -211,6 +211,8 @@ export interface House {
   logo?: Logo; letters?: Letters; frame?: Frame; icons?: Icons; corners?: Corners; spacing?: Spacing; sheet?: SheetOf; glow?: Glow; side?: Side; faces?: Faces; /** A business's other colour (`#f2b705`). */ second?: string; /** The logos of the makers whose goods it sells, by their name in small letters: where the picture lies, and how many times as wide as it is high (`base/make.tsx`). */ makes?: Record<string, { url: string; wide: number }>
   /** Who looks after how this looks, when that is not the business itself: nobody here changes it then (`own/style.json`). */ keeps?: string; /** The style file it has taken in already. */ styled?: string; iconsMove?: boolean; sounds?: boolean
   /** Nobody here speaks to the app: an owner switched that off (`ask/voice.tsx`). */ hears?: false
+  /** Opt-in: allow sending recorded personal voice notes to the shop's configured AI key when local speech reading is unavailable. Off by default. */
+  knowledgeAiSpeech?: boolean
   /** Which icon of it was drawn last, for a phone's home screen (`server/app.ts`). The server writes it. */
   icon?: string
   /** The account our customers pay into, as it stands on an invoice; `cash`: this house is paid by hand only. Without one no invoice goes out. */

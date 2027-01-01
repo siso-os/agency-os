@@ -2,8 +2,8 @@
   "id": "buying-papers",
   "name": "Buying papers",
   "what": "Reading supplier invoices and matching lines to purchases.",
-  "door": ["door.ts", "paper-one.tsx", "paper-say.ts", "papers-list.tsx"],
-  "needs": ["base", "buying", "fields", "files", "parts/art", "parts/desk", "parts/money", "parts/ui", "roles", "sheets-in", "supply"],
+  "door": ["door.ts", "local-ocr.ts", "paper-one.tsx", "paper-say.ts", "papers-list.tsx"],
+  "needs": ["base", "buying", "fields", "files", "parts/art", "parts/desk", "parts/money", "parts/ui", "roles", "sheets-in", "supply", "translate"],
   "versions": [
     {"n":1,"on":"2026-12-25","what":"Reading supplier invoices and matching lines to purchases.","seal":"684622e7291a51f3"}
   ]

@@ -50,4 +50,5 @@ export const NAMES: Record<string, [name: Two, line: Two]> = {
   hiring: [['People who applied', 'Hồ sơ ứng tuyển'], ['Sends what was written to somebody who applied, and deletes papers when their time here is over', 'Gửi thư cho người ứng tuyển, và xoá hồ sơ khi hết hạn lưu']],
   desk: [['Agents on the shift desk', 'Trợ lý trực bàn trả lời'], ['Asks an agent to answer whoever waits on an account it has now', 'Nhờ trợ lý trả lời khách đang chờ ở tài khoản nó đang trực']],
   atwork: [['Agents at work', 'Trợ lý tự làm việc'], ['Runs waiting jobs for agents set to work here by themselves', 'Tự chạy các việc đang chờ của trợ lý làm việc tại đây']],
+  'know-read': [['Knowledge reading', 'Đọc ghi chú nhanh'], ['Reads words from photos, voice notes, links, and files saved to Knowledge', 'Đọc chữ từ ảnh, ghi âm, liên kết và tệp đã lưu trong Kiến thức']],
 }

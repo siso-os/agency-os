@@ -1,11 +1,11 @@
 // origin: siso build. Chooses neutral room, category stage, and promise banner photographs from the shop's own English or Vietnamese words.
 // A house's own picture always wins. Nothing here invents copy or promises.
 import { fold } from '../../base/fold.ts'
-import { SHOP_BANNERS, SHOP_ROOMS, SHOP_STAGES, type ResponsivePic, type ShopBannerKind, type ShopRoomKind, type ShopRoomPics, type ShopStageKind } from '@siso-blocks/bos/pictures/shop'
+import { SHOP_BANNERS, SHOP_ROOMS, SHOP_STAGES, SHOP_WIDE, type ResponsivePic, type ShopBannerKind, type ShopRoomKind, type ShopRoomPics, type ShopStageKind } from '@siso-blocks/bos/pictures/shop'
 import { own, type Lang } from './now.ts'
 import type { PromiseCard } from './shell.ts'
 import type { Group } from '../goods.ts'
-import type { Scene, Shopfront, Stage } from '../settings.ts'
+import type { Lineup, Scene, Shopfront, Stage } from '../settings.ts'
 
 /** Check whether any English or Vietnamese word/phrase appears as whole words in `text`.
  * When `text` carries Vietnamese diacritics, compare NFC-lowercased letters so "Kế toán" never matches "kệ".
@@ -72,6 +72,15 @@ export function stagePicFor(name: string, ownPicture?: string | Stage | null): S
 }
 /** The stage of one shelf: the one the house keeps for it, for the shelf it lies on, or the one its name asks for. */
 export const stageOf = (group: Pick<Group, 'id' | 'slug' | 'name'>, over?: Pick<Group, 'id' | 'slug'>, own: Shopfront['stagePictures'] = {}): StagePic => stagePicFor(group.name, own[group.id] ?? own[group.slug] ?? (over && (own[over.id] ?? own[over.slug])))
+
+/** The wide room behind what stands at the head of a category: the house's own for it, the room of the first page its things stand in, or the kit's. */
+export interface WideRoom { src: string; srcSet?: string; /** How wide it is for its height. */ shape: number; /** How far up it things stand, in parts of one. */ foot: number; own: boolean; worktop: boolean; evening: boolean; lies: boolean }
+export function wideRoomFor(name: string, said?: Lineup, scene?: Scene): WideRoom {
+  if (said?.picture) return { src: said.picture, shape: said.shape ?? 16 / 9, foot: (said.stand ?? 14) / 100, own: true, worktop: !!said.worktop, evening: !!said.evening, lies: !!said.lies }
+  if (scene?.picture) return { src: scene.picture, shape: 1.5, foot: scene.worktop ? 0.2 : 0.12, own: true, worktop: !!scene.worktop, evening: false, lies: false }
+  const kind = stageKindFor(name), { src, srcSet, width, height, stand = 12 } = SHOP_WIDE[kind]
+  return { src, srcSet, shape: width / height, foot: stand / 100, own: false, worktop: kind === 'kitchen' || kind === 'table' || kind === 'light', evening: kind === 'light', lies: !!said?.lies }
+}
 
 export type WhyBannerItem = {
   id: string

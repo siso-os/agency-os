@@ -21,6 +21,7 @@ import { PriceSection } from "./sections/price.tsx";
 import { scenesOf } from "../home/home-data.ts";
 import { InRoom } from "../home/room.tsx";
 import { roomPicsFor } from "../../lib/scenery.ts";
+import { roomsOfLineups } from "../../lineup.ts";
 import { stagedIn } from "../../room.ts";
 import { Related } from "./sections/related.tsx";
 import { Specs } from "./sections/specs.tsx";
@@ -34,7 +35,7 @@ import { t } from "../../lib/i18n.ts";
 export function ProductPage({ view }: { view: ProductView }) {
   const { lang, product: p, firstBuy: chosen } = view, many = p.variants.length > 1, order = galleryOrder(p.photos.length, many ? chosenVariant(view, chosen)?.photoAt ?? -1 : -1);
   // What belongs in a room with a photo opens there, large: the photo fills the page behind it, and the rest of the page lies on top.
-  const found = stagedIn(scenesOf(), p), pics = found && roomPicsFor(found.scene), staged = found && pics ? { ...found, pics } : null;
+  const found = stagedIn([...scenesOf(), ...roomsOfLineups(shop().set.lineups)], p), pics = found && roomPicsFor(found.scene), staged = found && pics ? { ...found, pics } : null;
   return (
     <div data-staged={staged ? "" : undefined}>
       <Breadcrumbs lang={lang} crumbs={view.crumbs} />

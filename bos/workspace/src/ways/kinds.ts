@@ -6,7 +6,7 @@ export interface Amend { id: string; doc: string; title: string; body: unknown[]
 
 export const ways = defineModuleKinds({
   id: 'ways',
-  page: { group: 'team', after: 'daily' },
+  page: { group: 'team', after: 'daily', aside: true },
   asks: true,
   kinds: {
     amend: kind<Amend>(null),

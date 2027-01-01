@@ -1,0 +1,21 @@
+@layer app {
+  .ws-cap-dialog { display: grid; gap: 12px; width: min(94vw, 440px); max-width: 100%; padding: 16px; border-radius: var(--sys-radius-sheet); background: var(--sys-surface); color: var(--sys-ink); }
+  .ws-cap-head { display: flex; align-items: center; gap: 8px; }
+  .ws-cap-head h2 { margin: 0; font-size: var(--sys-text-lg); font-weight: var(--sys-weight-display); }
+  .ws-cap-lock { display: inline-flex; align-items: center; gap: 4px; margin-inline-start: auto; padding: 4px 9px; border-radius: 99px; background: var(--sys-surface-sunken); color: var(--sys-ink-muted); font-size: var(--sys-text-xs); font-weight: var(--sys-weight-strong); white-space: nowrap; }
+  .ws-cap-close { display: grid; place-items: center; inline-size: 40px; block-size: 40px; border: 0; border-radius: var(--sys-radius-control); background: none; color: var(--sys-ink-muted); cursor: pointer; }
+  .ws-cap-close:hover { background: var(--sys-surface-hover); color: var(--sys-ink); }
+  .ws-cap-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+  .ws-cap-tabs button { display: grid; justify-items: center; gap: 4px; min-block-size: 54px; padding: 8px 4px; border: 1px solid var(--sys-line); border-radius: var(--sys-radius-field); background: var(--sys-surface-sunken); color: var(--sys-ink-muted); font-size: var(--sys-text-xs); font-weight: var(--sys-weight-strong); cursor: pointer; }
+  .ws-cap-tabs button[aria-pressed='true'] { background: var(--sys-action-tint); border-color: var(--sys-action); color: var(--sys-action-ink); }
+  .ws-cap-dialog textarea,
+  .ws-cap-dialog input[type='url'] { width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid var(--sys-line); border-radius: var(--sys-radius-field); background: var(--sys-canvas); color: var(--sys-ink); font: var(--sys-weight-body) 16px/1.45 var(--sys-font-body); outline: none; }
+  .ws-cap-dialog textarea:focus-visible,
+  .ws-cap-dialog input[type='url']:focus-visible { border-color: var(--sys-focus); box-shadow: 0 0 0 2px var(--sys-focus); }
+  .ws-cap-zone { display: grid; justify-items: center; gap: 10px; padding: 20px 12px; border-radius: var(--sys-radius-field); background: var(--sys-surface-sunken); text-align: center; }
+  .ws-cap-zone small { color: var(--sys-ink-muted); font-size: var(--sys-text-xs); line-height: 1.4; max-width: 320px; }
+  .ws-cap-error { margin: 0; color: var(--sys-danger-ink, var(--sys-warn-ink)); font-size: var(--sys-text-sm); }
+  .ws-cap-status { margin: 0; color: var(--sys-ink-muted); font-size: var(--sys-text-xs); }
+  .ws-cap-foot { display: flex; justify-content: flex-end; gap: 8px; }
+  .ws-cap-foot button, .ws-cap-zone button { min-block-size: 44px; }
+}

@@ -1,17 +1,10 @@
-// A draft owns one id for its entire life, including a refused first write.
+// A private quick-note draft owns one id for its entire life, including a refused first write.
 import type { Box } from '../base/box.ts'
 import { newId } from '../base/model.ts'
-import { makeDoc } from '../docs/pages.ts'
-import type { Block } from '../docs/write.ts'
+import { paper } from './capture-core.ts'
+import { makeDoc } from './pages.ts'
 
-export function paper(text: string) {
-  const [first = '', ...lines] = text.split(/\r?\n/)
-  const title = Array.from(first).slice(0, 120).join('')
-  if (first.length > title.length) lines.unshift(first.slice(title.length))
-  const body: Block[] = lines.map(line => ({ id: newId(), type: 'paragraph',
-    content: line ? [{ type: 'text', text: line, styles: {} }] : [] }))
-  return { title, body }
-}
+export { paper }
 
 export function draft(box: Box) {
   const id = newId(), owner = box.me
@@ -28,14 +21,12 @@ export function draft(box: Box) {
       if (doc && sent === text && expected && doc.title === expected.title && doc.body === expected.body) return
       const next = paper(text)
       if (doc) box.patch('doc', id, { ...next, at: Date.now() })
-      else makeDoc(box, { id, only: [owner], ...next })
+      else makeDoc(box, { id, only: [owner], icon: 'FileText:action', capture: { kind: 'type', status: 'done' }, ...next })
       if (!text.trim() && sent?.trim()) cleared = sent
       if (text.trim()) cleared = undefined
       expected = next
       sent = text
     },
-    // Box groups rapid typing for one second. Clearing just after creation
-    // needs its own undo so it cannot undo the original creation as well.
     get canRestore() { return cleared !== undefined },
     restore() {
       if (cleared === undefined || sent === undefined || box.me !== owner || box.still || !this.matches(sent)) return

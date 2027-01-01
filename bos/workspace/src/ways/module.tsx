@@ -7,9 +7,10 @@ import type { Module } from '../modules.tsx'
 
 export const ways = (lang: Lang, t: (en: string, vi: string) => string): Module => ({
   id: 'ways',
-  label: t('How we do it', 'Cách làm việc'),
-  short: t('Guides', 'Cách làm'),
+  label: t('Handbook', 'Sổ tay'),
+  short: t('Handbook', 'Sổ tay'),
   icon: <BookOpenText />,
+  aside: true,
   page: late(() => import('./page.tsx')),
   deep: ([what, id]) => Number(!!what && !!id),
   bleed: true,

@@ -719,7 +719,7 @@ ul[data-gallery] > li:first-child > a > * { view-transition-name: thing; } ::vie
 .st-thing[data-how="hangs"] { --tall: 66cqh; top: 16%; bottom: auto; } .st-thing[data-how="wall"] { --tall: 56cqh; --under: 33%; } .st-thing[data-how="lies"] { --under: 6%; }
 .st-thing[data-how="hangs"]::before { content: ""; position: absolute; bottom: 99%; left: calc(50% - 1px); width: 2px; height: 50vh; background: color-mix(in oklab, var(--sys-ink) 70%, transparent); }
 .st-thing:is([data-how="worktop"], [data-how="floor"])::before { content: ""; position: absolute; right: 1%; bottom: -2.5%; left: 1%; height: 9%; background: radial-gradient(closest-side, color-mix(in oklab, var(--sys-ink) 62%, transparent), transparent); }
-.st-thing[data-how="worktop"]::after { content: ""; position: absolute; top: 99.4%; right: 0; left: 0; height: 16%; background: var(--alone) 50% 100% / 100% auto no-repeat; opacity: 0.26; transform: scaleY(-1); mask-image: linear-gradient(to top, black, transparent 85%); }
+.st-thing[data-how="worktop"]::after, .hd[data-worktop] .hd-thing::after { content: ""; position: absolute; top: 99.4%; right: 0; left: 0; height: 16%; background: var(--alone) 50% 100% / 100% auto no-repeat; opacity: 0.26; transform: scaleY(-1); mask-image: linear-gradient(to top, black, transparent 85%); }
 @media (max-width: 899px) { [data-staged] [data-section="in-room"] { order: 1; } }
 @media (min-width: 900px) {
   [data-staged] { --high: clamp(540px, calc(100svh - 168px), 62vw); }
@@ -730,6 +730,38 @@ ul[data-gallery] > li:first-child > a > * { view-transition-name: thing; } ::vie
   [data-staged] ul[data-gallery] > li > a:not(:has(.st-thing)) { height: calc(100% - 88px); }
   [data-staged] [data-thumbs] { position: absolute; z-index: 2; top: calc(var(--high) - 92px); } [data-staged] [data-section="gallery"] > .relative > p { bottom: 20px; }
 }
+/* The head of a category: a room from edge to edge, and in it the category's own things side by side. One measure, `--cm`, is how large a centimetre is drawn:
+   the largest at which all of them fit, so a kettle beside an oven is as small as it is in the kitchen. `--foot`: how far up the photo things stand. */
+.hd { --line: 46px; position: relative; isolation: isolate; display: flex; flex-direction: column; height: 292px; overflow: hidden; }
+.hd-ground { position: absolute; z-index: -1; inset: 0; overflow: hidden; container-type: size; background: var(--shop-deep); }
+.hd-ground > img { --iw: max(100cqw, calc(122cqh * var(--ratio))); position: absolute; bottom: min(0px, calc(var(--line) - var(--foot) * var(--iw) / var(--ratio))); left: 50%; width: var(--iw); max-width: none; height: calc(var(--iw) / var(--ratio)); transform: translateX(-50%); object-fit: cover; }
+.hd-shade { position: absolute; inset: 0; background: linear-gradient(180deg, color-mix(in oklab, var(--shop-deep) 86%, transparent) 0%, color-mix(in oklab, var(--shop-deep) 62%, transparent) 30%, transparent 58%); }
+.hd [data-crumbs] :is(ol, a) { color: var(--shop-cream); } .hd [data-crumbs] li::before { color: color-mix(in oklab, var(--shop-cream) 60%, transparent); }
+.hd-in { position: relative; display: flex; flex: 1; flex-direction: column; min-height: 0; } .hd-words { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--shop-cream); }
+.hd-name { font-size: var(--text-2xl); line-height: 1.1; text-wrap: balance; } .hd-makes { display: none; }
+.hd-row { flex: 1; min-height: 0; margin: 8px 0 var(--line); container-type: size; }
+.hd-row > ul { --cm: min(calc(100cqh / var(--tall-few)), calc(100cqw / var(--side-few))); display: flex; align-items: flex-end; justify-content: space-evenly; height: 100%; margin: 0; padding: 0; list-style: none; }
+.hd-place { position: relative; flex: none; } .hd-place:nth-child(even) { translate: 0 8px; } .hd-place:nth-child(n + 4) { display: none; }
+.hd-thing { position: relative; display: block; width: calc(var(--w) * var(--cm)); aspect-ratio: var(--shape); transition: translate 320ms var(--ease-snap); }
+.hd-thing > img { position: relative; display: block; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
+.hd-thing::before { content: ""; position: absolute; right: -2%; bottom: -3%; left: -2%; height: max(8px, 9%); background: radial-gradient(closest-side, color-mix(in oklab, var(--sys-ink) 58%, transparent), transparent); }
+.hd[data-lies] .hd-thing::before { content: none; } .hd[data-lies] .hd-place:nth-child(even) { translate: 0 calc(var(--w) * var(--cm) / var(--shape) * -0.6); } .hd[data-lies] .hd-place + .hd-place { margin-left: calc(var(--w) * var(--cm) * -0.26); } .hd[data-lies] .hd-row > ul { justify-content: center; }
+/* A lamp that is lit (`ui/lamp-light.tsx`): light on the wall behind each, and the shade itself warm from inside. */
+.lamp-wash { --warm: moccasin; position: absolute; top: var(--shade-y); left: var(--shade-x); width: calc(var(--shade-w) * 3.2); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(closest-side, color-mix(in oklab, var(--warm) 34%, transparent), color-mix(in oklab, var(--warm) 12%, transparent) 40%, transparent); pointer-events: none; }
+@media (max-width: 899px) { .st-thing .lamp-wash { width: calc(var(--shade-w) * 1.9); } }
+.lamp-shine { position: absolute; inset: 0; background: radial-gradient(calc(var(--shade-w) * 0.66) calc(var(--shade-w) * 0.66 * var(--shape)) at var(--shade-x) var(--shade-y), cornsilk, moccasin 62%, transparent); mask: var(--alone) 50% 100% / 100% 100% no-repeat; mix-blend-mode: multiply; pointer-events: none; }
+.hd-tag { position: absolute; top: calc(100% + 9px); left: 50%; transform: translateX(-50%); white-space: nowrap; pointer-events: none; } .hd-place:nth-child(even) .hd-tag { top: calc(100% + 1px); }
+@media (hover: hover) { .hd-thing:hover { translate: 0 -6px; } }
+@media (min-width: 640px) { .hd-row > ul { --cm: min(calc(100cqh / var(--tall)), calc(100cqw / var(--side))); } .hd-place:nth-child(n + 4) { display: block; } }
+@media (min-width: 1024px) {
+  .hd { --line: 62px; height: clamp(380px, 46svh, 520px); }
+  .hd-shade { background: linear-gradient(90deg, color-mix(in oklab, var(--shop-deep) 90%, transparent) 0%, color-mix(in oklab, var(--shop-deep) 72%, transparent) 22%, transparent 52%); }
+  .hd [data-crumbs] { padding-top: 8px; } .hd-words { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 0; width: 340px; padding-top: 12px; }
+  .hd-name { font-size: calc(var(--text-2xl) * 2 + 0.3vw); line-height: 1.02; } .hd-makes { display: block; margin-top: 16px; }
+  .hd-row { position: absolute; inset: -28px var(--pad) var(--line) calc(var(--pad) + 372px); margin: 0; }
+}
+@media (prefers-reduced-motion: no-preference) { .hd-place { animation: hd-come 520ms var(--ease-snap) backwards; } .hd-place:nth-child(2) { animation-delay: 60ms; } .hd-place:nth-child(3) { animation-delay: 120ms; } .hd-place:nth-child(4) { animation-delay: 180ms; } .hd-place:nth-child(5) { animation-delay: 240ms; } .hd-place:nth-child(6) { animation-delay: 300ms; } }
+@keyframes hd-come { from { opacity: 0; transform: translateY(14px); } }
 /* In the whole window the game is a card at the right, and the room has the rest. */
 .rm-lit[data-whole]:has(> .rm[data-play]) { --foot: 0px; } .rm-lit[data-whole] > .rm[data-play] > :is(.rm-line, .rm-tray, .rm-foot) { display: none; }
 .rm-lit[data-whole] > .rm[data-play] .rm-spots { --shelf: min(100vw - 380px, 1.8 * 100dvh); left: calc((var(--wide) - 100vw) / 2); }

@@ -66,7 +66,7 @@ export default {
   ways: ['Short guides on how things are done here. Press one to read it.', '“Changes to look at” is what a colleague wants to change in a guide.', '“Add a guide” (the + at the top) writes a new one.'],
   wins: ['“Say thanks” sends a card to a colleague and puts it on the wall.', '“Glad with them” joins in with what somebody else wrote.', '“The road” shows what the team is on its way to.'],
   tables: ['Each table is a list you keep. Press one to open it.', '“New table” (the + at the top) begins one. “Bring in a sheet” takes one from Excel.', 'The same rows can also stand as a board, a calendar or a timeline.'],
-  docs: ['“New page” (the + at the top) begins a page. Just start writing.', '“Kept by me” are the pages you look after.', 'Write @ and a name in a comment, and that person is told.'],
+  docs: ['“New page” (the + at the top) begins a page. Just start writing.', '“Only me” keeps private notes, and “Handbook” holds the team’s guides.', 'Write @ and a name in a comment, and that person is told.'],
   files: ['Press a folder to see what is in it. On a computer you can drop a file anywhere on the page.', '“New folder” makes one more.', '“Missing pictures & shelves” shows what still has no picture. “Consents & releases” shows who said yes to theirs.'],
   numbers: ['Each name at the top is a board of charts. Press one to change boards.', 'Press a chart to see what it is made of. Above the charts you choose the days and the people.', '“Add a card” (the + at the top) puts one more number on the board.'],
   boards: ['Begin with “Empty board” or with one of the ready ones.', 'Draw, write and put notes anywhere on it.', 'Press the star on a board to find it again quickly.'],

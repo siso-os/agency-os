@@ -11,7 +11,7 @@ import { t } from "./lib/i18n.ts";
 import { href, own, shop, shopName, type Lang } from "./lib/now.ts";
 import { matchBrands, matchShelves, search, readAsk } from "./list.ts";
 import { crumbsLd, ldTag, leafLd, lineOf, listLd, productLd, siteLd, storeLd } from "./lib/seo.ts";
-import { stageOf } from "./lib/scenery.ts";
+import { stageOf, wideRoomFor } from "./lib/scenery.ts";
 import { srcOf } from "./lib/images.ts";
 import { BrandTile } from "./ui/shell/brand-tile.tsx";
 import { oldPath } from "./move.ts";
@@ -23,11 +23,14 @@ import { OrderPage } from "./ui/order/order-page.tsx";
 import { brandSheet, frontOf, shopOf } from "../shop-brand/page.tsx";
 import { CountHere, Framed, modeOf, worn } from "../shop-brand/wear.tsx";
 import { CategoryHead } from "./ui/category/category-head.tsx";
+import { ChooseByPanel } from "./ui/category/choose-by-panel.tsx";
+import { RoomHead } from "./ui/category/room-head.tsx";
+import { linedUp } from "./lineup.ts";
 import { CategoryGrid } from "./ui/category/category-page.tsx";
 import { CategoryTools } from "./ui/category/filter-panel.tsx";
 import { chooseBy, listView } from "./ui/category/list-data.ts";
 import { HomePage, OneRoom } from "./ui/home/home-page.tsx";
-import { heroOf, partsOf } from "./ui/home/home-data.ts";
+import { heroOf, partsOf, scenesOf } from "./ui/home/home-data.ts";
 import { Footer } from "./ui/footer/footer.tsx";
 import { productView } from "./ui/product-page/product-data.ts";
 import { ProductPage } from "./ui/product-page/product-page.tsx";
@@ -106,7 +109,15 @@ function sheetOf(lang: Lang, parts: string[], q: URLSearchParams, at: string): S
       const crumbs = [{ name: t(lang, "home"), href: href(lang) }, ...(over ? [{ name: over.name, href: groupHref(lang, over) }] : []), { name: title, href: here }];
       const brands = view.brands.slice(0, 5).map((one) => one.label).join(", ");
       return { status: 200, title, about: [`${title}: ${t(lang, "items", { n: all.length })}`, brands].filter(Boolean).join(". "), path: here, current: over?.id ?? group?.id ?? null, at: "menu", cover: photoOf(all) ?? undefined, ld: [crumbsLd(at, crumbs), listLd(at, lang, title, here, all)],
-        main: (shell) => <><Breadcrumbs lang={lang} crumbs={crumbs.map((one, i) => (i === crumbs.length - 1 ? { ...one, href: "" } : one))} /><CategoryHead view={view} all={all} title={title} own={!!group} choose={chooseBy(lang, group)} shell={shell} stage={stageOf(group ?? { id: "", slug: "", name: title }, over, shop().set.stagePictures)} />{all.length > 1 ? <CategoryTools view={view}><CategoryGrid view={view} card={shell.card} /></CategoryTools> : <CategoryGrid view={view} card={shell.card} />}</> };
+        main: (shell) => {
+          const trail = <Breadcrumbs lang={lang} crumbs={crumbs.map((one, i) => (i === crumbs.length - 1 ? { ...one, href: "" } : one))} />, set = shop().set, choose = chooseBy(lang, group);
+          const said = group && (set.lineups?.[group.id] ?? set.lineups?.[group.slug] ?? (over && (set.lineups?.[over.id] ?? set.lineups?.[over.slug]))), lined = group ? linedUp(goods, group, said, scenesOf()) : null;
+          return <>
+            {lined ? <><RoomHead view={view} all={all} title={title} own lined={lined} room={wideRoomFor(title, said, lined.scene)} crumbs={trail} />{choose && <div className="wrap"><ChooseByPanel lang={lang} choose={choose} /></div>}</>
+              : <>{trail}<CategoryHead view={view} all={all} title={title} own={!!group} choose={choose} shell={shell} stage={stageOf(group ?? { id: "", slug: "", name: title }, over, set.stagePictures)} /></>}
+            {all.length > 1 ? <CategoryTools view={view}><CategoryGrid view={view} card={shell.card} /></CategoryTools> : <CategoryGrid view={view} card={shell.card} />}
+          </>;
+        } };
     }
   }
   if (what === "brands" && parts.length === 1) {

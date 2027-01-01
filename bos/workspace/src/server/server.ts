@@ -18,6 +18,7 @@ import { turns } from './turns.ts'
 import { widePage, type Part } from './wide-page.ts'
 import { Box } from '../base/box.ts'
 import { fold } from '../base/fold.ts'
+import { textOf } from '../docs/write.ts'
 import type { RefusedSale } from '../order-rules/selling.ts'
 import { isOwner, needsStep } from '../base/line.ts'
 import { observed, priceClock } from '../prices/observe.ts'
@@ -734,6 +735,7 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
         return some ? (some.length && !signal?.aborted ? inTurn(async () => { const n = markWay(box, now, some); await box.settled(); return n }) : 0) : step('way', () => markWay(box))(signal)
       }], ['back', async () => { const n = step('back', () => markTurns(box))(); await n; return (await send.talk({ by: '', alone: true, answers: false })) === 'go' ? step('back-2', () => sayBack(box, Date.now(), pageIn(box, address)))() : n }], ['visits', step('visits', () => passOn(box).length)], ['remind', async () => ((await send.talk({ by: '', alone: true, answers: false })) === 'go' ? step('remind', () => tellDue(box, Date.now(), outLink))() : 0)], ['ask', step('ask', () => askDue(box, Date.now(), outLink))], ['paper', papers], ['morning', morning], ['shop-jobs', shopJobs], ['reports', reportJob], ['stays', async () => { await inTurn(() => logins.sweep()); await inTurn(() => sweepOutsideCloseouts(box)); return step('stays', () => { forgetAsks(box); return leaveDue(box) + lookNew(box) })() }], ['budgets', step('budgets', () => { watchBudgets(box); return tellSpent(box) })], ['books', step('books', () => writeBooks(box, ownerOf(box)?.id ?? '', Date.now()))], ['held', step('held', () => freeQuiet(box) + stepBacks(box))], ['desk', step('desk', () => wake(box).length)], ['phones', () => { phones?.look(); chats?.look() }]] as const).map(([id, run]) => ({ id, every: OFTEN_ENOUGH, most: SOON, run })),
       { id: 'customer-tiers', every: OFTEN_ENOUGH, most: SOON, run: step('customer-tiers', () => reviewTiers(box)) },
+      { id: 'know-read', every: OFTEN_ENOUGH, most: LONG, run: async () => (await import('../docs/capture-server.ts')).runPendingCaptures({ box, keep, vault, inTurn }) },
       { id: 'watch', every: OFTEN_ENOUGH, most: SOON, run: () => watch.round() },
       ...(hands ? [{ id: 'atwork', every: OFTEN_ENOUGH, most: LONG, run: (signal: AbortSignal) => atwork?.look(signal) ?? 0 }] : []),
       // It begins the steps and does not wait for them: one that takes long holds up no other.
@@ -882,6 +884,12 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
       if (of !== 'turn' || had || !next) continue
       const turn = next as Kinds['turn'], thread = box.one('thread', turn.thread)
       if (turn.way === 'in' && thread?.wire === 'pretend') void replies(turn, address?.replace(/\/$/, '') ?? '')
+    }
+    for (const { of, whole: next } of done) {
+      if (of === 'doc' && next && !(next as Kinds['doc']).bin && (next as Kinds['doc']).capture?.status === 'pending') {
+        void jobs.now('know-read').catch(() => {})
+        break
+      }
     }
   }
   /** Whoever is not here any more comes in no way, whoever wrote it down: somebody, or the clock on their last day. */
@@ -1976,8 +1984,12 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
           if (n >= PER) break
           if (raw.bin) continue
           const one = safe('doc', raw)
-          if (!one || !fits(one.title)) continue
-          hits.push({ id: one.id, kind: 'doc', title: one.title, href: `#/docs/${one.id}`, group: say('Docs', 'Tài liệu') })
+          if (!one) continue
+          const bodyWords = textOf(one.body)
+          const extra = [one.capture?.fileName, one.capture?.sourceUrl, one.capture?.extracted].filter(Boolean).join(' ')
+          if (!fits(`${one.title} ${bodyWords} ${extra}`)) continue
+          const snippet = (one.capture?.extracted || bodyWords || one.capture?.fileName || one.capture?.sourceUrl || '').replace(/\s+/g, ' ').trim().slice(0, 100)
+          hits.push({ id: one.id, kind: 'doc', title: one.title, line: snippet || undefined, href: `#/docs/${one.id}`, group: say('Knowledge', 'Kiến thức') })
           n++
         }
       }
@@ -2115,6 +2127,9 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
       const bytes = await bodyOf(request, MOST_FILE); stands.get(request)!(true)
       const type = (request.headers.get('content-type') ?? '').split(';')[0]!.trim().toLowerCase()
       if (!bytes) throw new No(413, say('That file is over 25 MB. Put it somewhere else and link to it.', 'Tệp lớn hơn 25 MB. Hãy để nơi khác và dán liên kết.'))
+      const { imagePixels, MAX_IMAGE_PIXELS } = await import('../buying-papers/local-ocr.ts')
+      const dims = imagePixels(bytes)
+      if (dims && (dims.pixels === 0 || dims.pixels > MAX_IMAGE_PIXELS)) throw new No(413, say('That picture is too large to store safely.', 'Ảnh có độ phân giải quá lớn để lưu an toàn.'))
       await keep.putFile(file, { bytes, type: /^[\w.+-]+\/[\w.+-]+$/.test(type) ? type : 'application/octet-stream', by: me.id })
       return json({})
     }
@@ -2134,7 +2149,9 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
       const allowed = opens(box, me.id, file), one = await keep.file(file)
       // One that was just sent has no name in the workspace yet: whoever sent it may see it.
       if (!one || !(allowed || (one.by === me.id && !box.one('file', file)))) throw gone()
-      const shown = SHOWN.test(one.type) && !!sniff(one.bytes)
+      const { imagePixels, MAX_IMAGE_PIXELS } = await import('../buying-papers/local-ocr.ts')
+      const dims = imagePixels(one.bytes)
+      const shown = SHOWN.test(one.type) && !!sniff(one.bytes) && (!dims || (dims.pixels > 0 && dims.pixels <= MAX_IMAGE_PIXELS))
       return new Response(one.bytes, { headers: { 'content-type': shown ? one.type : 'application/octet-stream', 'content-disposition': shown ? 'inline' : 'attachment', 'x-content-type-options': 'nosniff', 'content-security-policy': 'sandbox', 'cache-control': 'private, no-cache', 'cross-origin-resource-policy': 'same-origin' } })
     }
     const old = /^\/past\/([\w-]{1,80})$/.exec(path)?.[1]

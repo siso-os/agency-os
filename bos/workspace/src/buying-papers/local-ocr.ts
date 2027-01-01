@@ -18,7 +18,8 @@ export interface OcrOptions {
   /** All the time one paper gets, in milliseconds. */ longest?: number
   /** Where papers lie while they are read. */ room?: string
 }
-const FOLDERS = ['/usr/bin', '/usr/local/bin', '/opt/homebrew/bin'], LONGEST = 45_000, MOST = 25 * 1024 * 1024, MOST_WORDS = 2_000_000, PAGES = 10, SIDE = 3_508, DOTS = 60_000_000, WAITING = 4
+export const MAX_IMAGE_PIXELS = 60_000_000
+const FOLDERS = ['/usr/bin', '/usr/local/bin', '/opt/homebrew/bin'], LONGEST = 45_000, MOST = 25 * 1024 * 1024, MOST_WORDS = 2_000_000, PAGES = 10, SIDE = 3_508, DOTS = MAX_IMAGE_PIXELS, WAITING = 4
 type Tool = 'pdftotext' | 'pdftoppm' | 'tesseract'
 
 async function find(tool: Tool, folders: readonly string[]): Promise<string | undefined> {
@@ -46,18 +47,60 @@ export function whatIs(bytes: Uint8Array): What | undefined {
   const starts = (...head: number[]) => head.every((byte, n) => bytes[n] === byte)
   return starts(0x25, 0x50, 0x44, 0x46, 0x2d) ? 'pdf' : starts(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a) ? 'png' : starts(0xff, 0xd8, 0xff) ? 'jpeg' : undefined
 }
-/** How many dots a picture says it has, before anything opens it. */
-function dotsOf(bytes: Uint8Array, what: 'png' | 'jpeg'): number | undefined {
+/** Reads pixel dimensions from PNG, JPEG, GIF, WebP, or BMP headers before any decoder touches the file. */
+export function imagePixels(bytes: Uint8Array): { width: number; height: number; pixels: number } | undefined {
+  const starts = (...head: number[]) => bytes.length >= head.length && head.every((byte, n) => bytes[n] === byte)
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
-  if (what === 'png') return bytes.length > 24 ? view.getUint32(16) * view.getUint32(20) : undefined
-  for (let at = 2; at + 9 < bytes.length;) {
-    if (bytes[at] !== 0xff) return undefined
-    const mark = bytes[at + 1]!
-    if (mark === 0xff) { at += 1; continue }
-    if (mark >= 0xc0 && mark <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(mark)) return view.getUint16(at + 5) * view.getUint16(at + 7)
-    at += 2 + view.getUint16(at + 2)
+  const pair = (w: number, h: number) => ({ width: w, height: h, pixels: w * h })
+  // PNG
+  if (starts(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a)) {
+    if (bytes.length < 24 || bytes[12] !== 0x49 || bytes[13] !== 0x48 || bytes[14] !== 0x44 || bytes[15] !== 0x52) return undefined
+    return pair(view.getUint32(16, false), view.getUint32(20, false))
+  }
+  // GIF87a / GIF89a
+  if (starts(0x47, 0x49, 0x46, 0x38) && bytes.length >= 6 && (bytes[4] === 0x37 || bytes[4] === 0x39) && bytes[5] === 0x61) {
+    return bytes.length >= 10 ? pair(view.getUint16(6, true), view.getUint16(8, true)) : undefined
+  }
+  // BMP
+  if (starts(0x42, 0x4d)) {
+    return bytes.length >= 26 ? pair(Math.abs(view.getInt32(18, true)), Math.abs(view.getInt32(22, true))) : undefined
+  }
+  // WebP (VP8X / VP8L / VP8 )
+  if (starts(0x52, 0x49, 0x46, 0x46) && bytes.length >= 16 && bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50) {
+    const chunk = String.fromCharCode(bytes[12]!, bytes[13]!, bytes[14]!, bytes[15]!)
+    if (chunk === 'VP8X' && bytes.length >= 30) {
+      const w = 1 + (bytes[24]! | (bytes[25]! << 8) | (bytes[26]! << 16))
+      const h = 1 + (bytes[27]! | (bytes[28]! << 8) | (bytes[29]! << 16))
+      return pair(w, h)
+    }
+    if (chunk === 'VP8L' && bytes.length >= 25) {
+      const n = view.getUint32(21, true)
+      return pair(1 + (n & 0x3fff), 1 + ((n >>> 14) & 0x3fff))
+    }
+    if (chunk === 'VP8 ' && bytes.length >= 30 && bytes[23] === 0x9d && bytes[24] === 0x01 && bytes[25] === 0x2a) {
+      return pair(view.getUint16(26, true) & 0x3fff, view.getUint16(28, true) & 0x3fff)
+    }
+    return undefined
+  }
+  // JPEG
+  if (starts(0xff, 0xd8, 0xff)) {
+    for (let at = 2; at + 9 <= bytes.length;) {
+      if (bytes[at] !== 0xff) return undefined
+      const mark = bytes[at + 1]!
+      if (mark === 0xff) { at += 1; continue }
+      if (mark >= 0xc0 && mark <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(mark)) {
+        return pair(view.getUint16(at + 7, false), view.getUint16(at + 5, false))
+      }
+      if (at + 4 > bytes.length) return undefined
+      at += 2 + view.getUint16(at + 2, false)
+    }
+    return undefined
   }
   return undefined
+}
+/** How many dots a picture says it has, before anything opens it. */
+function dotsOf(bytes: Uint8Array, _what: 'png' | 'jpeg'): number | undefined {
+  return imagePixels(bytes)?.pixels
 }
 
 const languages = new Map<string, Promise<string>>()

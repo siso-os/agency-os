@@ -6,7 +6,7 @@ import { Away, type Doc, type Held } from '../workspace/src/base/model.ts'
 import { docsFinds } from '../workspace/src/docs/find-kind.tsx'
 import { shown } from '../workspace/src/docs/pages.ts'
 import { mentionsOf, linesOf } from '../workspace/src/docs/write.ts'
-import { draft } from '../workspace/src/note/draft.ts'
+import { draft } from '../workspace/src/docs/capture-core.ts'
 import { sees } from '../workspace/src/server/sight.ts'
 
 function workspace() {

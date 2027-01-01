@@ -9,6 +9,23 @@ export interface Course { parts: string[]; asks: Quiz[] }
 export interface Quiz { id: string; words: string; options: string[]; right: number; part?: string }
 /** Two people wrote in one paragraph at the same moment. One of them stands in the page, the other's words wait here, by that paragraph. */
 export type Also = Record<string, { by: string; at: number; block: unknown }>
+/** How a quick capture arrived and where background reading stands. */
+export type CaptureKind = 'type' | 'speak' | 'photo' | 'link' | 'file'
+export type CaptureStatus = 'done' | 'pending' | 'reading' | 'failed'
+export interface CaptureMeta {
+  kind: CaptureKind
+  status: CaptureStatus
+  fileId?: string
+  fileName?: string
+  mime?: string
+  size?: number
+  sourceUrl?: string
+  extracted?: string
+  readHow?: string
+  readAt?: number
+  error?: string
+  retryCount?: number
+}
 /** A page of writing. Pages sit inside pages. */
 export interface Doc { took?: Took; id: string; parent: string | null; order: number; title: string; icon?: string
   /** A drawn ground (backdrops), a picture of the kit, or an address. */
@@ -16,6 +33,8 @@ export interface Doc { took?: Took; id: string; parent: string | null; order: nu
   /** The writing, as the editor keeps it. */
   body: unknown[]
   by: string; at: number; made: number; star?: boolean; wide?: boolean; locked?: boolean; bin?: number
+  /** Quick capture origin and extracted searchable text (photo OCR, speech transcript, link text, file words). */
+  capture?: CaptureMeta
   /** Whoever looks after it, when that is not who wrote it: it was handed over. */
   keeper?: string
   /** Only these people see it, and what is inside it (`base/seen.ts`). Not even an owner does. */

@@ -6,6 +6,28 @@ import { isNamed, lessFor, roleIn, sharedWith } from '../base/seen.ts'
 import { sharedOnly } from '../roles/rights.ts'
 
 export type Level = 'write' | 'read' | 'none'
+export type Privacy = 'me' | 'roles' | 'all'
+/** One plain label for the three sharing levels of a Knowledge page. */
+export function privacyOf(doc: Pick<Doc, 'only'>, meId: string): Privacy {
+  if (!doc.only) return 'all'
+  if (doc.only.length === 1 && doc.only[0] === meId) return 'me'
+  if (doc.only.length > 0 && doc.only.every((entry) => entry === meId || entry.startsWith('@'))) return 'roles'
+  return doc.only.length === 1 ? 'me' : 'roles'
+}
+/** Set a page to one of the three plain sharing levels: only me, chosen positions, or everybody. */
+export function setPrivacy(box: Box, doc: Doc, next: Privacy, roleIds: readonly string[] = []) {
+  const me = box.me
+  if (next === 'me') {
+    box.patch('doc', doc.id, { only: [me], pen: undefined, less: undefined, with: undefined, web: undefined })
+    return
+  }
+  if (next === 'roles') {
+    const picked = [...new Set([me, ...roleIds.map((id) => (id.startsWith('@') ? id : roleIn(id)))])]
+    box.patch('doc', doc.id, { only: picked, less: undefined })
+    return
+  }
+  box.patch('doc', doc.id, { only: undefined, pen: undefined, less: undefined })
+}
 const here = (box: Box) => box.all('person').filter((one) => !one.left)
 /** Those the page above lets in: nobody else can be asked in here. */
 export function ways(box: Box, doc: Doc): Doc[] { const out: Doc[] = [], been = new Set([doc.id]); for (let at = box.one('doc', doc.parent); at && !been.has(at.id); at = box.one('doc', at.parent)) { been.add(at.id); if (at.only || at.pen || at.less) out.push(at) } return out }

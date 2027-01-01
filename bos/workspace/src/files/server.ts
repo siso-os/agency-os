@@ -2,6 +2,7 @@
 import type { ForgetFor, SeesFor, SignedFor, WritesFor } from '../base/server-kind.ts'
 import { allowed as pinAllowed } from '../kitchen/api.ts'
 import { isAbove, isOwner, mayAnswerFor } from '../base/line.ts'
+import { pennedBy } from '../base/seen.ts'
 import { heldFile } from '../hatch/hatch.ts'
 import { looksAfter } from '../quests/quests.ts'
 import { stays } from '../roles/hides.ts'
@@ -10,7 +11,7 @@ import { validateShelfPlacement } from './shelves.ts'
 import type { files } from './kinds.ts'
 
 // The parent determines who can read the file. Some parents are saved in the same batch, after their files.
-const parents = ['bill', 'payment', 'buy', 'practice', 'questdone', 'leave', 'hopeful', 'thread', 'row', 'order', 'case', 'clip', 'saleclaim', 'fleetCost'] as const
+const parents = ['bill', 'payment', 'buy', 'practice', 'questdone', 'leave', 'hopeful', 'thread', 'row', 'order', 'case', 'clip', 'saleclaim', 'fleetCost', 'doc'] as const
 function parent(value: unknown) {
   if (typeof value !== 'string') return
   const [kind, id, extra] = value.split('/'), of = parents.find(one => one === kind)
@@ -25,13 +26,18 @@ export const sees: SeesFor<typeof files> = {
   // C-file: restricted consent files (`of: 'consent/<id>'`) are visible ONLY to Owner/Marketing, never normal staff, guests or agents.
   file: (me, one, { here, inside, sees: canSee }) => {
     if (one.of?.startsWith('consent/')) return !me.agent && inside(me) && mayManageConsent(here, me)
+    const link = parent(one.of)
+    // Files attached to a knowledge page always follow the page's exact privacy, even for the uploader.
+    if (link?.of === 'doc') {
+      const on = here.one('doc', link.id)
+      return !!on && canSee(here, me.id, 'doc', on)
+    }
     if (one.by === me.id) return true
     if (one.of === undefined) {
       // A claim's photo kept before it named its claim is still that claim's, not the house's.
       const claim = here.all('saleclaim').find(each => each.proofs.some(proof => proof.file === one.id))
       return claim ? canSee(here, me.id, 'saleclaim', claim) : inside(me)
     }
-    const link = parent(one.of)
     if (!link) return false
     const { of, id } = link
     if (of === 'leave') {
@@ -66,6 +72,10 @@ export const writes: WritesFor<typeof files> = {
       if (!canPublishItem(here, `file:${now.id}`, 'social').ok) return 'unready'
     }
     if (was) return (was.by === now.by && was.of === now.of) || 'fixed'
+    if (now.of?.startsWith('doc/')) {
+      const link = parent(now.of), on = link && here.one('doc', link.id)
+      if (!link || (on && !pennedBy((of, id) => here.one(of, id), me, on))) return 'pen'
+    }
     if (heldFile(here, now.id) || (now.of !== undefined && !now.of.startsWith('consent/') && !parent(now.of))) return 'fixed'
     return now.by === me.id || 'name'
   },

@@ -19,7 +19,7 @@ import { CourseRow } from './learn-row.tsx'
 import { DraftRow, GuideRow, Mark, Row, Stand } from './rows.tsx'
 import { useT } from './say.ts'
 import { See } from './see.tsx'
-import { useMayAdd } from './use.ts'
+import { useMayAdd, useWaysRedirect } from './use.ts'
 import { useAsk } from './ask-say.ts'
 import { forThem, isAnswer, isDraft, mayWrite, readingOf, waysOf } from './ways.ts'
 import '../base/frame.css'
@@ -28,6 +28,7 @@ import './ways.css'
 
 const Change = late(() => import('./change.tsx')), Learn = late(() => import('./learn.tsx'))
 export default function Ways({ path: [what, id, at] }: { path: string[] }) {
+  useWaysRedirect(what)
   if (what === 'change' && id) return <Suspense fallback={<div className="ws-sheet"><SkeletonText lines={6} /></div>}><Change key={id} id={id} /></Suspense>
   if (what === 'course' && id) return <Suspense fallback={<div className="ws-sheet"><SkeletonText lines={6} /></div>}><Learn key={id} id={id} at={at} /></Suspense>
   if (what === 'see' && id) return <See key={id} id={id} />

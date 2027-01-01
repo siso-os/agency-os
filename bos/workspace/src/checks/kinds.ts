@@ -18,7 +18,7 @@ export interface Answer { value: unknown; by: string; at: number; note?: string 
 
 export const checks = defineModuleKinds({
   id: 'checks',
-  page: { part: 'checks', group: 'day', sideGroup: 'team', after: 'ways' },
+  page: { part: 'checks', group: 'day', sideGroup: 'team', after: 'daily' },
   asks: true,
   finds: true,
   kinds: {

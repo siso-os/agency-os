@@ -25,8 +25,8 @@ it('shows every block there is, their own on top, each with what it is for', () 
   expect(bricks.filter((one) => !one.querySelector('small')!.textContent).map((one) => one.textContent)).toEqual([]); expect([...at.querySelectorAll('h3')].map((one) => one.textContent)).not.toContain('More')
 })
 it('takes one out with a press, and puts it back', () => {
-  expect(isIn('Docs')).toBe(true); act(() => brick('Docs').click()); expect(isIn('Docs')).toBe(false); expect(box.one('house', 'house')!.places).not.toContain('docs')
-  act(() => brick('Docs').click()); expect(isIn('Docs')).toBe(true); expect(brick('Home').disabled).toBe(true)
+  expect(isIn('Knowledge')).toBe(true); act(() => brick('Knowledge').click()); expect(isIn('Knowledge')).toBe(false); expect(box.one('house', 'house')!.places).not.toContain('docs')
+  act(() => brick('Knowledge').click()); expect(isIn('Knowledge')).toBe(true); expect(brick('Home').disabled).toBe(true)
 })
 it('says which of theirs does the work of one that stepped aside', () => {
   expect(isIn('Money')).toBe(false); expect(brick('Money').disabled).toBe(true); expect(brick('Money').textContent).toContain('Debts does this now')

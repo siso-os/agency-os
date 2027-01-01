@@ -58,6 +58,13 @@ export const SHOP_STAGES: Readonly<Record<ShopStageKind, ResponsivePic>> = {
   plain: pair('stage-plain', 480, 960, 960, 1440),
 }
 
+/** The wide room behind the head of a category: where its things stand side by side. `stand`: where their feet are, in parts of its height. */
+const ROOMS = SHOP_ROOMS, worktop = { ...ROOMS.kitchen.day, stand: 22 }, floor = { ...ROOMS.bedroom.day, stand: 13 }
+export const SHOP_WIDE: Readonly<Record<ShopStageKind, ResponsivePic>> = {
+  living: { ...ROOMS.living.day, stand: 12 }, rugs: floor, storage: floor, dining: floor, bedroom: floor, garden: floor, plain: floor,
+  kitchen: worktop, table: worktop, light: { ...ROOMS.kitchen.evening!, stand: 22 }, bath: { ...ROOMS.bathroom.day, stand: 12 },
+}
+
 export const SHOP_BANNERS: Readonly<Record<ShopBannerKind, ResponsivePic>> = {
   'why-made': pair('why-made', 720, 1440, 1440, 810),
   'why-brought': pair('why-brought', 720, 1440, 1440, 810),

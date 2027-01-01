@@ -1,14 +1,14 @@
+// One-tap Knowledge capture button in the workspace header (replaces the text-only note button).
 import { lazy, Suspense, useRef, useState } from 'react'
-import { Pencil } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { useListen } from '@siso-blocks/bos'
 import { useBox, useMe } from '../base/box.ts'
 import { words } from '../base/words.ts'
 import { useHas } from '../modules.tsx'
-import { limitsOf } from '../roles/limits.ts'
-import { lotOf } from '../roles/things.ts'
+import { canCapture } from './capture-core.ts'
 
-const useT = words({ label: 'Private note' }, { label: 'Ghi chú riêng' })
-const Note = lazy(() => import('./note.tsx'))
+const useT = words({ label: 'Quick save' }, { label: 'Ghi nhanh' })
+const CaptureSheet = lazy(() => import('./capture.tsx'))
 
 export function Pen({ layered }: { layered: boolean }) {
   const box = useBox(), me = useMe(), has = useHas(), { label } = useT()
@@ -22,9 +22,7 @@ export function Pen({ layered }: { layered: boolean }) {
     setOpen(false)
     requestAnimationFrame(() => origin.current?.focus({ preventScroll: true }))
   }
-  const allowed = !box.still && !me.left && !me.talent && me.access !== 'guest' && has('docs') &&
-    limitsOf(box, me).every(({ roles, withheld }) => !withheld?.includes('docs.add') &&
-      roles.some(role => { const lot = lotOf(role, 'docs'); return lot.sees !== 'none' && lot.add }))
+  const allowed = canCapture(box, me, has('docs'))
   useListen('keydown', event => {
     if (!(event.ctrlKey || event.metaKey) || !event.shiftKey || event.altKey ||
       !(event.code === 'Period' || event.key === '>' || event.key === '.')) return
@@ -34,7 +32,7 @@ export function Pen({ layered }: { layered: boolean }) {
   }, allowed && !open)
   return <>
     {allowed && <button type="button" className="ws-bell" data-pen="" style={{ width: 44, height: 44 }} title={label} aria-label={label}
-      aria-keyshortcuts="Meta+Shift+. Control+Shift+." aria-haspopup="dialog" onClick={start}><Pencil aria-hidden="true" /></button>}
-    {open && <Suspense fallback={null}><Note {...{ allowed, label, layered, close }} /></Suspense>}
+      aria-keyshortcuts="Meta+Shift+. Control+Shift+." aria-haspopup="dialog" onClick={start}><Plus aria-hidden="true" /></button>}
+    {open && <Suspense fallback={null}><CaptureSheet {...{ allowed, label, layered, close }} /></Suspense>}
   </>
 }

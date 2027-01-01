@@ -1,8 +1,8 @@
-// Rank only readable blocks. Cached text belongs to one immutable page revision, never to a viewer or result set.
+// Handbook search delegates to the single Knowledge search index (`docs/passages.ts`) so there is one search engine.
 import type { Box } from '../base/box.ts'
 import { to } from '../base/kind.ts'
 import type { Doc } from '../base/model.ts'
-import { readableDocs } from '../docs/readable.ts'
+import { findDocs } from '../docs/passages.ts'
 import { linesOf } from '../docs/door.ts'
 import { fold } from '../base/fold.ts'
 import { said } from './answer.ts'
@@ -30,7 +30,16 @@ export function searchHandbook(box: Box, question: string): Hit[] {
   const ask = said(fold(question).replace(/\b(how long|how many|bao lau|bao nhieu)\b/g, ' '))
   if (!ask.ones.length) return []
   const hits: Hit[] = []
-  for (const doc of readableDocs(box)) {
+  // Discover candidate docs via the single Knowledge search (handles accent-free, body, handbook, and capture text).
+  const foundDocs = new Set<Doc>()
+  for (const hit of findDocs(box, ask.ones)) foundDocs.add(hit.doc)
+  // Also allow partial multi-word question matches across handbook docs.
+  if (ask.ones.length > 1) {
+    for (const word of ask.ones) {
+      for (const hit of findDocs(box, [word])) foundDocs.add(hit.doc)
+    }
+  }
+  for (const doc of foundDocs) {
     for (const { body, topic, block, quote } of passages(doc)) {
       let matched = 0, direct = 0
       for (const word of ask.ones) {

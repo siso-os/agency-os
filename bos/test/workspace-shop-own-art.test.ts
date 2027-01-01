@@ -79,7 +79,7 @@ describe('the example shop', () => {
     expect(shelf[0]!.name).toBe('Lever espresso machine'); expect(shelf.filter((one) => one.was && one.price! < one.was).length).toBeGreaterThanOrEqual(6)
     const group = goods.groups.find((one) => one.id.endsWith('.kitchen'))!; expect(goods.groups[0]).toBe(group)
     expect(stageOf(group, undefined, set.stagePictures)).toMatchObject({ own: true, src: { src: `${AT}/art/stage-cook.webp`, stand: 20 } })
-    expect(drawn(held, ['collections', group.slug, group.id])).toContain('data-stage="own"')
+    expect(drawn(held, ['collections', group.slug, group.id])).toContain('data-section="category-head" data-room="true"')
   })
   it('keeps its art to itself: a shop lent to somebody with a name or colour of their own wears the kit in their colours', async () => {
     for (const house of [{ name: 'Pear and Pine' }, { look: '#6a2fb5' }]) {

@@ -66,7 +66,7 @@ export default {
   ways: ['Hướng dẫn ngắn về cách làm việc ở đây. Bấm vào một bài để đọc.', '“Đề xuất cần xem” là điều đồng nghiệp muốn sửa trong một hướng dẫn.', '“Thêm hướng dẫn” (dấu + ở trên cùng) viết một bài mới.'],
   wins: ['“Nói cảm ơn” gửi một tấm thẻ cho đồng nghiệp và treo lên tường.', '“Vui cùng” để chung vui với điều người khác viết.', '“Con đường” cho thấy cả nhóm đang tiến đến đâu.'],
   tables: ['Mỗi bảng là một danh sách bạn lưu. Bấm vào một bảng để mở.', '“Bảng mới” (dấu + ở trên cùng) tạo một bảng. “Nhập từ tệp” lấy bảng từ Excel.', 'Các dòng đó cũng xem được dạng bảng kéo, lịch hoặc dòng thời gian.'],
-  docs: ['“Trang mới” (dấu + ở trên cùng) mở một trang trống. Cứ thế mà viết.', '“Tôi phụ trách” là những trang bạn lo.', 'Viết @ và tên một người trong bình luận, người đó sẽ được báo.'],
+  docs: ['“Trang mới” (dấu + ở trên cùng) mở một trang trống. Cứ thế mà viết.', '“Chỉ mình tôi” giữ ghi chú riêng, còn “Sổ tay” lưu hướng dẫn của nhóm.', 'Viết @ và tên một người trong bình luận, người đó sẽ được báo.'],
   files: ['Bấm vào thư mục để xem bên trong. Trên máy tính, bạn có thể thả tệp vào bất kỳ chỗ nào trên trang.', '“Thư mục mới” tạo thêm một thư mục.', '“Ảnh còn thiếu & kệ media” cho thấy món nào chưa có ảnh. “Đồng ý & bản quyền” cho thấy ai đã đồng ý cho dùng ảnh.'],
   numbers: ['Mỗi tên ở trên cùng là một bảng biểu đồ. Bấm để đổi bảng.', 'Bấm vào biểu đồ để xem nó gồm gì. Phía trên các biểu đồ là chỗ chọn ngày và người.', '“Thêm thẻ” (dấu + ở trên cùng) đặt thêm một con số lên bảng.'],
   boards: ['Bắt đầu bằng “Bảng trống” hoặc một bảng có sẵn.', 'Vẽ, viết và dán ghi chú ở bất cứ đâu trên bảng.', 'Bấm vào ngôi sao trên một bảng để tìm lại cho nhanh.'],
