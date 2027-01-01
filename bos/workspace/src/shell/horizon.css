@@ -88,14 +88,14 @@ button.ws-ask svg[data-ask] { inline-size: 22px; block-size: 22px; }
   .ws .ws-horizon-head .ws-return ~ :is(.ws-horizon-title, strong), .ws .ws-horizon-head .ws-return ~ .ws-horizon-title h1 { font-size: var(--sys-text-2xl); }
   /* A long name is not cut: it stands smaller, on two lines where it must. */
   .ws .ws-horizon-head :is(h1, .ws-horizon-title:empty + strong)[data-long] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; white-space: normal; text-wrap: balance; font-size: var(--sys-text-xl); }
-  .ws-horizon-head :is(.ws-return,.ws-horizon-search,.ws-do,[data-more-menu]) { display: inline-grid; place-items: center; flex: none; background: none; box-shadow: none; color: white; border: 0; padding: 0; min-inline-size: 44px; block-size: 44px; }
+  .ws-horizon-head :is(.ws-return,.ws-horizon-search,.ws-horizon-help,.ws-do,[data-more-menu]) { display: inline-grid; place-items: center; flex: none; background: none; box-shadow: none; color: white; border: 0; padding: 0; min-inline-size: 44px; block-size: 44px; }
   .ws-horizon-head .ws-return { margin-inline-start: -14px; }
   .ws-horizon-head [data-more-menu] { border: none !important; background: none !important; box-shadow: none; }
   .ws-horizon-head .ws-horizon-actions { margin-inline-start: auto; }
   .ws-horizon-head .ws-horizon-actions > div { display: flex; gap: 2px; }
   .ws-horizon-head .ws-do > span { position: absolute; clip-path: inset(50%); inline-size: 1px; block-size: 1px; }
-  .ws-horizon-head :is(.ws-do,.ws-horizon-search,.ws-return) > svg { inline-size: 22px; block-size: 22px; }
-  .ws-horizon-tools { display: flex; gap: 12px; align-items: center; }
+  .ws-horizon-head :is(.ws-do,.ws-horizon-search,.ws-horizon-help,.ws-return) > svg { inline-size: 22px; block-size: 22px; }
+  .ws-horizon-tools { display: flex; gap: 8px; align-items: center; }
   .ws-horizon-tools .ws-low-find { flex: 1; min-inline-size: 0; }
   .ws-horizon-tools .ws-horizon-help { display: inline-grid; place-items: center; flex: none; background: none; box-shadow: none; color: inherit; border: 0; padding: 0; min-inline-size: 44px; block-size: 44px; }
   .ws-horizon-tools .ws-horizon-help > svg { inline-size: 20px; block-size: 20px; }

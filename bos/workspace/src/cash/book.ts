@@ -43,6 +43,7 @@ export function bookOf(world: Pick<World, 'all' | 'one'>, currency?: string): Bo
   for (const debt of world.all('openingDebt')) {
     const undone = new Map((debt.paid ?? []).flatMap((one) => (one.turns ? [[one.turns, one.id] as const] : [])))
     for (const one of debt.paid ?? []) {
+      if (one.offset) continue
       const back = undone.get(one.id)
       put(debt.currency, { key: `opening/${one.id}`, of: 'opening', id: debt.id, day: one.on ?? dayKey(one.at), at: one.at, cents: one.turns ? -one.amount : one.amount, where: placeOf(one.way), who: debt.who, number: debt.number, words: one.why ?? '', by: one.by,
         ...(back ? { taken: `opening/${back}` } : {}), ...(one.turns ? { takes: `opening/${one.turns}` } : {}) })

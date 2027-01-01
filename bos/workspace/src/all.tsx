@@ -22,7 +22,7 @@ const GATHERED_PAGE_MAP: Record<GatheredPageModule, PageFactory> = GATHERED_PAGE
 /** The modules in the house's language. */
 export const modulesFor = (lang: 'en' | 'vi'): Module[] => among(places(lang), ownBlocks(lang)).map(wearing)
 const places = (lang: 'en' | 'vi'): Module[] => { const t = (en: string, viet: string) => (lang === 'vi' ? viet : en); return [
-  { id: 'home', label: t('Home', 'Trang chủ'), icon: <House />, page: late(() => import('./home/home.tsx')), bleed: true },
+  { id: 'home', label: t('Home', 'Trang chủ'), icon: <House />, page: late(() => import('./home/home.tsx')), bleed: true, farTexts: true },
   { id: 'day', label: t('My day', 'Việc của tôi'), short: t('My day', 'Hôm nay'), icon: <Sun />, page: late(() => import('./mine/day.tsx')), bleed: true},
   { id: 'calls', label: t('Call today', 'Gọi hôm nay'), short: t('Calls', 'Gọi điện'), icon: <PhoneCall />, page: late(() => import('./calls/calls.tsx')), deep: () => 0, bleed: true, waits: callsNow },
   { id: 'shop', label: t('Shop', 'Cửa hàng web'), short: t('Shop', 'Cửa hàng'), icon: <ShoppingCart />, page: late(() => import('./shop-desk/desk.tsx'), 'large'), bleed: true, deep: ([at, ...more]) => (at === 'rooms' ? more.length : 0) },

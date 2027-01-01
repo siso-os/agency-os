@@ -5,7 +5,7 @@ import { same } from '../base/merge.ts'
 import { newId, type Accord, type Lang, type Signed } from '../base/model.ts'
 import type { Box } from '../base/box.ts'
 import { sha256 } from '../print/letters.ts'
-import { isOwner } from '../base/line.ts'
+import { isDeputy, isDeputyOrOwner, isOwner, samePerson } from '../base/line.ts'
 import { dayKey } from '../fields/values.ts'
 import { buyerOf, type Here } from './price.ts'
 
@@ -18,7 +18,14 @@ export function needsOwner(here: Here, one: Accord): Why[] {
   const most = here.one('house', 'house')?.upTo
   return [one.limit !== undefined && (most === undefined || one.currency !== here.one('house', 'house')?.currency || one.limit > most) && 'limit', !!one.group && one.group !== buyerOf(here, one.row)?.group && 'group', !!Object.keys(one.prices ?? {}).length && 'prices', one.share !== undefined && 'share'].filter((each): each is Why => !!each)
 }
-export const isAgreed = (here: Here, one: Accord) => !needsOwner(here, one).length || (!!one.yes && one.yes.seal === sealOf(one) && isOwner(here.one('person', one.yes.by)))
+export const isAgreed = (here: Here, one: Accord) => {
+  if (!needsOwner(here, one).length) return true
+  if (!one.yes || one.yes.seal !== sealOf(one)) return false
+  const approver = here.one('person', one.yes.by)
+  if (isOwner(approver)) return true
+  // Deputies may approve non-partner customer agreements, never their own.
+  return one.share === undefined && isDeputy(here, approver) && !samePerson(approver, here.one('person', one.by))
+}
 export type No = 'gone' | 'days' | 'empty' | 'owner' | 'closed' | 'why' | 'over'
 const DAY = /^\d{4}-\d{2}-\d{2}$/
 export const wrongTerms = (one: Accord): No | undefined => (!DAY.test(one.from) || !DAY.test(one.until) || one.until < one.from ? 'days' : [one.days, one.limit, one.share, ...Object.values(one.prices ?? {})].some((n) => n !== undefined && (!Number.isSafeInteger(n) || n < 0)) || (one.share ?? 0) > 10_000 ? 'empty' : one.share === undefined && one.group === undefined && one.days === undefined && one.limit === undefined && !Object.keys(one.prices ?? {}).length ? 'empty' : undefined)
@@ -38,7 +45,8 @@ export function send(box: Box, id: string, now = Date.now()): No | 'asks' | 'sen
   const wrong = wrongTerms(one); if (wrong) return wrong
   if (one.until < dayKey(now)) return 'over'
   if (isAgreed(box, one)) { box.patch('accord', id, { state: 'sent' }); return 'sent' }
-  if (isOwner(box.one('person', box.me))) { box.patch('accord', id, { state: 'sent', yes: { by: box.me, at: now, seal: sealOf(one) } }); return 'sent' }
+  const approver = box.one('person', box.me)
+  if (isOwner(approver) || (one.share === undefined && isDeputyOrOwner(box, approver) && !samePerson(approver, box.one('person', one.by)))) { box.patch('accord', id, { state: 'sent', yes: { by: box.me, at: now, seal: sealOf(one) } }); return 'sent' }
   if (one.state === 'asks') return 'owner'
   box.patch('accord', id, { state: 'asks' }); return 'asks'
 }

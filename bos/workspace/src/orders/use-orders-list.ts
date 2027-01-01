@@ -27,7 +27,7 @@ import { owedOf, tillOf, type Pot } from '../order-rules/pay.ts'
 import { isAsked } from '../order-rules/quotes.ts'
 import { channelOf } from '../order-rules/sales.ts'
 import { stopSays } from '../order-rules/say.ts'
-import { owesWords, paysOf, paysWords, standOfOrders } from '../order-rules/index.ts'
+import { owedNetOf, owesWords, paysOf, paysWords, standOfOrders } from '../order-rules/index.ts'
 import { usePictures } from './things.tsx'
 import { standWords } from '../order-rules/words.ts'
 
@@ -56,7 +56,7 @@ const fits = (one: OrdersLine, show: Show) =>
 
 /** Headless data & decision model for the orders queue. */
 export function useOrdersList(pin?: Pin) {
-  const phone = usePhone(), box = useBox(), t = useDesk(), n = useNextWords(), { lang, currency, zone } = useHouse(), { toast } = useToast(), now = useNow(60_000), today = dayIn(now, zone), orders = useAll('order'), payments = useAll('payment'), bills = useAll('bill'), pictures = usePictures()
+  const phone = usePhone(), box = useBox(), t = useDesk(), n = useNextWords(), { lang, currency, zone } = useHouse(), { toast } = useToast(), now = useNow(60_000), today = dayIn(now, zone), orders = useAll('order'), payments = useAll('payment'), bills = useAll('bill'), ways = useAll('transit'), pictures = usePictures()
   const [query, setQ] = useState(''), [tab, setPicked] = useState<Show>(), [filter, setHeap] = useState<Heap | ''>('')
   const money = !useClosed(['bill', 'payment'], 'orders'), q = pin?.rule.q ?? query, picked = pin?.rule.show === 'search' ? undefined : pin?.rule.show ?? tab, heap = pin?.rule.heap ?? filter
   const all = useMemo(() => {
@@ -76,7 +76,7 @@ export function useOrdersList(pin?: Pin) {
   const ours = all.filter((one) => one.pot.currency === currency)
   const worth = (some: OrdersLine[]) => some.reduce((sum, one) => sum + one.pot.worth, 0)
   const out = ours.filter((one) => ['web', 'confirm', 'make', 'hand'].includes(heapOfOrder(one) ?? ''))
-  const [owed, stand] = useMemo(() => { const till = tillOf(box), all = owedOf(box, currency, today, { till }); return [all.total, standOfOrders(box, currency, all, till)] }, [box, orders, payments, bills, currency, today])
+  const [owed, stand] = useMemo(() => { const till = tillOf(box), all = owedNetOf(box, currency, today, till); return [all.total, standOfOrders(box, currency, all, till)] }, [box, orders, payments, bills, ways, currency, today])
   /** What is not paid on orders, in its two parts, each with its own words: an old debt or an invoice without an order is not in it, and the words say so. */
   const unpaid = (['now', 'ahead'] as const).flatMap((is) => (stand[is] ? [{ is, sum: exact(stand[is], currency), says: owesWords(is === 'now' ? 'orders' : is, lang).toLowerCase() }] : []))
   const parts = (['web', 'confirm', 'make', 'hand'] as const).map((id): Part => {

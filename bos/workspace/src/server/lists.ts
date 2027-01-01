@@ -30,10 +30,12 @@ import { NotThere, type Reach } from './reach.ts'
 const FROM = 5, BIG = 12_000_000, SHEET = /\.(xlsx|csv|tsv|txt)$/i
 const SA_ENV_DEFAULT = 'GOOGLE_SHEETS_SA_JSON'
 const SA_ENV_POINTER = 'SUPPLIER_SHEETS_SA_ENV'
+const SAFE_EMAIL = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/
 
+export type ServiceEmailState = 'known' | 'unknown' | 'missing'
 export type SheetSyncStatus =
-  | { enabled: true; reason: 'ok'; googleSheetSources: number }
-  | { enabled: false; reason: 'no_key' | 'invalid_key' | 'no_sources'; googleSheetSources: number }
+  | { enabled: true; reason: 'ok'; googleSheetSources: number; serviceEmail?: string; serviceEmailState: ServiceEmailState }
+  | { enabled: false; reason: 'no_key' | 'invalid_key' | 'no_sources'; googleSheetSources: number; serviceEmail?: string; serviceEmailState: ServiceEmailState }
 
 const SUPPLY_TO_SHEET_FIELD: Partial<Record<SupplyPart, string>> = {
   code: 'code', name: 'name', bars: 'barcode', left: 'quantity', price: 'costPrice', sell: 'retailPrice',
@@ -115,7 +117,7 @@ function toSupplyLines(lines: readonly SupplierStockLine[], currency: string): S
     if (line.statusText) {
       out.said = line.statusText.slice(0, 60)
       const parsed = countOf(line.statusText)
-      if (parsed?.left === 0 && out.left === undefined) out.left = 0
+      if (parsed?.left !== undefined && out.left === undefined) out.left = parsed.left
       if (parsed?.has !== undefined && out.has === undefined) out.has = parsed.has
     }
     if (line.costPrice !== undefined) {
@@ -167,11 +169,12 @@ export function dueNow(one: Supply, now: number, zone: string): boolean {
   if (one.way !== 'link' || one.off) return false
   const last = one.reads.at(-1)
   if (isGoogleSheetSource(one)) {
-    if (one.ask && one.ask > (last?.at ?? 0)) return true
+    const lastTried = Math.max(last?.at ?? 0, one.lastCheckedAt ?? 0, one.lastAttemptAt ?? 0)
+    if (one.ask && one.ask > lastTried) return true
     if (!comesAlone(one)) return false
-    if (!last) return true
+    if (!lastTried) return true
     const interval = Math.max(50, one.pollIntervalMs ?? DEFAULT_POLL_INTERVAL_MS)
-    return now - last.at >= (last.wrong && !one.held && !last.no ? Math.min(interval, HOUR) : interval)
+    return now - lastTried >= (last?.wrong && !one.held && !last.no ? Math.min(interval, HOUR) : interval)
   }
   if (!one.url) return false
   if (one.ask && one.ask > (last?.at ?? 0)) return true
@@ -189,22 +192,24 @@ interface Lists {
   fetch?: typeof globalThis.fetch
 }
 export function openLists({ box, reach, inTurn, keep, env, fetch: fetchFn }: Lists) {
-  let busy = false
+  let inflight: Promise<number> | null = null
   let cachedRaw = ''
   let cachedBase = ''
   let cachedPoller: ReturnType<typeof createGoogleSheetPoller> | null = null
   let cachedKeyState: 'no_key' | 'invalid_key' | 'ok' = 'no_key'
+  let cachedEmail = ''
 
   const resolvePoller = () => {
     const raw = readRawServiceAccount(env)
     const apiBase = env?.('GOOGLE_SHEETS_API_BASE')?.trim() || 'https://sheets.googleapis.com'
-    if (raw === cachedRaw && apiBase === cachedBase) return { poller: cachedPoller, keyState: cachedKeyState }
+    if (raw === cachedRaw && apiBase === cachedBase) return { poller: cachedPoller, keyState: cachedKeyState, email: cachedEmail }
     cachedRaw = raw
     cachedBase = apiBase
     if (!raw) {
       cachedPoller = null
       cachedKeyState = 'no_key'
-      return { poller: null, keyState: cachedKeyState }
+      cachedEmail = ''
+      return { poller: null, keyState: cachedKeyState, email: cachedEmail }
     }
     try {
       const sa = parseServiceAccountJson(raw)
@@ -215,20 +220,29 @@ export function openLists({ box, reach, inTurn, keep, env, fetch: fetchFn }: Lis
         apiBase,
       })
       cachedKeyState = 'ok'
+      // Expose only a strictly validated email address; never guess from invalid JSON and never return private_key.
+      cachedEmail = SAFE_EMAIL.test(sa.client_email) ? sa.client_email : ''
     } catch {
       cachedPoller = null
       cachedKeyState = 'invalid_key'
+      cachedEmail = ''
     }
-    return { poller: cachedPoller, keyState: cachedKeyState }
+    return { poller: cachedPoller, keyState: cachedKeyState, email: cachedEmail }
   }
 
   function status(): SheetSyncStatus {
     const googleSheetSources = box.all('supply').filter((one) => isGoogleSheetSource(one) && !one.off).length
-    const { keyState } = resolvePoller()
-    if (keyState === 'no_key') return { enabled: false, reason: 'no_key', googleSheetSources }
-    if (keyState === 'invalid_key') return { enabled: false, reason: 'invalid_key', googleSheetSources }
-    if (googleSheetSources === 0) return { enabled: false, reason: 'no_sources', googleSheetSources: 0 }
-    return { enabled: true, reason: 'ok', googleSheetSources }
+    const { keyState, email } = resolvePoller()
+    const emailPart: { serviceEmail?: string; serviceEmailState: ServiceEmailState } =
+      keyState === 'no_key'
+        ? { serviceEmailState: 'missing' }
+        : email
+          ? { serviceEmail: email, serviceEmailState: 'known' }
+          : { serviceEmailState: 'unknown' }
+    if (keyState === 'no_key') return { enabled: false, reason: 'no_key', googleSheetSources, ...emailPart }
+    if (keyState === 'invalid_key') return { enabled: false, reason: 'invalid_key', googleSheetSources, ...emailPart }
+    if (googleSheetSources === 0) return { enabled: false, reason: 'no_sources', googleSheetSources: 0, ...emailPart }
+    return { enabled: true, reason: 'ok', googleSheetSources, ...emailPart }
   }
 
   /** A file, or a page where a file should be: it wants a sign-in, or it is the page about the file. */
@@ -253,7 +267,7 @@ export function openLists({ box, reach, inTurn, keep, env, fetch: fetchFn }: Lis
       await inTurn(async () => {
         const still = box.one('supply', one.id)
         if (!still || !isGoogleSheetSource(still) || still.off) return
-        box.put('supply', readWrong(still, keyState === 'invalid_key' ? 'sheet_bad_key' : 'sheet_no_key', by))
+        box.put('supply', { ...readWrong(still, keyState === 'invalid_key' ? 'sheet_bad_key' : 'sheet_no_key', by), lastAttemptAt: by.at, lastSkipReason: keyState === 'invalid_key' ? 'invalid_key' : 'no_key' })
         await box.settled()
       })
       return 1
@@ -262,7 +276,7 @@ export function openLists({ box, reach, inTurn, keep, env, fetch: fetchFn }: Lis
     const config = toGoogleSheetConfig(one)
     const accepted = toAcceptedStockLines(one)
     poller.hydrateSourceState(one.id, {
-      lastPolledAt: one.reads.at(-1)?.at,
+      lastPolledAt: Math.max(one.reads.at(-1)?.at ?? 0, one.lastCheckedAt ?? 0) || undefined,
       lastChecksum: one.lastChecksum,
       acceptedLines: accepted,
     })
@@ -273,7 +287,8 @@ export function openLists({ box, reach, inTurn, keep, env, fetch: fetchFn }: Lis
       if (!still || still.sheetId !== one.sheetId || still.tab !== one.tab || still.headerRow !== one.headerRow || still.off) return
 
       if (outcome.status === 'error') {
-        box.put('supply', readWrong(still, mapSyncErrorCode(outcome.error), by))
+        const { lastSkipReason: _skip, ...failed } = readWrong(still, mapSyncErrorCode(outcome.error), by)
+        box.put('supply', { ...failed, lastAttemptAt: by.at })
         await box.settled()
         return
       }
@@ -281,11 +296,11 @@ export function openLists({ box, reach, inTurn, keep, env, fetch: fetchFn }: Lis
       if (outcome.status === 'skipped') {
         const last = still.reads.at(-1)
         const needsRecovery = Boolean(still.held || (last?.wrong && !last.no))
-        if (!needsRecovery && !asked) return
-        const { held: _held, ...withoutHeld } = clearAsk(still)
+        const { held: _held, lastSkipReason: _skip, ...withoutHeld } = clearAsk(still)
+        const stamped: Supply = { ...withoutHeld, read: by.at, lastCheckedAt: by.at, lastAttemptAt: by.at }
         const next: Supply = needsRecovery
-          ? { ...withoutHeld, reads: [...withoutHeld.reads, { id: newId(), at: by.at, by: 'server', many: still.lines.length }].slice(-READS) }
-          : withoutHeld
+          ? { ...stamped, reads: [...stamped.reads, { id: newId(), at: by.at, by: 'server', many: still.lines.length }].slice(-READS) }
+          : stamped
         box.put('supply', next)
         await box.settled()
         return
@@ -323,7 +338,8 @@ export function openLists({ box, reach, inTurn, keep, env, fetch: fetchFn }: Lis
         const issue = isShrunk
           ? { what: 'few' as const, was: wasCount, now: nowCount }
           : { what: 'missing' as const, was: wasCount, now: nowCount, missing: missingCount }
-        box.put('supply', hold(still, list, [issue], by, outcome.checksum ? { checksum: outcome.checksum } : undefined))
+        const { lastSkipReason: _skip, ...heldNext } = hold(still, list, [issue], by, outcome.checksum ? { checksum: outcome.checksum } : undefined)
+        box.put('supply', { ...heldNext, lastAttemptAt: by.at })
         await box.settled()
         return
       }
@@ -331,8 +347,8 @@ export function openLists({ box, reach, inTurn, keep, env, fetch: fetchFn }: Lis
       // Applied or price_jump only: route through readInto -> guarded() so >30% per-line price jumps stay at old price
       // in heldPrices awaiting second-person approval while accepted stock updates reach the same single store.
       const night = nightOf(box, still.seller, by.at)
-      const next = readInto(still, list, by)
-      box.put('supply', outcome.checksum ? { ...next, lastChecksum: outcome.checksum } : next)
+      const { lastSkipReason: _skip, ...next } = readInto(still, list, by)
+      box.put('supply', { ...next, lastCheckedAt: by.at, lastAttemptAt: by.at, ...(outcome.checksum ? { lastChecksum: outcome.checksum } : {}) })
       night?.()
       await box.settled()
     })
@@ -340,10 +356,12 @@ export function openLists({ box, reach, inTurn, keep, env, fetch: fetchFn }: Lis
   }
 
   async function look(now = Date.now()): Promise<number> {
-    if (busy) return 0
-    let many = 0
-    busy = true
-    try {
+    if (inflight) {
+      await inflight.catch(() => 0)
+    }
+    if (inflight) return 0
+    const run = (async () => {
+      let many = 0
       for (const one of box.all('supply').filter((each) => dueNow(each, now, zoneOf(box)))) {
         if (isGoogleSheetSource(one)) {
           many += await pullGoogleSheet(one, now)
@@ -359,7 +377,13 @@ export function openLists({ box, reach, inTurn, keep, env, fetch: fetchFn }: Lis
         })
       }
       return many
-    } finally { busy = false }
+    })()
+    inflight = run
+    try {
+      return await run
+    } finally {
+      if (inflight === run) inflight = null
+    }
   }
   /** Somebody's machine hands a list in at its address: the file as it is, or one of the files of a mail that a mail service passes on. Nobody is told more than that it came. */
   async function drop(request: Request, key: string, body: (request: Request, most: number) => Promise<Uint8Array<ArrayBuffer> | null>): Promise<number> {

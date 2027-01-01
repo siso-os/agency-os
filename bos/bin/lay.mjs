@@ -3,7 +3,7 @@
 //   node bin/lay.mjs open <ready-made>    that business with its server, open to customers, on a port of this machine, for the test of
 //                                         another system. The first line it prints is where it is and a way in for its owner; `down` and
 //                                         `up` on its input make it stop answering and answer again. It ends, and keeps nothing, with its input.
-import { mkdtempSync, readFileSync, realpathSync, rmSync } from 'node:fs'
+import { mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { registerHooks } from 'node:module'
 import { tmpdir } from 'node:os'
@@ -14,9 +14,12 @@ import { direct, stands } from '../vite.mjs'
 
 const REACT = 'Activity Children Component Fragment PureComponent StrictMode Suspense cache cloneElement createContext createElement createRef forwardRef isValidElement lazy memo startTransition use useActionState useCallback useContext useDebugValue useDeferredValue useEffect useEffectEvent useId useImperativeHandle useInsertionEffect useLayoutEffect useMemo useOptimistic useReducer useRef useState useSyncExternalStore useTransition'
 const module = (source) => ({ url: `data:text/javascript,${encodeURIComponent(source)}`, shortCircuit: true })
-const STANDS_IN = [[/^react$/, `const none = () => {}; export default {}; ${REACT.split(' ').map((name) => `export const ${name} = none`).join('; ')}`], [/^@[\w-]+\/bos\/marks$/, "export const isMark = () => false, markSvg = () => ''"], [/^@[\w-]+\/(ui|bos)\b(?!\/(?:region|papercut\/cuts)$)/, 'export default {}'], [/\?(raw|inline)$/, "export default ''"],
+const STANDS_IN = [[/^react$/, `const none = () => {}; export default {}; ${REACT.split(' ').map((name) => `export const ${name} = none`).join('; ')}`], [/^@[\w-]+\/bos\/marks$/, "export const isMark = () => false, markSvg = () => ''"], [/^@[\w-]+\/(ui|bos)\b(?!\/(?:region|papercut\/cuts|pictures\/shop)$)/, 'export default {}'], [/\?(raw|inline)$/, "export default ''"],
   // What a made app opens with is its own; the kit has none.
   [/^\.\.\/first\.ts$/, 'export const first = async () => ({})']]
+
+/** The pictures in a file's own folder, as Vite would name them: a list of them that comes back empty is a fault there, not a stand-in. */
+const picturesBeside = (url) => Object.fromEntries(readdirSync(new URL('.', url)).filter((name) => name.endsWith('.webp')).map((name) => [`./${name}`, `/${name}`]))
 
 let hooked = false
 /** One file of `workspace/src`, as it is. */
@@ -30,7 +33,7 @@ export async function work(file) {
       if (/^file:.*\.css$/.test(url)) return { format: 'module', shortCircuit: true, source: '' }
       if (/^file:.*\.tsx$/.test(url)) return { format: 'module', shortCircuit: true, source: [...readFileSync(new URL(url), 'utf8').matchAll(/^export (?:async )?(?:const|function|class|let) (\w+)/gm)].map(([, name]) => `export const ${name} = () => null`).join('\n') }
       const got = next(url, how); if (!/^file:.*\.ts$/.test(url) || !got.source) return got
-      const source = direct(String(got.source)); return { ...got, source: source.includes('import.meta.glob') ? `import.meta.glob ??= () => ({}); ${source}` : source }
+      const source = direct(String(got.source)); return { ...got, source: source.includes('import.meta.glob') ? `import.meta.glob ??= (shape) => (shape === './*.webp' ? ${JSON.stringify(picturesBeside(url))} : {}); ${source}` : source }
     },
   })
   hooked = true

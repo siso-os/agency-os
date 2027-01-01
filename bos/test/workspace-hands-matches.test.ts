@@ -35,6 +35,18 @@ describe('what looks wrong, for an agent', () => {
     for (const sum of ['9.17', '917', '731', '7.31', '643', '6.43', '9.13', '913']) expect(text).not.toContain(sum)
     expect(ask(open(), { seller: 'Mill Lane Goods' }).text).toContain('One match looks wrong'); expect(ask(open([held('Q1', 'pan')])).text).toBe('No match looks wrong.')
   })
+  it('pages wrong matches by supplier without leaking prices', () => {
+    const box = open()
+    const p1 = ask(box, { page: 1, page_size: 1 }), p2 = ask(box, { page: 2, page_size: 1 })
+    expect(p1.wrong, p1.text).toBeFalsy(); expect(p2.wrong, p2.text).toBeFalsy()
+    expect(p1.text).toContain('2 matches look wrong (page 1 of 2, 1 shown; pass page 2)')
+    expect(p1.text).toContain('Q3 of Mill Lane Goods'); expect(p1.text).not.toContain('Q4 of Quayside Trading')
+    expect(p2.text).toContain('2 matches look wrong (page 2 of 2, 1 shown)')
+    expect(p2.text).toContain('Q4 of Quayside Trading'); expect(p2.text).not.toContain('Q3 of Mill Lane Goods')
+    const past = ask(box, { page: 5, page_size: 1 })
+    expect(past.text).toContain('page 5 of 2, 0 shown')
+    for (const sum of ['917', '731', '643', '9.17', '7.31', '6.43']) expect(p1.text + p2.text).not.toContain(sum)
+  })
   it('is nothing to whoever may not know who supplies what', () => {
 const box = open(); box.put('role', { ...draftOf(box, 'warehouse', false), id: 'r', order: 1, by: 'me', at: 1, tables: { goods: { sees: 'all' as const, change: true }, sellers: { sees: 'all' as const } } }); box.patch('person', 'scout', { roles: ['r'], exception: { rights: ['suppliers', 'tables.sellers.sees'], deny: ['goods.cost', 'goods.from'] } } as never)
     for (const input of [{}, { part: [JUG] }]) { const { text, wrong } = ask(box, input); expect(wrong).toBe(true); expect(text).not.toContain('Quayside') } expect(on(box, 'Q4')).toBe('jug')

@@ -19,12 +19,12 @@ import { wrongWords } from './wrong.ts'
 interface Typed { of: Buy; prices: Record<string, { price: string; off: string }>; extras: Extras }
 const from = (buy: Buy, lang: House['lang']): Typed => ({ of: buy, prices: Object.fromEntries(buy.lines.map((one) => [one.id, { price: typedOf(one.price === undefined ? undefined : one.price * (one.by ?? 1), buy.currency), off: typedOf(one.off, buy.currency) }])), extras: typedExtras(buy, lang) })
 
-export interface Pricing { /** Null when there is nothing to price here. */ boxes: ReactNode; total: number | null; missing: number; changed: boolean; wrong: string; /** Whether what was typed is kept now. */ keep: () => boolean }
+export interface Pricing { /** Null when there is nothing to price here. */ boxes: ReactNode; /** The purchase as it is typed now. */ typed: Buy; total: number | null; missing: number; changed: boolean; wrong: string; /** Whether what was typed is kept now. */ keep: () => boolean }
 export function usePricing(buy: Buy, on: boolean): Pricing {
   const box = useBox(), t = useT(), b = useBoxT(), k = useK(), know = useKnow(buy.day, buy.lines), house = useHouse(), [held, setHeld] = useState<Typed | null>(null), [wrong, setWrong] = useState('')
   // Somebody else's change to the same draft starts the boxes over: what they wrote is newer than what is half typed here.
   const typed = held?.of === buy ? held : from(buy, house.lang), changed = held?.of === buy, change = (part: (was: Typed) => Partial<Typed>) => { setWrong(''); setHeld((was) => { const now = was?.of === buy ? was : from(buy, house.lang); return { ...now, ...part(now) } }) }
-  if (!on) return { boxes: null, total: null, missing: 0, changed: false, wrong: '', keep: () => true }
+  if (!on) return { boxes: null, typed: buy, total: null, missing: 0, changed: false, wrong: '', keep: () => true }
   let split: Omit<BuyLine, 'price' | 'off'> | undefined
   const priced = buy.lines.map(({ price: _price, off: _off, ...one }) => { const { price, off } = typed.prices[one.id] ?? { price: '', off: '' }, whole = typedCents(price, buy.currency), cents = whole === undefined ? undefined : eachOf(whole, one.by), less = typedCents(off, buy.currency); if (whole !== undefined && cents === undefined) split ??= one; return { ...one, ...(cents === undefined ? {} : { price: cents }), ...(less ? { off: less } : {}) } })
   const money = readExtras(typed.extras, buy.currency, know), lines = know.weigh(priced, money.tops, typed.extras.kg), blank = needsRate(typed.extras, know), stops = wrongIn({ lines, tops: money.tops }), set = (id: string, part: Partial<{ price: string; off: string }>) => change((was) => ({ prices: { ...was.prices, [id]: { ...(was.prices[id] ?? { price: '', off: '' }), ...part } } }))
@@ -42,5 +42,5 @@ export function usePricing(buy: Buy, on: boolean): Pricing {
       <MoreMoney value={typed.extras} currency={buy.currency} own={buy.currency === house.currency} know={know} lines={buy.lines} onChange={(part) => change((was) => ({ extras: { ...was.extras, ...part } }))} />
     </div>
   )
-  return { boxes, total: (stops && stops.why !== 'weight' && stops.why !== 'spread') || split ? null : sumOf({ lines, off: money.off, extra: money.extra, vat: money.vat }).all, missing: lines.filter((one) => one.price === undefined).length, changed, wrong, keep }
+  return { boxes, typed: { ...buy, lines, ...money }, total: (stops && stops.why !== 'weight' && stops.why !== 'spread') || split ? null : sumOf({ lines, off: money.off, extra: money.extra, vat: money.vat }).all, missing: lines.filter((one) => one.price === undefined).length, changed, wrong, keep }
 }

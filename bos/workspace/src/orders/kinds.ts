@@ -34,8 +34,8 @@ export interface Placed { /** Checkout delivery amount already included in the o
   /** It comes again every so many weeks, next on that day. `then`: the order that came after it, which goes on from there. `off`: they stopped it. `held`: the day it could not be made. */ again?: { weeks: number; next: string; then?: string; off?: true; held?: string } }
 export type OrderState = 'draft' | 'confirmed' | 'ready' | 'over' | 'cancelled'
 export interface OrderStep { id: string; to: OrderState; by: string; at: number; why?: string }
-/** `stock`: the row it is. When that lies on a shelf, it is taken from there as the order is handed over. */
-export interface OrderLine { colour?: string; id: string; words: string; count: number; /** Rung up by the box of so many; how many and the price are of one piece all the same. */ by?: number; price: number; off?: Off; tax: string; stock?: string; /** Which ones, by their id, where each has a number of its own. */ pieces?: string[]; /** For a set (`making/`): the leaf parts per unit as the recipe stood when sold, so returns put back the same parts. */ parts?: { row: string; n: number }[]; /** "No sugar". */ note?: string }
+/** `stock`: the row it is. When that lies on a shelf, it is taken from there as the order is handed over. `cost`: unit cost in whole minor units carried from an imported sale with no stock trips (hidden from cost-blind roles). */
+export interface OrderLine { colour?: string; id: string; words: string; count: number; /** Rung up by the box of so many; how many and the price are of one piece all the same. */ by?: number; price: number; cost?: number; off?: Off; tax: string; stock?: string; /** Which ones, by their id, where each has a number of its own. */ pieces?: string[]; /** For a set (`making/`): the leaf parts per unit as the recipe stood when sold, so returns put back the same parts. */ parts?: { row: string; n: number }[]; /** "No sugar". */ note?: string }
 export interface OrderBack { id: string; counter?: { drawer: string; replacement?: string; way?: 'cash' | 'transfer'; shelf: boolean }; by: string; at: number; why?: string; lines: { line: string; count: number }[]; /** Its money stays with us for the next time. */ credit?: number }
 /** Immutable audit entry recorded whenever buyer details are corrected on an issued order/invoice (`orders/buyer-details.ts`). */
 export interface OrderBuyerFix { id: string; by: string; at: number; why: string; was: { who: string; place?: string; to?: { name?: string; phone?: string }; note?: string } }
@@ -49,6 +49,8 @@ export interface Order {
   supplierReview?: { n: number; request: string; customer: string }
   /** Server links to purchases placed by the seller. No supplier identity or price. */
   supplierBuys?: string[]
+  /** Its goods are ordered, or came. Only the server writes it, and it says neither from whom nor for how much. */
+  supplied?: 'ordered' | 'here'
   /** The picks this order was made from, so a press whose answer got lost finds it again. */
   supplierPicks?: { id: string; by: string; line: string; colour?: string; stock?: string; press?: string; expires?: number; review?: true }[]
   id: string; number: string; who: string; /** The row they are, in whichever table. */ row?: string; lines: OrderLine[]; off?: Off; /** The prices have the tax in them already. */ taxIn?: boolean; currency: string
@@ -58,6 +60,8 @@ export interface Order {
   /** Sold under its lowest price or its cost: who let it, why, and for each line what it went for before tax and what the least was. Only the server writes it,
    *  and `floor` is told to nobody who may not see what things cost. */
   marginLog?: { by: string; at: number; reason: string; lines: { line: string; price: number; floor?: number }[] }[]
+  /** Sold while at least one stocked line had no known cost on file (`allowUnknownCost`). Server-written, owner-visible mark. */
+  unknownCostLog?: { by: string; at: number; note: string; lines: { line: string; words: string; price: number }[] }[]
   state: OrderState; /** Every state it came to, and who brought it there. */ steps: OrderStep[]
   /** The day it is wanted for ("2026-12-24"), and the hour ("12:30"). */ day?: string; time?: string; note?: string; /** Who looks after it, when that is not who wrote it. */ whose?: string
   /** What came back, one entry each time. */ back?: OrderBack[]
@@ -180,7 +184,7 @@ export const orders = defineModuleKinds({
 declare module '../base/kind.ts' {
   interface HouseFields {
     /** Optional selling policy overrides. Defaults: prices agreed per order down to cost with no approval step; sellAhead off unless enabled or linked to a purchase. */
-    sellingPolicy?: { editSoldInvoice?: boolean; manualBuying?: boolean; fixedPriceList?: boolean; priceExceptionApproval?: boolean; sellAhead?: boolean }
+    sellingPolicy?: { editSoldInvoice?: boolean; manualBuying?: boolean; fixedPriceList?: boolean; priceExceptionApproval?: boolean; sellAhead?: boolean; allowUnknownCost?: boolean; /** Since when (ms) a sale beyond the stock has a draft purchase written by itself, for whoever buys to confirm (`supply/sells.ts`). None or 0: it has not. */ buyShort?: number; /** Who needs no second person for money back, a wrong payment, a paid sale that is called off, paying a supplier and a cost that jumps: `owner` and role ids. Only they say yes to money back of others. Never an AI, never a set-off. Empty or left out: nobody (`base/line.ts`). */ alone?: string[] }
   }
   interface SourceFields {
     orderBuyer?(body: object): Promise<Response>

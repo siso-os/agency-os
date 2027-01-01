@@ -3,6 +3,7 @@
 import { useNow } from '@siso-blocks/bos'
 import { useAll, useBox, usePeople } from '../../base/box.ts'
 import { hourIn, zoneOf } from '../../base/clock.ts'
+import { isAgencyOnlyAgent, isShopWorkspace } from '../../agents/api.ts'
 import { awayNow, isOwner, lineOf, under, works } from '../../base/line.ts'
 import type { Person } from '../../base/model.ts'
 import { live } from '../../docs/pages.ts'
@@ -19,8 +20,9 @@ export function useThisPerson(person: Person) {
   for (const one of COUNTED) useAll(one)
   const mine = person.id === box.me, boss = isOwner(people.get(box.me)), here = !person.left && !person.agent, away = person.left ? undefined : awayNow(box, person), over = seesHow(box, person)
   const zone = zoneOf(box) || 'UTC', theirs = person.zone || zone, ahead = aheadOf(theirs, zone, now), hour = hourIn(now, theirs), night = hour < 7 || hour >= 22
-  const staff = under(box, person.id), above = people.get(lineOf(all).boss.get(person.id) ?? '')
-  const beside = all.filter((one) => works(one) && one.id !== person.id && one.id !== above?.id && !staff.includes(one) && !!person.team && one.team === person.team), near = [...(above ? [above] : []), ...staff, ...beside]
+  const shop = isShopWorkspace(box), keep = (one: Person) => !(shop && isAgencyOnlyAgent(one))
+  const staff = under(box, person.id).filter(keep), above = people.get(lineOf(all).boss.get(person.id) ?? '')
+  const beside = all.filter((one) => works(one) && keep(one) && one.id !== person.id && one.id !== above?.id && !staff.includes(one) && !!person.team && one.team === person.team), near = [...(above && keep(above) ? [above] : []), ...staff, ...beside]
   const docs = live(papers).filter((one) => (one.keeper ?? one.by) === person.id && !one.parent && !one.only).sort((a, z) => z.at - a.at), stay = stays.find((one) => one.id === person.id)
   const holds = tables.map((table) => { const who = table.fields.filter((one) => one.type === 'person'); return { table, rows: rows.filter((row) => row.table === table.id && !row.bin && !isDone(table, row) && who.some((field) => list(row.values[field.id]).includes(person.id))) } }).filter((one) => one.rows.length)
   const standing = here && has('wins') && plays(person) ? standingOf(box, person.id, now) : undefined, week = here ? weekOf(box, person, now) : undefined

@@ -1,12 +1,12 @@
 // A decision belongs to one quote in one read. Never apply a stale answer to a newer file.
-import { isOwner, samePerson, standsFor, works, type World } from '../base/line.ts'
+import { isDeputyOrOwner, isOwner, samePerson, standsFor, works, type World } from '../base/line.ts'
 import type { Person, Supply, SupplyLine } from '../base/model.ts'
 import { shelves } from '../buying/api.ts'
 import { limitsOf, noSupplierPrices, tableLot } from '../roles/api.ts'
 import { applyCostImport, MAX_SWING_BPS, OrderError, reviewHeldCost, stageCostImport, type Access, type CostImport, type HoldReason } from '../shop-rules/index.ts'
 import type { HeldPrice, Stopped } from './kinds.ts'
 
-export const canReview = (here: World, me?: Person) => !!me && works(me) && (isOwner(me) || (!noSupplierPrices(here, limitsOf(here, me)) && here.all('person').some(p => isOwner(p) && standsFor(here, p) === me.id)))
+export const canReview = (here: World, me?: Person) => !!me && works(me) && (isOwner(me) || (!noSupplierPrices(here, limitsOf(here, me)) && (isDeputyOrOwner(here, me) || here.all('person').some(p => isOwner(p) && standsFor(here, p) === me.id))))
 
 /** Who may let a held cost through: an owner, whoever stands in for one, or somebody who keeps the shelves and the suppliers' bills and sees what things cost. */
 export function canRelease(here: World, me?: Person): boolean {
@@ -58,7 +58,7 @@ export function guarded(one: Supply, incoming: SupplyLine[], currency: string, i
   const lines = incoming.map((line, n): SupplyLine => {
     const { code, name, price, ...rest } = line, had = costs.get(code), wait = waits.get(code)
     before.delete(code); stopped.delete(code)
-    if (!wait || price === undefined) return line
+    if (!wait || price === undefined || (one.acceptFirstPrice && wait.hold === 'no-reference')) return line
     const was = had?.price, wasCurrency = had && had.currency !== currency ? had.currency : undefined, prior = last.get(code)
     if (!(prior?.status === 'kept_old' && prior.was === was && prior.now === price && prior.currency === currency && prior.wasCurrency === wasCurrency)) {
       pending.push({ id: id + '.' + n, readId: id, code, name, ...(was === undefined ? {} : { was }), ...(wasCurrency ? { wasCurrency } : {}), now: price, currency, ...wait, limit: holdPct(one) * 100, by, ...(fed && fed !== by ? { fed } : {}), at, status: 'pending' })

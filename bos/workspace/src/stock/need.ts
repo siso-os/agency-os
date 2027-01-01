@@ -44,6 +44,8 @@ export interface Known {
   lead: number
   /** Here and on its way, less what is promised. */
   have: number
+  /** Sold and handed over before any came, and not on its way: the customer has paid for it, so it is ordered however little is known. */
+  owed?: number
   /** What somebody set: order at, a full shelf, how many in a box, the fewest they sell. */
   low?: number; full?: number; pack?: number; least?: number
 }
@@ -55,10 +57,10 @@ export interface Need {
   /** It is time. */
   due: boolean; /** How many to order, as they sell it. Nothing before it is time. */ n: number
 }
-export function needOf({ sold, days, lead, have, low, full, pack, least }: Known): Need {
+export function needOf({ sold, days, lead, have, owed = 0, low, full, pack, least }: Known): Need {
   if (days < ENOUGH.days || sold.length < ENOUGH.sold) {
     // Too early to say. What somebody set as the line still holds: that is their word, no guess.
-    if (low === undefined) return { due: false, n: 0 }
+    if (low === undefined) return { due: owed > 0, n: owed > 0 ? whole(owed, pack, least) : 0 }
     const upTo = full ?? Math.max(low * 2, 1), due = have <= low
     return { line: low, upTo, due, n: due ? whole(upTo - have, pack, least) : 0 }
   }

@@ -245,6 +245,8 @@ export interface WhatsappBridgeOptions {
   inTurn: <T>(run: () => Promise<T>) => Promise<T>
   getConfig: () => Promise<WhatsappLinkConfig | null>
   isEnabled: () => boolean
+  /** Optional dynamic allowlist from the owner's chat picker. Returning an array (even empty) strictly restricts syncs. */
+  allowlist?: () => Promise<string[] | null>
   fetch?: FetchFn
   pollMs?: number
   sse?: boolean
@@ -260,6 +262,7 @@ export function openWhatsappLink({
   inTurn,
   getConfig,
   isEnabled,
+  allowlist,
   fetch: fetchFn = fetch,
   pollMs = 15_000,
   sse = true,
@@ -281,8 +284,16 @@ export function openWhatsappLink({
     if (stopped || !isEnabled()) return 0
     const config = await getConfig()
     if (!config) return 0
+    const picked = allowlist ? await allowlist() : null
+    if (picked !== null && picked.length === 0) {
+      lastSyncAt = Date.now()
+      lastError = undefined
+      return 0
+    }
     const base = config.url.replace(/\/+$/, '')
-    const allowed = (jid: string) => !config.chats?.length || config.chats.includes(jid)
+    const allowed = (jid: string) =>
+      (!config.chats?.length || config.chats.includes(jid)) &&
+      (picked === null || picked.includes(jid))
 
     let targets: LinkChat[] = []
     if (onlyChat) {

@@ -6,10 +6,10 @@ import { Box } from '../workspace/src/base/box.ts'
 import { memorySource } from '../workspace/src/base/browser.ts'
 import type { Pair, Row, Supply, SupplyLine, Table } from '../workspace/src/base/model.ts'
 import { draftOf } from '../workspace/src/roles/ready.ts'
-import { applyMatchChanges, planBulkKeep, planBulkRefuse, planBulkUndo } from '../workspace/src/supply/bulk.ts'
+import { applyMatchChanges, hasVariantMismatch, planBulkApprove, planBulkKeep, planBulkRefuse, planBulkUndo, planExactApprove, recentMatches } from '../workspace/src/supply/bulk.ts'
 import { keep, pairId, standsAt, take } from '../workspace/src/supply/pairs.ts'
 import { maySupply } from '../workspace/src/supply/use.ts'
-import { withPrices, workOf } from '../workspace/src/supply/work.ts'
+import { pointsFor, withPrices, workOf } from '../workspace/src/supply/work.ts'
 import { AT, came, edit, open as openServer, shutAll } from './workspace-ways-kit.ts'
 
 const NOW = new Date('2027-03-03T10:00:00').getTime(), HOUR = 3_600_000, base = { by: 'me', at: 0, views: [], icon: 'Table2' }
@@ -30,6 +30,41 @@ afterEach(async () => { vi.useRealTimers(); await shutAll() })
 describe('found, with the reason', () => {
   it('two codes of one supplier on one product: both, each naming the other', () => { const box = open([held('Q1', 'pan'), held('Q2', 'pan')]); expect(at(box, 'Q1')).toMatchObject({ heap: 'doubt', doubts: [{ of: 'double', codes: ['Q2'] }] }); expect(at(box, 'Q2').doubts).toEqual([{ of: 'double', codes: ['Q1'] }]) })
   it('one chosen by hand, where both sides say outright they are something else', () => { const box = open([]); take(box, [{ seller: 'Quay', code: 'Q3', row: 'pan' }]); expect(at(box, 'Q3')).toMatchObject({ heap: 'doubt', doubts: [{ of: 'differs', points: [expect.objectContaining({ of: 'model', theirs: ['P28'], ours: ['P24'] })] }] }) })
+  it('hand-matched set, unit, pack, box and word-only model mismatches are flagged for review, never auto-unmatched', () => {
+    const moreRows: Row[] = [
+      ...ROWS,
+      row('lamp2', 'goods', { name: 'Bộ 2 đèn tường đồng 30cm đen', brand: 'Kelda' }),
+      row('ember', 'goods', { name: 'Kelda Emberton', brand: 'Kelda' }),
+      row('unit-a', 'goods', { name: 'Kelda bulb', brand: 'Kelda', unit: 'cái' }),
+      row('pack-a', 'goods', { name: 'Kelda bulb pack', brand: 'Kelda', pack: 2 }),
+      row('box-a', 'goods', { name: 'Kelda frame 20x30 cm', brand: 'Kelda' }),
+    ]
+    const moreLines: SupplyLine[] = [
+      { code: 'S1', name: 'Bộ 1 đèn tường đồng 30cm đen', brand: 'Kelda', left: 2 },
+      { code: 'M1', name: 'Kelda Kilburn', brand: 'Kelda', left: 2 },
+      { code: 'U1', name: 'Kelda bulb', brand: 'Kelda', unit: 'bộ', left: 2 },
+      { code: 'P1', name: 'Kelda bulb pack', brand: 'Kelda', pack: 6, left: 2 },
+      { code: 'B1', name: 'Kelda frame 40x60 cm', brand: 'Kelda', left: 2 },
+    ]
+    const moreGoods = {
+      ...GOODS,
+      fields: [...GOODS.fields, { id: 'unit', name: 'Unit', type: 'text' }, { id: 'pack', name: 'Pack', type: 'number' }],
+      stock: { ...GOODS.stock!, unit: 'unit', pack: 'pack' },
+    } as unknown as Table
+    const box = new Box(memorySource(), { ...bare({ name: 'Shop', currency: 'EUR' }), table: [moreGoods, SELLERS], row: moreRows, supply: [list({ lines: moreLines })], pair: [] })
+    const picks = [{ seller: 'Quay', code: 'S1', row: 'lamp2' }, { seller: 'Quay', code: 'M1', row: 'ember' }, { seller: 'Quay', code: 'U1', row: 'unit-a' }, { seller: 'Quay', code: 'P1', row: 'pack-a' }, { seller: 'Quay', code: 'B1', row: 'box-a' }]
+    take(box, picks)
+    const factOf = (code: string) => workOf(box, Date.now()).byKey.get(`Quay/${code}`)!
+    expect(factOf('S1')).toMatchObject({ heap: 'doubt', held: { row: 'lamp2' }, doubts: [{ of: 'differs', points: [expect.objectContaining({ of: 'fact', fact: 'set' })] }] })
+    expect(factOf('M1')).toMatchObject({ heap: 'doubt', held: { row: 'ember' }, doubts: [{ of: 'differs', points: [expect.objectContaining({ of: 'model' })] }] })
+    expect(factOf('U1')).toMatchObject({ heap: 'doubt', held: { row: 'unit-a' }, doubts: [{ of: 'differs', points: [expect.objectContaining({ of: 'fact', fact: 'unit' })] }] })
+    expect(factOf('P1')).toMatchObject({ heap: 'doubt', held: { row: 'pack-a' }, doubts: [{ of: 'differs', points: [expect.objectContaining({ of: 'fact', fact: 'pack' })] }] })
+    expect(factOf('B1')).toMatchObject({ heap: 'doubt', held: { row: 'box-a' }, doubts: [{ of: 'differs', points: [expect.objectContaining({ of: 'fact', fact: 'box' })] }] })
+    const kept = planBulkKeep(box, box.me, { items: picks.slice(0, 1) }); press(box, kept)
+    expect(factOf('S1').heap).toBe('held')
+    press(box, planBulkUndo(box, box.me, { batch: kept.result.batch }))
+    expect(factOf('S1').heap).toBe('doubt')
+  })
   it('a buying price that moved a lot since the match, until somebody says it is right', () => {
     const box = open([held('Q1', 'pan')], { changes: [{ id: 'c', at: NOW - 50 * HOUR, code: 'Q1', name: 'pan', what: 'price', was: 600, now: 900 }] }); expect(at(box, 'Q1')).toMatchObject({ heap: 'held', doubts: [{ of: 'price', was: 600, now: 900, by: 5000 }] })
     keep(box, { seller: 'Quay', code: 'Q1' }, 'pan'); expect(at(box, 'Q1').doubts).toBeUndefined()
@@ -63,6 +98,44 @@ describe('kept or parted, and back', () => {
     const old = open([held('Q3', 'pan')]), gone = planBulkRefuse(old, old.me, { items: [Q('Q3')], why: [], note: 'Parted' }); press(old, gone); vi.setSystemTime(NOW + 9 * 24 * HOUR); expect(planBulkUndo(old, old.me, { batch: gone.result.batch }).result.undone).toBe(0)
   })
   it('one that was parted while the page stood open is not kept', () => { const box = open([held('Q3', 'jug')]); expect(planBulkKeep(box, box.me, { items: [Q('Q3')] }).result.items[0]!.why).toBe('not_matched') })
+  it('blocks variant/fact mismatches (colour, size, pieces, model, kind, unit, pack) in bulk exact approve and lists bulk keep/part batches for 7-day undo', () => {
+    expect(hasVariantMismatch([{ of: 'fact', fact: 'pieces', is: 'differs' }])).toBe(true)
+    expect(hasVariantMismatch([{ of: 'fact', fact: 'colour', is: 'differs' }])).toBe(true)
+    expect(hasVariantMismatch([{ of: 'fact', fact: 'unit', is: 'differs' }])).toBe(true)
+    expect(hasVariantMismatch([{ of: 'fact', fact: 'pack', is: 'differs' }])).toBe(true)
+    expect(hasVariantMismatch([{ of: 'brand', is: 'same' }])).toBe(false)
+    const colourGoods = {
+      ...GOODS,
+      fields: [...GOODS.fields, { id: 'colour', name: 'Colour', type: 'text' }, { id: 'barcode', name: 'Barcode', type: 'text' }],
+      sell: { ...GOODS.sell!, code: 'code' },
+    } as unknown as Table
+    const box = new Box(memorySource(), {
+      ...bare({ name: 'Shop', currency: 'EUR' }),
+      table: [colourGoods, SELLERS],
+      row: [
+        row('lamp-w', 'goods', { name: 'Bộ 2 đèn bàn Kelda trắng 30cm', code: '8930000000019', brand: 'Kelda', colour: 'trắng' }),
+        row('Quay', 'sellers', { name: 'Quayside Trading' }),
+      ],
+      supply: [list({ lines: [{ code: 'C1', name: 'Bộ 1 đèn bàn Kelda đen 30cm', brand: 'Kelda', colour: 'đen', bars: '8930000000019', left: 5 }] })],
+      pair: [],
+    })
+    const exact = planExactApprove(box, box.me, { seller: 'Quay', dryRun: true })
+    expect(exact.result.count).toBe(0)
+    const work = workOf(box, Date.now()), cand = work.byKey.get('Quay/C1')!
+    const pts = pointsFor(work, cand, 'lamp-w')
+    expect(pts.some((p) => p.is === 'differs' && p.of === 'fact' && (p.fact === 'set' || p.fact === 'colour')), JSON.stringify({ heap: cand.heap, found: cand.found, pts })).toBe(true)
+    expect(hasVariantMismatch(pts)).toBe(true)
+    const bulk = planBulkApprove(box, box.me, { items: [{ seller: 'Quay', code: 'C1', row: 'lamp-w', how: 'barcode' }] })
+    expect(bulk.result.approved).toBe(0)
+    expect(bulk.result.items[0]!.why).toBe('variant_mismatch')
+    // Bulk keep/refuse batches appear in recentMatches for 7 days so undo remains reachable after toast dismissal.
+    const dBox = open([held('Q1', 'pan'), held('Q3', 'jug')])
+    const kept = planBulkKeep(dBox, dBox.me, { items: [{ seller: 'Quay', code: 'Q3', row: 'jug' }] }); expect(kept.result.kept).toBe(1); press(dBox, kept)
+    expect(recentMatches(dBox, dBox.me, { scope: 'mine' }, NOW + HOUR).batches).toEqual(expect.arrayContaining([expect.objectContaining({ batch: kept.result.batch, kind: 'kept', count: 1 })]))
+    const parted = planBulkRefuse(dBox, dBox.me, { items: [Q('Q1')], note: 'Wrong' }); expect(parted.result.refused).toBe(1); press(dBox, parted)
+    expect(recentMatches(dBox, dBox.me, { scope: 'mine' }, NOW + HOUR).batches).toEqual(expect.arrayContaining([expect.objectContaining({ batch: parted.result.batch, kind: 'refused', count: 1 })]))
+    expect(recentMatches(dBox, dBox.me, { scope: 'mine' }, NOW + 8 * 24 * HOUR).batches).toEqual([])
+  })
 })
 
 describe('the server', () => {

@@ -2,8 +2,8 @@
   "id": "help",
   "name": "Help centre",
   "what": "Answers customers find by themselves on the web: written in Docs, laid on shelves, searched in both languages, with what helped, what was looked for in vain, and a way to write to us",
-  "door": ["door.ts", "hand.ts", "hint.tsx", "kinds.ts", "pages.ts"],
-  "needs": ["base", "booking", "came", "docs", "doors", "hands", "inbox", "outside", "own", "parts/desk", "parts/marks", "server", "shop", "shop-brand", "ui/button", "ui/field", "ui/format", "ui/input", "ui/toast", "ui/toolbar", "ways", "wires"],
+  "door": ["door.ts", "hand.ts", "kinds.ts", "pages.ts"],
+  "needs": ["base", "booking", "came", "docs", "doors", "hands", "inbox", "outside", "own", "parts/desk", "parts/marks", "parts/ui", "server", "shop", "shop-brand", "ui/format", "ways", "wires"],
   "versions": [
     {"n":1,"on":"2026-12-26","what":"A public help centre: search, shelves, did this help, what was looked for in vain, and questions that land in the inbox; Stands with what customers see; The way to see it is a small square on a phone; the sheet of its pages is shared with the jobs page; Its page in Docs carries a drawing we have; Rows and corners follow the look a business picked: close, normal or open; sharp, soft or round","seal":"11c4d2c969d15068"}
   ]

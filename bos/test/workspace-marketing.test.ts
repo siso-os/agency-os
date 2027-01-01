@@ -61,5 +61,18 @@ describe('a post is asked for, answered, and put up', () => {
     wentUp(box, 'post-loaf', 'page-map', 'javascript:alert(1)', 6); expect(box.one('pitch', 'post-loaf')!.to[0]).toEqual({ outlet: 'page-map', state: 'out', at: 6, by: 'ines', tries: 2 })
     wentUp(box, 'post-loaf', 'page-map', 'https://example.com/1', 7); tryAgain(box, 'post-loaf', 'page-map'); reopenPitch(box, 'post-loaf'); expect(box.one('pitch', 'post-loaf')).toMatchObject({ state: 'yes', to: [{ state: 'out', at: 6 }] })
   })
-  it('is not said yes to by whoever wrote it, unless they own the place', () => { const box = open(); box.me = 'hana'; expect(yesPitch(box, 'post-mug')).toBe('own'); box.me = 'ines'; expect(yesPitch(box, 'post-mug')).toBeUndefined() })
+  it('keeps approval for posts with a price, while marketing staff approve priceless posts directly when posts.second is off', () => {
+    const box = open()
+    box.me = 'hana'
+    expect(yesPitch(box, 'post-mug')).toBe('own')
+    const priceless = savePitch(box, { ...EMPTY, words: 'Warm light for calm evenings.', to: ['page-map'] })
+    box.put('role', { id: 'r-mkt', name: 'Marketing', icon: 'megaphone', order: 1, opens: ['marketing'], parts: { marketing: { sees: 'all', change: true } }, tables: {}, by: 'ines', at: 1 })
+    box.patch('person', 'hana', { roles: ['r-mkt'] })
+    expect(yesPitch(box, priceless.id)).toBeUndefined()
+    box.patch('house', 'house', { posts: { second: true } })
+    const second = savePitch(box, { ...EMPTY, words: 'Second check needed here.', to: ['page-map'] })
+    expect(yesPitch(box, second.id)).toBe('own')
+    box.me = 'ines'
+    expect(yesPitch(box, 'post-mug')).toBeUndefined()
+  })
 })

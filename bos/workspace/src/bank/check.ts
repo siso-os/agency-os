@@ -34,7 +34,7 @@ function likely(waits: readonly Asked[]): Map<string, { entry: Entry; guess: Gue
 export function papers(world: Reads, waits: readonly Asked[], today: string): Paper[] {
   const till = tillOf(world), instead = insteadIn(world), beside = new Map<string, Entry>(), odds = new Map<string, Odd>(), guessed = likely(waits), away = new Map<string, { cents: number; holder?: string; carrier?: boolean }>(), seen = new Set<string>(), out: Paper[] = []
   for (const line of linesOf(world as never)) if (line.did && isDone(world as never, line)) for (const act of line.did.acts) if (act.do === 'payment' || act.do === 'bill') beside.set(`${act.do}/${act.id}`, line)
-  for (const one of world.all('odd')) if (!one.off) odds.set(`${one.on.of}/${one.on.id}`, one)
+  for (const one of world.all('odd')) if (!one.off && !one.alone) odds.set(`${one.on.of}/${one.on.id}`, one)
   for (const { transit, left } of onTheWay(world as never, today)) { const key = transit.order ?? transit.bill ?? '', had = away.get(key); away.set(key, { carrier: transit.how === 'carrier' && transit.collector !== 'supplier' && had?.carrier !== false, cents: (had?.cents ?? 0) + left, ...(transit.holder ?? had?.holder ? { holder: transit.holder ?? had?.holder } : {}) }) }
   const receipts = new Map<string, Shown>()
   for (const report of world.all('report')) if (report.of === 'carrier' && report.mark === 'received/' + report.id) {

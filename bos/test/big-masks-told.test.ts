@@ -118,9 +118,10 @@ describe('the kept list', () => {
     // As after a start, when it is read out of the log.
     const again = await openDoor({ box: { one: one.w.box.one, all: one.w.box.all, leaving: () => () => {} } as never, keep: one.w.keep, log: one.w.big.before }), told = await (await again.agent('bot', new Request('http://x', { method: 'POST', body: '{}' }))).told(Response.json({ result: { content: [{ type: 'text', text: note }] } }))
     expect(left(await told.text(), words)).toBe(0)
-    // Somebody who is taken off the list is nobody's old name either.
+    // Somebody who is taken off the list is nobody's old name either; under v13b's free-text masking an honorific phrase ("Chị Kha Zuyaph") stays masked too.
     await one.save(['row', 'h1', null]); Date.now = () => now + 6 * HOUR
-    const said = await one.tell(await one.ask(), `${note}; Tạ Kim Ngân`); expect(left(said, ['Zuyaph'])).toBe(1); expect(left(said, ['Kim Ngân'])).toBe(0); await one.close()
+    const said = await one.tell(await one.ask(), `${note}; Tạ Kim Ngân`); expect(left(said, ['Zuyaph'])).toBe(0); expect(left(said, ['Kim Ngân'])).toBe(0)
+    expect(left(await one.tell(await one.ask(), 'Zuyaph; Tạ Kim Ngân'), ['Zuyaph'])).toBe(1); await one.close()
   }, 60_000)
   it('holds what an erased record said while an answer that began before is on its way, and then no more', async () => {
     const one = await there(cust('h1', 'Kha Zuyaph'), cust('h2', 'Tạ Kim Ngân', '0903555019')), now = real(); Date.now = () => now

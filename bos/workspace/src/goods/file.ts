@@ -29,7 +29,7 @@ export interface Read { gaps?: true; heads: { name: string; field?: Field }[]; l
 
 /** The columns a file may fill: what a product needs, what it costs in every place, the sizes, and whether it stands in the online shop. */
 export function fileFields(table: Table): Field[] {
-  const sell = table.sell!, ids = [table.fields[0]!.id, ...fillFields(table).map((one) => one.id), sell.was, ...(sell.channels ?? []).map((one) => one.field), sell.family, ...(sell.options ?? []), table.stock?.low, table.stock?.cost, sell.online, ...(sell.channels ?? []).map((one) => one.on)]
+  const sell = table.sell!, ids = [table.fields[0]!.id, ...fillFields(table).map((one) => one.id), sell.specs?.kind, sell.was, ...(sell.channels ?? []).map((one) => one.field), sell.family, ...(sell.options ?? []), table.stock?.low, table.stock?.cost, sell.online, ...(sell.channels ?? []).map((one) => one.on)]
   return [...new Set(ids)].flatMap((id) => { const field = table.fields.find((one) => one.id === id); return field && (['text', 'long', 'number', 'money', 'percent', 'choice', 'url'].includes(field.type) || (field.type === 'check' && (id === sell.online || !!sell.channels?.some((one) => one.on === id)))) ? [field] : [] })
 }
 function headed(table: Table, name: string, fields: Field[], taken: Set<string>): Field | undefined {
@@ -167,8 +167,12 @@ export function takeBack(box: Box, id: string, selected?:ReadonlySet<string>): n
   })
 }
 /** The products as such a file, to fill in with a spreadsheet: brought in again untouched it changes nothing. A price worked out by a rule stays empty. */
+export function exportColumns(table: Table, sees: (field: Field) => boolean = () => true): Field[] {
+  const code = table.sell!.code, fields = fileFields(table).filter(sees)
+  return [...fields.filter((one) => one.id === code), ...fields.filter((one) => one.id !== code)]
+}
 export function asFile(some: readonly Thing[], table: Table, sees: (field: Field) => boolean = () => true): string[][] {
-  const code = table.sell!.code, fields = fileFields(table).filter(sees), sorted = [...fields.filter((one) => one.id === code), ...fields.filter((one) => one.id !== code)]
+  const sorted = exportColumns(table, sees)
   return [sorted.map((one) => one.name), ...some.filter((one) => one.table.id === table.id && one.code).map((one) => sorted.map((field) => (field.type === 'money' && typeof one.row.values[field.id] === 'number' ? (one.row.values[field.id] as number).toFixed(minorDigits(field.currency ?? one.currency)) : saysOf(table, one.row, field))))]
 }
 export const asCsv = (cells: string[][]) => cells.map((line) => line.map((one) => { const safe = isFormulaLike(one) ? `'${one}` : one; return /[",;\r\n]/.test(safe) || /^\s|\s$/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safeCsvCell(one) }).join(',')).join('\r\n')

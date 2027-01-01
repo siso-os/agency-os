@@ -4,11 +4,11 @@
 import { minorDigits } from '@siso-blocks/bos'
 import type { Box } from '../base/box.ts'
 import { fold } from '../base/fold.ts'
-import type { Field, Supply, SupplyMakes, Table } from '../base/model.ts'
-import { MOST, axesOf, chosen, giveAxes, kindsOf, wordFor } from '../goods/kinds.ts'
+import { newId, type Field, type Supply, type SupplyMakes, type Table } from '../base/model.ts'
+import { MOST, axesOf, chosen, giveAxes, wordFor } from '../goods/kinds.ts'
 import { textIn, thingsOf, type Thing } from '../goods/list.ts'
 import { marginFloorFor, provisionalPrice } from '../goods/margin.ts'
-import { makeRow } from '../fields/values.ts'
+import { doneOf } from '../fields/values.ts'
 import { homeOf, valuesOf } from './acts.ts'
 import { take } from './pairs.ts'
 import { byHeadings } from './read.ts'
@@ -38,15 +38,19 @@ export const codeOfTheirs = (one: Their) => one.line.of ?? one.code
 
 export function planMake(box: Box, picked: readonly Their[], theirs: readonly Their[], ruleFor: (one: Their) => SupplyMakes | undefined = (one) => makesOf(box, one)): MakePlan {
   const house = box.one('house', 'house')!.currency, things = thingsOf(box), byRow = new Map(things.map((one) => [one.id, one])), there: Their[] = [], all: Making[] = [], seen = new Map<string, Set<string>>(), sizes = new Map<string, number>()
+  const families = new Map<string, Thing[]>(); for (const one of things) if (one.family) { const k = `${one.table.id}\0${fold(one.family)}`; const list = families.get(k); if (list) list.push(one); else families.set(k, [one]) }
+  const colourByRow = new Map<string, string>(); for (const said of theirs) if (said.held?.row && said.line.colour && !colourByRow.has(said.held.row)) colourByRow.set(said.held.row, said.line.colour)
   const heldBy = new Map<string, Their[]>(); for (const one of theirs) if (one.held && !one.gone) { const key = `${one.seller}/${codeOfTheirs(one)}`; heldBy.set(key, [...(heldBy.get(key) ?? []), one]) }
+  const sellerHome = new Map<string, Table | undefined>()
+  const homeCached = (seller: string) => { if (!sellerHome.has(seller)) sellerHome.set(seller, homeOf(box, theirs, seller)); return sellerHome.get(seller) }
   for (const their of picked) {
     if ((their.held && !their.gone) || their.heap === 'sure') { there.push(their); continue }
     const { line } = their, group = `${their.seller}/${codeOfTheirs(their)}`, colour = line.colour?.trim() ?? '', makes = ruleFor(their), cents = priceFor(their, makes, house), fromSupplierRetail = !hasRule(makes) && cents !== undefined ? true as const : undefined, kin = heldBy.get(group), first = kin?.map((one) => byRow.get(one.held!.row)).find(Boolean)
     const one: Making = { their, name: line.name.trim(), colour, group, ...(cents === undefined ? {} : { cents }), ...(fromSupplierRetail ? { fromSupplierRetail } : {}), ...(their.currency === house && line.price ? { cost: line.price } : {}), ...(makes?.pictures && line.picture ? { picture: line.picture } : {}) }; all.push(one)
-    if (!one.name) one.stop = 'name'; else if (!homeOf(box, theirs, their.seller)) one.stop = 'table'; else if (line.twice) one.stop = 'twice'
+    if (!one.name) one.stop = 'name'; else if (!homeCached(their.seller)) one.stop = 'table'; else if (line.twice) one.stop = 'twice'
     if (one.stop) continue
     if (first) {
-      const axis = colourField(first.table), family = kindsOf(things, first), kinds = family.length ? family : [first], had = kinds.map((each) => fold((axis ? textIn(each.table, each.row, axis.id) : '') || theirs.find((said) => said.held?.row === each.id)?.line.colour || ''))
+      const axis = colourField(first.table), family = first.family ? (families.get(`${first.table.id}\0${fold(first.family)}`) ?? []) : [], kinds = family.length ? family : [first], had = kinds.map((each) => fold((axis ? textIn(each.table, each.row, axis.id) : '') || colourByRow.get(each.id) || ''))
       one.joins = first.id; one.stop = !colour || had.some((each) => !each) ? 'which' : had.includes(fold(colour)) ? 'colour' : kinds.length + (sizes.get(group) ?? 0) >= MOST ? 'many' : undefined
     }
     const some = seen.get(group) ?? new Set<string>(); seen.set(group, some)
@@ -68,15 +72,45 @@ export function runMake(box: Box, plan: MakePlan, theirs: readonly Their[], word
   return box.together(() => {
     const sure = plan.there.filter((one) => !one.held && one.found); if (sure.length) take(box, sure.map((one) => ({ seller: one.seller, code: one.code, row: one.found!.row, how: one.found!.how, score: one.found!.score })))
     const groups = new Map<string, Making[]>(); for (const one of plan.make) groups.set(one.group, [...(groups.get(one.group) ?? []), one])
+    // Index existing products, family words, next row order and supplier colours once per batch instead of scanning the full catalogue per group.
+    const things = thingsOf(box), byId = new Map(things.map((one) => [one.id, one]))
+    const usedFamilies = new Map<string, Set<string>>()
+    const lastOrder = new Map<string, number>()
+    for (const one of things) {
+      let set = usedFamilies.get(one.table.id)
+      if (!set) usedFamilies.set(one.table.id, set = new Set())
+      if (one.family) set.add(fold(one.family))
+      const prev = lastOrder.get(one.table.id) ?? 0
+      if (one.row.order > prev) lastOrder.set(one.table.id, one.row.order)
+    }
+    const putRowFast = (table: Table, values: Record<string, unknown>) => {
+      const next = (lastOrder.get(table.id) ?? 0) + 1
+      lastOrder.set(table.id, next)
+      const now = Date.now()
+      const first = doneOf(table)?.field ?? table.fields.find((one) => one.type === 'choice')
+      return box.put('row', { id: newId(), table: table.id, order: next, values: { ...(first?.options?.[0] && !(first.id in values) ? { [first.id]: first.options[0].id } : {}), ...values }, by: box.me, at: now, made: now })
+    }
+    const sellerHome = new Map<string, Table | undefined>()
+    const homeCached = (seller: string) => { if (!sellerHome.has(seller)) sellerHome.set(seller, homeOf(box, theirs, seller)); return sellerHome.get(seller) }
+    const colourByRow = new Map<string, string>(); for (const said of theirs) if (said.held?.row && said.line.colour && !colourByRow.has(said.held.row)) colourByRow.set(said.held.row, said.line.colour.trim())
+    const takeFreeWord = (table: Table, name: string): string => {
+      let set = usedFamilies.get(table.id)
+      if (!set) usedFamilies.set(table.id, set = new Set())
+      let word = name
+      for (let n = 2; set.has(fold(word)); n += 1) word = `${name} ${n}`
+      set.add(fold(word))
+      return word
+    }
+    const colourOfFast = (one: Thing, axis: Field): string => textIn(one.table, one.row, axis.id) || colourByRow.get(one.id) || ''
     for (const some of groups.values()) {
-      const first = some[0]!, joins = first.joins ? thingsOf(box).find((one) => one.id === first.joins) : undefined; let table = joins ? joins.table : homeOf(box, theirs, first.their.seller)!, word = '', axis: Field | undefined
+      const first = some[0]!, joins = first.joins ? byId.get(first.joins) : undefined; let table = joins ? (box.one('table', joins.table.id) ?? joins.table) : homeCached(first.their.seller)!, word = '', axis: Field | undefined
       if (some.length > 1 || joins) {
         if (table.sell && (!axesOf(table).length || !colourField(table))) { giveAxes(box, table, [words.colour], words.family); table = box.one('table', table.id)! }
         axis = colourField(table) ?? axesOf(table).at(-1)
-        const things: Thing[] = thingsOf(box); word = !axis ? '' : joins?.family || (joins ? wordFor(things, { ...joins, table }) : freeWord(things, table, first.name))
+        word = !axis ? '' : joins?.family || (joins ? (usedFamilies.get(table.id)?.add(fold(joins.name)), wordFor(things, { ...joins, table })) : takeFreeWord(table, first.name))
       }
-      const cells = axis ? chosen(box, table, [axis], [...some.map((one) => [one.colour]), ...(joins ? [[colourOf(joins, axis, theirs)]] : [])]) : undefined
-      if (joins && axis && cells) { const row = box.one('row', joins.id)!, own = colourOf(joins, axis, theirs); if (!joins.family || !textIn(table, row, axis.id)) box.patch('row', row.id, { values: { ...row.values, [table.sell!.family!]: word, ...(own ? cells([own]) : {}) }, at: Date.now(), by: box.me }) }
+      const cells = axis ? chosen(box, table, [axis], [...some.map((one) => [one.colour]), ...(joins ? [[colourOfFast(joins, axis)]] : [])]) : undefined
+      if (joins && axis && cells) { const row = box.one('row', joins.id)!, own = colourOfFast(joins, axis); if (!joins.family || !textIn(table, row, axis.id)) { const patched = { ...row.values, [table.sell!.family!]: word, ...(own ? cells([own]) : {}) }; box.patch('row', row.id, { values: patched, at: Date.now(), by: box.me }); byId.set(joins.id, { ...joins, table, family: word, row: { ...row, values: patched } }) } }
       for (const one of some) {
         const { sell } = table, values = valuesOf(box, table, one.their), price = sell && table.fields.find((each) => each.id === sell.price); values[table.fields[0]!.id] = withColour(one.name, one.colour)
         // A supplier's suggested retail price never goes live automatically: only an explicit markup rule writes a price here.
@@ -86,7 +120,7 @@ export function runMake(box: Box, plan: MakePlan, theirs: readonly Their[], word
         }
         if (one.picture && sell?.picture) values[sell.picture] = [one.picture]
         if (axis && cells) Object.assign(values, { [sell!.family!]: word }, cells([one.colour]))
-        const row = makeRow(box, table, values)
+        const row = putRowFast(table, values)
         if (one.fromSupplierRetail && one.cents !== undefined && (!price || (price.currency ?? house) === house)) {
           const floor = marginFloorFor(box.one('house', 'house'), table, row)
           const prov = provisionalPrice(one.cost, floor.pct, house)
@@ -110,9 +144,9 @@ export function runMake(box: Box, plan: MakePlan, theirs: readonly Their[], word
   })
 }
 const colourOf = (one: Thing, axis: Field, theirs: readonly Their[]): string => textIn(one.table, one.row, axis.id) || theirs.find((said) => said.held?.row === one.id)?.line.colour?.trim() || ''
-/** A word for the family that no other one of the table has. */
-function freeWord(things: Thing[], table: Table, name: string): string { const had = new Set(things.filter((one) => one.table.id === table.id).map((one) => fold(one.family))); let word = name; for (let n = 2; had.has(fold(word)); n += 1) word = `${name} ${n}`; return word }
+const sameMakes = (a: SupplyMakes | undefined, b: SupplyMakes): boolean =>
+  !!a && a.percent === b.percent && a.plus === b.plus && a.end === b.end && !!a.pictures === !!b.pictures
 /** The rule is kept with the supplier's lists, for the next time. */
-export const keepMakes = (box: Box, seller: string, makes: SupplyMakes) => box.together(() => { for (const one of box.all('supply') as Supply[]) if (one.seller === seller) box.patch('supply', one.id, { makes }) })
+export const keepMakes = (box: Box, seller: string, makes: SupplyMakes) => box.together(() => { for (const one of box.all('supply') as Supply[]) if (one.seller === seller && !sameMakes(one.makes, makes)) box.patch('supply', one.id, { makes }) })
 /** Those of a supplier's lines that can be, made without being asked about. */
 export const makeNew = (box: Box, all: readonly Their[], theirs: readonly Their[], words = { colour: 'Colour', family: 'Family' }): string[] => runMake(box, planMake(box, all, theirs), theirs, words)

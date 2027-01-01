@@ -169,6 +169,12 @@ describe('Multi-tab header mapping & SHA-256 content dedup', () => {
     expect(failed.error.missingColumns).toContain('code')
   })
 
+  it('keeps the words a supplier writes under the stock heading, and a number or a status column of its own wins', () => {
+    const mapped = mapSheetRowsWithColumnMap([[''], [''], ['Item Code', 'Product Name', 'Stock Qty', 'Cost Price', 'Retail Price', 'Barcode', 'Status'],
+      ['W-1', 'One', 'CÒN HÀNG', '', '', '', ''], ['W-2', 'Two', 'HẾT HÀNG', '', '', '', ''], ['W-3', 'Three', '4', '', '', '', ''], ['W-4', 'Four', 'xem ghi chú', '', '', '', 'Còn 1 cái'], ['W-5', 'Five', '', '', '', '', '']], sourceTabA)
+    expect(mapped.ok && mapped.lines.map((line) => [line.code, line.quantity, line.statusText])).toEqual([['W-1', undefined, 'CÒN HÀNG'], ['W-2', undefined, 'HẾT HÀNG'], ['W-3', 4, undefined], ['W-4', undefined, 'Còn 1 cái'], ['W-5', undefined, undefined]])
+  })
+
   it('skips DB writes via SHA-256 dedup when normalized payload is unchanged across polls', async () => {
     let nowMs = 1_700_000_000_000
     let writes = 0

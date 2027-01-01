@@ -14,6 +14,7 @@ import { pieces } from '../stock/boxes.ts'
 import { dayAt } from '../fields/values.ts'
 import { receive, today, writeBuy, wrongIn } from './acts.ts'
 import { sellersOf } from './find.ts'
+import { useJump } from './jump.ts'
 import { Lines, comesTo, readLine, type Typed } from './lines.tsx'
 import { typedOf } from '../base/money-box.tsx'
 import { needsRate, noExtras, readExtras, typedExtras, useKnow, type Extras } from './extras.ts'
@@ -33,6 +34,7 @@ export function Form({ buy, may, onClose }: { buy?: Buy; may: May; onClose: () =
   const [lines, setLines] = useState<Typed[]>(() => typedLines(buy)), [wrote, setWrote] = useState(false), [asks, setAsks] = useState(false), [wrong, setWrong] = useState('')
   const sellers = sellersOf(box), who = sellers.find((one) => one.id === top.from), change = (part: Partial<typeof top>) => { setTop((was) => ({ ...was, ...part })); setWrote(true) }
   const read = lines.map((one) => readLine(one, currency)), sound = lines.every((one) => typeof comesTo(one, currency) !== 'string'), know = useKnow(top.day || today(), lines), money = readExtras(extras, currency, know), total = sound ? sumOf({ lines: read.filter((one): one is BuyLine => !!one), off: money.off, extra: money.extra, vat: money.vat }).all : null, many = lines.reduce((n, one) => n + pieces(typedCount(one.count), one.by), 0)
+  const jumps = useJump(), jump = may.money && total !== null ? jumps(box, box.me, { ...(buy ?? { id: '', number: '', by: box.me, at: 0, steps: [] }), who: '', day: top.day || today(), currency, state: 'in', lines: know.weigh(read as BuyLine[], money.tops, extras.kg), ...money }) : undefined
   const save = (into: boolean) => {
     const bad = lines.find((one) => comesTo(one, currency) === 'percent'), split = lines.find((one) => comesTo(one, currency) === 'split'), found = bad || split ? undefined : wrongIn({ lines: know.weigh(read as BuyLine[], money.tops, extras.kg), tops: money.tops }), blank = needsRate(extras, know), says = blank && may.money ? fill(k.needRate, { n: blank.words || k.plain, c: blank.money }) : bad ? fill(t.badPercent, { n: bad.words }) : split ? `${split.words}: ${fill(b.split, { k: formatNumber(split.by!) })}` : found ? wrongWords(t, found) : ''
     setWrong(says); if (says) return
@@ -53,7 +55,7 @@ export function Form({ buy, may, onClose }: { buy?: Buy; may: May; onClose: () =
       <Lines lines={lines} setLines={(next) => { setLines(next); setWrote(true); setWrong('') }} money={may.money} currency={currency} own={own} />
       {may.money ? <MoreMoney value={extras} currency={currency} own={own} know={know} lines={lines} onChange={(part) => { setExtras((was) => ({ ...was, ...part })); setWrote(true) }}><DateField label={t.dueDay} value={date(top.due)} onChange={(one) => change({ due: one ? toDateKey(one) : '' })} /></MoreMoney> : null}
       <Field label={t.note} optional>{(props) => <Textarea {...props} value={top.note} maxLength={2000} rows={2} onChange={(event) => change({ note: event.target.value })} />}</Field>
-      <ActionFoot stick label={may.money && lines.length ? t.grand : undefined} value={may.money && lines.length ? <span>{total === null ? '—' : sum(total, currency, own)}</span> : undefined} note={wrong ? <span className="text-crit" role="alert">{wrong}</span> : lines.length ? fill(t.count, { n: formatNumber(lines.length), sl: formatNumber(many) }) : undefined}>
+      <ActionFoot stick label={may.money && lines.length ? t.grand : undefined} value={may.money && lines.length ? <span>{total === null ? '—' : sum(total, currency, own)}</span> : undefined} note={wrong ? <span className="text-crit" role="alert">{wrong}</span> : jump ? <span className="text-warn" role="status">{jump.says} {jump.check}</span> : lines.length ? fill(t.count, { n: formatNumber(lines.length), sl: formatNumber(many) }) : undefined}>
         <Button variant="outline" onClick={() => save(false)}>{t.saveDraft}</Button><Button onClick={() => save(true)}>{t.saveIn}</Button>
       </ActionFoot>
       <ConfirmDialog open={asks} onOpenChange={setAsks} variant="danger" title={t.leaveAsk} description={fill(t.leaveWhy, { n: lines.length })} confirmLabel={t.leave} onConfirm={() => { setAsks(false); onClose() }} />

@@ -63,7 +63,7 @@ jobs:
           run_chat=true
           run_screens=true
           run_workspace_build=true
-          if [ "$EVENT_NAME" = 'push' ] && [[ "$REF_NAME" == refs/heads/try/* ]]; then
+          if [ "$EVENT_NAME" = 'push' ] && [[ "$REF_NAME" == refs/heads/try/* ]] && [[ "$REF_NAME" != refs/heads/try/full-* ]]; then
             fetched=false
             if [ -n "${GH_TOKEN:-}" ]; then
               auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')

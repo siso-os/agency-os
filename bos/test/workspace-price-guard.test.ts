@@ -52,8 +52,19 @@ describe('normal prices and margin', () => {
     expect(wrongPrice(box, [{ ...edit(100, { priceRule: undefined }), by: 'staff' }])).toBe('owner')
     expect(wrongPrice(box, [edit(100, { priceRule: { floor: -1 } })])).toBe('invalid')
   })
+  it('lets an owner under the cost with a written reason, one price at a time, and nobody else', () => {
+    const plain = { ...row, priceRule: undefined }, sign = (reason?: string) => ({ priceSign: { id: 'why', field: 'price', large: true, ...(reason === undefined ? {} : { reason }) } }), under = (reason?: string) => edit(55, sign(reason), plain)
+    expect([under(), under(' '), under('Hàng trưng bày')].map((one) => wrongPrice(box, [one], true))).toEqual(['reason', 'reason', undefined])
+    expect(wrongPrice(box, [{ ...under('Hàng trưng bày'), by: 'staff' }], true)).toBe('cost')
+    expect(wrongPrice(box, [under('Hàng trưng bày'), { ...under('Hàng trưng bày'), id: 'two' }], true)).toBe('cost')
+    expect(wrongPrice(box, [edit(55, { ...sign('Hàng trưng bày'), priceRule: row.priceRule })], true)).toBe('floor')
+    const deal = { id: 'd', field: 'price', cents: 5000, from: 0, until: Date.now() + 10000, at: 0, by: 'me', why: 'sale' }
+    expect(wrongPrice(box, [edit(100, { deals: [deal], ...sign('Hàng trưng bày') }, plain)], true)).toBe('cost')
+    // Their own sign-in, but not their own hand: an app, an import, a job.
+    expect(wrongPrice(box, [under('Hàng trưng bày')])).toBe('cost')
+  })
   it('only computes margins when cost is visible', () => {
-    expect(impact(100, 120, 60)).toEqual({ delta: 20, before: 40, after: 50, profit: 20 })
+    expect(impact(100, 120, 60)).toEqual({ delta: 20, before: 40, after: 50 })
     expect(impact(100, 120)).toEqual({ delta: 20 })
     expect(impact(100, 0, 60).after).toBeUndefined()
   })

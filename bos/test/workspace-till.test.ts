@@ -104,6 +104,10 @@ describe('the basket', () => {
     one = change(one, one.lines[0]!.id, { off: { percent: '0' }, note: ' ' }); expect(one.lines[0]).not.toHaveProperty('off'); expect(one.lines[0]).not.toHaveProperty('note')
     one = least(one, one.lines[0]!.id); expect(one.lines[0]!.count).toBe(1); one = least(one, one.lines[0]!.id); expect(one.lines).toHaveLength(2); expect(change(one, one.lines[0]!.id, { count: 0 }).lines).toHaveLength(1)
   })
+  it('finds a product by the number on its box as well as by the code of the house', () => {
+    const box = strict({ ...bare({ name: 'Shop', currency: 'GBP' }), table: [{ ...TEA, fields: [...TEA.fields, { id: 'box', name: 'Barcode', type: 'text' }], sell: { ...TEA.sell, barcode: 'box' } }], row: GOODS.map((one) => (one.id === 'tea' ? { ...one, values: { ...one.values, box: '4000000000017' } } : one)) } as Held)
+    expect(findCode(goodsOf(box), '4000000000017')?.good.id).toBe('tea'); expect(findCode(goodsOf(shop()), '4000000000017')).toBeUndefined()
+  })
   it('does not add two weights together', () => { const [, , leaf] = goodsOf(shop()); expect(add(add(emptyBasket(true), lineFor(leaf!, 0.5)), lineFor(leaf!, 0.25)).lines).toHaveLength(2) })
 })
 

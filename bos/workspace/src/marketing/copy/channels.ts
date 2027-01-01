@@ -3,7 +3,8 @@
 // citing the HTTPS source of each fact (never supplier/competitor), blocking other brand or source-site names (B4) and
 // unsourced drafts (N1), enforcing strict two-person approval (K-hai) and stale-record checks without ever auto-publishing (K-rieng).
 import type { Box } from '../../base/box.ts'
-import { isOwner, type World } from '../../base/line.ts'
+import { isAbove, isOwner, works, type World } from '../../base/line.ts'
+import { limitsOf } from '../../roles/api.ts'
 import { newId, type ChannelKind, type Copy, type FactSource, type Row, type Table } from '../../base/model.ts'
 import { check, factText, passes, type Found } from './check.ts'
 import { bare, escRe, mergeCopyRules, stripMarkup } from './rules.ts'
@@ -310,9 +311,9 @@ export function proposeChannelDraft(
 }
 
 /**
- * K-hai + K-rieng: approves a proposed channel draft.
- * - By default (`house.posts.second` off), a solo owner may approve their own draft with one yes; non-owners still need someone else.
- * - When `house.posts.second` is on, nobody (not even an owner) can approve a draft they created or proposed (`own`).
+ * K-hai + K-rieng: applies or approves a channel draft.
+ * - By default (`house.posts.second` off), marketing staff (and owners) apply clean gate-passing drafts directly — from either `todo` or `asks` — audited with `said` and undoable.
+ * - When `house.posts.second` is on, nobody (not even an owner) can approve a draft they created or proposed (`own`), and drafts must go through `asks`.
  * - Re-reads public record and rejects if fingerprint drifted (`stale`) or gates fail (`stops`).
  * - NEVER writes onto the product row or auto-publishes anywhere.
  */
@@ -323,16 +324,21 @@ export function approveChannelDraft(
   if (!me || me.agent) return { ok: false, stop: 'agent' }
   const draft = box.one('copy', draftId)
   if (!draft || !draft.channel) return { ok: false, stop: 'gone' }
-  if (draft.state !== 'asks') return { ok: false, stop: 'state' }
   const second = Boolean(box.one('house', 'house')?.posts?.second)
+  if (draft.state !== 'asks' && !(draft.state === 'todo' && !second)) return { ok: false, stop: 'state' }
   const isSelf = me.id === draft.by || me.id === draft.proposer
-  if (isSelf && (second || !isOwner(me))) return { ok: false, stop: 'own' }
+  const canMarketing = works(me) && (isOwner(me) || limitsOf(box, me).some(({ roles }) => roles.some((role) => role.parts.marketing?.change)))
+  if (second) {
+    if (isSelf || (!canMarketing && !isAbove(box, me.id, draft.by))) return { ok: false, stop: 'own' }
+  } else if (!canMarketing && !(me.id !== draft.by && isAbove(box, me.id, draft.by))) {
+    return { ok: false, stop: 'own' }
+  }
   const rec = publicRecordOf(box, draft.good, opts.provenance)
   if (!rec) return { ok: false, stop: 'gone' }
   if (draft.fingerprint && rec.fingerprint !== draft.fingerprint) return { ok: false, stop: 'stale' }
   const issues = checkChannelDraft(draft.channel, draft.words, rec, box)
   if (!channelPasses(issues)) return { ok: false, stop: 'stops', issues }
-  box.patch('copy', draftId, { state: 'yes', said: { by: me.id, at: opts.now ?? Date.now() } })
+  box.patch('copy', draftId, { state: 'yes', ...(draft.proposer ? {} : { proposer: me.id }), sources: rec.sources, fingerprint: rec.fingerprint, said: { by: me.id, at: opts.now ?? Date.now() } })
   return { ok: true }
 }
 

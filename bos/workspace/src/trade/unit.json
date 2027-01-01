@@ -2,8 +2,8 @@
   "id": "trade",
   "name": "Trade customers",
   "what": "Customers who buy all year: their prices, terms, agreements, quote versions, people and set-offs.",
-  "door": ["accord.ts", "acts.ts", "bulk.ts", "company.ts", "credit.ts", "firm-say.ts", "firm.tsx", "groups.tsx", "hush.ts", "look.tsx", "mine.ts", "offset.ts", "order.tsx", "page.css", "part.tsx", "parts.ts", "people.ts", "quote.tsx", "say.ts", "sent.ts", "sheet.ts", "stops.ts", "terms.ts", "versions.ts", "walls.ts", "web.ts"],
-  "needs": ["base", "buying", "calendar", "came", "customers", "debts", "docs", "doors", "fields", "money", "order-rules", "orders", "partners", "parts/desk", "parts/frame", "parts/money", "parts/shop", "pay", "print", "profit", "proof", "roles", "shop", "stock", "till", "ui/button", "ui/date", "ui/field", "ui/format", "ui/input", "ui/segmented-control", "ui/switch", "ui/toast"],
+  "door": ["accord.ts", "acts.ts", "bulk.ts", "company.ts", "credit.ts", "firm-say.ts", "firm.tsx", "groups.tsx", "hush.ts", "look.tsx", "mine.ts", "offset.ts", "order.tsx", "page.css", "part.tsx", "parts.ts", "people.ts", "price.ts", "quote.tsx", "say.ts", "sent.ts", "sheet.ts", "stops.ts", "terms.ts", "versions.ts", "walls.ts", "web.ts"],
+  "needs": ["base", "buying", "calendar", "came", "customers", "debts", "docs", "doors", "fields", "money", "order-rules", "orders", "partners", "parts/desk", "parts/frame", "parts/money", "parts/parts", "parts/shop", "parts/ui", "pay", "print", "profit", "proof", "roles", "shop", "stock", "till", "yes"],
   "versions": [
     {"n":1,"on":"2026-12-25","what":"Prices and terms by customer, quotes with versions, and a page of their own","why":"So a promise to a dealer does not live in somebody's memory","at":"311ad885b35","seal":"d58b56e61c94a086","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
     {"n":2,"on":"2026-12-25","what":"Firms and their people, who sent them, part paid ahead, and what is kept private","why":"A firm is more than one phone number","at":"d8ae0227af1","seal":"aaa60b498d3f87d5","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},

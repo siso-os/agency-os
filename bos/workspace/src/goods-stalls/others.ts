@@ -24,8 +24,9 @@ export function shelfOf(box: Box): Index {
   const ours = oursOf(box).map(row => ({ ...row, name: normalized(row.name) })), viet = box.one('house', 'house')?.lang === 'vi', said = JSON.stringify([ours, viet]), had = kept.get(box); if (had?.said === said) return had.index
   const index = indexOf(ours, knownOf(ours, [], { groups: [...new Set(ours.map((one) => one.group ?? '').filter(Boolean))], viet })); kept.set(box, { said, index }); return index
 }
-export function judge(index: Index, thing: Thing, { title = '', code = '', said }: Pick<Rival, 'title' | 'code' | 'said'>): Judged {
+export function judge(index: Index, thing: Thing, { title = '', code = '', said, needsReview }: Pick<Rival, 'title' | 'code' | 'said' | 'needsReview'>): Judged {
   if (said) return { fit: said.same ? 'same' : 'other', points: [], unsaid: [] }
+  if (needsReview) return { fit: 'ask', points: [], unsaid: [] }
   if ((!title.trim() && !code.trim()) || !index.sides.has(thing.id)) return { fit: 'ask', points: [], unsaid: valuesOf(thing).filter(Boolean) }
   const line = sideOf(index.known, { name: title || code, code, barcode: code, models: code ? [code] : [] }), { heap, points, how } = judgeOf(index, line, thing.id), off = points.filter((one) => one.is === 'differs' && one.of !== 'barcode'), words = ` ${fold(title).replace(/[^\p{L}\p{N}]+/gu, ' ')} `
   // The number under the bars is of one thing in one size and one colour; a model code may be on all of them.
@@ -36,7 +37,7 @@ export function judge(index: Index, thing: Thing, { title = '', code = '', said 
   return { fit: heap === 'sure' && !unsaid.length && !open.length ? 'same' : 'ask', points: open, unsaid }
 }
 
-export type Quiet = /** nobody has looked yet */ 'never' | /** too long ago */ 'old' | /** they have none */ 'gone' | /** in other money */ 'money' | /** so far off that it is hardly the same */ 'far'
+export type Quiet = /** nobody has looked yet */ 'never' | /** last automatic read failed */ 'failed' | /** too long ago */ 'old' | /** they have none */ 'gone' | /** in other money */ 'money' | /** so far off that it is hardly the same */ 'far'
 export interface Theirs { one: Rival; judged: Judged; last?: RivalSeen; /** The one before, when they asked something else. */ before?: number; /** Why it says nothing now. */ quiet?: Quiet; /** In hundredths of a percent: how much more than ours. */ vs?: number }
 export interface Stand extends ReturnType<typeof compare> { all: Theirs[]; /** Those that count, the cheapest first. */ count: Theirs[]; asks: Theirs[]; cheapest?: Theirs; /** In hundredths of a percent: how far we are above the cheapest of them; under nothing, below. */ gap?: number }
 export function standOf(index: Index, thing: Thing, rivals: readonly Rival[], now: number, threshold = thing.row.rivalRules?.outlier ?? 50): Stand {
@@ -44,7 +45,8 @@ export function standOf(index: Index, thing: Thing, rivals: readonly Rival[], no
     const seen = readings(one), last = seen.at(-1)
     const title = normalized([one.title, one.variant === 'Default Title' ? '' : one.variant].filter(Boolean).join(' '))
     const judged = identity(thing, one, judge(index, thing, { ...one, title })), before = last?.cents === undefined ? undefined : seen.slice(0, -1).reverse().find((each) => each.cents !== undefined && each.cents !== last.cents && each.currency === last.currency)?.cents
-    const quiet: Quiet | undefined = !last ? 'never' : last.cents === undefined ? 'gone' : now - last.at > maxAge(one) ? 'old' : last.currency !== thing.currency ? 'money' : ours && !one.said && (last.cents > ours * FAR || last.cents * FAR < ours) ? 'far' : undefined
+    const failed = !!one.failed && (!last || one.failed.at >= last.at)
+    const quiet: Quiet | undefined = failed ? 'failed' : !last ? 'never' : last.cents === undefined ? 'gone' : now - last.at > maxAge(one) ? 'old' : last.currency !== thing.currency ? 'money' : ours && !one.said && (last.cents > ours * FAR || last.cents * FAR < ours) ? 'far' : undefined
     return { one, judged, ...(last ? { last } : {}), ...(before === undefined ? {} : { before }), ...(quiet ? { quiet } : {}), ...(ours && last?.cents !== undefined && last.currency === thing.currency ? { vs: Math.round(((last.cents - ours) * 10_000) / ours) } : {}) }
   })
   const comparison = compare(all, ours, threshold), { count } = comparison, cheapest = count[0], low = cheapest?.last!.cents
@@ -68,6 +70,37 @@ export function bringPrice(box: Box, row: string, { shop = '', url, title, code,
   if (!had) return box.put('rival', { id: newId(), row, shop: name, ...details, ...(url ? { url } : {}), ...(title ? { title } : {}), ...(code ? { code } : {}), ...said, seen: [seen], by: box.me, at }) as Rival
   // Another name than before is another thing until somebody says otherwise.
   const other = replaced || (variant !== undefined && variant !== had.variant) || (title !== undefined && fold(title) !== fold(had.title ?? '')) || (code !== undefined && fold(code) !== fold(had.code ?? ''))
-  box.patch('rival', had.id, { ...details, seen: [...had.seen, seen].slice(-KEPT), ...(shop.trim() ? { shop: name } : {}), ...(url || replaced ? { url } : {}), ...(title ? { title } : {}), ...(code ? { code } : {}), ...(same !== undefined ? said : other && !box.one('person', box.me)?.agent ? { said: undefined } : {}) }); return box.one('rival', had.id)!
+  box.patch('rival', had.id, { ...details, seen: [...had.seen, seen].slice(-KEPT), failed: undefined, ...(shop.trim() ? { shop: name } : {}), ...(url || replaced ? { url } : {}), ...(title ? { title } : {}), ...(code ? { code } : {}), ...(same !== undefined ? said : other && !box.one('person', box.me)?.agent ? { said: undefined } : {}) }); return box.one('rival', had.id)!
 }
 export const sayRival = (box: Box, id: string, same: boolean) => box.patch('rival', id, { said: { same, by: box.me, at: Date.now() } })
+/** Mark one or many competitor matches as same/different in a single undoable step. */
+export function sayRivals(box: Box, ids: readonly string[], same: boolean, at = Date.now()): { changed: number; undo: () => number } {
+  const prev: { id: string; was: Rival['said']; at: number }[] = []
+  const seen = new Set<string>()
+  box.together(() => {
+    for (const raw of ids) {
+      const id = raw.trim()
+      if (!id || seen.has(id)) continue
+      seen.add(id)
+      const rival = box.one('rival', id)
+      if (!rival || rival.said?.same === same) continue
+      prev.push({ id, was: rival.said, at })
+      box.patch('rival', id, { said: { same, by: box.me, at } })
+    }
+  }, { separate: true })
+  return {
+    changed: prev.length,
+    undo: () => {
+      let restored = 0
+      box.together(() => {
+        for (const item of prev) {
+          const cur = box.one('rival', item.id)
+          if (!cur || cur.said?.at !== item.at || cur.said?.same !== same || cur.said?.by !== box.me) continue
+          box.patch('rival', item.id, { said: item.was })
+          restored += 1
+        }
+      }, { separate: true })
+      return restored
+    },
+  }
+}

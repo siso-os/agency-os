@@ -35,7 +35,7 @@ const SAID: Record<SupplyPart, string> = {
   unit: 'don vi tinh|dvt|don vi|unit|uom|unit of measure|einheit|unite|unidad|unita|eenheid|单位|單位|単位|단위',
   pack: 'so luong thung|dong goi|sl thung|pack size|pack|per box|per case|case size|units per case|verpackungseinheit|ve|colisage|unidades por caja|装箱数|入数',
   due: 'ngay ve|ngay hang ve|lich ve|du kien ve|arrival|arrives|eta|due|expected|back in stock|restock date|lieferdatum|date d arrivee|fecha de llegada|到货日期|入荷予定',
-  model: 'ma nha san xuat|ma nsx|ma hang sx|model goc|model nsx|mpn|manufacturer part number|manufacturer code|part number|part no|model|modell|modele|modelo|modello|型号|型號|型番|모델',
+  model: 'ma nha san xuat|ma nsx|ma hang sx|model goc|model nsx|ma model|mpn|manufacturer part number|manufacturer code|part number|part no|model|modell|modele|modelo|modello|型号|型號|型番|모델',
   picture: 'link anh|link hinh|hinh anh|anh san pham|anh|picture url|image url|image link|image src|photo url|picture|pictures|image|images|photo|photos|bild|bilder|foto|fotos|image produit|imagen|immagine|afbeelding|图片|圖片|画像|사진',
   video: 'video|video link', origin: 'origin|made in|xuat xu|country of origin', warranty: 'warranty|guarantee|bao hanh', link: 'product url|product link|link san pham',
   note: 'ghi chu|note|notes|remark|remarks|comment|bemerkung|remarque|nota|observaciones|opmerking|备注|備註|備考|비고',

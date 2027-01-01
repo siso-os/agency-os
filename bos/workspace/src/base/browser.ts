@@ -82,7 +82,7 @@ export function browserSource(name: string): Source & { clear(): Promise<void> }
         if (said) { finished.catch(() => undefined); work.abort(); throw typeof said === 'string' ? new Error(said) : said }
       }
       // What needs a yes first is not made: what is kept in its place is that it was asked.
-      const waits = holds && kept[0] ? holds.hold(await heldOf(items, heeds(gates, owe, looks)), kept[0].by, kept, holds.yesIn(kept), Date.now()) : null
+      const waits = holds && kept[0] ? holds.hold(await heldOf(items, heeds(gates, owe, looks)), kept[0].by, kept, holds.yesIn(kept), Date.now(), true) : null
       if (waits) {
         for (const { of, item, now } of waits.keep) items.put(now, `${of}/${item}`)
         await finished; air?.postMessage(waits.keep); hears?.(waits.keep)
@@ -121,7 +121,7 @@ export function memorySource(held: Held = {}): Source {
       const here = new Map<string, Change['now']>(), kept = changes.map((change) => { const key = `${change.of}/${change.item}`, was = here.has(key) ? here.get(key)! : ((items.get(key)?.now as Change['now']) ?? null), now = onto(change.was, change.now, was); here.set(key, now); return { ...change, was, now } })
       if (asks || holds) {
         const held: Record<string, unknown[]> = {}; for (const { of, now } of items.values()) (held[of] ??= []).push(now)
-        const world = worldOf(held as Held), why = asks?.again(world, kept) ?? asks?.refused(world, kept) ?? null, waits = !why && kept[0] ? holds?.hold(world, kept[0].by, kept, holds.yesIn(kept), Date.now()) : null
+        const world = worldOf(held as Held), why = asks?.again(world, kept) ?? asks?.refused(world, kept) ?? null, waits = !why && kept[0] ? holds?.hold(world, kept[0].by, kept, holds.yesIn(kept), Date.now(), true) : null
         if (why) throw typeof why === 'string' ? new Error(why) : why
         if (waits) { for (const { of, item, now } of waits.keep) items.set(`${of}/${item}`, { of, now }); hears?.(waits.keep); throw new Asked(waits.words, waits.deed) }
       }

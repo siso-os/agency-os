@@ -7,19 +7,19 @@ import type { Pair, Row, Supply, SupplyLine, Table } from '../base/model.ts'
 import { codeOf, lastCost, shelves, thingOf } from '../buying/find.ts'
 import { listed } from '../till/cuts.ts'
 import { say } from '../fields/values.ts'
-import { gtin } from './match/codes.ts'
-import type { Point } from './match/score.ts'
-import { indexOf, judgeOf, knownOf, matchAll, type Index, type Match, type Ours, type Theirs } from './match/search.ts'
-import { sideOf } from './match/side.ts'
+import { gtin, plain } from './match/codes.ts'
+import type { Chip, Point } from './match/score.ts'
+import { better, extendIndex, find, indexOf, judgeOf, knownOf, sameKnownForAdded, type Index, type Match, type Ours, type Taught, type Theirs } from './match/search.ts'
+import { sideOf, type Side } from './match/side.ts'
 import { standsAt, taughtBy, type Held, type Stands } from './pairs.ts'
 import { byHeadings } from './read.ts'
-import { isOld, linesOf } from './lines.ts'
+import { isOld, linesOf, type Said } from './lines.ts'
 
 export { hasIt, isOld, linesOf } from './lines.ts'
 
 /** Why a match no longer looks right. `differs`: the two sides name different things. `double`: another code of the same supplier is this thing as well, and only one can be.
  *  `price`: they ask something else than they did when it was matched. `gone`: our thing is no longer there. */
-export type Doubt = { of: 'gone' } | { of: 'differs'; points: Point[] } | { of: 'double'; codes: string[] } | { of: 'price'; was: number; now: number; /** In hundredths of one percent. */ by: number }
+export type Doubt = { of: 'gone' } | { of: 'waiting' } | { of: 'differs'; points: Point[] } | { of: 'double'; codes: string[] } | { of: 'price'; was: number; now: number; /** In hundredths of one percent. */ by: number }
 export type Heap = 'held' | 'doubt' | 'sure' | 'look' | 'none'
 /** One code of one supplier: what their lists say of it, and which of our things it is. */
 export interface Their { key: string; seller: string; who: string; code: string; line: SupplyLine; /** Where that stands, the one that counts first. */ lists: Supply[]; currency: string; old: boolean; here?: boolean
@@ -44,13 +44,320 @@ export function oursOf(box: Box): Ours[] {
 }
 export const theirsOf = (one: SupplyLine): Theirs => ({ code: one.code, name: one.name, barcode: one.bars, models: one.model ? [one.model] : [], brand: one.brand, group: one.group, colour: one.colour, size: one.size, unit: one.unit, ...(one.pack ? { pack: one.pack } : {}) })
 
-interface Once { index: Index; said: string; lists: readonly Supply[]; pairs: readonly Pair[]; day: string; theirs: Their[] }
-const kept = new WeakMap<Box, { said: string; index: Index; sellers: Map<string, Once> }>()
+interface MatchRun { found: Map<string, Match>; rivals: Map<string, string[]>; lostTo: Map<string, string>; winnerByRow: Map<string, string> }
+interface RevLines { byBar: Map<string, number[]>; byCode: Map<string, number[]>; byBegin: Map<string, number[]>; byWord: Map<string, number[]> }
+interface Once {
+  index: Index; seller: string; said: string; lists: readonly Supply[]; pairs: readonly Pair[]; pairMap: Map<string, Pair>; day: string
+  lines: Said[]; lineIdx: Map<string, number>; cells: Map<string, Theirs>; sides: Map<string, Side>
+  stands: Map<string, Stands>; taught: Map<string, Set<Chip>>; match: MatchRun
+  onRowHeld: Map<string, string[]>; theirs: Their[]; byCode: Map<string, Their>; rev?: RevLines
+}
+interface KeptBox { rows: readonly Row[]; tables: readonly Table[]; lists: readonly Supply[]; viet: boolean; ours: Ours[]; brands: string[]; index: Index; sellers: Map<string, Once>; rowsByFamily?: Map<string, string[]> }
+const kept = new WeakMap<Box, KeptBox>()
 const same = <T,>(a: readonly T[], b: readonly T[]) => a.length === b.length && a.every((one, n) => one === b[n])
+const sameStrings = (a: readonly (string | undefined)[] | undefined, b: readonly (string | undefined)[] | undefined) => a === b || (!!a && !!b && a.length === b.length && a.every((one, n) => one === b[n]))
+const sameSet = (a: ReadonlySet<string> | undefined, b: ReadonlySet<string> | undefined) => {
+  if (a === b) return true
+  if (!a || !b || a.size !== b.size) return false
+  for (const one of a) if (!b.has(one)) return false
+  return true
+}
+const sameHeld = (a: Held | undefined, b: Held | undefined) => a === b || (!!a && !!b && a.row === b.row && a.how === b.how && a.score === b.score && a.by === b.by && a.at === b.at && a.kept === b.kept && a.keptAt === b.keptAt && a.stepId === b.stepId && a.batch === b.batch)
+const sameOursOne = (one: Ours, other: Ours) => one.id === other.id && one.name === other.name && one.barcode === other.barcode && one.brand === other.brand && one.group === other.group && one.colour === other.colour && one.size === other.size && one.unit === other.unit && one.pack === other.pack && sameStrings(one.codes, other.codes) && sameStrings(one.models, other.models) && sameStrings(one.cells, other.cells)
+const sameOurs = (a: readonly Ours[], b: readonly Ours[]) => a.length === b.length && a.every((one, i) => sameOursOne(one, b[i]!))
+function onlyAddedOurs(prev: readonly Ours[], next: readonly Ours[]): Ours[] | undefined {
+  const diff = next.length - prev.length
+  if (diff <= 0 || diff > 20) return undefined
+  const prevById = new Map<string, Ours>()
+  for (const one of prev) prevById.set(one.id, one)
+  const added: Ours[] = []
+  let matched = 0
+  for (const one of next) {
+    const old = prevById.get(one.id)
+    if (!old) {
+      added.push(one)
+      if (added.length > 20) return undefined
+    } else if (!sameOursOne(old, one)) return undefined
+    else matched += 1
+  }
+  return matched === prev.length && added.length > 0 ? added : undefined
+}
+const hasRefusedWhy = (pair: Pair | undefined) => !!pair?.steps.some((step) => step.to === 'refused' && !!step.why?.length)
+const pushIdx = (map: Map<string, number[]>, key: string, idx: number) => { const had = map.get(key); if (had) { if (had.at(-1) !== idx) had.push(idx) } else map.set(key, [idx]) }
+const buildRev = (index: Index, lines: readonly Said[], cells: ReadonlyMap<string, Theirs>, sides: ReadonlyMap<string, Side>): RevLines => {
+  const rev: RevLines = { byBar: new Map(), byCode: new Map(), byBegin: new Map(), byWord: new Map() }
+  for (let i = 0; i < lines.length; i++) {
+    const code = lines[i]!.code, cell = cells.get(code)!, side = sides.get(code)!
+    if (side.gtin) pushIdx(rev.byBar, side.gtin, i)
+    for (const said of cell.models ?? []) { const p = plain(said); if (p.length > 2) pushIdx(rev.byCode, p, i) }
+    const own = plain(cell.code); if (own.length > 2 && !gtin(cell.code)) pushIdx(rev.byCode, own, i)
+    for (const c of side.codes) { pushIdx(rev.byCode, c, i); if (c.length > 4) pushIdx(rev.byBegin, c.slice(0, 5), i) }
+    if (index.brandless || side.brand?.ours) {
+      const prefix = index.brandless ? '' : `${side.brand!.key}\0`
+      for (const word of `${side.words} ${side.other ?? ''}`.split(' ')) if (word.length > 2) pushIdx(rev.byWord, prefix + word, i)
+    }
+  }
+  return rev
+}
+const candidatesForRow = (rev: RevLines, index: Index, lines: readonly Said[], row: string, out: Set<string>, skip: ReadonlyMap<string, string>) => {
+  const side = index.sides.get(row), thing = index.things.get(row); if (!side || !thing) return
+  const takeAll = (list: number[] | undefined) => { if (!list) return; for (const idx of list) { const code = lines[idx]!.code; if (!skip.has(code)) out.add(code) } }
+  if (side.gtin) takeAll(rev.byBar.get(side.gtin))
+  for (const one of [...thing.codes, ...(thing.models ?? [])]) { const p = plain(one); if (p.length > 2) takeAll(rev.byCode.get(p)) }
+  for (const c of side.codes) { takeAll(rev.byCode.get(c)); if (c.length > 4) takeAll(rev.byBegin.get(c.slice(0, 5))) }
+  if (index.brandless || side.brand?.ours) {
+    const prefix = index.brandless ? '' : `${side.brand!.key}\0`
+    for (const word of `${side.words} ${side.other ?? ''}`.split(' ')) if (word.length > 2) takeAll(rev.byWord.get(prefix + word))
+  }
+}
+/** Could a thing that came free change what this line has? Not when it is none for the line, or plainly weaker than what the line has: whoever takes that one away calls the line up again. A shared code always could. */
+const mayMove = (index: Index, cell: Theirs, side: Side, row: string, now: Match | undefined, taught: Taught): boolean => {
+  if (side.gtin && index.bars.get(side.gtin)?.includes(row)) return true
+  for (const code of [...side.codes, plain(cell.code), ...(cell.models ?? []).map(plain)]) if (index.codes.get(code)?.has(row)) return true
+  const next = judgeOf(index, side, row, taught, true)
+  return next.heap !== 'none' && (!now || next.heap === 'sure' || (now.heap !== 'sure' && next.score >= now.score))
+}
+const dupCodesForRow = (rev: RevLines, index: Index, lines: readonly Said[], row: string, out: Set<string>, skip: ReadonlyMap<string, string>) => {
+  const side = index.sides.get(row), thing = index.things.get(row); if (!side || !thing) return
+  const check = (c: string) => { if (c.length > 2 && (index.codes.get(c)?.size ?? 0) > 1) { const list = rev.byCode.get(c); if (list) for (const idx of list) { const code = lines[idx]!.code; if (!skip.has(code)) out.add(code) } } }
+  for (const one of [...thing.codes, ...(thing.models ?? [])]) check(plain(one))
+  for (const c of side.codes) check(c)
+}
+const rowHasDupCode = (index: Index, row: string): boolean => {
+  const side = index.sides.get(row), thing = index.things.get(row); if (!side || !thing) return false
+  for (const one of [...thing.codes, ...(thing.models ?? [])]) { const p = plain(one); if (p.length > 2 && (index.codes.get(p)?.size ?? 0) > 1) return true }
+  for (const c of side.codes) if (c.length > 2 && (index.codes.get(c)?.size ?? 0) > 1) return true
+  return false
+}
+const rowsByFamilyOf = (had: KeptBox): Map<string, string[]> => {
+  if (had.rowsByFamily) return had.rowsByFamily
+  const map = new Map<string, string[]>()
+  for (const [row, fam] of had.index.families) { const all = map.get(fam); if (all) all.push(row); else map.set(fam, [row]) }
+  return had.rowsByFamily = map
+}
+function matchWithSides(
+  index: Index,
+  lines: readonly Theirs[],
+  sides: ReadonlyMap<string, Side>,
+  { had = new Map<string, string>(), no, taught, baseTaken, ownerCheck }: { had?: ReadonlyMap<string, string>; no?: ReadonlyMap<string, ReadonlySet<string>>; taught?: Taught; baseTaken?: ReadonlySet<string>; ownerCheck?: (row: string) => string | undefined },
+): MatchRun & { hitOwners?: ReadonlySet<string> } {
+  const taken = new Set(baseTaken ?? had.values()), found = new Map<string, Match>(), rivals = new Map<string, string[]>(), lostTo = new Map<string, string>(), winnerByRow = new Map<string, string>()
+  let left = lines.filter((one) => !had.has(one.code))
+  for (let round = 0; left.length && round < 6; round++) {
+    const wants = new Map<string, (Match & { code: string; line: Theirs })[]>(), hitOwners = new Set<string>()
+    for (const line of left) {
+      const refused = no?.get(line.code), match = find(index, line, sides.get(line.code)!, { not: refused?.size ? new Set([...taken, ...refused]) : taken, taught })
+      if (!match) continue
+      if (ownerCheck) { const hit = ownerCheck(match.row); if (hit !== undefined) { hitOwners.add(hit); continue } }
+      const list = wants.get(match.row); if (list) list.push({ ...match, code: line.code, line }); else wants.set(match.row, [{ ...match, code: line.code, line }])
+    }
+    // All of them at once: one at a time began the whole pass again for each.
+    if (hitOwners.size) return { found, rivals, lostTo, winnerByRow, hitOwners }
+    left = []
+    for (const [row, all] of wants) {
+      const [first, ...rest] = all.sort(better); taken.add(row); winnerByRow.set(row, first!.code)
+      for (const each of rest) { left.push(each.line); lostTo.set(each.code, first!.code) }
+      if (rest.length) rivals.set(first!.code, rest.map((one) => one.code))
+      const { code, line: _, ...match } = first!, codes = rivals.get(code)
+      found.set(code, codes && match.heap === 'sure' ? { ...match, heap: 'look', how: 'name', score: Math.min(90, match.score), reason: { why: 'rivals', codes } } : match)
+    }
+  }
+  return { found, rivals, lostTo, winnerByRow }
+}
+function buildTheir(index: Index, seller: string, who: string, one: Said, cell: Theirs, side: Side, st: Stands | undefined, match: Match | undefined, onRowHeld: ReadonlyMap<string, string[]>, taught: Taught): Their {
+  const { held, not = new Set<string>() } = st ?? {}, base = { ...one, key: `${seller}/${one.code}`, seller, who, not }
+  if (!held) return { ...base, heap: match?.heap ?? 'none', ...(match ? { found: match } : {}), points: match?.points ?? [] }
+  if (!index.things.has(held.row)) return { ...base, held, gone: true, heap: 'doubt', doubts: [{ of: 'gone' }], points: [] }
+  const { points } = judgeOf(index, side, held.row, taught), wrong = held.kept ? [] : points.filter((point) => point.is === 'differs' && point.of !== 'barcode' && (held.how !== 'hand' || outright(point)))
+  const twins = (onRowHeld.get(held.row) ?? []).filter((code) => code !== one.code), doubts: Doubt[] = [...(held.waiting ? [{ of: 'waiting' as const }] : []), ...(twins.length ? [{ of: 'double' as const, codes: twins }] : []), ...(wrong.length ? [{ of: 'differs' as const, points: wrong }] : [])]
+  return { ...base, held, heap: doubts.length ? 'doubt' : 'held', ...(doubts.length ? { doubts } : {}), points }
+}
+function buildOnce(index: Index, seller: string, who: string, lists: readonly Supply[], pairs: readonly Pair[], day: string, now: number): Once {
+  const lines = linesOf(lists, now), lineIdx = new Map(lines.map((one, i) => [one.code, i])), pairMap = new Map(pairs.map((one) => [one.id, one]))
+  const stands = new Map<string, Stands>(pairs.map((one) => [one.code, standsAt(one)])), taught = taughtBy(pairs, (row) => index.families.get(row) ?? row)
+  const cells = new Map<string, Theirs>(), sides = new Map<string, Side>()
+  for (const one of lines) { const cell = theirsOf(one.line); cells.set(one.code, cell); sides.set(one.code, sideOf(index.known, cell, who)) }
+  const had = new Map<string, string>(), no = new Map<string, ReadonlySet<string>>()
+  for (const [code, st] of stands) { if (st.held) had.set(code, st.held.row); no.set(code, st.not) }
+  const match = matchWithSides(index, lines.map((one) => cells.get(one.code)!), sides, { had, no, taught })
+  const onRowHeld = new Map<string, string[]>()
+  for (const { code } of lines) { const row = had.get(code); if (row) { const all = onRowHeld.get(row); if (all) all.push(code); else onRowHeld.set(row, [code]) } }
+  const theirs = lines.map((one) => buildTheir(index, seller, who, one, cells.get(one.code)!, sides.get(one.code)!, stands.get(one.code), match.found.get(one.code), onRowHeld, taught))
+  const byCode = new Map(theirs.map((one) => [one.code, one]))
+  return { index, seller, said: who, lists, pairs, pairMap, day, lines, lineIdx, cells, sides, stands, taught, match, onRowHeld, theirs, byCode }
+}
+function updateOnce(hadBox: KeptBox, once: Once, pairs: readonly Pair[], nextIndex: Index = once.index, addedRows?: readonly string[]): Once {
+  const hasAdded = !!addedRows?.length
+  if (!hasAdded && once.index === nextIndex && same(once.pairs, pairs)) return once
+  const index = nextIndex, { seller, said: who, lines, lineIdx, cells, sides } = once
+  const nextPairMap = new Map<string, Pair>(), nextStands = new Map(once.stands)
+  const changedCodes = new Set<string>(), addedTaken = new Set<string>(), removedTaken = new Set<string>(), changedHeldRows = new Set<string>()
+  let taughtDirty = false, notChanged = false
+  for (const pair of pairs) {
+    nextPairMap.set(pair.id, pair)
+    const prev = once.pairMap.get(pair.id)
+    if (prev === pair) continue
+    if (hasRefusedWhy(prev) || hasRefusedWhy(pair)) taughtDirty = true
+    const st = standsAt(pair), old = once.stands.get(pair.code)
+    nextStands.set(pair.code, st)
+    if (!lineIdx.has(pair.code)) continue
+    const heldDiff = !sameHeld(old?.held, st.held), notDiff = !sameSet(old?.not, st.not)
+    if (heldDiff || notDiff) {
+      changedCodes.add(pair.code)
+      if (notDiff && !st.held) notChanged = true
+      if (heldDiff && old?.held?.row !== st.held?.row) {
+        if (old?.held) { removedTaken.add(old.held.row); changedHeldRows.add(old.held.row) }
+        if (st.held) { addedTaken.add(st.held.row); changedHeldRows.add(st.held.row) }
+      }
+    }
+  }
+  if (nextPairMap.size !== once.pairMap.size) {
+    for (const [id, prev] of once.pairMap) {
+      if (nextPairMap.has(id)) continue
+      if (hasRefusedWhy(prev)) taughtDirty = true
+      const old = once.stands.get(prev.code)
+      nextStands.delete(prev.code)
+      if (!lineIdx.has(prev.code)) continue
+      changedCodes.add(prev.code)
+      if (old?.not.size) notChanged = true
+      if (old?.held) { removedTaken.add(old.held.row); changedHeldRows.add(old.held.row) }
+    }
+  }
+  let nextTaught = once.taught
+  const changedFamilies = new Set<string>()
+  if (taughtDirty) {
+    nextTaught = taughtBy(pairs, (row) => index.families.get(row) ?? row)
+    for (const fam of new Set([...once.taught.keys(), ...nextTaught.keys()])) if (!sameSet(once.taught.get(fam), nextTaught.get(fam))) changedFamilies.add(fam)
+  }
+  const nextHad = new Map<string, string>(), nextNo = new Map<string, ReadonlySet<string>>(), nextOnRowHeld = new Map<string, string[]>()
+  for (const { code } of lines) {
+    const st = nextStands.get(code)
+    if (st?.held) { nextHad.set(code, st.held.row); const all = nextOnRowHeld.get(st.held.row); if (all) all.push(code); else nextOnRowHeld.set(st.held.row, [code]) }
+    if (st?.not.size) nextNo.set(code, st.not)
+  }
+  let nextMatch = once.match
+  const rebuiltCodes = new Set<string>(changedCodes)
+  for (const row of changedHeldRows) {
+    for (const c of once.onRowHeld.get(row) ?? []) rebuiltCodes.add(c)
+    for (const c of nextOnRowHeld.get(row) ?? []) rebuiltCodes.add(c)
+  }
+  if (changedFamilies.size) {
+    for (const [code, row] of nextHad) if (changedFamilies.has(index.families.get(row) ?? row)) rebuiltCodes.add(code)
+  }
+  const matchNeedsUpdate = hasAdded || addedTaken.size > 0 || removedTaken.size > 0 || notChanged || changedFamilies.size > 0 || [...changedCodes].some((c) => (once.match.found.has(c) || once.match.lostTo.has(c)) && nextHad.has(c))
+  if (matchNeedsUpdate) {
+    let rev = once.rev
+    const ensureRev = () => (rev ??= once.rev = buildRev(index, lines, cells, sides))
+    const bailout = Math.max(400, Math.floor(lines.length * 0.4))
+    const dirty = new Set<string>(), queue: string[] = [], queued = new Set<string>(), freedSeen = new Set<string>()
+    const enqueue = (code: string) => { if (!queued.has(code)) { queued.add(code); dirty.add(code); queue.push(code) } }
+    const freeRow = (row: string) => {
+      if (freedSeen.has(row)) return
+      freedSeen.add(row)
+      if (nextHadTaken.has(row)) return
+      const near = new Set<string>()
+      candidatesForRow(ensureRev(), index, lines, row, near, nextHad)
+      for (const code of near) if (!dirty.has(code) && mayMove(index, cells.get(code)!, sides.get(code)!, row, once.match.found.get(code), nextTaught)) extra.add(code)
+    }
+    const nextHadTaken = new Set(nextHad.values()), extra = new Set<string>()
+    const drain = () => {
+      while (queue.length || extra.size) {
+        for (const c of extra) enqueue(c)
+        extra.clear()
+        const code = queue.pop(); if (code === undefined) continue
+        for (const r of once.match.rivals.get(code) ?? []) enqueue(r)
+        const boss = once.match.lostTo.get(code); if (boss) enqueue(boss)
+        const prevRow = once.match.found.get(code)?.row
+        if (prevRow && !nextHadTaken.has(prevRow)) freeRow(prevRow)
+        if (dirty.size > bailout) return false
+      }
+      return true
+    }
+    for (const code of changedCodes) if (!nextHad.has(code) || once.match.found.has(code) || once.match.lostTo.has(code)) enqueue(code)
+    for (const row of addedTaken) {
+      const winner = once.match.winnerByRow.get(row); if (winner) enqueue(winner)
+      if (rowHasDupCode(index, row)) dupCodesForRow(ensureRev(), index, lines, row, extra, nextHad)
+    }
+    for (const row of removedTaken) freeRow(row)
+    if (hasAdded) {
+      for (const row of addedRows!) {
+        if (!nextHadTaken.has(row)) candidatesForRow(ensureRev(), index, lines, row, extra, nextHad)
+        if (rowHasDupCode(index, row)) dupCodesForRow(ensureRev(), index, lines, row, extra, nextHad)
+      }
+    }
+    if (changedFamilies.size) {
+      const byFam = rowsByFamilyOf(hadBox)
+      for (const fam of changedFamilies) {
+        for (const row of byFam.get(fam) ?? []) {
+          const winner = once.match.winnerByRow.get(row); if (winner) enqueue(winner)
+          candidatesForRow(ensureRev(), index, lines, row, extra, nextHad)
+        }
+      }
+    }
+    let full = !drain()
+    let updated: MatchRun | undefined
+    while (!full) {
+      const untouchedOwner = new Map<string, string>()
+      for (const [code, match] of once.match.found) if (!dirty.has(code) && !nextHad.has(code)) untouchedOwner.set(match.row, code)
+      const sortedDirty = [...dirty].filter((c) => !nextHad.has(c) && lineIdx.has(c)).sort((a, z) => lineIdx.get(a)! - lineIdx.get(z)!).map((c) => cells.get(c)!)
+      const trial = matchWithSides(index, sortedDirty, sides, { had: nextHad, no: nextNo, taught: nextTaught, baseTaken: nextHadTaken, ownerCheck: (row) => untouchedOwner.get(row) })
+      if (trial.hitOwners) {
+        for (const code of trial.hitOwners) enqueue(code)
+        if (!drain()) full = true
+        continue
+      }
+      const found = new Map(once.match.found), rivals = new Map(once.match.rivals), lostTo = new Map(once.match.lostTo), winnerByRow = new Map(once.match.winnerByRow)
+      for (const code of dirty) {
+        const prev = once.match.found.get(code)
+        if (prev && winnerByRow.get(prev.row) === code) winnerByRow.delete(prev.row)
+        found.delete(code); rivals.delete(code); lostTo.delete(code)
+        rebuiltCodes.add(code)
+      }
+      for (const [code, match] of trial.found) found.set(code, match)
+      for (const [code, list] of trial.rivals) rivals.set(code, list)
+      for (const [code, boss] of trial.lostTo) lostTo.set(code, boss)
+      for (const [row, code] of trial.winnerByRow) winnerByRow.set(row, code)
+      updated = { found, rivals, lostTo, winnerByRow }
+      break
+    }
+    if (full || !updated) {
+      nextMatch = matchWithSides(index, lines.map((one) => cells.get(one.code)!), sides, { had: nextHad, no: nextNo, taught: nextTaught })
+      for (const { code } of lines) rebuiltCodes.add(code)
+    } else nextMatch = updated
+  }
+  const byCode = new Map(once.byCode)
+  const theirs = once.theirs.slice()
+  for (const code of rebuiltCodes) {
+    const idx = lineIdx.get(code); if (idx === undefined) continue
+    const next = buildTheir(index, seller, who, lines[idx]!, cells.get(code)!, sides.get(code)!, nextStands.get(code), nextMatch.found.get(code), nextOnRowHeld, nextTaught)
+    theirs[idx] = next; byCode.set(code, next)
+  }
+  return { ...once, index, pairs, pairMap: nextPairMap, stands: nextStands, taught: nextTaught, match: nextMatch, onRowHeld: nextOnRowHeld, theirs, byCode, ...(once.rev ? { rev: once.rev } : {}) }
+}
 /** Worked out once for each supplier, and again only when their lists, their codes or one of our things is different: a sale changes none of these. */
 export function workOf(box: Box, now: number): Work {
-  const ours = oursOf(box), lists = box.all('supply'), brands = [...new Set(lists.flatMap((one) => (one.off ? [] : one.lines.flatMap((line) => line.brand ?? []))))].sort(), viet = box.one('house', 'house')?.lang === 'vi', said = JSON.stringify([ours, brands, viet]); let had = kept.get(box)
-  if (had?.said !== said) kept.set(box, had = { said, index: indexOf(ours, knownOf(ours, brands, { groups: [...new Set(ours.map((one) => one.group ?? '').filter(Boolean))], viet })), sellers: new Map() })
+  const lists = box.all('supply'), rows = box.all('row'), tables = box.all('table'), viet = box.one('house', 'house')?.lang === 'vi'
+  let had = kept.get(box), addedIds: string[] | undefined
+  if (!had || had.viet !== viet || !same(had.rows, rows) || !same(had.tables, tables) || !same(had.lists, lists)) {
+    const ours = oursOf(box), brands = [...new Set(lists.flatMap((one) => (one.off ? [] : one.lines.flatMap((line) => line.brand ?? []))))].sort()
+    if (!had || had.viet !== viet || !sameStrings(had.brands, brands)) {
+      const index = indexOf(ours, knownOf(ours, brands, { groups: [...new Set(ours.map((one) => one.group ?? '').filter(Boolean))], viet }))
+      kept.set(box, had = { rows, tables, lists, viet, ours, brands, index, sellers: new Map() })
+    } else if (sameOurs(had.ours, ours)) {
+      had.rows = rows; had.tables = tables; had.lists = lists
+    } else {
+      const added = onlyAddedOurs(had.ours, ours)
+      if (added && sameKnownForAdded(had.index.known, added)) {
+        had.rows = rows; had.tables = tables; had.lists = lists; had.ours = ours
+        had.index = extendIndex(had.index, added)
+        had.rowsByFamily = undefined
+        addedIds = added.map((one) => one.id)
+      } else {
+        const index = indexOf(ours, knownOf(ours, brands, { groups: [...new Set(ours.map((one) => one.group ?? '').filter(Boolean))], viet }))
+        kept.set(box, had = { rows, tables, lists, viet, ours, brands, index, sellers: new Map() })
+      }
+    }
+  }
   const { index, sellers } = had, bySeller = new Map<string, { lists: Supply[]; pairs: Pair[] }>(), at = (id: string) => { let one = bySeller.get(id); if (!one) bySeller.set(id, one = { lists: [], pairs: [] }); return one }
   for (const one of lists) at(one.seller).lists.push(one)
   for (const one of box.all('pair')) bySeller.get(one.seller)?.pairs.push(one)
@@ -58,7 +365,10 @@ export function workOf(box: Box, now: number): Work {
   for (const [seller, one] of bySeller) {
     const who = rowName(box, seller) || one.lists[0]!.name, day = one.lists.map((list) => Number(isOld(list, now))).join(), once = sellers.get(seller)
     names.push({ id: seller, name: who })
-    const ready = once && same(once.lists, one.lists) && same(once.pairs, one.pairs) && once.day === day && once.said === who ? once : { index, said: who, day, ...one, theirs: sortOut(index, seller, who, one.lists, one.pairs, now) }
+    const canUpdate = once && same(once.lists, one.lists) && once.day === day && once.said === who && (once.index === index || (addedIds && once.index.known === index.known))
+    const ready = canUpdate
+      ? updateOnce(had, once, one.pairs, index, addedIds)
+      : buildOnce(index, seller, who, one.lists, one.pairs, day, now)
     sellers.set(seller, ready); theirs.push(...ready.theirs)
   }
   const byRow = new Map<string, Their[]>(); for (const one of theirs) if (one.held) { const all = byRow.get(one.held.row); if (all) all.push(one); else byRow.set(one.held.row, [one]) }
@@ -66,25 +376,12 @@ export function workOf(box: Box, now: number): Work {
 }
 /** The codes of one supplier, each on its heap. */
 export function sortOut(index: Index, seller: string, who: string, lists: readonly Supply[], pairs: readonly Pair[], now: number): Their[] {
-  const lines = linesOf(lists, now), stands = new Map<string, Stands>(pairs.map((one) => [one.code, standsAt(one)])), taught = taughtBy(pairs, (row) => index.families.get(row) ?? row), cells = new Map(lines.map((one) => [one.code, theirsOf(one.line)]))
-  const had = new Map([...stands].flatMap(([code, { held }]): [string, string][] => (held ? [[code, held.row]] : []))), no = new Map([...stands].map(([code, one]) => [code, one.not])), found = matchAll(index, [...cells.values()], { had, no, taught, seller: who })
-  // Two codes of one supplier on one thing of ours: came over from an older book, or were set by two people at once. One of the two is wrong, whatever else agrees.
-  const onRow = new Map<string, string[]>(); for (const { code } of lines) { const row = had.get(code); if (row) onRow.set(row, [...onRow.get(row) ?? [], code]) }
-  return lines.map((one): Their => {
-    const { held, not = new Set<string>() } = stands.get(one.code) ?? {}, base = { ...one, key: `${seller}/${one.code}`, seller, who, not }, match = found.get(one.code)
-    if (!held) return { ...base, heap: match?.heap ?? 'none', ...(match ? { found: match } : {}), points: match?.points ?? [] }
-    if (!index.things.has(held.row)) return { ...base, held, gone: true, heap: 'doubt', doubts: [{ of: 'gone' }], points: [] }
-    // Whoever looked at it again knows better than a rule, and so does whoever chose it by hand, but for what both sides say outright: then it was the wrong line.
-    // Bars that differ are a second pack of the same thing as often as not.
-    const { points } = judgeOf(index, sideOf(index.known, cells.get(one.code)!, who), held.row, taught), wrong = held.kept ? [] : points.filter((point) => point.is === 'differs' && point.of !== 'barcode' && (held.how !== 'hand' || outright(point)))
-    const twins = (onRow.get(held.row) ?? []).filter((code) => code !== one.code), doubts: Doubt[] = [...(twins.length ? [{ of: 'double' as const, codes: twins }] : []), ...(wrong.length ? [{ of: 'differs' as const, points: wrong }] : [])]
-    return { ...base, held, heap: doubts.length ? 'doubt' : 'held', ...(doubts.length ? { doubts } : {}), points }
-  })
+  return buildOnce(index, seller, who, lists, pairs, '', now).theirs
 }
-/** Both sides say it, and they say something else: not a brand or a group we worked out for them, nor words that only might name a model. */
+/** Both sides say it outright, and they say something else (including model words, set/unit/pack/box): never a guess or a group we worked out for them. */
 function outright(point: Point): boolean {
   if (point.why !== 'differs' || !point.theirs.length || !point.ours.length) return false
-  return point.of === 'model' ? [point.theirs, point.ours].every((all) => all.some((one) => /\d/.test(one))) : point.of === 'brand' || point.of === 'kind' || (point.of === 'fact' && !['set', 'unit', 'pack', 'box'].includes(point.fact!))
+  return point.of === 'model' || point.of === 'brand' || point.of === 'kind' || point.of === 'fact'
 }
 /** How far a buying price may move after a match before somebody looks at it again, in hundredths of one percent. */
 export const PRICE_MOVED = 3000

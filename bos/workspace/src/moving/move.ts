@@ -9,10 +9,11 @@ import { billSum } from '../base/bill-sum.ts'
 import type { Box } from '../base/box.ts'
 import { fold } from '../base/fold.ts'
 import { slim } from '../base/merge.ts'
-import type { Account, Batch, Bill, Buy, Buyer, Doc, House, Kind, Kinds, Order, Pair, Payment, Person, Role, Row, Supply, SupplyLine, Table, Trip } from '../base/model.ts'
+import type { Account, Batch, Bill, Buy, Buyer, Doc, House, Kind, Kinds, Order, Pair, Payment, Person, Role, Row, Supply, SupplyLine, Table, Transit, Trip } from '../base/model.ts'
 import { sumOf } from '../base/order-sum.ts'
 import type { OpeningDebt } from '../debts/kinds.ts'
 import { balances } from '../order-rules/book.ts'
+import { standingIn } from '../order-rules/pay.ts'
 import { returned, worthOf } from '../order-rules/api.ts'
 import { draftOf, knowsNoSuppliers, limitsOf, noSupplierPrices, sound, type Draft } from '../roles/api.ts'
 import { writeLog, type Entry } from '../server/chain.ts'
@@ -188,10 +189,50 @@ export function bring(run: Run, path: string, { dry = false, leave = [], vi = fa
   }
   const sold = (all: readonly SoldLine[], tax: string): Order['lines'] => {
     if (!Array.isArray(all) || !all.length) throw new Bad('lines'); const seen = new Set<string>()
-    return all.map((one) => { if (!text(one.words) || !one.id || seen.has(one.id) || typeof one.count !== 'number' || !Number.isFinite(one.count) || one.count <= 0) throw new Bad('lines'); seen.add(one.id); const off = may(one.off, 'off'); return { id: String(one.id), words: text(one.words), count: one.count, price: cents(one.price, 'price'), ...(off ? { off: { cents: off } } : {}), tax: one.tax ?? tax, ...(one.product ? { stock: ref('product', one.product) } : {}) } })
+    return all.map((one) => { if (!text(one.words) || !one.id || seen.has(one.id) || typeof one.count !== 'number' || !Number.isFinite(one.count) || one.count <= 0) throw new Bad('lines'); seen.add(one.id); const off = may(one.off, 'off'), cost = may(one.cost, 'cost'); return { id: String(one.id), words: text(one.words), count: one.count, price: cents(one.price, 'price'), ...(cost === undefined ? {} : { cost }), ...(off ? { off: { cents: off } } : {}), tax: one.tax ?? tax, ...(one.product ? { stock: ref('product', one.product) } : {}) } })
   }
   const whom = (one: { customer?: string; who?: string }) => ({ who: text(one.who), ...(one.customer ? { row: ref('customer', one.customer) } : {}) })
   const offers = new Map<string, SupplyLine[]>(), offered = new Map<string, Set<string>>(), paired: { old: string; pair: Pair }[] = [], pairs = new Set<string>()
+  const ordersById = new Map<string, Order>(), transitBills: { old: string; bill: Bill }[] = []
+  const safePart = (old: string) => (/^[\w.-]{1,60}$/.test(old) ? old : `~${sealOf(old)}`)
+  const transitEnd = () => {
+    const allPays = new Map<string, Payment>()
+    for (const [id, pay] of pays) allPays.set(id, pay)
+    if (again && transitBills.length) for (const one of run("SELECT value FROM items WHERE kind = 'payment'")) { const pay = JSON.parse(String(one.value)) as Payment; if (!allPays.has(pay.id)) allPays.set(pay.id, pay) }
+    const paysByOrder = new Map<string, Payment[]>(), paysByBill = new Map<string, Payment[]>()
+    for (const pay of allPays.values()) {
+      if (pay.order) { const list = paysByOrder.get(pay.order) ?? []; list.push(pay); paysByOrder.set(pay.order, list) }
+      if (pay.bill) { const list = paysByBill.get(pay.bill) ?? []; list.push(pay); paysByBill.set(pay.bill, list) }
+    }
+    const seen = new Set<string>()
+    for (const { old, bill } of transitBills) {
+      if (bill.state === 'void' || bill.state === 'draft') continue
+      const order = bill.order ? ordersById.get(bill.order) ?? (stored('order', bill.order) ? JSON.parse(stored('order', bill.order)!) as Order : undefined) : undefined
+      const worth = order ? worthOf(order) : billSum(bill).all
+      const matched = new Map<string, Payment>()
+      for (const pay of paysByBill.get(bill.id) ?? []) matched.set(pay.id, pay)
+      if (bill.order) for (const pay of paysByOrder.get(bill.order) ?? []) matched.set(pay.id, pay)
+      const standing = standingIn([...matched.values()])
+      const paid = standing.reduce((s, p) => s + (p.dir === 'in' ? p.amount : -p.amount), 0)
+      const open = Math.max(0, worth - paid)
+      if (!open) continue
+      const before = standing.map((p) => p.id).sort(), cod = bill.payMethod === 'cod' && !bill.reconciled
+      const key = `*transit:${old}`, items: Item[] = []
+      if (cod) {
+        const tid = `${mark}-t-cod-${safePart(old)}`
+        items.push({ kind: 'transit', id: tid, whole: { id: tid, how: 'carrier', cents: open, currency: head.currency, ...(bill.order ? { order: bill.order } : {}), bill: bill.id, ...(bill.carrier ? { holder: bill.carrier } : {}), on: bill.sent, ...(before.length ? { before } : {}), by: seat, at: bill.at } satisfies Transit })
+      } else if (bill.awaitedTransfer && bill.awaitedTransfer > 0) {
+        const tid = `${mark}-t-ck-${safePart(old)}`
+        items.push({ kind: 'transit', id: tid, whole: { id: tid, how: 'transfer', cents: Math.min(bill.awaitedTransfer, open), currency: head.currency, ...(bill.order ? { order: bill.order } : {}), bill: bill.id, on: bill.sent, ...(before.length ? { before } : {}), by: seat, at: bill.at } satisfies Transit })
+      }
+      if (items.length) { seen.add(key); settle('invoice', key, items) }
+    }
+    if (again && head.kind === 'whole') {
+      for (const led of [...run("SELECT * FROM moving_items WHERE source = ? AND area = 'invoice' AND kind = 'transit' AND old LIKE '*transit:%'", source)]) {
+        if (!seen.has(String(led.old))) takeOut(led)
+      }
+    }
+  }
   const nameHere = (old: string) => String((JSON.parse(stored('row', idOf('supplier', old)) ?? '{"values":{}}') as Row).values[homes.at.makers.name!] ?? old)
   const offersEnd = () => {
     for (const [old, all] of offers) { const seller = idOf('supplier', old), id = `${mark}-l-${sealOf(old)}`, had = again ? stored('supply', id) : undefined, before = new Map(had ? (JSON.parse(had) as Supply).lines.map((one) => [one.code, JSON.stringify(one)]) : []); for (const one of all) { const was = before.get(one.code); count('offer', was === undefined ? 'make' : was === JSON.stringify(one) ? 'there' : 'change') } settle('offer', `*${old}`, [{ kind: 'supply', id, whole: { id, name: makers.get(old) ?? nameHere(old), seller, way: 'file', currency: head.currency, lines: all, read: since, reads: [], changes: [], by: seat, at: since } satisfies Supply }]) }
@@ -217,7 +258,7 @@ export function bring(run: Run, path: string, { dry = false, leave = [], vi = fa
           if (!led) note('role', at, area, old, ''); addTo(sums, area, { n: 1 }); return 'there'
         }
         const like = one.like && LIKE.includes(one.like) ? one.like : undefined, world = { all: () => [...tables.filter((each) => ![homes.goods.id, homes.people.id, homes.makers.id].includes(each.id)), homes.goods, homes.people, homes.makers] } as unknown as Pick<Box, 'all'>
-        const given = Object.fromEntries((['opens', 'icon', 'parts', 'rest', 'cuts', 'hideSuppliers', 'daily'] as const).flatMap((key) => (one.rights?.[key] === undefined ? [] : [[key, one.rights[key]]]))) as Partial<Draft>, { builds, gives, ...from }: Draft = like ? draftOf(world, like, house!.lang === 'vi') : { name: '', icon: 'Users', opens: [], parts: {}, tables: {} }
+        const given = Object.fromEntries((['opens', 'icon', 'parts', 'rest', 'cuts', 'hideSuppliers', 'deputy', 'daily'] as const).flatMap((key) => (one.rights?.[key] === undefined ? [] : [[key, one.rights[key]]]))) as Partial<Draft>, { builds, gives, ...from }: Draft = like ? draftOf(world, like, house!.lang === 'vi') : { name: '', icon: 'Users', opens: [], parts: {}, tables: {} }
         const lots = Object.entries(one.rights?.tables ?? {}).map(([of, lot]) => { const part = ({ product: 'goods', customer: 'people', supplier: 'makers' } as Record<string, Part>)[of]; if (!part) throw new Bad('rights'); return [homes[part].id, { ...lot, ...(lot.columns ? { columns: Object.fromEntries(Object.entries(lot.columns).map(([name, can]) => { const field = homes.at[part][name]; if (!field) throw new Bad('rights'); return [field, can] })) } : {}) }] as const })
         const role: Role = { ...from, ...(one.rights ? {} : { ...(builds ? { builds } : {}), ...(gives ? { gives } : {}) }), ...given, tables: { ...from.tables, ...Object.fromEntries(lots) }, name: name(one.name), id: at, order: 100 + known.get('role')!.size, by: seat, at: since }
         if (!sound(role)) throw new Bad('rights')
@@ -265,7 +306,7 @@ export function bring(run: Run, path: string, { dry = false, leave = [], vi = fa
       case 'customer': {
         names.set(id, name(one.name))
         const row = rowIn('people', area, old, one.at ?? since, { name: name(one.name), email: text(one.email), phone: text(one.phone), town: text(one.town), address: text(one.address), note: text(one.note) }), items: Item[] = [{ kind: 'row', id, whole: row }]
-        const seller = one.supplier ? ref('supplier', one.supplier) : undefined; if (one.is || one.firm || one.contacts?.length || seller) items.push({ kind: 'buyer', id, whole: { id, code: payCode(id), ...(seller ? { seller } : {}), ...(one.is ? { is: one.is } : {}), ...(one.firm ? { firm: { name: text(one.firm.name), tax: text(one.firm.tax), place: text(one.firm.place) } } : {}), ...(one.contacts?.length ? { people: one.contacts.map((each) => { if (!Number.isSafeInteger(each.yes) || each.yes <= 0) throw new Bad('yes', { a: text(each.name) }); return { id: String(each.id), name: name(each.name), ...(text(each.does) ? { does: text(each.does) } : {}), ...(text(each.phone) ? { phone: text(each.phone) } : {}), ...(text(each.email) ? { email: text(each.email) } : {}), ...(each.main ? { main: true as const } : {}), yes: each.yes } }) } : {}), by: seat, at: since } satisfies Buyer })
+        const seller = one.supplier ? ref('supplier', one.supplier) : undefined; const pointsHistory = one.pointsHistory?.length ? one.pointsHistory.map((p) => ({ id: String(p.id), why: p.why, points: p.points, at: hour(p.at, 'pointsHistory'), number: text(p.number) || String(p.id), ...(p.of ? { of: idOf('order', p.of) } : {}) })) : undefined; if (one.is || one.firm || one.contacts?.length || seller || pointsHistory?.length) items.push({ kind: 'buyer', id, whole: { id, code: payCode(id), ...(seller ? { seller } : {}), ...(one.is ? { is: one.is } : {}), ...(one.firm ? { firm: { name: text(one.firm.name), tax: text(one.firm.tax), place: text(one.firm.place) } } : {}), ...(one.contacts?.length ? { people: one.contacts.map((each) => { if (!Number.isSafeInteger(each.yes) || each.yes <= 0) throw new Bad('yes', { a: text(each.name) }); return { id: String(each.id), name: name(each.name), ...(text(each.does) ? { does: text(each.does) } : {}), ...(text(each.phone) ? { phone: text(each.phone) } : {}), ...(text(each.email) ? { email: text(each.email) } : {}), ...(each.main ? { main: true as const } : {}), yes: each.yes } }) } : {}), ...(pointsHistory?.length ? { pointsHistory } : {}), by: seat, at: since } satisfies Buyer })
         return settle(area, old, items)
       }
       case 'order': {
@@ -274,13 +315,14 @@ export function bring(run: Run, path: string, { dry = false, leave = [], vi = fa
         const whole: Order = { id, number: text(one.number) || old, ...row, lines: sold(one.lines, '0'), ...(off ? { off: { cents: off } } : {}), ...(one.taxIn ? { taxIn: true } : {}), currency: head.currency, state, steps: path.map((to, k) => ({ id: `${id}-s${k}`, to, by: who, at })), ...(one.day ? { day: day(one.day, 'day') } : {}), ...(text(one.note) ? { note: text(one.note) } : {}), ...(one.returns?.length ? { back: one.returns.map((each) => ({ id: `${id}-b-${each.id}`, by: who, at: hour(each.at, 'returns'), ...(text(each.why) ? { why: text(each.why) } : {}), lines: each.lines.map(({ line, count }) => ({ line, count })) })) } : {}), ...(text(one.channel) ? { channel: text(one.channel) } : {}), ...(text(one.place) ? { place: text(one.place) } : {}), by: who, at }
         const back = new Map<string, number>(); for (const each of whole.back ?? []) for (const { line, count } of each.lines) back.set(line, (back.get(line) ?? 0) + count); for (const [line, count] of back) { const of = whole.lines.find((each) => each.id === line); if (!of || !(count > 0) || count > of.count + 1e-9) throw new Bad('back') }
         const all = sumOf(whole).all, came = returned(whole).all; if (all !== cents(one.total, 'total')) throw new Bad('total', { a: coin(one.total), b: coin(all) }); if (came !== (may(one.returned, 'returned') ?? 0)) throw new Bad('returned', { a: coin(one.returned ?? 0), b: coin(came) })
-        const does = settle(area, old, [{ kind: 'order', id, whole }]); if (dry) owed.order(id, worthOf(whole), state === 'over'); return does
+        const does = settle(area, old, [{ kind: 'order', id, whole }]); ordersById.set(id, whole); if (dry) owed.order(id, worthOf(whole), state === 'over'); return does
       }
       case 'invoice': {
         const at = hour(one.at, 'at'), who = by(one.by), off = may(one.off, 'off'), of = one.order ? ref('order', one.order) : undefined; if (!['draft', 'sent', 'paid', 'void'].includes(one.state)) throw new Bad('state', { a: String(one.state) })
-        const whole: Bill = { id, way: 'in', number: text(one.number) || old, ...whom(one), lines: sold(one.lines, '0'), tax: '0', ...(one.taxIn ? { taxIn: true } : {}), ...(off ? { off: { cents: off } } : {}), ...(of ? { order: of } : {}), currency: head.currency, sent: day(one.sent, 'sent'), due: day(one.due, 'due'), state: one.state, ...(one.state === 'paid' ? { paid: day(one.paid ?? one.sent, 'paid') } : {}), by: who, at }
+        const awaited = may(one.awaitedTransfer, 'awaitedTransfer')
+        const whole: Bill = { id, way: 'in', number: text(one.number) || old, ...whom(one), lines: sold(one.lines, '0'), tax: '0', ...(one.taxIn ? { taxIn: true } : {}), ...(off ? { off: { cents: off } } : {}), ...(of ? { order: of } : {}), currency: head.currency, sent: day(one.sent, 'sent'), due: day(one.due, 'due'), state: one.state, ...(one.state === 'paid' ? { paid: day(one.paid ?? one.sent, 'paid') } : {}), ...(text(one.payMethod) ? { payMethod: text(one.payMethod) } : {}), ...(typeof one.reconciled === 'boolean' ? { reconciled: one.reconciled } : {}), ...(text(one.carrier) ? { carrier: text(one.carrier) } : {}), ...(awaited ? { awaitedTransfer: awaited } : {}), by: who, at }
         const all = billSum(whole).all; if (all !== cents(one.total, 'total')) throw new Bad('total', { a: coin(one.total), b: coin(all) })
-        const does = settle(area, old, [{ kind: 'bill', id, whole }]); if (dry) owed.invoice(id, of, all, { paid: one.state === 'paid', counts: one.state === 'sent' || one.state === 'paid' }); return does
+        const does = settle(area, old, [{ kind: 'bill', id, whole }]); if ((whole.payMethod === 'cod' && !whole.reconciled) || (whole.awaitedTransfer && whole.awaitedTransfer > 0)) transitBills.push({ old, bill: whole }); if (dry) owed.invoice(id, of, all, { paid: one.state === 'paid', counts: one.state === 'sent' || one.state === 'paid' }); return does
       }
       case 'payment': {
         const at = hour(one.at, 'at'), who = by(one.by), of = one.order ? ref('order', one.order) : undefined, bill = one.invoice ? ref('invoice', one.invoice) : undefined, turns = one.turns ? ref('payment', one.turns) : undefined; if (!of && !bill) throw new Bad('pays')
@@ -292,7 +334,7 @@ export function bring(run: Run, path: string, { dry = false, leave = [], vi = fa
       case 'debt': {
         const amount = cents(one.amount, 'amount'), at = Date.parse(day(one.day, 'day')), number = text(one.number) || old, due = one.due ? day(one.due, 'due') : one.day, dated = !!one.due || !one.undated; if (!amount) throw new Bad('money', { what: 'amount' })
         const theirs = one.side === 'theirs', party = theirs ? one.customer : one.supplier; if (!party) throw new Bad('name'); const row = ref(theirs ? 'customer' : 'supplier', party), who = names.get(row) ?? String((JSON.parse(stored('row', row) ?? '{"values":{}}') as Row).values[homes.at[theirs ? 'people' : 'makers'].name!] ?? '')
-        const does = settle(area, old, [theirs ? { kind: 'openingDebt', id, whole: { id, number, who, row, cents: amount, currency: head.currency, on: one.day, ...(dated ? { due } : {}), words: text(one.words), by: seat, at } satisfies OpeningDebt } : { kind: 'buy', id, whole: { id, number, from: row, who, state: 'in', day: one.day, due, ...(text(one.words) ? { note: text(one.words) } : {}), currency: head.currency, lines: [], extra: amount, steps: [{ to: 'in', by: seat, at }], by: seat, at } satisfies Buy }])
+        const does = settle(area, old, [theirs ? { kind: 'openingDebt', id, whole: { id, number, who, row, cents: amount, currency: head.currency, on: one.day, ...(dated ? { due } : {}), words: text(one.words), by: seat, at } satisfies OpeningDebt } : { kind: 'buy', id, whole: { id, number, from: row, who, state: 'in', day: one.day, due, ...(text(one.words) ? { note: text(one.words) } : {}), ...(one.holdKind ? { holdKind: one.holdKind } : {}), currency: head.currency, lines: [], extra: amount, steps: [{ to: 'in', by: seat, at }], by: seat, at } satisfies Buy }])
         if (dry) owed.debt(theirs ? 'theirs' : 'ours', amount); return does
       }
       case 'account': {
@@ -413,7 +455,7 @@ export function bring(run: Run, path: string, { dry = false, leave = [], vi = fa
     }
   }
   offersEnd()
-  // Whatever was in the last whole file and is not in this one was taken out over there.
+  transitEnd()
   if (again && head.kind === 'whole') for (const led of [...run("SELECT * FROM moving_items WHERE source = ? AND seal <> '' ORDER BY kind, id", source)]) {
     const area = String(led.area) as Area, old = String(led.old); if (!AREAS.includes(area) || (old.startsWith('*') && (area !== 'offer' || offered.has(old.slice(1)))) || fails.has(`${area}/${old}`) || (led.kind === 'pair' ? pairs.has(old) : known.get(area)!.has(old))) continue
     try { takeOut(led); if (!['buyer', 'trip', 'pair'].includes(String(led.kind))) count(area, 'gone') } catch (error) { if (!(error instanceof Bad)) throw error; out(0, area, old, error.why); staysOut(area, old, {}, true) }

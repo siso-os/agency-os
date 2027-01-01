@@ -9,7 +9,7 @@ import type { Held, Person, Rival } from '../workspace/src/base/model.ts'
 import { thingsOf } from '../workspace/src/goods/list.ts'
 import { act } from '../workspace/src/hands/deeds.ts'
 import { mayWrite } from '../workspace/src/server/sight.ts'
-import { bringPrice, judge, pageOf, sayRival, shelfOf, shopOf, sideOfGap, standOf } from '../workspace/src/goods-stalls/others.ts'
+import { bringPrice, judge, pageOf, sayRival, sayRivals, shelfOf, shopOf, sideOfGap, standOf } from '../workspace/src/goods-stalls/others.ts'
 
 beforeEach(() => { setLocale('en') })
 const DAY = 86_400_000, NOW = Date.UTC(2026, 5, 1, 12)
@@ -53,5 +53,31 @@ describe('an agent brings it', () => {
     const box = open(), one: Rival = { id: 'r', row: 'pan', shop: 'A', seen: [{ cents: 1, currency: 'EUR', at: 1, by: 'me' }], by: 'me', at: 1 }, may = (who: string, was: Rival | null, now: Rival | null) => mayWrite(box, who, { of: 'rival', was, now }) === true
     expect(may('bot', one, { ...one, said: { same: true, by: 'bot', at: 2 } })).toBe(false); expect(may('me', one, { ...one, said: { same: true, by: 'me', at: 2 } })).toBe(true); expect(may('me', one, { ...one, said: { same: true, by: 'bot', at: 2 } })).toBe(false)
     expect(may('bot', one, { ...one, seen: [...one.seen, { cents: 2, currency: 'EUR', at: 2, by: 'bot' }] })).toBe(true); expect(may('bot', one, { ...one, seen: [...one.seen, { cents: 2, currency: 'EUR', at: 2, by: 'me' }] })).toBe(false); expect(may('bot', one, { ...one, seen: [{ cents: 9, currency: 'EUR', at: 1, by: 'me' }] })).toBe(false); expect(may('me', one, { ...one, seen: [] })).toBe(false); expect(may('bot', one, null)).toBe(false); expect(may('me', one, null)).toBe(true)
+  })
+})
+
+describe('bulk competitor match decisions', () => {
+  it('marks 158 waiting matches at once and undoes them without overwriting newer edits', () => {
+    const box = shop()
+    const ids = Array.from({ length: 158 }, (_, i) =>
+      bringPrice(box, 'pan', { shop: `Shop ${i + 1}`, title: 'Fernhill FH240 pan 14 cm', cents: 95_00 + i, currency: 'EUR' }, NOW).id,
+    )
+    expect(stand(box, 'pan').asks).toHaveLength(158)
+
+    const res = sayRivals(box, ids, true, NOW + 10)
+    expect(res.changed).toBe(158)
+    expect(stand(box, 'pan').asks).toHaveLength(0)
+    expect(stand(box, 'pan').count).toHaveLength(158)
+
+    // Re-applying the same decision changes nothing
+    expect(sayRivals(box, ids, true, NOW + 20).changed).toBe(0)
+
+    // One row edited later by another timestamp stays as changed during undo
+    box.patch('rival', ids[0]!, { said: { same: false, by: 'me', at: NOW + 99 } })
+    const restored = res.undo()
+    expect(restored).toBe(157)
+    expect(box.one('rival', ids[0]!)?.said).toEqual({ same: false, by: 'me', at: NOW + 99 })
+    expect(box.one('rival', ids[1]!)?.said).toBeUndefined()
+    expect(stand(box, 'pan').asks).toHaveLength(157)
   })
 })

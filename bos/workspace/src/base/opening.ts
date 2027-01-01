@@ -19,7 +19,8 @@ export interface Opening {
 }
 export type OpeningView = (held: Held, overview: Overview | 'soon' | undefined, counts: Partial<Record<Kind, number>>) => void
 
-export async function fill(all: Opening, get: <T>(path: string) => Promise<T>, kinds: readonly Kind[] = PAGED) {
+/** `far`: products without their long texts (`base/far.ts`). An older server sends them along. */
+export async function fill(all: Opening, get: <T>(path: string) => Promise<T>, kinds: readonly Kind[] = PAGED, far = false) {
   const limit = all.pageSize === 2000 ? 2000 : 250
   const held = { ...all.held }
   for (const kind of PAGED) {
@@ -30,7 +31,7 @@ export async function fill(all: Opening, get: <T>(path: string) => Promise<T>, k
     let cursor: string | null = [all.parts, kind, 0].join(':')
     while (items.length < total) {
       const page: { at: number; total: number; rows: Kinds[Kind][]; nextCursor: string | null } =
-        await get('/k/' + kind + '?limit=' + limit + '&cursor=' + encodeURIComponent(cursor!))
+        await get('/k/' + kind + '?limit=' + limit + (far && kind === 'row' ? '&far=1' : '') + '&cursor=' + encodeURIComponent(cursor!))
       if (page.at !== all.at || page.total !== total || !Array.isArray(page.rows) || !page.rows.length ||
         page.rows.length > limit || items.length + page.rows.length > total) throw new Error('Incomplete workspace page')
       for (const item of page.rows) {

@@ -2,7 +2,7 @@
   "id": "masks",
   "name": "Hidden names",
   "what": "Hides names, numbers and accounts before anything is read by an AI model, and puts them back after.",
-  "door": ["accounts.ts", "door.ts", "kept.ts", "left.ts", "names.ts", "products.ts", "reply.ts", "words.ts"],
+  "door": ["accounts.ts", "door.ts", "kept.ts", "left.ts", "names.ts", "outbound.ts", "products.ts", "reply.ts", "words.ts"],
   "needs": ["agents", "base", "calendar", "cover", "inbox", "parts/money", "server", "shop"],
   "versions": [
     {"n":1,"on":"2026-12-25","what":"Every name and number is swapped for a stand-in on the way out","why":"Customers never agreed to be read by a model","at":"2ef10e95dea","seal":"cb39484b4f5044d8"},

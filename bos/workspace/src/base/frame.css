@@ -29,7 +29,7 @@
     .ws-work .kit-dt-table :is(th, td) { inline-size: auto !important; padding-inline: 0 10px !important; } .ws-work .kit-dt-table :is(th, td):last-child { padding-inline-end: 0 !important; }
   }
   @media (max-width: 767.98px) {
-    .ws-work { padding-bottom: 40px; }
+    .ws-work { padding-bottom: var(--ws-bottom-pad, max(108px, calc(var(--kit-tabbar-offset, 0px) + 20px))); }
     .ws-work-foot > .kit-pagehead-actions { position: fixed; inset: auto 0 var(--kit-tabbar-top, 0px); z-index: 20; display: flex; align-items: center; gap: 8px; margin: 0; padding: 8px 12px; border-top: 1px solid var(--sys-line); background: var(--sys-surface); }
     .ws-work-foot > .kit-pagehead-actions > [data-slot="button"] { flex: 1 1 auto; min-height: 48px; }
     /* Choices are as wide as their words: where they do not fit beside the rest they take a line of their own, never one under the other. */

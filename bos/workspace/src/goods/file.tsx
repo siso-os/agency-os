@@ -14,31 +14,43 @@ import { many } from '../store/bits.tsx'
 import { Piece } from '../store/life.tsx'
 import { fill } from '../store/words.ts'
 import { Bar } from '../base/page-bar.tsx'
-import { asCsv, asFile, backOf, linesIn, readFile, mayGoBack, runFile, stepOf, steps, takeBack, type Bad, type Line, type Read } from './file.ts'
+import { asCsv, asFile, backOf, exportColumns, linesIn, readFile, mayGoBack, runFile, stepOf, steps, takeBack, type Bad, type Line, type Read } from './file.ts'
 import { useFileT, type FileSaid } from './file-words.ts'
 import { inOrder, shopTables, sift, type Thing } from './list.ts'
 import { Picture } from '../base/picture.tsx'
 import { free, useGoodsUrlFilters, useLeft, useMayChange, useMayShape, useThings } from './use.ts'
 import { useT } from './words.ts'
 import { canSetFacts } from './specs.ts'
-import { type Approved, newLabels, withLabels, gapBook, gapSheet, gapTable, nearChoice, openGzip } from './gaps.ts'
+import { type Approved, fullBook, gapFilterFieldIds, mayExportSupplierCols, newLabels, supplierExportPack, withLabels, gapBook, gapSheet, gapTable, nearChoice, openGzip } from './gaps.ts'
 import './file.css'
 
 const SHOWN = 100, FEW = 5
 export default function FromFile() {
   const box = useBox(), t = useT(), f = useFileT(), all = useThings(), tables = shopTables(box).filter((one) => one.sell!.code), may = useMayChange(), [cells, setCells] = useState<{ name: string; cells: string[][] }>(), [wrong, setWrong] = useState(''), [over, setOver] = useState(false)
-  const {lang} = useHouse(), [picked, setPicked] = useState(''), rights = useGoodsUrlFilters(), leftState = useLeft()
+  const {lang} = useHouse(), [picked, setPicked] = useState(''), [withSupplier, setWithSupplier] = useState(false), rights = useGoodsUrlFilters(), leftState = useLeft()
+  const canSupplier = mayExportSupplierCols(box)
   const filtered = useMemo(() => inOrder(sift(all, leftState.view, leftState.words, leftState.picks, rights), leftState.sort), [all, leftState.view, leftState.words, leftState.picks, leftState.sort, rights])
   const marker = cells && gapTable(cells.cells)
   // A missing-only file identifies the original table even when names change.
   const table = marker ? tables.find(t=>t.id===marker) ?? tables[0] : cells ? [...tables].sort((a, z) => score(z, cells.cells) - score(a, cells.cells))[0] : tables.find(t=>t.id===picked) ?? tables[0]
   const seesField = (field: { id: string }) => !!table && (field.id === table.stock?.cost ? !rights.hideCost : field.id === table.stock?.from ? !rights.hideSuppliers : true) && may(table, undefined, field.id)
-  const plan = useMemo(()=>table && !cells ? gapSheet(filtered,table,lang,(_t,_r,id)=>seesField({id})) : undefined,[filtered,table,lang,may,cells,rights.hideCost])
+  const onlyGapIds = useMemo(() => table ? gapFilterFieldIds(table, leftState.picks) : undefined, [table, leftState.picks])
+  const plan = useMemo(()=>table && !cells ? gapSheet(filtered,table,lang,(_t,_r,id)=>seesField({id}),onlyGapIds) : undefined,[filtered,table,lang,may,cells,rights.hideCost,onlyGapIds])
+  const attachSupplier = (baseCells: string[][], rowThings: readonly Thing[]) => {
+    if (!withSupplier || !canSupplier) return baseCells
+    const pack = supplierExportPack(box, rowThings, lang)
+    if (!pack.heads.length) return baseCells
+    return [
+      [...(baseCells[0] ?? []), ...pack.heads],
+      ...baseCells.slice(1).map((row, idx) => [...row, ...(rowThings[idx] ? pack.cellsFor(rowThings[idx]!) : pack.heads.map(() => ''))]),
+    ]
+  }
   const download = (kind:'xlsx'|'csv') => {
     if (!table || !plan) return
+    const outCells = attachSupplier(plan.cells, plan.rows)
     const link = document.createElement('a')
-    const file = kind === 'xlsx' ? new Blob([gapBook(filtered,table,lang,plan)], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})
-      : new Blob(['\ufeff',asCsv(plan.cells.map(row=>row.map(value=>/^\s*[=+@-]/.test(value) ? "'"+value : value)))],{type:'text/csv'})
+    const file = kind === 'xlsx' ? new Blob([gapBook(filtered,table,lang,{ ...plan, cells: outCells })], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})
+      : new Blob(['\ufeff',asCsv(outCells.map(row=>row.map(value=>/^\s*[=+@-]/.test(value) ? "'"+value : value)))],{type:'text/csv'})
     link.href = URL.createObjectURL(file)
     link.download = table.name+' - '+f.gaps+'.'+kind
     link.click()
@@ -46,17 +58,34 @@ export default function FromFile() {
   }
   const open = async (file?: File) => { if (!file) return; try { const first = await firstSheet(await openGzip(file)); if (first?.length) { setWrong(''); setCells({ name: file.name, cells: first }) } else setWrong(f.empty) } catch { setWrong(f.broken) } }
   const paste = (event: ClipboardEvent) => { if (cells || (event.target as HTMLElement).closest('input, textarea')) return; const file = event.clipboardData.files[0], got = pastedCells(event.clipboardData); event.preventDefault(); if (got?.length) setCells({ name: f.title, cells: got }); else void open(file) }
-  const save = () => { if (!table) return; const link = document.createElement('a'); link.href = URL.createObjectURL(new Blob(['\ufeff', asCsv(asFile(filtered, table, seesField))], { type: 'text/csv' })); link.download = `${table.name}.csv`; link.click(); free(link.href) }
+  const save = (kind: 'xlsx' | 'csv') => {
+    if (!table) return
+    const fullRows = filtered.filter((one) => one.table.id === table.id && one.code)
+    const cols = exportColumns(table, seesField), outCells = attachSupplier(asFile(filtered, table, seesField), fullRows), link = document.createElement('a')
+    const file = kind === 'xlsx'
+      ? new Blob([fullBook(filtered, table, lang, cols, outCells)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
+      : new Blob(['\ufeff', asCsv(outCells)], { type: 'text/csv' })
+    link.href = URL.createObjectURL(file)
+    link.download = `${table.name}.${kind}`
+    link.click()
+    free(link.href)
+  }
+  const filteredNote = filtered.length < all.length ? ` (${formatNumber(filtered.length)} / ${formatNumber(all.length)})` : ''
   return (
     <div className="ws-sheet gd-page gf-page" onPaste={paste} tabIndex={-1}>
-      <Bar title={f.title} say={t.more} back={{ at: ['goods'], label: t.title }}>{table && !cells ? <Button variant="outline" onClick={save}>{filtered.length < all.length ? fill(t.exportFiltered, { n: formatNumber(filtered.length), total: formatNumber(all.length) }) : f.get}</Button> : null}</Bar>
+      <Bar title={f.title} say={t.more} back={{ at: ['goods'], label: t.title }} />
       {cells && table ? <Look key={cells.name} cells={cells.cells} name={cells.name} table={table} all={all} f={f} onOther={() => setCells(undefined)} />
         : table ? <>
+          {tables.length > 1 && <Select aria-label={f.table} value={table.id} onChange={e=>setPicked(e.target.value)}>{tables.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</Select>}
           <div className="gf-tools">
-            <div><b>{f.gaps}</b><p className="gf-rule">{plan?.fields.length ? f.blanks : f.complete}</p></div>
-            {tables.length > 1 && <Select aria-label={f.table} value={table.id} onChange={e=>setPicked(e.target.value)}>{tables.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</Select>}
+            <div><b>{f.gaps}{filteredNote}</b><p className="gf-rule">{plan?.fields.length ? f.blanks : f.complete}</p></div>
             <div className="gf-tools">{(['xlsx','csv'] as const).map(kind=><Button key={kind} variant="outline" disabled={!plan?.fields.length} onClick={()=>download(kind)}>{kind.toUpperCase()}</Button>)}</div>
           </div>
+          <div className="gf-tools">
+            <div><b>{f.fullCols}{filteredNote}</b><p className="gf-rule">{f.fullHelp}</p></div>
+            <div className="gf-tools">{(['xlsx','csv'] as const).map(kind=><Button key={kind} variant="outline" disabled={!filtered.length} onClick={()=>save(kind)}>{kind.toUpperCase()}</Button>)}</div>
+          </div>
+          {canSupplier ? <div className="gf-tools"><div><Switch label={f.withSupplier} checked={withSupplier} onCheckedChange={setWithSupplier} /><p className="gf-rule">{f.withSupplierHelp}</p></div></div> : null}
           <label className="gf-drop" data-over={over || undefined} onDragOver={(event) => { event.preventDefault(); setOver(true) }} onDragLeave={() => setOver(false)} onDrop={(event) => { event.preventDefault(); setOver(false); void open(event.dataTransfer.files[0]) }}>
             <FileSpreadsheet aria-hidden="true" /><b>{f.drop}</b><span>{f.kinds}</span><i><Upload aria-hidden="true" />{f.choose}</i><input type="file" accept=".gz,.xlsx,.csv,.tsv,.txt,text/csv" className="sr-only" onChange={(event) => { void open(event.target.files?.[0]); event.target.value = '' }} />
           </label>

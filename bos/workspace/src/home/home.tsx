@@ -33,6 +33,7 @@ import {
 } from '../home-board/index.ts'
 import { Asks } from './asks.tsx'
 import { First } from './first.tsx'
+import { StoppedJobsBanner } from './stopped-jobs.tsx'
 import { OwnerMorningCard } from '../shop-jobs/door.tsx'
 import { Hello } from './hello.tsx'
 import { Now } from './now.tsx'
@@ -97,7 +98,7 @@ function Mine() {
   const { layout } = useHomeBoard(scope, boardContext, horizon)
   if (fresh) return <div className="ws-home ws-rise">{horizon ? <Opening /> : null}<FirstWeek /><BeginHere /><PersonalHome needs={null} /></div>
   const cards = <>
-      {sells || house.front?.length ? <Suspense fallback={<div className="ws-cards ws-lately ws-sc-wait" aria-hidden="true"><i /><i /><i /><i /></div>}><HomeCards /></Suspense> : <div className="ws-cards ws-lately">{lately.map((one) => <DocCard key={one.id} doc={one} />)}{first.map((one) => <TableCard key={one.id} table={one} rows={rows.filter((row) => row.table === one.id && !row.bin)} />)}{has('docs') && lately.length + first.length < 4 ? <button type="button" onClick={() => go('docs', makeDoc(box).id)}><Plus aria-hidden="true" />{t.page}</button> : null}</div>}
+      {sells || house.front?.length ? <Suspense fallback={null}><HomeCards /></Suspense> : <div className="ws-cards ws-lately">{lately.map((one) => <DocCard key={one.id} doc={one} />)}{first.map((one) => <TableCard key={one.id} table={one} rows={rows.filter((row) => row.table === one.id && !row.bin)} />)}{has('docs') && lately.length + first.length < 4 ? <button type="button" onClick={() => go('docs', makeDoc(box).id)}><Plus aria-hidden="true" />{t.page}</button> : null}</div>}
       {has('briefingnews') ? <Suspense fallback={null}><NewsHere /></Suspense> : null}
   </>
   const coming = comingOn(box, 0, 0).length > 0
@@ -108,7 +109,7 @@ function Mine() {
   const renderWidget = (id: HomeWidgetId, span: HomeWidgetSpan, inGrid: boolean): ReactNode => {
     if (id === 'needs') {
       // Default phones lead the sheet with the first request above the figures.
-      const content = <Readable name={t.first}><OwnerMorningCard />{horizon && defaultLayout ? null : <First />}<Asks /></Readable>
+      const content = <Readable name={t.first}><StoppedJobsBanner /><OwnerMorningCard />{horizon && defaultLayout ? null : <First />}<Asks /></Readable>
       return inGrid ? wrapSlot(id, span, content) : content
     }
     if (id === 'cards') return inGrid ? wrapSlot(id, span, cards) : cards
@@ -187,7 +188,7 @@ function Mine() {
         <PersonalHome
           hero={(control) => <><Opening control={headTools(control)} /></>}
           sheet="ws-horizon-agenda"
-          needs={defaultLayout ? <Readable name={t.first}><OwnerMorningCard /><First /></Readable> : null}
+          needs={defaultLayout ? <Readable name={t.first}><StoppedJobsBanner /><OwnerMorningCard /><First /></Readable> : null}
           day={day}
           pages={defaultLayout ? cards : undefined}
         />
@@ -196,6 +197,7 @@ function Mine() {
   }
   const desktopNeeds = led.includes('needs') ? (
     <Readable name={t.first}>
+      <StoppedJobsBanner />
       <OwnerMorningCard />
       <First />
       {defaultLayout && sells ? <Readable><ShopMoney /></Readable> : null}

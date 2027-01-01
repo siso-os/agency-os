@@ -48,8 +48,15 @@ export function shownTo(box: Pick<Box, 'one' | 'all'>, thread: Thread | undefine
 export const seenUp = (box: Pick<Box, 'all'>, thread: Thread, looked: boolean): NonNullable<Mail['became']> => box.all('turn').filter((one) => one.thread === thread.id && one.way === 'out' && (one.state === 'sent' || (looked && one.state === 'delivered'))).map((one) => ({ id: one.from ?? one.id, key: one.id, state: looked ? 'read' as const : 'delivered' as const }))
 
 const SAYS = {
-  en: { open: 'Write to us', send: 'Send', write: 'Write a message', name: 'Your name', reach: 'Phone or email, in case you leave', shut: 'Close', off: 'That did not go. Try again.', here: 'We are here', away: 'We answer as soon as we are back' },
-  vi: { open: 'Nhắn cho chúng tôi', send: 'Gửi', write: 'Viết tin nhắn', name: 'Tên của bạn', reach: 'Số điện thoại hoặc email, phòng khi bạn rời trang', shut: 'Đóng', off: 'Chưa gửi được. Hãy thử lại.', here: 'Chúng tôi đang trực tuyến', away: 'Chúng tôi sẽ trả lời ngay khi quay lại' },
+  en: { open: 'Write to us', send: 'Send', write: 'Write a message', name: 'Your name (optional)', reach: 'Phone or email for follow-up', askPhone: 'Leave a phone number if you would like us to confirm price, stock or delivery.', shut: 'Close', off: 'That did not go. Try again.', here: 'We are here', away: 'We answer as soon as we are back' },
+  vi: { open: 'Nhắn cho chúng tôi', send: 'Gửi', write: 'Viết tin nhắn', name: 'Tên của bạn (không bắt buộc)', reach: 'Số điện thoại để shop liên hệ lại', askPhone: 'Để lại số điện thoại nếu bạn muốn shop báo giá, giữ hàng hoặc gọi lại nhé.', shut: 'Đóng', off: 'Chưa gửi được. Hãy thử lại.', here: 'Chúng tôi đang trực tuyến', away: 'Chúng tôi sẽ trả lời ngay khi quay lại' },
+}
+/** Ask for a phone number only when needed: shop is away or visitor asks about order, price, delivery, stock, warranty or callback. */
+const CONTACT_NEEDED_RE = /(?<![\p{L}\p{N}])(?:đặt|dat|mua|lên\s*đơn|len\s*don|chốt|chot|giá|gia|báo\s*giá|bao\s*gia|giao|ship|vận\s*chuyển|van\s*chuyen|bảo\s*hành|bao\s*hanh|đổi\s*trả|doi\s*tra|gọi\s*lại|goi\s*lai|liên\s*hệ|lien\s*he|tư\s*vấn|tu\s*van|tồn\s*kho|ton\s*kho|còn\s*hàng|con\s*hang|order|buy|price|quote|deliver|delivery|shipping|warranty|return|callback|call\s+me|contact)(?![\p{L}\p{N}])/iu
+export function needsContact(text: string, here: boolean, hasContact: boolean): boolean {
+  if (hasContact) return false
+  if (!here) return true
+  return CONTACT_NEEDED_RE.test(text)
 }
 export interface Dress { name: string; look: string; lang: Lang; mark?: string }
 /** The whole of it as one script. It draws in a shadow root, so neither the site's styles nor ours touch each other. */
@@ -65,7 +72,7 @@ const CSS = `:host{all:initial;--a:$ACT;--o:$ON;--t:$TINT;--i:#17191d;--m:#667;-
 .w{width:372px;height:min(600px,calc(100dvh - 116px - var(--lift,0px)));margin-block-end:14px;border-radius:22px;background:var(--g);box-shadow:0 0 0 1px var(--h),0 18px 60px rgb(0 0 0/.2);display:flex;flex-direction:column;overflow:hidden}
 header{display:flex;align-items:center;gap:12px;padding:18px 14px 16px 20px;border-block-end:1px solid var(--h)}header img{width:38px;height:38px;border-radius:10px;object-fit:cover}header div{flex:1;min-width:0}header strong{display:block;font-size:19px;font-weight:650;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}header small{font-size:13px;color:var(--m)}header button{width:44px;height:44px;display:grid;place-items:center;border-radius:50%}header button:hover{background:var(--s)}svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 ol{flex:1;overflow-y:auto;list-style:none;padding:18px 16px;display:flex;flex-direction:column;gap:3px;overscroll-behavior:contain}li{max-width:82%;padding:9px 14px;border-radius:19px;background:var(--s);align-self:flex-start;white-space:pre-wrap;overflow-wrap:anywhere}li[data-me]{align-self:flex-end;background:var(--a);color:var(--o)}li[data-new]{margin-block-start:12px}li small{display:block;font-size:12px;color:var(--m);margin-block-end:1px}li img{display:block;max-width:100%;border-radius:12px;margin-block:4px}li a{text-decoration:underline}
-form{border-block-start:1px solid var(--h);padding:10px 12px 12px}.n{display:grid;gap:8px;margin-block-end:10px}.n input{height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--h);background:var(--g);font-size:16px}.l{display:flex;gap:8px;align-items:flex-end}textarea{flex:1;resize:none;min-height:44px;max-height:120px;padding:10px 14px;border-radius:22px;border:1px solid var(--h);background:var(--g);font-size:16px;field-sizing:content}.l button{width:44px;height:44px;border-radius:50%;background:var(--a);color:var(--o);display:grid;place-items:center;flex:none}form p{color:#b3261e;font-size:13px;padding:0 4px 8px}
+form{border-block-start:1px solid var(--h);padding:10px 12px 12px}.n{display:grid;gap:8px;margin-block-end:10px}.n small{font-size:13px;color:var(--m);line-height:1.35}.n input{height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--h);background:var(--g);font-size:16px}.l{display:flex;gap:8px;align-items:flex-end}textarea{flex:1;resize:none;min-height:44px;max-height:120px;padding:10px 14px;border-radius:22px;border:1px solid var(--h);background:var(--g);font-size:16px;field-sizing:content}.l button{width:44px;height:44px;border-radius:50%;background:var(--a);color:var(--o);display:grid;place-items:center;flex:none}form p{color:#b3261e;font-size:13px;padding:0 4px 8px}
 @media(max-width:480px){:host([data-up]){inset:0}:host([data-up]) .w{width:100%;height:100dvh;margin:0;border-radius:0}:host([data-up]) .o{display:none}}
 @media(prefers-color-scheme:dark){:host{--i:#eceef2;--m:#9aa0ab;--g:#17191d;--s:#24272d;--h:rgb(255 255 255/.1)}}
 @media(prefers-reduced-motion:no-preference){.w{animation:w .22s cubic-bezier(.2,.8,.2,1)}@keyframes w{from{opacity:0;transform:translateY(12px) scale(.98)}}}`
@@ -79,11 +86,12 @@ function run(has: { name: string; mark: string; says: Record<string, string> }, 
   // Each account of the house has a talk of its own, and the one they came for stays theirs on the next page.
   const to = named(src) || (named(location.search) ? keep('to', named(location.search)) : keep('to'))
   if (to) KEY = `web-chat-${to}`
-  let token = keep('is'), open = false, last = 0, fresh = 0, quick = 0, busy = false
+  let token = keep('is'), open = false, last = 0, fresh = 0, quick = 0, busy = false, askWho = false, gave = !!keep('gave'), isHere = true
+  const needRe = /(?<![\p{L}\p{N}])(?:đặt|dat|mua|lên\s*đơn|len\s*don|chốt|chot|giá|gia|báo\s*giá|bao\s*gia|giao|ship|vận\s*chuyển|van\s*chuyen|bảo\s*hành|bao\s*hanh|đổi\s*trả|doi\s*tra|gọi\s*lại|goi\s*lai|liên\s*hệ|lien\s*he|tư\s*vấn|tu\s*van|tồn\s*kho|ton\s*kho|còn\s*hàng|con\s*hang|order|buy|price|quote|deliver|delivery|shipping|warranty|return|callback|call\s+me|contact)(?![\p{L}\p{N}])/iu
   const el = (tag: string, props: Record<string, any> = {}, ...kids: (Node | string)[]) => { const one = document.createElement(tag); for (const key in props) { if (key in one) (one as any)[key] = props[key]; else one.setAttribute(key, props[key]) } one.append(...kids); return one }
   const icon = (d: string) => { const box = el('span'); box.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`; return box.firstChild as Node }
   const list = el('ol', { 'aria-live': 'polite' }), wrong = el('p', { hidden: true, role: 'alert' }), here = el('small'), many = el('b', { hidden: true })
-  const name = el('input', { placeholder: says.name, 'aria-label': says.name, autocomplete: 'name' }) as HTMLInputElement, reach = el('input', { placeholder: says.reach, 'aria-label': says.reach, autocomplete: 'email' }) as HTMLInputElement, who = el('div', { className: 'n' }, name, reach)
+  const name = el('input', { placeholder: says.name, 'aria-label': says.name, autocomplete: 'name' }) as HTMLInputElement, reach = el('input', { placeholder: says.reach, 'aria-label': says.reach, autocomplete: 'tel' }) as HTMLInputElement, who = el('div', { className: 'n', hidden: true }, el('small', {}, says.askPhone!), name, reach)
   const text = el('textarea', { rows: 1, placeholder: says.write, 'aria-label': says.write }) as HTMLTextAreaElement
   const form = el('form', {}, wrong, who, el('div', { className: 'l' }, text, el('button', { type: 'submit', 'aria-label': says.send }, icon('M4 12h15M13 6l6 6-6 6')))) as HTMLFormElement
   const shut = el('button', { type: 'button', 'aria-label': says.shut, onclick: () => turn(false) }, icon('M6 6l12 12M18 6L6 18'))
@@ -95,6 +103,7 @@ function run(has: { name: string; mark: string; says: Record<string, string> }, 
   root.append(el('style', {}, css), el('div', { className: 'r' }, pane, button))
   const ask = (path: string, more: RequestInit = {}) => fetch(at + path, { ...more, headers: { ...(token ? { 'x-visitor': token } : {}), ...(more.body ? { 'content-type': 'application/json' } : {}) } })
   const known = new Set<string>(); let before = ''
+  const syncWho = () => { who.hidden = gave || !askWho }
   const show = (one: any) => {
     if (known.has(one.id)) return
     known.add(one.id); last = Math.max(last, one.at)
@@ -109,22 +118,22 @@ function run(has: { name: string; mark: string; says: Record<string, string> }, 
     clearTimeout(quick)
     if (!busy) {
       busy = true
-      try { const answer = await ask(`?after=${last}${open && document.visibilityState !== 'hidden' ? '&seen=1' : ''}`); if (answer.ok) { const { turns, here: on } = await answer.json(); here.textContent = on ? says.here! : says.away!; for (const one of turns) show(one); who.hidden = known.size > 0; many.hidden = !fresh; many.textContent = String(fresh) } } catch { /* The next look tries again. */ }
+      try { const answer = await ask(`?after=${last}${open && document.visibilityState !== 'hidden' ? '&seen=1' : ''}`); if (answer.ok) { const { turns, here: on } = await answer.json(); isHere = !!on; here.textContent = on ? says.here! : says.away!; for (const one of turns) show(one); if (!isHere && known.size > 0 && !gave) askWho = true; syncWho(); many.hidden = !fresh; many.textContent = String(fresh) } } catch { /* The next look tries again. */ }
       busy = false
     }
     // Quick while it is open, slow while it waits, not at all for somebody who never wrote.
     if (open || token) quick = window.setTimeout(look, open ? 3500 : 30000)
   }
-  function turn(on: boolean) { open = on; pane.hidden = !on; host.toggleAttribute('data-up', on); button.setAttribute('aria-expanded', String(on)); if (on) { fresh = 0; void look(); (known.size || token ? text : name).focus() } else button.focus() }
+  function turn(on: boolean) { open = on; pane.hidden = !on; host.toggleAttribute('data-up', on); button.setAttribute('aria-expanded', String(on)); if (on) { fresh = 0; void look(); text.focus() } else button.focus() }
   form.onsubmit = async (event) => {
     event.preventDefault()
-    const words = text.value.trim(); if (!words || form.dataset.busy) return
+    const words = text.value.trim(), contact = reach.value.trim(); if (!words || form.dataset.busy) return
     form.dataset.busy = '1'; wrong.hidden = true
     if (!token) token = keep('is', btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, ''))
     // One name for one message, however often it is pressed; other words are another one.
     if (form.dataset.words !== words) { delete form.dataset.id; form.dataset.words = words }
     const id = form.dataset.id ||= Array.from(crypto.getRandomValues(new Uint8Array(12)), (one) => one.toString(16).padStart(2, '0')).join('')
-    try { const answer = await ask('', { method: 'POST', body: JSON.stringify({ id, words, name: name.value, reach: reach.value, from: location.search.slice(0, 1500), to }) }); if (!answer.ok) throw new Error((await answer.json()).why); show((await answer.json()).turn); text.value = ''; who.hidden = true; delete form.dataset.id; void look() }
+    try { const answer = await ask('', { method: 'POST', body: JSON.stringify({ id, words, name: name.value, reach: contact, from: location.search.slice(0, 1500), to }) }); if (!answer.ok) throw new Error((await answer.json()).why); const payload = await answer.json(); isHere = !!payload.here; show(payload.turn); if (contact) { gave = true; keep('gave', '1') } if (!gave && (!isHere || needRe.test(words))) askWho = true; syncWho(); text.value = ''; delete form.dataset.id; void look() }
     catch (error) { wrong.textContent = says.off!; wrong.hidden = false; console.warn(error) }
     delete form.dataset.busy
   }

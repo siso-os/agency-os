@@ -1,11 +1,11 @@
 // origin: siso build. A person's side of what an agent did: yes, no, and taking it back. It knows nothing of the tools, so a page that
 // shows a button for it does not carry them.
 import type { Box } from '../base/box.ts'
-import { newId, type Bill, type Change, type Deed, type Job, type Letter, type Turn } from '../base/model.ts'
+import { newId, type Bill, type Change, type Deed, type Job, type Letter, type Payment, type Turn } from '../base/model.ts'
 import { nameOf } from '../base/links.ts'
 import { line } from '../agents/jobs.ts'
 import { isFree, moveOn } from '../inbox/threads.ts'
-import { isFresh, left, maySayTo, putTo, toBeRead } from '../yes/gate.ts'
+import { isFresh, left, maySayTo, putTo, REVERSAL, toBeRead } from '../yes/gate.ts'
 import { deedSays } from './told.ts'
 import { parted, partOf } from './goods.ts'
 import type { MoneyAsk } from '../agents/purse.ts'
@@ -17,11 +17,14 @@ export const isSent = (deed: Deed) => deed.state === 'done' && deed.changes.some
 /** The customer it would write to. */
 export const writesTo = (deed: Deed) => (deed.changes.find(leaves)?.now as Turn | undefined)?.thread
 const sent = (box: Box, laid: Change[]) => { for (const one of laid) { const turn = one.now as Turn, thread = leaves(one) && box.one('thread', turn.thread); if (thread) moveOn(box, thread, turn.at, turn.by) } }
+/** It pays out of a drawer that was counted and closed since it was asked. The book refuses that, so a yes would leave it waiting: it is asked again at the drawer that is open. */
+export const isShut = (box: Pick<World, 'one'>, deed: Deed) => deed.state === 'asks' && deed.changes.some(({ of, was, now }) => { const drawer = of === 'payment' && !was ? (now as Payment | null)?.drawer : undefined; return !!drawer && !!box.one('drawer', drawer)?.closed })
 /** Somebody says yes: it is done now, over things as they stand. `moved`: too much has changed since, or it was already answered, so nothing was. A person's yes counts once. */
 /** `read`: nothing was done, it has to be read first. Only the page that shows both costs says that it was `seen`; every other button leads there. */
 export function agree(box: Box, deed: Deed, words?: string, seen?: true): 'done' | 'some' | 'moved' | 'read' {
   const live = box.one('deed', deed.id)
   if (!live || live.state !== 'asks' || box.one('person', box.me)?.agent || !mayAnswer(box, box.me, live)) return 'moved'
+  if (isShut(box, live)) return 'moved'
   if (toBeRead(live) && !seen) return 'read'
   if (live.gates) {
     // It is said to exactly what was read, so a part of it is not enough.
@@ -36,8 +39,38 @@ export function agree(box: Box, deed: Deed, words?: string, seen?: true): 'done'
   if (write && !(live.changes.find(leaves)!.now as Turn).ready) { const thread = box.one('thread', writesTo(live)); if (!thread || !isFree(thread)) return 'moved' }
   // Words to a customer are said now, not when they were thought of, and a paper goes out now.
   const asked = some.map((one) => (leaves(one) ? { ...one, now: { ...(one.now as Turn), at: now } } : one.of === 'letter' && !one.was && one.now ? { ...one, now: { ...(one.now as Letter), made: (one.now as Letter).at, at: now } } : one.of === 'bill' && one.now && (one.now as Bill).way === 'out' && (one.now as Bill).state === 'sent' ? { ...one, now: { ...(one.now as Bill), yes: { by: box.me, at: now } } } : one))
-  const laid = box.take(asked, (laid) => { sent(box, laid); box.patch('deed', live.id, { state: laid.length ? 'done' : 'no', changes: laid.length ? laid : live.changes, said: { by: box.me, at: Date.now(), ...(words ? { words } : {}) } }); goOn(box, live, laid.length > 0, words); hears(box, live, laid.length > 0, words) })
+  const laid = box.take(asked, (laid) => { const ok = laid.length > 0 || (Boolean(live.labelProposal) && asked.length === 0); sent(box, laid); box.patch('deed', live.id, { state: ok ? 'done' : 'no', changes: laid.length ? laid : live.changes, said: { by: box.me, at: Date.now(), ...(words ? { words } : {}) } }); goOn(box, live, ok, words); hears(box, live, ok, words) })
   return laid.length === asked.length ? 'done' : laid.length ? 'some' : 'moved'
+}
+export const ASYNC_DEED_THRESHOLD = 10
+/** Fast approval for cards with many lines: posts to `/api/deeds/approve` so the server returns 202 immediately and records `done/total` progress. */
+export async function agreeFast(box: Box, deed: Deed, words?: string, seen?: true): Promise<'running' | 'done' | 'some' | 'moved' | 'read'> {
+  const live = box.one('deed', deed.id)
+  if (!live || live.state !== 'asks' || box.one('person', box.me)?.agent || !mayAnswer(box, box.me, live)) return 'moved'
+  if (toBeRead(live) && !seen) return 'read'
+  if (live.progress?.state === 'running') return 'running'
+  // Goods and money that go back are one step, all of it or none: part by part is for lists of things that stand alone.
+  if (live.changes.length <= ASYNC_DEED_THRESHOLD || live.gates?.includes(REVERSAL) || live.undoes || writesTo(live) || (live.gates && left(live) > 1) || typeof fetch !== 'function') {
+    return agree(box, live, words, seen)
+  }
+  try {
+    const res = await fetch('/api/deeds/approve', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ deed: live.id, ...(words ? { words } : {}), ...(seen ? { seen: true } : {}) }),
+    })
+    if (res.status === 202) {
+      const data = await res.json().catch(() => ({})) as { progress?: Deed['progress'] }
+      if (data.progress) box.hear([{ id: `${live.id}.${Date.now()}.prog`, of: 'deed', item: live.id, by: box.me, at: Date.now(), was: null, now: { ...live, progress: data.progress } }], true)
+      return 'running'
+    }
+    if (res.ok) return 'done'
+    if (res.status === 404 || res.status === 405) return agree(box, live, words, seen)
+    const data = await res.json().catch(() => ({})) as { read?: boolean }
+    return data.read ? 'read' : 'moved'
+  } catch {
+    return agree(box, live, words, seen)
+  }
 }
 /** A yes to taking things back: each is taken back as if whoever said yes had done it themselves, so what was added since stays now too. */
 function undone(box: Box, deed: Deed, words?: string): 'done' | 'some' | 'moved' {

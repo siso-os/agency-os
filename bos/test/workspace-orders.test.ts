@@ -243,6 +243,20 @@ describe('what has to happen next', () => {
     expect([a, b, c, d].sort(bySoon)).toEqual([d, b, a, c]); expect(isLate(b, '2027-03-03')).toBe(true); expect(isLate(a, '2027-03-05')).toBe(false); expect(isLate({ ...b, state: 'over' }, '2027-03-03')).toBe(false)
   })
   it('starts a new one with the tax and the money of the last', () => { const box = open({ order: [order('over', [line(5, 1, { tax: '19' })], { number: '1044', taxIn: true, currency: 'USD' })] }), one = newOrder(box); expect(one).toMatchObject({ number: '1045', taxIn: true, currency: 'USD', state: 'draft' }); expect(one.lines[0]!.tax).toBe('19'); expect(newLine().count).toBe(1) })
+  it('steps Vietnamese 8% VAT up to 10% across the 2027-01-01 Vietnam midnight without touching 2026, 0%, or other currencies', () => {
+    const vnAt2026End = Date.parse('2026-12-31T23:30:00+07:00'), vnAt2027Start = Date.parse('2027-01-01T00:05:00+07:00')
+    vi.useFakeTimers({ now: new Date(vnAt2027Start) })
+    const vnOpen = (orders: Order[], currency = 'VND', zone = 'Asia/Ho_Chi_Minh') => new Box(memorySource(), { ...bare({ name: 'Shop', currency, zone }), order: orders } as never)
+    // Even if the 2026 order carried a 2027 delivery day, it was created in 2026 so 2027-01-01 (still 2026-12-31T17:05Z in UTC) steps up to 10%.
+    const box8 = vnOpen([order('over', [line(100_000, 1, { tax: '8%' })], { number: '1044', currency: 'VND', at: vnAt2026End, day: '2027-01-05' })])
+    expect(newOrder(box8).lines[0]!.tax).toBe('10')
+    // Backdated 2026 order keeps 8%.
+    expect(newOrder(box8, { at: Date.parse('2026-12-31T23:55:00+07:00') }).lines[0]!.tax).toBe('8%')
+    // Imported 0% stays 0%, explicit 2027 8% is respected, and USD orders stay untouched.
+    expect(newOrder(vnOpen([order('over', [line(100_000, 1, { tax: '0' })], { number: '1044', currency: 'VND', at: vnAt2026End })])).lines[0]!.tax).toBe('0')
+    expect(newOrder(vnOpen([order('over', [line(100_000, 1, { tax: '8' })], { number: '1044', currency: 'VND', at: vnAt2027Start })])).lines[0]!.tax).toBe('8')
+    expect(newOrder(vnOpen([order('over', [line(100, 1, { tax: '8' })], { number: '1044', currency: 'USD', at: vnAt2026End })], 'USD')).lines[0]!.tax).toBe('8')
+  })
 })
 
 describe('who has to say yes', () => {

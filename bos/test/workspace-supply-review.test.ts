@@ -76,4 +76,37 @@ describe('a supplier update', () => {
     expect(visible.stopped).toBeUndefined()
     expect(visible.heldPriceCount).toBe(1)
   })
+  it('accepts first prices automatically when acceptFirstPrice is set, while still holding swings and currency changes', () => {
+    const start: Supply = {
+      ...base,
+      acceptFirstPrice: true,
+      lines: [
+        ...rows(3),
+        { code: 'UNPRICED', name: 'No cost yet', left: 2 },
+        { code: 'ZERO', name: 'Zero cost', price: 0, left: 1 },
+      ],
+    }
+    const incoming: SupplyLine[] = [
+      { code: 'C0', name: 'Cup 0', price: 120, left: 9 },
+      { code: 'C1', name: 'Cup 1', price: 145, left: 9 },
+      { code: 'C2', name: 'Cup 2', price: 100, left: 9 },
+      { code: 'UNPRICED', name: 'No cost yet', price: 250, left: 2 },
+      { code: 'ZERO', name: 'Zero cost', price: 300, left: 1 },
+      { code: 'NEW', name: 'Brand new', price: 500, left: 4 },
+    ]
+    const list = read(start, incoming)
+    expect(list.acceptFirstPrice).toBe(true)
+    const priceOf = (code: string) => list.lines.find(l => l.code === code)?.price
+    expect(priceOf('C0')).toBe(120)
+    expect(priceOf('C1')).toBe(100)
+    expect(priceOf('UNPRICED')).toBe(250)
+    expect(priceOf('ZERO')).toBe(300)
+    expect(priceOf('NEW')).toBe(500)
+    expect(list.heldPriceCount).toBe(1)
+    expect(list.heldPrices).toMatchObject([{ code: 'C1', was: 100, now: 145, hold: 'price-swing', status: 'pending' }])
+    // Currency change is still held even when acceptFirstPrice is true.
+    const moved = readInto(start, { lines: [{ code: 'C0', name: 'Cup 0', price: 100 }], map: { code: 'Code' }, odd: [], currency: 'USD', prices: false }, { by: 'me', at: 3, replaceList: true })
+    expect(moved.heldPrices).toMatchObject([{ code: 'C0', was: 100, wasCurrency: 'EUR', now: 100, currency: 'USD', hold: 'currency-changed', status: 'pending' }])
+    expect(moved.lines[0]?.price).toBeUndefined()
+  })
 })

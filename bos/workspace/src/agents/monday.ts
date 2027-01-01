@@ -1,11 +1,16 @@
 // origin: siso build. One owner-reviewed internal note per linked client each Monday.
 import type { Box } from '../base/box.ts'
 import { to } from '../base/kind.ts'
-import type { Person, Turn } from '../base/model.ts'
+import type { House, Person, Turn } from '../base/model.ts'
 import { isBlown } from '../hands/fuse.ts'
 import { leashOf } from '../hands/may.ts'
 
 const JOB = 'monday-client-status-draft'
+const SHOP_PLACES = new Set(['goods', 'supply', 'stock', 'buying'])
+export const isShopHouse = (house: Pick<House, 'places'> | undefined): boolean => !!house?.places?.some((one) => SHOP_PLACES.has(one))
+export const isShopWorkspace = (box: Pick<Box, 'one' | 'all'>): boolean =>
+  isShopHouse(box.one('house', 'house')) || box.all('table').some((one) => !!one.stock)
+export const isAgencyOnlyAgent = (person: Pick<Person, 'id'> | undefined): boolean => person?.id === JOB
 export const mondayAgent = (boss: string): Person => ({
   id: JOB, name: 'Monday status', role: 'Client status drafts', team: '', email: '', access: 'member', agent: true, boss,
   trust: { on: Date.now() },
@@ -14,7 +19,7 @@ export const mondayAgent = (boss: string): Person => ({
 
 export function mondayDrafts(box: Box, now: number): number {
   const house = box.one('house', 'house'), agent = box.one('person', JOB)
-  if (!house || house.still || !agent?.agent || agent.off || agent.left || leashOf(agent, 'talk', house.agentMay) === 'never') return 0
+  if (!house || isShopWorkspace(box) || house.still || !agent?.agent || agent.off || agent.left || leashOf(agent, 'talk', house.agentMay) === 'never') return 0
   const day = new Intl.DateTimeFormat('en-CA', { timeZone: house.zone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now)
   if (new Date(day + 'T00:00:00Z').getUTCDay() !== 1 || isBlown(box, agent, undefined, now)) return 0
   let count = 0

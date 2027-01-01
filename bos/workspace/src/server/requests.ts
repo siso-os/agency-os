@@ -1,5 +1,7 @@
 // A module describes an exact signed-in request. It never gets the live Box, the store, the session or a write function.
-import type { Kind, Kinds, Person } from '../base/model.ts'
+import type { Box } from '../base/box.ts'
+import type { Kind, Kinds, Pair, Person, Role, Row, Supply, Table } from '../base/model.ts'
+import { workOf, type Work } from '../supply/work.ts'
 import type { ModuleReply, ModuleRequest, ScopedFiles, ScopedSecrets, ServerHere } from '../base/server-kind.ts'
 import type { ScopedKv } from '../own/sdk.ts'
 import { gatheredRequests } from '../server-kinds.ts'
@@ -52,6 +54,119 @@ export function recordsFor(box: ServerHere, who: string, shut: boolean): ServerH
     one: (of, id) => show(of, box.one(of, id)),
     all: <K extends Kind>(of: K) => once(`${of}/`, () => box.all(of).flatMap((item): Kinds[K][] => { const seen = show(of, item); return seen ? [seen] : [] })),
   }
+}
+
+interface CachedSupplyView {
+  dataGen: number | undefined
+  house: Kinds['house'] | undefined
+  people: readonly Person[]
+  roles: readonly Role[]
+  tables: readonly Table[]
+  rows: readonly Row[]
+  supplies: readonly Supply[]
+  pairs: readonly Pair[]
+  seenHouse: Kinds['house'] | undefined
+  seenTables: Table[]
+  seenRows: Row[]
+  seenSupplies: Supply[]
+  seenPairs: Pair[]
+  seenRowById: Map<string, Row>
+  seenSupplyById: Map<string, Supply>
+  seenTableById: Map<string, Table>
+  seenPairByRaw: Map<Pair, Pair | null>
+  seenPairById: Map<string, Pair>
+  reader: Box
+}
+const supplyViews = new WeakMap<ServerHere, Map<string, CachedSupplyView>>()
+const sameRefs = <T,>(a: readonly T[], b: readonly T[]) => a.length === b.length && a.every((one, i) => one === b[i])
+
+/** Per-caller cached view for supplier matching so repeat match POSTs avoid re-cloning the whole catalogue and reuse incremental workOf state. */
+export function supplierWorkFor(box: ServerHere, who: string, shut: boolean, now: number, dataGen?: number): Work {
+  const key = `${who}:${shut ? 1 : 0}`
+  let byCaller = supplyViews.get(box)
+  if (!byCaller) supplyViews.set(box, byCaller = new Map())
+  const show = <K extends Kind>(of: K, item: Kinds[K] | undefined): Kinds[K] | undefined => {
+    if (!item || of === 'past' || !sees(box, who, of, item)) return undefined
+    const shown = asSeen(box, who, of, item)
+    return structuredClone(shut ? veiled(of, shown, shown) ?? undefined : shown)
+  }
+  const prev = byCaller.get(key)
+  if (prev && dataGen !== undefined && prev.dataGen === dataGen) {
+    const pairs = box.all('pair')
+    if (!sameRefs(prev.pairs, pairs)) {
+      const nextRawMap = new Map<Pair, Pair | null>(), nextById = new Map<string, Pair>(), nextPairs: Pair[] = []
+      for (const pair of pairs) {
+        let seen = prev.seenPairByRaw.get(pair)
+        if (seen === undefined) seen = show('pair', pair) ?? null
+        nextRawMap.set(pair, seen)
+        if (seen) { nextPairs.push(seen); nextById.set(seen.id, seen) }
+      }
+      prev.pairs = pairs; prev.seenPairs = nextPairs; prev.seenPairByRaw = nextRawMap; prev.seenPairById = nextById
+    }
+    return workOf(prev.reader, now)
+  }
+  const house = box.one('house', 'house'), people = box.all('person'), roles = box.all('role'), tables = box.all('table'), rows = box.all('row'), supplies = box.all('supply'), pairs = box.all('pair')
+  const accessChanged = !prev || prev.house !== house || !sameRefs(prev.people, people) || !sameRefs(prev.roles, roles)
+  if (prev && !accessChanged && sameRefs(prev.tables, tables) && sameRefs(prev.rows, rows) && sameRefs(prev.supplies, supplies)) {
+    prev.dataGen = dataGen
+    if (!sameRefs(prev.pairs, pairs)) {
+      const nextRawMap = new Map<Pair, Pair | null>(), nextById = new Map<string, Pair>(), nextPairs: Pair[] = []
+      for (const pair of pairs) {
+        let seen = prev.seenPairByRaw.get(pair)
+        if (seen === undefined) seen = show('pair', pair) ?? null
+        nextRawMap.set(pair, seen)
+        if (seen) { nextPairs.push(seen); nextById.set(seen.id, seen) }
+      }
+      prev.pairs = pairs; prev.seenPairs = nextPairs; prev.seenPairByRaw = nextRawMap; prev.seenPairById = nextById
+    }
+    return workOf(prev.reader, now)
+  }
+  const seenHouse = accessChanged || !prev ? show('house', house) : prev.seenHouse
+  const seenTables = accessChanged || !prev || !sameRefs(prev.tables, tables) ? tables.flatMap((one) => { const s = show('table', one); return s ? [s] : [] }) : prev.seenTables
+  const seenRows = accessChanged || !prev || !sameRefs(prev.rows, rows) ? rows.flatMap((one) => { const s = show('row', one); return s ? [s] : [] }) : prev.seenRows
+  const seenSupplies = accessChanged || !prev || !sameRefs(prev.supplies, supplies) ? supplies.flatMap((one) => { const s = show('supply', one); return s ? [s] : [] }) : prev.seenSupplies
+  const nextRawMap = new Map<Pair, Pair | null>(), seenPairs: Pair[] = [], seenPairById = new Map<string, Pair>()
+  for (const pair of pairs) {
+    const seen = show('pair', pair) ?? null
+    nextRawMap.set(pair, seen)
+    if (seen) { seenPairs.push(seen); seenPairById.set(seen.id, seen) }
+  }
+  const state: CachedSupplyView = {
+    dataGen,
+    house, people, roles, tables, rows, supplies, pairs,
+    seenHouse, seenTables, seenRows, seenSupplies, seenPairs,
+    seenTableById: new Map(seenTables.map((one) => [one.id, one])),
+    seenRowById: new Map(seenRows.map((one) => [one.id, one])),
+    seenSupplyById: new Map(seenSupplies.map((one) => [one.id, one])),
+    seenPairByRaw: nextRawMap, seenPairById,
+    reader: prev?.reader ?? (null as unknown as Box),
+  }
+  if (!prev) {
+    state.reader = {
+      one: (of: Kind, id: string) => {
+        if (of === 'house') return id === 'house' ? state.seenHouse : undefined
+        if (of === 'table') return state.seenTableById.get(id)
+        if (of === 'row') return state.seenRowById.get(id)
+        if (of === 'supply') return state.seenSupplyById.get(id)
+        if (of === 'pair') return state.seenPairById.get(id)
+        return undefined
+      },
+      all: (of: Kind) => {
+        if (of === 'house') return state.seenHouse ? [state.seenHouse] : []
+        if (of === 'table') return state.seenTables
+        if (of === 'row') return state.seenRows
+        if (of === 'supply') return state.seenSupplies
+        if (of === 'pair') return state.seenPairs
+        return []
+      },
+    } as unknown as Box
+  } else {
+    // Rebind the reader closure to the refreshed snapshot by updating state in place.
+    Object.assign(prev, state, { reader: prev.reader })
+    return workOf(prev.reader, now)
+  }
+  byCaller.set(key, state)
+  return workOf(state.reader, now)
 }
 
 const safeKey = (prefix: string, key: string) => {

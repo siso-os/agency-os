@@ -53,9 +53,9 @@ const usePayT = words({
 })
 
 export function SalePaySection({
-  total, owed, currency, customer, hasBill, makeBill, onMakeBill, rows, onRows, disabled,
+  total, owed, currency, customer, hasBill, canMakeBill = true, makeBill, onMakeBill, rows, onRows, disabled,
 }: {
-  total: number; owed: number; currency: string; customer: string; hasBill?: boolean
+  total: number; owed: number; currency: string; customer: string; hasBill?: boolean; canMakeBill?: boolean
   makeBill: boolean; onMakeBill: (next: boolean) => void
   rows: PayDraft[]; onRows: (next: PayDraft[]) => void; disabled?: boolean
 }) {
@@ -72,13 +72,13 @@ export function SalePaySection({
     <Card size="sm">
       <CardContent className="ws-ord-bfs">
         <strong>{t.title}</strong>
-        {!hasBill ? (
+        {!hasBill && canMakeBill ? (
           <label className="ws-ord-tick">
             <input type="checkbox" checked={makeBill} disabled={disabled} onChange={(e) => onMakeBill(e.target.checked)} />
             <span>{t.makeBill}</span>
           </label>
         ) : null}
-        <div className="ws-ord-bfs-actions" role="group" aria-label={t.quick}>
+        <div className="ws-ord-bfs-actions ws-ord-bfs-quick" role="group" aria-label={t.quick}>
           <span className="ws-ord-bfs-empty">{t.quick}</span>
           <Button type="button" size="sm" variant="outline" disabled={disabled || owed <= 0} onClick={() => setQuick(0)}>{t.debtOnly}</Button>
           {PCTS.map((pct) => (
@@ -91,7 +91,7 @@ export function SalePaySection({
           <div key={index} className="ws-ord-bfs-nums">
             <label className="ws-ord-bfs-select">
               <span>{t.way}</span>
-              <Select aria-label={t.way} value={row.way} disabled={disabled} onChange={(e) => setRow(index, { way: e.target.value as PayWay })}>
+              <Select className="ws-box" aria-label={t.way} value={row.way} disabled={disabled} onChange={(e) => setRow(index, { way: e.target.value as PayWay })}>
                 {WAYS.map((w) => <option key={w} value={w}>{wayLabel[w]}</option>)}
               </Select>
             </label>

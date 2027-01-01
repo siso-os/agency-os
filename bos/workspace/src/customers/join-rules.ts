@@ -1,7 +1,7 @@
-import { isAbove, isOwner, type World } from '../base/line.ts'
+import { isAbove, isDeputyOrOwner, isOwner, type World } from '../base/line.ts'
 import { same } from '../base/merge.ts'
-import type { Change, Deed, Row } from '../base/model.ts'
-import { blind, limitsOf } from '../roles/rights.ts'
+import type { Change, Deed, Person, Row } from '../base/model.ts'
+import { blind, limitsOf, stopped } from '../roles/rights.ts'
 import { keepersOf } from './who.ts'
 
 import { financial, pair, moving } from './financial.ts'
@@ -15,6 +15,8 @@ export function pendingJoin(box: World, keep: string, gone: string, except?: str
   }))
 }
 
+/** Their role lets them put this page away, which is what becomes of one of the two. */
+export const mayPutAway = (box: World, me: Person, row: Row) => !stopped(box, me, limitsOf(box, me), 'row', row, { ...row, bin: 1 }, () => true)
 export function canJoinPage(box: World, who: string, row: Row) {
   const table = box.one('table', row.table)
   const me = box.one('person', who)
@@ -50,7 +52,7 @@ export function wrongCustomerJoin(box: World, who: string, changes: Edit[], agre
     const trail = join.customer, money = financial(box, was.id).length > 0
     if (was.bin || !now.bin || !trail || trail.keep !== keep.at || trail.gone !== was.at || trail.final !== money) return stale
     if (money && !agreed && changes.some(c => c.of === 'deed' && (c.was as Deed | null)?.gates)) return stale
-    if (agreed && (!agreed.gates?.includes('joins') || who === agreed.by || !isOwner(box.one('person', who)) ||
+    if (agreed && (!agreed.gates?.includes('joins') || who === agreed.by || !isDeputyOrOwner(box, box.one('person', who)) ||
         !agreed.changes.some(step => step.item === was.id && pair(step) === keep.id && same((step.now as Row).joined, join)))) return stale
     for (const of of moving) for (const item of box.all(of)) {
       if (item.row !== was.id) continue

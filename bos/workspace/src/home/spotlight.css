@@ -8,7 +8,7 @@
   }
   .ws-first-stage { container-type: inline-size; }
   @media (max-width: 767.98px) { .ws-first-stage + .ws-catch-open { margin-block-start: 12px; } }
-  .ws-first-greeting + .ws-horizon-agenda > .ws-personal-piece:has(.ws-first-stage) { margin-block: 0; padding: 12px 12px 4px; }
+  .ws-first-greeting + .ws-horizon-agenda > .ws-personal-piece:has(.ws-first-stage, .ws-first-calm) { margin-block: 0; padding: 12px 12px 4px; }
   .ws-first-greeting + .ws-horizon-agenda .ws-first-stage { padding-block-end: 0; }
   .ws-first-greeting + .ws-horizon-agenda .ws-first-stage .ws-first-one { border-radius: var(--sys-radius-panel); }
   .ws-first-stage .ws-first-one {
@@ -18,6 +18,17 @@
   }
   /* A sign needs its own width, not half the card: the words begin beside it. */
   .ws-first-stage .ws-first-one:not([data-stock]) { grid-template-columns: minmax(132px, auto) minmax(0, 1fr); }
+  .ws-first-stage .ws-first-one[data-no-photos] { grid-template-columns: minmax(0, 1fr); }
+  .ws-first-stock-quiet { list-style: none; display: grid; gap: 6px; margin: 6px 0 18px; padding: 0; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+  .ws-first-stock-quiet > li { display: flex; align-items: center; gap: 8px; min-inline-size: 0; padding: 6px 10px; border-radius: var(--sys-radius-field); background: color-mix(in oklab, var(--sys-surface) 75%, transparent); color: var(--sys-ink); }
+  .ws-first-stock-quiet > li > svg { flex: none; inline-size: 16px; block-size: 16px; color: var(--sys-ink-muted); }
+  .ws-first-stock-quiet > li.ws-first-stock-more { padding-inline: 2px; background: transparent; color: var(--sys-ink-muted); }
+  .ws-first-calm-line { margin: 0; font-size: var(--sys-text-md); font-weight: var(--sys-weight-strong); color: var(--sys-ink); }
+  .ws-first-quick { display: flex; flex-wrap: wrap; gap: 8px; }
+  .ws-first-quick > a { display: inline-flex; align-items: center; gap: 6px; min-block-size: 40px; padding: 0 14px; border: 1px solid var(--sys-line); border-radius: var(--sys-radius-field); background: var(--sys-surface); color: var(--sys-ink); font-size: var(--sys-text-sm); font-weight: var(--sys-weight-strong); text-decoration: none; }
+  .ws-first-quick > a > svg { inline-size: 14px; block-size: 14px; color: var(--sys-ink-muted); }
+  .ws-first-quick > a:hover { border-color: var(--sys-line-strong, var(--sys-line)); background: color-mix(in oklab, var(--sys-action) 6%, var(--sys-surface)); }
+  .ws-first-quick > a:focus-visible { outline: 2px solid var(--sys-focus); outline-offset: 2px; }
   .ws-first-stage .ws-first-one > .ws-first-art { display: grid; grid-template-rows: 1fr auto; align-items: center; justify-items: center; grid-column: auto; position: relative; }
   .ws-first-subject { display: flex; align-items: center; justify-content: center; inline-size: 100%; min-inline-size: 0; gap: 2%; }
   .ws-first-subject > .gd-pic { flex: 0 1 168px; min-inline-size: 0; aspect-ratio: 1; block-size: auto; border-radius: var(--sys-radius-panel); background: transparent; }
@@ -44,14 +55,16 @@
     .ws-first-copy > .kit-button { inline-size: 100%; }
     .ws-first-copy .ws-needrow-says .kit-button { min-inline-size: 0; flex: 1; padding-inline: 8px; }
     .ws-first-stage .ws-first-one { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 16px; }
+    .ws-first-stage .ws-first-one > .ws-first-copy { order: -1; }
     .ws-first-stage .ws-first-one > .ws-first-art { grid-column: 1; }
+    .ws-first-quick > a { min-block-size: 44px; }
     /* A sign is no picture: it stands beside the count, and the day's figures come onto the first screen. */
     .ws-first-stage .ws-first-one:not([data-stock]) { position: relative; grid-template-columns: minmax(0, 1fr); }
     .ws-first-stage .ws-first-one:not([data-stock]) > .ws-first-art { display: contents; }
     .ws-first-stage .ws-first-one:not([data-stock]) .ws-first-subject { position: absolute; inset-block-start: 14px; inset-inline-end: 16px; inline-size: auto; min-block-size: 0; }
     .ws-first-stage .ws-first-one:not([data-stock]) .ws-ask-face { --s: 44px !important; }
     .ws-first-stage .ws-first-one:not([data-stock]) .ws-ask-face:not([data-warns]) > * { inline-size: 100%; block-size: 100%; }
-    .ws-first-stage .ws-first-one:not([data-stock]) .ws-first-total { min-block-size: 40px; padding-inline-end: 56px; }
+    .ws-first-stage .ws-first-one:not([data-stock]):not([data-no-photos]) .ws-first-total { min-block-size: 40px; padding-inline-end: 56px; }
     .ws-first-stage .ws-first-one:not([data-stock]) .ws-first-back { order: 1; }
     .ws-first-subject > .gd-pic { max-inline-size: 35%; }
     .ws-first-stage .ws-first-copy h2 { font-size: var(--sys-text-2xl); }

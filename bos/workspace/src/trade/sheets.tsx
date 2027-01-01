@@ -16,12 +16,13 @@ import { Agreement } from './agreement.tsx'
 import { useFirmT } from './firm-say.ts'
 import { FirmForm, Kind, Partner, People, SentBy } from './firm.tsx'
 import { Look } from './look.tsx'
-import { answer, mayAnswer, mostOf, offsetSays, papersOf, propose, sidesOf, type Paper, undo, type No } from './offset.ts'
+import { answer, answerersOf, isTakenBack, mayAnswer, mayTakeBack, mostOf, offsetSays, papersOf, propose, sidesOf, takeBack, type Paper, undo, type No } from './offset.ts'
 import type { At } from './part.tsx'
 import { accordFor, buyerOf, daysField, groupsIn } from './price.ts'
 import { fill, useT } from './say.ts'
 import { newPlace, setBuyer, setDays, sharesWay, wholeOf } from './set.ts'
 import { useLatch } from './use.ts'
+import { WaitNote } from '../yes/door.ts'
 
 const KINDS: PlaceKind[] = ['shop', 'store', 'site', 'office', 'home']
 export function Sheets({ row, name, at, write }: { row: string; name: string; at?: At; write: boolean }) {
@@ -88,7 +89,7 @@ function Page({ row, write }: { row: string; write: boolean }) {
   )
 }
 
-const AT = { order: 'orders', bill: 'money', buy: 'buying' } as const
+const AT = { order: 'orders', bill: 'money', buy: 'buying', openingDebt: 'debts' } as const
 /** The papers of both sides, each with how much of it. */
 function Touched({ theirs, ours, says, v }: { theirs: Paper[]; ours: Paper[]; says: [string, string]; v: (n: number) => string }) {
   return theirs.length || ours.length ? <ul>{([[says[0], theirs], [says[1], ours]] as const).map(([name, all]) => <li key={name}><small>{name}</small><span>{all.map((one, n) => <span key={`${one.id}${n}`}><a href={to(AT[one.of], one.id)}>{one.number}</a> {v(one.cents)}</span>)}</span></li>)}</ul> : null
@@ -102,8 +103,8 @@ function SetOff({ row, name, write }: { row: string; name: string; write: boolea
     <div className="ws-trade-form">
       <div className="ws-trade-sides"><p><span>{t.theyOwe}</span><strong>{v(sides.theirs)}</strong></p><p><span>{t.weOwe}</span><strong>{v(sides.ours)}</strong></p></div>
       {write && !waits && most > 0 ? <form className="ws-trade-form" onSubmit={ask}><Field label={t.offNew} help={fill(t.offHint, { sum: v(most) })}>{(part) => <Input {...part} inputMode="decimal" autoComplete="off" placeholder={v(most)} value={typed} onChange={(event) => setTyped(event.target.value)} />}</Field><Field label={t.why}>{(part) => <Input {...part} autoComplete="off" value={why} onChange={(event) => setWhy(event.target.value)} />}</Field><div><Button type="submit">{t.offAsk}</Button></div></form> : null}
-      {all.length ? <ul className="ws-trade-rows" data-tall="">{all.map((one) => { const last = one.steps.at(-1)!, mine = mayAnswer(box, box.me, one) && (one.state === 'asks' || one.state === 'undo'), open = asking === one.id; return <li key={one.id}><span><b>{v(one.cents)}</b><small>{t[`s_${one.state}`]} · {fill(t.offBy, { name: people.get(last.by)?.name ?? '', day: when(last.at) })}{last.why ? ` · ${last.why}` : ''}</small></span>
-        {mine ? <span className="ws-trade-acts"><Button size="sm" onClick={() => { tell(answer(box, one.id, true), t.saved) }}>{t.yes}</Button><Button size="sm" variant="outline" onClick={() => { setAsking(open ? undefined : one.id); setReason('') }}>{t.no}</Button></span> : write && one.state === 'done' ? <Button size="sm" variant="outline" onClick={() => { setAsking(open ? undefined : one.id); setReason('') }}>{t.offUndo}</Button> : null}
+      {all.length ? <ul className="ws-trade-rows" data-tall="">{all.map((one) => { const last = one.steps.at(-1)!, mine = mayAnswer(box, box.me, one) && (one.state === 'asks' || one.state === 'undo'), open = asking === one.id; return <li key={one.id}><span><b>{v(one.cents)}</b><small>{isTakenBack(box, one) ? t.offTook : t[`s_${one.state}`]} · {fill(t.offBy, { name: people.get(last.by)?.name ?? '', day: when(last.at) })}{last.why ? ` · ${last.why}` : ''}</small></span>
+        {mayTakeBack(box, box.me, one) ? <span className="ws-trade-acts"><WaitNote className="ws-trade-soft" who={answerersOf(box, one)} own /><Button size="sm" variant="outline" onClick={() => { tell(takeBack(box, one.id), t.saved) }}>{t.offTake}</Button></span> : mine ? <span className="ws-trade-acts"><Button size="sm" onClick={() => { tell(answer(box, one.id, true), t.saved) }}>{t.yes}</Button><Button size="sm" variant="outline" onClick={() => { setAsking(open ? undefined : one.id); setReason('') }}>{t.no}</Button></span> : write && one.state === 'done' ? <Button size="sm" variant="outline" onClick={() => { setAsking(open ? undefined : one.id); setReason('') }}>{t.offUndo}</Button> : null}
         <Touched {...papersOf(box, one, box.me)} says={[t.theirPapers, t.ourPapers]} v={v} />
         {open ? <form className="ws-trade-reason" onSubmit={(event) => { event.preventDefault(); if (tell(mine ? answer(box, one.id, false, reason) : undo(box, one.id, reason), t.saved)) setAsking(undefined) }}><Input aria-label={t.why} placeholder={t.why} autoFocus value={reason} onChange={(event) => setReason(event.target.value)} /><Button type="submit" size="sm">{t.save}</Button></form> : null}</li> })}</ul> : <p className="ws-trade-soft">{t.offNone}</p>}
     </div>

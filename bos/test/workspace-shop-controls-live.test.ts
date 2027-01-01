@@ -3,6 +3,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { Box } from '../workspace/src/base/box.ts'
 import { newId, type Deed, type Gate, type Held, type Order, type Payment, type Row } from '../workspace/src/base/model.ts'
+import { priceWaitCall } from '../workspace/src/goods/price-wait.ts'
 import { NOWHERE, trial } from '../workspace/src/hands/trial.ts'
 import { bring, comeBack, pay, turnBack } from '../workspace/src/order-rules/acts.ts'
 import { decideQuote, step as quoteStep } from '../workspace/src/order-rules/api.ts'
@@ -99,6 +100,12 @@ describe('no more is sold than lies there free', () => {
 describe('nothing is sold under its lowest price unseen', () => {
   /** Ten percent over a cost of 100.00: 110.00 at least. */
   const floors = async (os: Os) => { os.box.patch('house', 'house', { marginFloors: { defaultPct: 10, byCategory: {} } }); await os.box.settled() }
+  it('stops nobody at the margin where the house only wants to be warned, and keeps that when the floors are saved again', async () => {
+    const { os, cy, draft, sold } = await shop(); await floors(os); os.box.patch('house', 'house', { marginFloors: { ...os.box.one('house', 'house')!.marginFloors!, warns: true } }); await os.box.settled()
+    expect((await cy.put(edit('order', null, sold(draft('price', 'cy', 1, 10_999))))).status).toBe(200); expect((await cy.put(edit('order', null, sold(draft('loss', 'cy', 1, 1))))).status).not.toBe(200)
+    const save = (more: object) => priceWaitCall(os.box as never, 'ann', { action: 'save_settings', defaultPct: 12, ...more }, async (changes) => { for (const one of changes) os.box.patch('house', 'house', one.now as never); return true })
+    await save({}); expect(os.box.one('house', 'house')!.marginFloors).toMatchObject({ defaultPct: 12, warns: true }); await save({ warns: false }); expect(os.box.one('house', 'house')!.marginFloors!.warns).toBeUndefined(); expect((await save({ warns: 1 })).status).toBe(422)
+  })
   it('refuses one unit under the margin, by price, by a discount on the line and by one on everything', async () => {
     const { os, bob, cy, draft, sold } = await shop(); await floors(os)
     expect((await cy.put(edit('order', null, sold(draft('even', 'cy', 1, 11_000))))).status).toBe(200)
@@ -161,8 +168,13 @@ describe('nothing is sold under its lowest price unseen', () => {
     const price = (by: Browser, value: number, reason?: string) => { const was = os.box.one('row', 'cup')!; return by.put(edit('row', was, { ...was, values: { ...was.values, price: value }, priceSign: { id: newId(), field: 'price', large: true, ...(reason ? { reason } : {}) } })) }
     expect((await price(bob, 109.99, 'Scratched')).status).toBe(400)
     expect((await price(ann, 109.99)).status).toBe(400)
-    expect((await price(ann, 99.99, 'Scratched')).status).toBe(400)
     expect((await price(ann, 109.99, 'Scratched')).status).toBe(200)
+    // Under what it cost (100.00) holds the same way: nobody but an owner, and not without a reason.
+    expect((await price(bob, 99.99, 'Scratched')).status).toBe(400)
+    expect((await price(ann, 99.99)).status).toBe(400)
+    expect(os.box.one('row', 'cup')!.values.price).toBe(109.99)
+    expect((await price(ann, 99.99, 'Scratched')).status).toBe(200)
+    expect(os.box.one('row', 'cup')).toMatchObject({ values: { price: 99.99 }, priceSign: { reason: 'Scratched' } })
   })
   it('sends a quote under the lowest price to somebody else, who says why, and the sale says who let it', async () => {
     const { os, ann, cy, draft } = await shop(); await floors(os)

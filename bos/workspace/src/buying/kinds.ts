@@ -3,7 +3,7 @@ import { defineModuleKinds, kind, to } from '../base/kind.ts'
 import type { Abroad, PaperAt, PayWay } from '../base/model.ts'
 
 /** Why this supplier was picked for what only a supplier has (`supply/sells.ts`): the only one of `of` who had it, had enough, was the cheapest, brought it last, or stood first on the lists. */
-export interface SellsFrom { by: 'only' | 'enough' | 'price' | 'last' | 'list'; of: number }
+export interface SellsFrom { by: 'only' | 'enough' | 'price' | 'last' | 'list'; of: number; /** Written by itself for a sale beyond the stock. Without it somebody bought it for that one sale. */ itself?: true }
 export type SupplierCreditKind = 'rebate' | 'volume_bonus' | 'credit_note' | 'allowance' | 'return'
 /** One settlement (positive) or its reversal (negative, naming `reverses`) mirrored on a purchase (`buying/credits.ts`). */
 export interface BuyCredit { id: string; credit: string; creditNumber: string; kind: SupplierCreditKind; cents: number; day: string; by: string; at: number; reverses?: string }
@@ -19,6 +19,8 @@ export interface SupplierCredit {
 export interface Buy {
   /** Forward link to the outstanding purchase created by a partial receipt. */
   remainingBuy?: string
+  /** Carried-over non-payable entries (`du/*` overpayment credit, `coc/*` preorder deposit, or `da_nhap` receipt with no supplier) — never supplier payable debt. */
+  holdKind?: 'customerCredit' | 'preorderDeposit' | 'noSupplier'
   id: string; number: string; /** The supplier: their row, and what they are called. */ from?: string; who: string; state: 'draft' | 'in' | 'off'; /** The day it came, "2026-12-24". */ day: string; /** To be paid by. */ due?: string; /** The number on their own invoice. */ bill?: string; note?: string; currency: string
   /** Freight ties go by receipt order on old purchases (absent or 1), by line ID on new ones. */
   freightRuleVersion?: 1 | 2

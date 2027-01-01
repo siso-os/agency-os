@@ -9,10 +9,10 @@ export interface Haul { partial?: {rows:string[];at:number;by:string}[]; addedLa
 /** What was scanned against a paper that waits for its goods (`store/against.ts`): `id` is `${of}.${doc}`, with `.in` for a load that arrives. Closed once
  *  the paper went on, with what differed. */
 export interface Scan { id: string; of: 'buy' | 'slip' | 'order'; doc: string; scans: { id: string; row: string; n: number; by: string; at: number }[]; by: string; at: number; done?: { by: string; at: number; off: { row: string; words: string; want: number; n: number }[] } }
-/** One of our things at another shop (`goods/others.ts`): where it stands there, what they call it, and what they asked on the days somebody looked. Nothing here
- *  is fetched: a person types it, or an agent of ours brings it. */
+/** One of our things at another shop (`goods/others.ts`): where it stands there, what they call it, and what they asked on the days somebody looked.
+ *  When `house.rivalFetch.on` is true, the server checks rival links daily (`prices/fetch.ts`). Failures never overwrite `seen`; they are kept on `failed`. */
 export interface Rival { position?: import('../prices/alerts.ts').PositionState; variant?: string; tier?: 'daily' | 'weekly' | 'monthly'; id: string; row: string; shop: string; url?: string; /** What they call it, and their code for it: read against ours. */ title?: string; code?: string
-  /** Somebody looked, and it is the same as ours, or it is not. */ said?: { same: boolean; by: string; at: number }; seen: RivalSeen[]; by: string; at: number }
+  /** Somebody looked, and it is the same as ours, or it is not. */ said?: { same: boolean; by: string; at: number }; /** Carried over as awaiting human review (`needs_review`); never counts toward pricing until confirmed. */ needsReview?: true; seen: RivalSeen[]; /** Last failed fetch attempt. `lastOk` preserves the newest good reading time so UI shows "not read since <date>". */ failed?: { at: number; reason: string; lastOk?: number }; by: string; at: number }
 /** `cents` left out: they had none that day. */
 export interface RivalSeen { newLink?: true; cents?: number; currency: string; at: number; by: string }
 /** What went on paper as price tags, in one go: what each said, and how many. It is never written over; the next print stands after it.
@@ -35,6 +35,8 @@ export interface MarginFloors {
   byCategory: Record<string, number>
   /** Days before a waiting supplier retail price is flagged overdue. Default 3. */
   overdueDays?: number
+  /** A price under its margin is marked as low and nobody is stopped. Without it only an owner gets under, and says why. */
+  warns?: boolean
 }
 /** A supplier's suggested retail price held back until an owner/approver says yes (`goods/price-wait.ts`). */
 export interface PriceWait {
@@ -74,10 +76,117 @@ export const goods = defineModuleKinds({
   },
 })
 
+/** Opt-in daily rival price fetching (`prices/fetch.ts`). Strictly OFF unless `on === true`. */
+export interface RivalFetchConfig {
+  on?: boolean
+  maxPerHost?: number
+  minDelayMs?: number
+  lastRunAt?: number
+  /** Last time a fetch pass succeeded (`ok` or `partial`). Never overwritten on failure or skip. */
+  lastWorkAt?: number
+  lastStatus?: 'ok' | 'partial' | 'failed'
+  lastReason?: 'ok' | 'partial' | 'failed' | 'off' | 'empty' | 'zero_egress' | 'error'
+  lastError?: string
+  lastChecked?: number
+  lastFailed?: number
+}
+
+export type RivalSearchReason = 'shop_minh' | 'trung_shop' | 'khac_sp' | 'khong_ma' | 'khong_gia' | 'het_hang' | 'tin_thap'
+export type RivalSearchOutcome = 'ok' | 'rong' | 'lac_de' | 'tu_choi' | 'loi'
+
+/** Opt-in daily search-rank pass (`prices/search.ts`). Strictly OFF unless `on === true`, search env is set, and `ownDomains` is non-empty. */
+export interface RivalSearchConfig {
+  on?: boolean
+  ownDomains?: string[]
+  engines?: string[]
+  dailyCap?: number
+  perRun?: number
+  minGapS?: number
+  restHours?: number
+  dailyDefault?: number
+  restingEngines?: Record<string, number>
+  askedDay?: string
+  askedCount?: number
+  lastAskedAt?: number
+  lastRunAt?: number
+  /** Last time a search pass succeeded (`ok` or `partial`). Never overwritten when offline or failed. */
+  lastWorkAt?: number
+  lastStatus?: 'ok' | 'partial' | 'skipped_offline' | 'failed'
+  lastReason?: 'ok' | 'partial' | 'skipped_offline' | 'failed' | 'off' | 'no_domains' | 'no_source' | 'zero_egress' | 'error'
+  lastError?: string
+  lastStop?: 'cap' | 'resting' | 'refused' | 'source_down' | 'timeout' | null
+}
+
+/** One ranked organic result kept from the newest answered search pass (`<= 10` per product). */
+export interface RivalSearchResult {
+  rank: number
+  domain: string
+  title: string
+  url: string
+  price?: number
+  compareAt?: number
+  available?: boolean | null
+  counted: boolean
+  reason?: RivalSearchReason | null
+  flags?: string[]
+  engine: string
+  method?: string
+  confidence?: 'high' | 'low'
+  at: number
+}
+
+/** Compact snapshot kept for day-ago and week-ago comparisons. */
+export interface RivalSearchSnapshot {
+  at: number
+  engine?: string
+  outcome: RivalSearchOutcome
+  ownRank: number | null
+  low: number | null
+  mid: number | null
+  high: number | null
+  shops: number
+  low5: number | null
+  high5: number | null
+  shops5: number
+  low10: number | null
+  high10: number | null
+  shops10: number
+}
+
+/** Search-pass state carried on one product row. Off-topic/empty/refused replies never overwrite `results` or `lastOkAt`. */
+export interface RivalSearchRow {
+  key?: boolean
+  query?: string
+  code?: string
+  lastAskedAt?: number
+  lastOutcome?: RivalSearchOutcome
+  lastEngine?: string
+  lastOkAt?: number
+  results?: RivalSearchResult[]
+  history?: RivalSearchSnapshot[]
+  ask?: { by: string; at: number }
+}
+
+/** One historical human decision carried from the old match review log (`dt_quyet_dinh`). */
+export interface RivalDecision {
+  shop: string
+  kind: 'pick' | 'not_sold' | 'manual_url'
+  rank?: number
+  systemState?: string
+  systemUrl?: string
+  chosenUrl?: string
+  by: string
+  at: number
+}
+
 declare module '../base/kind.ts' {
   interface HouseFields {
     /** Lowest markup % over buying cost per category (`goods/margin.ts`). */
     marginFloors?: MarginFloors
+    /** Opt-in daily rival price fetching; read and show only, never changes selling prices. */
+    rivalFetch?: RivalFetchConfig
+    /** Opt-in daily search-rank pass; read and show only, never changes selling prices. */
+    rivalSearch?: RivalSearchConfig
   }
   interface RowFields {
     /** Per-product override of the category minimum margin % over buying cost (`goods/margin.ts`). */
@@ -94,6 +203,10 @@ declare module '../base/kind.ts' {
     dataIssues?: DataIssue[]
     /** Staff selling notes (keys, FAQs, order lessons, USPs, content formulas). */
     sellingNotes?: SellingNote[]
+    /** Search-rank pass readings and manual ask state (`prices/search.ts`). */
+    rivalSearch?: RivalSearchRow
+    /** Historical human match review decisions carried from the old database. */
+    rivalDecisions?: RivalDecision[]
   }
   interface SourceFields {
     priceWait?(body: object): Promise<Response>

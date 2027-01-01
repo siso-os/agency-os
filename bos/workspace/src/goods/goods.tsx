@@ -39,11 +39,13 @@ const ThingPage = late(() => import('./thing.tsx'))
 const Gather = late(() => import('./kinds.tsx').then((all) => ({ default: all.Gather })))
 const Fresh = late(() => import('../goods-way/same.tsx').then((all) => ({ default: all.Fresh })))
 const DealSheet = late(() => import('../goods-prices/deal.tsx').then((all) => ({ default: all.DealSheet })))
-const PAGES: Record<PageName, FunctionComponent<{ id?: string; other?: string }>> = { logos: late(() => import('./logos.tsx')), split: late(() => import('./split.tsx')), runs: late(() => import('./runs.tsx')), approve: late(() => import('./price-wait-view.tsx')), batches: late(() => import('../prices/batches.tsx')), review: late(() => import('./matrix.tsx')), sets: late(() => import('./sets.tsx')), prices: late(() => import('../goods-prices/prices.tsx')), others: late(() => import('../goods-stalls/others.tsx')), many: late(() => import('./many.tsx')), file: late(() => import('./file.tsx')), places: late(() => import('../goods-stalls/places.tsx')), scan: late(() => import('../store/against.tsx')), codes: late(() => import('./codes.tsx')), same: late(() => import('../goods-way/same.tsx')), left: late(() => import('./left.tsx')), tags: late(() => import('../goods-prices/tags.tsx')), way: late(() => import('../goods-way/way.tsx')), online: late(() => import('./online.tsx')), stalls: late(() => import('../goods-stalls/stalls.tsx')), family: late(() => import('../making/family.tsx')) }
+const PAGES: Record<PageName, FunctionComponent<{ id?: string; other?: string }>> = { logos: late(() => import('./logos.tsx')), split: late(() => import('./split.tsx')), runs: late(() => import('./runs.tsx')), approve: late(() => import('./price-wait-view.tsx')), batches: late(() => import('../prices/batches.tsx')), review: late(() => import('./matrix.tsx')), sets: late(() => import('./sets.tsx')), prices: late(() => import('../goods-prices/prices.tsx')), others: late(() => import('../goods-stalls/others.tsx')), search: late(() => import('../goods-stalls/door.tsx').then((all) => ({ default: all.SearchBoardPage }))), many: late(() => import('./many.tsx')), file: late(() => import('./file.tsx')), places: late(() => import('../goods-stalls/places.tsx')), scan: late(() => import('../store/against.tsx')), codes: late(() => import('./codes.tsx')), same: late(() => import('../goods-way/same.tsx')), left: late(() => import('./left.tsx')), tags: late(() => import('../goods-prices/tags.tsx')), way: late(() => import('../goods-way/way.tsx')), online: late(() => import('./online.tsx')), stalls: late(() => import('../goods-stalls/stalls.tsx')), family: late(() => import('../making/family.tsx')) }
 const useApproveLabel = words({ approve: 'Supplier prices to approve' }, { approve: 'Giá bán lẻ NCC chờ duyệt' })
 export default function Products({ path: [first, second, third] }: { path: string[] }) {
-  const Page = isPage(first) ? PAGES[first] : undefined, t = useT()
+  const Page = isPage(first) ? PAGES[first] : undefined, t = useT(), box = useBox()
   if (first && (!Page || (first === 'online' && second))) return <Suspense fallback={null}>{Page ? <ThingPage id={second!} need={third} back={{ at: ['goods', 'online'], label: t.shelf }} /> : <ThingPage id={first} need={second} />}</Suspense>
+  // Each of these may read or write any product whole. The list and one product wait for no more than they show.
+  if (Page) box.texts()
   return Page ? <Suspense fallback={null}><Page id={second} other={third} /></Suspense> : <All />
 }
 
@@ -56,11 +58,11 @@ function Now({ all }: { all: Thing[] }) {
 function All() {
   const batch = useBatchWords(), approveLabel = useApproveLabel(), box = useBox(), t = useT(), h = useThingT(), phone = usePhone(), spec = useSpecT(), me = useMe(), house = useHouse(), { toast } = useToast(), may = useMayChange(), tables = shopTables(box), all = useThings(), { words, view, picks, sort, ticked } = useLeft(), down = useDown('goods')
   const [open, setOpen] = useState<'filter' | 'columns' | 'new' | 'gather' | 'deal'>(), [choosing, setChoosing] = useState(false), setTicked = (next: ReadonlySet<string>) => setLeft({ ticked: next }), [as = 'list', keepAs] = useKeep<'list' | 'pictures'>('as')
-  const [check, setCheck] = useState<'no_cost' | 'under_cost' | ''>('')
   const columns = columnsOf(tables, (one) => t[one as 'name'])
   const { columns: kept, setColumns: keep } = useSavedColumns('goods', { required: ['name'], allowed: columns.map((c) => c.id) })
   const saved = useSavedFilters('goods', { allowed: GOODS_FILTER_KEYS })
-  const rights = useGoodsUrlFilters(saved, { check, onCheck: setCheck })
+  const rights = useGoodsUrlFilters(saved)
+  const check = !rights.hideCost ? picks.check : undefined
   const on = (kept ?? usual(columns)).filter((one) => columns.some((each) => each.id === one)), maySeeCost = seesCosts(box, box.me), baseThings = inOrder(sift(all, view, words, picks, rights), sort)
   const things = !check ? baseThings : !maySeeCost ? [] : baseThings.filter((one) => { if (!costOf(one.table)) return false; const cost = lastCost(box, one.table, one.row); return check === 'no_cost' ? cost === undefined : one.price !== undefined && cost !== undefined && cost > 0 && one.price < cost })
   const adds = tables.filter((one) => may(one))
@@ -81,10 +83,10 @@ function All() {
       {selling ? null : <Now all={all} />}
       {selling && phone ? <SaleTools onFilter={() => setOpen('filter')} /> : <Tools all={all} onFilter={() => setOpen('filter')} onColumns={phone || as === 'pictures' ? undefined : () => setOpen('columns')} as={as} onAs={(next) => keepAs(next === 'list' ? undefined : next)} />}
       {selling && phone ? <Button variant="ghost" size="sm" onClick={() => keepAs(as === 'list' ? 'pictures' : undefined)}>{as === 'list' ? t.asPictures : t.asList}</Button> : <Chosen all={all} />}
-      {check ? <div className="gd-check-chip"><Button size="sm" variant="outline" onClick={() => setCheck('')}>{house.lang === 'vi' ? (check === 'under_cost' ? 'Giá bán thấp hơn giá vốn ×' : 'Thiếu giá vốn ×') : (check === 'under_cost' ? 'Priced below cost ×' : 'Missing cost ×')}</Button></div> : null}
+      {check ? <div className="gd-check-chip"><Button size="sm" variant="outline" onClick={() => setLeft({ picks: { ...picks, check: undefined } })}>{house.lang === 'vi' ? (check === 'under_cost' ? 'Giá bán thấp hơn giá vốn ×' : 'Thiếu giá vốn ×') : (check === 'under_cost' ? 'Priced below cost ×' : 'Missing cost ×')}</Button></div> : null}
       {things.length ? as === 'pictures' ? <Tiles things={things} onOpen={see} ticked={ticked} onTick={phone && !choosing && !ticked.size ? undefined : setTicked} /> : phone ? <Rows things={things} onOpen={see} ticked={choosing || ticked.size ? ticked : undefined} onTick={setTicked} /> : <Goods things={things} columns={shown} fixed={!!kept} sort={sort} onSort={(next) => setLeft({ sort: next })} onOpen={see} ticked={ticked} onTick={setTicked} />
         : words.trim() ? <StateNotice kind="no-results" title={`${t.noMatch} “${words.trim()}”`} action={<Button variant="outline" onClick={() => setLeft({ words: '' })}>{t.clearSearch}</Button>} />
-          : all.length ? <StateNotice kind="no-results" title={picked(picks) ? t.noPicks : `${t.noMatch} “${t[view]}”`} action={<Button variant="outline" onClick={() => { setCheck(''); setLeft({ view: 'all', picks: {} }) }}>{t.clear}</Button>} /> : <Nothing under scene="market-stall" title={t.none}>{adds.length ? <Button size="sm" onClick={() => setOpen('new')}><Plus aria-hidden="true" />{t.add}</Button> : undefined}</Nothing>}
+          : all.length ? <StateNotice kind="no-results" title={picked(picks) ? t.noPicks : `${t.noMatch} “${t[view]}”`} action={<Button variant="outline" onClick={() => setLeft({ view: 'all', picks: {} })}>{t.clear}</Button>} /> : <Nothing under scene="market-stall" title={t.none}>{adds.length ? <Button size="sm" onClick={() => setOpen('new')}><Plus aria-hidden="true" />{t.add}</Button> : undefined}</Nothing>}
       {things.length === all.length ? null : <p className="gd-total">{count(things.length, t.products)}</p>}
       <PickBar className="gd-group-actions" count={chosen.length} says={`${chosen.length} ${t.chosen}`} total={things.length} onAll={() => setTicked(new Set(things.map((one) => one.id)))} onNone={() => { setTicked(new Set()); setChoosing(false) }}>
         {adds.length ? <BatchLink /> : null}<SetFloors some={chosen} />

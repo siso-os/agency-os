@@ -7,6 +7,7 @@ import type { Channel, Deal, Field, House, Row, Sells, Table, Tone } from '../ba
 import type { Box } from '../base/box.ts'
 import { plainCode } from '../base/code.ts'
 import { fold } from '../base/fold.ts'
+import { isFar } from '../base/far.ts'
 import { itemOf, type Item } from '../stock/shelf.ts'
 import { stockOf } from '../stock/stock.ts'
 import { setFree } from '../making/recipe.ts'
@@ -56,7 +57,7 @@ export function pricesOf(table: Table, row: Row, name: string, currency: string,
 }
 /** The columns a table keeps for it and that are empty: a table without a column for the brand does not miss one. */
 export function missingOf(table: Table, row: Row): Need[] {
-  const sell: Sells = table.sell!, blank = (id: string | undefined) => { if (!fieldOf(table, id)) return false; const value = row.values[id!]; return value === undefined || value === null || value === '' || (Array.isArray(value) && !value.length) }
+  const sell: Sells = table.sell!, blank = (id: string | undefined) => { if (!fieldOf(table, id) || isFar(row, id)) return false; const value = row.values[id!]; return value === undefined || value === null || value === '' || (Array.isArray(value) && !value.length) }
   return ([['price', sell.price], ['picture', sell.picture], ['group', sell.group], ['brand', sell.brand], ['code', sell.code], ['words', sell.words]] as [Need, string | undefined][]).flatMap(([need, id]) => (blank(id) ? [need] : []))
 }
 /** The till sells what has a price. What a stranger is shown needs more, and the house says what. */
@@ -143,17 +144,23 @@ export const inView = (one: Thing, view: View): boolean => view === 'all' || (vi
 export const countViews = (all: Thing[]): Record<View, number> => Object.fromEntries((['all', 'sell', 'ask', 'here', 'missing', 'online', 'off'] as View[]).map((view) => [view, all.reduce((n, one) => (inView(one, view) ? n + 1 : n), 0)])) as Record<View, number>
 
 export type AvailabilityFilter = 'ours' | 'theirs' | 'none'
+export const EXTRA_GAPS = ['supplier', 'buyingPrice', 'model', 'barcode', 'specs', 'origin', 'warranty', 'link', 'article'] as const
+export type ExtraGap = typeof EXTRA_GAPS[number]
 export interface Picks {
-  group?: string[]; brand?: string[]; state?: State[]; miss?: Need[]; from?: number; to?: number; table?: string[]
+  group?: string[]; brand?: string[]; state?: State[]; miss?: Need[]; gaps?: ExtraGap[]; from?: number; to?: number; table?: string[]
   /** Supplier row ids (`stock.from` or matched supply lists). Ignored when `hideSuppliers` is true. */ supplier?: string[]
   /** Import file (`haul:<id>`), stock batch (`batch:<id>`), or supplier list (`list:<id>`). `list:` ignored when `hideSuppliers` is true. */ batch?: string[]
   /** Only ours / only suppliers (fresh only) / nobody has it. */ source?: AvailabilityFilter
   /** Missing cost value. Ignored when `hideCost` is true. */ noCost?: true
+  /** Cost audit check deep link (`no_cost` or `under_cost`). Ignored when `hideCost` is true. */ check?: 'no_cost' | 'under_cost'
+  /** Missing detailed category (`sell.specs.kind`). */ noKind?: true
   /** No matched supplier code. Ignored when `hideSuppliers` is true. */ unmatched?: true
 }
-export const GOODS_FILTER_KEYS = ['view', 'group', 'brand', 'table', 'state', 'miss', 'from', 'to', 'supplier', 'batch', 'source', 'noCost', 'unmatched'] as const
+export const GOODS_FILTER_KEYS = ['view', 'group', 'brand', 'table', 'state', 'miss', 'gaps', 'from', 'to', 'supplier', 'batch', 'source', 'noCost', 'check', 'noKind', 'unmatched'] as const
 export const GOODS_URL_KEYS = ['q', ...GOODS_FILTER_KEYS] as const
 const SOURCES: readonly AvailabilityFilter[] = ['ours', 'theirs', 'none']
+const filterGaps = (list: readonly string[] | undefined, rights?: FilterRights): ExtraGap[] =>
+  [...new Set((list ?? []).filter((g): g is ExtraGap => (EXTRA_GAPS as readonly string[]).includes(g) && (!rights?.hideSuppliers || g !== 'supplier') && (!rights?.hideCost || g !== 'buyingPrice')))]
 export const picked = (picks: Picks): number => Object.values(picks).filter((one) => (Array.isArray(one) ? one.length : one !== undefined)).length
 export const togglePickList = <T extends string>(current: readonly T[] | undefined, item: T): T[] | undefined => {
   const next = new Set(current ?? [])
@@ -168,6 +175,8 @@ export function parseGoodsQuery(uq: URLSearchParams, rights?: FilterRights): { w
   if (listOf('table').length) picks.table = listOf('table')
   if (listOf('state').length) picks.state = listOf('state') as State[]
   if (listOf('miss').length) picks.miss = [...new Set(listOf('miss'))] as Need[]
+  const parsedGaps = filterGaps(listOf('gaps'), rights)
+  if (parsedGaps.length) picks.gaps = parsedGaps
   const uFrom = uq.get('from'), uTo = uq.get('to')
   if (uFrom && /^\d+$/.test(uFrom)) picks.from = Number(uFrom)
   if (uTo && /^\d+$/.test(uTo)) picks.to = Number(uTo)
@@ -177,11 +186,15 @@ export function parseGoodsQuery(uq: URLSearchParams, rights?: FilterRights): { w
   const src = uq.get('source')
   if (src && (SOURCES as readonly string[]).includes(src)) picks.source = src as AvailabilityFilter
   if (!rights?.hideCost && (uq.get('noCost') === '1' || uq.get('noCost') === 'true')) picks.noCost = true
+  const chk = uq.get('check')
+  if (!rights?.hideCost && (chk === 'no_cost' || chk === 'under_cost')) picks.check = chk
+  if (uq.get('noKind') === '1' || uq.get('noKind') === 'true') picks.noKind = true
   if (!rights?.hideSuppliers && (uq.get('unmatched') === '1' || uq.get('unmatched') === 'true')) picks.unmatched = true
   return { words: uq.get('q') ?? '', view: (uq.get('view') || 'all') as View, picks }
 }
 export function serializeGoodsPicks(words: string, view: View, picks: Picks, rights?: FilterRights): Record<string, string | string[] | undefined> {
   const batches = rights?.hideSuppliers ? picks.batch?.filter((id) => !id.startsWith('list:')) : picks.batch
+  const gaps = filterGaps(picks.gaps, rights)
   return {
     q: words.trim() || undefined,
     view: view === 'all' ? undefined : view,
@@ -190,12 +203,15 @@ export function serializeGoodsPicks(words: string, view: View, picks: Picks, rig
     table: picks.table,
     state: picks.state,
     miss: picks.miss,
+    gaps: gaps.length ? gaps : undefined,
     from: picks.from === undefined ? undefined : String(picks.from),
     to: picks.to === undefined ? undefined : String(picks.to),
     supplier: rights?.hideSuppliers ? undefined : picks.supplier,
     batch: batches?.length ? batches : undefined,
     source: picks.source,
     noCost: !rights?.hideCost && picks.noCost ? '1' : undefined,
+    check: !rights?.hideCost && picks.check ? picks.check : undefined,
+    noKind: picks.noKind ? '1' : undefined,
     unmatched: !rights?.hideSuppliers && picks.unmatched ? '1' : undefined,
   }
 }
@@ -206,6 +222,10 @@ export const sanitizeSavedPicks = (f: Record<string, string | string[]>, rights?
   if (Array.isArray(f.table)) next.table = f.table
   if (Array.isArray(f.state)) next.state = f.state as State[]
   if (Array.isArray(f.miss)) next.miss = f.miss as Need[]
+  if (Array.isArray(f.gaps)) {
+    const allowedGaps = filterGaps(f.gaps, rights)
+    if (allowedGaps.length) next.gaps = allowedGaps
+  }
   if (typeof f.from === 'string' && /^\d+$/.test(f.from)) next.from = Number(f.from)
   if (typeof f.to === 'string' && /^\d+$/.test(f.to)) next.to = Number(f.to)
   if (!rights?.hideSuppliers && Array.isArray(f.supplier)) next.supplier = f.supplier
@@ -215,8 +235,81 @@ export const sanitizeSavedPicks = (f: Record<string, string | string[]>, rights?
   }
   if (typeof f.source === 'string' && (SOURCES as readonly string[]).includes(f.source)) next.source = f.source as AvailabilityFilter
   if (!rights?.hideCost && (f.noCost === '1' || f.noCost === 'true')) next.noCost = true
+  if (!rights?.hideCost && (f.check === 'no_cost' || f.check === 'under_cost')) next.check = f.check
+  if (f.noKind === '1' || f.noKind === 'true') next.noKind = true
   if (!rights?.hideSuppliers && (f.unmatched === '1' || f.unmatched === 'true')) next.unmatched = true
   return next
+}
+const isBlankCell = (value: unknown) => value == null || (typeof value === 'string' && !value.trim()) || (Array.isArray(value) && !value.length)
+const GAP_HEADINGS: Record<'model' | 'barcode' | 'origin' | 'warranty' | 'link', readonly string[]> = {
+  model: ['model', 'mau ma'],
+  barcode: ['barcode', 'bar code', 'ma vach', 'ean', 'ean13', 'gtin', 'upc'],
+  origin: ['origin', 'country', 'country of origin', 'made in', 'xuat xu', 'noi san xuat', 'nuoc san xuat'],
+  warranty: ['warranty', 'bao hanh'],
+  link: ['web link', 'url', 'link web', 'duong dan web', 'product link', 'website'],
+}
+/** What a column's name says, folded once for each name: the counts ask it of every product again, and folding is slow on a phone. */
+const headings = new Map<string, { kept: boolean; words: string }>()
+function headingOf(field: Field) {
+  const key = `${field.name} ${field.id}`, known = headings.get(key)
+  if (known) return known
+  const said = { kept: /cost|supplier|floor|gia von|gia san|nha cung cap/.test(fold(key)), words: fold(field.name).replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim() }
+  headings.set(key, said)
+  return said
+}
+/** Finds the catalogue column matching an extra missing-info filter (`model`, `barcode`, `origin`, `warranty`, `link`). Never returns cost/supplier/stock/code. */
+export function findGapField(table: Table, key: keyof typeof GAP_HEADINGS): Field | undefined {
+  const sell = table.sell, stock = table.stock
+  const blocked = new Set([table.fields[0]?.id, sell?.price, sell?.was, sell?.code, sell?.brand, sell?.group, sell?.online, stock?.cost, stock?.from, stock?.field].filter((id): id is string => !!id))
+  if (key === 'model' && sell?.model && !blocked.has(sell.model)) {
+    const exact = table.fields.find((f) => f.id === sell.model)
+    if (exact) return exact
+  }
+  const phrases = GAP_HEADINGS[key]
+  return table.fields.find((f) => {
+    if (blocked.has(f.id) || !['text', 'long', 'number', 'choice', 'url'].includes(f.type)) return false
+    const { kept, words } = headingOf(f)
+    if (kept) return false
+    if (key === 'link' && f.type === 'url') return true
+    return phrases.some((p) => words.includes(p))
+  })
+}
+const hasBuyingQuote = (one: Thing): boolean => {
+  if (one.hasCost === true) return true
+  if (one.theirs && !one.theirs.hidden && one.theirs.offers.some((o) => o.cents !== undefined)) return true
+  return false
+}
+/** Checks whether a product is missing one of the #1606 extra catalogue fields, honouring caller rights so hidden fields never act as an oracle. */
+export function hasMissingGap(one: Thing, gap: ExtraGap, rights?: FilterRights): boolean {
+  if (gap === 'supplier') return !rights?.hideSuppliers && !one.sellers?.length
+  if (gap === 'buyingPrice') {
+    if (rights?.hideCost) return false
+    return rights?.hideSuppliers ? one.hasCost === false : !hasBuyingQuote(one) && one.hasCost !== true
+  }
+  if (gap === 'article') return !one.row.article || (one.row.article.state !== 'done' && one.row.article.state !== 'not_needed')
+  if (gap === 'specs') {
+    const factIds = one.table.sell?.facts ?? []
+    return factIds.length > 0 && factIds.some((id) => isBlankCell(one.row.values[id]))
+  }
+  const field = findGapField(one.table, gap)
+  return !!field && !isFar(one.row, field.id) && isBlankCell(one.row.values[field.id])
+}
+/** Counts for every pick in the "Missing" filter section, computed in one pass and respecting caller rights. */
+export function missingCountsOf(all: readonly Thing[], rights?: FilterRights) {
+  const counts: Record<Need | ExtraGap | 'noKind' | 'noCost' | 'unmatched', number> = {
+    name: 0, price: 0, picture: 0, group: 0, brand: 0, code: 0, words: 0,
+    supplier: 0, buyingPrice: 0, model: 0, barcode: 0, specs: 0, origin: 0, warranty: 0, link: 0, article: 0,
+    noKind: 0, noCost: 0, unmatched: 0,
+  }
+  for (const one of all) {
+    for (const need of one.missing) counts[need] += 1
+    for (const gap of EXTRA_GAPS) if (hasMissingGap(one, gap, rights)) counts[gap] += 1
+    const kindId = one.table.sell?.specs?.kind
+    if (kindId && isBlankCell(one.row.values[kindId])) counts.noKind += 1
+    if (!rights?.hideCost && one.hasCost === false) counts.noCost += 1
+    if (!rights?.hideSuppliers && (!one.theirs || (!one.theirs.hidden && one.theirs.lists.length === 0))) counts.unmatched += 1
+  }
+  return counts
 }
 const hasFreshTheirs = (one: Thing): boolean => !one.theirs ? false : one.theirs.hidden ? one.theirs.orderable : (one.theirs.qty !== undefined && one.theirs.qty > 0) || one.theirs.hasUnknownQty
 /** Every word somewhere in it, without its accents: "noi 24" finds "Nồi inox 24 cm". A code may be typed with or without its dashes. */
@@ -235,6 +328,8 @@ export const sift = (all: Thing[], view: View, words: string, picks: Picks, righ
     if (picks.table?.length && !picks.table.includes(one.table.id)) return false
     if (picks.state?.length && !picks.state.includes(one.state)) return false
     if (picks.miss?.length && !picks.miss.every((need) => one.missing.includes(need))) return false
+    const activeGaps = filterGaps(picks.gaps, rights)
+    if (activeGaps.length && !activeGaps.every((gap) => hasMissingGap(one, gap, rights))) return false
     if (picks.from !== undefined && (one.price ?? -1) < picks.from) return false
     if (picks.to !== undefined && (one.price ?? Infinity) > picks.to) return false
     if (!rights?.hideSuppliers && picks.supplier?.length && !one.sellers?.some((s) => picks.supplier!.includes(s))) return false
@@ -246,6 +341,7 @@ export const sift = (all: Thing[], view: View, words: string, picks: Picks, righ
       if (picks.source === 'none' && (oursHas || theirsHas)) return false
     }
     if (!rights?.hideCost && picks.noCost && one.hasCost !== false) return false
+    if (picks.noKind && (!one.table.sell?.specs?.kind || textIn(one.table, one.row, one.table.sell.specs.kind) !== '')) return false
     if (!rights?.hideSuppliers && picks.unmatched && one.theirs && !one.theirs.hidden && one.theirs.lists.length > 0) return false
     return true
   })
@@ -286,7 +382,7 @@ export function filterChipsOf(
   names: {
     group: string; brand: string; table: string; state: string; missing: string; from: string; to: string
     supplier: string; batch: string; source: string; sourceOurs: string; sourceTheirs: string; sourceNone: string
-    noCost: string; unmatched: string; stateLabel: (s: State) => string; needLabel: (n: Need) => string
+    noCost: string; noKind?: string; unmatched: string; stateLabel: (s: State) => string; needLabel: (n: Need) => string; gapLabel?: (g: ExtraGap) => string
     money: (cents: number) => string; supplierName: (id: string) => string; batchName: (id: string) => string
   },
 ): ChipItem[] {
@@ -300,7 +396,10 @@ export function filterChipsOf(
   if (picks.source) out.push({ key: 'source', label: `${names.source}: ${picks.source === 'ours' ? names.sourceOurs : picks.source === 'theirs' ? names.sourceTheirs : names.sourceNone}` })
   if (picks.state?.length) out.push({ key: 'state', label: `${names.state}: ${picks.state.map(names.stateLabel).join(', ')}` })
   if (picks.miss?.length) out.push({ key: 'miss', label: `${names.missing}: ${picks.miss.map(names.needLabel).join(' + ')}` })
+  const activeGaps = filterGaps(picks.gaps, rights)
+  if (activeGaps.length && names.gapLabel) out.push({ key: 'gaps', label: `${names.missing}: ${activeGaps.map(names.gapLabel).join(' + ')}` })
   if (!rights.hideCost && picks.noCost) out.push({ key: 'noCost', label: names.noCost })
+  if (picks.noKind && names.noKind) out.push({ key: 'noKind', label: names.noKind })
   if (!rights.hideSuppliers && picks.unmatched) out.push({ key: 'unmatched', label: names.unmatched })
   if (picks.from !== undefined) out.push({ key: 'from', label: `${names.from} ${names.money(picks.from)}` })
   if (picks.to !== undefined) out.push({ key: 'to', label: `${names.to} ${names.money(picks.to)}` })

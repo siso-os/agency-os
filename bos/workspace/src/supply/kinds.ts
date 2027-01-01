@@ -13,10 +13,16 @@ export interface Supply {
   reservations?: { code: string; buy: string; at: number }[]
   originals?: import('./archive.ts').Original[]
   fileEvent?: { kind: 'supply_file_downloaded' | 'supply_file_mapped'; id: string; by: string; at: number; file: string }
-  priceHoldPct?: number; missingHoldPct?: number; heldPrices?: HeldPrice[]; heldPriceCount?: number; stopped?: Stopped[]
+  priceHoldPct?: number; missingHoldPct?: number; acceptFirstPrice?: boolean; heldPrices?: HeldPrice[]; heldPriceCount?: number; stopped?: Stopped[]
   id: string; name: string; /** Whose list: the row they are. */ seller: string; way: 'file' | 'link'; url?: string; currency: string; /** Which heading each part of a line stands under, once somebody said so. */ map?: SupplyMap
   /** Google Sheet live sync metadata when synced via service account (`google-sheets-sync.ts`). */
   sheetId?: string; tab?: string; headerRow?: number; decimalMark?: '.' | ','; pollIntervalMs?: number; lastChecksum?: string
+  /** Last time automatic sync verified this source cleanly (including unchanged checksums). Never updated on error/no-key. */
+  lastCheckedAt?: number
+  /** Last time automatic sync attempted to poll this source, regardless of outcome. */
+  lastAttemptAt?: number
+  /** Explicit skip reason when an automatic Google Sheet check could not run. */
+  lastSkipReason?: 'no_key' | 'invalid_key'
   /** It only says prices, never how many there are. */ prices?: boolean; /** Not looked at any more. */ off?: boolean; /** So many days after it was read it is old. Left out, never. */ days?: number
   lines: SupplyLine[]; /** When it was last read well. */ read?: number; reads: SupplyRead[]; changes: SupplyChange[]; /** Somebody asked for it to be read now. */ ask?: number; by: string; at: number
   /** It comes by itself, each morning or whenever it is sent: off until a person switches it on (`supply/hold.ts`). */ daily?: boolean; /** The end of the address it can be sent to, by a mail service or their own machine. */ drop?: string
@@ -31,8 +37,8 @@ export interface SupplyLine { seenAt?: number; code: string; name: string; bars?
 export interface SupplyRead { fileId?: string; replaceList?: boolean; id: string; at: number; by: string; many: number; file?: string; /** Lines that could not be read whole. */ odd?: number; wrong?: string; /** It was held, and somebody has answered it. */ no?: true }
 export interface SupplyChange { id: string; at: number; code: string; name: string; what: 'new' | 'gone' | 'back' | 'out' | 'left' | 'price' | 'due'; was?: number | string; now?: number | string }
 export interface Pair { id: string; seller: string; code: string; steps: PairStep[]; by: string; at: number }
-/** `held`: it is this thing. `kept`: looked at again, and it is. `refused`: it is not. `off`: no longer. `how` and `score` say what it was taken on. `batch` groups one bulk run so it can be undone together. */
-export interface PairStep { id: string; to: 'held' | 'kept' | 'refused' | 'off'; row: string; by: string; at: number; how?: 'hand' | 'barcode' | 'model' | 'code' | 'name'; score?: number; /** What was wrong about it. */ why?: ('colour' | 'size' | 'kind' | 'model' | 'brand')[]; batch?: string; note?: string; undoes?: string }
+/** `held`: it is this thing. `kept`: looked at again, and it is. `refused`: it is not. `off`: no longer. `how` and `score` say what it was taken on. `batch` groups one bulk run so it can be undone together. `waiting`: carried over awaiting review under Doubt. */
+export interface PairStep { id: string; to: 'held' | 'kept' | 'refused' | 'off'; row: string; by: string; at: number; how?: 'hand' | 'barcode' | 'model' | 'code' | 'name'; score?: number; /** What was wrong about it. */ why?: ('colour' | 'size' | 'kind' | 'model' | 'brand')[]; batch?: string; note?: string; undoes?: string; waiting?: true }
 /** What the night prepared for one supplier (`supply/night.ts`): what to look at in the morning. It has changed no match and no price. */
 export interface NightItem { code: string; /** It looks like one of ours; the match looks wrong since; nothing of ours is like it, and it is new. */ what: 'match' | 'doubt' | 'new'; row?: string; at: number }
 export interface Night { id: string; seller: string; by: string; at: number; items: NightItem[]; /** Put aside, by code: who and when. */ later?: Record<string, { by: string; at: number }>; /** Proven matches taken by itself, where the house has said so. */ took?: { batch: string; n: number; at: number } }

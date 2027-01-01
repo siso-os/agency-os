@@ -5,7 +5,8 @@ import type { Box } from '../base/box.ts'
 import { nameOf, rowName } from '../base/links.ts'
 import { newId, type Call, type Letter, type Paper, type Row, type Table, type Thread } from '../base/model.ts'
 import { potsOf, wordOf } from '../debts/owed.ts'
-import { openBills, owedInBites, tillInBites } from '../order-rules/pay.ts'
+import { awayNow, owedNetInBites } from '../order-rules/index.ts'
+import { openBills, tillInBites } from '../order-rules/pay.ts'
 import { careOf, isDue } from '../after/care.ts'
 import { failures, policyOf, prioritiesInBites } from './priority.ts'
 import { answeredBy } from '../inbox/owe.ts'
@@ -80,7 +81,8 @@ function* dueInBites(box: Box, now: number): Bites<Due[]> {
   }
   // How much of it is late is asked of the one rule for what is owed, and never added up here: an order with two late invoices is owed once, a credit is
   // off already, of an order in parts only those count whose day has gone by, and an invoice that is covered is not named. Of two currencies the one that is late the longest is rung for.
-  for (const currency of lateIn) for (const { row, pieces } of (yield* owedInBites(box, currency, today, { till })).customers) {
+  const away = lateIn.size ? awayNow(box, today, till) : undefined
+  for (const currency of lateIn) for (const { row, pieces } of (yield* owedNetInBites(box, currency, today, till, away)).customers) {
     if (!row || !rows.has(row)) continue
     const some = pieces.filter((one) => one.of === 'bill' && one.late), bills = [...new Set(some.flatMap((one) => openBills(one.pot).filter((each) => late.has(each.id))))].sort((a, z) => late.get(a.id)! - late.get(z.id)!); if (!bills.length) continue
     const at = Math.min(...bills.map((one) => dayAt(one.due))), had = owed.get(row); if (had && had.at <= at) continue

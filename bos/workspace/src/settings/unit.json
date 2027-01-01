@@ -3,7 +3,7 @@
   "name": "Settings",
   "what": "The business and you: name, look, blocks, roles, connections, notices, data.",
   "door": ["door.ts", "finish-logo.ts", "index.ts", "own-colour.tsx", "page.tsx", "pour.ts", "scene.tsx", "step-first.tsx", "style.ts", "take-logo.ts", "way-in.tsx"],
-  "needs": ["agents", "ai-billing", "apps", "base", "chat", "departments", "doors", "dress", "fields", "hands", "home", "keys", "logins", "money", "outside", "own", "parts/account", "parts/art", "parts/forms", "parts/frame", "parts/hooks", "parts/lively", "parts/loved", "parts/moments", "parts/money", "parts/sounds", "parts/ui", "pay", "people", "print", "roles", "screens", "send", "server", "watch", "yours"],
+  "needs": ["agents", "ai-billing", "apps", "base", "chat", "departments", "doors", "dress", "fields", "hands", "home", "keys", "logins", "money", "outside", "own", "parts/account", "parts/art", "parts/forms", "parts/frame", "parts/hooks", "parts/lively", "parts/loved", "parts/moments", "parts/money", "parts/sounds", "parts/ui", "pay", "people", "print", "roles", "runs", "screens", "send", "server", "supply", "watch", "yours"],
   "versions": [
     {"n":1,"on":"2026-12-23","what":"Name, language and a few switches","why":"A start","at":"461a9dea366","seal":"05903d5b617b78b8","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
     {"n":2,"on":"2026-12-24","what":"Make it yours: logo, colour, letters, frame, seen while you choose","why":"People stay with what looks like theirs","at":"c12345b7026","seal":"e73f9b7a9d16e481"},

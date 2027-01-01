@@ -97,7 +97,7 @@ describe('what is wrong is said, with what would be right', () => {
     ['put_rows', { table: 'Tasks', rows: [{ values: { Task: 'x', Due: '2026-02-31' } }] }, 'is not a day'], ['put_rows', { table: 'Tasks', rows: [{ values: { Task: 'x', Who: 'Bob' } }] }, 'no person called “Bob”'],
     ['put_rows', { table: 'Tasks', rows: [{ values: { State: 'Done' } }] }, 'needs its Task'], ['put_rows', { table: 'Tasks', rows: [{ values: { Task: 'read the vietnamese pages' } }] }, 'already has'],
     ['plan', { title: 'x', start: '2026-12-24 14:00', until: '2026-12-24 13:00' }, 'ends before it starts'], ['plan', { title: 'x', start: 'soon' }, 'is not a time'], ['open', { what: 'tasks' }, 'is not an address'], ['open', { what: 'row/none' }, 'There is no row/none'],
-    ['rows', { tabel: 'Tasks' }, 'Did you mean “table”'], ['rows', {}, 'Say “table”'], ['say', { to: 'Everyone', words: 'x' }, 'should be array'], ['dance', {}, 'There are look, sku, find'], ['write_page', { title: 'Handbook', words: 'x' }, 'already'],
+    ['rows', { tabel: 'Tasks' }, 'Did you mean “table”'], ['rows', {}, 'Say “table”'], ['say', { to: 'Everyone', words: 'x' }, 'should be array'], ['dance', {}, 'There are look, sku, totals, find'], ['write_page', { title: 'Handbook', words: 'x' }, 'already'],
   ])('%s %j', (name, input, words) => { const box = open(), before = box.all('row').length, told = say(box, name, input); expect(told.wrong).toBe(true); expect(told.text).toContain(words); expect(box.all('row')).toHaveLength(before); expect(box.all('deed')).toHaveLength(0) })
   it('does not guess between two of a name', () => {
     const box = open(); box.put('person', { ...box.one('person', 'tom')!, id: 'tom2', name: 'Tom Hale' })
@@ -271,7 +271,7 @@ describe('the protocol', () => {
     expect(long.body.result.content[0]!.text.length).toBeLessThan(401_000); expect(long.body.result.content[0]!.text).toMatch(/too much for one question/)
   })
   it('a tool that says no is an answer for the model, a tool that is not there is an error', () => { expect(ask('tools/call', { name: 'rows', arguments: { table: 'x' } }).body.result).toMatchObject({ isError: true }); expect(ask('tools/call', { name: 'x' }).body.error).toMatchObject({ code: -32602 }); expect(speak([], box, 'scout').status).toBe(400); expect(speak(null, box, 'scout').status).toBe(400) })
-  it('the list is short enough to hand to any model, and only reading is called reading', () => { const usual = listFor(open()); expect(JSON.stringify(usual).length).toBeLessThan(60_000); expect(usual.map((one) => one.name)).not.toContain('stores'); expect(LIST.filter((one) => one.annotations.readOnlyHint).map((one) => one.name)).toEqual(['look', 'sku', 'find', 'whose_yes', 'open', 'rows', 'free']) })
+  it('the list is short enough to hand to any model, and only reading is called reading', () => { const usual = listFor(open()); expect(JSON.stringify(usual).length).toBeLessThan(60_000); expect(usual.map((one) => one.name)).not.toContain('stores'); expect(LIST.filter((one) => one.annotations.readOnlyHint).map((one) => one.name)).toEqual(['look', 'sku', 'totals', 'find', 'whose_yes', 'open', 'rows', 'free']) })
 })
 
 describe('an address in the words', () => {

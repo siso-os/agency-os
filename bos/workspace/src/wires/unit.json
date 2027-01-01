@@ -2,7 +2,7 @@
   "id": "wires",
   "name": "Wires",
   "what": "Messaging wires (web chat, WhatsApp, pretend) and wire error helpers.",
-  "door": ["email.ts", "errors.ts", "pretend.ts", "web.ts", "whatsapp.ts", "wire.ts"],
+  "door": ["email.ts", "errors.ts", "meta-publish.ts", "meta.ts", "pretend.ts", "web.ts", "whatsapp.ts", "wire.ts"],
   "needs": ["base", "came", "inbox", "parts/frame"],
   "versions": [
     {"n":1,"on":"2026-12-25","what":"Messaging wires (web chat, WhatsApp, pretend) and wire error helpers.","seal":"4e55faebbb35238e"},

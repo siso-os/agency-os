@@ -9,5 +9,31 @@
   .go-gaps { margin-block-start: 12px; }
   .go-gaps a { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; min-block-size: 60px; align-items: center; gap: 12px; padding-block: 8px; border-block-end: 1px solid var(--sys-line); color: inherit; font-size: var(--sys-text-md); text-decoration: none; } .go-gaps a:hover b { text-decoration: underline; text-underline-offset: 3px; } .go-gaps a > :first-child { inline-size: 44px; block-size: 44px; } .go-gaps a > span { display: grid; min-inline-size: 0; gap: 1px; } .go-gaps a > span:last-child { justify-items: end; font-variant-numeric: tabular-nums; } .go-gaps b { overflow: hidden; font-weight: var(--sys-weight-display); text-overflow: ellipsis; } .go-gaps small { overflow: hidden; text-overflow: ellipsis; }
   .go-gaps small[data-side='above'], .go-gaps small[data-side='ask'] { color: var(--sys-warn-ink); font-weight: var(--sys-weight-display); } .go-gaps small[data-side='under'] { color: var(--sys-ok-ink); }
+  .go-bulk-head { display: flex; align-items: center; justify-content: space-between; margin-block-start: 10px; padding-block: 6px; border-block-end: 1px solid var(--sys-line); }
+  .go-asks { margin: 0; padding: 0; list-style: none; }
+  .go-asks li { display: grid; grid-template-columns: auto 44px minmax(0, 1fr) auto; align-items: center; gap: 8px 12px; min-block-size: 64px; padding-block: 10px; border-block-end: 1px solid var(--sys-line); }
+  .go-asks li[data-readonly] { grid-template-columns: 44px minmax(0, 1fr) auto; }
+  .go-asks li[data-picked] { background: color-mix(in srgb, var(--sys-action) 6%, transparent); }
+  .go-ask-pick { display: grid; place-items: center; min-inline-size: 36px; min-block-size: 44px; cursor: pointer; }
+  .go-ask-pick input { inline-size: 18px; block-size: 18px; accent-color: var(--sys-action); }
+  .go-asks li > :is(.ws-pic, img, span.ws-pic) { inline-size: 44px; block-size: 44px; }
+  .go-ask-main { display: grid; min-inline-size: 0; gap: 2px; }
+  .go-ask-main a { color: inherit; text-decoration: none; }
+  .go-ask-main a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .go-ask-main b { font-weight: var(--sys-weight-display); overflow-wrap: anywhere; }
+  .go-ask-rival, .go-ask-main small { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); overflow-wrap: anywhere; }
+  .go-ask-main small[data-why='ask'] { color: var(--sys-warn-ink); }
+  .go-ask-side { display: flex; align-items: center; gap: 12px; }
+  .go-ask-price { display: grid; justify-items: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .go-ask-price small { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+  .go-ask-acts { display: flex; gap: 6px; }
+  @media (max-width: 720px) {
+    .go-asks li { grid-template-columns: auto 44px minmax(0, 1fr); }
+    .go-asks li[data-readonly] { grid-template-columns: 44px minmax(0, 1fr); }
+    .go-ask-side { grid-column: 1 / -1; flex-wrap: wrap; justify-content: space-between; padding-inline-start: 4px; }
+    .go-ask-price { justify-items: start; }
+    .go-ask-acts { flex: 1; justify-content: flex-end; }
+    .go-ask-acts > button { min-block-size: 44px; flex: 1; }
+  }
   @container (max-width: 520px) { .go-tick { min-block-size: 44px; } .go-form footer > * { flex: 1; } }
 }

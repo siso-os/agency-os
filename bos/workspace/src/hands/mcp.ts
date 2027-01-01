@@ -24,7 +24,7 @@ import { ownAiHands } from './own-ai-tools.ts'
 const NEW = '2026-07-28', OLD = ['2025-11-25', '2025-06-18', '2025-03-26'], KEY = 'io.modelcontextprotocol'
 const HOW = 'This is the operating system of a business. Call look first: it says who you are here, what waits for you and what everything is called. Read figures with rows. What you change is seen by people, and some of it waits for their yes. In a job, say how it goes with report. On other tool calls put the job ID and the turn from report in params.work as {job, lease}. Send the same key as once and a thing is done once, however often it is sent. ' + FENCE
 interface Ask { jsonrpc?: string; id?: string | number | null; method?: string; params?: Record<string, unknown> }
-const TITLES: Record<string, string> = { matches: 'Wrong matches', look: 'The business at a glance', find: 'Search', whose_yes: 'Who has to agree', open: 'Open', rows: 'Read a table', market: 'Marketing', put_rows: 'Write rows', write_page: 'Write a page', say: 'Say something', plan: 'Calendar', bill: 'Invoice or bill', bank: 'The bank', slip: 'Goods moved', send_paper: 'Send a paper', automate: 'Automation', give_job: 'Give a job', stores: 'Stores of our clients', account: 'An account, for a job', report: 'How a job goes', tick: 'Checklist', remove: 'Take away', undo: 'Take back', screen: 'Make a screen' }
+const TITLES: Record<string, string> = { deputy_product_edit: 'Deputy product edit', deputy_supply: 'Deputy supply actions', matches: 'Wrong matches', look: 'The business at a glance', find: 'Search', whose_yes: 'Who has to agree', open: 'Open', rows: 'Read a table', market: 'Marketing', put_rows: 'Write rows', write_page: 'Write a page', say: 'Say something', plan: 'Calendar', bill: 'Invoice or bill', bank: 'The bank', slip: 'Goods moved', send_paper: 'Send a paper', automate: 'Automation', give_job: 'Give a job', stores: 'Stores of our clients', account: 'An account, for a job', report: 'How a job goes', tick: 'Checklist', remove: 'Take away', undo: 'Take back', screen: 'Make a screen' }
 /** That nothing else goes in, a tool says itself to whoever tries, with what they may have meant (`amiss`): written out for every thing in
  *  every list it is a page of the same words. */
 const brief = (one: unknown): unknown => (Array.isArray(one) ? one.map(brief) : one && typeof one === 'object' ? Object.fromEntries(Object.entries(one).flatMap(([key, value]) => (key === 'additionalProperties' ? [] : [[key, brief(value)]]))) : one)
@@ -116,7 +116,7 @@ export async function hands(request: Request, who: string, box: Box, sees?: Sigh
   // Three states: unset (`ownAi` omitted) keeps main's generic app behavior; `ownAi.on: true` opens only the own-AI door; `on: false` or any broken value fails closed with 403.
   const house = box.one('house', 'house')
   const hasOwnAi = house !== undefined && Object.prototype.hasOwnProperty.call(house, 'ownAi') && house.ownAi !== undefined
-  if (app && hasOwnAi) return ownAiHands(request, message, box, who, app, sees ?? usually)
+  if (app && app.id !== 'ask' && hasOwnAi) return ownAiHands(request, message, box, who, app, sees ?? usually)
   // Whoever holds the door says how to ask for more.
   if (app?.reads && writes(message)) return new Response(null, { status: 403 })
   await fetched(message, box, who, app)

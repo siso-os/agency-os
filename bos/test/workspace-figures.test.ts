@@ -13,8 +13,9 @@ import { List as OrdersList } from '../workspace/src/orders/list.tsx'
 import Customers from '../workspace/src/customers/customers.tsx'
 import { PickBuyer } from '../workspace/src/customers/pick.tsx'
 import { Owes } from '../workspace/src/customers/owes.tsx'
+import { awayOf, onTheWay } from '../workspace/src/debts/way.ts'
 import { owedOf, tillOf } from '../workspace/src/order-rules/pay.ts'
-import { standOfOrders, standsOf } from '../workspace/src/order-rules/stands.ts'
+import { owedNetOf, standOfOrders, standsOf } from '../workspace/src/order-rules/stands.ts'
 import { seesOf } from '../workspace/src/roles/sees.ts'
 import { shop } from '../workspace/src/sample/shop/open.ts'
 import { exact } from '../workspace/src/till/said.ts'
@@ -115,8 +116,8 @@ describe.each(['en', 'vi'] as const)('what the customer of an open order owes (%
 
 describe('the rule itself, over the whole sample shop', () => {
   it('counts every order that is not paid once: owed now or ahead, never both, never neither', () => {
-    const box = boxOf('en'), stands = standsOf(box, TODAY), till = tillOf(box)
-    for (const [row, one] of owedOf(box, 'USD', TODAY).byRow) { const mine = stands.get(row)!.get('USD')!; expect(mine.now - mine.old).toBe(one.owes) }
+    const box = boxOf('en'), stands = standsOf(box, TODAY), till = tillOf(box), away = awayOf(box, onTheWay(box, TODAY, till))
+    for (const [row, one] of owedOf(box, 'USD', TODAY, { till, away }).byRow) { const mine = stands.get(row)!.get('USD')!; expect(mine.now - mine.old).toBe(one.owes) }
     const ahead = new Map<string, number>()
     for (const one of box.all('order')) if (one.row && (one.state === 'confirmed' || one.state === 'ready')) { const pot = till.order(one); if (pot.owes && !pot.bills.some((bill) => bill.state !== 'draft')) ahead.set(one.row, (ahead.get(one.row) ?? 0) + pot.owes) }
     expect(ahead.size).toBeGreaterThan(0)
@@ -138,8 +139,19 @@ describe('the rule itself, over the whole sample shop', () => {
 })
 
 describe('the top of Orders', () => {
+  // The rule in figures, over the same sample shop: money a carrier holds for us, or a transfer on its way, is not owed any more.
+  it('owes what is left once the money on its way is taken off, and the two are the whole again', () => {
+    const box = boxOf('en'), till = tillOf(box), ofOrders = (all: ReturnType<typeof owedOf>) => standOfOrders(box, 'USD', all, till).now
+    const whole = ofOrders(owedOf(box, 'USD', TODAY, { till })), owed = ofOrders(owedNetOf(box, 'USD', TODAY, till))
+    // Counted from the records themselves, not by the rule: each transfer and each parcel's money still to come, for an order that is owed now.
+    const due = new Set(owedOf(box, 'USD', TODAY, { till }).pieces.flatMap((one) => (one.pot.order ? [one.pot.order.id] : [])))
+    const orderOf = (one: { order?: string; bill?: string }) => one.order ?? (one.bill ? box.one('bill', one.bill)?.order : undefined)
+    const coming = onTheWay(box, TODAY, till).filter((one) => due.has(orderOf(one.transit) ?? '')).reduce((n, one) => n + one.left, 0)
+    expect({ owed, coming, whole }).toEqual({ owed: 39_906_855, coming: 14_748_310, whole: 54_655_165 })
+    expect(owed + coming).toBe(whole)
+  })
   it.each(['en', 'vi'] as const)('says what is owed now and what is ordered and not paid, each under its own words (%s)', async (lang) => {
-    const box = boxOf(lang), all = owedOf(box, 'USD', TODAY), whole = standOfOrders(box, 'USD', all), facts = factsIn(await draw(box, lang, h(OrdersList, {})))
+    const box = boxOf(lang), till = tillOf(box), all = owedNetOf(box, 'USD', TODAY, till), whole = standOfOrders(box, 'USD', all, till), facts = factsIn(await draw(box, lang, h(OrdersList, {})))
     expect(whole.now).toBe(all.pieces.reduce((n, one) => (one.pot.order ? n + one.owes : n), 0)); expect(whole.now).toBeGreaterThan(0); expect(whole.ahead).toBeGreaterThan(0)
     expect(facts.now).toContain(exact(whole.now, 'USD')); expect(facts.now?.toLowerCase()).toContain(lang === 'en' ? 'owed now on orders' : 'đang nợ theo đơn hàng')
     expect(facts.ahead).toContain(exact(whole.ahead, 'USD')); expect(facts.ahead?.toLowerCase()).toContain(SAYS[lang].ahead)

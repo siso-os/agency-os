@@ -430,8 +430,9 @@ function weighOwes(book: Book, box: World, key: string, group: Owes, coming: Rea
   // What is on its way is not late, though it is still owed: it comes off for that one figure.
   const mine = coming.size ? [...group.papers].flatMap((id) => coming.get(id) ?? []) : [], bills = new Map((lists.bill as Bill[]).map((one) => [one.id, one]))
   const withWays: World = { all: ((of: Kind) => (of === 'transit' ? mine : world.all(of))) as World['all'], one: ((of: Kind, id: string) => (of === 'bill' ? bills.get(id) : world.one(of, id))) as World['one'] }
-  const late = lateOf(mine.length ? owedOf(world, book.currency, book.today, { till, away: awayOf(withWays, onTheWay(withWays, book.today, till)) }) : owed)
-  group.says = { total: owed.total, pieces: owed.pieces.length, late: late.cents, latePieces: late.bills }
+  const afterAway = mine.length ? owedOf(world, book.currency, book.today, { till, away: awayOf(withWays, onTheWay(withWays, book.today, till)) }) : owed
+  const late = lateOf(afterAway)
+  group.says = { total: afterAway.total, pieces: afterAway.pieces.length, late: late.cents, latePieces: late.bills }
 }
 
 /** The book, as it is on the disk now. Goes a bit at a time for whoever wants that. */

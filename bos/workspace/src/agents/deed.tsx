@@ -15,7 +15,7 @@ import type { Bill, Change, Day, Deed, Doc, Entry, Gate, Letter, Message, Order,
 import { clock, count, daysTo, go, to, when, words } from '../base/words.ts'
 import { through } from '../apps/names.ts'
 import { WaitsFor } from '../people/who.tsx'
-import { agree, deedWaits, isSent, letGo, mayAnswer, refuse, takeBack } from '../hands/answer.ts'
+import { ASYNC_DEED_THRESHOLD, agree, agreeFast, deedWaits, isSent, isShut, letGo, mayAnswer, refuse, takeBack } from '../hands/answer.ts'
 import { goesWith, proposed } from '../bank/say.ts'
 import { calledIn, dressedIn, setsUp } from '../hands/foresee.ts'
 import { putOn } from '../settings/pour.ts'
@@ -32,6 +32,7 @@ import { rich } from '../talk/said.tsx'
 import { isFresh } from '../yes/gate.ts'
 import { rightsSay, turnSays } from '../yes/held.ts'
 import { HeldBy, NoWhy, Yeses } from '../yes/parts.tsx'
+import { shutSays, takeSays } from '../yes/door.ts'
 import { gateSays } from '../yes/say.ts'
 import { AgentFace, Who } from './face.tsx'
 import { deedMood } from './jobs.ts'
@@ -42,8 +43,8 @@ import './hands.css'
 const LetterSeen = late(() => import('../print/seen.tsx'))
 
 const useT = words(
-  { back: 'Take it back', undone: 'taken back', asks: 'needs a yes', no: 'No', yes: 'Yes', all: 'Agents', refused: 'said no', agreed: 'said yes', took: 'took it back', moved: 'Somebody has changed it since, so it stays as it is.', some: 'Taken back, except what somebody has changed since.', word: 'Add a word, if you like', part: 'Part of', was: 'Before', now: 'After', done: 'Done', open: 'Open it', none: 'empty', due: 'Due', draft: 'Draft', sent: 'Sent', paid: 'Paid', void: 'Void', left: 'Nothing was done: too much has changed since it asked.', held: 'Approvals', why: 'Why? It helps whoever has to say yes.', stale: 'Somebody has changed it since it was asked, so it cannot go ahead as it is.', stays: '{n} would stay, because somebody has changed it since|{n} would stay, because somebody has changed them since', stayed: '{n} was left as it is, because somebody had changed it since|{n} were left as they are, because somebody had changed them since', put: '{n} put back', look: 'Brand colour' },
-  { back: 'Rút lại', undone: 'đã rút lại', asks: 'cần duyệt', no: 'Không', yes: 'Duyệt', all: 'Trợ lý', refused: 'từ chối', agreed: 'đã duyệt', took: 'đã rút lại', moved: 'Có người đã sửa từ lúc đó, nên giữ nguyên.', some: 'Đã rút lại, trừ những gì có người đã sửa từ lúc đó.', word: 'Thêm một lời, nếu muốn', part: 'Thuộc việc', was: 'Trước', now: 'Sau', done: 'Đã xong', open: 'Mở', none: 'trống', due: 'Hạn', draft: 'Nháp', sent: 'Đã gửi', paid: 'Đã trả', void: 'Đã huỷ', left: 'Chưa làm gì: đã có quá nhiều thay đổi từ lúc hỏi.', held: 'Duyệt', why: 'Vì sao? Người duyệt sẽ dễ quyết hơn.', stale: 'Có người đã sửa từ lúc hỏi, nên không thể làm như cũ.', stays: '{n} mục sẽ giữ nguyên vì có người đã sửa từ lúc đó', stayed: '{n} mục được giữ nguyên vì có người đã sửa từ lúc đó', put: 'Đã rút lại {n} mục', look: 'Màu thương hiệu' },
+  { back: 'Take it back', undone: 'taken back', asks: 'needs a yes', no: 'No', yes: 'Yes', all: 'Agents', refused: 'said no', agreed: 'said yes', took: 'took it back', moved: 'Somebody has changed it since, so it stays as it is.', some: 'Taken back, except what somebody has changed since.', word: 'Add a word, if you like', part: 'Part of', was: 'Before', now: 'After', done: 'Done', open: 'Open it', none: 'empty', due: 'Due', draft: 'Draft', sent: 'Sent', paid: 'Paid', void: 'Void', left: 'Nothing was done: too much has changed since it asked.', held: 'Approvals', why: 'Why? It helps whoever has to say yes.', stale: 'Somebody has changed it since it was asked, so it cannot go ahead as it is.', stays: '{n} would stay, because somebody has changed it since|{n} would stay, because somebody has changed them since', stayed: '{n} was left as it is, because somebody had changed it since|{n} were left as they are, because somebody had changed them since', put: '{n} put back', look: 'Brand colour', running: 'Running' },
+  { back: 'Rút lại', undone: 'đã rút lại', asks: 'cần duyệt', no: 'Không', yes: 'Duyệt', all: 'Trợ lý', refused: 'từ chối', agreed: 'đã duyệt', took: 'đã rút lại', moved: 'Có người đã sửa từ lúc đó, nên giữ nguyên.', some: 'Đã rút lại, trừ những gì có người đã sửa từ lúc đó.', word: 'Thêm một lời, nếu muốn', part: 'Thuộc việc', was: 'Trước', now: 'Sau', done: 'Đã xong', open: 'Mở', none: 'trống', due: 'Hạn', draft: 'Nháp', sent: 'Đã gửi', paid: 'Đã trả', void: 'Đã huỷ', left: 'Chưa làm gì: đã có quá nhiều thay đổi từ lúc hỏi.', held: 'Duyệt', why: 'Vì sao? Người duyệt sẽ dễ quyết hơn.', stale: 'Có người đã sửa từ lúc hỏi, nên không thể làm như cũ.', stays: '{n} mục sẽ giữ nguyên vì có người đã sửa từ lúc đó', stayed: '{n} mục được giữ nguyên vì có người đã sửa từ lúc đó', put: 'Đã rút lại {n} mục', look: 'Màu thương hiệu', running: 'Đang chạy' },
 )
 export const REACH_ICON: Record<Reach, [typeof Check, Tone]> = { rows: [Table2, 'info'], pages: [FileText, 'action'], talk: [MessageCircle, 'ok'], customers: [Send, 'info'], days: [CalendarDays, 'warn'], money: [Banknote, 'ok'], setup: [SlidersHorizontal, 'action'], people: [UsersRound, 'info'], delete: [Trash2, 'crit'] }
 const STATE: Record<Deed['state'], Tone> = { asks: 'warn', done: 'ok', no: 'crit', back: 'neutral' }
@@ -144,7 +145,18 @@ export function Changes({ changes, all = changes, one = changes.length === 1 }: 
 /** One that waits, with its answer beside it. */
 export function DeedAsk({ deed, first = true }: { deed: Deed; first?: boolean }) {
   const box = useBox(), t = useT(), { toast } = useToast()
-  return <li><AgentFace person={box.one('person', deed.by)} size={40} state="asking" /><div><b><a href={to('agents', deed.id)}><Says changes={deed.changes} called={deed.called} todo /></a></b>{deed.why || deed.app ? <p>{[through(deed.app?.name, box.one('house', 'house')!.lang), deed.why].filter(Boolean).join(' · ').replace(/^./, (one) => one.toUpperCase())}</p> : null}<small className="ws-ask-bits"><Bits changes={deed.changes} /></small></div>{mayAnswer(box, box.me, deed) ? <footer><button type="button" className="ws-quiet" onClick={() => refuse(box, deed)}><X aria-hidden="true" />{t.no}</button><Button size="sm" variant={first ? 'default' : 'outline'} onClick={() => { const how = agree(box, deed); if (how === 'read') go('yes', deed.id); else if (how === 'moved') toast({ title: t.left }) }}><Check aria-hidden="true" />{t.yes}</Button></footer> : <WaitsFor who={deedWaits(box, deed)} />}</li>
+  const running = deed.progress?.state === 'running'
+  const accept = () => {
+    if (isShut(box, deed)) { toast({ type: 'info', title: shutSays(false, vi(box) ? 'vi' : 'en') }); return }
+    if (deed.changes.length > ASYNC_DEED_THRESHOLD && !deed.undoes) {
+      void agreeFast(box, deed).then((how) => { if (how === 'read') go('yes', deed.id); else if (how === 'moved') toast({ title: t.left }) })
+      return
+    }
+    const how = agree(box, deed)
+    if (how === 'read') go('yes', deed.id)
+    else if (how === 'moved') toast({ title: t.left })
+  }
+  return <li><AgentFace person={box.one('person', deed.by)} size={40} state="asking" /><div><b><a href={to('agents', deed.id)}><Says changes={deed.changes} called={deed.called} todo /></a></b>{deed.why || deed.app ? <p>{[through(deed.app?.name, box.one('house', 'house')!.lang), deed.why].filter(Boolean).join(' · ').replace(/^./, (one) => one.toUpperCase())}</p> : null}<small className="ws-ask-bits"><Bits changes={deed.changes} /></small></div>{running ? <footer><span className="ws-tag" data-testid="deed-progress" style={{ '--ct': 'var(--sys-info-tint)', '--ci': 'var(--sys-info-ink)' } as Record<string, string>}>{t.running} {deed.progress!.done}/{deed.progress!.total}</span></footer> : mayAnswer(box, box.me, deed) ? <footer><button type="button" className="ws-quiet" onClick={() => refuse(box, deed)}><X aria-hidden="true" />{t.no}</button><Button size="sm" variant={first ? 'default' : 'outline'} onClick={accept}><Check aria-hidden="true" />{t.yes}</Button></footer> : <WaitsFor who={deedWaits(box, deed)} />}</li>
 }
 /** Many things in one go: which of them a way back would leave alone, or has left alone, by name. */
 function Stays({ deed }: { deed: Deed }) {
@@ -156,8 +168,9 @@ const vi = (box: Box) => box.one('house', 'house')!.lang === 'vi'
 /** Whoever has it now. */
 const people = (box: Box, change?: Change) => { const by = change && (box.one(change.of, change.item) as { by?: string } | undefined)?.by; return by ? box.one('person', by)?.name ?? '' : '' }
 export function DeedPage({ deed }: { deed: Deed }) {
-  const box = useBox(), t = useT(), { lang } = useHouse(), people = usePeople(), back = useBack(), { toast } = useToast(), [said, setSaid] = useState(''), agent = people.get(deed.by), job = box.one('job', deed.job), open = deed.state === 'asks', mine = mayAnswer(box, box.me, deed), one = deed.changes.length === 1, whole = setsUp(deed.changes) || !!dressedIn(deed.changes), told = goesWith(deed.changes), rest = (whole ? besides(deed) : deed.changes).filter((each) => each.of === 'entry' || !told.has(`${each.of}/${each.item}`)), by = people.get(deed.said?.by ?? ''), own = open && !!deed.gates && deed.by === box.me, fresh = !open || !deed.gates || isFresh(box, deed), agreed = [...new Set([...(deed.yes ?? []).map((each) => each.by), ...(deed.said ? [deed.said.by] : [])])].map((id) => called(people.get(id))).join(', '), land = calledIn(deed.changes) ? 'home' : 'tables', at = whole ? to(land) : one ? about(box, deed.changes[0]!).href : undefined
-  const say = (yes: boolean) => { const words = said.trim() || undefined; if (!yes) refuse(box, deed, words); else { const how = agree(box, deed, words); if (how === 'read') go('yes', deed.id); else if (how === 'moved') toast({ title: t.left }); else if (whole) go(land) } }
+  const box = useBox(), t = useT(), { lang } = useHouse(), people = usePeople(), back = useBack(), { toast } = useToast(), [said, setSaid] = useState(''), agent = people.get(deed.by), job = box.one('job', deed.job), open = deed.state === 'asks', mine = mayAnswer(box, box.me, deed), one = deed.changes.length === 1, whole = setsUp(deed.changes) || !!dressedIn(deed.changes), told = goesWith(deed.changes), rest = (whole ? besides(deed) : deed.changes).filter((each) => each.of === 'entry' || !told.has(`${each.of}/${each.item}`)), by = people.get(deed.said?.by ?? ''), own = open && !!deed.gates && deed.by === box.me, shut = isShut(box, deed), fresh = !shut && (!open || !deed.gates || isFresh(box, deed)), agreed = [...new Set([...(deed.yes ?? []).map((each) => each.by), ...(deed.said ? [deed.said.by] : [])])].map((id) => called(people.get(id))).join(', '), land = calledIn(deed.changes) ? 'home' : 'tables', at = whole ? to(land) : one ? about(box, deed.changes[0]!).href : undefined
+  const running = open && deed.progress?.state === 'running'
+  const say = (yes: boolean) => { const words = said.trim() || undefined; if (!yes) refuse(box, deed, words); else if (deed.changes.length > ASYNC_DEED_THRESHOLD && !deed.undoes) { void agreeFast(box, deed, words).then((how) => { if (how === 'read') go('yes', deed.id); else if (how === 'moved') toast({ title: t.left }) }) } else { const how = agree(box, deed, words); if (how === 'read') go('yes', deed.id); else if (how === 'moved') toast({ title: t.left }); else if (whole) go(land) } }
   return (
     <div className="ws-sheet ws-deed-page" data-state={deed.state} data-whole={whole || undefined}>
       <header>
@@ -170,8 +183,10 @@ export function DeedPage({ deed }: { deed: Deed }) {
       {whole ? <SetUp deed={deed} /> : null}
       <Stays deed={deed} />
       {rest.length ? <Changes changes={rest} all={deed.changes} one={one} /> : null}
-      {fresh ? null : <p className="ws-deed-stale">{t.stale}</p>}
-      {open && deed.gates && (!mine || !fresh) ? <div className="ws-verdict"><Yeses deed={deed} />{mine ? <NoWhy deed={deed} /> : <WaitsFor who={deedWaits(box, deed)} size={28} />}{own ? <Button variant="outline" onClick={() => letGo(box, deed)}><Undo2 aria-hidden="true" />{t.back}</Button> : null}</div>
+      {fresh ? null : <p className="ws-deed-stale">{shut ? shutSays(own, lang) : t.stale}</p>}
+      {own && !shut ? <p>{takeSays(lang)}</p> : null}
+      {running ? <div className="ws-verdict" data-testid="deed-progress"><span>{t.running} {deed.progress!.done}/{deed.progress!.total}</span></div>
+        : open && deed.gates && (!mine || !fresh) ? <div className="ws-verdict"><Yeses deed={deed} />{mine ? <NoWhy deed={deed} /> : <WaitsFor who={deedWaits(box, deed)} size={28} />}{own ? <Button variant="outline" onClick={() => letGo(box, deed)}><Undo2 aria-hidden="true" />{t.back}</Button> : null}</div>
         : open ? mine ? <form className="ws-verdict" onSubmit={(event) => { event.preventDefault(); putOn(deed, (event.nativeEvent as SubmitEvent).submitter, () => say(true)) }}><Yeses deed={deed} /><input value={said} placeholder={t.word} aria-label={t.word} onChange={(event) => setSaid(event.target.value)} />{deed.gates && !said.trim() ? <NoWhy deed={deed} /> : <Button type="button" variant="outline" onClick={() => say(false)}><X aria-hidden="true" />{t.no}</Button>}<Button type="submit"><Check aria-hidden="true" />{t.yes}</Button></form> : <p className="ws-verdict"><WaitsFor who={deedWaits(box, deed)} size={28} /></p>
         : deed.state === 'done' ? <div className="ws-verdict"><span><Check aria-hidden="true" />{t.done}</span>{at ? <Button variant="ghost" render={<a href={at} />} nativeButton={false}>{t.open}</Button> : null}{isSent(deed) || deed.undoes ? null : <Button variant="outline" onClick={(event) => putOn(deed, event.currentTarget, () => back([deed]))}><Undo2 aria-hidden="true" />{t.back}</Button>}</div> : null}
     </div>

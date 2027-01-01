@@ -3,7 +3,7 @@
 import type { Box } from '../base/box.ts'
 import type { Buy, BuyLine } from '../base/model.ts'
 import { isWhole } from '../stock/boxes.ts'
-import { USUALLY, leadsOf, type Lead } from '../stock/plan.ts'
+import { leadsOf, usualIn, type Lead } from '../stock/plan.ts'
 import { dayOn, daysFrom } from '../stock/shelf.ts'
 import { stockOf, tidy } from '../stock/stock.ts'
 import { dayKey } from '../fields/values.ts'
@@ -39,16 +39,17 @@ export function partsOf(buy: Pick<Buy, 'lines'>, came: ReadonlyMap<string, numbe
 }
 
 export interface OpenLine { line: BuyLine; /** How many were asked for in the beginning, and how many of them are here. */ asked: number; came: number }
-/** `by`: they said the day, or it is what they usually take, or nobody knows and it is two weeks. `late`: so many days past it; of a mere guess nothing is late. */
+/** `by`: they said the day, or it is what they usually take, or nobody knows and it is what the house says for everybody. `late`: so many days past it; of a mere guess nothing is late. */
 export interface OpenBuy { buy: Buy; lines: OpenLine[]; since: string; due: { day: string; by: Lead['by'] }; late: number }
 export interface Owing { key: string; from?: string; who: string; buys: OpenBuy[]; /** Pieces that are not here. */ left: number; late: number; /** What they come to, or nothing where a price is missing or it is in another money. */ worth?: number }
 /** How it stands with every supplier who owes us goods: whoever is latest first. */
 export function owingIn(box: Pick<Box, 'all' | 'one'>, today = dayKey(Date.now())): Owing[] {
   const buys = box.all('buy'), byId = new Map(buys.map((one) => [one.id, one])), leads = leadsOf(buys), home = box.one('house', 'house')!.currency, set = new Map(box.all('table').flatMap((table) => Object.entries(stockOf(table)?.comes ?? {}))), heaps = new Map<string, OpenBuy[]>()
+  const usual = Math.max(...box.all('table').flatMap((table) => { const stock = stockOf(table); return stock ? [usualIn(stock)] : [] }), 0) || usualIn(undefined)
   const before = (buy: Buy) => { const chain: Buy[] = []; for (let one = byId.get(buy.rest ?? ''); one && !chain.includes(one); one = byId.get(one.rest ?? '')) chain.push(one); return chain }
   for (const buy of buys) {
     if (!isAwaited(buy)) continue
-    const chain = before(buy), first = chain.at(-1) ?? buy, since = dayKey(buy.placed?.at ?? first.at), said = set.get(buy.from ?? ''), lead: Lead = said && said > 0 ? { days: said, by: 'said' } : leads.get(buy.from ?? '') ?? { days: USUALLY, by: 'usual' }
+    const chain = before(buy), first = chain.at(-1) ?? buy, since = dayKey(buy.placed?.at ?? first.at), said = set.get(buy.from ?? ''), lead: Lead = said && said > 0 ? { days: said, by: 'said' } : leads.get(buy.from ?? '') ?? { days: usual, by: 'usual' }
     const due = buy.placed?.for ? { day: buy.placed.for, by: 'said' as const } : { day: dayOn(since, lead.days), by: lead.by }
     const lines = buy.lines.map((line): OpenLine => { const came = tidy(chain.reduce((n, one) => n + (one.state === 'in' ? one.lines.find((each) => each.id === line.id)?.count ?? 0 : 0), 0)); return { line, came, asked: tidy(came + line.count) } })
     const key = buy.from ?? `?${buy.who}`; heaps.set(key, [...(heaps.get(key) ?? []), { buy, lines, since, due, late: due.by === 'usual' ? 0 : Math.max(0, daysFrom(due.day, today)) }])

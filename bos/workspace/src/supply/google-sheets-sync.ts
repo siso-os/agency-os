@@ -9,7 +9,8 @@ import {
   type GoogleSheetsAuth,
 } from './google-sheets-auth.ts'
 
-export const DEFAULT_POLL_INTERVAL_MS = 30 * 60 * 1000
+import { DEFAULT_POLL_INTERVAL_MS } from './lists.ts'
+export { DEFAULT_POLL_INTERVAL_MS }
 export const DEFAULT_PRICE_JUMP_HOLD_PCT = 30
 export const DEFAULT_MISSING_SKU_HOLD_PCT = 10
 
@@ -249,13 +250,14 @@ export function mapSheetRowsWithColumnMap(
 
     const name = cellAt(row, 'name') || code
     const barcodeRaw = cellAt(row, 'barcode')
-    const statusText = cellAt(row, 'statusText')
     const inStockRaw = cellAt(row, 'inStock')
     const arrivalDate = cellAt(row, 'arrivalDate')
     const note = cellAt(row, 'note')
     const rowCurrency = cellAt(row, 'currency').toUpperCase() || currency
 
     const quantity = numberAt(row, 'quantity', decimalMark)
+    // Many write words under their stock heading ("Còn hàng", "Hết hàng"). They are read as the words they are, like in a file.
+    const statusText = cellAt(row, 'statusText') || (quantity === undefined ? cellAt(row, 'quantity') : '')
     const costPrice = numberAt(row, 'costPrice', decimalMark)
     const retailPrice = numberAt(row, 'retailPrice', decimalMark)
     const inStock = inStockRaw ? parseInStock(inStockRaw) : undefined

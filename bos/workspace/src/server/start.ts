@@ -192,13 +192,28 @@ export async function welcome(os: Served, address: string): Promise<void> {
   console.log(`\n  Open this once, it is the owner's way in:\n  ${address}/${await os.link()}\n`)
 }
 
-const TYPES: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.pdf': 'application/pdf', '.avif': 'image/avif', '.gif': 'image/gif', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.woff': 'font/woff', '.mp4': 'video/mp4', '.webm': 'video/webm', '.mp3': 'audio/mpeg', '.wasm': 'application/wasm', '.txt': 'text/plain; charset=utf-8', '.webmanifest': 'application/manifest+json' }
+const TYPES: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.pdf': 'application/pdf', '.avif': 'image/avif', '.gif': 'image/gif', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.woff': 'font/woff', '.mp4': 'video/mp4', '.webm': 'video/webm', '.mp3': 'audio/mpeg', '.vtt': 'text/vtt; charset=utf-8', '.wasm': 'application/wasm', '.txt': 'text/plain; charset=utf-8', '.webmanifest': 'application/manifest+json' }
 /** Scripts from here only. Pictures and film may come from elsewhere: people paste their address into a page. */
 /** What a page of it may load: whoever serves it somewhere else says the same. */
 export const POLICY = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self' blob: https:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
 /** Strict CSP under ZERO_EGRESS=1: forbids external https: origins for images, media, frames, and connections. */
 export const ZERO_EGRESS_POLICY = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
 export const policyFor = (env: NodeJS.ProcessEnv = process.env): string => (isZeroEgress((name) => env[name]) ? ZERO_EGRESS_POLICY : POLICY)
+/** Parses one HTTP `bytes=` range against `total`; ignores malformed or multi-range headers (RFC 9110). */
+function byteRange(header: string | null, total: number): { start: number; end: number } | 'unsatisfiable' | null {
+  if (!header) return null
+  const match = /^bytes=(\d*)-(\d*)$/i.exec(header.trim())
+  if (!match || (!match[1] && !match[2])) return null
+  if (total === 0) return 'unsatisfiable'
+  if (!match[1]) {
+    const suffix = Number(match[2])
+    if (!Number.isSafeInteger(suffix) || suffix <= 0) return 'unsatisfiable'
+    return { start: Math.max(0, total - suffix), end: total - 1 }
+  }
+  const start = Number(match[1]), rawEnd = match[2] ? Number(match[2]) : total - 1
+  if (!Number.isSafeInteger(start) || !Number.isSafeInteger(rawEnd) || start >= total || start > rawEnd) return 'unsatisfiable'
+  return { start, end: Math.min(rawEnd, total - 1) }
+}
 /** The built pages in `folder`. What begins with a dot in there is nobody's; where the folder itself stands does not matter. */
 export const pages = (folder: string): Handle => async (request) => {
   const { pathname } = new URL(request.url), asked = pathname === '/' ? '/index.html' : pathname
@@ -207,7 +222,23 @@ export const pages = (folder: string): Handle => async (request) => {
   if (request.method !== 'GET' && request.method !== 'HEAD') return new Response(null, { status: 405, headers: { allow: 'GET, HEAD' } })
   const body = path.startsWith(folder + sep) && !path.slice(folder.length).includes(`${sep}.`) ? await readFile(path).catch(() => null) : null
   if (!body) return new Response('There is nothing here.', { status: 404 })
-  return new Response(body, { headers: { 'content-type': TYPES[extname(path)] ?? 'application/octet-stream', 'cache-control': asked.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache' } })
+  const headers: Record<string, string> = {
+    'content-type': TYPES[extname(path).toLowerCase()] ?? 'application/octet-stream',
+    'cache-control': asked.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache',
+    'accept-ranges': 'bytes',
+  }
+  const range = byteRange(request.headers.get('range'), body.length)
+  if (range === 'unsatisfiable') {
+    return new Response(null, { status: 416, headers: { ...headers, 'content-range': `bytes */${body.length}` } })
+  }
+  if (range) {
+    const part = body.subarray(range.start, range.end + 1)
+    return new Response(request.method === 'HEAD' ? null : part, {
+      status: 206,
+      headers: { ...headers, 'content-range': `bytes ${range.start}-${range.end}/${body.length}`, 'content-length': String(part.length) },
+    })
+  }
+  return new Response(request.method === 'HEAD' ? null : body, { headers: { ...headers, 'content-length': String(body.length) } })
 }
 
 /** Everything at this address: the built pages, the server behind them, and an app that runs behind both (front.ts). */

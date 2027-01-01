@@ -12,6 +12,7 @@ import { dueTotal } from '../proof/known.ts'
 import { billSum, inDays, isLate as lateBill, minor, open } from '../money/sums.ts'
 import { bySoon, isLate, needOf, type Need } from '../order-rules/heaps.ts'
 import { bringsBack, leftOf, sumOf, worthOf } from '../order-rules/api.ts'
+import { owedNetOf } from '../order-rules/index.ts'
 import { owedOf, viewTill, type OwedSummary, type Pot } from '../order-rules/pay.ts'
 import { causes } from '../snags/cause.ts'
 import { isOpen } from '../snags/snags.ts'
@@ -135,7 +136,7 @@ export function eyesOf(box: Box, now: number, shelf = shelfOf(box, dayKey(now)))
   const today = dayKey(now), currency = ownMoney(box), till = viewTill(box), orders = box.all('order').map((order) => ({ order, pot: till.order(order) })), needs = (what: Need) => orders.filter(({ order, pot }) => needOf(order, pot) === what)
   const sum = (some: { order: Order; pot: Pot }[], what: 'owes' | 'spare') => some.reduce((n, { order, pot }) => (order.currency === currency ? n + pot[what] : n), 0), only = (some: { order: Order }[]) => (some.length === 1 ? to('orders', some[0]!.order.id) : to('orders'))
   const out: Eye[] = [], say = (one: Eye) => { if (one.many) out.push(one) }
-  const late = orders.filter(({ order }) => isLate(order, today)), confirm = needs('confirm'), spare = needs('spare'), owed = owedOf(box, currency, today, { till })
+  const late = orders.filter(({ order }) => isLate(order, today)), confirm = needs('confirm'), spare = needs('spare'), owed = owedNetOf(box, currency, today, till)
   say({ id: 'late', page: 'orders', href: only(late), many: late.length, tone: 'crit' })
   say({ id: 'confirm', page: 'orders', href: only(confirm), many: confirm.length })
   say({ id: 'spare', page: 'orders', href: only(spare), many: spare.length, tone: 'warn', cents: sum(spare, 'spare') })

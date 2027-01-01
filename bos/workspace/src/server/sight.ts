@@ -695,12 +695,14 @@ const writes = (): { [K in Kind]: (asked: Asked<K>) => true | Why } => ({
     if (was ? !same(was.app, now.app) : now.app?.id !== app) return 'server'
     // What waits for its person's yes, no app of theirs says yes to.
     if (app && was && (was.app?.id !== app || (now.state === 'done' && was.state !== 'done') || now.state === 'no')) return 'agent'
-    // What a person said yes to, or has money or stock in it, is taken back by a person (except a deputy's own AI 24 h undo of price.change or product.create_proposal).
-    const ownAiUndo = !!app && was?.state === 'done' && now.state === 'back' && was.app?.id === app && was.by === me.id && !was.said && Date.now() - was.at <= 86_400_000 && (was.tool === 'price.change' || was.tool === 'product.create_proposal') && isOwnAiDeputy(here.one('person', me.id), here.one('house', 'house')?.ownAi)
-    if ((app || me.agent) && was?.state === 'done' && now.state === 'back' && forPeople(here, was) && !ownAiUndo) return 'agent'
+    // What a person said yes to, or has money or stock in it, is taken back by a person (except a deputy's own AI 7-day undo of deputy catalogue/match/price actions).
+    const deputyUndoTools = was?.tool === 'price.change' || was?.tool === 'product.create_proposal' || was?.tool === 'product.edit' || was?.tool === 'supplier_match.propose' || was?.tool === 'supplier_match.approve' || was?.tool === 'supplier_match.refuse'
+    const ownAiUndo = !!app && was?.state === 'done' && now.state === 'back' && was.app?.id === app && was.by === me.id && !was.said && Date.now() - was.at <= 7 * 86_400_000 && deputyUndoTools && isOwnAiDeputy(here.one('person', me.id), here.one('house', 'house')?.ownAi)
+    const deputyAssistantUndo = !!me.agent && was?.state === 'done' && now.state === 'back' && was.by === me.id && Date.now() - was.at <= 7 * 86_400_000 && (was.tool === 'deputy_product_edit' || was.tool === 'deputy_supply') && isOwnAiDeputy(here.one('person', (was.job ? here.one('job', was.job)?.by : undefined) ?? me.boss), here.one('house', 'house')?.ownAi)
+    if ((app || me.agent) && was?.state === 'done' && now.state === 'back' && forPeople(here, was) && !ownAiUndo && !deputyAssistantUndo) return 'agent'
     if (now.said && !same(was?.said, now.said) && now.said.app !== app) return 'server'
-    // What holds it, who may answer it, and who has said yes, stays with it.
-    if (!same(was?.gates, now.gates) || !same(was?.approveBy, now.approveBy) || was?.needs !== now.needs) return 'server'
+    // What holds it, who may answer it, who has said yes, and background progress stay with the server.
+    if (!same(was?.gates, now.gates) || !same(was?.approveBy, now.approveBy) || was?.needs !== now.needs || !same(was?.progress, now.progress)) return 'server'
     if (was?.gates && was.state === 'asks') {
       if (now.state === 'back') return (was.by === me.id && now.said?.by === me.id && only(was, now, ['state', 'said'])) || 'fixed'
       if (now.state === 'asks') return was.by === me.id ? only(was, now, ['why']) || 'fixed' : (only(was, now, ['yes']) && left(was) > 1 && maySayTo(here, me.id, was) && same(now.yes, [...(was.yes ?? []), now.yes?.at(-1)]) && now.yes?.at(-1)?.by === me.id) || 'own'
@@ -806,7 +808,7 @@ export function mayWrite(here: Here, who: string, edit: Edit): true | string {
       return here.one('house','house')?.lang === 'vi' ? 'Hãy chọn người bán trước khi lưu.' : 'Choose a seller before saving.'
     }
   }
-  if (said === true) return missingApprover(here, who, [{ ...edit, item: (edit.now ?? edit.was)?.id ?? '' }]) ?? true
+  if (said === true) return missingApprover(here, who, [{ ...edit, item: (edit.now ?? edit.was)?.id ?? '' }], !edit.app) ?? true
   const house = here.one('house', 'house'), lang = house?.lang ?? 'en', currency = house?.currency ?? 'USD'
   if (said === 'circle' && edit.of === 'row' && !same((edit.was as Row | null)?.waitsFor, (edit.now as Row | null)?.waitsFor)) {
     return lang === 'vi' ? 'Không thể liên kết vì công việc sẽ phải chờ chính nó.' : 'This would make the work wait for itself.'

@@ -1,8 +1,9 @@
 // origin: a partner's screen, taken over as code and set on the box. What to order today: how many things need it and how badly, then one row for each, the
 // one that runs out first on top. Ticked ones become a draft for each supplier. A row opens why, and lets somebody change how many.
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Button, SearchInput, SegmentedControl, StateNotice, formatNumber, useToast } from '@siso-blocks/bos/ui'
 import { DataTable, FilterGroup, FilterMenu, PickBar, best, type DeskColumn } from '@siso-blocks/bos/desk'
+import { useNow } from '@siso-blocks/bos'
 import { useBox, useHouse } from '../base/box.ts'
 import { Top, Two } from '../base/list.tsx'
 import { Nothing } from '../base/nothing.tsx'
@@ -17,6 +18,7 @@ import { useO, type O } from './order-say.ts'
 import { day, fill, sum } from './say.ts'
 import { Nights, NightSwitch } from './night.tsx'
 import type { May } from './use.ts'
+import { whyNoDraft } from '../supply/api.ts'
 
 /** How badly: nothing left, gone before new ones could be here, or still in time. */
 type Hurry = 'isOut' | 'isLate' | 'isLine'
@@ -33,9 +35,9 @@ function Runs({ one }: { one: Plan }) {
   if (one.level <= 0) return <span className="text-crit">{t.none}</span>
   return one.out ? <span className={`tabular-nums${one.stage === 'order' && one.late ? ' text-crit' : ''}`}>{one.lasts! > 365 ? t.enough : day(one.out)}</span> : <span className="text-muted-foreground">{t.early}</span>
 }
-function columnsFor(box: ReturnType<typeof useBox>, t: O, b: BoxT, n: (one: Plan) => number): DeskColumn<Plan>[] {
+function columnsFor(box: ReturnType<typeof useBox>, t: O, b: BoxT, n: (one: Plan) => number, why?: (row: string) => 'unread' | 'nobody' | 'noDraft'): DeskColumn<Plan>[] {
   return [
-    { id: 'thing', header: t.thing, sortable: true, phone: 'sub', value: (one) => one.item.name, cell: (one) => <Two picture={pictureOf(box, one.row.id)} top={one.item.name} under={<>{[one.level > 0 ? fill(t.left, { n: formatNumber(one.level) }) : t.none, one.coming ? fill(t.coming, { n: formatNumber(one.coming) }) : ''].filter(Boolean).join(' · ')}{one.who ? <span className="ws-work-thin"> · {one.who}</span> : null}</>} /> },
+    { id: 'thing', header: t.thing, sortable: true, phone: 'sub', value: (one) => one.item.name, cell: (one) => <Two picture={pictureOf(box, one.row.id)} top={one.item.name} under={<>{[one.level > 0 ? fill(t.left, { n: formatNumber(one.level) }) : t.none, one.coming ? fill(t.coming, { n: formatNumber(one.coming) }) : ''].filter(Boolean).join(' · ')}{one.who ? <span className="ws-work-thin"> · {one.who}</span> : null}{why && one.level + one.coming < 0 ? <span data-no-draft=""> · {t[why(one.row.id)]}</span> : null}</>} /> },
     { id: 'from', header: t.supplier, sortable: true, priority: 3, value: (one) => one.who, cell: (one) => (one.who ? <span className="ws-buy-by"><span>{one.who}</span><small className="text-muted-foreground">{comes(t, one.lead.days)}</small></span> : <span className="text-muted-foreground">{t.noSupplier}</span>) },
     { id: 'out', header: t.runs, sortable: true, phone: 'sub', value: (one) => (one.level <= 0 ? '0' : one.out ?? '9'), cell: (one) => <Runs one={one} /> },
     { id: 'n', header: t.amount, numeric: true, sortable: true, phone: 'end', value: (one) => n(one) || null, cell: (one) => { const many = n(one); return many ? <span className="ws-buy-owes"><b>{formatNumber(many)}</b><small>{inBoxes(b, { count: many, by: one.item.pack })}</small></span> : <span className="text-muted-foreground">{one.stage === 'slow' ? t.stop : one.stage === 'fine' ? t.enough : '—'}</span> } },
@@ -43,6 +45,8 @@ function columnsFor(box: ReturnType<typeof useBox>, t: O, b: BoxT, n: (one: Plan
 }
 export function ToOrder({ plans, may, picked, onPicked, onOpen, open }: { plans: readonly Plan[]; may: May; /** How many of each somebody ticked. */ picked: ReadonlyMap<string, number>; onPicked: (next: ReadonlyMap<string, number>) => void; onOpen: (id: string) => void; open?: string }) {
   const box = useBox(), t = useO(), b = useBoxT(), house = useHouse(), { toast } = useToast(), [asked, setAsked] = useState(''), [show, setShow] = useState<Show>('order'), [who, setWho] = useState(''), [hurry, setHurry] = useState<Hurry | ''>('')
+  // Sold short, and still on this list: no purchase was written by itself. Said in plain words, or somebody thinks it was.
+  const now = useNow(60_000), why = useMemo(() => whyNoDraft(box, now), [box, now, plans, house])
   const due = toOrder(plans), q = asked.trim(), found = (q ? best(q, [...plans], (one) => ({ label: one.item.name, codes: [one.who] })) : plans).filter((one) => (!who || one.who === who) && (!hurry || (one.stage === 'order' && hurryOf(one) === hurry))), loaded = (one: Plan) => { const load = who === one.who && !hurry ? loadOf(one) : undefined; return load ? inLoad(one, load, picked) : 0 }, rows = found.filter((one) => shows(show, one, loaded(one)))
   // With a supplier picked who sends a container, everything that goes in is shown, not only what is short already.
   const n = (one: Plan) => { const load = who === one.who ? loadOf(one) : undefined; return load ? inLoad(one, load, picked) : picked.get(one.row.id) ?? one.n }, worth = (some: readonly Plan[]) => some.reduce((all, one) => all + Math.round((lastCost(box, one.table, one.row) ?? 0) * n(one)), 0), says = (cents: number) => sum(cents, house.currency, true)
@@ -69,7 +73,7 @@ export function ToOrder({ plans, may, picked, onPicked, onOpen, open }: { plans:
         </FilterMenu>
       </div>
       {who ? <Filling key={who} plans={plans.filter((one) => one.who === who)} picked={picked} onPicked={onPicked} may={may.write} /> : !q && !hurry && show === 'order' ? <Loads plans={plans} picked={picked} onOpen={setWho} /> : null}
-      {rows.length ? <DataTable<Plan> label={t.tab} columns={can.length || ticked.length ? [tick, ...columnsFor(box, t, b, n)] : columnsFor(box, t, b, n)} openIn="thing" rows={rows} rowKey={(one) => one.row.id} columnFilters={false} memoryKey={false} maxHeight="none" pageSize={50} state="ready" onOpen={(one) => onOpen(one.row.id)} activeKey={open ?? null} />
+      {rows.length ? <DataTable<Plan> label={t.tab} columns={can.length || ticked.length ? [tick, ...columnsFor(box, t, b, n, why)] : columnsFor(box, t, b, n, why)} openIn="thing" rows={rows} rowKey={(one) => one.row.id} columnFilters={false} memoryKey={false} maxHeight="none" pageSize={50} state="ready" onOpen={(one) => onOpen(one.row.id)} activeKey={open ?? null} />
         : q || who || hurry ? <StateNotice kind="no-results" title={t.noMatch} action={<Button variant="outline" size="sm" onClick={() => { setAsked(''); setWho(''); setHurry(''); setShow('order') }}>{t.clear}</Button>} />
           : show === 'slow' ? <Nothing under scene="all-done" title={t.noSlow} /> : <Nothing under scene="all-done" title={t.nothing} line={t.nothingWhy} />}
       <NightSwitch />

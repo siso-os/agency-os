@@ -5,7 +5,8 @@ import type { Bill, Change, Kind, Order } from '../base/model.ts'
 import { tillOf } from '../order-rules/pay.ts'
 import type { World } from '../base/line.ts'
 import { mostFor } from '../trade/terms.ts'
-import { openingBalance } from './way.ts'
+import { dayKey } from '../fields/values.ts'
+import { awayOf, onTheWay, openingBalance } from './way.ts'
 
 type Here = Pick<World, 'all' | 'one'>
 export interface Credit { /** Both in cents. */ limit: number; owes: number }
@@ -15,10 +16,10 @@ export interface Over extends Credit { row: string; currency: string; /** What t
 export const limitOf = (here: Here, id: string | undefined, currency: string): number | undefined => mostFor(here, id, currency)
 /** Everything that stands and is not paid: what was promised to them counts as much as what they have already. */
 export function owedBy(here: Here, id: string, currency: string): number {
-  const till = tillOf(here)
-  return here.all('order').reduce((n, one) => (one.row === id && one.currency === currency && one.state !== 'draft' && one.state !== 'cancelled' ? n + till.order(one).owes : n), 0)
-    + here.all('bill').reduce((n, one) => (one.row === id && one.currency === currency && one.way === 'in' && (one.state === 'sent' || one.state === 'paid') && !(one.order && here.one('order', one.order)) ? n + till.bill(one).owes : n), 0)
-    + here.all('openingDebt').reduce((n, one) => (one.row === id && one.currency === currency && !one.off ? n + openingBalance(one) : n), 0)
+  const till = tillOf(here), away = awayOf(here, onTheWay(here, dayKey(Date.now()), till))
+  return here.all('order').reduce((n, one) => (one.row === id && one.currency === currency && one.state !== 'draft' && one.state !== 'cancelled' ? n + Math.max(0, till.order(one).owes - (away.get(one.id) ?? 0)) : n), 0)
+    + here.all('bill').reduce((n, one) => (one.row === id && one.currency === currency && one.way === 'in' && (one.state === 'sent' || one.state === 'paid') && !(one.order && here.one('order', one.order)) ? n + Math.max(0, till.bill(one).owes - (away.get(one.id) ?? 0)) : n), 0)
+    + here.all('openingDebt').reduce((n, one) => (one.row === id && one.currency === currency && !one.off ? n + Math.max(0, openingBalance(one) - (away.get(one.id) ?? 0)) : n), 0)
 }
 export const creditOf = (here: Here, id: string | undefined, currency: string): Credit | undefined => { const limit = limitOf(here, id, currency); return id === undefined || limit === undefined ? undefined : { limit, owes: owedBy(here, id, currency) } }
 

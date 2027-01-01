@@ -39,19 +39,14 @@ export function useFilterRights(): FilterRights {
 }
 
 /** Hydrates and syncs `/goods` and `/goods/prices` filters with the URL hash query so links can be shared. */
-export function useGoodsUrlFilters(
-  saved?: { hasSaved: boolean; filters: Record<string, string | string[]>; sort: { by: string; down?: boolean } | null; update: (next: Record<string, string | string[] | undefined>, nextSort?: { by: string; down?: boolean } | null) => void },
-  extra?: { check?: 'no_cost' | 'under_cost' | ''; onCheck?: (next: 'no_cost' | 'under_cost' | '') => void },
-) {
+export function useGoodsUrlFilters(saved?: { hasSaved: boolean; filters: Record<string, string | string[]>; sort: { by: string; down?: boolean } | null; update: (next: Record<string, string | string[] | undefined>, nextSort?: { by: string; down?: boolean } | null) => void }) {
   const box = useBox(), rights = useFilterRights(), { words, view, picks, sort } = useLeft()
   const hydrated = useRef<string | null>(null), readySave = useRef(false)
   useEffect(() => {
     if (hydrated.current === box.me) return
     hydrated.current = box.me
     const uq = readHashQuery()
-    const uCheck = uq.get('check')
-    if (uCheck === 'no_cost' || uCheck === 'under_cost') extra?.onCheck?.(uCheck)
-    const hasUrl = GOODS_URL_KEYS.some((k) => uq.has(k)) || uq.has('check')
+    const hasUrl = GOODS_URL_KEYS.some((k) => uq.has(k))
     if (hasUrl) {
       readySave.current = false
       const parsed = parseGoodsQuery(uq, rights)
@@ -72,8 +67,8 @@ export function useGoodsUrlFilters(
     const { q: _, ...prefsOnly } = serialized
     const nextSort = sort ? { by: sort.by, ...(sort.down ? { down: true } : {}) } : null
     saved?.update(prefsOnly, nextSort)
-    writeHashQuery({ ...serialized, ...(extra?.check ? { check: extra.check } : {}) })
-  }, [words, view, picks, sort, rights.hideSuppliers, rights.hideCost, extra?.check])
+    writeHashQuery(serialized)
+  }, [words, view, picks, sort, rights.hideSuppliers, rights.hideCost])
   return rights
 }
 

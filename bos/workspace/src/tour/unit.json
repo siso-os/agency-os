@@ -3,7 +3,7 @@
   "name": "First look round",
   "what": "A short walk through a few places, picked by what somebody does here.",
   "door": ["tour.css"],
-  "needs": ["base", "daily", "every-page", "fields", "parts/scenery", "parts/ui", "ways"],
+  "needs": ["base", "daily", "every-page", "fields", "parts/scenery", "parts/ui", "profit", "ui/tour", "ways"],
   "versions": [
     {"n":1,"on":"2026-12-24","what":"A few places shown once, by what you do; updated imports after module cuts","why":"A tour of everything teaches nothing","seal":"c13788f4819b04a3"}
   ]

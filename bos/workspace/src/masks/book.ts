@@ -56,13 +56,13 @@ export function rowsOf(rows: Row[], box: Reads, tables: TablesRead = new Map()):
   }
   return out
 }
-type Whose = { who?: unknown; name?: unknown; phone?: string; email?: string; place?: string; placed?: { phone?: string; to?: string }; places?: { who?: string; phone?: string; place?: string }[]; number?: string; iban?: string; way?: string; agent?: boolean }
+type Whose = { who?: unknown; name?: unknown; phone?: string; email?: string; place?: string; to?: { name?: string; phone?: string }; placed?: { name?: string; phone?: string; to?: string }; places?: { who?: string; phone?: string; place?: string }[]; number?: string; iban?: string; way?: string; agent?: boolean }
 /** What each other kind of thing says of somebody. */
 export const FROM: Partial<Record<Kind, (one: Whose, out: Known) => void>> = {
   person: (one, out) => { if (!one.agent) { out.names.push({ name: String(one.name ?? ''), person: true }); if (one.phone) out.phones.add(tail(digitsOf(one.phone))) } },
   thread: (one, out) => { const who = one.who as { name?: string; phone?: string } | undefined; if (who?.name && /\p{L}/u.test(who.name)) out.names.push({ name: who.name, person: true }); if (who?.phone) out.phones.add(tail(digitsOf(who.phone))) },
-  order: (one, out) => { if (typeof one.who === 'string') out.names.push({ name: one.who, person: false }); if (one.placed?.phone) out.phones.add(tail(digitsOf(one.placed.phone))); if (one.placed?.to) out.places.push(...placesOf(one.placed.to)) },
-  bill: (one, out) => { if (one.way === 'in' && typeof one.who === 'string') out.names.push({ name: one.who, person: false }) },
+  order: (one, out) => { if (typeof one.who === 'string') out.names.push({ name: one.who, person: false }); if (one.place) out.places.push(...placesOf(one.place)); if (one.to?.name) out.names.push({ name: one.to.name, person: true }); if (one.to?.phone) out.phones.add(tail(digitsOf(one.to.phone))); if (one.placed?.name) out.names.push({ name: one.placed.name, person: false }); if (one.placed?.phone) out.phones.add(tail(digitsOf(one.placed.phone))); if (one.placed?.to) out.places.push(...placesOf(one.placed.to)) },
+  bill: (one, out) => { if (typeof one.who === 'string') out.names.push({ name: one.who, person: false }) },
   visit: (one, out) => { out.names.push({ name: String(one.name ?? ''), person: true }) },
   claim: (one, out) => { out.names.push({ name: String(one.who ?? ''), person: true }); if (one.phone) out.phones.add(tail(digitsOf(one.phone))) },
   errand: (one, out) => { out.names.push({ name: String(one.who ?? ''), person: true }); if (one.phone) out.phones.add(tail(digitsOf(one.phone))); if (one.place) out.places.push(...placesOf(one.place)) },

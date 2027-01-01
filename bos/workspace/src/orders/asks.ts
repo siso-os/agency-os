@@ -1,5 +1,6 @@
 // origin: siso build. Orders asks waiting for the current user.
 import type { Box } from '../base/box.ts'
+import type { Order } from '../base/model.ts'
 import type { Lang } from '../base/kind.ts'
 import { to } from '../base/words.ts'
 import { worthOf } from '../chat/worth.ts'
@@ -7,16 +8,20 @@ import { inDays, minor } from '../money/sums.ts'
 import type { Ask } from '../modules.tsx'
 import { dayAt, dayWords } from '../fields/values.ts'
 import { onTo } from '../trade/acts.ts'
-import { isShort, keepersOf, bySoon, tillOf } from '../order-rules/door.ts'
+import { isShort, isWaiting, keepersOf, bySoon, tillOf } from '../order-rules/door.ts'
+import { servesAll } from '../roles/api.ts'
 import { figuresOf, sumOf } from '../order-rules/api.ts'
+import { isDeputy, isOwner } from '../base/line.ts'
 import { lowWords } from './price-exception-say.ts'
-import { hers, priceExceptionEnabled, sayLow, stillAsked } from './price-exception.ts'
+import { hers, isBelowKnownCost, priceExceptionEnabled, sayLow, stillAsked } from './price-exception.ts'
 import { isTaken, takenIn } from '../till/door.ts'
 
 export function ordersAsks(box: Box, lang: Lang): Ask[] {
   const t = (en: string, vi: string) => (lang === 'vi' ? vi : en)
-  const today = inDays(0), till = tillOf(box), things = (order: string) => takenIn(box, order).filter(isTaken)
-  return [...lowAsks(box, lang), ...[...box.all('order')].sort(bySoon).filter((one) => !(one.drawer && one.state === 'draft') && keepersOf(box, one).includes(box.me)).flatMap((one): Ask[] => {
+  const today = inDays(0), till = tillOf(box), serves = servesAll(box, box.one('person', box.me)), things = (order: string) => takenIn(box, order).filter(isTaken)
+  // What came in over the web was written by nobody here. Until somebody has it, whoever serves customers is asked, and the first answer is the answer.
+  const open = (one: Order) => isWaiting(one) && !one.whose
+  return [...lowAsks(box, lang), ...[...box.all('order')].sort(bySoon).filter((one) => !(one.drawer && one.state === 'draft') && (open(one) ? serves : keepersOf(box, one).includes(box.me))).flatMap((one): Ask[] => {
     const { state, day } = one, pot = till.order(one), first = one.lines[0]?.words
     const line = [first && one.lines.length > 1 ? `${first} +${one.lines.length - 1}` : first, day ? (day < today ? t('Late', 'Đã trễ') : dayWords(day)) : ''].filter(Boolean).join(' · ')
     const sum = (n: number) => minor(n, one.currency)
@@ -25,7 +30,7 @@ export function ordersAsks(box: Box, lang: Lang): Ask[] {
     const may = (label: string, next: 'confirmed' | 'ready' | 'over') =>
       (next === 'ready' && isShort(box, one) ? {} : { worth: worthOf(box, [{ of: 'order', was: null, now: one }]), yes: { label, run: () => { onTo(box, one.id, next) } } })
     return state === 'draft'
-      ? (first && one.by !== box.me ? [ask(`${t('Confirm', 'Xác nhận')} ${who}, ${sum(sumOf(one).all)}`, { need: on ? 'money' : 'answer', by: one.by, ...may(t('Confirm', 'Xác nhận'), 'confirmed') })] : [])
+      ? (first && (open(one) || one.by !== box.me) ? [ask(`${t('Confirm', 'Xác nhận')} ${who}, ${sum(sumOf(one).all)}`, { need: on ? 'money' : 'answer', ...(open(one) ? {} : { by: one.by }), ...may(t('Confirm', 'Xác nhận'), 'confirmed') })] : [])
       : state === 'confirmed'
         ? (on ? [ask(`${t('Make ready for', 'Làm đơn cho')} ${who}`, { need: 'answer', ...may(t('It is ready', 'Đã làm xong'), 'ready') })] : [])
         : state === 'ready'
@@ -43,8 +48,8 @@ export function ordersAsks(box: Box, lang: Lang): Ask[] {
 /** A seller wants to go under the lowest price and only an owner may let them: what it comes to, how far under it is and why, before the yes. */
 function lowAsks(box: Box, lang: Lang): Ask[] {
   const t = (en: string, vi: string) => (lang === 'vi' ? vi : en), me = box.one('person', box.me)
-  if (me?.access !== 'owner' || me.agent || !priceExceptionEnabled(box)) return []
-  return box.all('priceException').filter((one) => !hers(box, one, me) && stillAsked(box, one)).flatMap((one): Ask[] => {
+  if (!me || (!isOwner(me) && !isDeputy(box, me)) || !priceExceptionEnabled(box)) return []
+  return box.all('priceException').filter((one) => !hers(box, one, me) && stillAsked(box, one) && (isOwner(me) || !isBelowKnownCost(box, one))).flatMap((one): Ask[] => {
     const order = box.one('order', one.forOrder)
     if (!order) return []
     const sum = (n: number) => minor(n, order.currency), parts = figuresOf(box, order), under = parts.reduce((n, part) => n + (part.short ?? 0), 0), known = parts.filter((part) => part.cost !== undefined), cost = known.reduce((n, part) => n + part.cost!, 0), made = known.reduce((n, part) => n + part.net, 0) - cost

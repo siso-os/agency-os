@@ -7,7 +7,7 @@ import { expect, it } from 'vitest'
 const root = join(import.meta.dirname, '../workspace/src')
 const retired = /(?<!\p{L})(?:hủy|xóa|khóa|hóa đơn|phê duyệt|xin đồng ý|mình còn \{v\} chưa thanh toán|Một ngày tại|Nhịp này thì chưa tới|Chưa vào giờ|Đã ghi ngược|cần bạn quyết|Hơn hôm qua giờ này|Hơn \{p\} \{n\}%|Kém \{p\} \{n\}%|Những gì tự chạy|Phía sau ứng dụng này|Kém hôm qua giờ này|Không phải trả tiền: khách còn nợ|Có hàng nằm trên kệ mà vai trò|Không còn đủ hàng để bán\. Có thể một phần|ví dụ 1\.0825)(?!\p{L})/iu
 // Product, provider, language and standard names stay recognisable in both locales.
-const names = new Set(['WhatsApp', 'SePay', 'Shopify', 'WooCommerce', 'VietQR', 'Bluetooth', 'Rates By Exchange Rate API', 'Singapore', 'English', 'Tiếng Việt', 'USB', 'PDF', 'SMS', 'COD'])
+const names = new Set(['WhatsApp', 'Facebook Messenger', 'Instagram Direct', 'Instagram', 'Messenger', 'Google Sheets', 'SePay', 'Shopify', 'WooCommerce', 'VietQR', 'Bluetooth', 'Rates By Exchange Rate API', 'Singapore', 'English', 'Tiếng Việt', 'USB', 'PDF', 'SMS', 'COD'])
 const shared = new Set([
   'Email', // The contact field is conventionally called Email.
   'Video', // The Vietnamese media type has the same spelling.

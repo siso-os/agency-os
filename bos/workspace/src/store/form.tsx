@@ -83,8 +83,8 @@ export function SlipForm({ what, stock, had, onDone }: { what: StoreSlip['do']; 
     const slip = writeSlip(box, { ...draft, lines: values }, had?.id); toast({ type: 'success', title: fill(t.saidSaved, { n: slip.number }) }); onDone(slip)
   }
   const finish = () => { const out = doSlip(box, { ...draft, lines: current }, had?.id); if (isWrong(out)) { setWrong(wrongSays(t, out)); return } toast({ type: 'success', title: fill(what === 'carry' ? t.saidSent : t.saidDone, { n: out.slip.number }) }); onDone(out.slip) }
-  // Only an owner puts the stock right. Anybody else who counted hands it in.
-  const asks = what === 'count' && !stock.owner
+  // Whoever may not put the stock right hands in what they counted.
+  const asks = what === 'count' && !stock.rights
   const hand = () => { const out = handIn(box, { ...draft, lines: current }, had?.id); if (isWrong(out)) { setWrong(wrongSays(t, out)); return } toast({ type: 'success', title: fill(t.saidHanded, { n: out.slip.number }) }); onDone(out.slip) }
   const changed = what === 'count' ? offIn({ lines: current.filter(one => Number.isFinite(one.n)) }).length : 0
   const says = what === 'count' ? (changed ? many(changed, asks ? t.handsIn : t.putsRight) : told ? fill(t.putsNone, { n: formatNumber(lines.length) }) : undefined) : pieces ? fill(what === 'carry' ? t.carries : t.takesOut, { n: formatNumber(pieces) }) : undefined

@@ -15,6 +15,17 @@
   .ws-outkeys form div > small { display: block; margin-block-start: 4px; font-size: var(--sys-text-sm); color: var(--sys-ink-muted); } .ws-outkeys form div > small:empty { display: none; } .ws-outkeys form :is(small, p)[role='alert'] { color: var(--sys-crit-ink, var(--sys-crit)); } .ws-outkeys form p { margin: 0; }
   .ws-outkeys nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; } .ws-outkeys nav small { flex-basis: 100%; color: var(--sys-ink-muted); }
   .ws-outkeys-hook { display: grid; gap: 4px; } .ws-outkeys-hook small { font-size: var(--sys-text-sm); color: var(--sys-ink-muted); } .ws-outkeys-hook span { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border: var(--hair); border-radius: var(--sys-radius-field); background: var(--sys-surface-sunken); } .ws-outkeys-hook code { flex: 1; font-size: var(--sys-text-sm); overflow-wrap: anywhere; }
+  .ws-outkeys-extra { display: grid; gap: 14px; padding: 6px 0 22px 54px; }
+  .ws-outkeys-jobs { display: grid; gap: 8px; padding-block-start: 6px; border-block-start: var(--hair); }
+  .ws-outkeys-jobs > b { font-size: var(--sys-text-sm); font-weight: var(--sys-weight-display); }
+  .ws-outkeys-jobs > ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .ws-outkeys-jobs > ul > li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; padding: 6px 0; border-block-end: var(--hair); font-size: var(--sys-text-sm); }
+  .ws-outkeys-jobs > ul > li > span { min-inline-size: 0; }
+  .ws-outkeys-jobs > ul > li small { display: block; font-size: var(--sys-text-xs); color: var(--sys-ink-muted); }
+  .ws-outkeys-jobs > ul > li[data-job-bad] small { color: var(--sys-crit-ink, var(--sys-crit)); }
+  .ws-outkeys-jobs > p { margin: 0; font-size: var(--sys-text-sm); color: var(--sys-ink-muted); text-wrap: pretty; }
+  .ws-outkeys-jobs > a { justify-self: start; font-size: var(--sys-text-sm); color: var(--sys-action-ink); font-weight: var(--sys-weight-display); text-decoration: none; }
+  .ws-outkeys-jobs > a:hover { text-decoration: underline; }
 }
-@media (max-width: 760px) { @layer app { .ws-outkeys form { grid-template-columns: minmax(0, 1fr); padding-inline-start: 0; } .ws-outkeys :is(nav button, form a) { min-block-size: 44px; } } }
+@media (max-width: 760px) { @layer app { .ws-outkeys form, .ws-outkeys-extra { grid-template-columns: minmax(0, 1fr); padding-inline-start: 0; } .ws-outkeys :is(nav button, form a, .ws-outkeys-jobs > a) { min-block-size: 44px; display: inline-flex; align-items: center; } } }
 @media (prefers-reduced-motion: reduce) { .ws-outkeys > ul > li > button > svg:last-child { transition: none !important; } }

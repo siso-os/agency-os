@@ -17,6 +17,7 @@ export const ordersModule = (lang: Lang, t: (en: string, vi: string) => string):
   cards: SOLD,
   page: late(() => import('./orders.tsx')),
   bleed: true,
+  farTexts: true,
   deep: (path) => (path[0] === 'bills' || path[0] === 'quotes' ? 0 : path.length),
   asks: askIn(lang, 'orders'),
 })

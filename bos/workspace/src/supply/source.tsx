@@ -18,6 +18,7 @@ import { Originals } from './files.tsx'
 import { ReviewList } from './review-list.tsx'
 import { Amount } from './parts.tsx'
 import { dayOf, fill, momentOf, useT, type T } from './say.ts'
+import { SheetEmailNotice } from './sheet-email.tsx'
 import type { ToCodes } from './sources.tsx'
 import { STATE_TONE, stateOf, stateWords, wayWords, whyWrong, wrongSince, type Source } from './state.ts'
 import type { May } from './use.ts'
@@ -38,7 +39,7 @@ function One({ one, now, may, work }: { work: Work; one: Supply; now: number; ma
       {may.money && <Originals one={one} write={may.write} />}
       {!one.off && <ReviewList one={one} work={work} />}
       {one.held && !one.off ? <HeldList key={one.held.id} one={one} now={now} write={may.write} money={may.money} /> : null}
-      {state === 'wrong' ? <p data-tone={STATE_TONE[state]}><b>{fill(t.wrongTitle, { d: dayOf(bad ?? now) })}.</b> {whyWrong(t, one.reads.at(-1)?.wrong)}{one.read ? ` ${t.wrongKeeps}` : ''}</p> : state === 'old' ? <p data-tone="warn">{fill(t.oldSince, { d: dayOf(one.read! + one.days! * 86_400_000) })}</p> : state === 'read' ? <p role="status">{t.askedFor}</p> : null}
+      {state === 'wrong' ? <><p data-tone={STATE_TONE[state]}><b>{fill(t.wrongTitle, { d: dayOf(bad ?? now) })}.</b> {whyWrong(t, one.reads.at(-1)?.wrong)}{one.read ? ` ${t.wrongKeeps}` : ''}</p>{one.reads.at(-1)?.wrong === 'sheet_auth' && may.write ? <SheetEmailNotice compact /> : null}</> : state === 'old' ? <p data-tone="warn">{fill(t.oldSince, { d: dayOf(one.read! + one.days! * 86_400_000) })}</p> : state === 'read' ? <p role="status">{t.askedFor}</p> : null}
       {may.write ? <Fold title={t.howUsed} says={[one.prices ? t.catalogue : t.real, holds(t, one.days)].join(' · ')}><Alone one={one} /><p>{t.kindList}</p><Chips label={t.kindList} value={one.prices ? 'prices' : 'real'} onValueChange={(to) => { if (to) box.patch('supply', one.id, { prices: to === 'prices' || undefined }) }} options={[{ value: 'real', label: t.real }, { value: 'prices', label: t.catalogue }]} /><p>{t.oldAfter}</p><Chips label={t.oldAfter} value={String(one.days ?? 0)} onValueChange={(to) => { if (to) box.patch('supply', one.id, { days: Number(to) || undefined }) }} options={[...[...new Set([...DAYS, ...(one.days ? [one.days] : [])])].sort((a, z) => a - z).map((n) => ({ value: String(n), label: n === 1 ? t.days1 : fill(t.daysN, { n }) })), { value: '0', label: t.ever }]} /></Fold> : null}
       <ConfirmDialog open={asks} onOpenChange={setAsks} variant="danger" title={fill(t.takeAsk, { name: one.name })} description={t.takeWhy} cancelLabel={t.cancel} confirmLabel={t.takeAway} onConfirm={() => { setAsks(false); box.drop('supply', one.id); says(t.taken) }} />
     </section>

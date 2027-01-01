@@ -71,7 +71,8 @@ const SAYS = { en: { old: 'from before', orders: 'owed now on orders' }, vi: { o
 describe('an old debt', () => {
   it.each(Object.entries(WHO))('%s: every place that adds it up comes to the same sum', (id, { sums, way = 0 }) => {
     const box = boxOf(), known = knownOf(box).get(id), whoOwes = debtors(box, TODAY).filter((one) => one.to === id), portal = customerPortalView(box, id, NOW)!.debt
-    expect(new Map([...(known?.stands ?? [])].map(([currency, one]) => [currency, [one.now, one.old]]))).toEqual(new Map(sums.map(([currency, now, part]) => [currency, [now, part]])))
+    // standsOf excludes in-transit money (unreconciled COD and awaited transfers) so every customer-debt surface agrees.
+    expect(new Map([...(known?.stands ?? [])].map(([currency, one]) => [currency, [one.now, one.old]]))).toEqual(new Map(sums.map(([currency, now, part]) => [currency, [now - way, part - way]])))
     // "Who owes" and their own page take off what is on its way and say it beside the sum.
     expect(new Map(whoOwes.map((one) => [one.currency, one.owes + one.coming]))).toEqual(new Map(sums.map(([currency, now]) => [currency, now])))
     expect([portal.total + portal.coming, portal.coming]).toEqual([sums[0]?.[1] ?? 0, way])

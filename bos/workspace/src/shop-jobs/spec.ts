@@ -68,6 +68,10 @@ export interface ShopAlertState {
 
 export interface ShopJobRunState {
   at: number
+  /** Last time this job finished without error (`status !== 'error'`). Never overwritten on failure. */
+  lastWorkAt?: number
+  /** Timestamp of the latest error, cleared once a subsequent run finishes cleanly. */
+  lastErrorAt?: number
   day: string
   status: 'ok' | 'quiet' | 'no_key' | 'over_budget' | 'error'
   note?: string
@@ -139,7 +143,7 @@ export const DEFAULT_SHOP_JOBS: readonly ShopJobSpec[] = [
       vi: 'Mỗi phó quản lý một thẻ; im lặng cho đến khi có thay đổi mới hoặc tăng thêm.',
     },
     enabled: true,
-    mode: 'propose',
+    mode: 'look',
     useAi: false,
     forbidOutsideAi: false,
     thresholds: { priceJumpPct: 10 },
@@ -223,8 +227,8 @@ export const DEFAULT_SHOP_JOBS: readonly ShopJobSpec[] = [
       vi: 'Tối đa một bản nháp mỗi ngày; im lặng khi mọi hàng còn kho đã có bài.',
     },
     enabled: true,
-    mode: 'propose',
-    useAi: true,
+    mode: 'look',
+    useAi: false,
     forbidOutsideAi: false,
     thresholds: { dailyDraftCap: 1 },
   },

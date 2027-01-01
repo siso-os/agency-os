@@ -5,15 +5,16 @@ import { rowName } from '../base/links.ts'
 import { MOST_PARTS, knowsSuppliers, ourName, partMatches, workFor, type Doubt, type LeftWhy, type PartAsk, type Their } from '../supply/door.ts'
 import { addressOf, rowBy, Wrong } from './names.ts'
 
-const LISTED = 40
+const LISTED = 40, MAX_LISTED = 100
 export const WHATS = ['colour', 'size', 'kind', 'model', 'brand'] as const
-interface Given { part?: { code: string; product: string; seller?: string; why: string; what?: string[] }[]; seller?: string }
+interface Given { part?: { code: string; product: string; seller?: string; why: string; what?: string[] }[]; seller?: string; page?: number; page_size?: number }
 const LEFT: Record<LeftWhy, string> = { unmatched: 'is not matched to anything', other: 'is on something else now', several: 'is a code of more than one supplier: say seller', sure: 'is proven by its barcode or the maker’s code, so only a person parts it', twice: 'was named twice' }
 
 function reason(doubt: Doubt): string {
   if (doubt.of === 'gone') return 'our product is gone'
   if (doubt.of === 'double') return `this supplier’s code ${doubt.codes.join(', ')} is the same product`
   if (doubt.of === 'price') return 'their price has moved a lot since it was matched'
+  if (doubt.of === 'waiting') return 'waiting for approval from the old system'
   return doubt.points.slice(0, 3).map((point) => `${point.fact ?? point.of}: ${point.theirs.join(', ') || 'not said'} there, ${point.ours.join(', ') || 'not said'} here`).join('; ')
 }
 const line = (box: Box, one: Their) => `${one.code} of ${one.who} (row/${one.seller}), “${one.line.name}”, is on ${one.gone ? 'a product that is gone' : `${ourName(box, one.held!.row)} (row/${one.held!.row})`}: ${(one.doubts ?? []).map(reason).join('; ')}`
@@ -22,8 +23,15 @@ export function matchesFor(box: Box, given: Given): string {
   if (!knowsSuppliers(box)) throw new Wrong('Who supplies what is not for you.')
   const seller = given.seller ? rowBy(box, given.seller).id : undefined
   if (!given.part?.length) {
-    const all = workFor(box, Date.now()).theirs.filter((one) => !!one.doubts && (!seller || one.seller === seller))
-    return all.length ? `${all.length === 1 ? 'One match looks' : `${all.length} matches look`} wrong${all.length > LISTED ? `, the first ${LISTED}` : ''}. Part only what you are sure is another product.\n${all.slice(0, LISTED).map((one) => line(box, one)).join('\n')}` : 'No match looks wrong.'
+    const all = workFor(box, Date.now()).theirs.filter((one) => !!one.doubts && (!seller || one.seller === seller)).sort((a, z) => a.who.localeCompare(z.who) || a.code.localeCompare(z.code))
+    if (!all.length) return 'No match looks wrong.'
+    const pageSize = Math.min(MAX_LISTED, Math.max(1, Number.isFinite(given.page_size) ? Math.floor(given.page_size!) : LISTED))
+    const pages = Math.ceil(all.length / pageSize)
+    const page = Math.max(1, Number.isFinite(given.page) ? Math.floor(given.page!) : 1)
+    const shown = all.slice((page - 1) * pageSize, page * pageSize)
+    const head = `${all.length === 1 ? 'One match looks' : `${all.length} matches look`} wrong`
+    const where = pages > 1 || page > 1 ? ` (page ${page} of ${pages}, ${shown.length} shown${page < pages ? `; pass page ${page + 1}` : ''})` : ''
+    return `${head}${where}. Part only what you are sure is another product.${shown.length ? `\n${shown.map((one) => line(box, one)).join('\n')}` : ''}`
   }
   if (given.part.length > MOST_PARTS) throw new Wrong(`part: ${MOST_PARTS} at most in one go.`)
   const missing: string[] = [], asks = given.part.flatMap((one, n): PartAsk[] => {

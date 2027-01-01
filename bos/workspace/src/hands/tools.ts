@@ -1,5 +1,6 @@
 import { anyOf, throughAll, throughFound, TooMuch, worked, type Bites } from '../base/bites.ts'
 import { lookupSku } from '../goods/lookup.ts'
+import { totalsSummary } from './totals.ts'
 import { hiddenFigure, POSITION } from '../agents/figures.ts'
 // origin: siso build. Everything an agent can do in here, as one short list that reads the same over MCP, from a job and in a test.
 // A tool changes things the way a page does (`box.put`, `box.patch`), but in a trial: hands/deeds.ts looks at what it came to, and
@@ -24,6 +25,7 @@ import { giveJob, line, titleOf, validDecision } from '../agents/jobs.ts'
 import { paced } from '../agents/purse.ts'
 import { needOf, type Proof } from '../agents/proof.ts'
 import { heldUntil, HOLDS, isHeld, mayGoOn, newTurn } from '../agents/hold.ts'
+import { isOpenForAsk } from '../masks/outbound.ts'
 import { checkQuestions } from '../checks/questions.ts'
 import { isOn } from '../own/block.ts'
 import { answerStep, finish, fallsOn, open as openSteps, roundAt, roundsNow } from '../checks/rounds.ts'
@@ -45,7 +47,7 @@ import { owed } from '../inbox/owe.ts'
 import { answer, blanksOf, fillBlanks, freeUntil, give, goesOut, isFree, meant, note, turnsOf } from '../inbox/threads.ts'
 import { peopleTables, whoHas } from '../customers/who.ts'
 import { shown as phoneOf } from '../base/phones.ts'
-import { above, answers, awayNow, isOwner, lineOf, under as peopleUnder, type What } from '../base/line.ts'
+import { above, answers, awayNow, isOwner, lineOf, namesAlone, under as peopleUnder, type What } from '../base/line.ts'
 import { example, isWhole, would } from '../rules/run.ts'
 import { alarmSays, cardSays, digestSays, drawnBy, goalSays, NARROWS, questionOf, type Told } from '../numbers/say.ts'
 import { answerTo, refuseAsk } from '../numbers/facts.ts'
@@ -57,6 +59,7 @@ import { dropScreen } from '../screens/make.ts'
 import { reason } from '../calls/say.ts'
 import { todayFor } from '../calls/who.ts'
 import { debtsNow, owesOf } from './owed.ts'
+import { agreed } from '../money/index.ts'
 import { again, againWords, refuseAgain } from './repeats.ts'
 import { maySee, screensOf } from '../screens/who.ts'
 import { screen, screenNow, screenWords } from './screen.ts'
@@ -77,6 +80,10 @@ import { bankFor, bankToday } from './bank.ts'
 import { marketFor } from './market.ts'
 import { othersFor } from './others.ts'
 import { matchesFor, WHATS } from './matches.ts'
+import { applyMixedProductEdit, deputyGoodsLink, isDeputyAssistant, setAsideEntry, stopReasonVi, type SetAsideItem } from './deputy-ops.ts'
+import { thingsOf, type Thing } from '../goods/door.ts'
+import { hasIt, hasVariantMismatch, ourName, pairId, planMake, provenBy, runMake, sayOf, standsAt, workOf, type Their } from '../supply/door.ts'
+import { codeOf } from '../buying/api.ts'
 import { stopSays, wrongStep } from '../order-rules/say.ts'
 import { ordersToday, putOrder, wholeOrder } from './orders.ts'
 import { slipFor, wholeSlip } from './slips.ts'
@@ -269,6 +276,7 @@ function openIt(box: Box, given: Given): string {
   if (/^#?\/?debts$/i.test(what)) return debtsNow(box)
   if (/^#?\/?making$/i.test(what)) return makingNow(box)
   const [of, id] = at(what), gone = () => new Wrong(`There is no ${what}. It may have been taken away.`), remarks = (on: string) => box.all('remark').filter((one) => one.on.id === on && !one.done).sort((a, z) => a.at - z.at).map((one) => `- ${name('person', one.by)}, ${stamp(one.at)}: ${said(box, one.words)}${one.quote ? ` (on “${brief(one.quote, 60)}”)` : ''}`).join('\n')
+  if (box.app?.id === 'ask' && !isOpenForAsk(of)) throw new Wrong('This record type is closed to the assistant.')
   switch (of) {
     case 'duty': { const told = openDuty(box, id); if (!told) throw gone(); return told }
     case 'offer': case 'visit': case 'site': { const told = openOutside(box, of, id); if (!told) throw gone(); return told }
@@ -283,7 +291,7 @@ function openIt(box: Box, given: Given): string {
     case 'panel': { const one = box.one('panel', id); if (!one) throw gone(); return `# ${one.name}\n${box.all('card').filter((card) => card.panel === id).sort((a, z) => a.order - z.order).map((card) => `${called(box, 'card', card.id)} (card/${card.id})`).join('\n')}` }
     case 'digest': { const one = box.one('digest', id); if (!one) throw gone(); return digestSays(box, one) }
     case 'alarm': { const one = box.one('alarm', id); if (!one) throw gone(); return alarmSays(box, one) }
-    case 'thread': { const one = box.one('thread', id); if (!one) throw gone(); const free = freeUntil(one), some = turnsOf(box.all('turn'), id).slice(-Math.min(100, num(given.most) || 40)); return [`# ${theirName(one.who.name)}`, `By ${{ whatsapp: 'WhatsApp', email: 'email', web: 'the chat on our website', pretend: 'the drawn phone' }[one.wire]}${one.who.phone ? `, ${phoneOf(one.who.phone)}` : ''}. ${{ open: 'Waits for us', waiting: 'We wait for them', later: 'Put off', done: 'Done' }[one.state]}${one.since ? ` since ${stamp(one.since)}` : ''}. ${one.whose ? `${name('person', one.whose)} (person/${one.whose}) answers` : 'Nobody has taken it'}.`, one.row ? `They are row/${one.row} ${name('row', one.row)}` : '', one.stop ? 'They asked us not to write to them first.' : free === Infinity ? '' : free > Date.now() ? `Until ${stamp(free)} we may answer in our own words; after that only with a ready message.` : `We may not write in our own words now. ${readySaid(box)}`, '', ...some.map((turn) => `${stamp(turn.at)} ${turn.way === 'in' ? theirName(one.who.name) : name('person', turn.by)}${turn.way === 'note' ? ' (a note between us)' : ''}${turn.state === 'failed' ? ' (did not go out)' : ''}: ${[turn.way === 'in' ? theirs(said(box, turn.words)) : said(box, turn.words), ...(turn.files ?? []).map((file) => `[file/${file} ${box.one('file', file)?.name ?? ''}]`), turn.place ? `[a place: ${turn.place.name ?? `${turn.place.lat}, ${turn.place.lng}`}]` : ''].filter(Boolean).join(' ')}`), ...helpFor(box, some)].filter((line, n, lines) => line || lines[n - 1]).join('\n') }
+    case 'thread': { const one = box.one('thread', id); if (!one) throw gone(); const free = freeUntil(one), some = turnsOf(box.all('turn'), id).slice(-Math.min(100, num(given.most) || 40)); return [`# ${theirName(one.who.name)}`, `By ${{ whatsapp: 'WhatsApp', messenger: 'Messenger', instagram: 'Instagram', email: 'email', web: 'the chat on our website', pretend: 'the drawn phone' }[one.wire]}${one.who.phone ? `, ${phoneOf(one.who.phone)}` : ''}. ${{ open: 'Waits for us', waiting: 'We wait for them', later: 'Put off', done: 'Done' }[one.state]}${one.since ? ` since ${stamp(one.since)}` : ''}. ${one.whose ? `${name('person', one.whose)} (person/${one.whose}) answers` : 'Nobody has taken it'}.`, one.row ? `They are row/${one.row} ${name('row', one.row)}` : '', one.stop ? 'They asked us not to write to them first.' : free === Infinity ? '' : free > Date.now() ? `Until ${stamp(free)} we may answer in our own words; after that only with a ready message.` : `We may not write in our own words now. ${readySaid(box)}`, '', ...some.map((turn) => `${stamp(turn.at)} ${turn.way === 'in' ? theirName(one.who.name) : name('person', turn.by)}${turn.way === 'note' ? ' (a note between us)' : ''}${turn.state === 'failed' ? ' (did not go out)' : ''}: ${[turn.way === 'in' ? theirs(said(box, turn.words)) : said(box, turn.words), ...(turn.files ?? []).map((file) => `[file/${file} ${box.one('file', file)?.name ?? ''}]`), turn.place ? `[a place: ${turn.place.name ?? `${turn.place.lat}, ${turn.place.lng}`}]` : ''].filter(Boolean).join(' ')}`), ...helpFor(box, some)].filter((line, n, lines) => line || lines[n - 1]).join('\n') }
     case 'job': { const job = box.one('job', id); if (!job) throw gone(); return marked([`# ${job.title}`, `job/${id}, ${job.state}, for ${name('person', job.agent)}, from ${name('person', job.by)}, ${stamp(job.at)}`, job.on ? `About ${job.on.of === 'doc' ? 'page' : job.on.of}/${job.on.id} ${name(job.on.of, job.on.id)}` : '', job.most ? `May cost up to ${major(job.most, box.one('house', 'house')!.currency)}, ${major(job.cost, box.one('house', 'house')!.currency)} of it is gone` : '', job.state === 'done' || job.state === 'stopped' ? '' : `Done when ${DONE_WHEN[needOf(job)]}`, stepsWords(job), '', ...job.lines.map((one) => `${name('person', one.by)}, ${stamp(one.at)}: ${one.words}`), job.ask ? `Waits for a yes: ${job.ask.words}` : ''].filter((line, n, lines) => line || lines[n - 1]).join('\n'), job.outside) }
     case 'bill': {
       const bill = box.one('bill', id)
@@ -537,6 +545,7 @@ function putBill(box: Box, given: Given): string {
   const goes = bill.way === 'in' && !bill.heap && bill.state !== 'draft' && bill.state !== 'void' && (!was || was.state === 'draft')
   if (goes && !house.payto) throw new Wrong('The invoice would not say where to pay: nobody has written down the account of this business yet. Leave it a draft, and tell a person.')
   if (was?.state === 'paid' && bill.state !== 'paid') throw new Wrong('It was paid. Only a person takes that back, with a reason.')
+  if (bill.way === 'out' && state === 'paid' && namesAlone(box) && !agreed(box, bill)) throw new Wrong('A person has to say yes to paying it first. Leave it sent: it waits for them.')
   if (given.every) refuseAgain(box, bill, text(given.every))
   box.put('bill', goes ? { ...named(box, bill), ...(oursOf(house) ? { ours: oursOf(house) } : {}) } : bill)
   return `${was ? 'Changed' : 'Made'} bill/${bill.id} ${billWords(bill)}${text(given.every) ? again(box, bill.id, text(given.every), text(given.why)) : againWords(box, bill)}`
@@ -756,6 +765,7 @@ function layAll(box: Box, given: Given): string {
 export const TOOLS: Tool[] = [
   { name: 'look', about: 'Start here. The business on one page: who you are and what you may do, what waits for you, people, tables with their fields, rooms, pages, today.', takes: takes({}), run: look },
   { name: 'sku', about: 'Find products by exact or partial SKU, code or barcode. Stock, price, status and variants. Ask which if ambiguous.', takes: takes({ code: words() }, ['code']), run: (box, given) => JSON.stringify(lookupSku(box, given.code)) },
+  { name: 'totals', about: 'Aggregated sales, period comparisons, top sellers/products/brands, debts, top debtors and reorder needs in one call. Returns refs (person/..., row/..., bill/...) without names.', takes: takes({ period: { type: 'string', enum: ['today', 'yesterday', 'week', 'last_week', 'month', 'last_month', 'all'] }, from: words('YYYY-MM-DD'), until: words('YYYY-MM-DD'), compare: { type: 'string', enum: ['none', 'prev', 'last_month'] }, by: { type: 'string', enum: ['none', 'day', 'seller', 'product', 'brand'] }, about: { type: 'string', enum: ['sales', 'debts', 'top_debtors', 'reorder', 'all'] }, most: figure('1..20, else 8.') }), run: totalsSummary },
   { name: 'find', about: 'Search everything: rows, pages, people, messages, events, bills, customers. Gives addresses to open.', takes: takes({ words: words('Every word has to be in it.'), most: figure('Else 20.') }, ['words']), run: find },
   { name: 'whose_yes', about: 'Who has to agree: the boss, their cover or an owner.', takes: takes({ who: words('Whose. You, when left out.'), about: { type: 'string', enum: ['days off', 'week', 'bill', 'work'] }, amount: figure() }, ['about']), run: whose },
   { name: 'open', about: 'Read one thing by address (row/…, page/…, make/…), a day (2026-12-24), calls, debts, till, making or checks (today’s checklist questions).', takes: takes({ what: words(), days: figure('Days on.'), before: words('Room: before time.'), most: figure('Room: messages, else 40.'), versions: yes('Page history.'), as_of: AS_OF }, ['what']), run: (box, given) => openIt(box, given) + (given.versions === true ? '' : wentOut(box, given.what)) },
@@ -784,7 +794,7 @@ export const TOOLS: Tool[] = [
   { name: 'bank', about: 'Bank. Alone: lines nobody booked, with guesses. Bring in a statement, or say what lines are: a person says yes.', writes: true, takes: takes({ statement: words(), account: words(), book: many('', takes({ line: words('entry/…'), guess: figure('Which one.'), to: many('bill/… order/…'), rest: { type: 'string', enum: ['part', 'fee', 'more', 'heap'] }, heap: words('Rent.') }, ['line'])), ...WHY }), run: bankFor },
   { name: 'market', about: 'Posts, and words of products, for a yes. Alone: what to push, what lacks words, what adverts need.', writes: true, takes: takes({ post: words(), product: words(), on: words(), when: words(), words: { type: 'object', description: '{"row/…": {"words": "…", "Size": "20 cm"}}' }, ...WHY }), run: marketFor },
   { name: 'others', about: 'What another shop asks for a product of ours.', writes: true, takes: takes({ product: words(), url: words(), name: words('In full: size, colour.'), code: words(), price: figure('Left out: they have none.'), currency: words(), ...WHY }, ['product', 'url', 'name']), run: othersFor },
-  { name: 'matches', block: 'supply', about: 'Suppliers’ codes that seem to be on the wrong product. Alone it lists them with why. Parting waits for a yes.', writes: true, takes: takes({ part: many('At most 50.', takes({ code: words('Theirs.'), product: words('The one it is on now: row/… or its code.'), seller: words(), why: words('What is different.'), what: many('', { type: 'string', enum: [...WHATS] }) }, ['code', 'product', 'why'])), seller: words('Only of this one.'), ...WHY }), run: matchesFor },
+  { name: 'matches', block: 'supply', about: 'Suppliers’ codes that seem to be on the wrong product. Alone it lists them with why, paged by supplier. Parting waits for a yes.', writes: true, takes: takes({ part: many('At most 50.', takes({ code: words('Theirs.'), product: words('The one it is on now: row/… or its code.'), seller: words(), why: words('What is different.'), what: many('', { type: 'string', enum: [...WHATS] }) }, ['code', 'product', 'why'])), seller: words('Only of this one.'), page: figure('Page number from 1 (default 1).'), page_size: figure('Rows per page, 1 to 100 (default 40).'), ...WHY }), run: matchesFor },
   { name: 'automate', about: 'When something happens, act automatically. In words, {Name} is the row, {Due} its field.', writes: true, takes: takes({ name: words(), when: takes({ is: { type: 'string', enum: [...EVERY], description: 'added, becomes, day, round, said, writes (only: first/closed), off, late, joins.' }, table: words(), field: words(), value: {}, days: figure(), every: { type: 'string', enum: ['day', 'week', 'month'] }, weekdays: many('1=Mon.', { type: 'number' }), date: figure(), time: words('09:00'), room: words(), words: words('Comma list.'), only: { type: 'string', enum: ['first', 'closed'] } }, ['is']), only_if: AS_ROWS, then: many('Actions.', takes({ do: { type: 'string', enum: ['tell', 'say', 'set', 'add', 'job', 'list', 'page', 'write', 'give'], description: 'tell, say, set, add, job, list, page, write ({Who},{When},{House}), give.' }, who: many('Names, person field, *owners, *about.'), words: words(), room: words(), field: words(), value: {}, table: words(), agent: words(), list: words() }, ['do'])), rule: words('Edit one.'), on: yes('false: off.'), ...WHY }), run: putRule },
   { name: 'give_job', about: 'Hand work to another agent. Its answer comes back in the job.', writes: true, takes: takes({ to: words('Which agent.'), words: words('What should be done, and how you will know it is good.'), about: words('A row, page or room it is about.'), ...WHY }, ['to', 'words']), run: giveIt },
   { name: 'report', about: 'How a job of yours goes: the steps, where you are, what you found, a question, or that it is finished. Whoever gave it watches this.', writes: true, takes: takes({ job: words('job/…'), take: yes('Begin it, so nobody else does.'), turn: words('What taking it gave you.'), steps: many('What you will do, in a few short lines.'), at: figure('The step you are at now, from 1.'), words: words('What you did or found. When finished: the result itself.'), made: many('Addresses of what you made.'), ask: words('A question only they can answer. The job waits.'), finished: yes('It is done.'), decision: takes({
@@ -799,4 +809,103 @@ export const TOOLS: Tool[] = [
   { name: 'account', block: 'accounts', about: 'How many unread messages one of our accounts has, for a job of yours. The first time it asks the keeper of that account; send the same again for the answer.', writes: true, takes: takes({ job: words('job/…'), turn: words('What taking it gave you.'), account: words('Its address.') }, ['job', 'account']), run: () => { throw new Wrong('Unavailable') } },
   { name: 'rota', about: 'Who works when. Alone it reads a week, what is missing and who could. Changes are drafts until tell, which waits for a person.', writes: true, takes: takes({ week: words('A day in it.'), put: many('', takes({ shift: words('duty/…'), who: words('nobody: open.'), day: words(), from: words('18:00'), until: words(), as: words('The job.'), note: words(), out: yes('Take it out.') })), need: words('Fri 18:00 to 23:00: 2 bar, 1 kitchen'), fill: yes('Put in who fits best.'), tell: yes('Tell everybody.'), ...WHY }), run: rota },
   { name: 'remove', about: 'Take things away by address. Rows, pages, checklists and files go to the bin.', writes: true, takes: takes({ what: many('Addresses.'), ...WHY }, ['what']), run: remove },
+  { name: 'deputy_product_edit', about: 'Deputy assistant only: edit product name, group (with matching category), barcode (unique), or content fields. Mixed edits apply open fields and name closed ones. Never changes SKU, brand code, model, brand, unit, price, or cost.', writes: true, takes: takes({ sku: words('Product id or SKU.'), fields: loose('Fields to edit, e.g. name, group, category, barcode, description.'), ...WHY }, ['sku', 'fields']), run: deputyProductEditTool },
+  { name: 'deputy_supply', block: 'supply', about: 'Deputy assistant only: create products or match/approve/refuse supplier codes directly without sending a card. Duplicate or unfit lines are set aside alone with why and a link for the deputy. Never sets selling price.', writes: true, takes: takes({ do: { type: 'string', enum: ['create', 'match', 'approve', 'refuse'] }, seller: words('Supplier row id.'), code: words('Supplier code.'), sku: words('Product id or SKU.'), reason: words('Reason (required for refuse).'), items: many('Batch items for create or approve.', loose('{"seller":"...","code":"...","sku":"..."}')), ...WHY }, ['do']), run: deputySupplyTool },
 ]
+
+function deputyProductEditTool(box: Box, given: Given): string {
+  const lang = box.one('house', 'house')?.lang ?? 'en'
+  const activeJob = box.all('job').find((j) => j.agent === box.me && j.state === 'running')
+  if (!isDeputyAssistant(box, box.me, activeJob)) throw new Wrong(lang === 'vi' ? 'Chỉ trợ lý của phó giám đốc mới dùng được công cụ này.' : 'Only the deputy assistant may use this tool.')
+  const me = box.one('person', box.me)!
+  const key = text(given.sku).replace(/^row\//, '')
+  const all = thingsOf(box), upper = key.toUpperCase()
+  const thing = all.find((one) => one.id === key || one.code.toUpperCase() === upper || one.codes.some((c) => c.toUpperCase() === upper))
+  if (!thing) throw new Wrong(lang === 'vi' ? 'Không tìm thấy sản phẩm.' : 'Product not found.')
+  const rawFields = given.fields && typeof given.fields === 'object' && !Array.isArray(given.fields) ? given.fields as Record<string, unknown> : {}
+  const result = applyMixedProductEdit({ box, me, thing, fields: rawFields, limits: limitsOf(box, me), isDeputy: true, now: Date.now(), lang })
+  if (!result.changed) throw new Wrong(result.closed.map((c) => `${c.field}: ${c.why}`).join(' ') || (lang === 'vi' ? 'Không có trường sửa được.' : 'No editable fields.'))
+  box.put('row', result.nowRow)
+  return JSON.stringify({ ok: true, sku: thing.code || thing.id, updated: result.updated, closed: result.closed, conflicts: result.conflicts })
+}
+
+function deputySupplyTool(box: Box, given: Given): string {
+  const lang = box.one('house', 'house')?.lang ?? 'en'
+  const activeJob = box.all('job').find((j) => j.agent === box.me && j.state === 'running')
+  if (!isDeputyAssistant(box, box.me, activeJob)) throw new Wrong(lang === 'vi' ? 'Chỉ trợ lý của phó giám đốc mới dùng được công cụ này.' : 'Only the deputy assistant may use this tool.')
+  const now = Date.now(), action = text(given.do), work = workOf(box, now)
+  const theirIdx = new Map<string, Their>(); for (const one of work.theirs) theirIdx.set(`${one.seller}\0${one.code.trim().toUpperCase()}`, one)
+  const findTheirFast = (seller: string, code: string) => theirIdx.get(`${seller.trim().replace(/^row\//, '')}\0${code.trim().toUpperCase()}`)
+  const allThings = thingsOf(box), byId = new Map(allThings.map((one) => [one.id, one])), byCode = new Map<string, Thing>()
+  for (const one of allThings) { if (one.code && !byCode.has(one.code.toUpperCase())) byCode.set(one.code.toUpperCase(), one); for (const c of one.codes) if (c && !byCode.has(c.toUpperCase())) byCode.set(c.toUpperCase(), one) }
+  const findThingFast = (raw: string) => { const k = raw.trim().replace(/^row\//, ''); return k ? (byId.get(k) ?? byCode.get(k.toUpperCase())) : undefined }
+
+  if (action === 'match' || action === 'refuse') {
+    const their = findTheirFast(text(given.seller), text(given.code)), thing = findThingFast(text(given.sku))
+    if (!their) throw new Wrong(lang === 'vi' ? 'Không tìm thấy dòng nhà cung cấp.' : 'Supplier line not found.')
+    if (!thing) throw new Wrong(lang === 'vi' ? 'Không tìm thấy sản phẩm.' : 'Product not found.')
+    if (action === 'refuse') {
+      const why = text(given.reason)
+      if (why.length < 5 || why.length > 300) throw new Wrong(lang === 'vi' ? 'Cần lý do từ 5 đến 300 ký tự.' : 'Give a reason of 5 to 300 characters.')
+      sayOf(box, { seller: their.seller, code: their.code }, { to: 'refused', row: thing.id, note: why })
+      return JSON.stringify({ ok: true, seller: their.seller, code: their.code, sku: thing.code || thing.id, href: deputyGoodsLink(thing.id) })
+    }
+    const existingOther = box.all('pair').find((p) => p.seller === their.seller && p.code !== their.code && standsAt(p).held?.row === thing.id)
+    if (existingOther) throw new Wrong(lang === 'vi' ? `Mã khác (${existingOther.code}) của NCC này đã khớp với ${thing.code || thing.id}. Mở ${deputyGoodsLink(thing.id)}.` : `Another code (${existingOther.code}) already matches ${thing.code || thing.id}. Open ${deputyGoodsLink(thing.id)}.`)
+    sayOf(box, { seller: their.seller, code: their.code }, { to: 'held', row: thing.id, how: 'hand', ...(text(given.reason) ? { note: text(given.reason).slice(0, 300) } : {}) })
+    return JSON.stringify({ ok: true, seller: their.seller, code: their.code, sku: thing.code || thing.id, href: deputyGoodsLink(thing.id) })
+  }
+
+  const rawItems = Array.isArray(given.items) ? given.items as Record<string, unknown>[] : (text(given.seller) && text(given.code) ? [{ seller: given.seller, code: given.code, sku: given.sku }] : [])
+  if (!rawItems.length) throw new Wrong(lang === 'vi' ? 'Cần ít nhất một dòng nhà cung cấp.' : 'Give at least one supplier line.')
+  const cap = box.one('house', 'house')?.ownAi?.productCap ?? 50
+  if (rawItems.length > cap) throw new Wrong(lang === 'vi' ? `Tối đa ${cap} mục mỗi lần.` : `At most ${cap} items per call.`)
+  const setAside: SetAsideItem[] = []
+
+  if (action === 'approve') {
+    const approved: { seller: string; code: string; sku: string }[] = []
+    for (const item of rawItems) {
+      const seller = text(item.seller).replace(/^row\//, ''), code = text(item.code), their = findTheirFast(seller, code)
+      if (!their) { setAside.push(setAsideEntry(seller, code, 'not_found', lang === 'vi' ? 'Không tìm thấy dòng nhà cung cấp.' : 'Supplier line not found.')); continue }
+      const held = standsAt(box.one('pair', pairId(their.seller, their.code))).held
+      const certain = !hasVariantMismatch(their.points) && (provenBy(their) || (!!their.found && (their.found.how === 'barcode' || their.found.how === 'model' || their.found.how === 'code')))
+      if (!certain) { setAside.push(setAsideEntry(seller, their.code, 'not_certain', lang === 'vi' ? 'Cặp mã chưa đủ chắc chắn — phó giám đốc xem tay.' : 'Match is not certain — deputy decides by hand.', held?.row ?? their.found?.row)); continue }
+      const target = held?.row ?? their.found?.row
+      if (!target) { setAside.push(setAsideEntry(seller, their.code, 'missing_product', lang === 'vi' ? 'Chưa tìm thấy sản phẩm tương ứng.' : 'No matching product found.')); continue }
+      if (held) sayOf(box, { seller: their.seller, code: their.code }, { to: 'kept', row: target })
+      else sayOf(box, { seller: their.seller, code: their.code }, { to: 'held', row: target, how: their.found?.how ?? 'barcode', ...(their.found?.score !== undefined ? { score: their.found.score } : {}) })
+      approved.push({ seller: their.seller, code: their.code, sku: byId.get(target)?.code || target })
+    }
+    return JSON.stringify({ ok: true, approved, setAside })
+  }
+
+  const picked: Their[] = []
+  for (const item of rawItems) {
+    const seller = text(item.seller).replace(/^row\//, ''), code = text(item.code), their = findTheirFast(seller, code)
+    if (!their) { setAside.push(setAsideEntry(seller, code, 'not_found', lang === 'vi' ? 'Không tìm thấy dòng nhà cung cấp.' : 'Supplier line not found.')); continue }
+    if (their.held && !their.gone) { setAside.push(setAsideEntry(seller, their.code, 'already_matched', lang === 'vi' ? `Đã khớp với ${ourName(box, their.held.row)}.` : `Already matched to ${ourName(box, their.held.row)}.`, their.held.row)); continue }
+    if (!hasIt(their.line) || their.old) { setAside.push(setAsideEntry(seller, their.code, 'out_of_stock', lang === 'vi' ? 'Dòng nhà cung cấp đã hết hàng hoặc quá cũ.' : 'Supplier line is out of stock or outdated.')); continue }
+    if (their.heap === 'sure' || their.heap === 'look') {
+      const targetRow = their.found?.row
+      const label = targetRow ? ourName(box, targetRow) : their.code
+      setAside.push(setAsideEntry(seller, their.code, 'possible_duplicate', lang === 'vi' ? `Có thể trùng với sản phẩm ${label} — để riêng cho phó giám đốc xem tay.` : `Looks like existing product ${label} — set aside for deputy to check.`, targetRow))
+      continue
+    }
+    picked.push(their)
+  }
+  if (!picked.length) return JSON.stringify({ ok: true, created: [], setAside })
+  const plan = planMake(box, picked, work.theirs)
+  for (const stopped of plan.stop) setAside.push(setAsideEntry(stopped.their.seller, stopped.their.code, stopped.stop ?? 'stopped', stopReasonVi(stopped.stop, lang), stopped.joins))
+  if (!plan.make.length) return JSON.stringify({ ok: true, created: [], setAside })
+  const madeIds = runMake(box, plan, work.theirs, { colour: lang === 'vi' ? 'Màu' : 'Colour', family: lang === 'vi' ? 'Nhóm' : 'Family' })
+  for (const id of madeIds) {
+    const row = box.one('row', id), table = row && box.one('table', row.table)
+    if (!row || !table) continue
+    const cleanValues = { ...row.values }
+    if (table.sell?.price) delete cleanValues[table.sell.price]
+    const clean: Row = { ...row, values: cleanValues }; delete clean.priceWait
+    box.put('row', clean)
+  }
+  const created = madeIds.map((id, idx) => ({ id, code: codeOf(box, id) || id, href: deputyGoodsLink(id), ...(plan.make[idx]?.their ? { seller: plan.make[idx]!.their.seller, supplierCode: plan.make[idx]!.their.code } : {}) }))
+  return JSON.stringify({ ok: true, created, setAside })
+}

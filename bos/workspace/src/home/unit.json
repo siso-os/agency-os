@@ -2,8 +2,8 @@
   "id": "home",
   "name": "Home",
   "what": "The first page of the day: your name, what waits for you, and how the work moves.",
-  "door": ["api.ts", "asks.tsx", "card.tsx", "first.tsx", "helper.tsx", "home.tsx"],
-  "needs": ["agents", "base", "calendar", "cash", "chat", "debts", "docs", "fields", "goods", "home-board", "numbers", "order-rules", "parts/analytics", "parts/art", "parts/hooks", "parts/loved", "parts/money", "parts/parts", "parts/pictures", "parts/ui", "people", "ready", "roles", "rota", "tables", "talk", "time", "today", "tour", "ways", "wins", "yes", "yours"],
+  "door": ["api.ts", "asks.tsx", "card.tsx", "first.tsx", "helper.tsx", "home.tsx", "stopped-jobs.tsx"],
+  "needs": ["agents", "base", "calendar", "cash", "chat", "debts", "docs", "fields", "goods", "home-board", "numbers", "order-rules", "own", "parts/analytics", "parts/art", "parts/hooks", "parts/loved", "parts/money", "parts/parts", "parts/pictures", "parts/ui", "people", "ready", "roles", "rota", "tables", "talk", "time", "today", "tour", "ways", "wins", "yes", "yours"],
   "versions": [
     {"n":1,"on":"2026-12-23","what":"A picture, your name, and where you were","why":"A day should begin calmly","at":"f02d93a1444","seal":"da2953731ed6931a"},
     {"n":2,"on":"2026-12-23","what":"What every module is waiting for, in one list","why":"So nobody has to open ten pages to know what to do","at":"c320dd3ff8e","seal":"9569317f5be98a8b","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},

@@ -1,6 +1,6 @@
 // One-tap Knowledge capture button in the workspace header (replaces the text-only note button).
 import { lazy, Suspense, useRef, useState } from 'react'
-import { Plus } from 'lucide-react'
+import { SquarePen } from 'lucide-react'
 import { useListen } from '@siso-blocks/bos'
 import { useBox, useMe } from '../base/box.ts'
 import { words } from '../base/words.ts'
@@ -32,7 +32,7 @@ export function Pen({ layered }: { layered: boolean }) {
   }, allowed && !open)
   return <>
     {allowed && <button type="button" className="ws-bell" data-pen="" style={{ width: 44, height: 44 }} title={label} aria-label={label}
-      aria-keyshortcuts="Meta+Shift+. Control+Shift+." aria-haspopup="dialog" onClick={start}><Plus aria-hidden="true" /></button>}
+      aria-keyshortcuts="Meta+Shift+. Control+Shift+." aria-haspopup="dialog" onClick={start}><SquarePen aria-hidden="true" /></button>}
     {open && <Suspense fallback={null}><CaptureSheet {...{ allowed, label, layered, close }} /></Suspense>}
   </>
 }

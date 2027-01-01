@@ -46,6 +46,7 @@ import { salesIn, salesOf } from './sales.ts'
 import { Course } from './course.tsx'
 import { takesOrders } from './is.ts'
 import { OwnerMorningCard } from '../shop-jobs/door.tsx'
+import { StoppedJobsBanner } from '../home/stopped-jobs.tsx'
 import { WAYS, dayMonth, full, hourWords, longDay, short, shortDay, useT, weekday, type Words } from './say.ts'
 import '../goods/goods.css'
 import './today.css'
@@ -123,6 +124,7 @@ export default function Today({ first }: { /** The one thing to do now, over eve
   return (
     <div className="ws-sheet ws-today">
       <Head title={t.title} line={longDay(now)} act={<CustomizeMark />} />
+      <StoppedJobsBanner />
       <OwnerMorningCard />
       {first}
       <FirstWeek />

@@ -1,6 +1,7 @@
 // @vitest-environment node
 // origin: siso build. A Haravan shop beside our own: its orders come in once and at what the buyer paid, whoever cannot sign gets nothing in, and what is left and
 // what it costs goes out only when the owner said so. The Haravan in here is made up, and stands on this machine.
+import { goodsIn } from '../workspace/src/shop/goods.ts'
 import { createHmac } from 'node:crypto'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { createServer, type Server } from 'node:http'
@@ -97,6 +98,16 @@ describe('an order of a Haravan shop', () => {
     const many = (id: number) => order({ id, name: `#WEB${id}`, total_price: 6, line_items: [{ sku: 'AL-20', quantity: 6, price: 1 }] }), got = await Promise.all([send(many(2)), send(many(3))])
     expect(got.map(([, said]) => said.status).sort()).toEqual(['applied', 'told']); expect(os.box.all('order')).toHaveLength(2)
   })
+  it('of goods that do not lie here comes in when the house sells ahead of them, and our own page still says there are none', async () => {
+    const one = (id: number, sku: string, quantity = 1) => order({ id, name: `#WEB${id}`, total_price: quantity, line_items: [{ sku, quantity, price: 1 }] }), of = (sku: string) => os.box.all('row').find((row) => row.values.code === sku)!
+    await start(); expect((await send(one(4, 'BK-103')))[1]).toMatchObject({ status: 'told', error: 'NOT_AVAILABLE' })
+    os.box.patch('house', 'house', { sellingPolicy: { sellAhead: true } })
+    for (const [id, sku, many] of [[5, 'BK-103', 1], [6, 'AL-20', 11]] as const) expect((await send(one(id, sku, many)))[1]).toMatchObject({ status: 'applied', did: 'created' })
+    expect((await send(one(5, 'BK-103')))[1].status).toBe('duplicate')
+    expect(os.box.all('order').filter((each) => /WEB[56]/.test(JSON.stringify(each))).map((each) => [each.state, each.lines[0]!.stock, each.lines[0]!.count])).toEqual([['confirmed', of('BK-103').id, 1], ['confirmed', of('AL-20').id, 11]])
+    const goods = goodsIn(os.box, {}), ours = goods.of.get(of('BK-103').id)!; expect(ours.variants.find((each) => each.id === of('BK-103').id)!.state).toBe('out')
+    os.box.patch('row', of('BK-103').id, { theirs: 'never' }); expect((await send(one(7, 'BK-103')))[1]).toMatchObject({ status: 'told', error: 'NOT_AVAILABLE' })
+  })
   it('is refused with a wrong seal, with none, with no secret set, and while the block is off', async () => {
     await start(); for (const how of [{ secret: 'another' }, { seal: null }, { seal: '' }, { seal: 'x'.repeat(44) }]) expect((await send(order(), how))[0], JSON.stringify(how)).toBe(401)
     expect(os.box.all('order')).toHaveLength(0); await down()
@@ -148,6 +159,20 @@ describe('what is left and what it costs', () => {
     await expect(way().send({ ...offer, code: 'AL-9' }, signal)).rejects.toBeInstanceOf(Refused); await expect(way().send({ ...offer, currency: 'GBP' }, signal)).rejects.toBeInstanceOf(Refused)
     asked = []; await way().send({ ...offer, n: null }, signal); expect(asked.some((one) => one.path.startsWith('/inventories'))).toBe(false)
     theirs.say = 503; await expect(way().send(offer, signal)).rejects.toBeInstanceOf(Unsure); theirs.say = 429; await expect(way().send(offer, signal)).rejects.toMatchObject({ wait: 7_000 }); theirs.say = 401; await expect(way().send(offer, signal)).rejects.toBeInstanceOf(Refused)
+  })
+  it('never touches what their product says: whatever is emptied here, only the count and the price of that code are ever written there', async () => {
+    await start(); const run = await owner(), goods = os.box.all('row').find((row) => row.values.code === 'AL-20')!, sell = os.box.one('table', goods.table)!.sell!
+    os.box.put('stall', { id: 's1', name: 'Haravan', way: 'haravan.shop', key: 'k'.repeat(24), on: true, keep: 1, by: 'me', at: 1 }); await run('/api/jobs/stalls'); asked = []
+    // Words, category, weight, barcode and photo gone here, and another price.
+    os.box.patch('row', goods.id, { values: { [sell.code!]: 'AL-20', [sell.price]: 41, [sell.online!]: true } }); await run('/api/jobs/stalls')
+    // And without any price or name: nothing is said about a price at all.
+    os.box.patch('row', goods.id, { values: { [sell.code!]: 'AL-20', [sell.online!]: true } }); await send(order()); await run('/api/jobs/stalls')
+    const wrote = asked.filter((one) => one.how !== 'GET'); expect(wrote.length).toBeGreaterThan(0)
+    for (const { how, path, body } of wrote) {
+      const price = how === 'PUT' && path === '/variants/70.json' && body
+      if (price) { expect(Object.keys(price)).toEqual(['variant']); expect(Object.keys(price.variant).sort()).toEqual(['id', 'price']); expect(price.variant.price).toBeGreaterThan(0) }
+      else { expect([how, path]).toEqual(['POST', '/inventories/adjustorset.json']); expect(Object.keys(body).sort()).toEqual(['line_items', 'location_id', 'reason', 'type']); expect(Object.keys(body.line_items[0]).sort()).toEqual(['product_variant_id', 'quantity']) }
+    }
   })
   it('stays here until the owner turned it on', async () => {
     await start(); const run = await owner(), wrote = () => asked.filter((one) => one.how !== 'GET'); await run('/api/jobs/stalls'); expect(wrote()).toEqual([])

@@ -2,4 +2,4 @@
 export { centsIn, pricesOf, textIn, thingOf, thingsOf, type Thing } from './list.ts'
 export { marginFloorFor } from './margin.ts'
 export { record } from './receipt.ts'
-export type { ArticleState, DataIssue, SellingNote } from './kind.ts'
+export type { ArticleState, DataIssue, RivalDecision, RivalSearchConfig, RivalSearchOutcome, RivalSearchReason, RivalSearchResult, RivalSearchRow, RivalSearchSnapshot, SellingNote } from './kind.ts'

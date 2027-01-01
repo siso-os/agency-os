@@ -8,7 +8,7 @@ import { useAll, useBox, useHouse, useMe } from '../base/box.ts'
 import type { Accord } from '../base/model.ts'
 import { shortDay, toDay } from '../debts/say.ts'
 import { cents } from '../money/sums.ts'
-import { isOwner } from '../base/line.ts'
+import { isDeputy, isOwner, samePerson } from '../base/line.ts'
 import { dayKey } from '../fields/values.ts'
 import { goodsOf } from '../till/goods.ts'
 import { exact, numbered, typedSum } from '../till/said.ts'
@@ -41,9 +41,9 @@ export function Read({ one }: { one: Accord }) {
 const nameOf = (box: ReturnType<typeof useBox>, id: string) => { const row = box.one('row', id), field = row && box.one('table', row.table)?.fields[0]; return field ? String(row.values[field.id] ?? '') : '—' }
 
 function Acts({ one, tell }: { one: Accord; tell: (no: No | undefined) => void }) {
-  const box = useBox(), t = useT(), owner = isOwner(useMe()), [ending, setEnding] = useState(false), [why, setWhy] = useState('')
+  const box = useBox(), t = useT(), me = useMe(), canDecide = isOwner(me) || (one.share === undefined && isDeputy(box, me) && !samePerson(me, box.one('person', one.by))), [ending, setEnding] = useState(false), [why, setWhy] = useState('')
   if (ending) return <form className="ws-trade-reason" onSubmit={(event) => { event.preventDefault(); tell(end(box, one.id, why)) }}><Input autoFocus aria-label={t.endWhy} placeholder={t.endWhy} value={why} onChange={(event) => setWhy(event.target.value)} /><Button size="sm" type="submit">{t.end}</Button></form>
-  return <div className="ws-trade-acts">{one.state === 'asks' && owner ? <Button size="sm" onClick={() => { const said = send(box, one.id); tell(said === 'asks' || said === 'sent' ? undefined : said) }}>{t.sendOwner}</Button> : null}{one.state === 'asks' || one.state === 'sent' ? <Button size="sm" variant="outline" onClick={() => tell(reopen(box, one.id))}>{t.back}</Button> : null}{one.state === 'asks' ? null : <Button size="sm" variant="ghost" onClick={() => setEnding(true)}>{t.end}</Button>}</div>
+  return <div className="ws-trade-acts">{one.state === 'asks' && canDecide ? <Button size="sm" onClick={() => { const said = send(box, one.id); tell(said === 'asks' || said === 'sent' ? undefined : said) }}>{t.sendOwner}</Button> : null}{one.state === 'asks' || one.state === 'sent' ? <Button size="sm" variant="outline" onClick={() => tell(reopen(box, one.id))}>{t.back}</Button> : null}{one.state === 'asks' ? null : <Button size="sm" variant="ghost" onClick={() => setEnding(true)}>{t.end}</Button>}</div>
 }
 
 function Draft({ one }: { one: Accord }) {

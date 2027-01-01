@@ -135,6 +135,8 @@ export const startsIn = (rawLang: LocaleCode): Partial<Record<string, Start[]>> 
 export function findAll(box: Box, modules: Module[], asked: string, options?: { now?: number; opened?: ReadonlyMap<string, OpenedMark> }): (Found & { of: string })[] {
   const said = fold(asked).split(/\s+/).filter(Boolean), finds = findsIn(langOf(box), modules)
   if (!said.length) return []
+  // A search looks through the long texts too. What is here is found at once, the rest when they have come: the page is drawn again then.
+  void box.bringTexts?.()
   const all = withSearchIndex(box.projection, said, () => modules.flatMap((one) => ((one.find ?? finds[one.id])?.(box, said) ?? []).map((found) => ({ ...found, of: one.label }))))
   return rankFound(all, options?.now, options?.opened)
 }

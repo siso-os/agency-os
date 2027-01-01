@@ -26,7 +26,7 @@ export interface MarginCheck {
 const cleanPct = (n: unknown, fallback: number): number =>
   typeof n === 'number' && Number.isFinite(n) && n >= 0 && n <= MAX_MARGIN_FLOOR_PCT ? Math.round(n * 10) / 10 : fallback
 
-export function marginFloorsOf(house: Pick<House, 'marginFloors'> | undefined): Required<MarginFloors> {
+export function marginFloorsOf(house: Pick<House, 'marginFloors'> | undefined): Required<Omit<MarginFloors, 'warns'>> {
   const raw = house?.marginFloors
   const byCategory: Record<string, number> = {}
   if (raw?.byCategory && typeof raw.byCategory === 'object') {

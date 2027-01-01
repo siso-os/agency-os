@@ -9,6 +9,7 @@ import { insist, onto, stands } from './merge.ts'
 import type { Sieve } from './bites.ts'
 import { PRIVATE, seenBy } from './seen.ts'
 import { pause } from './pause.ts'
+import { anyFar, brought, kept, TEXTS, told } from './far.ts'
 import { Asked, Away, Taken, Twice, type Alike, KINDS, PAGED, newId, type Bill, type Change, type Held, type Kind, type Kinds, type Order, type Payment, type Row, type Source, type Start, type TakenNumber } from './model.ts'
 import { dressed, hearTried, triedOn } from './trying.ts'
 import { settle } from '../stock/stock.ts'
@@ -269,7 +270,7 @@ export class Box {
       for (const item of held[kind] ?? []) items.set(item.id, item)
       if (items.size !== pending.count) throw new Error('Incomplete workspace collection')
       for (const { item, was, now } of pending.edits) {
-        const next = onto(was, now, items.get(item) ?? null)
+        const next = told({ of: kind, was, now }, onto(was, now, items.get(item) ?? null))
         if (next) items.set(item, next)
         else items.delete(item)
       }
@@ -287,6 +288,51 @@ export class Box {
     })
     throw pending.ready
   }
+
+  // The long texts that were left out of the products (`far.ts`), by the product they are on their way for.
+  private coming = new Map<string, Promise<void>>()
+  private unread = new Set<string>()
+  private bring(ids: readonly string[]): Promise<void> {
+    const some = ids.slice(0, TEXTS), go = this.source.texts!(some).then((texts) => {
+      // The search keeps what it read of a product: it reads it again.
+      this.edits += 1; markSearchDirty(this.visibility)
+      for (const id of some) {
+        this.unread.delete(id)
+        const row = this.held.row.get(id); if (row?.far) this.held.row.set(id, brought(row, texts[id]))
+      }
+    }, () => { for (const id of some) this.unread.add(id) }).then(() => { for (const id of some) this.coming.delete(id); this.lists.delete('row'); this.tell() })
+    for (const id of some) this.coming.set(id, go)
+    return go
+  }
+  /** Waits for the long texts of one product. False: they could not be read, and the page says so. */
+  text(id: string): boolean {
+    const row = this.source.texts && !this.backing?.has('row') ? this.held.row.get(id) : undefined
+    if (!row || !anyFar(row)) return true
+    const coming = this.coming.get(id)
+    if (!coming && this.unread.has(id)) return false
+    throw coming ?? this.bring([id])
+  }
+  /** Once more, after that. */
+  textAgain(id: string) { if (!this.coming.has(id)) void this.bring([id]) }
+  private reading: Promise<void> | undefined
+  /** Starts reading the long texts of everything, for a page or a search that looks through them. Nothing: they are all here. */
+  bringTexts(): Promise<void> | undefined {
+    if (this.reading || !this.source.texts || this.backing?.has('row')) return this.reading
+    const left = () => [...this.held.row.values()].flatMap((one) => (anyFar(one) && !this.coming.has(one.id) ? [one.id] : []))
+    if (!this.held.row.size || !(left().length || [...this.coming.keys()].length)) return undefined
+    const run = async () => {
+      for (let tries = 0; ; tries++) {
+        const ids = left(), parts = Array.from({ length: Math.ceil(ids.length / TEXTS) }, (_, n) => ids.slice(n * TEXTS, (n + 1) * TEXTS))
+        const line = async () => { for (let part; (part = parts.shift());) await this.bring(part) }
+        await Promise.all([...this.coming.values(), line(), line(), line(), line()])
+        if (!left().length) return
+        await new Promise((done) => setTimeout(done, pause(AGAIN, tries, undefined)))
+      }
+    }
+    return this.reading = run().finally(() => { this.reading = undefined; this.tell() })
+  }
+  /** Waits until all of them are here. */
+  texts() { const ready = this.bringTexts(); if (ready) throw ready }
 
   /** A kind that stays on the disk, seen whole or as its person sees it, with nothing waiting to be written: then the disk says what a look at all of them would. */
   private asKept(of: Kind) { return this.backing?.has(of) && (this.whole || this.backing.mine) && !this.staged[of].size ? this.backing : undefined }
@@ -381,7 +427,7 @@ export class Box {
   private edit(of: Kind, item: string, now: Kinds[Kind] | null) {
     if (this.still) { if (!this.aside) this.still(); return }
     this.need(of)
-    const was = this.raw(of, item) ?? null, change: Change = { id: newId(), of, item, now: of === 'row' && now ? this.finished(was as Row | null, now as Row) : now, was, by: this.me, at: Date.now() }
+    const was = this.raw(of, item) ?? null, change: Change = { id: newId(), of, item, now: of === 'row' && now ? this.finished(was as Row | null, kept(was as Row | null, now as Row)) : now, was, by: this.me, at: Date.now() }
     this.hold([change], true)
     if (this.open) this.open.push(change); else this.commit([change], !this.aside)
   }
@@ -569,7 +615,7 @@ export class Box {
       const pending = this.missing.get(change.of)
       if (pending) { pending.edits.push(change); continue }
       const ours = this.pending.get(`${change.of}/${change.item}`), here = this.raw(change.of, change.item) ?? null
-      let laid = onto(change.was, change.now, here)
+      let laid = told(change, onto(change.was, change.now, here)) as typeof here
       if (ours) for (const one of ours) laid = onto(one.was, one.now, laid)
       // It began from what we wrote (the server sent our message on, a rule answered): it came after ours, though the word that ours is
       // kept comes later. Then theirs is the newer one.

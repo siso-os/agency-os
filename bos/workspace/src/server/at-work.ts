@@ -6,6 +6,7 @@ import { minorDigits, parseDecimal, roundHalfUpDiv, safeInt } from '@siso-blocks
 import { callModel, fetchOpenRouterPrice, microsToMinor, priceOf, providerById, resumeLoop, runLoop, startLoop, stepLoop, usageMicros, type LoopState, type Message as LoopMessage, type ModelPrice, type ModelTarget, type Protocol, type ToolDef } from '@siso-blocks/loop'
 import { finishInBites, type Bites } from '../base/bites.ts'
 import type { Box } from '../base/box.ts'
+import { fold } from '../base/fold.ts'
 import { hrefOf, itemName, type On } from '../base/links.ts'
 import { newId, type Held, type Kinds, type House, type Job, type Kind, type Person, type Rate } from '../base/model.ts'
 import { FENCE, marked } from '../base/theirs.ts'
@@ -28,7 +29,7 @@ import { veiled } from './veil.ts'
 import { isOut } from './reach.ts'
 import { isZeroEgress, type EnvReader } from './egress.ts'
 import { LOCAL_TARIFF, isAllowedManagedLocalUrl, isManagedLocalTarget, localModelFetch, localModelMark, resolveManagedLocalModel, type LocalModelConfig } from './local-model.ts'
-import { answer as guardAnswer, findSecrets, incoming, observed, retryAt, spread } from './foundation.ts'
+import { answer as checkAnswer, findSecrets, incoming, observed, retryAt, spread, type ServiceKey } from './foundation.ts'
 import { safely } from './say.ts'
 import type { Keep } from './sql.ts'
 import type { Values, Vault } from './vault.ts'
@@ -390,6 +391,91 @@ function noMoneyText(lang: House['lang']): string {
     : 'This month’s AI spending limit has been reached, so no model was called.'
 }
 
+function noMoneyUsdText(lang: House['lang']): string {
+  return lang === 'vi'
+    ? 'Hạn mức chi cho trợ lý AI trong tháng này đã hết, nên không gọi mô hình nữa.'
+    : 'This month’s assistant USD spending limit has been reached, so no model was called.'
+}
+
+function dailyPersonLimitText(limit: number, lang: House['lang']): string {
+  return lang === 'vi'
+    ? `Hôm nay bạn đã hỏi đủ ${limit} câu. Ngày mai thử lại nhé.`
+    : `You have reached today’s limit of ${limit} assistant questions. Try again tomorrow.`
+}
+
+type AskFailureKind = 'billing' | 'day-rate' | 'minute-rate' | 'auth' | 'other'
+
+function classifyAskError(kind: string | undefined, message: string): AskFailureKind {
+  const low = message.toLowerCase().replace(/https?:\/\/\S+/g, '')
+  if (/requests?\s+per\s+day|tokens?\s+per\s+day|\brpd\b|\btpd\b|per\s+day|daily\s+limit|hết\s+lượt\s+ngày/.test(low)) return 'day-rate'
+  if (kind === 'rate' || /\b429\b|\b413\b|asked us to slow down|request too large|rate[_\s-]*limit|too\s+many\s+requests|requests?\s+per\s+minute|tokens?\s+per\s+minute|\brpm\b|\btpm\b|overloaded|busy|\b503\b/.test(low)) return 'minute-rate'
+  if (/credit\s*balance|insufficient[_\s-]*quota|billing|payment\s*required|\b402\b/.test(low)) return 'billing'
+  if (kind === 'auth' || /\b401\b|\b403\b|invalid[_\s-]*api[_\s-]*key|unauthorized|forbidden|authentication/.test(low)) return 'auth'
+  return 'other'
+}
+
+function plainAskFailureText(kind: AskFailureKind, lang: House['lang']): string {
+  if (lang === 'vi') {
+    if (kind === 'billing') return 'Tài khoản AI đã hết hạn mức thanh toán nên chưa trả lời được.'
+    if (kind === 'day-rate') return 'Trợ lý AI đã hết lượt hỏi trong hôm nay cho toàn cửa hàng. Vui lòng thử lại vào ngày mai.'
+    if (kind === 'minute-rate') return 'Trợ lý AI đang bận, vui lòng thử lại sau một phút.'
+    if (kind === 'auth') return 'Trợ lý AI chưa được kết nối hoặc khoá kết nối chưa đúng.'
+    return 'Trợ lý AI tạm thời không trả lời được. Vui lòng thử lại sau.'
+  }
+  if (kind === 'billing') return 'The AI provider account has no credit left.'
+  if (kind === 'day-rate') return 'Today’s shop-wide AI question limit has been reached. Try again tomorrow.'
+  if (kind === 'minute-rate') return 'The AI assistant is busy right now. Please try again in a minute.'
+  if (kind === 'auth') return 'The AI assistant is not connected or its key is invalid.'
+  return 'The AI assistant could not answer right now. Please try again later.'
+}
+
+function spentUsdMicros(house: House | undefined, month: string): number {
+  const seen = new Set<string>()
+  let total = 0
+  for (const use of house?.ai?.uses ?? []) {
+    if (seen.has(use.id)) continue
+    seen.add(use.id)
+    if (use.month !== month) continue
+    total += use.usdTotalMicros ?? 0
+  }
+  return total
+}
+
+function usdBudgetLeftMicros(house: House | undefined, month: string): number | undefined {
+  const mostUsd = house?.ai?.mostUsd
+  if (mostUsd === undefined) return undefined
+  return Math.max(0, Math.round(mostUsd * 10_000) - spentUsdMicros(house, month))
+}
+
+const TOTALS_RE = /\b(doanh thu|doanh so|ban duoc|ban chay|ban nhieu|ban it|hom qua|thang nay|thang truoc|tuan nay|tuan truoc|so voi|cong no|no nhieu|ai no|con no|phai thu|phai tra|nhap them|dat them|dat lai|nhap lai|can nhap|sap het|best\s*sell|top\s*sell|revenue|sales|debt|owe|reorder|compare)\b/
+const STOCK_ONLY_RE = /\b(ton kho|con hang|het hang|het|so luong|gia ban|gia|bao nhieu cai|sku|ma hang|san pham|hang)\b/
+const NEED_FULL_RE = /\b(khach|don hang|hoa don|cong no|no|phai thu|phai tra|doanh thu|ban duoc|hom nay|thang nay|tuan nay|bao cao|nhan vien|tai lieu|tin nhan|viec|duyet|deed|bill|order|invoice|customer|staff|task|doc|room|thread|sales|revenue|debt)\b/
+function selectAskTools(tools: ToolDef[], question: string): ToolDef[] {
+  const folded = fold(question)
+  if (TOTALS_RE.test(folded)) {
+    const slim = tools.filter((one) => one.name === 'totals' || one.name === 'sku' || one.name === 'find')
+    if (slim.length) return slim
+  }
+  if (STOCK_ONLY_RE.test(folded) && !NEED_FULL_RE.test(folded)) {
+    const slim = tools.filter((one) => one.name === 'sku' || one.name === 'rows' || one.name === 'find')
+    if (slim.length) return slim
+  }
+  const needWhose = /\b(duyet|ai duyet|ai quyet|xin phep|approve|owner|permission)\b/.test(folded)
+  const needFree = /\b(lich|ranh|ban|gio|ngay nghi|ca lam|calendar|free|busy|slot|leave)\b/.test(folded)
+  return tools.filter((one) => {
+    if (one.name === 'whose_yes') return needWhose
+    if (one.name === 'free') return needFree
+    return one.name === 'look' || one.name === 'find' || one.name === 'open' || one.name === 'rows' || one.name === 'sku' || one.name === 'totals'
+  })
+}
+
+const ASK_DAILY_KEY = 'atwork/ask-daily'
+const BLOCK_MS: Record<'billing' | 'auth' | 'day-rate', number> = {
+  billing: 5 * 60_000,
+  auth: 10 * 60_000,
+  'day-rate': 15 * 60_000,
+}
+
 function noAnswerText(lang: House['lang']): string {
   return lang === 'vi'
     ? 'Đã xem nhiều chỗ mà chưa tìm ra câu trả lời. Hãy hỏi hẹp hơn, hoặc nêu tên mục cần xem.'
@@ -434,6 +520,34 @@ export function openAtWork({
   const activeAgents = new Set<string>()
   const running = new Set<Promise<void>>()
   const shutdown = new AbortController()
+  let blockedState: { sig: string; kind: 'billing' | 'auth' | 'day-rate'; until: number } | null = null
+
+  const targetSig = (service: string, target: ModelTarget) => `${service}|${target.baseUrl}|${target.model}`
+  const currentBlock = (service: string, target: ModelTarget, at: number): 'billing' | 'auth' | 'day-rate' | null => {
+    if (!blockedState) return null
+    if (blockedState.sig !== targetSig(service, target) || at >= blockedState.until) { blockedState = null; return null }
+    return blockedState.kind
+  }
+  const setBlock = (service: string, target: ModelTarget, kind: 'billing' | 'auth' | 'day-rate', at: number) => {
+    blockedState = { sig: targetSig(service, target), kind, until: at + BLOCK_MS[kind] }
+  }
+
+  async function loadAskDaily(at: number): Promise<Record<string, Record<string, number>>> {
+    const raw = await keep.secrets.get(ASK_DAILY_KEY)
+    const today = dayIn(at, zoneOf(box)), yesterday = dayIn(at - 86_400_000, zoneOf(box))
+    if (!raw) return {}
+    try {
+      const parsed = JSON.parse(raw) as Record<string, Record<string, number>>
+      return Object.fromEntries(Object.entries(parsed).filter(([day]) => day === today || day === yesterday))
+    } catch { return {} }
+  }
+
+  async function bumpAskDaily(who: string, at: number): Promise<void> {
+    const today = dayIn(at, zoneOf(box)), daily = await loadAskDaily(at)
+    const mine = (daily[today] ??= {})
+    mine[who] = (mine[who] ?? 0) + 1
+    await keep.secrets.put(ASK_DAILY_KEY, JSON.stringify(daily))
+  }
 
   const serialize = async <T>(run: () => Promise<T>): Promise<T> => (inTurn ? inTurn(run) : run())
 
@@ -453,8 +567,9 @@ export function openAtWork({
     await keep.secrets.take(keyFor(jobId))
   }
 
-  async function callTool(agentId: string, name: string, args: Record<string, unknown>, work?: { job: string; lease?: string; run?: string; step?: string }): Promise<{ text: string; isError: boolean; deedId?: string; jobId?: string }> {
-    await guardAnswer(keep, JSON.stringify({ name, arguments: args }))
+  /** The only way out for a job's tool calls. What a model wrote is checked first: a key or a secret in it stops the call here. */
+  const callTool = async (agentId: string, name: string, args: Record<string, unknown>, work?: { job: string; lease?: string; run?: string; step?: string }): Promise<{ text: string; isError: boolean; deedId?: string; jobId?: string }> => {
+    await checkAnswer(keep, JSON.stringify({ name, arguments: args }))
     const reply = await rpc(agentId, 'tools/call', { name, arguments: args, work })
     if (reply.error) return { text: reply.error.message, isError: true }
     const text = reply.result?.content?.map((one) => one.text).join('\n') ?? ''
@@ -481,7 +596,7 @@ export function openAtWork({
 
   type Preflight =
     | { ok: true; price: ModelPrice | null; local: LocalModelConfig | null }
-    | { ok: false; why: 'address' | 'no-rate' | 'no-price' | 'no-money' | 'egress' }
+    | { ok: false; why: 'address' | 'no-rate' | 'no-price' | 'no-money' | 'no-money-usd' | 'egress' }
 
   /** The install's own local model, where this target is it (`local-model.ts`). */
   const localOf = (target: ModelTarget): LocalModelConfig | null => {
@@ -489,17 +604,23 @@ export function openAtWork({
     return isManagedLocalTarget(target, config) ? config : null
   }
 
+  /** Per-model retry key so a minute-limit pause on the primary model never blocks its fallback model (`120b -> 20b`). */
+  const retryKeyOf = (target: ModelTarget): ServiceKey => target.model.trim() ? `model:${target.model.trim()}` : 'model'
   /** The fetch a model call goes out on: to the local model it can reach that one address only. */
-  const admitted = (target: ModelTarget): ModelTarget => ({ ...target, spread, admit: async attempt => !await retryAt(keep, 'model', attempt > 0, now()) })
-  const fetchFor = (local: LocalModelConfig | null): typeof fetch => {
+  const admitted = (target: ModelTarget): ModelTarget => {
+    const key = retryKeyOf(target)
+    return { ...target, spread, admit: async attempt => !await retryAt(keep, key, attempt > 0, now()) }
+  }
+  const fetchFor = (local: LocalModelConfig | null, target: ModelTarget): typeof fetch => {
     const ask = local ? localModelFetch(local, way) : way ?? fetch
-    return (url, init) => observed(keep, 'model', () => ask(url, init), now)
+    const key = retryKeyOf(target)
+    return (url, init) => observed(keep, key, () => ask(url, init), now)
   }
 
   async function preflight(
     service: string,
     target: ModelTarget,
-    options: { job?: Job; agent?: Person; checkPurse?: boolean; at: number; signal?: AbortSignal },
+    options: { job?: Job; agent?: Person; checkPurse?: boolean; usdDirect?: boolean; at: number; signal?: AbortSignal },
   ): Promise<Preflight> {
     const house = box.one('house', 'house')
     const local = localOf(target)
@@ -517,10 +638,15 @@ export function openAtWork({
       const checked = await guardAddress(target.baseUrl)
       if (checked !== true) return { ok: false, why: 'address' }
     }
-    if (!usdRateFor(box, options.at)) return { ok: false, why: 'no-rate' }
+    const month = monthAt(box, options.at)
+    const usdLeft = usdBudgetLeftMicros(house, month)
+    if (options.checkPurse && usdLeft !== undefined && usdLeft <= 0) return { ok: false, why: 'no-money-usd' }
+    const skipRate = house?.ai?.mostUsd !== undefined || Boolean(options.usdDirect && !house?.ai?.most && !options.agent?.budget && !options.job?.most)
+    if (!skipRate && !usdRateFor(box, options.at)) return { ok: false, why: 'no-rate' }
     const price = await resolvePrice(service, target.model, house, options.signal)
     const hasLimit = options.job?.most !== undefined
-      || purseOf(box, null, monthAt(box, options.at)) !== undefined
+      || house?.ai?.mostUsd !== undefined
+      || purseOf(box, null, month) !== undefined
       || (!!house?.ai?.holds && options.agent?.budget !== undefined)
     if (options.checkPurse) {
       const left = purseLeft(options.agent, options.at)
@@ -538,9 +664,11 @@ export function openAtWork({
       const id = `${month}:${kind}${agentId ? `:${agentId}` : ''}`
       const existing = house.ai?.uses ?? []
       const prev = existing.find((one) => one.id === id)
-      const totalMicros = (prev?.micros ?? 0) + Math.max(0, Math.round(deltaMicros))
-      const addedMinor = floorMicrosToHouseMinor(box, totalMicros, at) ?? 0
-      const consumedMicros = addedMinor > 0 ? (houseMinorToMicros(box, addedMinor, at) ?? 0) : 0
+      const addMicros = Math.max(0, Math.round(deltaMicros))
+      const totalMicros = (prev?.micros ?? 0) + addMicros
+      const fx = usdRateFor(box, at)
+      const addedMinor = fx ? (floorMicrosToHouseMinor(box, totalMicros, at) ?? 0) : 0
+      const consumedMicros = fx && addedMinor > 0 ? (houseMinorToMicros(box, addedMinor, at) ?? 0) : 0
       const nextMicros = Math.max(0, totalMicros - consumedMicros)
       const updated: AiUse = {
         id,
@@ -549,6 +677,7 @@ export function openAtWork({
         ...(agentId ? { agent: agentId } : {}),
         cents: (prev?.cents ?? 0) + addedMinor,
         micros: nextMicros,
+        usdTotalMicros: (prev?.usdTotalMicros ?? 0) + addMicros,
         many: (prev?.many ?? 0) + 1,
         ...(costUnknown || prev?.costUnknown ? { costUnknown: true as const } : {}),
       }
@@ -656,7 +785,7 @@ export function openAtWork({
       return 0
     }
     const price = check.price
-    const modelFetch = fetchFor(check.local)
+    const modelFetch = fetchFor(check.local, target)
     const local = check.local ? localModelMark(check.local, target.model) : undefined
 
     // Take (or re-confirm) the job through the exact MCP report tool so purse holds and turn locks apply.
@@ -719,7 +848,7 @@ export function openAtWork({
     }
     /** Hands in what it found. The words stay here until they stand in the job. */
     const handIn = async (): Promise<number> => {
-      const words = await guardAnswer(keep, models.agentShow(agent.id, record.loop.answer ?? '').trim())
+      const words = await checkAnswer(keep, models.agentShow(agent.id, record.loop.answer ?? '').trim())
       if ((await tell({ ...(words ? { words } : {}), finished: true })) || takenOver()) { await clear(job.id); return stepsRun }
       const vi = box.one('house', 'house')?.lang === 'vi'
       return stopFor(vi ? 'Việc đã xong nhưng chưa ghi lại được. Cho thử lại nhé?' : 'The work is done but could not be handed in. Shall I try again?')
@@ -965,11 +1094,20 @@ export function openAtWork({
   ): Promise<AskResult | null> {
     if (!readRpc || !seatOf) return null
     const picked = await pickModelTarget(box, vault, options.agentId)
-    if (!picked) return null
     const at = now()
     const house = box.one('house', 'house'), lang = house?.lang ?? 'en'
+    if (!picked) return { answer: plainAskFailureText('auth', lang), sources: [] }
+    const blocked = currentBlock(picked.service, picked.target, at)
+    if (blocked) return { answer: plainAskFailureText(blocked, lang), sources: [] }
+    const dailyLimit = house?.ai?.dailyQuestions
+    if (dailyLimit !== undefined && dailyLimit > 0) {
+      const today = dayIn(at, zoneOf(box)), daily = await loadAskDaily(at)
+      if ((daily[today]?.[who] ?? 0) >= dailyLimit) {
+        return { answer: dailyPersonLimitText(dailyLimit, lang), sources: [] }
+      }
+    }
     const asker = box.one('person', who), owner = asker?.access === 'owner'
-    const check = await preflight(picked.service, picked.target, { agent: picked.agent, checkPurse: true, at, signal: options.signal })
+    const check = await preflight(picked.service, picked.target, { agent: picked.agent, checkPurse: true, usdDirect: true, at, signal: options.signal })
     if (!check.ok) {
       if (check.why === 'no-rate') {
         const msg = noRateText(house?.currency ?? 'USD', lang, owner)
@@ -979,6 +1117,7 @@ export function openAtWork({
         const msg = noPriceText(picked.target.model, picked.agent?.id, lang, owner)
         return { answer: `${msg.words} ${msg.detail}`, sources: [] }
       }
+      if (check.why === 'no-money-usd') return { answer: noMoneyUsdText(lang), sources: [] }
       if (check.why === 'no-money') return { answer: noMoneyText(lang), sources: [] }
       if (check.why === 'egress') return { answer: noEgressText(lang), sources: [] }
       return { answer: badAddressText(lang), sources: [] }
@@ -990,10 +1129,12 @@ export function openAtWork({
       readRpc(who, hushed, 'tools/list'),
       seatOf(who, hushed),
     ])
-    const tools: ToolDef[] = (listReply.result?.tools ?? []).map((one) => ({ name: one.name, description: one.description, inputSchema: one.inputSchema }))
+    const allTools: ToolDef[] = (listReply.result?.tools ?? []).map((one) => ({ name: one.name, description: one.description, inputSchema: one.inputSchema }))
+    const tools = selectAskTools(allTools, question)
     const system = [
       initReply.result?.instructions ?? FENCE,
       'You are answering a question about this business using read-only tools only. Never invent numbers, dates or facts.',
+      'For sales totals, comparisons, top sellers/products/brands, debts, top debtors or reorder needs, call totals first (1 call). Keep refs like person/id, row/id, bill/id, order/id exact so the screen shows names.',
       'Cite every record you rely on by its exact address (such as row/..., doc/..., bill/..., order/..., table/...). Answer clearly and briefly in the language of the question.',
       // From what they see themselves: a table that is closed to them is not even named.
       asker && !asker.agent ? partsFor(seatBox, asker) : '',
@@ -1007,7 +1148,13 @@ export function openAtWork({
     }
 
     const touchedRefs = new Set<string>()
-    const left = purseLeft(picked.agent, at), budgetMicros = left === undefined ? undefined : houseMinorToMicros(box, left, at) ?? undefined
+    const month = monthAt(box, at)
+    const usdLeft = usdBudgetLeftMicros(house, month)
+    const left = purseLeft(picked.agent, at)
+    const minorBudgetMicros = left === undefined ? undefined : houseMinorToMicros(box, left, at) ?? undefined
+    const budgetMicros = usdLeft !== undefined && minorBudgetMicros !== undefined
+      ? Math.min(usdLeft, minorBudgetMicros)
+      : (usdLeft ?? minorBudgetMicros)
     const initial = startLoop({ id: `ask-${newId()}`, system, task: maskedPrompt, history: maskedHistory, maxSteps: READ_LIMIT, ...(budgetMicros === undefined ? {} : { budgetMicros }) })
     const titleOf = (ref: string) => resolveCited(seatBox, [ref])[0]?.title
     /** What it looks at, in words: the name of the thing where it has one, and else only that it reads. */
@@ -1015,53 +1162,93 @@ export function openAtWork({
       const ref = typeof input.what === 'string' ? input.what.trim() : '', table = typeof input.table === 'string' ? seatBox.all('table').find((one) => one.id === input.table || one.name.toLowerCase() === String(input.table).toLowerCase())?.name : undefined, name = table ?? (ref ? titleOf(ref) : undefined), words = tool === 'find' && typeof input.words === 'string' ? models.agentShow(who, input.words).slice(0, 60) : ''
       return lang === 'vi' ? (words ? `Đang tìm “${words}”` : name ? `Đang đọc ${name}` : 'Đang đọc') : words ? `Looking for “${words}”` : name ? `Reading ${name}` : 'Reading'
     }
-    let written = '', shut = false
-    const result = await runLoop(initial, {
-      target: admitted(picked.target),
-      tools,
-      price: check.price,
-      fetch: fetchFor(check.local),
-      signal: options.signal ? AbortSignal.any([options.signal, shutdown.signal]) : shutdown.signal,
-      sleep,
-      ...(options.tell ? { onText: (more: string) => {
-        if (shut) return
-        written += more; const shown = withoutRefs(models.agentShow(who, sofar(written)), titleOf)
-        // A key is never told, not even by halves: from there on only the guarded whole is given.
-        if (findSecrets(shown).length) { shut = true; options.tell!({ say: '' }); return }
-        options.tell!({ say: shown })
-      } } : {}),
-      runTool: async (call) => {
-        if (call.name === 'open' && typeof call.input.what === 'string') touchedRefs.add(call.input.what.trim())
-        if (call.name === 'rows' && typeof call.input.table === 'string') {
-          const table = seatBox.all('table').find((one) => one.id === call.input.table || one.name.toLowerCase() === String(call.input.table).toLowerCase())
-          if (table) touchedRefs.add(`table/${table.id}`)
-        }
-        await guardAnswer(keep, JSON.stringify(call))
-        // Words before a look at something were on the way to the answer, and are not it.
-        written = ''; const reads = { id: call.callId, what: reading(call.name, call.input) }
-        options.tell?.({ say: '' }); options.tell?.({ step: { ...reads, state: 'running' } })
-        const reply = await readRpc(who, hushed, 'tools/call', { name: call.name, arguments: call.input })
-        options.tell?.({ step: { ...reads, state: reply.error || reply.result?.isError ? 'failed' : 'done' } })
-        if (reply.error) return { text: reply.error.message, isError: true }
-        const text = reply.result?.content?.map((one) => one.text).join('\n') ?? ''
-        for (const match of text.matchAll(REF_RE)) touchedRefs.add(`${match[1]}/${match[2]}`)
-        return { text, isError: Boolean(reply.result?.isError) }
-      },
-    })
+    const signal = options.signal ? AbortSignal.any([options.signal, shutdown.signal]) : shutdown.signal
+    const wait = sleep ?? ((ms: number, sig?: AbortSignal) => new Promise<void>((done) => {
+      if (sig?.aborted) return done()
+      const timer = setTimeout(() => { sig?.removeEventListener('abort', onAbort); done() }, ms)
+      const onAbort = () => { clearTimeout(timer); done() }
+      sig?.addEventListener('abort', onAbort, { once: true })
+    }))
+    const fallbackModel = (picked.agent?.mind?.fallbackModel ?? house?.ai?.fallbackModel)?.trim()
+    const runOnce = async (start: LoopState, target: ModelTarget, price: ModelPrice | null) => {
+      let written = '', shut = false
+      const res = await runLoop(start, {
+        target: admitted({ ...target, maxRetries: 0 }),
+        tools,
+        price,
+        fetch: fetchFor(check.local, target),
+        signal,
+        sleep: wait,
+        ...(options.tell ? { onText: (more: string) => {
+          if (shut) return
+          written += more; const shown = withoutRefs(models.agentShow(who, sofar(written)), titleOf)
+          // A key is never told, not even by halves: from there on only the guarded whole is given.
+          if (findSecrets(shown).length) { shut = true; options.tell!({ say: '' }); return }
+          options.tell!({ say: shown })
+        } } : {}),
+        runTool: async (call) => {
+          if (call.name === 'open' && typeof call.input.what === 'string') touchedRefs.add(call.input.what.trim())
+          if (call.name === 'rows' && typeof call.input.table === 'string') {
+            const table = seatBox.all('table').find((one) => one.id === call.input.table || one.name.toLowerCase() === String(call.input.table).toLowerCase())
+            if (table) touchedRefs.add(`table/${table.id}`)
+          }
+          await checkAnswer(keep, JSON.stringify(call))
+          // Words before a look at something were on the way to the answer, and are not it.
+          written = ''; const reads = { id: call.callId, what: reading(call.name, call.input) }
+          options.tell?.({ say: '' }); options.tell?.({ step: { ...reads, state: 'running' } })
+          const reply = await readRpc(who, hushed, 'tools/call', { name: call.name, arguments: call.input })
+          options.tell?.({ step: { ...reads, state: reply.error || reply.result?.isError ? 'failed' : 'done' } })
+          if (reply.error) return { text: reply.error.message, isError: true }
+          const text = reply.result?.content?.map((one) => one.text).join('\n') ?? ''
+          for (const match of text.matchAll(REF_RE)) touchedRefs.add(`${match[1]}/${match[2]}`)
+          return { text, isError: Boolean(reply.result?.isError) }
+        },
+      })
+      return { res, price }
+    }
+
+    let attempt = await runOnce(initial, picked.target, check.price)
+    let totalSteps = attempt.res.step
+    let totalCostMicros = attempt.res.costMicros
+    let usedUnknown = !check.local && (Boolean(attempt.res.costUnknown) || !attempt.price)
+    let failureKind: AskFailureKind | null = attempt.res.status === 'failed'
+      ? classifyAskError(attempt.res.failed?.kind, attempt.res.failed?.message ?? '')
+      : null
+
+    if (failureKind === 'minute-rate' && !signal.aborted) {
+      const nextStart = attempt.res.step > 0 ? resumeLoop(attempt.res) : initial
+      if (fallbackModel && fallbackModel !== picked.target.model) {
+        const fbPrice = await resolvePrice(picked.service, fallbackModel, house, signal)
+        attempt = await runOnce(nextStart, { ...picked.target, model: fallbackModel }, fbPrice)
+      } else {
+        await wait(1_500, signal)
+        attempt = await runOnce(nextStart, picked.target, check.price)
+      }
+      totalSteps = nextStart === initial ? totalSteps + attempt.res.step : attempt.res.step
+      totalCostMicros = nextStart === initial ? totalCostMicros + attempt.res.costMicros : attempt.res.costMicros
+      usedUnknown = usedUnknown || (!check.local && (Boolean(attempt.res.costUnknown) || !attempt.price))
+      failureKind = attempt.res.status === 'failed'
+        ? classifyAskError(attempt.res.failed?.kind, attempt.res.failed?.message ?? '')
+        : null
+    }
+    const result = attempt.res
+    if (failureKind === 'billing' || failureKind === 'auth' || failureKind === 'day-rate') {
+      setBlock(picked.service, picked.target, failureKind, at)
+    }
 
     const useKind = options.useKind ?? (options.agentId ? 'chat' : 'helper')
-    if (result.step > 0) {
-      const unknown = !check.local && (Boolean(result.costUnknown) || !check.price)
-      await recordUsage(useKind, useKind === 'chat' ? options.agentId : undefined, result.costMicros, now(), unknown)
+    if (totalSteps > 0) {
+      await recordUsage(useKind, useKind === 'chat' ? options.agentId : undefined, totalCostMicros, now(), usedUnknown)
+      if (result.status === 'done') await bumpAskDaily(who, at)
     }
 
     const rawAnswer = result.status === 'done'
       ? (result.answer ?? '')
       : result.status === 'failed'
-        ? safely(result.failed?.message ?? 'Could not answer.')
-        : result.status === 'budget' ? noMoneyText(lang)
+        ? plainAskFailureText(failureKind ?? 'other', lang)
+        : result.status === 'budget' ? (usdLeft !== undefined ? noMoneyUsdText(lang) : noMoneyText(lang))
           : result.status === 'steps' ? noAnswerText(lang) : ''
-    const answer = await guardAnswer(keep, models.agentShow(who, rawAnswer).trim())
+    const answer = await checkAnswer(keep, models.agentShow(who, rawAnswer).trim())
     const citedInAnswer = new Set<string>()
     for (const match of answer.matchAll(REF_RE)) citedInAnswer.add(`${match[1]}/${match[2]}`)
     // What it names itself; where it names nothing, the first few places it looked at.
@@ -1124,11 +1311,11 @@ export function openAtWork({
     const line = prepared ? question : `⟦outside: ${await incoming(keep, question, true)}⟧`
     const reply = await callModel(admitted(picked.target), {
       system: FENCE, messages: [{ role: 'user', text: line + (context ? `\n\nRecords:\n${context}` : '') }],
-    }, { fetch: fetchFor(check.local), signal })
+    }, { fetch: fetchFor(check.local, picked.target), signal })
     const micros = usageMicros(reply.usage, check.price)
     const unknown = !check.local && (reply.usage.measured === false || !check.price)
     await recordUsage('customers', undefined, micros, now(), unknown)
-    return guardAnswer(keep, reply.text)
+    return checkAnswer(keep, reply.text)
   }
 
   /** Waits for any currently running agent jobs and chats to settle without aborting them. */
@@ -1142,12 +1329,22 @@ export function openAtWork({
     await quiet()
   }
 
+  async function canAsk(agentId?: string): Promise<boolean> {
+    const picked = await pickModelTarget(box, vault, agentId)
+    if (!picked) return false
+    const at = now()
+    if (currentBlock(picked.service, picked.target, at)) return false
+    const check = await preflight(picked.service, picked.target, { agent: picked.agent, checkPurse: true, usdDirect: true, at })
+    return check.ok
+  }
+
   return {
     look,
     askBusiness,
     answerChat,
     answerCustomer,
     hasModel: async () => Boolean(await defaultModelTarget(box, vault)),
+    canAsk,
     quiet,
     stop,
   }

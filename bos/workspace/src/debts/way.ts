@@ -73,9 +73,11 @@ export function onTheWay(world: Pick<World, 'all' | 'one'>, today = dayKey(Date.
     const order = world.one('order', first?.order), bill = world.one('bill', first?.bill), pot = order ? till.order(order) : bill ? till.bill(bill) : undefined
     if (!pot) return []
     // What came after it set out is it, the oldest first; and nothing more is awaited than is missing.
-    const used = new Set<string>(); let missing = pot.owes
+    const used = new Set<string>(), codBills = (bill ? [bill] : pot.bills).filter((one) => one.payMethod === 'cod'); let missing = pot.owes
     return all.sort((a, z) => a.at - z.at).flatMap((transit): Way[] => {
       if (transit.off || transit.currency !== pot.currency) return []
+      // Once a COD invoice is reconciled, the carrier no longer holds it as in-transit.
+      if (transit.how === 'carrier' && codBills.length > 0 && codBills.every((one) => one.reconciled)) return []
       let left = transit.cents
       for (const one of standingIn(pot.entries)) if (left > 0 && one.dir === 'in' && cameAfter(one, transit) && !used.has(one.id)) { left -= one.amount; used.add(one.id) }
       left = Math.min(Math.max(0, left), missing); missing -= left
@@ -83,6 +85,12 @@ export function onTheWay(world: Pick<World, 'all' | 'one'>, today = dayKey(Date.
       return left ? [{ transit, left, days, late: isLate(transit, days), who: order?.who || paper?.who || '', number: paper?.number || order?.number || '', row: order?.row ?? paper?.row, whose: keeperOf(world, order?.row ?? paper?.row, order, paper) }] : []
     })
   }).sort((a, z) => z.days - a.days || z.left - a.left)
+}
+/** What is on its way already, by the order, the invoice or the old debt it is for: that much is waited for, and not asked for again. */
+export function awayOf(world: Pick<World, 'one'>, ways: readonly Way[]): Map<string, number> {
+  const away = new Map<string, number>()
+  for (const { transit, left } of ways) { const key = transit.order ?? world.one('bill', transit.bill)?.order ?? transit.bill ?? transit.opening!; away.set(key, (away.get(key) ?? 0) + left) }
+  return away
 }
 /** What came in, by the day of the bank where there is one. */
 export const dayOfPay = (one: Pick<Payment, 'on' | 'at'>) => one.on ?? dayKey(one.at)

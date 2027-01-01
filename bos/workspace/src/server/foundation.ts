@@ -113,7 +113,8 @@ export async function answer(keep: Partial<Store>, text: string) {
   return result.value
 }
 
-export type Service = 'email' | 'whatsapp' | 'card' | 'model'
+export type Service = 'email' | 'whatsapp' | 'messenger' | 'instagram' | 'card' | 'model'
+export type ServiceKey = Service | `model:${string}`
 const alerts = new WeakMap<object, (service: Service) => void>()
 const writers = new WeakMap<object, () => void>()
 export function onOutage(keep: Store, tell: (service: Service) => void) { alerts.set(keep, tell) }
@@ -121,18 +122,18 @@ export function onOutage(keep: Store, tell: (service: Service) => void) { alerts
 export function onWrite(keep: Store, tell: () => void) { writers.set(keep, tell) }
 export const spread = (ceiling: number, random = Math.random) => Math.ceil(ceiling * (0.5 + random() / 2))
 const retryPorts = (run: Run, at: number) => ({ ...ports, now: () => at, sql: (sql: string, ...args: (string | number | null)[]) => [...run(sql, ...args)] })
-export function retryAt(keep: Partial<Store>, service: Service, repeat: boolean, now = Date.now()) {
+export function retryAt(keep: Partial<Store>, service: ServiceKey, repeat: boolean, now = Date.now()) {
   return keep.beside && typeof runtime.retryWindow === 'function' ? keep.beside(run => runtime.retryWindow(retryPorts(run, now), service, repeat)) : 0
 }
-export async function heard(keep: Partial<Store>, service: Service, healthy: boolean, now = Date.now(), wait = 0) {
+export async function heard(keep: Partial<Store>, service: ServiceKey, healthy: boolean, now = Date.now(), wait = 0) {
   if (!keep.beside || !runtime.serviceResult) return
   // An observer failing after delivery must never turn success into a retry.
   try {
     const first = await keep.beside(run => runtime.serviceResult(retryPorts(run, now), service, healthy, undefined, wait))
-    if (first) alerts.get(keep)?.(service)
+    if (first) alerts.get(keep)?.(service.startsWith('model:') ? 'model' : service as Service)
   } catch { ports.report('do-once', 'service') }
 }
-export async function observed(keep: Partial<Store>, service: Service, request: () => Promise<Response>, clock = Date.now) {
+export async function observed(keep: Partial<Store>, service: ServiceKey, request: () => Promise<Response>, clock = Date.now) {
   let reply: Response
   try { reply = await request() } catch (error) {
     if (!(error instanceof Error && error.name === 'AbortError')) await heard(keep, service, false, clock())

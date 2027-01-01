@@ -114,7 +114,7 @@ export function PointsBook({ row, name }: { row: string; name: string }) {
           </ul>
         )}
       </section>
-      <ul className="ws-cust-rows ws-cust-pays">{points.lines.map((one) => <li key={one.id}><span className="ws-cust-what"><b>{says(one, t)}</b><small>{dayOn(one.at)} · {one.id.startsWith('coupon:') ? one.number : <a href={to('orders', one.of)}>{one.number}</a>}</small></span><span className="ws-cust-gets"><strong data-less={one.points < 0 || undefined}>{one.points < 0 ? '−' : '+'}{numbered(Math.abs(one.points))}</strong></span></li>)}</ul>
+      <ul className="ws-cust-rows ws-cust-pays">{points.lines.map((one) => <li key={one.id}><span className="ws-cust-what"><b>{says(one, t)}</b><small>{dayOn(one.at)} · {one.id.startsWith('coupon:') || !one.of ? one.number : <a href={to('orders', one.of)}>{one.number}</a>}</small></span><span className="ws-cust-gets"><strong data-less={one.points < 0 || undefined}>{one.points < 0 ? '−' : '+'}{numbered(Math.abs(one.points))}</strong></span></li>)}</ul>
     </div>
   )
 }

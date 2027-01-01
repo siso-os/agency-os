@@ -8,10 +8,11 @@ import type { Their, Work } from './work.ts'
 
 export type State = 'ok' | 'wrong' | 'old' | 'look' | 'read' | 'off'
 export const STATES = ['ok', 'wrong', 'old', 'look'] as const
+const HOLD_REASONS = new Set(['few', 'missing', 'jump', 'bare', 'blind'])
 /** One list. Being read counts before all else, then what stops it, then its age. */
 export function stateOf(one: Supply, now: number): State {
   const last = one.reads.at(-1), health = healthOf(one, now); if (health === 'off') return 'off'
-  return one.way === 'link' && ((one.ask ?? 0) > (last?.at ?? 0) || (!last && comesAlone(one))) ? 'read' : health === 'wrong' ? (one.held ? 'look' : 'wrong') : health
+  return one.way === 'link' && ((one.ask ?? 0) > (last?.at ?? 0) || (!last && comesAlone(one))) ? 'read' : health === 'wrong' ? (one.held || (last?.wrong && !last.no && HOLD_REASONS.has(last.wrong)) ? 'look' : 'wrong') : health
 }
 const WORST: State[] = ['wrong', 'look', 'old', 'read', 'ok', 'off']
 export interface Source { id: string; name: string; lists: Supply[]; state: State; /** When any of them was last read well. */ read?: number; here: number; codes: number; held: number; /** Has it, and it is none of ours yet. */ apart: number; sure: Their[]; waits: number }

@@ -9,6 +9,7 @@ import { isOwner } from '../../base/line.ts'
 import type { ChannelKind, Copy } from '../../base/model.ts'
 import { Nothing } from '../../base/nothing.tsx'
 import type { Good } from '../../till/goods.ts'
+import { hasMarketingChange } from '../may.ts'
 import {
   CHANNELS, approveChannelDraft, channelPasses, checkChannelDraft, createChannelDraft,
   proposeChannelDraft, publicRecordOf, rejectChannelDraft,
@@ -104,8 +105,11 @@ export function Channels({ goods, may }: { goods: Good[]; may: boolean }) {
           const text = editing[ch] ?? draft?.words ?? ''
           const issues = rec && text ? checkChannelDraft(ch, text, rec, box) : []
           const ok = !!text && channelPasses(issues)
-          const blockedSelf = !!draft && !!me && (me.id === draft.by || me.id === draft.proposer) && (second || !isOwner(me))
+          const isSelf = !!draft && !!me && (me.id === draft.by || me.id === draft.proposer)
+          const canSelfApply = !second && !!me && !me.agent && (isOwner(me) || hasMarketingChange(box, me))
+          const blockedSelf = isSelf && (second || !canSelfApply)
           const stale = !!draft && !!rec && !!draft.fingerprint && draft.fingerprint !== rec.fingerprint
+          const undo = { label: t.undo, onClick: () => { box.undo() } }
           return (
             <article key={ch} className="ws-ch-card">
               <header>
@@ -153,10 +157,15 @@ export function Channels({ goods, may }: { goods: Good[]; may: boolean }) {
                   </>
                 ) : null}
                 {may && draft && draft.state === 'todo' && editing[ch] === undefined ? (
-                  <Button size="sm" disabled={!ok} onClick={() => {
-                    const res = proposeChannelDraft(box, draft.id)
-                    if (res.ok) toast({ type: 'success', title: t.chProposed })
-                  }}><Send aria-hidden="true" />{t.chSend}</Button>
+                  canSelfApply
+                    ? <Button size="sm" disabled={!ok || stale} onClick={() => {
+                        const res = approveChannelDraft(box, draft.id)
+                        if (res.ok) toast({ type: 'success', title: t.chApplied, action: undo })
+                      }}><Check aria-hidden="true" />{t.chApply}</Button>
+                    : <Button size="sm" disabled={!ok} onClick={() => {
+                        const res = proposeChannelDraft(box, draft.id)
+                        if (res.ok) toast({ type: 'success', title: t.chProposed, action: undo })
+                      }}><Send aria-hidden="true" />{t.chSend}</Button>
                 ) : null}
                 {may && draft && draft.state === 'asks' && editing[ch] === undefined ? (
                   blockedSelf
@@ -164,8 +173,8 @@ export function Channels({ goods, may }: { goods: Good[]; may: boolean }) {
                     : <>
                       <Button size="sm" disabled={!ok || stale} onClick={() => {
                         const res = approveChannelDraft(box, draft.id)
-                        if (res.ok) toast({ type: 'success', title: t.chApproved })
-                      }}>{t.chApprove}</Button>
+                        if (res.ok) toast({ type: 'success', title: second ? t.chApproved : t.chApplied, action: undo })
+                      }}>{second ? t.chApprove : t.chApply}</Button>
                       <Button size="sm" variant="outline" onClick={() => setRejecting(draft)}>{t.no}</Button>
                     </>
                 ) : null}

@@ -16,7 +16,7 @@ import { stopSays, wrongStep } from '../order-rules/say.ts'
 import { proofSays, wrongProof } from '../proof/gate.ts'
 import { takenIn, takenSays } from '../proof/numbers.ts'
 import { firstSays, likeOne } from '../proof/twice.ts'
-import { isAbove, isOwner, may, mayAnswerFor, payOf, stops, type World } from '../base/line.ts'
+import { isAbove, isAlone, isOwner, may, mayAnswerFor, payOf, stops, type World } from '../base/line.ts'
 import { moves, movesSays } from './stands.ts'
 import { WATCHED } from './watched.ts'
 
@@ -90,7 +90,7 @@ export function refused(held: World, changes: Change[], audit?: PriceAudit, rese
         offs = [...leaves.values()]
       }
       if (of === 'week') { const was = had as Week | null, is = now as Week | null; if (is && is.state !== 'sent' && is.state !== was?.state && !mayAnswerFor(box, who, is.who, 'week')) return say.answer }
-      if (of === 'bill') { const was = had as Bill | null, is = now as Bill | null; if (is?.way === 'out' && is.yes && JSON.stringify(is.yes) !== JSON.stringify(was?.yes) && !mayAnswerFor(box, who, is.by, payOf(is, held))) return say.answer }
+      if (of === 'bill') { const was = had as Bill | null, is = now as Bill | null; if (is?.way === 'out' && is.yes && JSON.stringify(is.yes) !== JSON.stringify(was?.yes) && !mayAnswerFor(box, who, is.by, payOf(is, held)) && !(who === is.by && is.yes.by === who && was?.state !== 'sent' && isAlone(box, by))) return say.answer }
     }
   }
   if (!list.some(isOwner)) return say.last

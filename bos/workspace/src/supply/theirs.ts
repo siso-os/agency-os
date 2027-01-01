@@ -327,6 +327,24 @@ export function offersIn(here: Here, now: number, selected?: (offer: SupplierLin
   }
   return out
 }
+/** Who may be asked for what was sold short already: whoever has it by a fresh list, and by one that somebody brought as a file, which nobody reads again by itself.
+ *  A person looks at the purchase before it is ordered. What is sold or told to other shops goes by fresh lists alone. */
+export function offersToBuy(here: Here, now: number): ReadonlyMap<string, TheirOffer[]> {
+  const { offers, stocks } = supplierStockIndex(here, now), brought = new Set(here.all('supply').flatMap((one) => (one.way === 'file' && one.days === undefined ? [one.id] : [])))
+  const out = new Map(offers)
+  for (const [row, { staleOffers }] of stocks) {
+    const more = staleOffers.flatMap(({ list, seller, who, code, colour, left, cents, at, readAt }): TheirOffer[] => (brought.has(list) && readAt !== undefined ? [{ seller, who, code, at, read: readAt, ...(colour ? { colour } : {}), ...(left === undefined ? {} : { left }), ...(cents === undefined ? {} : { cents }) }] : []))
+    if (more.length) out.set(row, [...(out.get(row) ?? []), ...more])
+  }
+  return out
+}
+/** Why a thing that was sold short has no purchase written by itself: nobody has read their list today, nobody has it, or somebody else is to buy it. Nothing where
+ *  no purchases are written by themselves. Whoever does not see the lists is told only that there is none. */
+export function whyNoDraft(here: Here, now: number): ((row: string) => 'unread' | 'nobody' | 'noDraft') | undefined {
+  if (!here.one('house', 'house')?.sellingPolicy?.buyShort) return undefined
+  const has = offersToBuy(here, now), { stocks } = supplierStockIndex(here, now), sees = here.all('supply').some((one) => !one.off)
+  return (row) => (!sees || has.has(row) ? 'noDraft' : stocks.get(row)?.staleOffers.length ? 'unread' : 'nobody')
+}
 /** Who brought it last. */
 export const lastFrom = (here: Here, row: string): string | undefined => here.all('buy').filter((one) => one.state === 'in' && one.from && one.lines.some((line) => line.stock === row)).sort((a, z) => z.day.localeCompare(a.day) || z.at - a.at)[0]?.from
 /** The rule. Where nobody has enough of it everybody who has some stays in; one without a price comes after all that have one. */

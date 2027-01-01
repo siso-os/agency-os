@@ -15,7 +15,7 @@ const worth = (bill: Bill) => billSum(bill).all
 export const unseen = (paid: readonly Payment[], now: number): Payment[] => { const some = paid.filter((one) => one.way === 'transfer' && one.at >= midnight(now, -6) && one.at < midnight(now)).sort((a, z) => z.at - a.at); return [some[0], some.at(-1)].filter((one, n, all): one is Payment => !!one && all.indexOf(one) === n) }
 
 export function banked({ bill, payment, drawer }: Required<Pick<Held, 'bill' | 'payment' | 'drawer'>>, { now, currency, t }: { now: number; currency: string; t: (en: string, vi: string) => string }): Required<Pick<Held, 'account' | 'statement' | 'entry' | 'habit' | 'bill' | 'payment'>> {
-  const month = new Date(midnight(now)); month.setDate(1); month.setMonth(month.getMonth() - 1)
+  const month = new Date(midnight(now)), prior = month.getDate() <= 10 ? 2 : 1; month.setDate(1); month.setMonth(month.getMonth() - prior)
   const first = dayOf(month.getTime()), before = dayOf(midnight(month.getTime(), -1)), last = dayOf(midnight(now, -1)), read = now - 2 * HOUR, on = (days: number) => dayOf(midnight(now, days)), cents = (dollars: number) => coins(dollars, currency)
   const made: Bill[] = [], when = new Map<string, string>(), lines: Line[] = [], fee = t('Bank fees', 'Phí ngân hàng')
   const yes = (acts: BookedAs[], habit?: string): Entry['did'] => ({ by: 'owen', at: read, acts, ...(habit ? { habit } : {}) }), put = (line: Line) => { if (line.on >= first && line.on <= last) lines.push(line) }

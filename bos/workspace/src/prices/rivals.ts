@@ -27,10 +27,11 @@ export function facts(title: string, brand: string) {
   }
   return { models, generation, measures }
 }
-type Identity = Pick<Rival,'code'|'title'|'said'|'variant'|'tier'>
+type Identity = Pick<Rival,'code'|'title'|'said'|'variant'|'tier'|'needsReview'>
 /** Tighten a positive supply match. Only a person can accept an incomplete description. */
 export function identity(thing: Pick<Thing,'name'|'brand'|'codes'>, rival: Identity, judged: Judged): Judged {
   if (judged.fit === 'other' || rival.said?.same === false) return judged
+  if (rival.needsReview && !rival.said) return { ...judged, fit: 'ask' }
   const variant = rival.variant === 'Default Title' ? '' : rival.variant ?? ''
   const name = [rival.title, variant, rival.code].filter(Boolean).join(' '), brand = thing.brand.trim()
   const ours = facts([thing.name,...thing.codes].join(' '), brand), theirs = facts(name, brand)

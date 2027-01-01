@@ -14,16 +14,19 @@ export interface BuyerPerson { id: string; name: string; does?: string; phone?: 
 export interface Sender { id: string; row?: string; words?: string; by: string; at: number; until?: number }
 export type PlaceKind = 'shop' | 'store' | 'site' | 'office' | 'home'
 export interface BuyerPlace { id: string; kind: PlaceKind; name: string; place: string; who?: string; phone?: string }
+/** Historical loyalty point ledger line carried over from a previous system (`loyal_so_diem`). */
+export interface PointHistoryEntry { id: string; why: 'order' | 'back'; points: number; at: number; number: string; of?: string }
 /** A customer who buys all year (`trade/`), under the id of their row. `code`: how a bank transfer names them. `page`: they may come in on their own page. `seller`: the supplier they are to us as well. */
 export interface Buyer { id: string; code: string; group?: string; places?: BuyerPlace[]; page?: boolean; seller?: string; by: string; at: number
-  /** What they are to us, when somebody said so, and what an invoice says of them. */ is?: BuyerIs; firm?: Firm; people?: BuyerPerson[]; /** Who sent them: the open one is the one that counts. */ sent?: Sender[]; /** They send us customers, for this share, over this link of ours (`trade/sent.ts`). */ partner?: Partner }
+  /** What they are to us, when somebody said so, and what an invoice says of them. */ is?: BuyerIs; firm?: Firm; people?: BuyerPerson[]; /** Who sent them: the open one is the one that counts. */ sent?: Sender[]; /** They send us customers, for this share, over this link of ours (`trade/sent.ts`). */ partner?: Partner
+  /** Carried-over loyalty point history before `house.points.since`. */ pointsHistory?: PointHistoryEntry[] }
 /** What was agreed with one of them, from a day until a day. It changes only as a draft: `asks` waits for an owner, `sent` for their name. `prices`: by row, in cents; `limit` in cents. */
 export interface Accord { id: string; number: string; row: string; who: string; group?: string; prices?: Record<string, number>; days?: number; limit?: number; /** With a partner: what they get of a sale, in hundredths of a percent. It says nothing of what they pay themselves. */ share?: number; currency: string; from: string; until: string; note?: string
   state: AccordState; /** An owner agreed to these very terms. */ yes?: { by: string; at: number; seal: string }; /** What they put their name to, as a SHA-256 of the terms. */ signed?: Signed & { seal: string }; off?: { by: string; at: number; why: string }; by: string; at: number }
 export type AccordState = 'draft' | 'asks' | 'sent' | 'signed' | 'off'
 /** What they owe us set against what we owe them (`trade/offset.ts`). `was`: both sides as they stood when it was proposed. */
 export interface Offset { id: string; number: string; row: string; seller: string; who: string; cents: number; currency: string; was: { theirs: number; ours: number }; why: string; state: 'asks' | 'done' | 'no' | 'undo' | 'back'
-  steps: { to: Offset['state']; by: string; at: number; why?: string }[]; /** What it wrote: the payments, and the bill that paid our side. */ did?: { pays: string[]; bill: string }; by: string; at: number }
+  steps: { to: Offset['state']; by: string; at: number; why?: string }[]; /** What it wrote: the payments, and the bill that paid our side. */ did?: { pays: string[]; /** And what stands on debts from before this book, which keep their payments themselves. */ old?: { debt: string; pay: string }[]; bill: string }; by: string; at: number }
 /** A customer was rung up, or did not answer, or it can wait. Who is next, and why: `calls/who.ts`. */
 export interface Call { id: string; /** The row or the talk they are. */ to: string; name: string; /** The reason they stood there for. */ why: string; how: 'spoke' | 'missed' | 'later' | 'skip'; by: string; at: number; words?: string
   /** Not before this day. `word`: they said themselves that it is done by then. */

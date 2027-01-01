@@ -72,14 +72,23 @@ function orderFacts(here: Here, said: Order, wentBy: ReadonlyMap<string, Went[]>
   const cost = (line: OrderLine, cents: number, whole: boolean) => (!costs ? {} : !line.stock || (line.parts?.length ? line.parts.every((one) => served(one.row)) : served(line.stock)) ? { cost: 0, work: true as const } : whole && !blind.has(line.id) ? { cost: cents } : (blind.add(line.id), { blind: true as const }))
   // What it would have come to at its price, so what was given off is said the way the rest is: without tax.
   const bare = order.off || order.lines.some((one) => one.off) ? { ...order, off: undefined, lines: order.lines.map(({ off: _off, ...one }) => one) } : undefined, full = bare && sumOf(bare), less = (cents: number) => (cents ? { off: cents } : {})
-  const facts = order.lines.map((line, n): Fact => { const got = takes.get(line.id)!.reduce((all, one) => { if (line.parts?.length && !shelved(here, one.id)) return all; const at = by.get(one.id)!, some = draw(at.moves.outs, at.used, round3(one.n * line.count)), upTo = later(since.get(line.id), some.since); if (upTo) since.set(line.id, upTo); return { cents: all.cents + some.cents, whole: all.whole && some.whole } }, { cents: 0, whole: true }); return { ...same, key: `${order.id}/${line.id}`, line: line.id, day, words: line.words, ...(line.stock ? { row: line.stock } : {}), n: line.count, net: sums.lines[n]!.net, tax: sums.lines[n]!.tax, ...less(full ? full.lines[n]!.net - sums.lines[n]!.net : 0), ...cost(line, got.cents, got.whole) } })
+  const facts = order.lines.map((line, n): Fact => {
+    const takesList = takes.get(line.id)!, hasTrip = takesList.some((one) => (by.get(one.id)?.moves.outs.length ?? 0) > 0)
+    const got = !hasTrip && line.cost !== undefined
+      ? { cents: Math.round(line.cost * line.count), whole: true }
+      : takesList.reduce((all, one) => { if (line.parts?.length && !shelved(here, one.id)) return all; const at = by.get(one.id)!, some = draw(at.moves.outs, at.used, round3(one.n * line.count)), upTo = later(since.get(line.id), some.since); if (upTo) since.set(line.id, upTo); return { cents: all.cents + some.cents, whole: all.whole && some.whole } }, { cents: 0, whole: true })
+    return { ...same, key: `${order.id}/${line.id}`, line: line.id, day, words: line.words, ...(line.stock ? { row: line.stock } : {}), n: line.count, net: sums.lines[n]!.net, tax: sums.lines[n]!.tax, ...less(full ? full.lines[n]!.net - sums.lines[n]!.net : 0), ...cost(line, got.cents, got.whole) }
+  })
   // One return after the other, so the last cent of a line goes with the last of it.
   backs.forEach((back, k) => {
     for (const { line: id, count } of back.lines) {
       const line = order.lines.find((one) => one.id === id); if (!line) continue
       const only = (many: number, from: Order = order) => returned({ ...from, back: backs.slice(0, many).map((one) => ({ ...one, lines: one.lines.filter((each) => each.line === id) })) }), was = only(k), now = only(k + 1)
       // What was not fit for the shelf cost us all the same: only what lies there again takes its cost back.
-      const cents = add(takes.get(line.id)!, ({ id: row, n: each }) => {
+      const anyMove = takes.get(line.id)!.some((one) => (by.get(one.id)?.moves.ins.length ?? 0) > 0)
+      const cents = !anyMove && line.cost !== undefined
+        ? Math.round(line.cost * count)
+        : add(takes.get(line.id)!, ({ id: row, n: each }) => {
         const next = backs.find((one, n) => n > k && one.lines.some((some) => taken(some.line, row)))?.at ?? Infinity, there = by.get(row)!.moves.ins.filter((one) => one.at >= back.at && one.at < next), before = round3(add(back.lines.slice(0, back.lines.findIndex((some) => some.line === id)), (some) => some.count * taken(some.line, row))), all = add(there, (one) => one.n)
         return there.length ? draw(there.map((one) => ({ ...one, cents: -one.cents })), { n: before }, Math.min(round3(count * each), Math.max(0, round3(all - before)))).cents : 0
       })

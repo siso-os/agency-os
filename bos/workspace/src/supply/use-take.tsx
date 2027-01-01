@@ -4,10 +4,10 @@ import { useState, type ReactNode } from 'react'
 import { useToast } from '@siso-blocks/bos/ui'
 import { ConfirmDialog } from '@siso-blocks/bos/desk'
 import { useBox } from '../base/box.ts'
-import type { Change } from '../base/model.ts'
+import { type Change } from '../base/model.ts'
 import { rowName } from '../base/links.ts'
-import { words } from '../base/words.ts'
-import { applyMatchChanges, planBulkApprove, planBulkKeep, planBulkRefuse, planBulkUndo, type BulkApproveResult, type BulkRefuseResult, type BulkUndoResult } from './bulk.ts'
+import { go, words } from '../base/words.ts'
+import { MAX_BULK, applyMatchChanges, planBulkApprove, planBulkKeep, planBulkRefuse, planBulkUndo, runChunkedMatch, type BulkApproveResult, type BulkItemOutcome, type BulkRefuseResult, type BulkUndoResult } from './bulk.ts'
 import { makeNew } from './make.ts'
 import type { Chip } from './match/score.ts'
 import { refuse, take, type Take } from './pairs.ts'
@@ -31,37 +31,53 @@ export interface Answers {
   /** Stands on the page once: the question where a thing has another code already. */ asks: ReactNode
 }
 const useBatchT = words({
-  refusedN: 'Refused {n} matches', undoneN: 'Undid {n} matches', partedN: '{n} matches parted', undo: 'Undo', back: 'Put back', twins: '{n} left alone: the supplier has two codes on one product. Part one of them first.', none: 'Nothing was changed. Somebody was here before you.',
+  refusedN: 'Refused {n} matches', undoneN: 'Undid {n} matches', partedN: '{n} matches parted', undo: 'Undo', back: 'Put back', twins: '{n} left alone: the supplier has two codes on one product. Part one of them first.', none: 'Nothing was changed. Somebody was here before you.', partial: 'Some parts could not be saved. Try again for the rest.',
 }, {
-  refusedN: 'Đã từ chối {n} gợi ý khớp', undoneN: 'Đã hoàn tác {n} mã', partedN: 'Đã gỡ khớp {n} mã', undo: 'Hoàn tác', back: 'Đã trả lại như cũ', twins: 'Để nguyên {n}: nhà cung cấp có hai mã cho một sản phẩm. Gỡ một mã trước.', none: 'Chưa có gì thay đổi. Có người vừa xử lý mã này.',
+  refusedN: 'Đã từ chối {n} gợi ý khớp', undoneN: 'Đã hoàn tác {n} mã', partedN: 'Đã gỡ khớp {n} mã', undo: 'Hoàn tác', back: 'Đã trả lại như cũ', twins: 'Để nguyên {n}: nhà cung cấp có hai mã cho một sản phẩm. Gỡ một mã trước.', none: 'Chưa có gì thay đổi. Có người vừa xử lý mã này.', partial: 'Một phần chưa lưu được. Hãy thử lại cho các mã còn lại.',
 })
 export function useAnswers(work: Work, onDone?: () => void): Answers {
   const box = useBox(), t = useT(), bt = useBatchT(), m = useMakeT(), { toast } = useToast()
   const [held, setHeld] = useState<{ take: Take; by: string } | null>(null)
   const [lastBatch, setLastBatch] = useState<LastBatch | null>(null)
   /** Asked of the server where there is one, worked out here where there is none. */
-  const send = async <R,>(body: { action: string; items?: object[]; batch?: string; note?: string }, plan: () => { changes: Change[]; result: R }): Promise<R | undefined> => {
+  const send = async <R,>(body: { action: string; items?: object[]; batch?: string; note?: string; why?: readonly Chip[]; confirmName?: boolean }, plan: () => { changes: Change[]; result: R }): Promise<R | undefined> => {
     if (box.source.supplierMatches) { const res = await box.source.supplierMatches(body); return res.ok ? await res.json() as R : undefined }
     const { changes, result } = plan(); applyMatchChanges(box, changes); return result
   }
+  const sendMany = <T extends object, R extends { batch: string; items: BulkItemOutcome[] }>(
+    items: readonly T[],
+    key: 'approved' | 'refused' | 'kept',
+    bodyOf: (chunk: readonly T[], batch: string) => { action: string; items: object[]; batch: string; note?: string; why?: readonly Chip[]; confirmName?: boolean },
+    planOf: (chunk: readonly T[], batch: string) => { changes: Change[]; result: R },
+  ) => runChunkedMatch(items, key, (chunk, batch) => send(bodyOf(chunk, batch), () => planOf(chunk, batch)))
   /** Said with its way back on it. */
   const said = (title: string, batch: string, description?: string) => { toast({ type: 'success', title, ...(description ? { description } : {}), action: { label: bt.undo, onClick: () => void send({ action: 'undo', batch }, () => planBulkUndo(box, box.me, { batch })).then((res) => { toast(res?.undone ? { type: 'success', title: bt.back } : { type: 'error', title: bt.none }) }) } }); onDone?.() }
   const heldItems = (all: readonly Their[]) => all.flatMap((each) => (each.held ? [{ seller: each.seller, code: each.code, row: each.held.row }] : []))
   const good = (title: string, description?: string) => { toast({ type: 'success', title, ...(description ? { description } : {}) }); onDone?.() }
   const one = (each: Take) => fill(t.matchedTo, { code: each.code, name: rowName(box, each.row) })
-  const told = (made: readonly string[]) => good(made.length === 1 ? fill(t.madeOne, { name: rowName(box, made[0]!) }) : fill(t.madeN, { n: made.length }))
+  const told = (made: readonly string[]) => {
+    if (made.length === 1) {
+      toast({ type: 'success', title: fill(t.madeOne, { name: rowName(box, made[0]!) }), action: { label: t.openEdit, onClick: () => go('goods', made[0]!) } })
+      onDone?.()
+      return
+    }
+    good(fill(t.madeN, { n: made.length }))
+  }
 
-  const finishApprove = (takes: readonly Take[], res: BulkApproveResult) => {
+  const finishApprove = (takes: readonly Take[], res: BulkApproveResult, failedChunks = 0) => {
     const conflicts = res.items.filter((item) => !item.ok && item.why === 'conflict')
     if (takes.length === 1 && conflicts[0]?.by) return setHeld({ take: takes[0]!, by: conflicts[0].by })
     if (res.approved > 0) {
       if (res.approved > 1) setLastBatch({ id: res.batch, count: res.approved })
       const first = res.items.find((item) => item.ok)
       const firstTake = first ? takes.find((each) => each.seller === first.seller && each.code === first.code) : undefined
+      const notes = [conflicts.length ? fill(t.skipped, { n: conflicts.length }) : '', failedChunks ? bt.partial : ''].filter(Boolean)
       good(
         res.approved === 1 && firstTake ? one(firstTake) : fill(t.matchedN, { n: res.approved }),
-        conflicts.length ? fill(t.skipped, { n: conflicts.length }) : undefined,
+        notes.length ? notes.join(' ') : undefined,
       )
+    } else if (failedChunks) {
+      toast({ type: 'error', title: bt.partial })
     }
   }
 
@@ -71,21 +87,29 @@ export function useAnswers(work: Work, onDone?: () => void): Answers {
     yes(all, row, confirmName = false) {
       const takes = all.flatMap(({ seller, code, found }): Take[] => (row ? [{ seller, code, row, ...(found?.row === row ? { how: found.how, score: found.score } : { how: 'hand' as const }) }] : found ? [{ seller, code, row: found.row, how: found.how, score: found.score }] : []))
       if (!takes.length) return
-      const payload = { action: 'approve', items: takes, confirmName: confirmName || takes.length === 1 }
-      if (box.source.supplierMatches) {
-        void box.source.supplierMatches(payload).then(async (res) => { if (res.ok) finishApprove(takes, await res.json() as BulkApproveResult) })
-        return
-      }
-      const { changes, result } = planBulkApprove(box, box.me, { items: takes, confirmName: payload.confirmName })
-      applyMatchChanges(box, changes)
-      finishApprove(takes, result)
+      const mustConfirm = confirmName || takes.length === 1
+      void sendMany(
+        takes,
+        'approved',
+        (chunk, batch) => ({ action: 'approve', items: [...chunk], confirmName: mustConfirm, batch }),
+        (chunk, batch) => planBulkApprove(box, box.me, { items: chunk, confirmName: mustConfirm, batch }),
+      ).then(({ result, failedChunks }) => {
+        if (result) finishApprove(takes, result, failedChunks)
+        else if (failedChunks) toast({ type: 'error', title: bt.partial })
+      })
     },
     part(all) {
       const items = heldItems(all), note = t.undo; if (!items.length) return
-      void send({ action: 'refuse', items, note }, () => planBulkRefuse(box, box.me, { items, note })).then((res) => {
-        if (!res?.refused) return void toast({ type: 'error', title: bt.none })
+      void sendMany(
+        items,
+        'refused',
+        (chunk, batch) => ({ action: 'refuse', items: [...chunk], note, batch }),
+        (chunk, batch) => planBulkRefuse(box, box.me, { items: chunk, note, batch }),
+      ).then(({ result: res, failedChunks }) => {
+        if (!res?.refused) return void toast({ type: 'error', title: failedChunks ? bt.partial : bt.none })
+        if (res.refused > 1) setLastBatch({ id: res.batch, count: res.refused })
         const one = res.refused === 1 ? all.find((each) => each.held && res.items.some((item) => item.ok && item.code === each.code)) : undefined
-        said(one ? fill(t.undone, { code: one.code, name: rowName(box, one.held!.row) || '—' }) : fill(bt.partedN, { n: res.refused }), res.batch)
+        said(one ? fill(t.undone, { code: one.code, name: rowName(box, one.held!.row) || '—' }) : fill(bt.partedN, { n: res.refused }), res.batch, failedChunks ? bt.partial : undefined)
       })
     },
     no(their, row, why) { if (their.held && !why?.length) return this.part([their]); refuse(box, their, row, why); good(fill(their.held ? t.undone : t.refused, { code: their.code, name: rowName(box, row) || '—' })) },
@@ -95,14 +119,15 @@ export function useAnswers(work: Work, onDone?: () => void): Answers {
         return row ? [{ seller: each.seller, code: each.code, row }] : []
       })
       if (!items.length) return
-      const done = (res: BulkRefuseResult) => { if (res.refused > 0) good(fill(bt.refusedN, { n: res.refused })) }
-      if (box.source.supplierMatches) {
-        void box.source.supplierMatches({ action: 'refuse', items, why, note }).then(async (res) => { if (res.ok) done(await res.json() as BulkRefuseResult) })
-        return
-      }
-      const { changes, result } = planBulkRefuse(box, box.me, { items, why, note })
-      applyMatchChanges(box, changes)
-      done(result)
+      void sendMany(
+        items,
+        'refused',
+        (chunk, batch) => ({ action: 'refuse', items: [...chunk], why, note, batch }),
+        (chunk, batch) => planBulkRefuse(box, box.me, { items: chunk, why, note, batch }),
+      ).then(({ result, failedChunks }) => {
+        if (result && result.refused > 0) good(fill(bt.refusedN, { n: result.refused }), failedChunks ? bt.partial : undefined)
+        else if (failedChunks) toast({ type: 'error', title: bt.partial })
+      })
     },
     undoBatch(batch) {
       const done = (res: BulkUndoResult) => {
@@ -119,9 +144,16 @@ export function useAnswers(work: Work, onDone?: () => void): Answers {
     },
     right(all) {
       const items = heldItems(all.filter((each) => !each.gone)); if (!items.length) return
-      void send({ action: 'keep', items }, () => planBulkKeep(box, box.me, { items })).then((res) => {
-        const twins = res?.items.filter((item) => item.why === 'duplicate_target').length ?? 0, more = twins ? fill(bt.twins, { n: twins }) : undefined
+      void sendMany(
+        items,
+        'kept',
+        (chunk, batch) => ({ action: 'keep', items: [...chunk], batch }),
+        (chunk, batch) => planBulkKeep(box, box.me, { items: chunk, batch }),
+      ).then(({ result: res, failedChunks }) => {
+        const twins = res?.items.filter((item) => item.why === 'duplicate_target').length ?? 0
+        const more = [twins ? fill(bt.twins, { n: twins }) : '', failedChunks ? bt.partial : ''].filter(Boolean).join(' ') || undefined
         if (!res?.kept) return void toast({ type: 'error', title: more ?? bt.none })
+        if (res.kept > 1) setLastBatch({ id: res.batch, count: res.kept })
         said(res.kept === 1 ? fill(t.keptOne, { code: res.items.find((item) => item.ok)!.code }) : fill(t.keptN, { n: res.kept }), res.batch, more)
       })
     },

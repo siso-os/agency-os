@@ -6,7 +6,7 @@ import { stopSays } from '../order-rules/say.ts'
 // origin: siso build. What no source writes about a customer who buys all year, in the house's words: an agreement changed after it went out, a quote that
 // was sent and says something else now, one side of an offset without the other, a code two customers would share. Asked by `people/refused.ts`.
 import { same } from '../base/merge.ts'
-import type { Accord, Bill, Buy, Buyer, Change, Lang, Order, Payment, Row, StoreSlip, Trip } from '../base/model.ts'
+import type { Accord, Bill, Buy, Buyer, Change, Deed, Lang, Order, Payment, Row, StoreSlip, Trip } from '../base/model.ts'
 import { asksBy } from '../buying/owed.ts'
 import { after } from '../debts/limit.ts'
 import { billSum } from '../money/sums.ts'
@@ -52,6 +52,11 @@ function wrongSaw(was: Order | null, now: Order): boolean {
 }
 /** One yes makes both: the order, and an invoice for all of it. */
 const lacksBill = (next: Here, was: Order | null, now: Order) => !!now.saw && was?.state === 'draft' && now.state === 'confirmed' && !next.all('bill').some((one: Bill) => one.order === now.id && one.way === 'in' && one.state !== 'void' && billSum(one).all === worthOf(next.one('order', now.id) ?? now))
+/** Whose step this payment is: whoever writes it now, or whoever asked for it when this step is somebody else's yes to it. */
+const asker = (changes: Change[], payment: Payment, by: string): string => changes.flatMap(({ of, was, now }) => {
+  const asked = of === 'deed' ? was as Deed | null : null
+  return asked?.gates && asked.state === 'asks' && (now as Deed | null)?.state === 'done' && asked.changes.some((one) => one.of === 'payment' && one.item === payment.id) ? [asked.by] : []
+})[0] ?? by
 /** What was paid for, or agreed to, stays a purchase that came in. */
 const isNamed = (next: Here, was: Buy | null, now: Buy | null) => was?.state === 'in' && now?.state !== 'in' && (asksBy(next.all('bill')).get(was.id) ?? []).some((one) => one.state !== 'asked')
 /** Goods that went back to a supplier lower what we owe, so they have to have left: as many, of each, for this very slip and in this step. */
@@ -86,7 +91,7 @@ export function wrongTrade(here: Here, changes: Change[], audit?: PriceAudit): s
         const refunds = changes.flatMap(change => change.of === 'payment' && !change.was && change.now ? [change.now as Payment] : [])
           .filter(payment => payment.dir === 'back' && payment.order === order.id)
         const counter = back.counter
-        if (refunds.some((payment, i) => payment.key !== `return/${back.id}/${i}` || payment.drawer !== counter.drawer || payment.by !== by || (counter.way && payment.way !== counter.way))) return stopSays('entry', lang)
+        if (refunds.some((payment, i) => payment.key !== `return/${back.id}/${i}` || payment.drawer !== counter.drawer || payment.by !== asker(changes, payment, by) || (counter.way && payment.way !== counter.way))) return stopSays('entry', lang)
         if (back.counter.replacement) {
           const sold = next.one('order', back.counter.replacement)
           if (!sold || potFor(next, { order: sold.id })?.owes || sold.drawer !== drawer.id || sold.state !== 'over' || !changes.some(edit => edit.of === 'order' && edit.item === sold.id && (edit.now as Order | null)?.state === 'confirmed')) return stopSays('gone', lang)

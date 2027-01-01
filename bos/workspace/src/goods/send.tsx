@@ -1,5 +1,6 @@
 // origin: a partner's screen, taken over as code and set on the box.
 // The words for a customer, ready to be sent: read them, change them for this once, copy them in one tap. The button keeps its width whatever it says.
+import { isFar } from '../base/far.ts'
 import { useState } from 'react'
 import { Button, SegmentedControl, Textarea } from '@siso-blocks/bos/ui'
 import { TurnIcon } from '../base/art.tsx'
@@ -25,5 +26,5 @@ export function CopyBox({ title, text, note, rows, children }: { title: string; 
 export function Send({ one }: { one: Thing }) {
   const h = useThingT(), house = useHouse(), [channel, setChannel] = useState('price'), prices = one.prices.filter((each) => each.cents !== undefined)
   const text = messageFor(one, { facts: h.factsAre, brand: h.brand, ask: h.askUs, left: h.left, none: h.none }, { channel, own: one.currency === house.currency })
-  return <CopyBox title={h.copyFor} text={text} note={one.price === undefined ? h.noPrice : one.words ? undefined : h.noWords}>{prices.length > 1 ? <SegmentedControl label={h.at} value={channel} onValueChange={setChannel} options={prices.map((each) => ({ value: each.id, label: each.name }))} /> : null}</CopyBox>
+  return <CopyBox title={h.copyFor} text={text} note={one.price === undefined ? h.noPrice : one.words ? undefined : isFar(one.row, one.table.sell?.words) ? h.wordsNotRead : h.noWords}>{prices.length > 1 ? <SegmentedControl label={h.at} value={channel} onValueChange={setChannel} options={prices.map((each) => ({ value: each.id, label: each.name }))} /> : null}</CopyBox>
 }

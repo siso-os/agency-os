@@ -10,7 +10,7 @@ import type { Entry } from './chain.ts'
 export type Data = Record<string, any>
 export const policies: Partial<Record<Kind, ForgetRule>> = {
   ...gatheredForget(),
-  row: { via: [], fields: ['values', 'body', 'also', 'joined', 'intake', 'took', 'told', 'after', 'milestones'] },
+  row: { via: [], fields: ['values', 'body', 'also', 'joined', 'intake', 'took', 'told', 'after', 'milestones', 'article.writer', 'dataIssues.note', 'sellingNotes.body'] },
   remark: { via: ['on'], fields: '*' }, notice: { via: ['on'], fields: '*' }, hatch: { via: ['on'], fields: '*' },
   job: { via: ['on'], fields: ['outside', 'title', 'lines.words', 'lines.did.words', 'steps.words', 'ask', 'took'] },
   // A signature covers the entire sheet. Save issued letters first, then remove them intact.

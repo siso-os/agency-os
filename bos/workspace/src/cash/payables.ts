@@ -16,6 +16,7 @@ export function payables(world: World, today: string): Payable[] {
   const bills = world.all('bill').filter((one) => one.way === 'out' && !one.amountHidden), asks = asksBy(bills), backs = backsBy(world), buys = world.all('buy'), all = new Map<string, Owed>(buys.map((buy) => [buy.id, owedOn(buy, asks.get(buy.id), today, backs.get(buy.id))])), odd = unevenBuys(world, buys, { asks, backs, owed: all })
   return [
     ...buys.flatMap((buy): Payable[] => {
+      if (buy.holdKind) return []
       const owed = all.get(buy.id)!, uneven = odd.get(buy.id); if (!owed.owes && !uneven) return []
       const ask = owed.asks.find((one) => one.state !== 'paid')
       return [{ id: buy.id, of: 'buy', who: buy.who, ...(buy.from ? { from: buy.from } : {}), number: buy.number, day: buy.day, ...(buy.due ? { due: buy.due } : {}), late: owed.late, owes: owed.owes, currency: buy.currency, ...(ask ? { asked: { bill: ask.bill, agreed: ask.state === 'agreed' } } : {}), free: canAsk(owed) && !uneven, ...(uneven ? { uneven } : {}), buy }]

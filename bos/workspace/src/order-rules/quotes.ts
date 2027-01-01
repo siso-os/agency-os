@@ -7,7 +7,7 @@ import { newLine, newOrder } from './new.ts'
 import { dayIn } from '../calendar/times.ts'
 import { isAbove, isOwner, type World } from '../base/line.ts'
 import { same } from '../base/merge.ts'
-import { priceStop, stockStop, type PriceAudit } from './selling.ts'
+import { agreedModeOf, priceStop, stockStop, type PriceAudit } from './selling.ts'
 import { groupFor, planned } from '../trade/terms.ts'
 import { isAhead, newest, laid, sentOnce, taken, versionOf } from '../trade/versions.ts'
 import { isFilled, sumOf, type Stop } from './order.ts'
@@ -132,7 +132,7 @@ export function wrongQuote(here: World, was: Order | null, now: Order, by: strin
   const confirming = now.state === 'confirmed' && (!was || was.state === 'draft')
   // The server must check the actual selected supplier prices again before conversion.
   if ((accepting || confirming) && now.supplierReview && now.supplierReview.n === last?.n && !now.supplierBuys?.length) return 'review'
-  const agreed = here.one('house','house')?.till?.agreedPrices === 'downToCost'
+  const agreed = agreedModeOf(here, last?.by ?? by) === 'downToCost'
   const added = !!last && (!was || last.n !== prior?.n)
   const sending = agreed && (added || (now.quote.step === 'sent' && was?.quote?.step !== 'sent'))
   if (accepting || confirming || sending) {

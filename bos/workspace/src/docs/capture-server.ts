@@ -3,12 +3,12 @@
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { extname, join } from 'node:path'
-import { providerById } from '@siso-blocks/loop'
 import { fetchLink, isInner, readBytes, seeFile } from './capture-readers.ts'
 export { fetchLink, isInner }
 import { imagePixels, localOcr, MAX_IMAGE_PIXELS, ocrStand, whatIs } from '../buying-papers/local-ocr.ts'
 import type { Box } from '../base/box.ts'
 import type { Doc, Lang } from '../base/model.ts'
+import { noAiInChain } from '../base/seen.ts'
 import type { CaptureMeta } from './kinds.ts'
 import type { Keep } from '../server/sql.ts'
 import type { Vault } from '../server/vault.ts'
@@ -62,13 +62,15 @@ export interface ReadResult {
   error?: string
 }
 
+export type CaptureSpeech = (req: { doc: Doc; bytes: Uint8Array; fileName: string; mime: string; lang: Lang }) => Promise<{ status: 'done'; text: string } | { status: 'failed' } | null>
+
 export interface CaptureDeps {
   keep: Pick<Keep, 'file'>
   vault?: Pick<Vault, 'get'>
   aiSpeechAllowed: boolean
   lang: Lang
   home?: string
-  fetchFn?: typeof fetch
+  transcribeAudio?: CaptureSpeech
   ocr?: (bytes: Uint8Array) => Promise<string>
   speech?: (file: string, home: string) => Promise<{ text: string; how: string }>
   linkReader?: (url: string) => Promise<{ bytes: Buffer; name: string; title?: string; origin: string }>
@@ -84,32 +86,6 @@ const cleanUserError = (why: string, fallback: string) => {
   // Strip any internal tool or library names from messages a shop user might read.
   if (/tesseract|whisper|ffmpeg|yt-dlp|poppler|pdftotext|pdftoppm|osascript|data-os/i.test(why)) return fallback
   return fallback
-}
-
-async function transcribeWithOpenAi(bytes: Uint8Array, fileName: string, mime: string, vault: Pick<Vault, 'get'> | undefined, lang: Lang, fetchFn: typeof fetch): Promise<ReadResult | null> {
-  const creds = await vault?.get('ai-openai')
-  const key = creds?.key?.trim()
-  const base = (creds?.url?.trim() || providerById('openai')?.baseUrl || '').replace(/\/+$/, '')
-  if (!key || !base) return null
-  try {
-    const form = new FormData()
-    form.append('file', new Blob([bytes as BlobPart], { type: mime || 'audio/webm' }), fileName || 'recording.webm')
-    form.append('model', 'whisper-1')
-    form.append('language', lang === 'vi' ? 'vi' : 'en')
-    const res = await fetchFn(`${base}/audio/transcriptions`, {
-      method: 'POST',
-      headers: { authorization: `Bearer ${key}` },
-      body: form,
-      signal: AbortSignal.timeout(60_000),
-    })
-    if (!res.ok) return { status: 'failed', error: SAY.aiSpeechFail[lang] }
-    const data = await res.json() as { text?: string }
-    const text = cleanExtracted(data.text ?? '')
-    if (!text) return { status: 'failed', error: SAY.aiSpeechFail[lang] }
-    return { status: 'done', extracted: text, title: firstLineTitle(text), readHow: 'ai-audio' }
-  } catch {
-    return { status: 'failed', error: SAY.aiSpeechFail[lang] }
-  }
 }
 
 export async function readCapture(doc: Doc, deps: CaptureDeps): Promise<ReadResult> {
@@ -181,9 +157,14 @@ export async function readCapture(doc: Doc, deps: CaptureDeps): Promise<ReadResu
     } catch { /* fall through to opt-in check */ }
     finally { await rm(dir, { recursive: true, force: true }) }
 
-    if (deps.aiSpeechAllowed) {
-      const remote = await transcribeWithOpenAi(stored.bytes, fileName, stored.type, deps.vault, lang, deps.fetchFn ?? fetch)
-      if (remote) return remote
+    if (deps.aiSpeechAllowed && deps.transcribeAudio) {
+      const remote = await deps.transcribeAudio({ doc, bytes: stored.bytes, fileName, mime: stored.type, lang })
+      if (remote?.status === 'done') {
+        const text = cleanExtracted(remote.text)
+        if (!text) return { status: 'failed', error: SAY.aiSpeechFail[lang] }
+        return { status: 'done', extracted: text, title: firstLineTitle(text), readHow: 'ai-audio' }
+      }
+      if (remote?.status === 'failed') return { status: 'failed', error: SAY.aiSpeechFail[lang] }
     }
     return { status: 'failed', error: SAY.noSpeech[lang] }
   }
@@ -213,7 +194,9 @@ export async function runPendingCaptures(opts: {
   box: Box
   keep: Pick<Keep, 'file'>
   vault?: Pick<Vault, 'get'>
+  transcribeAudio?: CaptureSpeech
   home?: string
+  env?: (name: string) => string | undefined
   inTurn: <T>(run: () => Promise<T>) => Promise<T>
   maxPerPass?: number
 }): Promise<number> {
@@ -228,12 +211,16 @@ export async function runPendingCaptures(opts: {
         if (!doc) return null
         opts.box.patch('doc', doc.id, { capture: { ...doc.capture!, status: 'reading', error: undefined } })
         await opts.box.settled()
-        return { doc: structuredClone(doc), lang: opts.box.one('house', 'house')?.lang ?? 'vi', aiSpeechAllowed: opts.box.one('house', 'house')?.knowledgeAiSpeech === true }
+        const zeroEgress = (opts.env ? opts.env('ZERO_EGRESS') : process.env.ZERO_EGRESS) === '1'
+        const aiSpeechAllowed = opts.box.one('house', 'house')?.knowledgeAiSpeech === true &&
+          !zeroEgress &&
+          !noAiInChain((of, id) => opts.box.one(of, id), doc)
+        return { doc: structuredClone(doc), lang: opts.box.one('house', 'house')?.lang ?? 'vi', aiSpeechAllowed }
       })
       if (!target) break
       const result = await readCapture(target.doc, {
         keep: opts.keep,
-        vault: opts.vault,
+        transcribeAudio: opts.transcribeAudio,
         aiSpeechAllowed: target.aiSpeechAllowed,
         lang: target.lang,
         home: opts.home,

@@ -22,8 +22,12 @@ const last = (all: number[], or: number) => all.reduce((n, one) => Math.max(n, o
 /** What happened, in the order it did. A sale earns once it is handed over, for what was paid of it. */
 function happened(here: Here, row: string, plan: PointPlan): PointLine[] {
   const till = tillOf(here), out: PointLine[] = []
+  for (const entry of here.one('buyer', row)?.pointsHistory ?? []) {
+    out.push({ id: entry.id, why: entry.why, points: entry.points, at: entry.at, of: entry.of ?? '', number: entry.number })
+  }
   for (const one of here.all('order')) {
     if (!counts(one, row, here.one('house', 'house')!.currency)) continue
+    if (plan.since !== undefined && one.at < plan.since) continue
     const say = { of: one.id, number: one.number }, pot = till.order(one), all = sumOf(one).all, back = returned(one).all, backAt = last((one.back ?? []).map((each) => each.at), one.at)
     if (one.gift) { out.push({ ...say, id: `gift:${one.id}`, why: 'gift', points: -one.gift.points, at: one.at }); if (all > 0 && back >= all) out.push({ ...say, id: `kept:${one.id}`, why: 'kept', points: one.gift.points, at: backAt }) }
     if (one.state !== 'over') continue
@@ -51,9 +55,10 @@ export function pointsOf(here: Here, row: string, plan: PointPlan, now = Date.no
     else if (line.why === 'gift') use(-line.points)
     else {
       // What ended by itself is gone already and is not taken a second time.
-      const from = heaps.find((one) => one.line.id === `order:${line.of}`), some = Math.min(from?.left ?? 0, -line.points), spent = Math.min(from?.gone ?? 0, -line.points - some)
+      const from = heaps.find((one) => one.line.id === `order:${line.of}` || (!!line.of && one.line.of === line.of && one.line.why === 'order')), some = Math.min(from?.left ?? 0, -line.points), spent = Math.min(from?.gone ?? 0, -line.points - some)
       if (from) { from.left -= some; from.gone -= spent }
-      use(spent)
+      const extra = line.id.startsWith('loyal:') ? Math.max(0, -line.points - some - spent) : 0
+      use(spent + extra)
     }
   }
   end(now)
@@ -78,4 +83,4 @@ export function isGift(here: Pick<World, 'one'>, order: Pick<Order, 'gift' | 'of
   return !!gift && order.gift!.points === gift.points && !!order.off && 'cents' in order.off && order.off.cents === giftOff(gift, goodsOf(order))
 }
 /** A plan as it may be kept: whole points, and nothing given for nothing. */
-export const plainPlan = ({ per, months, gifts }: PointPlan): PointPlan => ({ per: Math.max(1, Math.round(per)), ...(months && months > 0 ? { months: Math.round(months) } : {}), gifts: gifts.filter((one) => one.name.trim() && one.points > 0).map(({ least, most, days, offNow, ...one }) => ({ ...one, name: one.name.trim(), points: Math.round(one.points), ...(least ? { least } : {}), ...(most && 'percent' in one.off ? { most } : {}), ...(days && days > 0 ? { days: Math.min(3650, Math.round(days)) } : {}), ...(offNow ? { offNow: true } : {}) })) })
+export const plainPlan = ({ per, months, since, gifts }: PointPlan): PointPlan => ({ per: Math.max(1, Math.round(per)), ...(months && months > 0 ? { months: Math.round(months) } : {}), ...(since !== undefined && Number.isFinite(since) ? { since } : {}), gifts: gifts.filter((one) => one.name.trim() && one.points > 0).map(({ least, most, days, offNow, ...one }) => ({ ...one, name: one.name.trim(), points: Math.round(one.points), ...(least ? { least } : {}), ...(most && 'percent' in one.off ? { most } : {}), ...(days && days > 0 ? { days: Math.min(3650, Math.round(days)) } : {}), ...(offNow ? { offNow: true } : {}) })) })

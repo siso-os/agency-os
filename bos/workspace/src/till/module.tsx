@@ -10,6 +10,7 @@ export const till = (_lang: Lang, t: (en: string, vi: string) => string): Module
   icon: <Store />,
   page: late(() => import('./till.tsx')),
   bleed: true,
+  farTexts: true,
   whole: ([at, id]) => !!at && at !== 'sales' && (at !== 'drawer' || id === 'count'),
   deep: ([at, ...more]) => (at === 'back' ? 3 : at === 'pay' || at === 'sale' ? 2 : at === 'drawer' ? 1 + more.length : Number(!!at)),
 })

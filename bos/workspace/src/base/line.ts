@@ -9,6 +9,18 @@ import { inHeap } from './teams.ts'
 export interface World { all<K extends Kind>(of: K): Kinds[K][]; one<K extends Kind>(of: K, id: string | null | undefined): Kinds[K] | undefined }
 
 export const isOwner = (one: Person | null | undefined) => one?.access === 'owner' && !one.left && !one.agent
+/** Active staff member holding a role flagged `deputy: true`. Never an owner, agent, guest, or departed user. */
+export const isDeputy = (here: Pick<World, 'one'>, one: Person | null | undefined): boolean =>
+  !!one && works(one) && !isOwner(one) && !!one.roles?.some((id) => here.one('role', id)?.deputy === true)
+export const isDeputyOrOwner = (here: Pick<World, 'one'>, one: Person | null | undefined): boolean =>
+  isOwner(one) || isDeputy(here, one)
+/** Whether this shop names anybody who acts without a second person (`sellingPolicy.alone`). */
+export const namesAlone = (here: Pick<World, 'one'>): boolean => !!here.one('house', 'house')?.sellingPolicy?.alone?.length
+/** One of those: an owner where it says `owner`, or whoever holds a role it names. Never an agent, nor somebody who left. */
+export const isAlone = (here: Pick<World, 'one'>, one: Person | null | undefined): boolean =>
+  !!one && works(one) && !!here.one('house', 'house')?.sellingPolicy?.alone?.some((id) => (id === 'owner' ? isOwner(one) : !!one.roles?.includes(id) && !!here.one('role', id)))
+/** Who puts the stock right from a count, and says yes to one that was handed in: an owner, and whoever the shop lets act alone. */
+export const putsStockRight = (here: Pick<World, 'one'>, one: Person | null | undefined): boolean => isOwner(one) || isAlone(here, one)
 /** "0944 000 201" is "+84 944 000 201" as it is dialled at home. */
 const atHome = (a: string, z: string) => { const [short, long] = [a, z].map((one) => digits(one).replace(/^0+/, '')).sort((x, y) => x.length - y.length) as [string, string]; return short.length >= 8 && long.endsWith(short) }
 /** One person with two logins: the same email or the same phone. Who gives their second login another address and another number is not found out here. */
@@ -109,13 +121,17 @@ export function answers(box: World, who: string, what: What, now = Date.now()): 
   const large = over(box, what), here = (one: Person) => { const id = standsFor(box, one, now, who); return id === one.id || !large || isOwner(box.one('person', id)) ? id : undefined }
   for (const one of above(box, who)) { const found = large && !isOwner(one) ? undefined : here(one); if (found) return [found] }
   const owners = box.all('person').filter((one) => isOwner(one)), there = owners.filter((one) => !awayNow(box, one, now)).map((one) => one.id)
-  if (there.length) return there
+  const deputies = typeof what === 'object' && 'pay' in what
+    ? box.all('person').filter((one) => isDeputy(box, one) && one.id !== who && !samePerson(one, box.one('person', who)) && !awayNow(box, one, now)).map((one) => one.id)
+    : []
+  if (there.length || deputies.length) return [...new Set([...there, ...deputies])]
   const covers = owners.map(here).filter((one) => one !== undefined)
   return covers.length ? [...new Set(covers)] : owners.map((one) => one.id)
 }
 /** May this one say yes? Whoever it waits for, and anybody above them. */
 export function mayAnswerFor(box: World, me: string, who: string, what: What, now = Date.now()): boolean {
   if (isOwner(box.one('person', me))) return true
+  if (typeof what === 'object' && 'pay' in what && isDeputy(box, box.one('person', me)) && me !== who && !samePerson(box.one('person', me), box.one('person', who))) return true
   const sent = sentTo(box, who, what, now)
   if (sent.length) return sent.includes(me)
   return me !== who && ((!over(box, what) && isAbove(box, me, who)) || answers(box, who, what, now).includes(me))

@@ -5,6 +5,7 @@ import type { Box } from '../base/box.ts'
 import { newId, type Row, type StoreLine, type StoreSlip, type Table } from '../base/model.ts'
 import { dayKey } from '../fields/values.ts'
 import { byBatch, countBatch, goBack, goOut, keepFor, moveTo, release } from '../stock/goods.ts'
+import { putsStockRight } from '../base/line.ts'
 import { nextFirst, round3, type Cell, type Shelf } from '../stock/lots.ts'
 import { levelOf, lotsOf, stockOf, tripsOf } from '../stock/stock.ts'
 import { mainOf, storeAt, storesOf, waysOf } from './stores.ts'
@@ -103,7 +104,7 @@ function setDown(box: Box, slip: StoreSlip, store: string) {
 export function goOn(box: Box, id: string): Wrong | undefined {
   const slip = box.one('slip', id); if (!slip || (slip.state !== 'draft' && !(slip.do === 'carry' && slip.state === 'sent'))) return { why: 'state' }
   if (slip.state === 'sent') { box.together(() => { setDown(box, slip, slip.to!); step(box, slip, 'done') }); return }
-  if (slip.do === 'count' && box.one('person', box.me)?.access !== 'owner') return { why: 'state' }
+  if (slip.do === 'count' && !putsStockRight(box, box.one('person', box.me))) return { why: 'state' }
   const wrong = wrongIn(box, slip); if (wrong) return wrong
   box.together(() => {
     if (slip.do === 'carry') { const way = `${WAY[box.one('house', 'house')?.lang === 'vi' ? 'vi' : 'en']} ${slip.number}`; step(box, slip, 'sent', { way }); for (const line of slip.lines) carryOff(box, slip, line, way); return }
@@ -113,34 +114,34 @@ export function goOn(box: Box, id: string): Wrong | undefined {
 }
 /** Written and done in one go. A slip that cannot be done is not written either. */
 export function doSlip(box: Box, draft: Draft, id?: string): { slip: StoreSlip } | Wrong {
-  if ((id && box.one('slip', id)?.state !== 'draft') || (draft.do === 'count' && box.one('person', box.me)?.access !== 'owner')) return { why: 'state' }
+  if ((id && box.one('slip', id)?.state !== 'draft') || (draft.do === 'count' && !putsStockRight(box, box.one('person', box.me)))) return { why: 'state' }
   const wrong = wrongIn(box, draft); if (wrong) return wrong
   return box.together(() => { const slip = writeSlip(box, draft, id, id ? box.one('slip', id)?.handed : undefined), late = goOn(box, slip.id); return late ?? { slip: box.one('slip', slip.id)! } })
 }
-/** A count that waits for an owner's yes. */
+/** A count that waits for the yes of whoever puts the stock right (`putsStockRight`). */
 export const isHanded = (slip: Pick<StoreSlip, 'do' | 'state' | 'handed'>) => slip.do === 'count' && slip.state === 'draft' && !!slip.handed && !slip.handed.back
-/** Whoever counted may not put the stock right: they hand it in, and an owner says yes. What could not be finished as it stands is not handed in either. */
+/** Whoever counted may not put the stock right: they hand it in, and whoever may says yes. What could not be finished as it stands is not handed in either. */
 export function handIn(box: Box, draft: Draft, id?: string): { slip: StoreSlip } | Wrong {
   if (draft.do !== 'count' || (id && box.one('slip', id)?.state !== 'draft')) return { why: 'state' }
   return wrongIn(box, draft) ?? { slip: writeSlip(box, draft, id, 'now') }
 }
-/** An owner's yes to a count that was handed in. What was sold or came in since is no part of the difference: that stands as it was found. */
+/** The yes to a count that was handed in. What was sold or came in since is no part of the difference: that stands as it was found. */
 export function approve(box: Box, id: string): Wrong | undefined {
   const slip = box.one('slip', id); if (!slip || !isHanded(slip)) return { why: 'state' }
   const lines = slip.lines.map((line): StoreLine => { const now = hereIn(box, line.row, slip.store) ?? 0; return line.was === undefined || now === line.was ? line : { ...line, draftWas: line.draftWas ?? line.was, was: now, n: round3(now + line.n - line.was) } })
   const short = lines.find((line) => line.n < 0); if (short) return { why: 'moved', line: short }
   const out = doSlip(box, { ...slip, lines }, id); return isWrong(out) ? out : undefined
 }
-/** An owner wants it counted again. */
+/** It is to be counted again. */
 export function sendBack(box: Box, id: string, why = ''): Wrong | undefined {
-  const slip = box.one('slip', id); if (!slip || !isHanded(slip) || box.one('person', box.me)?.access !== 'owner') return { why: 'state' }
+  const slip = box.one('slip', id); if (!slip || !isHanded(slip) || !putsStockRight(box, box.one('person', box.me))) return { why: 'state' }
   box.patch('slip', id, { handed: { ...slip.handed!, back: { by: box.me, at: Date.now(), ...(why.trim() ? { why: why.trim() } : {}) } } })
 }
 export const isWrong = (one: { slip: StoreSlip } | Wrong): one is Wrong => 'why' in one
 /** Called off: what went comes back where it lay, a count is taken back by as much as it changed. A load that has arrived is carried back by another slip. */
 export function callOff(box: Box, id: string): Wrong | undefined {
   const slip = box.one('slip', id); if (!slip || slip.state === 'off' || (slip.do === 'carry' && slip.state === 'done')) return { why: 'state' }
-  if (slip.do === 'count' && slip.state === 'done' && box.one('person', box.me)?.access !== 'owner') return { why: 'state' }
+  if (slip.do === 'count' && slip.state === 'done' && !putsStockRight(box, box.one('person', box.me))) return { why: 'state' }
   if (slip.do === 'count' && slip.state === 'done') for (const line of slip.lines) {
     const here = at(box, line.row), back = round3((line.was ?? line.n) - line.n); if (!here || !back) continue
     if (back < 0 && Math.max(0, hereIn(box, line.row, slip.store) ?? 0) < -back) return { why: 'few', line, free: Math.max(0, hereIn(box, line.row, slip.store) ?? 0) }
@@ -162,4 +163,5 @@ function takeBack(box: Box, slip: StoreSlip, line: StoreLine, here: Here) {
 /** Lines that did not come out as they should have. */
 export const offIn = (slip: Pick<StoreSlip, 'lines'>) => slip.lines.filter((one) => !one.uncounted && one.was !== undefined && round3(one.n - one.was) !== 0)
 export const lastStep = (slip: StoreSlip) => slip.steps.at(-1)
-export const canCallOff = (slip: StoreSlip, owner: boolean) => slip.state === 'draft' || slip.state === 'sent' || (slip.state === 'done' && slip.do !== 'carry' && owner)
+/** `rights`: they put the stock right. */
+export const canCallOff = (slip: StoreSlip, rights: boolean) => slip.state === 'draft' || slip.state === 'sent' || (slip.state === 'done' && slip.do !== 'carry' && rights)

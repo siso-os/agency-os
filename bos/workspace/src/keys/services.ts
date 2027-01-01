@@ -72,6 +72,8 @@ export const AI_SERVICE_IDS = ['ai-anthropic', 'ai-openai', 'ai-openrouter', 'ai
 /** What a page is told of one: never the key itself. */
 export interface JoinedField { id: string; set: boolean; /** The last four letters of a secret, to know it by. */ end?: string; /** What is no secret, as it is. */ says?: string; /** It stands in the server's surroundings and is changed there. */ from?: 'server' }
 export interface Joined { id: string; /** Everything it needs is there. */ on: boolean; fields: JoinedField[]; /** `lost`: this server cannot open it any more, so it has to be pasted again. */ why?: 'lost'; /** What the service calls it. */ line?: string; by?: string; at?: number; /** One of a block of their own. */ own?: Pick<Service, 'name' | 'fields'> & Partial<Service> }
+export interface ServiceJobLine { id: string; name: string; on: boolean; stateLabel?: string; bad?: boolean }
+export interface ServiceJobsInfo { jobs: ServiceJobLine[]; loading?: boolean; note?: string; href?: string; hrefLabel?: string }
 /** Longer is no key. */
 export const MOST_KEY = 4_000
 export type Wrong = { field: string; why: 'long' | 'shape' | 'lines' | 'needs' | 'unknown' }

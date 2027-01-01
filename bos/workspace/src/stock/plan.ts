@@ -3,15 +3,16 @@
 import type { Box } from '../base/box.ts'
 import { loadOf, untilNext, wishOf } from './load.ts'
 import { rowName } from '../base/links.ts'
-import { newId, type Buy, type Row, type Table } from '../base/model.ts'
+import { newId, type Buy, type Row, type Stock, type Table } from '../base/model.ts'
 import { tookOf } from '../buying/took.ts'
 import { dayKey } from '../fields/values.ts'
 import { STILL, WINDOW, needOf, whole, type Need } from './need.ts'
 import { dayOn, daysFrom, itemOf, pathOf, soldBy, type Item } from './shelf.ts'
 import { flowsOf, stockOf, tidy } from './stock.ts'
 
-/** Nobody said how long they take, and nothing of theirs shows it: two weeks. */
+/** Nobody said how long they take, and nothing of theirs shows it: what the house says for everybody, else two weeks. */
 export const USUALLY = 14
+export const usualIn = (stock: Pick<Stock, 'usually'> | undefined): number => (stock?.usually && stock.usually > 0 ? stock.usually : USUALLY)
 /** `said`: somebody set it. `took`: read off so many of their last deliveries. */
 export interface Lead { days: number; by: 'said' | 'took' | 'usual'; of?: number }
 /** `order`: it is time. `slow`: no more of it. `early`: too little is known. `fine`: enough for now. */
@@ -47,8 +48,8 @@ export function planOf(box: Box, table: Table, row: Row, today = dayKey(Date.now
   const { gone } = flowsOf(box, table, row, today), sold = soldBy(gone), path = (pathOf(box, table, row, today, WINDOW - 1, { level, gone })?.path ?? []).map(({ day, n }) => ({ day, left: n, sold: sold.get(day) ?? 0 })), each = path.map((one) => one.sold).filter((n) => n > 0), days = path.filter((one) => one.left > 0 || one.sold > 0).length
   // The goods of a draft are the ones the shelf waits for, when it waits for as many.
   const draft = bought.drafts.get(row.id) ?? 0, coming = tidy(item.coming + Math.max(0, draft - (row.coming?.n ?? 0))), have = tidy(level - item.held + coming)
-  const set = stock.comes?.[from ?? ''], lead: Lead = set && set > 0 ? { days: set, by: 'said' } : bought.leads.get(from ?? '') ?? { days: USUALLY, by: 'usual' }
-  const need = needOf({ sold: each, days, lead: lead.days, have, low: item.low, full: item.full, pack: item.pack, least: item.least })
+  const set = stock.comes?.[from ?? ''], lead: Lead = set && set > 0 ? { days: set, by: 'said' } : bought.leads.get(from ?? '') ?? { days: usualIn(stock), by: 'usual' }
+  const need = needOf({ sold: each, days, lead: lead.days, have, owed: Math.max(0, tidy(-level - coming)), low: item.low, full: item.full, pack: item.pack, least: item.least })
   const last = [...sold.keys()].sort().at(-1), oldest = item.lots?.lots.filter((one) => one.left > 0).map((one) => one.batch.came).sort()[0], since = last ?? oldest, idle = since ? daysFrom(since, today) : undefined, slow = level > 0 && idle !== undefined && idle >= STILL, lasts = need.rate ? Math.max(0, level / need.rate) : undefined
   const plan: Plan = {
     ...need, ...(slow ? { due: false, n: 0 } : {}), row, table, item, ...(from ? { from } : {}), who: from ? rowName(box, from) : item.from, level, held: item.held, coming, have, lead,

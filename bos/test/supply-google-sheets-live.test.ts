@@ -307,6 +307,15 @@ describe('live Google Sheet supplier stock sync over HTTP', () => {
     const syncStatus = await ann.get('/api/supply/sync')
     expect(syncStatus.status).toBe(200)
     expect(syncStatus.json).toMatchObject({ enabled: true, reason: 'ok', googleSheetSources: 1 })
+
+    // Words under the stock heading say it too, as they do in a file.
+    const worded = makeSheetRows(19, 100_000, 10); worded[2]![2] = 'CÒN HÀNG'; worded[3]![2] = 'HẾT HÀNG'; worded[4]![2] = 'Còn 2 cái'
+    fake.setRows(worded)
+    const said = await waitFor(
+      async () => ((await ann.get('/api/all')).json.held.supply.find((s: Supply) => s.id === 'live-sheet-1')) as Supply,
+      (s) => s.lines[1]?.left === 0,
+    )
+    expect(said.lines.slice(0, 4).map((line) => [line.has, line.left])).toEqual([[true, undefined], [undefined, 0], [undefined, 2], [undefined, 19]])
   })
 
   it('holds a 35% price jump at the old price until an authorized second person approves it', async () => {
@@ -557,5 +566,35 @@ describe('live Google Sheet supplier stock sync over HTTP', () => {
     expect(viewerAll.text).not.toContain(SHEET_ID)
     expect(viewerAll.text).not.toContain('100000')
     expect((await viewer.get('/api/supply/sync')).status).toBeGreaterThanOrEqual(400)
+  })
+
+  it('overwrites lastCheckedAt on unchanged (skipped) Google Sheet polls without appending to reads[], and waits the full interval', async () => {
+    const fake = await startFakeGoogle(makeSheetRows(5, 100_000, 10))
+    cleanups.push(() => fake.close())
+    const dir = folder()
+    const live = await startLiveServer(dir, makeSupply({ pollIntervalMs: 300 }), fake.url)
+    cleanups.push(() => live.close())
+
+    const ann = new HttpBrowser(live.baseUrl)
+    await ann.signIn(live.os, 'ann')
+
+    const first = await waitFor(
+      async () => ((await ann.get('/api/all')).json.held.supply.find((s: Supply) => s.id === 'live-sheet-1')) as Supply,
+      (s) => s.reads.length >= 2 && Boolean(s.lastCheckedAt),
+    )
+    const afterFirstRead = first.read!
+    const afterFirstChecked = first.lastCheckedAt!
+    const readCountAfterFirst = first.reads.length
+    expect(fake.sheetCalls).toBe(1)
+
+    const second = await waitFor(
+      async () => ((await ann.get('/api/all')).json.held.supply.find((s: Supply) => s.id === 'live-sheet-1')) as Supply,
+      (s) => (s.lastCheckedAt ?? 0) > afterFirstChecked,
+    )
+    expect(second.read!).toBeGreaterThan(afterFirstRead)
+    expect(second.reads.length).toBe(readCountAfterFirst)
+    expect(second.reads.at(-1)?.wrong).toBeUndefined()
+    // Should not hammer the sheet API between polls when unchanged.
+    expect(fake.sheetCalls).toBe(2)
   })
 })

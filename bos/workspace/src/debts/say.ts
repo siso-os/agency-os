@@ -24,6 +24,7 @@ export const useT = words({
   cancelWord: 'Cancel promise', cancelWordWhy: 'Why was the promise cancelled?', cancelWordDone: 'Promise cancelled', hOff: 'Cancelled',
   expectedDay: 'Expected at bank', expectedFact: 'Expected {d}', expectedSave: 'Save day', expectedClear: 'Clear', expectedBad: 'Pick a day on or after it set out.',
   printStatement: 'Print statement', saveStatement: 'Save statement PDF', openingTag: 'Opening balance',
+  codTitle: 'Cash on delivery awaiting reconciliation', codUnknownCarrier: 'No carrier recorded', codInvoices: '{n} inv.', codOver30: '{n} > 30d', codAge30: '≤ 30 days', codAge60: '31–60 days', codAge90: '61–90 days', codAgeOlder: '> 90 days',
 }, {
   title: 'Công nợ', much2: 'Số tiền', owedBy: '{n} khách còn nợ bạn', owedBy1: '1 khách còn nợ bạn', isLate: 'quá hạn', dueWeek: 'đến hạn tuần này', dueLater: 'đến hạn sau', undated: 'Chưa có hạn trả', noDay: 'chưa có hạn trả', away: 'thêm {v} đang chờ về', came: 'Tuần này đã thu {v}', cameNone: 'Tuần này chưa thu được khoản nào', plus: 'và {v}', dueNow: 'chờ quá lâu', comes: 'đang trên đường về', aTransfers: 'chuyển khoản', withCarriers: 'hãng vận chuyển giữ', noCallWhy: 'Khách quá hạn nào cũng đã liên hệ hôm nay hoặc đã hẹn ngày.', oneSide: 'còn nợ nhà cung cấp', byAll: 'khách còn nợ bạn', list: 'Khách nợ', way: 'Tiền chờ về', ages: 'Tuổi nợ', more: 'Thêm', close: 'Đóng', find: 'Tìm và lọc khách nợ', search: 'Tìm khách theo tên, số hoặc điện thoại', searchHint: 'Tên, số, điện thoại', filter: 'Xem khách nào', call: 'Cần gọi', word: 'Đã hẹn', all: 'Tất cả', kind: 'Loại khách', whose: 'Phụ trách', owed: 'Còn nợ', week: 'tuần này thu',
   customer: 'Khách', late: 'Quá hạn', promise: 'Hẹn trả', last: 'Liên hệ gần nhất', reach: 'Liên hệ', days: '{n} ngày', dayOne: '1 ngày', daysLate: 'Trễ {n} ngày', dayLate: 'Trễ 1 ngày', notDue: 'Chưa đến hạn', part: 'quá hạn {v}', overLimit: 'Vượt hạn mức', waits: 'Hẹn {d}', today: 'Hẹn hôm nay', missed: 'Lỡ hẹn {d}', grace: 'Đã hẹn {d}', ring: 'Gọi {name}', write: 'Nhắn {name}', papers: '{n} hoá đơn', paper: '1 hoá đơn',
@@ -41,6 +42,7 @@ export const useT = words({
   cancelWord: 'Huỷ hẹn trả', cancelWordWhy: 'Vì sao huỷ lời hẹn này?', cancelWordDone: 'Đã huỷ hẹn trả', hOff: 'Đã huỷ',
   expectedDay: 'Dự kiến tiền về', expectedFact: 'Dự kiến {d}', expectedSave: 'Lưu ngày', expectedClear: 'Xoá ngày', expectedBad: 'Chọn ngày từ lúc chuyển trở đi.',
   printStatement: 'In sao kê', saveStatement: 'Lưu PDF sao kê', openingTag: 'Số dư đầu kỳ',
+  codTitle: 'Tiền thu hộ chờ đối soát', codUnknownCarrier: 'Chưa ghi hãng', codInvoices: '{n} hoá đơn', codOver30: '{n} quá 30 ngày', codAge30: '≤ 30 ngày', codAge60: '31–60 ngày', codAge90: '61–90 ngày', codAgeOlder: '> 90 ngày',
 })
 export type T = ReturnType<typeof useT>
 /** An amount, with the sign alone where it is the house's own money. */

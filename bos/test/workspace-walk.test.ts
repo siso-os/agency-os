@@ -35,23 +35,26 @@ const found = (text: string) => [...new Set([...[...text.matchAll(/ZQ([a-z.]+)QZ
 const ann = 'ann', base = { by: ann, at: 1 }, made = { ...base, made: 1 }
 const PERSON = (id: string, part: Partial<Person> = {}): Person => ({ id, name: id[0]!.toUpperCase() + id.slice(1), role: '', team: '', email: `${id}@team.test`, access: 'member', ...part })
 const GOODS: Table = { ...base, id: 'goods', name: 'Goods', one: 'thing', icon: 'Table2', order: 9, stock: { field: 'left', cost: 'cost', moves: [] },
-  fields: [{ id: 'name', name: 'Name', type: 'text' }, { id: 'sku', name: 'SKU', type: 'text' }, { id: 'left', name: 'Count', type: 'number' }, { id: 'cost', name: 'Cost', type: 'money' }, { id: 'twice', name: 'Twice', type: 'sum', sum: '{Cost} * 1' }, { id: 'memo', name: 'Memo', type: 'text' }, { id: 'paper', name: 'Paper', type: 'file' }, { id: 'price', name: 'Price', type: 'money' }, { id: 'web', name: 'On the web', type: 'check' }], sell: { code: 'sku', price: 'price', online: 'web' },
+  fields: [{ id: 'name', name: 'Name', type: 'text' }, { id: 'sku', name: 'SKU', type: 'text' }, { id: 'left', name: 'Count', type: 'number' }, { id: 'cost', name: 'Cost', type: 'money' }, { id: 'twice', name: 'Twice', type: 'sum', sum: '{Cost} * 1' }, { id: 'memo', name: 'Memo', type: 'text' }, { id: 'story', name: 'Story', type: 'long' }, { id: 'paper', name: 'Paper', type: 'file' }, { id: 'price', name: 'Price', type: 'money' }, { id: 'web', name: 'On the web', type: 'check' }], sell: { code: 'sku', price: 'price', online: 'web' },
   views: [{ id: 'all', name: 'All', kind: 'grid', tests: [], sort: [], hidden: [] }, { id: 'dear', name: 'Dear', kind: 'chart', tests: [{ field: 'memo', is: 'has', value: mark('view.test') }], sort: [], hidden: [], figure: 'cost' }] }
 const TODO: Table = { ...base, id: 'todo', name: 'Todo', one: 'job', icon: 'Table2', order: 10, views: [{ id: 'all', name: 'All', kind: 'grid', tests: [], sort: [], hidden: [] }], fields: [{ id: 'what', name: 'What', type: 'text' }, { id: 'goods', name: 'Thing', type: 'link', to: 'goods' }, { id: 'back', name: 'Worth', type: 'sum', sum: '{Thing.Cost}' }] }
 const SECRET: Table = { ...base, id: 'secret', name: mark('secret.table'), one: 'x', icon: 'Table2', order: 11, views: [], fields: [{ id: 'name', name: 'Name', type: 'text' }, { id: 'worth', name: 'Worth', type: 'money' }] }
 const row = (id: string, table: string, values: Record<string, unknown>, part: Partial<Row> = {}): Row => ({ ...made, id, table, order: 1, values, ...part })
 const WAREHOUSE: Role = { ...base, id: 'warehouse', name: 'Warehouse', icon: 'Boxes', order: 1, opens: ['tables', 'files', 'own'], parts: { files: READ, numbers: READ, docs: READ, days: FULL, customers: READ, outside: READ, screens: READ, jobs: READ, checks: READ, plan: READ, boards: READ },
-  tables: { goods: { sees: 'all', change: true, columns: { cost: 'hidden', memo: 'hidden', paper: 'hidden' } }, todo: FULL } }
+  tables: { goods: { sees: 'all', change: true, columns: { cost: 'hidden', memo: 'hidden', story: 'hidden', paper: 'hidden' } }, todo: FULL } }
 const says = (rule: string): Rule['then'] => { const words = `It cost {Cost}, {Memo} ${rule}`; return [{ id: 'tell', do: 'tell', who: ['wes', 'gus'], words }, { id: 'say', do: 'say', room: 'hall', words }, { id: 'add', do: 'add', table: 'todo', words }, { id: 'job', do: 'job', agent: 'scout', words }, { id: 'page', do: 'page', words }] }
 const rule = (id: string): Rule => ({ ...base, id, on: true, when: { is: 'becomes', table: 'goods', field: 'left' }, tests: [], then: says(id), since: 0 })
 const fact = (field: string, was: string) => ({ type: 'mention', props: { of: 'fact', id: factId({ of: 'row', id: 'tea', field, was, is: JSON.stringify([COST, 'GBP']) }) } })
 const day = Date.now() + 86_400_000, iso = new Date(day).toISOString().slice(0, 10), body = (...content: unknown[]) => [{ id: 'b1', type: 'paragraph', props: {}, content, children: [] }]
 
+/** Long enough that a list leaves it out: it comes at `/texts`. */
+const STORY = `${mark('row.story')} ${'Picked by hand. '.repeat(20)}`
+
 /** One of every kind. A new kind does not compile until something of it is hidden here, or it is said to hold nothing. */
 const HELD: { [K in Kind]: Kinds[K][] } = {
   house: [], department: [], role: [WAREHOUSE], table: [GOODS, TODO, SECRET],
   person: [PERSON('wes', { roles: ['warehouse'] }), PERSON('bob'), PERSON('gus', { access: 'guest' }), PERSON('scout', { agent: true, boss: 'wes' }), PERSON('chief', { agent: true, boss: ann })],
-  row: [row('tea', 'goods', { name: 'Tea', sku: 'TEA-01', left: 4, cost: COST, memo: mark('row.memo'), paper: ['f-paper'], price: 9, web: true }, { body: body({ type: 'text', text: 'Costs ', styles: {} }, fact('cost', mark('row.fact'))) }), row('old', 'goods', { name: 'Old', paper: ['f-old'] }), row('dead', 'goods', { name: 'Dead', paper: ['f-dead'] }), row('hid', 'secret', { name: mark('secret.row') }), row('gone', 'secret', { name: mark('secret.gone') })],
+  row: [row('tea', 'goods', { name: 'Tea', sku: 'TEA-01', left: 4, cost: COST, memo: mark('row.memo'), story: STORY, paper: ['f-paper'], price: 9, web: true }, { body: body({ type: 'text', text: 'Costs ', styles: {} }, fact('cost', mark('row.fact'))) }), row('old', 'goods', { name: 'Old', paper: ['f-old'] }), row('dead', 'goods', { name: 'Dead', paper: ['f-dead'] }), row('hid', 'secret', { name: mark('secret.row') }), row('gone', 'secret', { name: mark('secret.gone') })],
   remark: [{ ...base, id: 'r1', on: { of: 'row', id: 'hid' }, words: mark('remark.hidden') }, { ...base, id: 'r2', on: { of: 'row', id: 'gone' }, words: mark('remark.gone') }],
   room: [{ id: 'hall', name: 'Hall', kind: 'room', people: ['ann', 'wes', 'gus', 'chief'], order: 1, read: {} }, { id: 'shut', name: mark('room.shut'), kind: 'room', closed: true, people: [ann], order: 2, read: {} }],
   message: [{ ...base, id: 'm1', room: 'hall', words: 'See', marks: {}, carries: { of: 'bill', id: 'b' }, as: mark('message.bill') }, { ...base, id: 'm2', room: 'hall', words: 'See', marks: {}, carries: { of: 'row', id: 'tea' }, as: mark('message.row') }, { ...base, id: 'm3', room: 'shut', words: mark('message.shut'), marks: {} }, { ...base, id: 'm4', room: 'hall', words: 'Come', marks: {}, carries: { of: 'day', id: 'd' }, as: mark('message.day') }],
@@ -121,6 +124,7 @@ const tool = (one: Browser, key: string, name: string, given: object) => one.all
 const THINGS = (Object.keys(HELD) as Kind[]).flatMap((of) => HELD[of].map((one) => `${of}/${one.id}`))
 const TOOLS: Record<string, object[]> = {
   look: [{}], sku: [{ code: 'TEA-01' }, { code: 'TEA-' }], free: [{ people: ['Ann'] }], find: [{ words: 'Tea' }, { words: 'cost' }, { words: 'It' }], whose_yes: [{ about: 'work' }, { about: 'bill', amount: 1 }],
+  totals: [{ about: 'all' }, { about: 'sales', period: 'month', by: 'product', compare: 'prev' }, { about: 'debts' }, { about: 'top_debtors' }, { about: 'reorder' }],
   open: [...THINGS.map((what) => ({ what })), { what: 'making' }, { what: iso }, { what: 'calls' }, { what: 'page/page', versions: true }, { what: 'row/tea', as_of: new Date().toISOString().slice(0, 16).replace('T', ' ') }],
   rows: [{ table: 'Goods' }, { table: 'goods', add_up: 'Cost', by: 'Memo' }, { table: 'Goods', where: [{ field: 'Cost', is: 'over', value: 1 }] }, { table: 'Todo' }, { table: 'Todo', add_up: 'Worth' }, { table: 'secret' }],
 }
@@ -134,6 +138,8 @@ const guess = (of: Kind, item: string, was: object | null, now: object | null) =
 const DOORS: Record<string, Walk> = {
   '/accounts': async me => [await me.all('GET', '/api/accounts'), await me.all('POST', '/api/accounts', { id: 'lg', action: 'open' }), await me.all('POST', '/api/accounts', { id: 'lg', action: 'decide', ticket: 'no', allow: true })].join('\n'),
   '/accounts/screen/': get('/accounts/screen/00000000-0000-0000-0000-000000000000'),
+  // The long texts of products, for a list that came without them: one they see, one nobody may, one that is gone, and a guess.
+  '/texts': async (me) => [await me.all('GET', '/api/k/row?far=1'), await me.all('GET', '/api/texts?ids=tea,hid,gone,none'), await me.all('GET', '/api/texts')].join('\n'),
   // A file is packed: it is read as somebody reads it. With and without the spaces, for a long word goes on in the next line.
   '/paper': async (me) => (await Promise.all(['of=bill&id=b', 'of=order&id=o', 'of=doc&id=page', 'of=doc&id=mine', 'of=table&id=goods', 'of=table&id=goods&view=dear', 'of=table&id=todo', 'of=table&id=secret'].map(async (of) => { const got = await me.ask('GET', `/api/paper?${of}`), pages = got.headers.get('content-type') === 'application/pdf' ? (await readPdf(new Uint8Array(await got.arrayBuffer()))).text : [await got.text()]; return pages.flatMap((page) => [page, page.replace(/\s+/g, '')]).join('\n') }))).join('\n'),
   '/parts': async me => {
@@ -145,6 +151,13 @@ const DOORS: Record<string, Walk> = {
   '/bin': async me => [await me.all('GET', '/api/bin'), await me.all('POST', '/api/bin', { from: 0, words: 'ZQ' })].join('\n'),
   '/cal/ics': get('/cal/ics'), '/cal/ics/': get('/cal/ics/none', `/cal/ics/${KEY}`),
   '/supply/sync': get('/supply/sync'),
+  '/deeds/approve': post('/deeds/approve', { deed: 'none' }),
+  '/auto-jobs/status': get('/auto-jobs/status'),
+  '/auto-jobs/action': post('/auto-jobs/action', { kind: 'run', target: 'none' }),
+  '/inbox/draft': post('/inbox/draft', { threadId: 'none' }),
+  '/marketing/wires': get('/marketing/wires'),
+  '/marketing/publish': post('/marketing/publish', { pitchId: 'none', outletId: 'none' }),
+  '/marketing/insights': post('/marketing/insights', { pitchId: 'none', outletId: 'none' }),
   '/outways/review': post('/outways/review', {}, { way: 'web' }),
   '/hello': get('/hello'), '/all': get('/all'), '/boot': get('/boot'), '/newest': get('/newest', '/newest?first=1'), '/figures': get('/figures'), '/k/': get(...KINDS.map((kind) => `/k/${kind}?limit=250`)), '/ice': get('/ice'), '/outways': get('/outways'), '/out/': async (me) => (await Promise.all([`/out/${KEY}.json`, `/out/${KEY}.csv`, '/out/none.json'].map((one) => me.all('GET', one)))).join('\n'), '/sessions': get('/sessions'), '/keys': get('/keys'), '/wires': get('/wires'), '/reach': get('/reach?at=http://a.test'), '/look': get('/look?at=http://a.test'), '/look/picture': get('/look/picture?at=http://a.test'), '/look/icon': get('/look/icon?at=http://a.test'),
   '/changes': (me) => Promise.all([guess('row', 'n1', null, row('n1', 'secret', { name: 'x' })), guess('row', 'hid', { values: {} }, { values: { name: 'x' } }), guess('row', 'tea', { values: { cost: 1 } }, { values: { cost: 2 } }), guess('trip', 'dearer', { cents: 1 }, { cents: 2 }), guess('bill', 'b', { who: 'a' }, { who: 'b' }), guess('table', 'secret', { name: 'a' }, { name: 'b' }), guess('deed', 'deed', { state: 'asks' }, { state: 'done' })].map((one) => me.all('POST', '/api/changes', { changes: [one] }))).then((all) => all.join('\n')),
@@ -247,7 +260,8 @@ describe('every way out', () => {
     const tools = ALL.filter((one) => !one.writes).map((one) => one.name); expect(tools.filter((one) => !TOOLS[one]), 'a tool nobody asks: add it to TOOLS').toEqual([])
   })
   it('gives the owner every marker, or it was never hidden', async () => {
-    const { os, boss, since } = await open(), all = [...(await walk(os, boss, ann, since)).values()].join('\n'), here = new Set(found(all))
+    const { os, boss, since } = await open(), walked = await walk(os, boss, ann, since), all = [...walked.values()].join('\n'), here = new Set(found(all))
+    expect(found(walked.get('/texts')!)).toContain('row.story')
     // Of these the owner is not the one it is for, or its door is the page of a customer.
     expect([...planted].filter((one) => !here.has(one) && !['guard', 'site.mine', 'spot'].includes(one) || (one === 'site.mine' && !here.has(one)))).toEqual([])
   })

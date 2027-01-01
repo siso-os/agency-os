@@ -2,7 +2,7 @@
   "id": "goods",
   "name": "Products",
   "what": "Everything for sale: prices, stock, pictures, codes, sizes, web shelves, and each product's own page.",
-  "door": ["back.ts", "box.tsx", "clock.ts", "door.ts", "file.ts", "goods.css", "kinds.ts", "left-words.ts", "left.css", "list.ts", "look.ts", "lookup.ts", "margin.ts", "ready.ts", "spec-write.ts", "table.tsx", "thing-words.ts", "tools.tsx", "use-outways.ts", "use.ts", "wait-words.ts", "wait.tsx", "words.ts"],
+  "door": ["back.ts", "box.tsx", "clock.ts", "door.ts", "file.ts", "goods.css", "index.ts", "kinds.ts", "left-words.ts", "left.css", "list.ts", "look.ts", "lookup.ts", "margin.ts", "ready.ts", "spec-write.ts", "table.tsx", "thing-words.ts", "tools.tsx", "use-outways.ts", "use.ts", "wait-words.ts", "wait.tsx", "words.ts"],
   "needs": ["after", "agents", "base", "booking", "books", "buying", "calls", "deliver", "doors", "fields", "found", "goods-pics", "goods-prices", "goods-stalls", "goods-way", "inbox", "making", "money", "parts/desk", "parts/forms", "parts/hooks", "parts/money", "parts/shop", "parts/ui", "prices", "roles", "server", "sheets-in", "stock", "store", "supply", "tables", "till", "yours"],
   "versions": [
     {"n":1,"on":"2026-12-24","what":"One list as lines or pictures, and a page for each product","why":"So everything for sale is found in one place","at":"fb9294c4838","seal":"febb66d6339f73cc"},

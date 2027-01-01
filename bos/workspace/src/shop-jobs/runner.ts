@@ -5,6 +5,7 @@ import type { Box } from '../base/box.ts'
 import type { Lang } from '../base/kind.ts'
 import { newId, type Deed, type Notice } from '../base/model.ts'
 import { DAY, dayIn, MINUTE, wall, zoneOf } from '../calendar/door.ts'
+import { isShopWorkspace } from '../agents/api.ts'
 import { checkShopAiGate, type ShopAiContext } from './ai.ts'
 import { shopAgentSender } from './audience.ts'
 import { nextLedger, shouldAlert, type AlertCandidate } from './silence.ts'
@@ -52,6 +53,7 @@ export interface RunShopJobsResult {
   cardsSent: number
   proposals: number
   autoDeeds: number
+  errors: number
 }
 
 function isDue(spec: ShopJobSpec, prev: ShopJobRunState | undefined, now: number, zone: string, day: string): boolean {
@@ -73,7 +75,7 @@ export async function runShopJobs(
   } = {},
 ): Promise<RunShopJobsResult> {
   const house = box.one('house', 'house')
-  if (!house) return { day: '', ran: [], cardsSent: 0, proposals: 0, autoDeeds: 0 }
+  if (!house) return { day: '', ran: [], cardsSent: 0, proposals: 0, autoDeeds: 0, errors: 0 }
   const now = opts.now ?? Date.now()
   const zone = zoneOf(box)
   const day = dayIn(now, zone)
@@ -81,6 +83,9 @@ export async function runShopJobs(
   const ai: ShopAiContext = opts.ai ?? { hasKey: false }
   const sender = shopAgentSender(box)
   const forceSet = opts.force ? new Set(opts.force) : undefined
+  if (!forceSet && (house.still || !isShopWorkspace(box))) {
+    return { day, ran: [], cardsSent: 0, proposals: 0, autoDeeds: 0, errors: 0 }
+  }
 
   let config: ShopJobsConfig = house.shopJobs ?? {}
   let seen = { ...(config.seen ?? {}) }
@@ -91,6 +96,7 @@ export async function runShopJobs(
   let cardsSent = 0
   let proposals = 0
   let autoDeeds = 0
+  let errors = 0
 
   for (const spec of resolveShopJobs(config)) {
     const handler = handlers[spec.id]
@@ -160,9 +166,13 @@ export async function runShopJobs(
           : jobCards > 0 || jobProposals > 0 || jobAutos > 0
             ? 'ok'
             : 'quiet')
+      const prev = runs[spec.id]
       const note = out.note ?? (spec.useAi && !spec.forbidOutsideAi ? gate.note : undefined)
+      const prevWork = prev?.lastWorkAt ?? (prev && prev.status !== 'error' ? prev.at : undefined)
       runs[spec.id] = {
         at: now,
+        ...(status !== 'error' ? { lastWorkAt: now } : prevWork !== undefined ? { lastWorkAt: prevWork } : {}),
+        ...(status === 'error' ? { lastErrorAt: now } : {}),
         day,
         status,
         ...(note ? { note } : {}),
@@ -171,18 +181,24 @@ export async function runShopJobs(
         autoDeeds: jobAutos,
         found: out.found,
       }
+      if (status === 'error') errors += 1
       cardsSent += jobCards
       proposals += jobProposals
       autoDeeds += jobAutos
       ran.push(spec.id)
     } catch (error) {
+      const prev = runs[spec.id]
+      const prevWork = prev?.lastWorkAt ?? (prev && prev.status !== 'error' ? prev.at : undefined)
       runs[spec.id] = {
         at: now,
+        ...(prevWork !== undefined ? { lastWorkAt: prevWork } : {}),
+        lastErrorAt: now,
         day,
         status: 'error',
         note: error instanceof Error ? error.message.slice(0, 140) : String(error).slice(0, 140),
         cards: 0,
       }
+      errors += 1
       ran.push(spec.id)
     }
   }
@@ -198,5 +214,5 @@ export async function runShopJobs(
     box.patch('house', 'house', { shopJobs: config })
   }
 
-  return { day, ran, cardsSent, proposals, autoDeeds }
+  return { day, ran, cardsSent, proposals, autoDeeds, errors }
 }

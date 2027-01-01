@@ -6,10 +6,12 @@ import { fold } from '../base/fold.ts'
 import { fill } from '../base/money-say.ts'
 import { rowName } from '../base/links.ts'
 import { same } from '../base/merge.ts'
-import { newId, type Buy, type Change, type Notice, type Order } from '../base/model.ts'
+import { newId, type Buy, type Change, type Notice, type Off, type Order, type OrderLine } from '../base/model.ts'
 import type { ModuleCall, ModuleReply } from '../base/server-kind.ts'
 import { isDay } from '../fields/comes.ts'
 import { sumOf, conversionKey, customerOf, quoteDay, reviewOf, supplierAsk, priceMessage, priceStop, withPurchaseCosts } from '../order-rules/api.ts'
+import { sellersOf } from '../buying/find.ts'
+import { unitCostOf } from '../making/cost.ts'
 import { groupFor } from '../trade/terms.ts'
 import { refused } from '../people/refused.ts'
 import { follows, sellers, hiddenSupplier, limitsOf, noSupplierPrices } from '../roles/api.ts'
@@ -23,7 +25,9 @@ import { findBuyForSaleByKey, parseBuyForSalePayments, planBuyForSale, planSaleB
 import type { ProductProposal } from './kinds.ts'
 import { supplierWords, type OfferChoice, type SupplierTerms } from './supplier-words.ts'
 
-type Choice = { who: string; expires: number; line: SupplierLine }
+type OfferEntry = { kind?: 'offer'; who: string; expires: number; line: SupplierLine }
+type ManualEntry = { kind: 'manual'; who: string; expires: number; seller: string; sellerName: string; row?: string }
+type Choice = OfferEntry | ManualEntry
 const choices = new WeakMap<Box, Map<string, Choice>>()
 const lifetime = 15 * 60_000
 const text = (s: unknown) => typeof s === 'string' ? s.trim() : ''
@@ -90,17 +94,42 @@ function reserve(box: Box, selected: SupplierLine[], buys: Buy[], by: string, at
 export async function supplierSale(box: Box, keep: Keep, who: string, body: ModuleCall['body'], commit: ModuleCall['commit'], filter?: string): Promise<ModuleReply> {
   const house = box.one('house', 'house')!, me = box.one('person', who), now = Date.now()
   const t = supplierWords(house.lang)
-  const fail = (status: number, why: string) => ({ response: Response.json({ why }, { status }) })
+  const fail = (status: number, why: string, more?: object) => ({ response: Response.json({ why, ...more }, { status }) })
   const stale = (why = t.changed) => ({ response: Response.json({ why, refresh: true }, { status: 409 }) })
   // What the seller does next is on the quote, so the answer leads there.
   const toQuote = (order: Order, why: string, more: object = {}) => ({ response: Response.json({ why, order: order.id, quote: true, ...more }, { status: 409 }) })
   const answerOn = (order: Order) => { const said = reviewOf(box, order)?.result; return !said ? t.pendingAsk : said.approved ? t.approved : t.declinedAsk }
   const allowed = house.settings?.rules?.buyToSell
-  if (!me || me.left || me.agent || me.access === 'guest' || !allowed || (!isOwner(me) && !me.roles?.some(id => allowed.includes(id)))) return fail(403, t.denied)
+  const whoNames = () => allowed ? box.all('role').filter(r => allowed.includes(r.id)).map(r => r.name).filter(Boolean) : []
+  if (!me || me.left || me.agent || me.access === 'guest' || !allowed || (!isOwner(me) && !me.roles?.some(id => allowed.includes(id)))) return fail(403, t.denied, { who: whoNames() })
   const limits = limitsOf(box, me)
-  if (limits.some(limit => limit.withheld?.includes('orders.add') || !limit.roles.some(role => role.parts.orders?.add))) return fail(403, t.denied)
+  if (limits.some(limit => limit.withheld?.includes('orders.add') || !limit.roles.some(role => role.parts.orders?.add))) return fail(403, t.denied, { who: whoNames() })
   const cache = choices.get(box) ?? new Map<string, Choice>()
   choices.set(box, cache)
+  if (body.action === 'suppliers') {
+    if (hiddenSupplier(limits)) return { value: { suppliers: [] } }
+    const search = fold(text(body.query)).split(/\s+/).filter(Boolean)
+    const suppliers = sellersOf(box).filter(one => {
+      const row = box.one('row', one.id)
+      if (!row || row.bin || !sees(box, who, 'row', row)) return false
+      if (!search.length) return true
+      const label = fold(one.name)
+      return search.every(word => label.includes(word))
+    }).slice(0, 50).map(({ id, name }) => ({ id, name }))
+    return { value: { suppliers } }
+  }
+  if (body.action === 'manual-choice') {
+    if (hiddenSupplier(limits)) return fail(403, t.denied)
+    const sellerId = text(body.seller), rowId = text(body.row)
+    const sellerRow = sellersOf(box).some(one => one.id === sellerId) ? box.one('row', sellerId) : undefined
+    if (!sellerRow || sellerRow.bin || !sees(box, who, 'row', sellerRow)) return fail(400, t.missing)
+    const productRow = rowId ? box.one('row', rowId) : undefined
+    if (rowId && (!productRow || productRow.bin || !sees(box, who, 'row', productRow))) return fail(400, t.missing)
+    for (const [id, entry] of cache) if (entry.expires <= now) cache.delete(id)
+    const id = crypto.randomUUID(), sellerName = rowName(box, sellerRow.id)
+    cache.set(id, { kind: 'manual', who, expires: now + lifetime, seller: sellerRow.id, sellerName, ...(productRow ? { row: productRow.id } : {}) })
+    return { value: { choice: { id, manual: true as const, ...(productRow ? { row: productRow.id } : {}), name: productRow ? rowName(box, productRow.id) : '', supplier: sellerName, read: now } satisfies OfferChoice } }
+  }
   if (body.action === 'options') {
     const offers: OfferChoice[] = [], costs = !noSupplierPrices(box, limits), names = !hiddenSupplier(limits)
     const rows = new Set<string>(filter ? [filter] : Array.isArray(body.rows) ? body.rows.filter((v: unknown) => typeof v === 'string') : [])
@@ -115,12 +144,13 @@ export async function supplierSale(box: Box, keep: Keep, who: string, body: Modu
     const prior = new Map<string, string>()
     for (const [id, choice] of cache) {
       if (choice.expires <= now) cache.delete(id)
-      else if (choice.who === who) prior.set(key(choice.line), id)
+      else if (choice.who === who && choice.kind !== 'manual') prior.set(key(choice.line), id)
     }
     for (const line of lines.values()) {
       const previous = prior.get(key(line)), row = line.row
-      const id = previous && same(cache.get(previous)?.line, line) ? previous : crypto.randomUUID()
-      if (id !== previous) cache.set(id, { who, expires: now + lifetime, line })
+      const existing = previous ? cache.get(previous) : undefined
+      const id = existing && existing.kind !== 'manual' && same(existing.line, line) ? previous! : crypto.randomUUID()
+      if (id !== previous) cache.set(id, { kind: 'offer', who, expires: now + lifetime, line })
       const supplier = names && box.one('row', line.seller)
       offers.push({ id, ...(row ? { row } : {}), name: row ? rowName(box, row) : line.name,
         ...(line.colour ? { colour: line.colour } : {}), ...(line.unit ? { unit: line.unit } : {}), ...(isDay(line.due) ? { due: line.due } : {}), ...(line.left !== undefined ? { left: line.left } : {}), read: line.read,
@@ -139,7 +169,7 @@ export async function supplierSale(box: Box, keep: Keep, who: string, body: Modu
   const makeBill = Boolean(body.makeBill)
   const payParsed = parseBuyForSalePayments(body.payments)
   if (!payParsed.ok) return fail(400, t.missing)
-  const press = fingerprint([body.action, orderId, text(body.who), ...(customer ? [customer] : []), makeBill, payParsed.payments, ...(requestKey ? [requestKey] : []), picks.map(pick => [pick.choice, pick.line, pick.count, pick.sellPrice, text(pick.name)])])
+  const press = fingerprint([body.action, orderId, text(body.who), ...(customer ? [customer] : []), makeBill, payParsed.payments, ...(body.editLines ? [true, body.removedLines ?? []] : []), ...(requestKey ? [requestKey] : []), picks.map(pick => [pick.choice, pick.line, pick.count, pick.sellPrice, pick.off ?? null, text(pick.name)])])
   const duplicate = (order: Order) => ({ response: Response.json({ why: t.duplicate, order: order.id }, { status: 409 }) })
   const priorByKey = requestKey ? findBuyForSaleByKey(box, requestKey) : undefined
   if (priorByKey?.order && sees(box, who, 'order', priorByKey.order)) {
@@ -165,9 +195,9 @@ export async function supplierSale(box: Box, keep: Keep, who: string, body: Modu
     const choice = cache.get(pick.choice)
     if (!choice || choice.who !== who || choice.expires <= now) return stale()
     resolved.push(choice)
-    wanted.add(key(choice.line))
+    if (choice.kind !== 'manual') wanted.add(key(choice.line))
   }
-  const lines = available(box, who, now, (seller, code) => wanted.has(JSON.stringify([seller, code])), wanted.size, true)
+  const lines = wanted.size ? available(box, who, now, (seller, code) => wanted.has(JSON.stringify([seller, code])), wanted.size, true) : new Map<string, SupplierLine>()
   const old = box.one('order', orderId)
   if (orderId && (!old || !sees(box, who, 'order', old))) return fail(403, t.denied)
   const buyer = box.one('row', customer)
@@ -175,16 +205,69 @@ export async function supplierSale(box: Box, keep: Keep, who: string, body: Modu
   if (old && (!['draft','confirmed','ready'].includes(old.state) || old.currency !== house.currency)) return fail(409, t.denied)
   // A concurrent purchase changes the available amount too. Report the purchase first.
   if (old?.supplierBuys?.length) {
-    const rows = new Set(resolved.flatMap(({ line }) => line.row ? [line.row] : []))
+    const rows = new Set(resolved.flatMap(entry => {
+      const row = entry.kind === 'manual' ? entry.row : entry.line.row
+      return row ? [row] : []
+    }))
     for (const id of old.supplierBuys) {
       const buy = box.one('buy', id)
       if (buy && buy.state !== 'off' && buy.lines.some(line => rows.has(line.stock))) return duplicate(old)
     }
   }
-  const selected: SupplierLine[] = [], input: BuyForSaleLineInput[] = [], ids: string[] = []
-  const quantities = new Map<string, number>(), targeted = new Set<string>()
+  const selected: (SupplierLine | undefined)[] = [], input: BuyForSaleLineInput[] = [], ids: string[] = []
+  const allowedSellers = resolved.some(entry => entry.kind === 'manual') ? new Set(sellersOf(box).map(one => one.id)) : undefined
+  const allowEditLines = Boolean(old && body.editLines === true && old.state === 'draft' && !old.supplierReview && !old.quote)
+  const removedSet = new Set<string>(allowEditLines && Array.isArray(body.removedLines) ? body.removedLines.filter((v: unknown): v is string => typeof v === 'string') : [])
+  const quantities = new Map<string, number>(), targeted = new Set<string>(), editPatches = new Map<string, Partial<OrderLine>>(), addedLines: OrderLine[] = []
+  const cleanOff = (raw: unknown, count: number, sellPrice: number): Off | undefined | 'bad' => {
+    if (raw === undefined || raw === null) return undefined
+    if (typeof raw !== 'object') return 'bad'
+    const rec = raw as { percent?: unknown; cents?: unknown }
+    if ('percent' in rec && rec.percent !== undefined) {
+      const p = Number(rec.percent)
+      return typeof rec.percent === 'string' && Number.isFinite(p) && p > 0 && p <= 100 ? { percent: rec.percent } : 'bad'
+    }
+    if ('cents' in rec && rec.cents !== undefined) {
+      return typeof rec.cents === 'number' && Number.isSafeInteger(rec.cents) && rec.cents >= 0 && rec.cents <= count * sellPrice ? (rec.cents > 0 ? { cents: rec.cents } : undefined) : 'bad'
+    }
+    return undefined
+  }
   for (const [index, pick] of picks.entries()) {
-    const choice = resolved[index]!, id = key(choice.line), line = lines.get(id)
+    const choice = resolved[index]!, { count, sellPrice } = pick
+    if (choice.kind === 'manual') {
+      if (hiddenSupplier(limits)) return fail(403, t.denied)
+      const sellerRow = allowedSellers?.has(choice.seller) ? box.one('row', choice.seller) : undefined
+      if (!sellerRow || sellerRow.bin || !sees(box, who, 'row', sellerRow)) return stale()
+      const productRow = choice.row ? box.one('row', choice.row) : undefined
+      if (choice.row && (!productRow || productRow.bin || !sees(box, who, 'row', productRow))) return stale()
+      if (!Number.isSafeInteger(count) || count <= 0 || !Number.isSafeInteger(sellPrice) || sellPrice < 0 || !Number.isSafeInteger(count * sellPrice)) return fail(400, t.missing)
+      const off = allowEditLines ? cleanOff(pick.off, count, sellPrice) : undefined
+      if (off === 'bad') return fail(400, t.missing)
+      if (old && !allowEditLines) {
+        const item = old.lines.find(l => l.id === pick.line)
+        if (!item || !choice.row || item.stock !== choice.row || item.count !== count || item.price !== sellPrice || targeted.has(item.id)) return stale()
+        targeted.add(item.id)
+      } else if (old && allowEditLines) {
+        if (pick.line) {
+          const item = old.lines.find(l => l.id === pick.line)
+          if (!item || targeted.has(item.id) || removedSet.has(item.id)) return stale()
+          targeted.add(item.id)
+          const words = choice.row ? (rowName(box, choice.row) || item.words) : text(pick.name)
+          if (!words) return fail(400, t.missing)
+          editPatches.set(item.id, { ...(choice.row ? { stock: choice.row } : { stock: undefined }), words, count, price: sellPrice, off })
+        } else {
+          const words = choice.row ? rowName(box, choice.row) : text(pick.name)
+          if (!words) return fail(400, t.missing)
+          addedLines.push({ id: newId(), ...(choice.row ? { stock: choice.row } : {}), words, count, price: sellPrice, tax: '0', ...(off ? { off } : {}) })
+        }
+      } else if (!choice.row && !text(pick.name)) return fail(400, t.missing)
+      ids.push(pick.choice)
+      selected.push(undefined)
+      input.push({ supplierRow: choice.seller, supplierName: rowName(box, choice.seller) || choice.sellerName, count, sellPrice,
+        ...(choice.row ? { stock: choice.row } : { newProduct: { name: text(pick.name) } }) })
+      continue
+    }
+    const id = key(choice.line), line = lines.get(id)
     // Less is left than they saw, at the price they saw.
     const short = line && line.left !== undefined && Number.isSafeInteger(pick.count) && (quantities.get(id) ?? 0) + pick.count > line.left && same({ ...line, left: 0 }, { ...choice.line, left: 0 })
     if (short) {
@@ -195,15 +278,29 @@ export async function supplierSale(box: Box, keep: Keep, who: string, body: Modu
       const changed = old?.supplierReview && line && line.cents !== choice.line.cents
       return stale(changed ? t.reviewChanged : t.changed)
     }
-    const { count, sellPrice } = pick
     if (!Number.isSafeInteger(count) || count <= 0 || !Number.isSafeInteger(sellPrice) || sellPrice < 0 ||
         !Number.isSafeInteger(count * sellPrice) || !Number.isSafeInteger(count * line.cents!)) return fail(400, t.missing)
+    const off = allowEditLines ? cleanOff(pick.off, count, sellPrice) : undefined
+    if (off === 'bad') return fail(400, t.missing)
     const total = (quantities.get(id) ?? 0) + count
     quantities.set(id, total)
-    if (old) {
+    if (old && !allowEditLines) {
       const item = old.lines.find(l => l.id === pick.line)
       if (!item || !line.row || item.stock !== line.row || item.count !== count || item.price !== sellPrice || targeted.has(item.id)) return stale()
       targeted.add(item.id)
+    } else if (old && allowEditLines) {
+      if (pick.line) {
+        const item = old.lines.find(l => l.id === pick.line)
+        if (!item || targeted.has(item.id) || removedSet.has(item.id)) return stale()
+        targeted.add(item.id)
+        const words = line.row ? (rowName(box, line.row) || item.words) : text(pick.name)
+        if (!words) return fail(400, t.missing)
+        editPatches.set(item.id, { ...(line.row ? { stock: line.row } : { stock: undefined }), words, count, price: sellPrice, off })
+      } else {
+        const words = line.row ? rowName(box, line.row) : text(pick.name)
+        if (!words) return fail(400, t.missing)
+        addedLines.push({ id: newId(), ...(line.row ? { stock: line.row } : {}), words, count, price: sellPrice, tax: '0', ...(off ? { off } : {}) })
+      }
     } else if (!line.row && !text(pick.name)) return fail(400, t.missing)
     ids.push(pick.choice)
     selected.push(line)
@@ -213,25 +310,61 @@ export async function supplierSale(box: Box, keep: Keep, who: string, body: Modu
   const plan = planBuyForSale(box, me, { orderId, who: text(body.who), row: customer, lines: input }, now, selected)
   if (!plan.ok) return fail(409, plan.stop === 'already_ordered' ? t.duplicate : t.missing)
   let order = plan.order
+  const addedIdByPick = new Map<number, string>()
+  if (old && allowEditLines) {
+    let pIdx = 0
+    const proposalIdByPick = new Map<number, string>()
+    for (let i = 0; i < selected.length; i++) {
+      const entry = resolved[i]!
+      const row = entry.kind === 'manual' ? entry.row : selected[i]?.row
+      if (!row) proposalIdByPick.set(i, plan.proposals[pIdx++]?.id ?? '')
+    }
+    let addedCursor = 0
+    const nextAdded = addedLines.map((line) => {
+      const idx = picks.findIndex((p, pi) => !p.line && pi >= addedCursor && (addedCursor = pi + 1) > 0)
+      const propId = proposalIdByPick.get(idx)
+      const id = propId || line.id
+      if (idx >= 0) addedIdByPick.set(idx, id)
+      return { ...line, id }
+    })
+    const kept = old.lines.filter((l) => !removedSet.has(l.id)).map((l) => {
+      const patch = editPatches.get(l.id)
+      if (!patch) return l
+      const { off, stock, ...rest } = patch
+      const base: OrderLine = { ...l, ...rest }
+      if (stock) base.stock = stock; else delete base.stock
+      if (off) base.off = off; else delete base.off
+      return base
+    })
+    const nextLines = [...kept, ...nextAdded]
+    if (!nextLines.length) return fail(400, t.missing)
+    order = { ...order, lines: nextLines }
+  }
   if (old?.state === 'draft') {
     const last = newest(old)
     if (last && isAhead(old, house.plans)) {
       return toQuote(old, supplierAsk(old) && !reviewOf(box, old)?.approved ? answerOn(old) : t.ahead)
     }
-    order = { ...old, state: 'confirmed', steps: [...old.steps, { id: newId(), to: 'confirmed', by: who, at: now }],
+    order = { ...order, state: 'confirmed', steps: [...old.steps, { id: newId(), to: 'confirmed', by: who, at: now }],
       ...(old.quote ? { quote: { ...old.quote, step: 'yes', conversion: conversionKey(old) } } : {}),
       ...(last ? taken(last, quoteDay(box)) : {}) }
   }
   order = signed(who, 'order', old ?? null, order, box) as Order
   if (mayWrite(box, who, { of: 'order', was: old ?? null, now: order }) !== true) return fail(403, t.denied)
-  const costs = new Map(selected.map((line, i) => [old ? picks[i].line : order.lines[i]!.id, line.cents!]))
+  const targetLineId = (i: number) => old ? (allowEditLines ? (picks[i].line ?? addedIdByPick.get(i) ?? '') : picks[i].line) : order.lines[i]!.id
+  const costs = new Map(selected.flatMap((line, i) => line?.cents !== undefined ? [[targetLineId(i), line.cents]] as const : []))
   const book = withPurchaseCosts(box, costs), why = priceStop(book, order, who, 'preview')
   const reviewed = old && !isAhead(old, house.plans) && reviewOf(book, old)
   const summary = sumOf(order)
-  const terms: SupplierTerms = selected.map((line, i) => {
-    const id = old ? picks[i].line : order.lines[i]!.id, index = order.lines.findIndex(l => l.id === id)
-    const item = order.lines[index]!, cost = line.cents!
-    return { id, source: key(line), cost, price: item.price, profit: summary.lines[index]!.net - item.count * cost }
+  const terms: SupplierTerms = selected.flatMap((line, i) => {
+    const id = targetLineId(i), index = order.lines.findIndex(l => l.id === id)
+    if (index < 0) return []
+    const item = order.lines[index]!
+    const entry = resolved[i]!
+    const cost = line?.cents ?? (item.stock ? (u => u.known ? u.total : undefined)(unitCostOf(box, box.one('row', item.stock)!)) : undefined)
+    if (cost === undefined) return []
+    const source = line ? key(line) : 'manual:' + (entry.kind === 'manual' ? entry.seller : '')
+    return [{ id, source, cost, price: item.price, profit: (summary.lines[index]?.net ?? 0) - item.count * cost }]
   }).sort((a, b) => a.id.localeCompare(b.id))
   const owners = box.all('person').filter(isOwner)
   const requested = old?.supplierReview, latest = old && newest(old)
@@ -246,10 +379,11 @@ export async function supplierSale(box: Box, keep: Keep, who: string, body: Modu
     ...(sale.supplierPicks ?? []).filter(pick => pick.colour || (pick.expires ?? 0) > now),
     ...ids.map((id, i) => ({ id, by: who, press, expires, ...(body.action === 'review' ? { review: true as const } : {}),
       ...(old && body.action !== 'review' && selected[i]?.colour ? { colour: selected[i]!.colour, stock: selected[i]!.row } : {}),
-      line: old ? picks[i].line as string : sale.lines[i]!.id })),
+      line: targetLineId(i) as string })),
   ]
   const audit = () => {
-    const words = [t.refused, me.name, (old ? order.number : t.newSale) + ' (' + order.who + ')', ...order.lines.map(l => l.words + ' · ' + l.count + ' × ' + l.price), order.currency].join(' · ')
+    // Record who and which products only — never prices or amounts.
+    const words = [t.refused, me.name, old ? order.number : t.newSale, ...order.lines.map(l => l.words)].join(' · ')
     for (const owner of owners) box.put('notice', { id: 'sale-audit-' + newId(), to: owner.id, by: owner.id, at: now, words, ...(old ? { on: { of: 'order', id: old.id } } : {}) })
   }
   const reject = async (status: number, whyText: string) => {
@@ -258,7 +392,7 @@ export async function supplierSale(box: Box, keep: Keep, who: string, body: Modu
   }
   // Another line may be refused first, for a price nobody knows. A loss on what is bought now still counts.
   const loss = why === 'loss' || !!why && terms.some(one => one.profit < 0)
-  const canReview = owners.length > 0 && house.till?.agreedPrices === 'downToCost' && (!old || old.state === 'draft') && !plan.proposals.length && !isOwner(me)
+  const canReview = owners.length > 0 && (house.till?.agreedPrices === 'downToCost' || house.till?.agreedByRole?.[me.roles?.[0] ?? ''] === 'downToCost' || (me.roles ?? []).some(id => house.till?.agreedByRole?.[id] === 'downToCost') || house.sellingPolicy?.allowUnknownCost === true) && (!old || old.state === 'draft') && !plan.proposals.length && !isOwner(me)
   if (body.action === 'review') {
     if (!canReview || (!loss && !(prior && !matches))) return reject(403, t.denied)
     if (prior && matches) {
@@ -297,17 +431,16 @@ export async function supplierSale(box: Box, keep: Keep, who: string, body: Modu
     audit()
     await box.settled()
     const index = terms.findIndex(one => one.profit < 0)
-    const line = index < 0 ? 0 : [...costs.keys()].indexOf(terms[index]!.id)
+    const line = index < 0 ? 0 : Math.max(0, order.lines.findIndex(l => l.id === terms[index]!.id))
     return { response: Response.json({ why: priceMessage(book, why), line: house.till?.agreedPrices === 'downToCost' ? line : 0,
       review: canReview && loss }, { status: 403 }) }
   }
   const linked = { ...order, supplierBuys: [...(order.supplierBuys ?? []), ...plan.buys.map(b => b.id)], supplierPicks: picksOf(order) }
-  const billPay = body.action === 'check'
-    ? planSaleBillAndPayments(box, me, linked, { makeBill, payments: payParsed.payments, requestKey, orderIsNew: !old }, now)
-    : planSaleBillAndPayments(box, me, linked, { makeBill, payments: payParsed.payments, requestKey, orderIsNew: !old }, now)
+  const billPay = planSaleBillAndPayments(box, me, linked, { makeBill, payments: payParsed.payments, requestKey, orderIsNew: !old }, now)
   if (!billPay.ok) return fail(billPay.stop === 'duplicate' ? 409 : 400, billPay.stop === 'duplicate' ? t.duplicate : t.missing)
   if (billPay.changes.some((c) => mayWrite(box, who, { of: c.of, was: c.was, now: c.now }) !== true)) return fail(403, t.denied)
-  const changes: Change[] = [change('order', old ?? null, linked, who, now), ...plan.changes.filter(c => c.of !== 'order'), ...reserve(box, selected, plan.buys, who, now), ...billPay.changes]
+  const offerLines = selected.filter((line): line is SupplierLine => !!line)
+  const changes: Change[] = [change('order', old ?? null, linked, who, now), ...plan.changes.filter(c => c.of !== 'order'), ...reserve(box, offerLines, plan.buys, who, now), ...billPay.changes]
   const problem = refused(book, changes, audit)
   if (problem) {
     await box.settled()
@@ -326,9 +459,11 @@ type Pending = Change & { had: Change['was']; whole: Change['now'] }
 // so a later cancellation only needs the purchases named on that order.
 export function supplierNotices(box: World, step: Pending[], after: () => World) {
   const house = box.one('house', 'house')
-  if (!house?.settings?.rules?.buyToSell) return
+  const byItself = !!house?.sellingPolicy?.buyShort
+  if (!house || (!house.settings?.rules?.buyToSell && !byItself)) return
   const events = step.filter(({ of, had, whole }) =>
     of === 'buy' && (had as Buy)?.state === 'draft' && (whole as Buy)?.state === 'in' ||
+    byItself && of === 'buy' && !!(whole as Buy)?.sells?.itself && !(had as Buy)?.placed && !!(whole as Buy).placed && (whole as Buy).state === 'draft' ||
     of === 'buy' && had && (had as Buy).state !== 'off' && (whole ? (whole as Buy).state === 'off' : (had as Buy).state === 'draft') ||
     of === 'productProposal' && (had as ProductProposal)?.state === 'pending' && (whole as ProductProposal)?.state === 'refused' ||
     of === 'order' && (had as Order)?.state !== 'cancelled' && (whole as Order)?.state === 'cancelled')
@@ -362,7 +497,7 @@ export function supplierNotices(box: World, step: Pending[], after: () => World)
       if (order) for (const to of recipients(order, asked.by)) tell('refused-' + asked.id, order, to, [t.productRefused, order.number, asked.name].join(' · '))
     } else if (event.of === 'buy') {
       const buy = (event.whole ?? event.had) as Buy, order = next.one('order', buy.order)
-      if (!order?.supplierBuys) continue
+      if (!order) continue
       let first = buy
       const seen = new Set<string>()
       while (first.rest && !seen.has(first.id)) {
@@ -371,8 +506,15 @@ export function supplierNotices(box: World, step: Pending[], after: () => World)
         if (!parent || parent.remainingBuy !== first.id) break
         first = parent
       }
-      if (!order.supplierBuys.includes(first.id)) continue
+      // A purchase the shop wrote by itself is told of once somebody ordered it. Before that nothing happened for whoever sold.
+      const own = byItself && !!first.sells?.itself
+      if (!own && !order.supplierBuys?.includes(first.id)) continue
       const people = recipients(order, first.by)
+      if (own && buy.state === 'draft' && event.whole) {
+        for (const to of people) tell('ordered-' + buy.id, order, to, [t.ordered, order.number, items(buy)].join(' · '))
+        continue
+      }
+      if (own && buy.state !== 'in' && !(event.had as Buy | null)?.placed) continue
       if (buy.state !== 'in' || !event.whole) {
         // Taking back a partial receipt removes the purchase of the rest. Nothing was called off then.
         const undone = !event.whole && buy.rest && (edits.get(buy.rest)?.whole as Buy | null | undefined)?.state === 'draft'

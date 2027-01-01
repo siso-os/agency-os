@@ -10,7 +10,7 @@ import { Picture } from '../base/picture.tsx'
 import { inBoxes, useBoxT } from '../stock/box-say.ts'
 import { loadOf, takesOf } from '../stock/load.ts'
 import { ENOUGH } from '../stock/need.ts'
-import { asSold, sayLead, sayTerm, type Plan } from '../stock/plan.ts'
+import { USUALLY, asSold, sayLead, sayTerm, type Plan } from '../stock/plan.ts'
 import { lastCost, pictureOf } from './find.ts'
 import { useL } from './load-say.ts'
 import { useO, type O } from './order-say.ts'
@@ -21,7 +21,7 @@ const some = (n: number) => formatNumber(Math.round(n * 10) / 10), whole = (n: n
 /** What stands under the name, when there is something to say before the number. */
 function says(t: O, one: Plan): string {
   if (one.stage === 'slow') return fill(t.slowWhy, { n: formatNumber(one.idle!), k: formatNumber(one.level) })
-  if (one.rate === undefined) return one.stage === 'order' ? fill(t.atLine, { n: some(one.line!) }) : one.days < ENOUGH.days ? fill(t.shortDays, { n: one.days, k: ENOUGH.days }) : fill(t.shortSold, { n: one.sales, k: ENOUGH.sold })
+  if (one.rate === undefined) return one.stage === 'order' ? (one.line === undefined ? fill(t.soldFirst, { n: some(-one.level) }) : fill(t.atLine, { n: some(one.line) })) : one.days < ENOUGH.days ? fill(t.shortDays, { n: one.days, k: ENOUGH.days }) : fill(t.shortSold, { n: one.sales, k: ENOUGH.sold })
   return one.stage === 'fine' ? fill(t.fine, { n: whole(one.line!) }) : ''
 }
 /** Day by day: how many went, and the days there was none to sell. */
@@ -43,7 +43,7 @@ function Kept({ label, hint, value, parts, onKeep }: { label: string; hint?: str
 export function Need({ one, may, picked, onPick }: { one: Plan; may: May; picked?: number; onPick: (n: number) => void }) {
   const box = useBox(), t = useO(), b = useBoxT(), house = useHouse(), { toast } = useToast(), face = pictureOf(box, one.row.id), [set, setMany] = useState<number>(), many = set ?? picked ?? one.n, cost = may.money ? lastCost(box, one.table, one.row) : undefined, why = says(t, one), { pack, least } = one.item, l = useL(), takes = takesOf(one.table, one.row)
   const term = (which: 'pack' | 'least' | 'm3' | 'kg') => (n: number | undefined) => { sayTerm(box, one, which, which === 'm3' ? l.piece : which === 'kg' ? l.kilo : t[which], n); setMany(undefined); toast({ type: 'success', title: t.saved }) }
-  const lead = one.lead.days === 1 ? t.day : fill(t.days, { n: one.lead.days }), leadBy = one.lead.by === 'said' ? t.said : one.lead.by === 'took' ? fill(t.took, { n: one.lead.of! }) : t.usual
+  const lead = one.lead.days === 1 ? t.day : fill(t.days, { n: one.lead.days }), leadBy = one.lead.by === 'said' ? t.said : one.lead.by === 'took' ? fill(t.took, { n: one.lead.of! }) : one.lead.days === USUALLY ? t.usual : t.usualOwn
   return (
     <Paper>
       <header className="ws-buy-head"><span className="ws-need-face"><Picture {...(face ? { src: face } : {})} /></span><div><h3>{one.item.name}</h3><p>{[one.who || t.noSupplier, one.out && one.level > 0 && one.lasts! <= 365 ? `${t.runs} ${day(one.out)}` : one.level <= 0 ? t.none : ''].filter(Boolean).join(' · ')}</p></div></header>

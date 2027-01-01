@@ -147,4 +147,4 @@ export function piecesOf(box: Box, changes: Change[], lang: 'en' | 'vi', todo = 
   const pieces = said.split(/(\{\w+\})/).filter(Boolean).map((one): Piece => (one === '{name}' ? { words: first.name, name: true } : one === '{where}' ? { words: first.where, name: several } : one === '{n}' ? { words: String(first.changes.length) } : { words: one }))
   return rest ? [...pieces, { words: `${lang === 'vi' ? ' và ' : ' and '}${(lang === 'vi' ? VI : EN).more!.replace('{n}', String(rest))}` }] : pieces
 }
-export const deedSays = (box: Box, deed: Deed, lang: 'en' | 'vi') => piecesOf(box, deed.changes, lang, deed.state === 'asks' || deed.state === 'no', deed.called).map((one) => one.words).join('')
+export const deedSays = (box: Box, deed: Deed, lang: 'en' | 'vi') => (deed.labelProposal && !deed.changes.length && deed.told) ? deed.told : piecesOf(box, deed.changes, lang, deed.state === 'asks' || deed.state === 'no', deed.called).map((one) => one.words).join('')

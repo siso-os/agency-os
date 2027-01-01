@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // Lines of a supplier become things of ours: the counts said before, one code in several colours as one product, what stops, and the price by our rule.
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { setLocale } from '@siso-blocks/ui'
 import { bare } from '../workspace/src/bare.ts'
 import { Box } from '../workspace/src/base/box.ts'
@@ -65,5 +65,16 @@ describe('lines that become products', () => {
     const box = open(); bring(box, 'M1,Kelda mug,,4,9,https://pics.example/m1.jpg\nM2,Jug,,4,9,not here\n'); let now = plan(box); expect(now.make[0]!.picture).toBeUndefined()
     keepMakes(box, 'Quay', { percent: 10_000, end: 90, pictures: true }); now = plan(box); expect(now.make.map((one) => [one.cents, one.picture])).toEqual([[890, 'https://pics.example/m1.jpg'], [890, undefined]])
     runMake(box, now, now.theirs, WORDS); expect(thingsOf(box).map((one) => [one.price, one.pictures])).toEqual([[890, ['https://pics.example/m1.jpg']], [890, []]])
+  })
+  it('skips patching supplier lists when keepMakes receives the same rule twice in a row', () => {
+    const box = open(); bring(box, 'M1,Kelda mug,,4,9,\n')
+    const rule: SupplyMakes = { percent: 5000, end: 90, pictures: true }
+    const patch = vi.spyOn(box, 'patch')
+    keepMakes(box, 'Quay', rule)
+    expect(patch).toHaveBeenCalledTimes(1)
+    keepMakes(box, 'Quay', { percent: 5000, end: 90, pictures: true })
+    expect(patch).toHaveBeenCalledTimes(1)
+    keepMakes(box, 'Quay', { percent: 5000, end: 90 })
+    expect(patch).toHaveBeenCalledTimes(2)
   })
 })

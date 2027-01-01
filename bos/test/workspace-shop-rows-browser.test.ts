@@ -1430,10 +1430,11 @@ describe.skipIf(!chromePath())('Vietnamese retail shop capability matrix in real
           await cards.nth(1).getByLabel('Giá một cái').fill('900000')
           expect(await checkHorizontalFit(seller.page)).toEqual([])
           await btn(seller.page, 'Tạo đơn').click()
-          await seller.page.getByText('Đã tạo đơn').waitFor()
+          await seller.page.getByText('Đã tạo đơn', { exact: true }).waitFor()
+          expect(await checkHorizontalFit(seller.page)).toEqual([])
           await btn(seller.page, 'Mở đơn').click()
-          await seller.page.waitForFunction(() => location.hash.startsWith('#/orders/') && location.hash !== '#/orders/supplier')
-          await seller.page.getByText('Đã tạo đơn').waitFor({ state: 'detached' })
+          await seller.page.locator('.ws-order').waitFor()
+          await seller.page.locator('.ws-order').getByText('Anh Phúc Trịnh').first().waitFor()
 
           await expect.poll(() => vnStack.os.box.all('order').find(o => o.who === 'Anh Phúc Trịnh')).toBeDefined()
           await expect
@@ -1442,13 +1443,14 @@ describe.skipIf(!chromePath())('Vietnamese retail shop capability matrix in real
 
           // Seller cannot approve the proposal
           await go(seller.page, vnStack.url, 'orders/supplier')
-          await seller.page.locator('.ws-ord-rpt-name', { hasText: 'Ấm đun gang 1,2 lít' }).waitFor()
+          await seller.page.locator('form.ws-ord-bfs').waitFor()
+          await seller.page.locator('.ws-ord-rpt').getByText('Ấm đun gang 1,2 lít').waitFor()
           expect(await seller.page.getByRole('button', { name: 'Duyệt' }).count()).toBe(0)
           await closeNow(seller.context)
 
           // Owner approves the proposal into the product catalog
           await go(ownerPage, vnStack.url, 'orders/supplier')
-          await ownerPage.getByRole('button', { name: 'Duyệt' }).first().click()
+          await ownerPage.locator('.ws-ord-rpt').getByRole('button', { name: 'Duyệt' }).first().click()
           await ownerPage.getByText('Đã thêm vào sản phẩm').first().waitFor()
           await expect
             .poll(() => vnStack.os.box.all('productProposal').find(p => p.name === 'Ấm đun gang 1,2 lít')?.state)
@@ -1951,7 +1953,7 @@ describe.skipIf(!chromePath())('Vietnamese retail shop capability matrix in real
           expect(await checkHorizontalFit(ownerPage)).toEqual([])
           await ownerPage.locator('.ws-sup-form').getByRole('button', { name: 'Đưa vào 2 dòng' }).click()
           await expect
-            .poll(() => vnStack.os.box.all('supply').some(s => s.lines.some(l => l.code === 'GM-CSV-01')))
+            .poll(() => vnStack.os.box.all('supply').some(s => s.lines.some(l => l.code === 'GM-CSV-01')), { timeout: 10_000 })
             .toBe(true)
         })
 

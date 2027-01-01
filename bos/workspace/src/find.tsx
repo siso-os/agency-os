@@ -35,7 +35,7 @@ import './find.css'
 
 const useT = words(
   { find: 'Find anything, or ask', open: 'Open or start', tools: 'Tools', then: 'Go back in time', ask: 'Ask “{words}”', none: 'Nothing here is called that', clearSearch: 'Clear search', move: 'move', opens: 'open', yes: 'yes', newest: 'Newest', waits: '{n} waiting', hearing: 'Listening', more: 'More results', looking: 'Searching…', failed: 'Couldn’t finish searching', retry: 'Try again' },
-  { find: 'Tìm bất cứ gì, hoặc hỏi', open: 'Mở hoặc tạo', tools: 'Công cụ', then: 'Quay lại quá khứ', ask: 'Hỏi “{words}”', none: 'Không có gì tên như vậy', clearSearch: 'Xoá tìm kiếm', move: 'di chuyển', opens: 'mở', yes: 'đồng ý', newest: 'Mới nhất', waits: '{n} đang chờ', hearing: 'Đang nghe', more: 'Kết quả khác', looking: 'Đang tìm…', failed: 'Tìm kiếm gặp lỗi', retry: 'Thử lại' },
+  { find: 'Tìm bất cứ gì, hoặc hỏi', open: 'Mở hoặc tạo', tools: 'Công cụ', then: 'Xem dữ liệu ngày trước', ask: 'Hỏi “{words}”', none: 'Không có gì tên như vậy', clearSearch: 'Xoá tìm kiếm', move: 'di chuyển', opens: 'mở', yes: 'đồng ý', newest: 'Mới nhất', waits: '{n} đang chờ', hearing: 'Đang nghe', more: 'Kết quả khác', looking: 'Đang tìm…', failed: 'Tìm kiếm gặp lỗi', retry: 'Thử lại' },
 )
 /** The page a kind of record of a live search lives on, for its picture. */
 const HIT_PAGE: Record<SearchHit['kind'], string> = { order: 'orders', bill: 'money', row: 'tables', doc: 'docs', person: 'people', file: 'files' }

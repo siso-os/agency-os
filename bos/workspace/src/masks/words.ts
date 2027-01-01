@@ -24,6 +24,7 @@ export const COMMON = set(`lên đơn tạo đặt chốt order cho của và v�
   what which who how many much is are am was any left in stock order for the a an of to please check find show list sales today tomorrow customer customers items item
   products product best sold this that month week do does did can could will would should have has had i we you they it hi hello hey good morning evening afternoon thanks
   thank when where why open opening hours price prices delivery deliver pick pickup shop store buy sell pay card cash return returns size colour color your our my me us
+  changed made added removed deleted updated moved people workshop tv repairs tickets screen screens
   monday tuesday wednesday thursday friday saturday sunday january february march april may june july august september october november december christmas easter new
   year tet tết yes no not and or but if with without from at on by also just only more less very still here there back front`)
 /** Names that are also words of every day. Alone in a sentence each is left as it is, or half of what a business writes would be gone; in the place of a
@@ -49,3 +50,30 @@ export const WEAK = set('khách bạn em cháu bà mr mrs miss dear')
 const PAIRS = set2(`thanh toán,thanh lý,bình luận,bình thường,bảo hành,bảo quản,tiến hành,đặt hàng,an tâm,yên tâm,hài lòng,công ty,công nợ,trung bình,trung tâm,thường xuyên,đồng ý,quyết định,thông tin,thông báo,liên hệ,liên lạc,tính tiền,chính xác,hiện tại,thành công,tạo đơn`)
 export const isPair = (one: string, next: string) => PAIRS.has(`${one} ${next}`)
 export const isEveryday = (word: string) => { const low = word.normalize('NFC').toLowerCase(); return low.length < 3 || EVERYDAY.has(low) || COMMON.has(low) }
+
+/** All 63 Vietnamese provinces/cities (accented + ASCII forms) and common abbreviations, masked consistently regardless of `TP` prefix.
+ *  Single-word `Huế` is matched accented-only (never bare ASCII `hue`). */
+const VN_CITY_NAMES = [
+  'hồ chí minh', 'ho chi minh', 'tp.hcm', 'tp hcm', 'tphcm', 'hcmc', 'sài gòn', 'sai gon', 'saigon',
+  'hà nội', 'ha noi', 'hải phòng', 'hai phong', 'đà nẵng', 'da nang', 'cần thơ', 'can tho',
+  'an giang', 'bà rịa', 'ba ria', 'vũng tàu', 'vung tau', 'bắc giang', 'bac giang', 'bắc kạn', 'bac kan',
+  'bạc liêu', 'bac lieu', 'bắc ninh', 'bac ninh', 'bến tre', 'ben tre', 'bình định', 'binh dinh',
+  'bình dương', 'binh duong', 'bình phước', 'binh phuoc', 'bình thuận', 'binh thuan', 'cà mau', 'ca mau',
+  'cao bằng', 'cao bang', 'đắk lắk', 'dak lak', 'đăk lăk', 'đắk nông', 'dak nong', 'đăk nông',
+  'điện biên', 'dien bien', 'đồng nai', 'dong nai', 'đồng tháp', 'dong thap', 'gia lai',
+  'hà giang', 'ha giang', 'hà nam', 'ha nam', 'hà tĩnh', 'ha tinh', 'hải dương', 'hai duong',
+  'hậu giang', 'hau giang', 'hòa bình', 'hoa binh', 'hoà bình', 'hưng yên', 'hung yen',
+  'khánh hòa', 'khanh hoa', 'khánh hoà', 'kiên giang', 'kien giang', 'kon tum',
+  'lai châu', 'lai chau', 'lâm đồng', 'lam dong', 'lạng sơn', 'lang son', 'lào cai', 'lao cai',
+  'long an', 'nam định', 'nam dinh', 'nghệ an', 'nghe an', 'ninh bình', 'ninh binh',
+  'ninh thuận', 'ninh thuan', 'phú thọ', 'phu tho', 'phú yên', 'phu yen', 'quảng bình', 'quang binh',
+  'quảng nam', 'quang nam', 'quảng ngãi', 'quang ngai', 'quảng ninh', 'quang ninh',
+  'quảng trị', 'quang tri', 'sóc trăng', 'soc trang', 'sơn la', 'son la', 'tây ninh', 'tay ninh',
+  'thái bình', 'thai binh', 'thái nguyên', 'thai nguyen', 'thanh hóa', 'thanh hoa', 'thanh hoá',
+  'thừa thiên huế', 'thua thien hue', 'tiền giang', 'tien giang', 'trà vinh', 'tra vinh',
+  'tuyên quang', 'tuyen quang', 'vĩnh long', 'vinh long', 'vĩnh phúc', 'vinh phuc',
+  'yên bái', 'yen bai', 'đà lạt', 'da lat', 'nha trang', 'quy nhơn', 'quy nhon', 'hạ long', 'ha long',
+  'buôn ma thuột', 'buon ma thuot', 'biên hòa', 'bien hoa', 'biên hoà', 'thủ đức', 'thu duc',
+  'huế',
+].sort((a, b) => b.length - a.length).map((one) => one.replace(/\./g, '\\.'))
+export const VN_CITIES = new RegExp(`(?<![\\p{L}\\p{N}])(?:${VN_CITY_NAMES.join('|')})(?![\\p{L}\\p{N}])`, 'giu')

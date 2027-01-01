@@ -4,7 +4,7 @@ import { privateParts } from './commission.ts'
 import { seesCosts } from '../profit/earned.ts'
 import type { Box } from '../base/box.ts'
 import { same } from '../base/merge.ts'
-import type { Abroad, PayPart, Person, Week, WeekPay, WeekPayment } from '../base/model.ts'
+import type { Abroad, PayPart, Person, Shift, Week, WeekPay, WeekPayment } from '../base/model.ts'
 import { dayAfter, dayIn, fromWall, wallOf, zoneOf } from '../calendar/times.ts'
 import { isAbove, isOwner, mayAnswerFor, works } from '../base/line.ts'
 import { mondayOn } from '../rota/plan.ts'
@@ -42,6 +42,11 @@ export function counter(here: Here, now = Date.now()): (who: string, monday: str
   }
 }
 export const countWeek = (here: Here, who: string, monday: string, now = Date.now(), set?: Put): Counted => (set ? counter(here, now)(who, monday, set) : counter(here, now)(who, monday))
+/** Whether this person has any shift (running or ended) overlapping the Monday–Sunday week. */
+export function hasShiftInWeek(shifts: readonly Shift[], who: string, monday: string, zone: string): boolean {
+  const sunday = dayAfter(monday, 6)
+  return shifts.some((one) => one.who === who && dayIn(one.start, zone) <= sunday && dayIn(one.end ?? one.start, zone) >= monday)
+}
 
 /** What is not as it was when the week was handed in. */
 export type Moved = { is: 'day'; n: number; was: number; now: number } | { is: 'hours' | 'sales' | 'sum'; was: number; now: number } | { is: 'terms'; was: WeekPay['terms']; now: WeekPay['terms'] } | { is: 'share'; was: number; now: number } | { is: 'money'; was?: Abroad; now?: Abroad }

@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import type { Row, Supply, SupplyLine, Table } from '../workspace/src/base/model.ts'
 import { draftOf } from '../workspace/src/roles/ready.ts'
 import { pairId, standsAt } from '../workspace/src/supply/pairs.ts'
+import { chunkItems, runChunkedMatch } from '../workspace/src/supply/bulk.ts'
 import { AT, open, shutAll } from './workspace-ways-kit.ts'
 
 afterEach(async () => { await shutAll() })
@@ -191,5 +192,57 @@ describe('bulk supplier match approval, refusal, and undo through the real serve
     expect(undoOne.undone).toBe(1)
     const afterUndo = await (await post('bob', { action: 'recent' })).json()
     expect(afterUndo.items).toEqual([])
+  })
+
+  it('chunks selections over 500 into one shared batch and undoes all of them in one click', async () => {
+    const { os, post } = await setup()
+    const total = 650
+    const manyRows: Row[] = []
+    const manyLines: SupplyLine[] = []
+    const items: { seller: string; code: string; row: string; how: 'barcode' }[] = []
+    for (let i = 1; i <= total; i += 1) {
+      const id = `bulk-r-${i}`
+      const code = `B-${i}`
+      const bar = ean(1000 + i)
+      manyRows.push(row(id, 'goods', { name: `Bulk Lamp ${i}`, brand: 'Kova', code: bar, cost: 10, here: 1 }))
+      manyLines.push({ code, name: `Bulk Lamp ${i}`, brand: 'Kova', bars: bar, left: 2, price: 900 })
+      items.push({ seller: 'sA', code, row: id, how: 'barcode' })
+    }
+    os.box.together(() => {
+      for (const r of manyRows) os.box.put('row', r)
+      os.box.put('supply', { id: 'supBulk', name: 'Bulk sheet', seller: 'sA', way: 'file', currency: 'EUR', lines: manyLines, read: Date.now(), reads: [], changes: [], by: 'ann', at: 1 })
+    })
+    await os.box.settled()
+
+    // Unchunked 650 is still rejected by the server cap
+    expect((await post('ann', { action: 'approve', items })).status).toBe(400)
+
+    // Chunked into <= 500 sharing one batch id produces one combined result
+    const batch = 'bulk-over-500-demo'
+    const sentSizes: number[] = []
+    const ran = await runChunkedMatch(items, 'approved', async (chunk, sharedBatch) => {
+      sentSizes.push(chunk.length)
+      const res = await post('ann', { action: 'approve', items: chunk, batch: sharedBatch })
+      return res.ok ? await res.json() : undefined
+    }, batch)
+    expect(sentSizes).toEqual([500, 150])
+    expect(ran.failedChunks).toBe(0)
+    expect(ran.result?.batch).toBe(batch)
+    expect(ran.result?.approved).toBe(total)
+    expect(chunkItems(items).map((c) => c.length)).toEqual([500, 150])
+
+    // Every single approved pair carries the shared batch id and can be undone together
+    const undone = await (await post('ann', { action: 'undo', batch })).json()
+    expect(undone.undone).toBe(total)
+    expect(os.box.all('pair').every((p) => !standsAt(p).held)).toBe(true)
+
+    // Partial chunk failure keeps the count from succeeded chunks and flags failedChunks
+    const partial = await runChunkedMatch(items.slice(0, 600), 'refused', async (chunk, sharedBatch) => {
+      if (chunk.length === 100) return undefined
+      return { batch: sharedBatch, refused: chunk.length, items: [] }
+    }, 'partial-batch-1')
+    expect(partial.failedChunks).toBe(1)
+    expect(partial.result?.refused).toBe(500)
+    expect(partial.result?.batch).toBe('partial-batch-1')
   })
 })

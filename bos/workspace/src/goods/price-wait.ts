@@ -2,7 +2,7 @@
 // A supplier's retail price never becomes our selling price by itself: it waits here for an owner/approver's yes.
 import { minorDigits } from '@siso-blocks/bos'
 import { fold } from '../base/fold.ts'
-import { isOwner, standsFor, works, type World } from '../base/line.ts'
+import { isDeputyOrOwner, isOwner, standsFor, works, type World } from '../base/line.ts'
 import { newId, type Change, type House, type Person, type Row, type Table } from '../base/model.ts'
 import type { ServerHere } from '../base/server-kind.ts'
 import { DEFAULT_LIMIT, costFor, currencyOf, guard, valid } from '../prices/guard.ts'
@@ -30,7 +30,7 @@ const plainModel = (s: unknown) => (typeof s === 'string' ? s.toUpperCase().repl
 export function canApprovePrices(here: World, me: Person | undefined): boolean {
   if (!me || !works(me) || me.agent || me.access === 'guest') return false
   if (isOwner(me)) return true
-  return !noSupplierPrices(here, limitsOf(here, me)) && here.all('person').some((p) => isOwner(p) && standsFor(here, p) === me.id)
+  return !noSupplierPrices(here, limitsOf(here, me)) && (isDeputyOrOwner(here, me) || here.all('person').some((p) => isOwner(p) && standsFor(here, p) === me.id))
 }
 
 export interface WaitingPriceItem {
@@ -102,7 +102,7 @@ const rowModel = (table: Table, row: Row): string => {
 export function waitingPrices(here: World, now = Date.now()): {
   total: number
   overdueCount: number
-  floors: Required<MarginFloors>
+  floors: ReturnType<typeof marginFloorsOf>
   items: WaitingPriceItem[]
 } {
   const house = here.one('house', 'house')
@@ -234,7 +234,7 @@ export function waitingPrices(here: World, now = Date.now()): {
 }
 
 /** Summarize every product category found across sell tables with its active minimum margin floor. */
-export function categoryFloors(here: World): { floors: Required<MarginFloors>; categories: CategoryFloorSummary[] } {
+export function categoryFloors(here: World): { floors: ReturnType<typeof marginFloorsOf>; categories: CategoryFloorSummary[] } {
   const house = here.one('house', 'house')
   const floors = marginFloorsOf(house)
   const map = new Map<string, CategoryFloorSummary>()
@@ -326,9 +326,11 @@ export async function priceWaitCall(
     if (typeof overdueDays !== 'number' || !Number.isInteger(overdueDays) || overdueDays < 1 || overdueDays > 90) {
       return reply({ error: 'invalid_overdue_days' }, 422)
     }
+    if (body.warns !== undefined && typeof body.warns !== 'boolean') return reply({ error: 'invalid_warns' }, 422)
+    const warns = body.warns ?? house.marginFloors?.warns
     const nextHouse: House = {
       ...house,
-      marginFloors: { defaultPct: Math.round(defaultPct * 10) / 10, byCategory, overdueDays },
+      marginFloors: { defaultPct: Math.round(defaultPct * 10) / 10, byCategory, overdueDays, ...(warns ? { warns } : {}) },
     }
     const changes: Change[] = [{ id: newId(), of: 'house', item: 'house', was: house, now: nextHouse, by: who, at: now }]
 

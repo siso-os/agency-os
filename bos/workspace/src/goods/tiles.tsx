@@ -1,5 +1,7 @@
 // origin: siso build. The products as pictures: for whoever knows a thing by how it looks. The picture, the name, the price and what is left; a tick in the
 // corner once somebody points at it.
+import { isFar } from '../base/far.ts'
+import { WhenRead } from '../base/far-text.tsx'
 import { RowMenu, usePhone } from '@siso-blocks/bos/desk'
 import { daysFrom } from '../stock/shelf.ts'
 import { minorDigits, useNow } from '@siso-blocks/bos'
@@ -52,7 +54,7 @@ export function Tiles({ things, onOpen, ticked, onTick }: { things: Thing[]; onO
       state: status, who: size === 'open' && one.code ? <span>{one.code}</span> : null,
       sum: one.price === undefined ? t.ask : money(one.price / 10 ** minorDigits(one.currency), one.currency, one.currency === house.currency, true),
       line: one.brand ? <Make name={one.brand} /> : undefined, compactLine: <Make name={one.brand} after={status} />,
-      facts: <>{supNode}<Movement one={one} buying={buying} />{one.words && <span>{one.words}</span>}<span>{one.online ? t.online : t.off}</span></>,
+      facts: <>{supNode}<Movement one={one} buying={buying} />{isFar(one.row, one.table.sell!.words) ? <WhenRead id={one.id}>{() => null}</WhenRead> : one.words && <span>{one.words}</span>}<span>{one.online ? t.online : t.off}</span></>,
       onVisit: () => onOpen(one.id),
       act: phone && size === 'row' ? undefined : order,
       menu: <>

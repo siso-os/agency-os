@@ -6,13 +6,14 @@
 // after it (an agency, for its client): it is worn at every start and nobody in the workspace can change it.
 import { CORNERS, FACES, FRAMES, GLOWS, ICONS, LETTERS, LOOKS, SHEETS, SIDES, SPACINGS, STYLES, hexOf, isLogo, isStyle, lookFor } from '@siso-blocks/bos'
 import { covers } from '../base/covers.ts'
+import { isDoor } from '../base/door-style.ts'
 import type { Box } from '../base/box.ts'
 import type { House } from '../base/model.ts'
 
 /** What of a house is its look. */
-export const LOOKS_OF = ['look', 'second', 'letters', 'frame', 'icons', 'corners', 'spacing', 'sheet', 'glow', 'side', 'faces', 'logo', 'mark'] as const
+export const LOOKS_OF = ['look', 'second', 'letters', 'frame', 'icons', 'corners', 'spacing', 'sheet', 'glow', 'side', 'faces', 'logo', 'mark', 'door'] as const
 const ONE_OF = { letters: LETTERS, frame: FRAMES, icons: ICONS, corners: CORNERS, spacing: SPACINGS, sheet: SHEETS, glow: GLOWS, side: SIDES, faces: FACES } as const
-const KNOWN = ['style', 'look', 'second', 'cover', 'logo', 'keeps', ...Object.keys(ONE_OF)]
+const KNOWN = ['style', 'look', 'second', 'cover', 'logo', 'door', 'keeps', ...Object.keys(ONE_OF)]
 
 /** The file read through: what it says of the look, or a sentence about what is wrong in it. */
 export function readStyle(said: unknown): Partial<House> {
@@ -28,6 +29,7 @@ export function readStyle(said: unknown): Partial<House> {
   }
   if (given.second !== undefined) { const second = hexOf(given.second); if (!second) throw new Error('own/style.json: second is a colour like #f2b705'); part.second = second }
   if (given.logo !== undefined) { if (!isLogo(given.logo)) throw new Error('own/style.json: logo is { "url": "/logo.webp", "wide": 1.3, "reads": "any" }: how wide it is for a height of one, and whether it reads on a light page, a dark one or any'); part.logo = given.logo }
+  if (given.door !== undefined) { if (!isDoor(given.door)) throw new Error('own/style.json: door must use valid look, safe logo/glow values, hex colours, opacity 0..1, and short forgot text'); part.door = given.door }
   for (const [key, all] of Object.entries(ONE_OF)) if (given[key] !== undefined) { if (!(all as readonly unknown[]).includes(given[key])) throw new Error(`own/style.json: ${key} is one of ${all.join(', ')}`); Object.assign(part, { [key]: given[key] }) }
   if (given.keeps !== undefined) { if (typeof given.keeps !== 'string' || !given.keeps.trim() || given.keeps.length > 60) throw new Error('own/style.json: keeps is the name of whoever looks after the look'); part.keeps = given.keeps.trim() }
   return part

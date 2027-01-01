@@ -12,12 +12,14 @@ const en = {
   duplicate: 'Already ordered for this sale.', waiting: 'Waiting for approval.',
   recorded: 'Supplier order recorded', check: 'Check price', valid: 'Price accepted',
   checked: 'Updated {n} min ago', left: '{n} available', fresh: 'Propose a product',
+  ordered: 'Ordered from the supplier for order', isOrdered: 'Ordered from the supplier', isHere: 'The goods are here',
   arrived: 'Goods received for order', part: 'Part received for order', cancelled: 'Order cancelled. Still due from the supplier',
   short: 'Only {n} left. Enter a smaller quantity or choose another line.', soldOut: 'None left at this supplier. Choose another line.',
   pendingAsk: 'The owner has not answered yet. You can order once they approve.', declinedAsk: 'The owner said no to this price. Change it on the quote, then send it again.',
   ahead: 'The quote changed after it was sent. Send the new version first.', customerChanged: 'The customer changed. Ask the owner again.', toQuote: 'Open quote',
   calledOff: 'The shop called off the supplier purchase for order', productRefused: 'The owner said no to the new product for order', newSale: 'New sale',
   refused: 'Sale refused', loading: 'Checking supplier stock…', failed: 'Could not load supplier stock.',
+  pickManual: 'Pick a supplier manually', pickOffer: 'Pick from supplier stock', manualSupplier: 'Supplier', manualHint: 'Find any supplier', manualNone: 'No supplier matches', manualProduct: 'Product', manualProductHint: 'Find any product', manualProductNone: 'No product matches', noBuyPrice: 'No buying price yet',
 }
 const vi: typeof en = {
   title: 'Mua để bán', search: 'Tìm sản phẩm', choose: 'Chọn dòng hàng của nhà cung cấp', order: 'Ghi nhận đã đặt hàng',
@@ -31,12 +33,14 @@ const vi: typeof en = {
   duplicate: 'Đã đặt hàng cho đơn này.', waiting: 'Đang chờ duyệt.',
   recorded: 'Đã ghi nhận đơn đặt hàng', check: 'Kiểm tra giá', valid: 'Giá hợp lệ',
   checked: 'Cập nhật {n} phút trước', left: 'Còn {n}', fresh: 'Đề xuất sản phẩm mới',
+  ordered: 'Đã đặt nhà cung cấp cho đơn', isOrdered: 'Đã đặt nhà cung cấp', isHere: 'Hàng đã về',
   arrived: 'Đã nhận hàng cho đơn', part: 'Đã nhận một phần hàng cho đơn', cancelled: 'Đơn đã huỷ. Hàng vẫn đang chờ nhà cung cấp giao',
   short: 'Chỉ còn {n}. Hãy giảm số lượng hoặc chọn dòng khác.', soldOut: 'Nhà cung cấp này đã hết hàng. Hãy chọn dòng khác.',
   pendingAsk: 'Chủ chưa trả lời. Bạn đặt hàng được khi chủ duyệt.', declinedAsk: 'Chủ đã từ chối giá này. Hãy sửa giá trong báo giá rồi gửi lại.',
   ahead: 'Báo giá đã sửa sau khi gửi. Hãy gửi phiên bản mới trước.', customerChanged: 'Khách hàng đã thay đổi. Hãy gửi chủ duyệt lại.', toQuote: 'Mở báo giá',
   calledOff: 'Cửa hàng đã huỷ đơn mua cho đơn', productRefused: 'Chủ không duyệt sản phẩm mới cho đơn', newSale: 'Đơn mới',
   refused: 'Từ chối bán', loading: 'Đang kiểm tra hàng…', failed: 'Không tải được hàng của nhà cung cấp.',
+  pickManual: 'Chọn nhà cung cấp bằng tay', pickOffer: 'Chọn từ bảng nhà cung cấp', manualSupplier: 'Nhà cung cấp', manualHint: 'Tìm bất kỳ nhà cung cấp nào', manualNone: 'Không có nhà cung cấp khớp', manualProduct: 'Sản phẩm', manualProductHint: 'Tìm bất kỳ sản phẩm nào', manualProductNone: 'Không có sản phẩm khớp', noBuyPrice: 'Chưa có giá nhập',
 }
 export const supplierWords = (lang: string) => lang === 'vi' ? vi : en
 export const useSupplierWords = words(en, vi)
@@ -44,6 +48,7 @@ export type SupplierTerms = { id: string; source: string; cost: number; price: n
 export interface OfferChoice {
   colour?: string
   id: string
+  manual?: true
   row?: string
   name: string
   unit?: string

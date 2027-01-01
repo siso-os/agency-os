@@ -1,12 +1,12 @@
 // origin: siso build. What needs somebody's yes before it happens: a sentence an owner writes down (`Gate`). An edit that meets one is
 // not made; it is kept as a deed that asks, and made when enough people have said yes. Pure: the server and a browser ask the same here.
 import { onto, same, stands } from '../base/merge.ts'
-import { newId, type Bill, type Change, type Deed, type Gate, type Kind, type Kinds, type Order, type Payment, type Person, type Row } from '../base/model.ts'
+import { newId, type Bill, type Change, type Deed, type Gate, type Kind, type Kinds, type Odd, type Order, type Payment, type Person, type Row } from '../base/model.ts'
 import { billSum } from '../money/sums.ts'
 import { maySecond, overCounter, reversalsIn } from '../order-rules/acts.ts'
 import { wasPromised } from '../order-rules/api.ts'
 import { needsJoinApproval } from '../customers/financial.ts'
-import { answers, isAbove, isOwner, samePerson, works, type World } from '../base/line.ts'
+import { answers, isAbove, isAlone, isDeputyOrOwner, isOwner, namesAlone, samePerson, works, type World } from '../base/line.ts'
 import { inHeap, named } from '../base/teams.ts'
 import { fits } from '../fields/values.ts'
 import type { Box } from '../base/box.ts'
@@ -14,6 +14,7 @@ import { overLimit } from '../debts/limit.ts'
 import { mustLook } from '../care/last.ts'
 import { leadsOf } from '../care/who.ts'
 import { mayAgree, swingsIn } from '../prices/door.ts'
+import { carriesAll } from '../roles/api.ts'
 
 /** One edit with the whole thing before and after it. */
 export type Whole = Pick<Change, 'id' | 'of' | 'item' | 'was' | 'now' | 'by' | 'at'>
@@ -103,17 +104,22 @@ export const maySay = (world: World, gate: Gate, who: string, by: string, job?: 
 /** The same one, or their other login. */
 const alike = (world: World, a: string, z: string) => a === z || samePerson(world.one('person', a), world.one('person', z))
 type Step = readonly Pick<Whole, 'of' | 'item' | 'was' | 'now'>[]
+/** To two customers put together with what one of them owes: an owner or a deputy, never whoever asked for it. The yes writes all of it, so their role has to let them (one of the two pages is put away). */
+const maySayJoin = (world: World, who: string, by: string, step: Step, job?: string) => { const me = world.one('person', who); return !actsAs(world, by, job).has(who) && !!me && isDeputyOrOwner(world, me) && carriesAll(world, me, step) }
 /** To what goes back: somebody who works here, did not ask for it, did not write the sale and took no money for it (`maySecond`). */
 function maySayBack(world: World, who: string, by: string, step: Step, job?: string): boolean {
   const me = world.one('person', who)
-  return !!me && works(me) && !actsAs(world, by, job).has(who) && reversalsIn(world, step).every((one) => Number.isSafeInteger(one.amount) && maySecond(world, one, who, by))
+  // Nobody is asked whose yes the book would refuse: no sight of the sale, or a role that may not write it.
+  if (!me || !carriesAll(world, me, step)) return false
+  // Where the shop names who acts alone, only an owner and those say yes for others.
+  return works(me) && (!namesAlone(world) || isOwner(me) || isAlone(world, me)) && !actsAs(world, by, job).has(who) && reversalsIn(world, step).every((one) => Number.isSafeInteger(one.amount) && maySecond(world, one, who, by))
 }
 /** To a cost: somebody else who may let one through. */
 const maySayCost = (world: World, who: string, by: string, job?: string) => !actsAs(world, by, job).has(who) && mayAgree(world, who)
-/** It waits only where there is somebody to ask. Who works alone is not stopped. */
-const costMoves = (world: World, by: string, step: Step, job?: string) => swingsIn(world, step, by).length > 0 && world.all('person').some((one) => maySayCost(world, one.id, by, job))
+/** It waits only where there is somebody to ask. Who works alone is not stopped, nor whom the shop lets do it alone. */
+const costMoves = (world: World, by: string, step: Step, job?: string, pressed = false) => !(pressed && isAlone(world, world.one('person', by))) && swingsIn(world, step, by).length > 0 && world.all('person').some((one) => maySayCost(world, one.id, by, job))
 /** Under all of them. A sentence that is gone by now leaves it to an owner. `step`: what they would say yes to. */
-export const maySayAll = (world: World, gates: string[], who: string, by: string, step: Step = [], job?: string): boolean => gates.every((id) => { const gate = world.one('gate', id); return gate ? maySay(world, gate, who, by, job) : id === REVERSAL ? maySayBack(world, who, by, step, job) : id === COST ? maySayCost(world, who, by, job) : id === CARE ? leadsOf(world).some((one) => one.id === who) : isOwner(world.one('person', who)) })
+export const maySayAll = (world: World, gates: string[], who: string, by: string, step: Step = [], job?: string): boolean => gates.every((id) => { const gate = world.one('gate', id); return gate ? maySay(world, gate, who, by, job) : id === REVERSAL ? maySayBack(world, who, by, step, job) : id === COST ? maySayCost(world, who, by, job) : id === JOINS ? maySayJoin(world, who, by, step, job) : id === CARE ? leadsOf(world).some((one) => one.id === who) : isOwner(world.one('person', who)) })
 /** Doing it says yes to it, for whoever is asked by name. One of a team that is asked has not said so for the team while somebody else of it could. */
 const saysByDoing = (world: World, gates: string[], by: string): boolean => maySayAll(world, gates, by, by) && gates.every((id) => {
   const gate = world.one('gate', id), me = world.one('person', by)
@@ -127,37 +133,59 @@ const hasOther = (world: World, by: string, job?: string) => { const mine = acts
 /** What somebody who works here alone gives back over the counter: it goes ahead, and is written down for whoever looks at the book later. */
 export const aloneBack = (world: World, by: string, step: Step, job?: string): Payment[] => (hasOther(world, by, job) ? [] : overCounter(world, step))
 /** Something goes back to a customer. The book of payments is only read for a step that could do that. */
-const goesBack = (world: World, step: Step, by: string, job?: string) => step.some(({ of, was, now }) => (of === 'payment' ? !was && (now as Payment | null)?.dir === 'back' : of === 'order' && !!was && !!now && (((now as Order).back?.length ?? 0) > ((was as Order).back?.length ?? 0) || ((now as Order).state === 'cancelled' && (was as Order).state !== 'cancelled'))))
+const heldBack = (world: World, step: Step, by: string, job?: string) => step.some(({ of, was, now }) => (of === 'payment' ? !was && (now as Payment | null)?.dir === 'back' : of === 'order' && !!was && !!now && (((now as Order).back?.length ?? 0) > ((was as Order).back?.length ?? 0) || ((now as Order).state === 'cancelled' && (was as Order).state !== 'cancelled'))))
   && (reversalsIn(world, step).some((one) => !one.till) || (overCounter(world, step).length > 0 && hasOther(world, by, job)))
+/** Whom the shop names gives back on their own word. What undoes a set-off is no money given back, and keeps its second person. */
+const onOwnWord = (world: World, step: Step, by: string) => isAlone(world, world.one('person', by))
+  && !step.some(({ of, was, now }) => of === 'offset' || of === 'triOffset' || (of === 'payment' && !was && (now as Payment | null)?.dir === 'back' && (now as Payment).way === 'other'))
+/** `pressed`: a person did it on their own screen. Whoever does not know that leaves it out, and it waits: an app that works with an owner's sign-in comes in under the owner's name. */
+const goesBack = (world: World, step: Step, by: string, job?: string, pressed = false) => heldBack(world, step, by, job) && !(pressed && onOwnWord(world, step, by))
+/** Their own yes on a bill they pay. */
+export const ownPays = (step: Step, by: string): Bill[] => step.flatMap(({ of, was, now }) => { const bill = of === 'bill' ? (now as Bill | null) : null; return bill?.way === 'out' && bill.by === by && bill.yes?.by === by && !same((was as Bill | null)?.yes, bill.yes) ? [bill] : [] })
+/** What somebody the shop names did alone that anybody else would have waited for, each with its sum. Money back counts once for each sale, where the money went. */
+export function doneAlone(world: World, by: string, step: Step): { kind: 'back' | 'void' | 'pay' | 'cost'; on: Odd['on']; cents: number; currency: string; was?: number }[] {
+  if (!isAlone(world, world.one('person', by))) return []
+  const all = onOwnWord(world, step, by) && heldBack(world, step, by) ? reversalsIn(world, step) : [], home = world.one('house', 'house')?.currency ?? ''
+  return [
+    ...all.filter((one) => one.kind === 'refund' || !all.some((each) => each.kind === 'refund' && each.sale === one.sale)).map((one) => ({ kind: one.kind === 'void' ? 'void' as const : 'back' as const, on: one.kind === 'refund' ? { of: 'payment' as const, id: one.key } : { of: 'order' as const, id: one.sale }, cents: one.amount, currency: one.currency })),
+    ...ownPays(step, by).map((bill) => ({ kind: 'pay' as const, on: { of: 'bill' as const, id: bill.id }, cents: billSum(bill).all, currency: bill.currency })),
+    ...(costMoves(world, by, step) ? swingsIn(world, step, by).map((one) => ({ kind: 'cost' as const, on: { of: 'row' as const, id: one.row }, cents: one.now, currency: home, was: one.was })) : []),
+  ]
+}
 // A request with nobody able to answer it would wait forever. Check before
 // either a server edit or an agent's proposal enters the approval queue.
-export function missingApprover(world: World, by: string, step: Pick<Whole, 'of' | 'item' | 'was' | 'now'>[]): string | undefined {
+export function missingApprover(world: World, by: string, step: Pick<Whole, 'of' | 'item' | 'was' | 'now'>[], pressed = false): string | undefined {
   if (!step.some(c => ['row','gate','person','role','order','bill','payment'].includes(c.of))) return
-  const owner = isOwner(world.one('person', by)), vi = world.one('house', 'house')?.lang === 'vi', back = goesBack(world, step, by)
-  if (owner && !back && !world.all('gate').some(g => !g.off && g.noSelf)) return
+  // The edits of one step come here one at a time. A payment turned back with its set-off between three is asked of whoever may undo that set-off.
+  const only = step.length === 1 && step[0]?.of === 'payment' && !step[0].was ? step[0].now as Payment | null : null
+  const three = only?.instead === 'three' && only.turns ? world.all('triOffset').find((one) => one.state === 'done' && one.settled?.payments.includes(only.turns!)) : undefined
+  if (three) step = [...step, { of: 'triOffset', item: three.id, was: three, now: { ...three, state: 'undone' } }]
+  const owner = isOwner(world.one('person', by)), vi = world.one('house', 'house')?.lang === 'vi', back = goesBack(world, step, by, undefined, pressed), joins = joinsMoney(step) || needsJoinApproval(world, step)
+  if (owner && !back && !joins && !world.all('gate').some(g => !g.off && g.noSelf)) return
   const met = metBy(world, by, step), gates = met.filter(g => g.approveBy)
   if (!owner && gates.length && !world.all('person').some(p => gates.every(g => (!isOwner(p) || g.approveBy?.includes('owner') || p.roles?.some(id => g.approveBy?.includes(id))) && maySay(world, g, p.id, by)))) return vi ? 'Cần một người khác có vai trò duyệt.' : 'Assign a different person to the approving role before requesting approval.'
-  if (!back && !met.some(g => g.noSelf)) return
+  if (!back && !joins && !met.some(g => g.noSelf)) return
   // Whoever carries out what somebody else asked for is the second person, and needs no third.
   if (world.all('deed').some(d => d.state === 'asks' && d.by !== by && step.every(c => d.changes.some(one => one.of === c.of && one.item === c.item)))) return
-  const need = needsYes(world, by, step)
+  const need = needsYes(world, by, step, [], undefined, pressed)
   if (!need || world.all('person').filter(p => !alike(world, p.id, by) && maySayAll(world, need.gates, p.id, by, step)).length >= need.needs) return
   // A shop that wrote one number down for everybody has somebody to ask: say who counts as them, and what to change.
   const twins = world.all('person').filter((one) => one.id !== by && !one.left && samePerson(one, world.one('person', by)) && one.name)
   if (twins.length) { const who = twins.slice(0, 3).map((one) => one.name).join(', ') + (twins.length > 3 ? '…' : ''); return vi ? `Việc này cần một người khác duyệt. ${who} đang dùng chung số điện thoại hoặc email với bạn nên được tính là cùng một người. Nếu là người khác, hãy ghi số điện thoại và email riêng của từng người trong mục Mọi người rồi làm lại.` : `This needs a yes from somebody else. ${who} has the same phone or email as you, so counts as the same person. If they are somebody else, write down each person’s own phone and email under People, then ask again.` }
   if (back) return vi ? 'Tiền hoặc hàng trả lại cần một người khác duyệt, không phải người lập đơn hay người thu tiền. Hiện chưa có ai. Hãy thêm người đó trong mục Mọi người rồi làm lại. Hai tài khoản có cùng email hoặc số điện thoại được tính là một người.' : 'Money or goods that go back need a yes from somebody who neither wrote this sale nor took money for it, and there is nobody else yet. Add that person under People, then ask again. Two logins with the same email or phone count as one person.'
+  if (joins) return vi ? 'Gộp khách có đơn hàng hoặc công nợ cần một chủ hoặc phó khác duyệt, không phải bạn, và hiện chưa có ai. Hãy thêm người đó trong mục Mọi người rồi làm lại. Hai tài khoản có cùng email hoặc số điện thoại được tính là một người.' : 'Joining customers with orders or debts needs a yes from another owner or a deputy, and there is nobody else yet. Add that person under People, then ask again. Two logins with the same email or phone count as one person.'
   return vi ? 'Quy tắc này cần người khác duyệt, không phải bạn, và hiện chưa có ai khác duyệt được. Hãy thêm người đó trong mục Mọi người và giao vai trò duyệt, rồi làm lại. Hai tài khoản có cùng email hoặc số điện thoại được tính là một người.' : 'This rule asks for a yes from somebody other than you, and nobody else here can give it. Add that person under People with the approving role, then ask again. Two logins with the same email or phone count as one person.'
 }
 
 /** Which sentences a step meets, and how many others have to say yes. Nothing when it can go ahead: whoever may say yes has said it by doing it. */
-export function needsYes(world: World, by: string, step: Pick<Whole, 'of' | 'item' | 'was' | 'now'>[], said: string[] = [], job?: string): { gates: string[]; needs: number } | null {
-  const met = metBy(world, by, step), back = goesBack(world, step, by, job)
+export function needsYes(world: World, by: string, step: Pick<Whole, 'of' | 'item' | 'was' | 'now'>[], said: string[] = [], job?: string, pressed = false): { gates: string[]; needs: number } | null {
+  const met = metBy(world, by, step), back = goesBack(world, step, by, job, pressed)
   const joins = joinsMoney(step) || needsJoinApproval(world, step), over = !joins && overLimit(world, step)
   const warning = over && !over.raised && world.one('house', 'house')?.creditLimitMode === 'warn' && step.some(({ of, was, now }) => of === 'order' && (was as Order | null)?.from === 'trade' && (was as Order).state === 'draft' && (was as Order).row === over.row && (now as Order | null)?.state === 'confirmed' && !(now as Order).quote)
-  const owe = !!over && !warning, look = !!mustLook(world, step), cost = costMoves(world, by, step, job)
+  const owe = !!over && !warning, look = !!mustLook(world, step), cost = costMoves(world, by, step, job, pressed)
   if (!met.length && !joins && !owe && !look && !back && !cost) return null
   const gates = [...met.map((one) => one.id), ...(joins ? [JOINS] : []), ...(owe ? [CREDIT] : []), ...(look ? [CARE] : []), ...(back ? [REVERSAL] : []), ...(cost ? [COST] : [])]
-  // A financial join always needs another owner, including when the requester owns the business.
+  // A financial join always needs somebody else, an owner or a deputy, including when the requester owns the business.
   // So does what goes back, a cost that moves far, and a sentence that lets nobody say yes to their own (`noSelf`). Whoever wants it still counts under the other sentences it meets.
   const strict = gates.filter((id) => isStrict(world, id)), loose = gates.filter((id) => !strict.includes(id)), asks = (some: string[]) => Math.max(0, ...some.map((id) => (world.one('gate', id)?.two ? 2 : 1)))
   const own = !joins && (saysByDoing(world, loose, by) || (said.includes(by) && maySayAll(world, loose, by, by, step))) ? 1 : 0, others = said.filter((who) => !alike(world, who, by) && maySayAll(world, gates, who, by, step, job)).filter((who, n, all) => all.findIndex((each) => alike(world, each, who)) === n).length
@@ -165,8 +193,8 @@ export function needsYes(world: World, by: string, step: Pick<Whole, 'of' | 'ite
   return needs > 0 ? { gates, needs } : null
 }
 
-/** Who may answer a deed that a sentence held. Never whoever wants it, and nobody twice. */
-export const maySayTo = (world: World, who: string, deed: Deed): boolean => !alike(world, deed.by, who) && !deed.yes?.some((one) => alike(world, one.by, who)) && maySayAll(world, deed.gates ?? [], who, deed.by, deed.changes, deed.job)
+/** Who may answer a deed that a sentence held. Never whoever wants it, and nobody twice (except carried-over metadata-only `labelProposal` deeds, which owners may review). */
+export const maySayTo = (world: World, who: string, deed: Deed): boolean => (!(deed.labelProposal && !deed.changes.length) && alike(world, deed.by, who)) ? false : !deed.yes?.some((one) => alike(world, one.by, who)) && maySayAll(world, deed.gates ?? [], who, deed.by, deed.changes, deed.job)
 /** And whom it is put to: those the sentence names, or the nearest boss, before the owners who could say it too. Money back and a cost that jumped are put to
  *  the owners as well: a second owner has the button, not only whoever stands at the counter. */
 export function putTo(world: World, deed: Deed): string[] {
@@ -193,8 +221,8 @@ const same1 = (a: Whole, z: Whole) => { if (a.of !== z.of || a.item !== z.item) 
 
 /** A step that waits, as the deed it is kept as. `made`: the deed an agent already wrote down for it. An older one about the same part
  *  is `old`, whoever asked it: there is one open question about a thing, and it is the last one. */
-export function heldAs(world: World, by: string, step: Whole[], now: number, made?: Deed, said: string[] = []): { deed: Deed; old: Deed[] } | null {
-  const need = needsYes(world, by, step, said, made?.job)
+export function heldAs(world: World, by: string, step: Whole[], now: number, made?: Deed, said: string[] = [], pressed = false): { deed: Deed; old: Deed[] } | null {
+  const need = needsYes(world, by, step, said, made?.job, pressed)
   if (!need) return null
   const fit = said.filter((who) => maySayAll(world, need.gates, who, by, step, made?.job)), deed: Deed = { ...(made ?? { by, at: now, tool: 'step', told: '' }), id: made?.id ?? `yes-${step[0]!.id}`, state: 'asks', changes: step.map(({ id, of, item, was, now, by, at }) => ({ id, of, item, was, now, by, at })), gates: need.gates, needs: need.needs + fit.length, ...(fit.length ? { yes: fit.map((who) => ({ by: who, at: now })) } : {}) }
   delete deed.said

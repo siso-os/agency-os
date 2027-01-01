@@ -1,6 +1,6 @@
 // origin: a partner's screen, taken over as code and set on the box. Where all of it comes from: a row for each supplier with how its lists are, how they come,
 // when they were last read, how many of its codes are there, how many of those are none of ours, and only what is to be done now.
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Plus } from 'lucide-react'
 import { Button, SegmentedControl, formatNumber } from '@siso-blocks/bos/ui'
@@ -12,32 +12,27 @@ import { LookTable } from '../base/records.tsx'
 import { SourceSheet } from './source.tsx'
 import type { Work } from './work.ts'
 import { go, to } from '../base/words.ts'
-import { SellsRule } from './from-them.tsx'
+import { SellsRule, ShortRule } from './from-them.tsx'
 import { NightRule } from './night-band.tsx'
 import type { Waits } from './codes.tsx'
 import { fill, momentOf, useT, type T } from './say.ts'
+import { SheetEmailNotice, useSheetSync } from './sheet-email.tsx'
 import { STATES, STATE_TONE, stateOf, stateWords, wayWords, whyWrong, type Source, type State } from './state.ts'
 import type { May } from './use.ts'
 
 export const howComes = (t: T, one: Source): string => { const ways = new Set(one.lists.map((each) => wayWords(t, each))); return ways.size > 1 ? t.both : [...ways][0] ?? t.byHandFile }
 type SyncOffReason = 'no_key' | 'invalid_key' | 'no_sources'
-/** Shows a plain-language notice when automatic Google Sheet sync is turned off on the server. */
+/** Shows a plain-language notice when automatic Google Sheet sync is off, plus the Google email to share sheets with. */
 export function SyncNotice() {
-  const t = useT(), [reason, setReason] = useState<SyncOffReason | null>(null)
-  useEffect(() => {
-    if (typeof fetch !== 'function') return
-    const stop = new AbortController()
-    void fetch('/api/supply/sync', { credentials: 'same-origin', signal: stop.signal })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((body: { enabled?: boolean; reason?: string } | null) => {
-        if (!body || body.enabled !== false) return setReason(null)
-        if (body.reason === 'no_key' || body.reason === 'invalid_key' || body.reason === 'no_sources') setReason(body.reason)
-      })
-      .catch(() => {})
-    return () => { stop.abort() }
-  }, [])
-  if (!reason) return null
-  return <p role="status" className="ws-sup-none">{reason === 'no_key' ? t.syncOffNoKey : reason === 'invalid_key' ? t.syncOffBadKey : t.syncOffNoSources}</p>
+  const t = useT(), sync = useSheetSync()
+  const reason: SyncOffReason | null = sync && sync.enabled === false && (sync.reason === 'no_key' || sync.reason === 'invalid_key' || sync.reason === 'no_sources') ? sync.reason : null
+  if (!sync) return null
+  return (
+    <>
+      {reason ? <p role="status" className="ws-sup-none">{reason === 'no_key' ? t.syncOffNoKey : reason === 'invalid_key' ? t.syncOffBadKey : t.syncOffNoSources}</p> : null}
+      <SheetEmailNotice sync={sync} />
+    </>
+  )
 }
 /** The codes of one supplier, on one heap. */
 export type ToCodes = (heap: Waits, seller: string) => void
@@ -71,7 +66,7 @@ export function Sources({ work, all, now, may, head, open, toCodes }: { work: Wo
       {left.length && left.length < all.length ? <div className="dk-tools ws-work-line"><span className="ws-work-slide"><SegmentedControl label={t.sources} value={only} onValueChange={(to) => setOnly(to as State | '')} options={[{ value: '', label: `${t.all} ${formatNumber(all.length)}` }, ...STATES.filter((value) => value === only || all.some((one) => one.state === value)).map((value) => ({ value, label: `${stateWords(t, value)} ${formatNumber(all.filter((one) => one.state === value).length)}` }))]} /></span></div> : null}
       <LookTable<Source> label={t.sources} columns={columns} rows={rows} rowKey={(one) => one.id} columnFilters={false} maxHeight="none" state="ready" empty={{ title: t.noneSo }} look={{ title: one => one.name, href: one => to('supply', 'sources', one.id),
         detail: one => <SourceSheet one={one} work={work} now={now} may={may} toCodes={toCodes} /> }} activeKey={open} />
-      <SellsRule /><NightRule />
+      <SellsRule /><ShortRule /><NightRule />
       {may.write && !wide ? <div className="ws-sup-all"><Button onClick={add}>{t.addSource}</Button></div> : null}
     </section>
   )

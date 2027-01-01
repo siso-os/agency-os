@@ -7,13 +7,14 @@ import type { Buy } from '../base/model.ts'
 import { dayAt } from '../fields/values.ts'
 import { place, receive } from './acts.ts'
 import { Item, Items } from './item.tsx'
+import { useJump } from './jump.ts'
 import { isAwaited } from './open.ts'
 import { useW } from './open-say.ts'
 import { fill, typedCount, useT } from './say.ts'
 import { wrongWords } from './wrong.ts'
 
 export function SomeCame({ buy, onClose }: { buy: Buy; onClose: () => void }) {
-  const box = useBox(), t = useT(), w = useW(), { toast } = useToast(), [typed, setTyped] = useState<Record<string, string>>({}), [wrong, setWrong] = useState(''), waits = isAwaited(buy)
+  const box = useBox(), t = useT(), w = useW(), { toast } = useToast(), [typed, setTyped] = useState<Record<string, string>>({}), [wrong, setWrong] = useState(''), waits = isAwaited(buy), jump = useJump()(box, box.me, buy)
   const n = (id: string) => typedCount(typed[id] ?? ''), left = buy.lines.reduce((all, one) => all + Math.max(0, one.count - n(one.id)), 0), set = (id: string, value: string) => { setWrong(''); setTyped((was) => ({ ...was, [id]: value.replace(/[^\d.,]/g, '') })) }
   const take = () => { if (!buy.lines.some((one) => n(one.id))) { setWrong(w.nothing); return } const no = receive(box, buy.id, new Map(buy.lines.map((one) => [one.id, n(one.id)]))); if (no) { setWrong(wrongWords(t, no)); return } toast({ type: 'success', title: fill(t.received, { n: buy.number }) }); onClose() }
   return (
@@ -25,7 +26,7 @@ export function SomeCame({ buy, onClose }: { buy: Buy; onClose: () => void }) {
           <Button variant="ghost" onClick={() => set(line.id, formatNumber(line.count))}>{w.all}</Button>
         </Item>
       ))}</Items>
-      <ActionFoot stick note={wrong ? <span className="text-crit" role="alert">{wrong}</span> : waits && left ? fill(left === 1 ? w.stays1 : w.stays, { n: formatNumber(left) }) : undefined}><Button variant="ghost" onClick={onClose}>{w.stop}</Button><Button onClick={take}>{w.take}</Button></ActionFoot>
+      <ActionFoot stick note={wrong ? <span className="text-crit" role="alert">{wrong}</span> : jump ? <span className="text-warn" role="status">{jump.says} {jump.check}</span> : waits && left ? fill(left === 1 ? w.stays1 : w.stays, { n: formatNumber(left) }) : undefined}><Button variant="ghost" onClick={onClose}>{w.stop}</Button><Button onClick={take}>{w.take}</Button></ActionFoot>
     </section>
   )
 }

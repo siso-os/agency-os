@@ -17,7 +17,7 @@ export const pictureOf = (box: Box, id: string): string => { const row = box.one
 export const shelves = (box: Pick<Box, 'all'>): Table[] => box.all('table').filter((one) => !!stockOf(one) || !!one.sell)
 export function thingOf(box: Box, table: Table, row: Row): Thing {
   const stock = stockOf(table), field = (id: string | undefined) => (id ? table.fields.find((one) => one.id === id) : undefined), brand = field(table.sell?.brand), item = stock ? itemOf(box, table, row) : undefined, seller = field(stock?.from), to = seller ? [row.values[seller.id]].flat()[0] : undefined
-  return { id: row.id, name: rowName(box, row.id), codes: text(row.values[table.sell?.code ?? '']).split(/[,;\s]+/).map(plainCode).filter(Boolean), brand: brand ? brand.options?.find((one) => one.id === row.values[brand.id])?.label ?? text(row.values[brand.id]) : '', unit: item?.unit ?? '', pieces: !!row.lots?.pieces, picture: faceOf(table, row),
+  return { id: row.id, name: rowName(box, row.id), codes: `${text(row.values[table.sell?.code ?? ''])} ${text(row.values[table.sell?.barcode ?? ''])}`.split(/[,;\s]+/).map(plainCode).filter(Boolean), brand: brand ? brand.options?.find((one) => one.id === row.values[brand.id])?.label ?? text(row.values[brand.id]) : '', unit: item?.unit ?? '', pieces: !!row.lots?.pieces, picture: faceOf(table, row),
     ...(item?.pack ? { pack: item.pack } : {}), ...(item?.level === undefined ? {} : { level: item.level }), ...(typeof to === 'string' && to ? { from: to } : {}) }
 }
 /** What one cost the last time: what the table says, else the newest batch that has a price. */

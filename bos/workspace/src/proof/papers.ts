@@ -33,7 +33,7 @@ export function askedFrom(here: Here, today: string): string {
 }
 /** What shows a payment, a bill or a purchase; built once for a page, and asked for each row. */
 export function shownIn(here: Here, today = dayKey(Date.now())): (of: Holds, id: string) => Shown {
-  const instead = insteadIn(here), beside = new Set<string>(), odds = new Set(here.all('odd').flatMap((one) => (one.off ? [] : [`${one.on.of}/${one.on.id}`]))), turned = new Set([...here.all('payment'), ...here.all('bill').filter((one) => one.state === 'paid')].flatMap((one) => (one.turns ? [one.turns, one.id] : [])))
+  const instead = insteadIn(here), beside = new Set<string>(), odds = new Set(here.all('odd').flatMap((one) => (one.off || one.alone ? [] : [`${one.on.of}/${one.on.id}`]))), turned = new Set([...here.all('payment'), ...here.all('bill').filter((one) => one.state === 'paid')].flatMap((one) => (one.turns ? [one.turns, one.id] : [])))
   for (const line of linesOf(here)) if (line.did && isDone(here, line)) for (const act of line.did.acts) beside.add(`${act.do}/${act.id}`)
   const none: Shown = here.me && seesOf(here as World, here.one('person', here.me), [...BOOKS, 'buy', 'entry']) !== 'all' ? 'unread' : 'missing'
   return (of, id) => {

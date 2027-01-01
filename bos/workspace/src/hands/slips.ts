@@ -15,7 +15,7 @@ import { makingFor } from '../making/hand.ts'
 const MOST = 40, SLIP: Kind = 'slip'
 const DOES = { out: 'goes out', count: 'count', carry: 'carried' }, WHY = { back: 'back to the supplier', waste: 'waste', own: 'for our own use' }
 const STATE = { draft: 'written down, nothing moved yet', sent: 'on its way', done: 'done', off: 'called off' }
-const stands = (one: StoreSlip) => isHanded(one) ? 'handed in, an owner says yes to it' : one.state === 'draft' && one.handed?.back ? `to be counted again${one.handed.back.why ? `: ${one.handed.back.why}` : ''}` : STATE[one.state]
+const stands = (one: StoreSlip) => isHanded(one) ? 'handed in, an owner or whoever may act alone says yes to it' : one.state === 'draft' && one.handed?.back ? `to be counted again${one.handed.back.why ? `: ${one.handed.back.why}` : ''}` : STATE[one.state]
 const storeName = (box: Box, id: string | undefined) => storesOf(box).find((one) => one.id === id)?.name ?? id ?? ''
 function slipWords(box: Box, one: StoreSlip): string {
   const many = one.lines.length, where = one.do === 'carry' ? `${storeName(box, one.store)} to ${storeName(box, one.to)}` : storeName(box, one.store)

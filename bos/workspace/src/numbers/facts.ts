@@ -9,7 +9,8 @@ import { numberFor } from '../base/seen.ts'
 import { doersOf, doneIn, roundOf, daysOf, byDay } from '../checks/rounds.ts'
 import type { BoardFilter, Calc, Choice, Field, Kind, Lang, Order, Payment, Question, Row, Shift, Table, Trip, Turn } from '../base/model.ts'
 import { returned, sumOf } from '../order-rules/order.ts'
-import { customerKeyOf, orderThread, owedOf, tillOf } from '../order-rules/pay.ts'
+import { awayNow, owedNetOf } from '../order-rules/index.ts'
+import { customerKeyOf, orderThread, tillOf } from '../order-rules/pay.ts'
 import { cash, empty, fits, isNumber, list, money, num, optionOf, read } from '../fields/values.ts'
 import { blind, limitsOf, seesCell } from '../roles/rights.ts'
 import { BOOKS, OWED, seesOf } from '../roles/sees.ts'
@@ -547,12 +548,12 @@ function ofBuyers(box: Box, ask: Question, zone: string, today: string, lang: La
   // Aggregate per (customer, currency) so every customer is one fact per currency
   const byCust = new Map<string, { id: string; row?: string; name: string; currency: string; spent: number; owed: number; count: number; firstDay: string; lastDay: string; shop: string; channel: string; who: string }>()
   if (fig === 'owed') {
-    const till = tillOf(box), currencies = new Set<string>()
+    const till = tillOf(box), away = awayNow(box, today, till), currencies = new Set<string>()
     for (const o of box.all('order')) if (o.state === 'over' || o.state === 'cancelled') currencies.add(o.currency || own)
     for (const b of box.all('bill')) if (b.way === 'in' && (b.state === 'sent' || b.state === 'paid')) currencies.add(b.currency || own)
     for (const cur of currencies) {
       if (only?.currency && cur !== only.currency) continue
-      for (const cust of owedOf(box, cur, today, { till }).customers) {
+      for (const cust of owedNetOf(box, cur, today, till, away).customers) {
         const matched = cust.pieces.filter((piece) => {
           const order = piece.pot.order, bill = piece.pot.bills[0]
           const day = order ? dayAt(order.at) : piece.on

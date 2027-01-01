@@ -14,6 +14,7 @@ import { isFree, isOpen } from './threads.ts'
 import { emailWire, type EmailWireKeys, type EmailWireOptions } from '../wires/email.ts'
 import { OPEN, readWeb, script, seenUp, shownTo, slowed, visitor } from '../wires/web.ts'
 import { heard as serviceResult, retryAt, spread } from '../server/foundation.ts'
+import { metaWire, type MetaChannel, type MetaKeys } from '../wires/meta.ts'
 import { whatsapp, type Keys } from '../wires/whatsapp.ts'
 import { plainly, type Came, type Mail, type Sent, type WireOut } from '../wires/wire.ts'
 
@@ -31,6 +32,10 @@ export function postRoom({ keep, box, inTurn, body, beside, seal, may, sendEmail
   const keysOf = async (): Promise<Keys | null> => { const kept = await secrets.get(WIRE), text = kept?.startsWith('v1:') ? await seal?.open(WIRE, kept) : kept; return text ? (JSON.parse(text) as Keys) : null }
   const EMAIL_WIRE = 'wire/email', EMAIL_ACCESS = 'wire/email/access', keepEmailKeys = async (keys: EmailWireKeys) => { const text = JSON.stringify(keys); await secrets.put(EMAIL_WIRE, seal?.ready ? await seal.shut(EMAIL_WIRE, text) : text) }
   const emailKeysOf = async (): Promise<EmailWireKeys | null> => { const kept = await secrets.get(EMAIL_WIRE), text = kept?.startsWith('v1:') ? await seal?.open(EMAIL_WIRE, kept) : kept; return text ? (JSON.parse(text) as EmailWireKeys) : null }
+  const metaSecret = (channel: MetaChannel) => `wire/${channel}`, metaLine = (channel: MetaChannel) => `wire/${channel}/line`
+  const keepMetaKeys = async (channel: MetaChannel, keys: MetaKeys) => { const name = metaSecret(channel), text = JSON.stringify(keys); await secrets.put(name, seal?.ready ? await seal.shut(name, text) : text) }
+  const metaKeysOf = async (channel: MetaChannel): Promise<MetaKeys | null> => { const name = metaSecret(channel), kept = await secrets.get(name), text = kept?.startsWith('v1:') ? await seal?.open(name, kept) : kept; return text ? (JSON.parse(text) as MetaKeys) : null }
+  const metaOut = async (channel: MetaChannel) => { const keys = await metaKeysOf(channel); return keys && metaWire(channel, keys, way) }
   // One from before keys were sealed.
   void secrets.get(WIRE).then((text) => (text?.startsWith('{') && seal?.ready ? keepKeys(JSON.parse(text) as Keys) : undefined)).catch((error) => console.error(error))
   const wire = async () => { const keys = await keysOf(); return keys && whatsapp(keys, way, (shown) => box.all('desk').some((one) => !one.off && !!one.number && one.channels.includes('whatsapp') && samePhone(one.number, shown))) }
@@ -144,6 +149,26 @@ export function postRoom({ keep, box, inTurn, body, beside, seal, may, sendEmail
       }
       return
     }
+    if (thread.wire === 'messenger' || thread.wire === 'instagram') {
+      const channel = thread.wire
+      if (turn.tries) await new Promise(resolve => setTimeout(resolve, spread(250)))
+      if (box.one('turn', id) !== turn) return
+      const mark = `sent/${id}.${turn.tries ?? 0}`
+      if (await secrets.get(mark)) return became(turn, { error: 'unsure', sure: false })
+      const out = await metaOut(channel)
+      if (!out) return became(turn, { error: 'off', sure: true })
+      if (!isFree(thread)) return became(turn, { error: '2018278', sure: true })
+      const now = Date.now(), word = (await may?.({ by: turn.by, alone: !!turn.via, answers: now - (thread.heard ?? 0) < 3_600_000 }, now)) ?? 'go'
+      if (word === 'later') return
+      if (word !== 'go') return became(turn, { error: word === 'off' ? 'switched' : word, sure: true })
+      if (await retryAt(keep, channel, !!turn.tries)) return
+      await secrets.put(mark, String(Date.now()))
+      const sent: Sent = await out.send({ turn, thread }).catch(() => ({ error: 'unsure', sure: false }))
+      await serviceResult(keep, channel, 'id' in sent || (sent.sure && !/^(?:429|5\d\d|4|613)$/.test(sent.error)))
+      await became(turn, sent)
+      await secrets.take(mark)
+      return
+    }
     if (thread.wire !== 'whatsapp') return became(turn, { id })
     if (turn.tries) await new Promise(resolve => setTimeout(resolve, spread(250)))
     if (box.one('turn', id) !== turn) return
@@ -244,6 +269,15 @@ export function postRoom({ keep, box, inTurn, body, beside, seal, may, sendEmail
         const { answer } = await out.read(request, raw)
         return answer
       }
+      if (path === 'messenger' || path === 'instagram') {
+        const out = await metaOut(path)
+        if (!out || !['GET', 'POST'].includes(request.method)) return plainly('No.', 404)
+        const raw = request.method === 'POST' ? await body(request, MOST_KNOCK) : new Uint8Array()
+        if (!raw) return plainly('No.', 413)
+        const { answer, ...mail } = await out.read(request, raw)
+        if (answer.ok && (mail.came?.length || mail.became?.length || mail.marks?.length || mail.moved?.length)) await take(path, mail, out)
+        return answer
+      }
       const out = path === 'whatsapp' ? await wire() : null
       if (!out || !['GET', 'POST'].includes(request.method)) return plainly('No.', 404)
       const raw = request.method === 'POST' ? await body(request, MOST_KNOCK) : new Uint8Array()
@@ -264,8 +298,12 @@ export function postRoom({ keep, box, inTurn, body, beside, seal, may, sendEmail
     wires: {
       async list(): Promise<Wired[]> {
         const keys = await keysOf(), line = await secrets.get('wire/whatsapp/line'), linked = !keys ? await link?.() : null, em = await emailKeysOf(), emailAccess = await secrets.get(EMAIL_ACCESS)
+        const msKeys = await metaKeysOf('messenger'), msLine = await secrets.get(metaLine('messenger'))
+        const igKeys = await metaKeysOf('instagram'), igLine = await secrets.get(metaLine('instagram'))
         return [
           { wire: 'whatsapp', on: !!keys || !!linked, path: '/in/whatsapp', ...(line ? { line } : linked?.line ? { line: linked.line } : {}), ...(keys ? { check: keys.check } : {}) },
+          { wire: 'messenger', on: !!msKeys, path: '/in/messenger', ...(msLine ? { line: msLine } : {}), ...(msKeys ? { check: msKeys.check } : {}) },
+          { wire: 'instagram', on: !!igKeys, path: '/in/instagram', ...(igLine ? { line: igLine } : {}), ...(igKeys ? { check: igKeys.check } : {}) },
           { wire: 'email', on: !!(em?.resendSecret || em?.cloudflareSecret), path: '/in/email/resend', ...(em?.address ? { line: em.address } : {}), ...(em?.cloudflareSecret ? { check: '/in/email/cloudflare' } : {}), ...(emailAccess ? { why: emailAccess } : {}) },
           { wire: 'web', on: await secrets.get('wire/web') !== null, path: '/in/web.js' },
         ]
@@ -283,6 +321,18 @@ export function postRoom({ keep, box, inTurn, body, beside, seal, may, sendEmail
           await keepEmailKeys({ ...(resendSecret ? { resendSecret } : {}), ...(cloudflareSecret ? { cloudflareSecret } : {}), ...(address ? { address } : {}) })
           return { ...base, on: true, ...(address ? { line: address } : {}), ...(cloudflareSecret ? { check: '/in/email/cloudflare' } : {}) }
         }
+        if (which === 'messenger' || which === 'instagram') {
+          const had = await metaKeysOf(which), base = { wire: which, path: `/in/${which}` }
+          const pageId = String(given.pageId ?? '').trim() || had?.pageId || ''
+          const key = String(given.key ?? '').trim() || had?.key || ''
+          const secret = String(given.secret ?? '').trim() || had?.secret || ''
+          const check = had?.check ?? crypto.randomUUID().replaceAll('-', '')
+          if (!/^\d{5,32}$/.test(pageId) || !key || !secret) return { ...base, on: !!had, why: 'short' }
+          const { line, why } = await metaWire(which, { pageId, key, secret, check }, way).state()
+          if (why) return { ...base, on: !!had, why }
+          await keepMetaKeys(which, { pageId, key, secret, check }); await secrets.put(metaLine(which), line ?? '')
+          return { ...base, on: true, check, ...(line ? { line } : {}) }
+        }
         const said = Object.fromEntries(FIELDS.map((one) => [one, String(given[one] ?? '').trim()])) as Omit<Keys, 'check'>, had = await keysOf()
         const keys: Keys = { ...said, key: said.key || had?.key || '', secret: said.secret || had?.secret || '', check: had?.check ?? crypto.randomUUID().replaceAll('-', '') }, base = { wire: 'whatsapp' as const, path: '/in/whatsapp' }
         if (!/^\d{5,25}$/.test(keys.number) || !/^\d{5,25}$/.test(keys.account) || !keys.key || !keys.secret) return { ...base, on: !!had, why: 'short' }
@@ -291,7 +341,7 @@ export function postRoom({ keep, box, inTurn, body, beside, seal, may, sendEmail
         await keepKeys(keys); await secrets.put('wire/whatsapp/line', line ?? '')
         return { ...base, on: true, check: keys.check, ...(line ? { line } : {}) }
       },
-      async end(which: Wire) { await secrets.take(`wire/${which}`); if (which === 'whatsapp') await secrets.take('wire/whatsapp/line'); if (which === 'email') await secrets.take(EMAIL_ACCESS) },
+      async end(which: Wire) { await secrets.take(`wire/${which}`); if (which === 'whatsapp') await secrets.take('wire/whatsapp/line'); if (which === 'messenger' || which === 'instagram') await secrets.take(metaLine(which)); if (which === 'email') await secrets.take(EMAIL_ACCESS) },
       /** The ready messages as WhatsApp has them now; one it no longer has goes here too. */
       async fetch(by: string): Promise<number> {
         const keys = await keysOf()

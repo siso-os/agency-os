@@ -24,6 +24,7 @@ import { UnevenNote } from './uneven-note.tsx'
 import type { Uneven } from './uneven.ts'
 import { PayIt } from './pay.tsx'
 import { usePricing } from './pricing.tsx'
+import { useJump } from './jump.ts'
 import { day, fill, sum, useT } from './say.ts'
 import { costs, lineSum, sumOf } from './sums.ts'
 import { Real, topRows } from './real.tsx'
@@ -42,7 +43,7 @@ const useCreditT = words({ rebate: 'Rebate', volume_bonus: 'Volume bonus', credi
 export function One({ buy, uneven, asks, backs, today, may }: { buy: Buy; /** Its balance is not what its entries come to. */ uneven?: Uneven; asks?: readonly Ask[]; backs?: readonly Back[]; today: string; may: May }) {
   const box = useBox(), t = useT(), ct = useCreditT(), b = useBoxT(), k = useK(), w = useW(), house = useHouse(), { toast } = useToast(), own = buy.currency === house.currency, say = (n: number) => sum(n, buy.currency, own)
   const [open, setOpen] = useState<'fix' | 'who' | 'pay' | 'some' | 'placed' | null>(null), [asking, setAsking] = useState(false), [wrong, setWrong] = useState(''), draft = buy.state === 'draft', isIn = buy.state === 'in', pricing = usePricing(buy, draft && may.money && may.write)
-  const close = () => setOpen(null)
+  const close = () => setOpen(null), jumps = useJump(), jump = draft && may.money && may.write ? jumps(box, box.me, pricing.typed) : undefined
   if (open === 'fix' && isIn) return <PutRight buy={buy} onClose={close} />
   if (open === 'who' && draft) return <Whose buy={buy} onClose={close} />
   if (open === 'some' && draft) return <SomeCame buy={buy} onClose={close} />
@@ -76,8 +77,8 @@ export function One({ buy, uneven, asks, backs, today, may }: { buy: Buy; /** It
       {pricing.boxes ?? (
         <Items label={t.lines}>
           {buy.lines.map((line, n) => {
-            const priced = may.money && line.price !== undefined, total = priced ? lineSum(line) ?? 0 : 0, less = priced ? Math.round(line.count * line.price!) - total : 0
-            return <Item key={line.id} line={line} says={[priced ? `${formatNumber(line.count)} × ${say(line.price!)}` : '', inBoxes(b, line)].filter(Boolean).join(' · ')} value={priced ? say(total) : `× ${formatNumber(line.count)}`}
+            const priced = may.money && line.price !== undefined, noCost = may.money && line.price === undefined, total = priced ? lineSum(line) ?? 0 : 0, less = priced ? Math.round(line.count * line.price!) - total : 0
+            return <Item key={line.id} line={line} says={[priced ? `${formatNumber(line.count)} × ${say(line.price!)}` : noCost ? t.noPrice : '', inBoxes(b, line)].filter(Boolean).join(' · ')} value={priced ? say(total) : `× ${formatNumber(line.count)}`}
               more={[less > 0 ? fill(t.less, { v: say(less) }) : '', each[n] !== undefined && each[n] !== line.price ? fill(t.cost, { v: say(each[n]!) }) : ''].filter(Boolean).join(' · ')} />
           })}
         </Items>
@@ -94,7 +95,7 @@ export function One({ buy, uneven, asks, backs, today, may }: { buy: Buy; /** It
       {may.money && buy.state !== 'off' && !pricing.boxes ? <Papers on={{ of: 'buy', id: buy.id }} sum={owed.all || undefined} currency={buy.currency} /> : null}
       {more.some(Boolean) || canPay || onward ? (
         <ActionFoot stick label={pricing.boxes ? t.grand : undefined} value={pricing.boxes ? <span>{pricing.total === null ? '—' : say(pricing.total)}</span> : undefined}
-          note={says ? <span className="text-crit" role="alert">{says}</span> : pricing.missing ? <span className="text-warn">{fill(t.missing, { n: pricing.missing })}</span> : canPay && !buy.bill && !buy.papers?.length ? t.noPaper : undefined}>
+          note={says ? <span className="text-crit" role="alert">{says}</span> : pricing.missing ? <span className="text-warn">{fill(t.missing, { n: pricing.missing })}</span> : jump ? <span className="text-warn" role="status">{jump.says} {jump.check}</span> : canPay && !buy.bill && !buy.papers?.length ? t.noPaper : undefined}>
           <MoreMenu label={t.more} items={more} />
           {pricing.boxes ? <Button variant="outline" disabled={!pricing.changed} onClick={() => { if (pricing.keep()) toast({ type: 'success', title: fill(t.saved, { n: buy.number }) }) }}>{t.savePrices}</Button> : null}
           {draft && may.write ? <ScanIt id={scanId('buy', buy)} /> : null}

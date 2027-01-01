@@ -2,8 +2,8 @@
   "id": "supply",
   "name": "Supplier stock",
   "what": "What suppliers have and ask, read from their lists in any language, beside our own goods.",
-  "door": ["api.ts", "archive-api.ts", "door.ts", "from-them.tsx", "hold.ts", "lists.ts", "match/codes.ts", "match/score.ts", "match/search.ts", "match/side.ts", "night.ts", "pairs.ts", "read.ts", "say.ts", "sells.ts", "sheet-sync.ts", "sides.tsx", "theirs.ts", "use.ts", "work.ts"],
-  "needs": ["base", "buying", "calendar", "doors", "fields", "goods", "goods-prices", "hatch", "money", "parts/desk", "parts/hooks", "parts/money", "parts/ui", "pay", "prices", "roles", "server", "sheets-in", "shop-rules", "stock", "store", "till", "ui/format", "ui/i18n"],
+  "door": ["api.ts", "archive-api.ts", "door.ts", "from-them.tsx", "hold.ts", "lists.ts", "match/codes.ts", "match/score.ts", "match/search.ts", "match/side.ts", "night.ts", "pairs.ts", "read.ts", "say.ts", "sells.ts", "sheet-email.tsx", "sheet-sync.ts", "sides.tsx", "theirs.ts", "use.ts", "work.ts"],
+  "needs": ["base", "buying", "calendar", "doors", "fields", "goods", "goods-prices", "hatch", "money", "order-rules", "parts/desk", "parts/hooks", "parts/money", "parts/ui", "pay", "prices", "roles", "server", "sheets-in", "shop-rules", "stock", "store", "till", "ui/format", "ui/i18n"],
   "versions": [
     {"n":1,"on":"2026-12-24","what":"Suppliers' lists read, and matched with our goods","why":"Each list is in another shape and language","at":"311ad885b35","seal":"322c2232378e3cd0","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
     {"n":2,"on":"2026-12-25","what":"An odd list waits for a person; new lines become products in one press","why":"One wrong column would change every price","at":"299913ec6e0","seal":"facccda83f4a8152","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},

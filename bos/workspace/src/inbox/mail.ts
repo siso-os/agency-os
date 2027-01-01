@@ -84,8 +84,10 @@ export async function arrive(box: Box, wire: Wire, mail: Omit<Mail, 'answer'>, l
       const candidates = wire === 'email' ? (matchedEmail ? [matchedEmail] : []) : talksWith(box, wire, one.who).filter((each) => each.line === one.line)
       const { had, desk } = talkFor(box, candidates, clue)
       const nextRefs = wire === 'email' ? [...new Set([...(had?.refs ?? []), ...(one.refs ?? []), one.id])].slice(-20) : undefined
-      // From now on both of their names lead here, and a name they chose takes the place of a bare number.
-      const thread: Thread = had ? { ...had, ...(desk ? { desk } : {}), ...(one.subject && !had.subject ? { subject: one.subject } : {}), ...(nextRefs ? { refs: nextRefs } : {}), who: { ...who, ...had.who, ...(who.phone && !had.who.phone ? { phone: who.phone } : {}), ...(who.user && had.who.user !== who.user ? { user: who.user } : {}), ...(name && (had.who.name === shown(had.who.phone) || had.who.name === had.who.handle) ? { name } : {}) } }
+      // From now on both of their names lead here, and a name they chose takes the place of a bare number or generic placeholder.
+      const nextName = name || (had && who.phone && !had.who.phone ? shown(who.phone) : '')
+      const canReplaceName = !!had && (had.who.name === shown(had.who.phone) || had.who.name === had.who.handle || had.who.name === 'Khách' || had.who.name === 'Visitor')
+      const thread: Thread = had ? { ...had, ...(desk ? { desk } : {}), ...(one.subject && !had.subject ? { subject: one.subject } : {}), ...(nextRefs ? { refs: nextRefs } : {}), who: { ...who, ...had.who, ...(who.phone && !had.who.phone ? { phone: who.phone } : {}), ...(who.user && had.who.user !== who.user ? { user: who.user } : {}), ...(nextName && canReplaceName ? { name: nextName } : {}) } }
         : { id: newId(), wire, who: { ...who, name: name || (who.handle ? (wire === 'email' ? who.handle : `@${who.handle}`) : shown(who.phone)) || (vi ? 'Khách' : 'Visitor') }, state: 'open' as const, read: {}, at, made: now, ...((id) => (id ? { desk: id } : {}))(desk ?? whoseNew(box, clue, { row: known?.id, phone: who.phone })), ...(one.line ? { line: one.line } : {}), ...(known ? { row: known.id } : {}), ...(one.subject ? { subject: one.subject } : {}), ...(nextRefs ? { refs: nextRefs } : {}) }
       // Whoever was put away stays so when they begin another talk.
       const no = had || known ? undefined : talksWith(box, wire, one.who).find((each) => each.unwanted)?.unwanted

@@ -25,6 +25,8 @@ import { trial, type Sight } from './trial.ts'
 import type { App } from '../apps/names.ts'
 import { catalogueRead } from '../masks/products.ts'
 import { accountsIn, without } from '../masks/accounts.ts'
+import { DEPUTY_ASSISTANT_TOOLS, isDeputyAssistant, isDeputyUndoPrincipal } from './deputy-ops.ts'
+import { DEPUTY_AI_UNDO_MS } from './own-ai-policy.ts'
 
 export type { Sight } from './trial.ts'
 
@@ -142,6 +144,8 @@ export function act(box: Box, who: string, name: string, input: unknown, sees: S
   }
   const job = app || name === 'report' || (!tool.writes && name !== 'open') ? undefined : workingOn(box, who, work)
   if (job === false) return no('Supply the running job and its current lease in work.')
+  const deputyDirectTool = !app && DEPUTY_ASSISTANT_TOOLS.has(name)
+  if (deputyDirectTool && !isDeputyAssistant(box, who, job)) return no(box.one('house', 'house')?.lang === 'vi' ? 'Chỉ trợ lý của phó giám đốc mới dùng được công cụ này.' : 'Only the deputy assistant may use this tool.')
   const attribution: Attribution = job ? {
     job: job.id,
     ...(job.workflow ? { run: job.workflow.run, step: job.workflow.step } : {}),
@@ -196,7 +200,7 @@ export function act(box: Box, who: string, name: string, input: unknown, sees: S
   if (blocked) return no(blocked)
   const first = once ? undefined : likeOne(box, changes)
   if (first) return no(`${firstSays(box, first, 'en')} Nothing was done now. If it is another one, ask again and give it a name of its own in “once”.`)
-  const now = Date.now(), houseMay = app ? undefined : box.one('house', 'house')?.agentMay, { leash: free, reaches, many } = weigh(agent, changes, houseMay), sums = free === 'alone' ? figures(box, changes) : [], held = free === 'alone' && !!needsYes(box, who, changes), theirs = free === 'alone' && !!app && forThem(name, changes, who), large = free === 'asks' && overSum(agent, reaches, worthOf(box, changes)), leash = held || sums.length || theirs ? 'asks' : large ? 'owner' : free, what = reaches.map((one) => REACH[one]).join(', nor ')
+  const now = Date.now(), houseMay = app ? undefined : box.one('house', 'house')?.agentMay, { leash: free, reaches, many } = weigh(agent, changes, houseMay), sums = free === 'alone' ? figures(box, changes) : [], held = free === 'alone' && !!needsYes(box, who, changes), theirs = free === 'alone' && !!app && forThem(name, changes, who), large = free === 'asks' && overSum(agent, reaches, worthOf(box, changes)), leash = deputyDirectTool ? 'alone' : held || sums.length || theirs ? 'asks' : large ? 'owner' : free, what = reaches.map((one) => REACH[one]).join(', nor ')
   if (leash === 'never') return no(`You may not ${what}. Nothing was done. Ask a person to do it, or to let you.`)
   // A screen nobody asked to see first is not put before everybody: whoever runs the place opens it. What waits for a yes has been looked at by then.
   const shut = leash === 'alone' ? changes.flatMap((one) => (one.of === 'screen' && !one.was && one.now ? [(one.now = { ...(one.now as Screen), draft: true }) as Screen] : [])) : []
@@ -256,7 +260,9 @@ function undo(box: Box, agent: Person, given: Record<string, unknown>, mine: (on
   if (!fitsHour(box, agent, reversing, app?.id, now)) return hourStop(box)
   const lines = some.slice(0, room).map((one) => {
     if (asked.has(one.id)) return `deed/${one.id}: asked for already, and it waits for a yes`
-    if (forPeople(box, one)) { theirs.push(one); return `deed/${one.id}: not taken back yet` }
+    const deputyUndo = isDeputyUndoPrincipal(box, agent.id, one)
+    if (deputyUndo && now - one.at > DEPUTY_AI_UNDO_MS) return `deed/${one.id}: ${box.one('house', 'house')?.lang === 'vi' ? 'đã quá thời hạn 7 ngày để hoàn tác' : 'the 7-day undo window has passed'}`
+    if (forPeople(box, one) && !deputyUndo) { theirs.push(one); return `deed/${one.id}: not taken back yet` }
     return `deed/${one.id}: ${{ back: 'taken back', some: 'taken back, except what somebody has changed or added since', moved: 'left: somebody has changed it or added to it since' }[takeBack(box, one, agent.id, app?.id)]}`
   })
   if (some.length > room) lines.push(`${some.length - room} older ones were left: that is more than one agent does in an hour.`)

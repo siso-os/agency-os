@@ -115,6 +115,9 @@ describe('on the server', () => {
   it('answers a colleague through the same door', async () => {
     const { send, heard } = await open(), said = await send('bob', '/api/ask', { question: 'Is Rosa Weber late?', found: [{ title: 'Rosa Weber', words: '', href: 'row/r1' }] })
     expect(await said.text()).toBe('About Rosa Weber'); expect(heard.join()).not.toMatch(/Rosa|Weber/); expect(heard.every(hasStand)).toBe(true)
+    heard.length = 0
+    const dropped = await send('bob', '/api/ask', { question: 'Is anyone late?', found: [{ title: 'Rosa Weber', words: 'Secret note', href: '#/x' }, { title: 'Rosa Weber', words: 'Secret note', href: '' }] })
+    expect(await dropped.text()).toBe('About undefined'); expect(heard).toHaveLength(1); expect(heard.join()).not.toMatch(/Rosa|Weber|Secret/)
   })
 })
 

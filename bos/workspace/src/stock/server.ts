@@ -1,5 +1,6 @@
 // origin: siso build. Server-only sight, write and erase rules for Stock. Never imported by pages.
 import type { ForgetFor, SeesFor, WritesFor } from '../base/server-kind.ts'
+import { putsStockRight } from '../base/line.ts'
 import { holds as thereIs } from './goods.ts'
 import type { stock } from './kinds.ts'
 import { wrongPiece } from './own.ts'
@@ -27,14 +28,15 @@ export const writes: WritesFor<typeof stock> = {
   trip: ({ me, was, now, here }) =>
     (was ? (!now && was.by === me.id && Date.now() - was.at < 3_600_000 && !here.all('trip').some((one) => one.row === was.row && one.at > was.at)) || 'fixed' : now!.by !== me.id ? 'name' : thereIs(here, now!) || 'goods'),
   // What moved goods stands: it is called off by another step, and never written differently. A draft is anybody's who may.
-  slip: ({ me, was, now, same, isOwner }) => {
+  slip: ({ me, was, now, same, here }) => {
+    const rights = putsStockRight(here, me)
     if (now?.do === 'count') {
-      if ((was?.state === 'done' || now.state === 'done') && !isOwner(me)) return 'owner'
+      if ((was?.state === 'done' || now.state === 'done') && !rights) return 'owner'
       if (now.state === 'sent' || !now.lines.length || new Set(now.lines.map(line => line.row)).size !== now.lines.length ||
         now.lines.some(line => !Number.isFinite(line.n) || line.n < 0 || line.n > 2_147_483_647 || (line.uncounted && (line.n !== 0 || now.state === 'done')))) return 'fixed'
       if (was?.state === 'done' && now.state !== 'off') return 'fixed'
     }
-    const handed = now && wrongHanded(was, now, me.id, isOwner(me), same); if (handed) return handed
+    const handed = now && wrongHanded(was, now, me.id, rights, same); if (handed) return handed
     if (!now) return was!.state === 'draft' || 'fixed'
     if (!was) return now.by === me.id && now.steps.every((one) => one.by === me.id) ? true : 'name'
     if (was.by !== now.by || was.do !== now.do || was.number !== now.number) return 'fixed'

@@ -2,13 +2,13 @@
 // in words that say what to do. The codes are Meta's own (its page "Error codes" of the Cloud API), the words are ours.
 const SAID: [codes: string, en: string, vi: string][] = [
   ['131026', 'This number is not on WhatsApp, or its app is too old.', 'Số này không dùng WhatsApp, hoặc ứng dụng đã quá cũ.'],
-  ['131047', 'More than 24 hours since they wrote. Send a ready message.', 'Đã quá 24 giờ từ khi khách nhắn. Hãy gửi tin mẫu.'],
-  ['130403', 'They have blocked us.', 'Khách đã chặn mình.'],
+  ['131047 2018278', 'More than 24 hours since they wrote. Wait for them to write again or use a ready message.', 'Đã quá 24 giờ từ khi khách nhắn. Cần chờ khách nhắn lại hoặc gửi tin mẫu.'],
+  ['130403 551', 'They have blocked us or cannot be reached.', 'Khách đã chặn mình hoặc không thể nhận tin lúc này.'],
   ['131050', 'They asked for no more offers.', 'Khách đã từ chối nhận tin quảng cáo.'],
   ['131049 130472', 'WhatsApp held it back: they get too many offers. Try in a day or two.', 'WhatsApp giữ lại vì khách nhận quá nhiều quảng cáo. Thử lại sau một hai ngày.'],
-  ['4 80007 130429 131056 131048', 'Too many at once. Wait a few minutes.', 'Gửi quá nhiều một lúc. Đợi vài phút nhé.'],
-  ['190 0', 'WhatsApp no longer takes our key. Connect it again in the settings.', 'WhatsApp không nhận khoá nữa. Hãy kết nối lại trong phần cài đặt.'],
-  ['3 10 131005', 'Our key may not send from this number. Give it that right at Meta.', 'Khoá này chưa được phép gửi từ số này. Hãy cấp quyền ở Meta.'],
+  ['4 80007 613 130429 131056 131048', 'Too many at once. Wait a few minutes.', 'Gửi quá nhiều một lúc. Đợi vài phút nhé.'],
+  ['190 0', 'This channel no longer takes our key. Connect it again in the settings.', 'Kênh không nhận khoá nữa. Hãy kết nối lại trong phần cài đặt.'],
+  ['3 10 200 131005', 'Our key does not have permission to send here. Check permissions at Meta.', 'Khoá này chưa được cấp quyền gửi. Hãy kiểm tra quyền ở Meta.'],
   ['131042', 'WhatsApp could not charge us. Look at the payment at Meta.', 'WhatsApp không thu được tiền. Hãy xem lại phần thanh toán ở Meta.'],
   ['368 131031', 'Meta has locked our account. Meta says why.', 'Meta đã khoá tài khoản của mình. Xem lý do ở trang Meta.'],
   ['130497', 'We may not write to that country.', 'Mình không được nhắn tới quốc gia này.'],

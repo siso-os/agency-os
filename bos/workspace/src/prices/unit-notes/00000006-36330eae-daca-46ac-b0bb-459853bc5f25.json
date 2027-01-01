@@ -1,0 +1,1 @@
+{"on":"2026-12-31","what":"Use shared cost visibility rule on search board instead of owner-only check","why":"Deputies with cost access should see cost and margin beside competitor prices","seal":"48314a369050c65e","base":"6393015fcc60c202","was":{"search-board.ts":"c8567cbe14f9c3a6393a03f6efd77b998fd61b757b76fa97008e85edabea86a2"}}

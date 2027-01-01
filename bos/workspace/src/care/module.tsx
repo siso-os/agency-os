@@ -9,7 +9,7 @@ const HELP = [late(() => import('./card.tsx'))]
 
 export const care = (lang: Lang, t: (en: string, vi: string) => string): Module => ({
   id: 'care',
-  label: t('Safety', 'An toàn'),
+  label: t('Safety', 'Báo sự cố'),
   icon: <LifeBuoy />,
   cards: HELP,
   page: late(() => import('./care.tsx')),

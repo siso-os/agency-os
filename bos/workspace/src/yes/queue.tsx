@@ -17,7 +17,7 @@ import { byWhen } from '../base/by-when.ts'
 import { NotHere } from '../base/nothing.tsx'
 import { Head } from '../base/parts.tsx'
 import { clock, count, to, when, words } from '../base/words.ts'
-import { deedWaits, letGo, refuse } from '../hands/answer.ts'
+import { deedWaits, isShut, letGo, refuse } from '../hands/answer.ts'
 import { setsUp } from '../hands/foresee.ts'
 import { about, alongIn } from '../hands/told.ts'
 import { undoneWhy } from './held.ts'
@@ -43,6 +43,7 @@ import { Many } from './many.tsx'
 import { useT as useLogin } from '../logins/say.ts'
 import { LeftOut } from '../logins/sure.tsx'
 import { HeldBy, Yeses } from './parts.tsx'
+import { shutSays, takeSays } from './wait-note.tsx'
 import { ALL, ifYes, linesIn, mayTogether, nextTo, queueOf, sift, type Item, type Lines, type Sieve } from './queue.ts'
 import { useYes } from './use-yes.ts'
 import { useWide } from './wide.ts'
@@ -54,11 +55,11 @@ const useT = words(
   { title: 'Approvals', gone: 'This approval is not here', find: 'Find an approval', show: 'Which to show', all: 'All', long: 'Waiting long', held: 'Waits for somebody else', filter: 'Filter', what: 'What it is about', who: 'Who asks', any: 'Anything', anyone: 'Anyone', many: 'Pick several', stop: 'Stop picking', pick: 'Pick', none: 'Nothing waits for you', noneLine: 'What needs your yes stands here, on the first page and on your phone.', nothing: 'Nothing like that waits', clear: 'Show all of it', choose: 'Choose what needs a yes', said: 'Answered', rules: 'What needs a yes',
     m: 'min', h: 'hour|hours', d: 'day|days', now: 'now', asked: 'Asked by', number: 'Number', suppliers: 'Suppliers', day: 'Wanted for', note: 'Note', paid: 'Paid so far', due: 'To pay by', until: 'Needed by', holds: 'Needs a yes because', lines: 'What is in it', backLines: 'What comes back', backSum: 'Comes back', backWhy: 'Reason', off: 'Discount', tax: 'Tax', sum: 'Total', if: 'If you say yes:', change: 'What it changes',
     yes: 'Yes', pay: 'Approve {sum}', no: 'No', why: 'Why not? Whoever asked reads it.', send: 'Say no', back: 'Back', open: 'Open where it lives', take: 'Take it back', moved: 'Somebody has changed it since it was asked, so it cannot be done like this any more.', noSaid: 'You said no',
-    chosen: 'picked', page: 'All of these', noMoney: 'What is about money, or goes to a customer, is answered one by one.', yesAll: 'Yes to all', noAll: 'No to all', went: 'answered', left: 'need a look' },
+    chosen: 'picked', page: 'All of these', noMoney: 'What is about money, or goes to a customer, is answered one by one.', yesAll: 'Yes to all', noAll: 'No to all', went: 'answered', left: 'need a look', running: 'Running' },
   { title: 'Duyệt', gone: 'Không có mục duyệt này', find: 'Tìm mục cần duyệt', show: 'Xem những gì', all: 'Tất cả', long: 'Chờ lâu', held: 'Đang chờ người khác', filter: 'Lọc', what: 'Về việc gì', who: 'Ai đề nghị', any: 'Việc gì cũng được', anyone: 'Ai cũng được', many: 'Chọn nhiều', stop: 'Thôi chọn', pick: 'Chọn', none: 'Không có gì đang chờ bạn', noneLine: 'Việc cần bạn duyệt nằm ở đây, ở trang đầu và trên điện thoại.', nothing: 'Không có việc nào như vậy', clear: 'Xem tất cả', choose: 'Chọn việc cần duyệt', said: 'Đã trả lời', rules: 'Việc gì cần duyệt',
     m: 'phút', h: 'giờ', d: 'ngày', now: 'vừa xong', asked: 'Người đề nghị', number: 'Số', suppliers: 'Nhà cung cấp', day: 'Cần vào', note: 'Ghi chú', paid: 'Đã trả', due: 'Hạn trả', until: 'Cần trước', holds: 'Cần duyệt vì', lines: 'Các dòng', backLines: 'Hàng khách trả', backSum: 'Giá trị hàng trả', backWhy: 'Lý do trả', off: 'Giảm giá', tax: 'Thuế', sum: 'Tổng cộng', if: 'Nếu duyệt:', change: 'Thay đổi gì',
     yes: 'Duyệt', pay: 'Duyệt {sum}', no: 'Từ chối', why: 'Vì sao không? Người đề nghị sẽ đọc.', send: 'Gửi từ chối', back: 'Quay lại', open: 'Mở nơi có việc này', take: 'Rút lại', moved: 'Có người đã sửa từ lúc được hỏi, nên không làm như vậy được nữa.', noSaid: 'Bạn đã từ chối',
-    chosen: 'đã chọn', page: 'Chọn hết', noMoney: 'Việc có tiền hoặc gửi cho khách thì duyệt từng việc.', yesAll: 'Duyệt tất cả', noAll: 'Từ chối hết', went: 'đã trả lời', left: 'cần xem lại' },
+    chosen: 'đã chọn', page: 'Chọn hết', noMoney: 'Việc có tiền hoặc gửi cho khách thì duyệt từng việc.', yesAll: 'Duyệt tất cả', noAll: 'Từ chối hết', went: 'đã trả lời', left: 'cần xem lại', running: 'Đang chạy' },
 )
 type Show = 'all' | 'long'
 
@@ -96,7 +97,7 @@ export default function Queue({ at }: { at?: string }) {
     return <li key={one.id} data-picked={picked.has(one.id) || undefined}>
       {picking ? <label className="ws-yq-tick" data-off={!mayTogether(one) || undefined}>{mayTogether(one) ? <input type="checkbox" checked={picked.has(one.id)} onChange={(event) => tick(one.id, event.target.checked)} aria-label={`${t.pick}: ${one.words}`} /> : null}</label> : null}
       <a href={to('yes', one.id)} title={one.title} aria-current={(wide && one.id === open?.id) || undefined} onClick={(event) => { if (wide && !event.metaKey && !event.ctrlKey) { event.preventDefault(); setLeft(undefined); turn(one.id) } }}>
-        <AskFace id={one.id} href={one.href} by={one.by} /><b>{one.words}</b>{one.sum ? <strong>{one.sum}</strong> : <i />}<span>{[one.line, one.who].filter(Boolean).join(' · ') || names(one.of)}</span><time dateTime={new Date(one.last ?? one.at).toISOString()} data-long={one.long || undefined}>{one.last !== undefined ? byWhen(one.last, now, lang) : n ? count(n, t[of]) : t.now}</time></a>
+        <AskFace id={one.id} href={one.href} by={one.by} /><b>{one.words}</b>{one.deed?.progress?.state === 'running' ? <strong className="ws-yq-prog" data-testid="deed-progress">{one.deed.progress.done}/{one.deed.progress.total}</strong> : one.sum ? <strong>{one.sum}</strong> : <i />}<span>{[one.line, one.who].filter(Boolean).join(' · ') || names(one.of)}</span><time dateTime={new Date(one.last ?? one.at).toISOString()} data-long={one.long || undefined}>{one.last !== undefined ? byWhen(one.last, now, lang) : n ? count(n, t[of]) : t.now}</time></a>
     </li>
   }
   return (
@@ -141,7 +142,7 @@ function NoForm({ onSay, onBack }: { onSay: (why: string) => void; onBack?: () =
 
 /** The one picked: what it is, what is in it, what a yes does, and the answer held at its foot. */
 function Detail({ item, now, onYes, onNo, onShut }: { item: Item; now: number; onYes: () => void; onNo: (why?: string) => void; onShut: () => void }) {
-  const box = useBox(), t = useT(), w = useMany(), { lang, currency } = useHouse(), [saying, setSaying] = useState(false), { deed } = item, inside = linesIn(box, item.id), does = item.held ? undefined : ifYes(box, item, lang), fresh = !deed?.gates || isFresh(box, deed), gone = !!deed && isGone(box, deed)
+  const box = useBox(), t = useT(), w = useMany(), { lang, currency } = useHouse(), [saying, setSaying] = useState(false), { deed } = item, inside = linesIn(box, item.id), does = item.held ? undefined : ifYes(box, item, lang), gone = !!deed && isGone(box, deed), shut = !!deed && isShut(box, deed), fresh = !shut && (!deed?.gates || isFresh(box, deed))
   const along = alongIn(deed?.changes ?? []), rest = deed ? deed.changes.filter((one) => one.of !== 'order' && one.of !== 'bill' && !along.has(one)) : [], big = !!deed && !!setsUp(deed.changes), home = deed ? (big ? to('agents', deed.id) : about(box, deed.changes[0]!).href) : item.href
   const why = deed?.why ?? (deed ? undoneWhy(deed.changes) : '')
   // Nobody says yes to a cost they cannot read: what the thing cost, and what it would cost.
@@ -155,10 +156,12 @@ function Detail({ item, now, onYes, onNo, onShut }: { item: Item; now: number; o
     {item.of === 'posts' || item.of === 'words' ? <Shown id={item.id} /> : null}
     {costs.length || (rest.length && !big) ? <div className="ws-yq-change"><h3>{t.change}</h3>{costs.length ? <div className="ws-yq-lines">{costs.map((one) => <p key={one.row}><span>{rowName(box, one.row)}</span><b>{minor(one.was, currency)} → {minor(one.now, currency)} ({one.now > one.was ? '+' : '−'}{formatNumber(Math.abs(Math.round((one.now - one.was) / one.was * 100)))}%)</b></p>)}</div> : null}{big ? null : <Changes changes={rest} />}</div> : null}
     {does ? <p className="ws-yq-if"><b>{t.if}</b> {does}</p> : null}
-    {fresh ? null : <p className="ws-yq-moved">{gone ? w.goneLine : t.moved}</p>}
+    {fresh ? null : <p className="ws-yq-moved">{gone ? w.goneLine : shut ? shutSays(item.held === 'own', lang) : t.moved}</p>}
+    {item.held === 'own' && deed && !shut ? <p className="ws-yq-if">{takeSays(lang)}</p> : null}
     <footer>
       {deed ? <Yeses deed={deed} /> : null}
-      {item.held ? <div><WaitsFor who={deed ? deedWaits(box, deed) : []} size={28} />{item.held === 'own' && deed ? <Button variant="outline" onClick={() => letGo(box, deed)}><Undo2 aria-hidden="true" />{t.take}</Button> : null}</div>
+      {deed?.progress?.state === 'running' ? <div className="ws-yq-prog" role="status" aria-live="polite" data-testid="deed-progress"><b>{t.running} {deed.progress.done}/{deed.progress.total}</b></div>
+        : item.held ? <div><WaitsFor who={deed ? deedWaits(box, deed) : []} size={28} />{item.held === 'own' && deed ? <Button variant="outline" onClick={() => letGo(box, deed)}><Undo2 aria-hidden="true" />{t.take}</Button> : null}</div>
         : gone && deed ? <div><Button onClick={onShut}>{w.shut}</Button></div>
         : saying ? <NoForm onSay={onNo} onBack={() => setSaying(false)} />
           : <div>{fresh ? <Button onClick={onYes}><Check aria-hidden="true" />{item.sum && [undefined, t.yes].includes(item.yes?.label) ? t.pay.replace('{sum}', item.sum) : item.yes?.label ?? t.yes}</Button> : null}{item.no || deed || item.refuse ? <Button variant="outline" onClick={() => { if (deed || item.refuse) setSaying(true); else onNo() }}><X aria-hidden="true" />{item.no?.label ?? t.no}</Button> : null}{home ? <a href={home}>{t.open}<ArrowUpRight aria-hidden="true" /></a> : null}</div>}

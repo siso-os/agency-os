@@ -15,6 +15,7 @@ const useWords = words({
   choose: 'One product to test', test: 'Send this price once', warning: 'This changes the live price. It cannot be undone here.',
   done: 'Price verified. Sending is still paused.', stale: 'The list changed or a send is in progress. Review again.',
   failed: 'Could not confirm the change. Check the other shop before trying again.', unknown: 'Unconfirmed', more: 'Show more',
+  flowLine: 'Every web order lands as a waiting order; staff confirm, invoice, or cancel here, and the web shop follows once sending is enabled.',
 }, {
   source: 'Quy tắc tồn kho', standard: 'Dùng mức giữ lại của kênh', shop: 'Cửa hàng', sourceHint: 'Với sản phẩm tương ứng, dùng số lượng của cửa hàng thay cho mức giữ lại của kênh. Hàng cần hỏi được tính là 0.',
   paused: 'Đã tạm dừng gửi', live: 'Đang gửi thay đổi', pause: 'Tạm dừng gửi', prices: 'Giá', stock: 'Tồn kho',
@@ -22,6 +23,7 @@ const useWords = words({
   choose: 'Chọn một sản phẩm để thử', test: 'Gửi giá này một lần', warning: 'Giá trên cửa hàng sẽ thay đổi. Không thể hoàn tác ở đây.',
   done: 'Đã xác nhận giá. Vẫn đang tạm dừng gửi.', stale: 'Danh sách đã đổi hoặc đang gửi. Vui lòng xem lại.',
   failed: 'Chưa xác nhận được. Hãy kiểm tra cửa hàng trước khi thử lại.', unknown: 'Chưa xác nhận', more: 'Xem thêm',
+  flowLine: 'Mọi đơn web tự về thành đơn chờ xác nhận; nhân viên xác nhận, tạo hoá đơn hoặc huỷ ở đây, còn cửa hàng web đi theo khi bật gửi.',
 })
 type Value = { cents: number; n: number | null }
 type Preview = { stamp: string; selective: boolean; baseline: number; currency: string
@@ -52,6 +54,7 @@ export function Channel({ stall }: { stall: Stall }) {
     } catch { show(undefined); say(t.failed) } finally { wait(false) }
   }
   return <section className="gk-form" data-channel="">
+    <p className="gd-quiet">{t.flowLine}</p>
     <strong>{stall.on ? t.live : t.paused}</strong>
     {stall.on ? <Button disabled={busy} onClick={() => void send('pause')}>{t.pause}</Button> : <>
       {selective && <>

@@ -12,7 +12,8 @@ import { dayAt, dayKey } from '../fields/values.ts'
 import { daysOn } from '../time/hours.ts'
 import { mostFor } from '../trade/terms.ts'
 import type { OpeningDebt } from './kinds.ts'
-import { dayOfPay, daysFrom, keeperOf, onTheWay, openingBalance, standingOpeningPays, type Way } from './way.ts'
+import { awayOf, dayOfPay, daysFrom, keeperOf, onTheWay, openingBalance, standingOpeningPays, type Way } from './way.ts'
+export { awayOf }
 import { insteadIn } from '../money/moved.ts'
 
 export { openingBalance, standingOpeningPays }
@@ -142,12 +143,6 @@ function* debtorsInBites(whole: Here, today: string, given?: Way[]): Bites<Debto
   return out.sort((a, z) => Number(trusted(a)) - Number(trusted(z)) || z.over - a.over || z.owes - a.owes || z.late - a.late || a.id.localeCompare(z.id))
 }
 
-/** What is on its way already, by the order, the invoice or the old debt it is for: that much is waited for, and not asked for again. */
-export function awayOf(world: Pick<World, 'one'>, ways: readonly Way[]): Map<string, number> {
-  const away = new Map<string, number>()
-  for (const { transit, left } of ways) { const key = transit.order ?? world.one('bill', transit.bill)?.order ?? transit.bill ?? transit.opening!; away.set(key, (away.get(key) ?? 0) + left) }
-  return away
-}
 /** The old debts past their day, less what is on its way. One without a day is owed and never late. */
 export const lateOld = (world: Pick<World, 'all'>, currency: string, today: string, away: ReadonlyMap<string, number>): { key: string; who: string; owes: number }[] =>
   world.all('openingDebt').flatMap((one) => { const owes = !one.off && one.currency === currency && one.due && one.due < today ? openingBalance(one) - (away.get(one.id) ?? 0) : 0; return owes > 0 ? [{ key: customerKeyOf(one, undefined).key, who: one.who, owes }] : [] })
@@ -257,7 +252,7 @@ export function dueWhen(all: readonly Debtor[], currency: string, today: string)
 export function cameThisWeek(world: Here, currency: string, today: string): number {
   const at = new Date(`${today}T12:00`), monday = dayKey(daysOn(at.getTime(), -((at.getDay() + 6) % 7))), billed = new Set(world.all('bill').flatMap((one) => (one.way === 'in' && one.state !== 'draft' ? [one.id, ...(one.order ? [one.order] : [])] : [])))
   const instead = insteadIn(world), fromBills = world.all('payment').reduce((n, one) => (one.currency === currency && dayOfPay(one) >= monday && !instead(one) && ((one.bill && billed.has(one.bill)) || (one.order && billed.has(one.order))) ? n + (one.dir === 'in' ? one.amount : -one.amount) : n), 0)
-  const fromOpenings = world.all('openingDebt').filter((one) => !one.off && one.currency === currency).flatMap((one) => standingOpeningPays(one.paid)).reduce((n, pay) => ((pay.on ?? dayKey(pay.at)) >= monday ? n + pay.amount : n), 0)
+  const fromOpenings = world.all('openingDebt').filter((one) => !one.off && one.currency === currency).flatMap((one) => standingOpeningPays(one.paid).filter((pay) => !pay.offset)).reduce((n, pay) => ((pay.on ?? dayKey(pay.at)) >= monday ? n + pay.amount : n), 0)
   return fromBills + fromOpenings
 }
 

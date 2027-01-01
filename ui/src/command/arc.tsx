@@ -168,7 +168,7 @@ export function CommandPalette({ items, placeholder = kitT('palette.search'), on
       else if (event.metaKey || event.ctrlKey) { if (active && yes) answer(active, yes); }
       else if (active) choose(active);
     }
-    if (event.key === "Escape") { stop(event); event.stopPropagation(); if (query) setQuery(""); else onClose?.(); }
+    if (event.key === "Escape") { stop(event); event.stopPropagation(); if (onClose) onClose(); else if (query) setQuery(""); }
   }
   function handleAnswerKeys(event: ReactKeyboardEvent<HTMLDivElement>) {
     const all = [...event.currentTarget.querySelectorAll('button')], n = all.indexOf(document.activeElement as HTMLButtonElement);
@@ -195,6 +195,10 @@ export function CommandPalette({ items, placeholder = kitT('palette.search'), on
       event.preventDefault()
       event.stopPropagation()
       if (!event.repeat && !event.nativeEvent.isComposing) answer(active, menu)
+    } else if (event.key === 'Escape' && onClose && !event.defaultPrevented && !event.nativeEvent.isComposing) {
+      event.preventDefault()
+      event.stopPropagation()
+      onClose()
     }
   }} className={styles.palette} data-asked={query.trim() ? '' : undefined} data-busy={busy || undefined} data-sheet={sheet || undefined}>
     <span className={styles.edge} aria-hidden="true"><i /></span>

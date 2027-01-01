@@ -174,6 +174,8 @@ export class Talk {
         const said = handbook(box, asked, plain); if (said) return end({ state: 'done', by: 'docs', ...said, ...('told' in said ? { from: [{ id: 'docs', title: modules.find((one) => one.id === 'docs')?.label ?? '', href: `#/docs/${said.told}` }].filter((one) => one.title) } : {}) })
       }
       // Asked for the whole business, the page behind it is told to nobody.
+      // Without a line it answers from what is here.
+      await Promise.race([box.bringTexts?.(), new Promise((done) => setTimeout(done, 5_000))]); if (over()) return
       const seen: Told = (scope === 'this' && about === page) || !about ? near : { found: [], rows: new Set() }, found = look(box, modules, asked, seen), source = box.source
       if (source.askRecords || source.ask) {
         const along = context(box, seen, found)

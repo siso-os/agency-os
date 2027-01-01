@@ -11,21 +11,32 @@ import { newId, type Change, type Deed, type Field, type Kind, type Pair, type P
 import { codeOf, lastCost } from '../buying/api.ts'
 import { textIn, thingsOf, type ArticleState, type DataIssue, type SellingNote, type Thing } from '../goods/door.ts'
 import { knowsNoSuppliers, limitsOf, seesCell } from '../roles/api.ts'
-import { codeOfTheirs, hasIt, ourName, pairId, planMake, pointsFor, provenBy, runMake, sayOf, standsAt, take, workOf, type Their } from '../supply/door.ts'
+import { codeOfTheirs, hasIt, hasVariantMismatch, ourName, pairId, planMake, pointsFor, provenBy, runMake, sayOf, standsAt, take, workOf, type Their } from '../supply/door.ts'
 import { FENCE, theirs } from '../base/theirs.ts'
 import {
+  DEPUTY_AI_UNDO_MS,
   OWN_AI_CONTENT_DIRECT,
+  OWN_AI_MARKETING_TOOLS,
   OWN_AI_SUPPLIER_TOOLS,
   OWN_AI_UNDO_MS,
+  PRICE_LOCK_MS,
   appAllowsOwnAiTool,
   closedMessage,
   deputyDirectOn,
   isClosedOwnAiTool,
   isOwnAiDeputy,
+  isOwnAiMarketingOnly,
   mayContentToolDirect,
   priceAskMessage,
   unavailableMessage,
 } from './own-ai-policy.ts'
+import {
+  applyMixedProductEdit,
+  deputyGoodsLink,
+  setAsideEntry,
+  stopReasonVi,
+  type SetAsideItem,
+} from './deputy-ops.ts'
 import { trial, type Sight } from './trial.ts'
 
 const NEW = '2026-07-28'
@@ -42,7 +53,6 @@ const REFUSE_TAGS: Record<string, PairStep['why'] extends (infer T)[] | undefine
   brand: 'brand', khac_hang: 'brand',
 }
 const ISSUE_KINDS = new Set(['wrong_info', 'missing_photo', 'missing_spec', 'duplicate', 'wrong_match', 'other'])
-const ALLOWED_EDIT_FIELDS = new Set(['description', 'specs', 'highlights', 'photos', 'seoTitle', 'seoDescription'])
 const TOLD_NOT_IN_DEED = new Set<Kind>(['deed', 'past', 'notice', 'ran', 'job', 'house', 'person', 'snag'])
 const PHONE_RE = /(?:\+?84|0)(?:[\s.-]?\d){8,10}\b/g
 const EMAIL_RE = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi
@@ -219,6 +229,33 @@ export const OWN_AI_TOOL_DEFS: readonly ToolDef[] = [
     },
   },
   {
+    name: 'content.history',
+    title: 'Content history for a product',
+    description: 'Read recent content submissions, edits, article status and selling notes for one product (newest first, capped, fenced, contacts masked, no cost/supplier/author, never labelled published).',
+    writes: false,
+    inputSchema: {
+      type: 'object', additionalProperties: false,
+      properties: {
+        sku: { type: 'string' },
+        san_pham: { type: 'string' },
+        limit: { type: 'integer', minimum: 1, maximum: 30 },
+      },
+    },
+  },
+  {
+    name: 'workflow.get',
+    title: 'Content working order',
+    description: 'Return the fixed step-by-step working order for a content job kind (script, video idea, article, caption), noting which tools exist now and where human approval is required.',
+    writes: false,
+    inputSchema: {
+      type: 'object', additionalProperties: false,
+      properties: {
+        kind: { type: 'string', enum: ['kich_ban', 'y_tuong_video', 'bai_viet', 'caption'] },
+        loai: { type: 'string', enum: ['kich_ban', 'y_tuong_video', 'bai_viet', 'caption'] },
+      },
+    },
+  },
+  {
     name: 'content.article_queue',
     title: 'Products missing an article',
     description: 'List active products missing a web article, with your own in-progress items first.',
@@ -236,7 +273,7 @@ export const OWN_AI_TOOL_DEFS: readonly ToolDef[] = [
   {
     name: 'supplier_match.propose',
     title: 'Propose supplier match',
-    description: 'Match a supplier code to an existing product. Deputy executes directly (undoable 24 h); others create a request.',
+    description: 'Match a supplier code to an existing product. Deputy executes directly (undoable 7 days); others create a request.',
     writes: true,
     inputSchema: {
       type: 'object', additionalProperties: false, required: ['seller', 'code', 'sku'],
@@ -252,7 +289,7 @@ export const OWN_AI_TOOL_DEFS: readonly ToolDef[] = [
   {
     name: 'supplier_match.approve',
     title: 'Approve certain supplier match',
-    description: 'Approve certain (barcode/model/code) supplier matches not proposed by yourself. Deputy executes directly (undoable 24 h).',
+    description: 'Approve certain (barcode/model/code) supplier matches not proposed by yourself. Deputy executes directly (undoable 7 days).',
     writes: true,
     inputSchema: {
       type: 'object', additionalProperties: false,
@@ -274,7 +311,7 @@ export const OWN_AI_TOOL_DEFS: readonly ToolDef[] = [
   {
     name: 'supplier_match.refuse',
     title: 'Refuse supplier match',
-    description: 'Refuse a wrong supplier code match with a reason (5 to 300 chars). Deputy executes directly (undoable 24 h).',
+    description: 'Refuse a wrong supplier code match with a reason (5 to 300 chars). Deputy executes directly (undoable 7 days).',
     writes: true,
     inputSchema: {
       type: 'object', additionalProperties: false, required: ['seller', 'code', 'sku', 'reason'],
@@ -291,7 +328,7 @@ export const OWN_AI_TOOL_DEFS: readonly ToolDef[] = [
   {
     name: 'product.create_proposal',
     title: 'Create product from supplier line',
-    description: 'Create new products from unmatched in-stock supplier lines (no selling price set). Deputy executes directly (undoable 24 h).',
+    description: 'Create new products from unmatched in-stock supplier lines (no selling price set). Deputy executes directly (undoable 7 days); doubtful/duplicate lines are set aside alone for the deputy.',
     writes: true,
     inputSchema: {
       type: 'object', additionalProperties: false, required: ['items'],
@@ -314,16 +351,25 @@ export const OWN_AI_TOOL_DEFS: readonly ToolDef[] = [
   },
   {
     name: 'product.edit',
-    title: 'Edit product content',
-    description: 'Edit content fields only (description, specs, highlights, photos, seoTitle, seoDescription). Never price, cost, stock, code, brand, or group.',
+    title: 'Edit product fields',
+    description: 'Product, marketing, and deputy AI: edits description, specs, highlights, photos, seoTitle, seoDescription, name, group, category (paired with group), barcode, brandCode/mpn, model (unique), family, and variants on existing products. Mixed edits apply open fields and name closed ones. Never changes SKU, brand, unit, conversion, supplier, price, cost, or stock.',
     writes: true,
     inputSchema: {
       type: 'object', additionalProperties: false, required: ['sku', 'fields'],
       properties: {
         sku: { type: 'string' },
         fields: {
-          type: 'object', additionalProperties: false,
+          type: 'object', additionalProperties: true,
           properties: {
+            name: { type: 'string' },
+            group: { type: 'string' },
+            category: { type: 'string' },
+            barcode: { type: 'string' },
+            brandCode: { type: 'string' },
+            mpn: { type: 'string' },
+            model: { type: 'string' },
+            family: { type: 'string' },
+            variants: { type: 'object' },
             description: { type: 'string' },
             specs: { type: 'object' },
             highlights: { type: 'string' },
@@ -397,7 +443,7 @@ export const OWN_AI_TOOL_DEFS: readonly ToolDef[] = [
   {
     name: 'undo',
     title: 'Undo own AI action',
-    description: 'Undo one deed performed by this same person and app within the last 24 hours, while untouched.',
+    description: 'Undo one deed performed by this same person and app (7 days for deputy AI, 24 h otherwise), while untouched.',
     writes: true,
     inputSchema: {
       type: 'object', additionalProperties: false, required: ['deed'],
@@ -678,10 +724,10 @@ function safeSupplierLine(one: Their) {
 }
 
 function isCertainPair(one: Their): boolean {
+  if (hasVariantMismatch(one.points)) return false
   if (provenBy(one)) return true
   if (!one.found) return false
-  const differsBrand = one.points.some((point) => point.of === 'brand' && point.is === 'differs')
-  return !differsBrand && (one.found.how === 'barcode' || one.found.how === 'model' || one.found.how === 'code')
+  return one.found.how === 'barcode' || one.found.how === 'model' || one.found.how === 'code'
 }
 
 function runUndo(box: Box, who: string, me: Person, app: App, rules: OwnAiRules, given: Record<string, unknown>): Record<string, unknown> {
@@ -693,10 +739,15 @@ function runUndo(box: Box, who: string, me: Person, app: App, rules: OwnAiRules,
     throw new OwnAiStop(pick(lang, 'That action cannot be undone here.', 'Không thể hoàn tác việc này ở đây.'))
   }
   const now = Date.now()
-  if (now - deed.at > OWN_AI_UNDO_MS) {
-    throw new OwnAiStop(pick(lang, 'The 24-hour undo window has passed.', 'Đã quá thời hạn 24 giờ để hoàn tác.'))
+  const isDeputy = isOwnAiDeputy(me, rules)
+  const undoWindow = isDeputy ? DEPUTY_AI_UNDO_MS : OWN_AI_UNDO_MS
+  if (now - deed.at > undoWindow) {
+    throw new OwnAiStop(isDeputy
+      ? pick(lang, 'The 7-day undo window has passed.', 'Đã quá thời hạn 7 ngày để hoàn tác.')
+      : pick(lang, 'The 24-hour undo window has passed.', 'Đã quá thời hạn 24 giờ để hoàn tác.'))
   }
-  if ((deed.tool === 'price.change' || deed.tool === 'product.create_proposal') && !isOwnAiDeputy(me, rules)) {
+  const deputyOnlyUndoTools = new Set(['price.change', 'product.create_proposal', 'supplier_match.propose', 'supplier_match.approve', 'supplier_match.refuse'])
+  if (deputyOnlyUndoTools.has(deed.tool) && !isDeputy) {
     throw new OwnAiStop(closedMessage(lang))
   }
   const pairChanges = deed.changes.filter((one) => one.of === 'pair')
@@ -797,6 +848,7 @@ function runOwnAiTool(
   const me = box.one('person', who)
   if (!me || me.left || me.agent || me.access === 'guest') throw new OwnAiStop(closedMessage(lang))
   if (isClosedOwnAiTool(name)) throw new OwnAiStop(closedMessage(lang))
+  if (isOwnAiMarketingOnly(me, rules) && !OWN_AI_MARKETING_TOOLS.has(name)) throw new OwnAiStop(closedMessage(lang))
   const def = DEF_BY_NAME.get(name)!
   if (def.writes && !appAllowsOwnAiTool(app, name, def.writes)) {
     throw new OwnAiStop(app.reads
@@ -807,6 +859,10 @@ function runOwnAiTool(
   const given = obj(rawArgs)
   const now = Date.now()
   const directDeputy = deputyDirectOn(me, rules)
+  const isDeputyOrOwner = me.access === 'owner' || isOwnAiDeputy(me, rules)
+  if ((name === 'product.create_proposal' || name === 'supplier_match.propose' || name === 'supplier_match.approve' || name === 'supplier_match.refuse') && !isDeputyOrOwner) {
+    throw new OwnAiStop(closedMessage(lang))
+  }
   const contentDirect = (tool: string) => mayContentToolDirect(me, rules, tool)
   const once = str(given.once) || undefined
   if (def.writes && once) {
@@ -1072,7 +1128,7 @@ function runOwnAiTool(
     if (hasContact(title) || hasContact(body)) {
       throw new OwnAiStop(pick(lang, 'Remove phone numbers and email addresses before submitting.', 'Không được đưa số điện thoại hoặc email vào nội dung gửi duyệt.'))
     }
-    const dayAgo = now - OWN_AI_UNDO_MS
+    const dayAgo = now - PRICE_LOCK_MS
     const recent = box.all('deed').filter((one) => one.tool === 'content.submit' && one.by === who && one.at >= dayAgo).length
     if (recent >= MAX_SUBMIT_PER_DAY) {
       throw new OwnAiStop(pick(lang, 'Daily submission limit (20) reached.', 'Đã đạt giới hạn 20 bản gửi duyệt mỗi ngày.'))
@@ -1093,6 +1149,96 @@ function runOwnAiTool(
       { once, to: 'owner' },
     )
     return { ok: true, state: 'asks', deedId: deed.id, sku: label, kind, ...(channel ? { channel } : {}) }
+  }
+
+  if (name === 'content.history') {
+    const thing = findThing(box, str(given.sku) || str(given.san_pham))
+    const limit = Math.min(30, Math.max(1, Number.isInteger(given.limit) ? Number(given.limit) : 10))
+    const cap = (value: string) => fenceText(maskContacts(value.slice(0, 3000)))
+    const escapeRe = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    const keys = [thing.code, thing.id].filter(Boolean)
+    const keyRes = keys.map((k) => new RegExp(`(?<![\\p{L}\\p{N}_-])${escapeRe(k)}(?![\\p{L}\\p{N}_-])`, 'iu'))
+    const entries: { kind: string; status: string; at: number; day: string; text: string; link?: string }[] = []
+    for (const deed of box.all('deed')) {
+      if (deed.tool !== 'content.submit' && deed.tool !== 'product.edit' && deed.tool !== 'content.article_done') continue
+      const hitByChange = deed.changes.some((c) => c.of === 'row' && c.item === thing.id)
+      const hitBySubmit = deed.tool === 'content.submit' && keyRes.some((re) => re.test(deed.told))
+      if (!hitByChange && !hitBySubmit) continue
+      const status = deed.tool === 'content.submit' ? 'draft_waiting_review' : deed.state === 'back' ? 'undone' : deed.tool === 'product.edit' ? 'edited' : 'article_marked'
+      entries.push({
+        kind: deed.tool === 'content.submit' ? 'draft' : deed.tool === 'product.edit' ? 'edit' : 'article_status',
+        status,
+        at: deed.at,
+        day: new Date(deed.at).toISOString().slice(0, 10),
+        text: cap(deed.told || status),
+      })
+    }
+    const art = thing.row.article
+    if (art) {
+      const safeLink = art.link && isValidPhotoUrl(art.link) ? cleanText(art.link) : undefined
+      entries.push({
+        kind: 'article_state',
+        status: art.state === 'done' ? 'marked_done_not_auto_published' : art.state,
+        at: art.day ? Date.parse(`${art.day}T00:00:00Z`) || 0 : thing.row.at,
+        day: art.day ?? new Date(thing.row.at).toISOString().slice(0, 10),
+        text: cap(art.state === 'done' ? 'Bài viết được đánh dấu hoàn tất.' : art.state === 'writing' ? 'Bài viết đang soạn.' : 'Sản phẩm không cần bài viết.'),
+        ...(safeLink ? { link: safeLink } : {}),
+      })
+    }
+    for (const note of thing.row.sellingNotes ?? []) {
+      if (note.hidden || typeof note.body !== 'string' || !note.body.trim()) continue
+      entries.push({
+        kind: 'selling_note',
+        status: note.kind,
+        at: note.day ? Date.parse(`${note.day}T00:00:00Z`) || 0 : 0,
+        day: note.day,
+        text: cap(note.body),
+      })
+    }
+    entries.sort((a, z) => z.at - a.at)
+    return {
+      id: thing.id,
+      code: cleanText(thing.code || thing.id),
+      name: fenceText(maskContacts(thing.name)),
+      items: entries.slice(0, limit),
+      count: entries.length,
+      note: pick(lang, 'Drafts and article marks here are never labelled published automatically.', 'Bản nháp và dấu bài viết ở đây không tự được coi là đã đăng.'),
+    }
+  }
+
+  if (name === 'workflow.get') {
+    const KIND_TEXT: Record<'kich_ban' | 'y_tuong_video' | 'bai_viet' | 'caption', { name: string; desc: string; write: string }> = {
+      kich_ban: { name: 'Kịch bản video', desc: 'Kịch bản cho một video của một sản phẩm: highlight, topic, oneshot, review hoặc tvc.', write: 'Viết kịch bản theo đúng thông số trong hồ sơ' },
+      y_tuong_video: { name: 'Ý tưởng video', desc: 'Ý tưởng video ngắn cho một sản phẩm, chưa thành kịch bản.', write: 'Nghĩ ý tưởng video theo đúng thông số trong hồ sơ' },
+      bai_viet: { name: 'Bài viết', desc: 'Bài viết cho website hoặc kênh khác cho một sản phẩm.', write: 'Viết bài chỉ dùng thông số trong hồ sơ' },
+      caption: { name: 'Caption', desc: 'Caption ngắn cho bài đăng mạng xã hội của một sản phẩm.', write: 'Viết caption ngắn chỉ dùng thông số trong hồ sơ' },
+    }
+    const ALL_KINDS = Object.keys(KIND_TEXT) as (keyof typeof KIND_TEXT)[]
+    const wanted = str(given.kind) || str(given.loai)
+    if (wanted && !(wanted in KIND_TEXT)) {
+      throw new OwnAiStop(pick(lang, 'Unknown workflow kind.', 'Loại việc không có.'))
+    }
+    const list = wanted ? [wanted as keyof typeof KIND_TEXT] : ALL_KINDS
+    return {
+      workflows: list.map((kind) => {
+        const meta = KIND_TEXT[kind]
+        return {
+          kind,
+          name: meta.name,
+          description: meta.desc,
+          activeSkills: [],
+          skillsNote: pick(lang, 'Skill AI library is not yet available in the new version.', 'Thư viện Skill AI chưa có trong bản mới.'),
+          steps: [
+            { step: 1, task: 'Lấy hồ sơ sản phẩm đã duyệt (thông số công khai, ảnh)', tool: 'product.profile', available: true, approver: null },
+            { step: 2, task: 'Lấy bản skill đang dùng (chưa có trong bản mới)', tool: 'skill.get', available: false, approver: null },
+            { step: 3, task: 'Xem nội dung đã làm cho sản phẩm này để không lặp lại', tool: 'content.history', available: true, approver: null },
+            { step: 4, task: meta.write, tool: null, available: true, approver: null },
+            { step: 5, task: 'Gửi bản nháp chờ duyệt; chưa đăng gì ra ngoài', tool: 'content.submit', available: true, approver: 'owner' },
+            { step: 6, task: 'Góp ý hoặc đề xuất bản skill mới (chưa có trong bản mới)', tool: 'skill.feedback / skill.propose', available: false, approver: 'owner, marketing' },
+          ],
+        }
+      }),
+    }
   }
 
   if (name === 'content.article_queue') {
@@ -1130,7 +1276,13 @@ function runOwnAiTool(
     const { their } = findTheir(box, str(given.seller), str(given.code), now)
     const thing = findThing(box, str(given.sku))
     const existingOther = box.all('pair').find((pair) => pair.seller === their.seller && pair.code !== their.code && standsAt(pair).held?.row === thing.id)
-    if (existingOther) throw new OwnAiStop(pick(lang, 'Another code from this supplier already matches that product.', 'Một mã khác của nhà cung cấp này đã khớp với sản phẩm đó.'))
+    if (existingOther) {
+      throw new OwnAiStop(pick(
+        lang,
+        `Another code (${existingOther.code}) from this supplier already matches ${thing.code || thing.id}. Open ${deputyGoodsLink(thing.id)} to review.`,
+        `Mã khác (${existingOther.code}) của nhà cung cấp này đã khớp với ${thing.code || thing.id}. Mở ${deputyGoodsLink(thing.id)} để xem lại.`,
+      ))
+    }
     const { on, step } = trial(box, who, sees, app && me)
     on.together(() => {
       sayOf(on, { seller: their.seller, code: their.code }, { to: 'held', row: thing.id, how: 'hand', ...(str(given.reason) ? { note: str(given.reason).slice(0, 300) } : {}) })
@@ -1138,7 +1290,7 @@ function runOwnAiTool(
     const changes = step()
     const state = directDeputy ? 'done' : 'asks'
     const deed = recordDeed(box, who, app, name, state, pick(lang, `Match ${their.code} to ${thing.code || thing.id}`, `Khớp mã ${their.code} với ${thing.code || thing.id}`), changes, { once })
-    return { ok: true, state, deedId: deed.id, seller: their.seller, code: their.code, sku: thing.code || thing.id }
+    return { ok: true, state, deedId: deed.id, seller: their.seller, code: their.code, sku: thing.code || thing.id, href: deputyGoodsLink(thing.id) }
   }
 
   if (name === 'supplier_match.approve') {
@@ -1150,37 +1302,56 @@ function runOwnAiTool(
       throw new OwnAiStop(pick(lang, `At most ${rules.productCap} items per call.`, `Tối đa ${rules.productCap} mục mỗi lần.`))
     }
     const work = workOf(box, now)
+    // Index products once per batch instead of scanning the catalogue on every item.
+    const allThings = thingsOf(box)
+    const thingById = new Map(allThings.map((one) => [one.id, one]))
+    const thingByCode = new Map<string, Thing>()
+    for (const one of allThings) {
+      if (one.code && !thingByCode.has(one.code.toUpperCase())) thingByCode.set(one.code.toUpperCase(), one)
+      for (const c of one.codes) if (c && !thingByCode.has(c.toUpperCase())) thingByCode.set(c.toUpperCase(), one)
+    }
+    const findFast = (raw: string): Thing | undefined => {
+      const k = raw.trim().replace(/^row\//, '')
+      return k ? (thingById.get(k) ?? thingByCode.get(k.toUpperCase())) : undefined
+    }
     const { on, step } = trial(box, who, sees, app && me)
     const approved: { seller: string; code: string; sku: string }[] = []
     const skipped: { seller: string; code: string; reason: string }[] = []
+    const setAside: SetAsideItem[] = []
+    const pushAside = (seller: string, code: string, reason: string, why: string, rowId?: string) => {
+      skipped.push({ seller, code, reason })
+      setAside.push(setAsideEntry(seller, code, reason, why, rowId))
+    }
     on.together(() => {
       for (const item of rawItems) {
         const sellerId = str(item.seller).replace(/^row\//, '')
         const code = str(item.code)
         const their = work.theirs.find((one) => one.seller === sellerId && normCode(one.code) === normCode(code))
-        if (!their) { skipped.push({ seller: sellerId, code, reason: 'not_found' }); continue }
-        if (!isCertainPair(their)) { skipped.push({ seller: sellerId, code: their.code, reason: 'not_certain' }); continue }
+        if (!their) { pushAside(sellerId, code, 'not_found', pick(lang, 'Supplier line not found.', 'Không tìm thấy dòng nhà cung cấp.')); continue }
+        const candidateRow = standsAt(box.one('pair', pairId(their.seller, their.code))).held?.row ?? their.found?.row
+        if (!isCertainPair(their)) { pushAside(sellerId, their.code, 'not_certain', pick(lang, 'Match is not certain enough to approve automatically — deputy decides by hand.', 'Cặp mã chưa đủ chắc chắn để tự duyệt — phó giám đốc xem tay.'), candidateRow); continue }
         const pair = box.one('pair', pairId(their.seller, their.code))
         const held = standsAt(pair).held
-        if (held?.by === who) { skipped.push({ seller: sellerId, code: their.code, reason: 'self_proposed' }); continue }
+        if (held?.by === who) { pushAside(sellerId, their.code, 'self_proposed', pick(lang, 'Proposed by you — review by hand.', 'Mã do chính bạn đề xuất — cần duyệt tay.'), held.row); continue }
         const expected = held?.row ?? their.found?.row
-        if (!expected) { skipped.push({ seller: sellerId, code: their.code, reason: 'missing_product' }); continue }
+        if (!expected) { pushAside(sellerId, their.code, 'missing_product', pick(lang, 'No matching product found.', 'Chưa tìm thấy sản phẩm tương ứng.')); continue }
         const requestedRaw = str(item.sku)
         if (requestedRaw) {
-          let requestedId = ''
-          try { requestedId = findThing(box, requestedRaw).id } catch { requestedId = '' }
-          if (!requestedId || requestedId !== expected) { skipped.push({ seller: sellerId, code: their.code, reason: 'mismatch_product' }); continue }
+          const requested = findFast(requestedRaw)
+          if (!requested || requested.id !== expected) { pushAside(sellerId, their.code, 'mismatch_product', pick(lang, 'Requested product differs from the matched product.', 'Sản phẩm gửi kèm khác sản phẩm đã khớp.'), expected); continue }
         }
         const target = expected
         if (held) sayOf(on, { seller: their.seller, code: their.code }, { to: 'kept', row: target })
         else sayOf(on, { seller: their.seller, code: their.code }, { to: 'held', row: target, how: their.found?.how ?? 'barcode', ...(their.found?.score !== undefined ? { score: their.found.score } : {}) })
-        approved.push({ seller: their.seller, code: their.code, sku: codeOf(box, target) || target })
+        approved.push({ seller: their.seller, code: their.code, sku: thingById.get(target)?.code || target })
       }
     })
-    if (!approved.length) throw new OwnAiStop(pick(lang, 'No match could be approved.', 'Không có cặp mã nào đủ điều kiện duyệt.'))
+    if (!approved.length) {
+      return { ok: true, state: 'none', approved: [], skipped, setAside }
+    }
     const state = directDeputy ? 'done' : 'asks'
     const deed = recordDeed(box, who, app, name, state, pick(lang, `Approve ${approved.length} supplier matches`, `Duyệt ${approved.length} cặp mã nhà cung cấp`), step(), { once })
-    return { ok: true, state, deedId: deed.id, approved, skipped }
+    return { ok: true, state, deedId: deed.id, approved, skipped, setAside }
   }
 
   if (name === 'supplier_match.refuse') {
@@ -1199,7 +1370,7 @@ function runOwnAiTool(
     })
     const state = directDeputy ? 'done' : 'asks'
     const deed = recordDeed(box, who, app, name, state, pick(lang, `Refuse match ${their.code}`, `Từ chối khớp mã ${their.code}`), step(), { once })
-    return { ok: true, state, deedId: deed.id, seller: their.seller, code: their.code, sku: thing.code || thing.id }
+    return { ok: true, state, deedId: deed.id, seller: their.seller, code: their.code, sku: thing.code || thing.id, href: deputyGoodsLink(thing.id) }
   }
 
   if (name === 'product.create_proposal') {
@@ -1211,26 +1382,52 @@ function runOwnAiTool(
     const work = workOf(box, now)
     const picked: Their[] = []
     const skipped: { seller: string; code: string; reason: string }[] = []
-    let forcedRequest = false
+    const setAside: SetAsideItem[] = []
+    const pushAside = (seller: string, code: string, reason: string, why: string, rowId?: string) => {
+      skipped.push({ seller, code, reason })
+      setAside.push(setAsideEntry(seller, code, reason, why, rowId))
+    }
+    const theirIndex = new Map<string, Their>()
+    for (const one of work.theirs) theirIndex.set(`${one.seller}\0${normCode(one.code)}`, one)
     for (const item of rawItems) {
       const sellerId = str(item.seller).replace(/^row\//, '')
       const code = str(item.code)
-      const reason = str(item.reason)
-      const their = work.theirs.find((one) => one.seller === sellerId && normCode(one.code) === normCode(code))
-      if (!their) { skipped.push({ seller: sellerId, code, reason: 'not_found' }); continue }
-      if (their.held && !their.gone) { skipped.push({ seller: sellerId, code: their.code, reason: 'already_matched' }); continue }
-      if (!hasIt(their.line) || their.old) { skipped.push({ seller: sellerId, code: their.code, reason: 'out_of_stock' }); continue }
-      if (their.heap === 'sure') {
-        if (reason.length < 5) { skipped.push({ seller: sellerId, code: their.code, reason: 'possible_duplicate' }); continue }
-        forcedRequest = true
+      const their = theirIndex.get(`${sellerId}\0${normCode(code)}`)
+      if (!their) { pushAside(sellerId, code, 'not_found', pick(lang, 'Supplier line not found.', 'Không tìm thấy dòng nhà cung cấp.')); continue }
+      if (their.held && !their.gone) {
+        pushAside(sellerId, their.code, 'already_matched', pick(lang, `Already matched to ${ourName(box, their.held.row)}.`, `Đã khớp với ${ourName(box, their.held.row)}.`), their.held.row)
+        continue
       }
-      if (reason) forcedRequest = true
+      if (!hasIt(their.line) || their.old) {
+        pushAside(sellerId, their.code, 'out_of_stock', pick(lang, 'Supplier line is out of stock or outdated.', 'Dòng nhà cung cấp đã hết hàng hoặc quá cũ.'))
+        continue
+      }
+      // Duplicate-looking lines ('sure' or 'look') are ALWAYS set aside ALONE for the deputy — never forced as a batch card and never sent to the owner.
+      if (their.heap === 'sure' || their.heap === 'look') {
+        const targetRow = their.found?.row
+        const targetLabel = targetRow ? ourName(box, targetRow) : ''
+        pushAside(
+          sellerId,
+          their.code,
+          'possible_duplicate',
+          pick(lang, `Looks like existing product ${targetLabel || their.code} — set aside for deputy to check.`, `Có thể trùng với sản phẩm ${targetLabel || their.code} — để riêng cho phó giám đốc xem tay.`),
+          targetRow,
+        )
+        continue
+      }
       picked.push(their)
     }
-    if (!picked.length) throw new OwnAiStop(pick(lang, 'No supplier line could be turned into a product.', 'Không có dòng nhà cung cấp nào tạo được sản phẩm.'))
+    if (!picked.length) {
+      return { ok: true, state: 'none', created: [], skipped, setAside }
+    }
     const { on, step } = trial(box, who, sees, app && me)
     const plan = planMake(on, picked, work.theirs)
-    if (!plan.make.length) throw new OwnAiStop(pick(lang, 'No new product could be planned from those lines.', 'Không lập được sản phẩm mới từ các dòng đó.'))
+    for (const stopped of plan.stop) {
+      pushAside(stopped.their.seller, stopped.their.code, stopped.stop ?? 'stopped', stopReasonVi(stopped.stop, lang), stopped.joins)
+    }
+    if (!plan.make.length) {
+      return { ok: true, state: 'none', created: [], skipped, setAside }
+    }
     const madeIds = runMake(on, plan, work.theirs, { colour: lang === 'vi' ? 'Màu' : 'Colour', family: lang === 'vi' ? 'Nhóm' : 'Family' })
     // Never carry unapproved supplier retail price into the product row via own AI.
     for (const id of madeIds) {
@@ -1243,66 +1440,47 @@ function runOwnAiTool(
       delete clean.priceWait
       on.put('row', clean)
     }
-    const state = directDeputy && !forcedRequest ? 'done' : 'asks'
+    const state = directDeputy ? 'done' : 'asks'
     const deed = recordDeed(box, who, app, name, state, pick(lang, `Create ${madeIds.length} products from supplier lines`, `Tạo ${madeIds.length} sản phẩm từ dòng nhà cung cấp`), step(), { once })
     const created = madeIds.map((id, idx) => {
       const their = plan.make[idx]?.their
-      return { id, code: codeOf(on, id) || id, ...(their ? { seller: their.seller, supplierCode: their.code } : {}) }
+      return { id, code: codeOf(on, id) || id, href: deputyGoodsLink(id), ...(their ? { seller: their.seller, supplierCode: their.code } : {}) }
     })
-    return { ok: true, state, deedId: deed.id, created, skipped }
+    return { ok: true, state, deedId: deed.id, created, skipped, setAside }
   }
 
   if (name === 'product.edit') {
     if (!directDeputy && !contentDirect(name)) throw new OwnAiStop(closedMessage(lang))
     const thing = findThing(box, str(given.sku))
     const limits = limitsOf(box, me)
-    const blockedSpecIds = new Set([
-      thing.table.fields[0]?.id,
-      thing.table.sell?.price,
-      thing.table.sell?.was,
-      thing.table.sell?.code,
-      thing.table.sell?.brand,
-      thing.table.sell?.group,
-      thing.table.sell?.online,
-      thing.table.stock?.cost,
-      thing.table.stock?.field,
-      ...(thing.table.sell?.channels ?? []).map((one) => one.field),
-    ].filter((id): id is string => !!id))
     const fields = obj(given.fields)
-    const keys = Object.keys(fields)
-    if (!keys.length) throw new OwnAiStop(pick(lang, 'Give at least one content field to edit.', 'Cần ít nhất một trường nội dung để sửa.'))
-    for (const key of keys) {
-      if (!ALLOWED_EDIT_FIELDS.has(key)) throw new OwnAiStop(pick(lang, `Field "${key}" cannot be edited through AI.`, `Không được sửa trường "${key}" qua AI.`))
+    if (!Object.keys(fields).length) throw new OwnAiStop(pick(lang, 'Give at least one field to edit.', 'Cần ít nhất một trường để sửa.'))
+    const result = applyMixedProductEdit({
+      box,
+      me,
+      thing,
+      fields,
+      limits,
+      isDeputy: directDeputy,
+      isContentStaff: contentDirect(name),
+      now,
+      lang,
+    })
+    if (!result.changed) {
+      const why = result.closed.map((c) => `${c.field}: ${c.why}`).join(' ')
+      throw new OwnAiStop(why || pick(lang, 'No matching editable field exists on this product.', 'Sản phẩm không có trường tương ứng để sửa.'))
     }
-    const nextValues = { ...thing.row.values }
-    const updated: string[] = []
-    for (const key of keys) {
-      if (key === 'specs') {
-        const specsObj = obj(fields.specs)
-        const factIds = new Set(thing.table.sell?.facts ?? [])
-        for (const [specName, specValue] of Object.entries(specsObj)) {
-          const field = thing.table.fields.find((f) => factIds.has(f.id) && !blockedSpecIds.has(f.id) && fold(f.name) === fold(specName))
-          if (field && seesCell(box, limits, thing.table.id, field.id, thing.row) && typeof specValue === 'string') { nextValues[field.id] = specValue; updated.push(`specs.${specName}`) }
-        }
-        continue
-      }
-      const target = mapEditField(thing.table, key)
-      if (!target || !seesCell(box, limits, thing.table.id, target.id, thing.row)) continue
-      if (key === 'photos') {
-        if (!Array.isArray(fields.photos) || !fields.photos.every((one) => typeof one === 'string' && isValidPhotoUrl(one))) {
-          throw new OwnAiStop(pick(lang, 'photos must be https URLs or shop paths starting with /.', 'photos chỉ được là đường dẫn https hoặc đường dẫn nội bộ bắt đầu bằng /.'))
-        }
-        nextValues[target.id] = fields.photos.map((one) => one.trim())
-      } else if (typeof fields[key] === 'string') {
-        nextValues[target.id] = fields[key]
-      }
-      updated.push(key)
+    const change: Change = { id: newId(), of: 'row', item: thing.id, by: who, at: now, was: thing.row, now: result.nowRow }
+    const deed = recordDeed(box, who, app, name, 'done', pick(lang, `Edit ${thing.code || thing.id}`, `Sửa ${thing.code || thing.id}`), [change], { once })
+    return {
+      ok: true,
+      state: 'done',
+      deedId: deed.id,
+      sku: thing.code || thing.id,
+      updated: result.updated,
+      closed: result.closed,
+      conflicts: result.conflicts,
     }
-    if (!updated.length) throw new OwnAiStop(pick(lang, 'No matching editable content field exists on this product.', 'Sản phẩm không có trường nội dung tương ứng để sửa.'))
-    const nowRow: Row = { ...thing.row, values: nextValues, at: now, by: who }
-    const change: Change = { id: newId(), of: 'row', item: thing.id, by: who, at: now, was: thing.row, now: nowRow }
-    const deed = recordDeed(box, who, app, name, 'done', pick(lang, `Edit content for ${thing.code || thing.id}`, `Sửa nội dung ${thing.code || thing.id}`), [change], { once })
-    return { ok: true, state: 'done', deedId: deed.id, sku: thing.code || thing.id, updated }
   }
 
   if (name === 'product.flag_issue') {
@@ -1377,7 +1555,7 @@ function runOwnAiTool(
     const newMinor = Math.round(newMajor * scale)
     const oldMinor = thing.price
     const label = cleanText(thing.code || thing.id)
-    const dayAgo = now - OWN_AI_UNDO_MS
+    const dayAgo = now - PRICE_LOCK_MS
     const sameAsk = priceAskMessage(lang)
     // First refusal for any reason locks AI price changes on this product for 24 hours so probing cannot reveal cost or supplier price.
     const locked = box.all('deed').find((one) =>
@@ -1492,9 +1670,13 @@ export function speakOwnAi(
       return say({})
     case 'tools/list': {
       const hideSuppliers = knowsNoSuppliers(box, me)
+      const isDeputyOrOwner = me.access === 'owner' || isOwnAiDeputy(me, rules)
+      const marketingOnly = isOwnAiMarketingOnly(me, rules)
       const tools = OWN_AI_TOOL_DEFS
         .filter((one) => appAllowsOwnAiTool(app, one.name, one.writes))
         .filter((one) => !(hideSuppliers && OWN_AI_SUPPLIER_TOOLS.has(one.name)))
+        .filter((one) => !marketingOnly || OWN_AI_MARKETING_TOOLS.has(one.name))
+        .filter((one) => isDeputyOrOwner || !['product.create_proposal', 'supplier_match.propose', 'supplier_match.approve', 'supplier_match.refuse'].includes(one.name))
         .filter((one) => !(!deputyDirectOn(me, rules) && !mayContentToolDirect(me, rules, one.name) && OWN_AI_CONTENT_DIRECT.has(one.name)))
         .map(({ name, title, description, inputSchema, writes }) => ({
           name,

@@ -21,7 +21,7 @@ import type { Line, May } from './use.ts'
 
 /** Taken in, and nobody wrote down what some of it costs: what is owed for it is more than we know. */
 const short = ({ buy }: Pick<Line, 'buy'>) => (buy.state === 'in' ? unpriced(buy) : 0)
-const SHOWS = { open: (one: Line) => one.owed.owes > 0 || short(one) > 0, drafts: ({ buy }: Line) => buy.state === 'draft', all: ({ buy }: Line) => buy.state !== 'off', off: ({ buy }: Line) => buy.state === 'off' } as const
+const SHOWS = { open: (one: Line) => !one.buy.holdKind && (one.owed.owes > 0 || short(one) > 0), drafts: ({ buy }: Line) => buy.state === 'draft', all: ({ buy }: Line) => buy.state !== 'off', off: ({ buy }: Line) => buy.state === 'off' } as const
 type Show = keyof typeof SHOWS
 const HEAPS = { late: 'crit', month: 'warn', later: 'action' } as const
 
@@ -29,7 +29,7 @@ const By = ({ buy, late }: { buy: Line['buy']; late: number }) => { const t = us
 /** What is still owed, by when, and who has been asked. Paid in full is said quietly, on a desk only. `bare`: the day stands in a column of its own. */
 function Owes({ line: { buy, owed }, bare }: { line: Line; bare?: boolean }) {
   const t = useT(), phone = usePhone(), house = useHouse(), own = buy.currency === house.currency, blank = short({ buy })
-  if (buy.state !== 'in') return null
+  if (buy.state !== 'in' || buy.holdKind === 'noSupplier') return null
   if (!owed.owes && !blank) return phone || !owed.all ? null : <span className="ws-buy-owes"><small>{t.paidAll}</small></span>
   return <span className="ws-buy-owes" data-late={(!bare || phone) && owed.late ? '' : undefined}><b>{blank ? knownSays({ cents: owed.owes, missing: blank }, buy.currency, house.lang, own).text : sum(owed.owes, buy.currency, own)}</b>{blank ? <small className="text-warn">{fill(t.missing, { n: blank })}</small> : null}{bare && !phone ? null : <By buy={buy} late={owed.late} />}<Asks asks={owed.asks.filter((one) => one.state !== 'paid')} text={phone} /></span>
 }
@@ -45,7 +45,7 @@ function Worth({ buy }: Pick<Line, 'buy'>) {
   return blank ? <span className="text-warn">{blank === buy.lines.length ? t.noPrice : fill(t.missing, { n: blank })}</span> : <>{sum(sumOf(buy).all, buy.currency, buy.currency === house.currency)}</>
 }
 function columnsFor(t: T, money: boolean, show: Show): DeskColumn<Line>[] {
-  const receipt: DeskColumn<Line> = { id: 'receipt', header: t.supplier, phone: 'sub', value: ({ buy }) => buy.who, cell: ({ buy }) => <Two who={buy.who} top={buy.who || t.noSupplier} under={<><span translate="no" className="notranslate">{buy.number}</span> · {things(t, buy.lines.length)}</>} /> }
+  const receipt: DeskColumn<Line> = { id: 'receipt', header: t.supplier, phone: 'sub', value: ({ buy }) => buy.who, cell: ({ buy }) => <Two who={buy.who} top={buy.who || t.noSupplier} under={<><span translate="no" className="notranslate">{buy.number}</span> · {buy.holdKind === 'customerCredit' ? t.holdCredit : buy.holdKind === 'preorderDeposit' ? t.holdDeposit : things(t, buy.lines.length)}</>} /> }
   const came: DeskColumn<Line> = { id: 'day', header: show === 'drafts' ? t.wrote : t.came, sortable: true, priority: 3, value: ({ buy }) => buy.day, cell: ({ buy }) => <span className="tabular-nums text-muted-foreground">{day(buy.day)}</span> }
   if (show === 'drafts') return [receipt, { id: 'goods', header: t.goods, priority: 2, value: ({ buy }) => buy.lines[0]?.words ?? '', cell: ({ buy }) => <span className="ws-buy-first text-muted-foreground">{buy.lines[0]?.words}{buy.lines.length > 1 ? ` + ${formatNumber(buy.lines.length - 1)}` : ''}</span> }, came, ...(money ? [{ id: 'worth', header: t.total, numeric: true, sortable: true, phone: 'end', value: ({ buy }: Line) => sumOf(buy).all, cell: ({ buy }: Line) => <Worth buy={buy} /> }] satisfies DeskColumn<Line>[] : [])]
   if (!money) return [receipt, came, { id: 'state', header: t.state, phone: 'end', value: ({ buy }) => buy.state, cell: ({ buy }) => <State buy={buy} /> }]
@@ -75,7 +75,7 @@ export function List({ start, lines, uneven, today, may, open, onOpen }: { start
   const can = may.pay && show !== 'drafts' ? rows.filter((one) => canAsk(one.owed) && !uneven.has(one.buy.id)) : [], ticked = lines.filter((one) => picked.has(one.buy.id) && canAsk(one.owed) && !uneven.has(one.buy.id)), pickAll = () => setPicked(new Set(can.slice(0, MOST).map((one) => one.buy.id)))
   const tickedSums = new Map<string, number>(); for (const { buy, owed } of ticked) tickedSums.set(buy.currency, (tickedSums.get(buy.currency) ?? 0) + owed.owes)
   const turn = (id: string, on: boolean) => { const next = new Set(picked); if (on) next.add(id); else next.delete(id); setPicked(next) }
-  const propose = () => { const total = said(tickedSums), done = askFor(box, ticked.map((one) => ({ id: one.buy.id, amount: one.owed.owes }))); toast(done.length ? { type: 'success', title: fill(t.sent, { sum: total }) } : { type: 'error', title: t.moved }); setPicked(new Set()) }
+  const propose = () => { const total = said(tickedSums), done = askFor(box, ticked.map((one) => ({ id: one.buy.id, amount: one.owed.owes }))); toast(done.length ? { type: 'success', title: fill(done[0]!.yes ? t.let : t.sent, { sum: total }) } : { type: 'error', title: t.moved }); setPicked(new Set()) }
   const tick: DeskColumn<Line> = {
     id: 'pick', width: '2.5rem', sortable: false,
     header: <input type="checkbox" className="size-4 align-middle" aria-label={t.pickAll} disabled={!can.length} checked={can.length > 0 && can.every((one) => picked.has(one.buy.id))} onChange={(event) => (event.target.checked ? pickAll() : setPicked(new Set()))} />,

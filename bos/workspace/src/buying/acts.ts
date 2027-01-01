@@ -14,6 +14,7 @@ import { keep } from '../order-rules/shelf.ts'
 import { backsBy } from './back.ts'
 import { buyCreditSum } from './credits.ts'
 import { MOST, asksBy, owedOn, type Ask } from './owed.ts'
+import { ownYes } from '../money/index.ts'
 import { costs, lineSum, sumOf, unshared } from './sums.ts'
 import { unevenBuys } from './uneven.ts'
 
@@ -107,7 +108,7 @@ export function askFor(box: Box, wants: { id: string; amount: number }[], /** Wh
   const go = newId(), many = (currency: string) => [...heaps.values()].filter((all) => all[0]!.buy.currency === currency).length > 1
   return box.together(() => [...heaps.values()].map((all) => {
     const first = all[0]!.buy, due = all.map((one) => one.buy.due).filter((one) => !!one).sort()[0] ?? day
-    return box.put('bill', { id: newId(), way: 'out', number: all.length === 1 ? first.bill || first.number : `${first.number} +${all.length - 1}`, who: first.who, ...(first.from ? { row: first.from } : {}), lines: all.map(({ buy, amount }) => ({ id: newId(), words: buy.bill ? `${buy.number} · ${buy.bill}` : buy.number, count: 1, price: amount, buy: buy.id })), tax: '0', currency: first.currency, ...(many(first.currency) ? { run: `${go}-${first.currency}` } : {}), sent: day, due, state: 'sent', by: box.me, at: Date.now() })
+    return box.put('bill', { id: newId(), way: 'out', number: all.length === 1 ? first.bill || first.number : `${first.number} +${all.length - 1}`, who: first.who, ...(first.from ? { row: first.from } : {}), lines: all.map(({ buy, amount }) => ({ id: newId(), words: buy.bill ? `${buy.number} · ${buy.bill}` : buy.number, count: 1, price: amount, buy: buy.id })), tax: '0', currency: first.currency, ...(many(first.currency) ? { run: `${go}-${first.currency}` } : {}), sent: day, due, state: 'sent', by: box.me, at: Date.now(), ...ownYes(box) })
   }))
 }
 /** Another supplier, while it is a draft. */

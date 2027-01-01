@@ -22,8 +22,8 @@ export const requests: ModuleRequest[] = [
   },
   {
     method: 'POST', path: '/modules/supply/matches', who: 'person', write: 'direct',
-    async run({ here, who, body, commit }) {
-      return { response: await matchesCall(here, who, body, commit!) }
+    async run({ here, who, body, commit, supplierWork }) {
+      return { response: await matchesCall(here, who, body, commit!, Date.now(), supplierWork) }
     },
   },
 ]

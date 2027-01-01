@@ -23,8 +23,9 @@ export function piecesOf(box: Box, thread: Thread, words: string, goods: readonl
   chat.lines.forEach((read, n) => { out.push({ id: `thing-${n}`, of: 'thing', shown: read.good ? read.good.name : read.words, how: 'said', read }) })
   return out
 }
-/** The picked pieces, set into an order somebody goes on writing. What could be one of several things comes back, to be picked. */
+/** The picked pieces, set into an order somebody goes on writing. What could be one of several things, or lacks a selling price, comes back to be checked. */
 export function takeOver(draft: Draft, thread: string, pieces: readonly Piece[], add: (good: Good, count: number, lines: OrderLine[]) => OrderLine[]): { draft: Draft; unsure: Read[] } {
   const find = (of: Piece['of']) => pieces.find((one) => one.of === of), who = find('who'), phone = find('phone'), place = find('place'), things = pieces.flatMap((one) => (one.read ? [one.read] : []))
-  return { draft: { ...draft, thread, ...(who ? { who: who.shown, ...(who.row ? { row: who.row } : {}) } : {}), ...(phone ? { phone: phone.shown } : {}), ...(place ? { place: place.shown } : {}), lines: things.reduce<OrderLine[]>((lines, one) => (one.good ? add(one.good, one.count, lines) : lines), draft.lines) }, unsure: things.filter((one) => !one.good) }
+  const ready = (one: Read) => !!one.good && one.good.price !== undefined
+  return { draft: { ...draft, thread, ...(who ? { who: who.shown, ...(who.row ? { row: who.row } : {}) } : {}), ...(phone ? { phone: phone.shown } : {}), ...(place ? { place: place.shown } : {}), lines: things.reduce<OrderLine[]>((lines, one) => (ready(one) ? add(one.good!, one.count, lines) : lines), draft.lines) }, unsure: things.filter((one) => !ready(one)) }
 }

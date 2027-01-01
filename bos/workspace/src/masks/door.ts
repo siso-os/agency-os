@@ -1,11 +1,14 @@
 // origin: a partner's rules, taken over as code and set on the box. The one door before every model. What is asked goes out with stand-ins for whoever is in
 // it and comes back with their names; what an agent reads over MCP is told the same way, and what it asks for is put back before it is done. Kept is how
 // much was hidden, never what. `test/workspace-masks.test.ts` fails when a file reaches a model another way.
+import { providerById } from '@siso-blocks/loop'
 import { toolFigures } from '../agents/figures.ts'
 import type { Box } from '../base/box.ts'
-import type { Source } from '../base/model.ts'
+import type { Doc, Lang, Source } from '../base/model.ts'
+import { noAiInChain } from '../base/seen.ts'
 import { incoming } from '../server/foundation.ts'
 import type { Keep } from '../server/sql.ts'
+import type { Vault } from '../server/vault.ts'
 import { accountsIn, hideAccounts, HIDDEN, saysHidden, SHUT } from './accounts.ts'
 import { knownIn } from './book.ts'
 import { ownOf } from './own.ts'
@@ -17,6 +20,8 @@ import { added, HIDES, type Hidden, type Hides, type Many, type Masking } from '
 
 /** A model as the server is given one. It takes words only this folder can make. */
 export type Model = (question: Masked, found: { title: Masked; words: Masked; href: Masked }[]) => AsyncIterable<string>
+export interface SpeechRequest { doc: Doc; bytes: Uint8Array; fileName: string; mime: string; lang: Lang }
+export type SpeechResult = { status: 'done'; text: string } | { status: 'failed' } | null
 type Found = Parameters<NonNullable<Source['ask']>>[1]
 const DAY = 86_400_000, IDLE = DAY / 2, MANY_TALKS = 400, FULL = 6_000, KEPT = 30, HOW = 'masks/how', COUNTS = 'masks/many'
 const TOLD = ' Names, phones, e-mails, addresses and account numbers of people stand here as stand-ins like [NAME_7QK2]; [NAME_7QK2.1] is the first and .2 the last half of that name. Use one exactly as it is written wherever you mean that person: here it is put back into the real words, also in what you write. Never guess what is behind one.'
@@ -26,25 +31,27 @@ const CHANGED = 'The records changed while this was being read, so it cannot be 
 /** The end of what came so far that may still become a stand-in. */
 export const OPEN_END = /(?:\[[A-Z_0-9.]{0,13}|\b[A-Z]{1,6}(?:_[0-9A-Z]{0,4}(?:\.\d?)?)?)$/
 
-/** Masks string values inside JSON without ever rewriting JSON object keys; plain text is masked directly. */
+/** Masks string values inside any JSON value without ever rewriting object keys. */
+function hideJsonValue(val: unknown, hide: (one: string) => string): unknown {
+  if (typeof val === 'string') return hide(val)
+  if (Array.isArray(val)) return val.map((each) => hideJsonValue(each, hide))
+  if (val && typeof val === 'object') return Object.fromEntries(Object.entries(val).map(([key, each]) => [key, hideJsonValue(each, hide)]))
+  return val
+}
+
+/** Masks string values inside JSON text without ever rewriting JSON object keys; plain text is masked directly. */
 function hideJsonText(raw: string, hide: (one: string) => string): string {
   const trimmed = raw.trimStart()
   if (!trimmed.startsWith('{') && !trimmed.startsWith('[')) return hide(raw)
   let parsed: unknown
   try { parsed = JSON.parse(raw) } catch { return hide(raw) }
-  const walk = (val: unknown): unknown => {
-    if (typeof val === 'string') return hide(val)
-    if (Array.isArray(val)) return val.map(walk)
-    if (val && typeof val === 'object') return Object.fromEntries(Object.entries(val).map(([key, each]) => [key, walk(each)]))
-    return val
-  }
-  return JSON.stringify(walk(parsed))
+  return JSON.stringify(hideJsonValue(parsed, hide))
 }
 
 /** Sets as one, without another copy of what may be every account of a large business. */
 const oneOf = (...all: (Pick<Set<string>, 'has'> & Iterable<string>)[]): Pick<Set<string>, 'has'> & Iterable<string> => ({ has: (one) => all.some((each) => each.has(one)), *[Symbol.iterator]() { for (const each of all) yield* each } })
 interface How { open: Hides[]; answers: boolean }
-export async function openDoor({ keep, box, model, resolveModel, hasModel, now = Date.now, pick, log }: { keep: Pick<Keep, 'secrets'> & Partial<Pick<Keep, 'beside'>>; box: Pick<Box, 'all' | 'one' | 'leaving'>; model?: Model; resolveModel?: () => Promise<Model | null>; hasModel?: () => boolean; now?: () => number; pick?: () => number; /** What was another way before: whoever was called something else then is hidden by it for good. */ log?: Log }) {
+export async function openDoor({ keep, box, model, resolveModel, hasModel, vault, zeroEgress, fetch: fetchFn, now = Date.now, pick, log }: { keep: { secrets: Pick<Keep['secrets'], 'get' | 'put'> & Partial<Keep['secrets']> } & Partial<Pick<Keep, 'beside'>>; box: Pick<Box, 'all' | 'one' | 'leaving'>; model?: Model; resolveModel?: () => Promise<Model | null>; hasModel?: () => boolean; vault?: Pick<Vault, 'get'>; zeroEgress?: () => boolean; fetch?: typeof fetch; now?: () => number; pick?: () => number; /** What was another way before: whoever was called something else then is hidden by it for good. */ log?: Log }) {
   const read = async <T>(key: string, none: T): Promise<T> => { try { return JSON.parse((await keep.secrets.get(key)) ?? '') as T } catch { return none } }
   let how: How = { open: [], answers: false, ...(await read<Partial<How>>(HOW, {})) }, days = await read<Record<string, Record<string, { many: Many; at: number }>>>(COUNTS, {}), saving: Promise<unknown> = Promise.resolve()
   const talks = new Map<string, { masks: Masks; at: number }>()
@@ -124,6 +131,34 @@ export async function openDoor({ keep, box, model, resolveModel, hasModel, now =
     },
     /** Records are erased by `does`: an answer that is on its way may still say what they said, and is told without it. */
     erase: <T>(ids: Iterable<string>, were: Were, does: () => T): T => { talks.clear(); former.gone(ids, were); return left.erase(were, does) },
+    /** The single guarded door for opt-in audio transcription (reuses the loop provider registry; refuses on ZERO_EGRESS, off switch, or noAi). */
+    async transcribeAudio(req: SpeechRequest): Promise<SpeechResult> {
+      if (box.one('house', 'house')?.knowledgeAiSpeech !== true) return null
+      if (zeroEgress ? zeroEgress() : process.env.ZERO_EGRESS === '1') return null
+      const cur = box.one('doc', req.doc.id)
+      if (!cur || cur.bin || req.doc.bin || noAiInChain((of, id) => box.one(of, id), req.doc) || noAiInChain((of, id) => box.one(of, id), cur)) return null
+      const key = (await vault?.get('ai-openai'))?.key?.trim()
+      const base = providerById('openai')?.baseUrl
+      if (!key || !base) return null
+      try {
+        const form = new FormData()
+        form.append('file', new Blob([req.bytes as BlobPart], { type: req.mime || 'audio/webm' }), req.fileName || 'recording.webm')
+        form.append('model', 'whisper-1')
+        form.append('language', req.lang === 'vi' ? 'vi' : 'en')
+        const res = await (fetchFn ?? fetch)(`${base}/audio/transcriptions`, {
+          method: 'POST',
+          headers: { authorization: `Bearer ${key}` },
+          body: form,
+          signal: AbortSignal.timeout(60_000),
+        })
+        if (!res.ok) return { status: 'failed' }
+        const data = await res.json() as { text?: string }
+        const text = (data.text ?? '').trim()
+        return text ? { status: 'done', text } : { status: 'failed' }
+      } catch {
+        return { status: 'failed' }
+      }
+    },
     /** What an erased record said is held no longer than needed. */
     get holds() { return left.held },
     /** One call of an agent: with the real words in it, and how its answer is told. */
@@ -139,13 +174,12 @@ export async function openDoor({ keep, box, model, resolveModel, hasModel, now =
         const text = await answer.clone().text(); let body: { result?: { structuredContent?: unknown; content?: { type: string; text: string }[]; instructions?: string }; error?: { message?: string } }
         try { body = JSON.parse(text) } catch { return answer }
         for (const one of body.result?.content ?? []) if (typeof one.text === 'string') one.text = await incoming(keep, one.text)
-        // A loose mention in a note may survive erasure. Apply the existing
-        // free-text mask even when there is no longer a customer to look up.
-        const free = call?.params?.name === 'rows' || call?.params?.name === 'find' || (call?.params?.name === 'open' && String((given as { what?: string } | undefined)?.what).startsWith('row/'))
+        // Every tool result may carry free-text notes (bill.note, order, doc, room, thread, job, look) where unlisted names and addresses appear.
+        const free = true
         const { known, accounts: also, unsure, own } = await knownSince(begun, answer), { open } = how, { result, error } = body, all = app ? accountsIn(box) : undefined, accounts = all && { ...all, numbers: oneOf(all.numbers, former.accounts(), new Set(also)) }, hide = (one: string) => masks.hide(accounts ? hideAccounts(one, accounts) : one, known, { open, own, free })
         if (unsure) { if (result?.content) result.content = [{ type: 'text', text: CHANGED }]; if (error?.message) error.message = CHANGED }
         const figures = toolFigures(box, who, call?.params?.name ?? '')
-        if (result?.structuredContent !== undefined) result.structuredContent = figures.filter(result.structuredContent)
+        if (result?.structuredContent !== undefined) result.structuredContent = hideJsonValue(figures.filter(result.structuredContent), hide)
         if (result?.content) result.content = result.content.map((one) => (typeof one.text === 'string' ? { ...one, text: hideJsonText(figures.text(one.text), hide) } : one))
         if (result?.instructions && open.length < HIDES.length) result.instructions += TOLD
         if (result?.instructions && app) result.instructions += ` Account numbers and the links customers open are not told to an app: they stand here as ${HIDDEN} and ${SHUT}.`

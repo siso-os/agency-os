@@ -8,6 +8,7 @@ import { memorySource } from '../workspace/src/base/browser.ts'
 import type { Batch, Buy, Row, Table, Trip } from '../workspace/src/base/model.ts'
 import { orderThem } from '../workspace/src/buying/acts.ts'
 import { cushionOf, needOf, spreadOf, whole, zOf } from '../workspace/src/stock/need.ts'
+import { owingIn } from '../workspace/src/buying/open.ts'
 import { leadsOf, plansOf, sayLead, sayTerm } from '../workspace/src/stock/plan.ts'
 
 describe('the sums', () => {
@@ -66,6 +67,11 @@ describe('what to order today', () => {
     // Here since the 10th: 22 days, 30 sold, 10 left. 30 ÷ 22 = 1.3636 a day, so 7.33 days: the 8th from today.
     const one = plan(shop([thing('Mug', 40, '2027-03-10', FIVES)]), 'Mug'); expect(one).toMatchObject({ level: 10, days: 22, sales: 6, lead: { days: 14, by: 'usual' }, out: '2027-04-08', late: true, stage: 'order', idle: 1, who: 'Kiln' })
     expect(one.rate).toBeCloseTo(30 / 22, 9); const spread = spreadOf([5, 5, 5, 5, 5, 5], 22), line = (30 / 22) * 14 + cushionOf(spread, 14); expect(one.line).toBeCloseTo(line, 9); expect(one.n).toBe(Math.ceil(line + (30 / 22) * 30 - 10))
+  })
+  it('takes the days the house says for everybody, until somebody says one supplier\'s or their deliveries show it', () => {
+    const box = shop([thing('Mug', 40, '2027-03-10', FIVES)], [buy('await', { placed: { at: at('2027-03-01') } as never, lines: [{ id: 'l', stock: 'Mug', words: 'Mug', count: 1 }] as never })]), says = (stock: object) => { box.patch('table', GOODS.id, { stock: { ...GOODS.stock!, ...stock } }); return plan(box, 'Mug').lead }
+    expect(says({ usually: 56 })).toEqual({ days: 56, by: 'usual' }); expect(owingIn(box, '2027-04-01')[0]!.buys[0]).toMatchObject({ due: { day: '2027-04-26', by: 'usual' }, late: 0 })
+    expect(says({ usually: 56, comes: { Kiln: 9 } })).toEqual({ days: 9, by: 'said' }); expect(says({ usually: 0 })).toEqual({ days: 14, by: 'usual' })
   })
   it('does not count the days it was out of stock as days nobody wanted it', () => {
     const [first, second, third] = FIVES, one = plan(shop([thing('Mug', 15, '2027-03-10', [first!, second!, third!])]), 'Mug') // out from the 18th on: nine days here

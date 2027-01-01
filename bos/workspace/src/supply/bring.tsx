@@ -22,6 +22,7 @@ import { Reading, useReadWords } from './preview.tsx'
 import type { Scales } from './units.ts'
 import { readList } from './read.ts'
 import { fill, leftWords, useT, type T } from './say.ts'
+import { SheetEmailNotice } from './sheet-email.tsx'
 import { addLink, addSeller, calledBy, whoSells, withStock } from './sellers.ts'
 import { whyWrong } from './state.ts'
 
@@ -104,6 +105,7 @@ export function Bring({ one, seller, money, onClose }: { one?: Supply; seller?: 
         </label>
       )}
       {way === 'link' ? <div className="ws-sup-alone"><Switch label={h.alone} checked={daily} onCheckedChange={(to: boolean) => setDaily(to)} /><p>{h.aloneWhy}</p></div> : null}
+      {way === 'link' ? <SheetEmailNotice compact /> : null}
       {file && file.sheets.length > 1 && way === 'file' ? <label>{more.tab}<Select className="ws-box" value={tab || list?.tab} onChange={event => { choose(undefined); setTab(event.target.value); setMap(undefined); setScales({}) }}>{file.sheets.map(s => <option key={s.name} value={s.name}>{s.name}</option>)}</Select></label> : null}
       {large || failed ? <StateNotice kind="error" title={large ? more.large : more.failed} /> : null}
       {broken ? <StateNotice kind="error" title={t.broken} /> : read && 'wrong' in read ? <StateNotice kind="error" title={[whyWrong(t, read.wrong), ...(read.tabs ?? []).map(name => "'" + name + "'")].join(' ')} /> : null}

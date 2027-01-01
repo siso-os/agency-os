@@ -17,7 +17,7 @@ import { exact, fill, numbered } from '../till/said.ts'
 import { BillOpen } from './bill.tsx'
 import { channelWords, useDesk } from './desk-words.ts'
 import { returned } from '../order-rules/api.ts'
-import { owedOf } from '../order-rules/index.ts'
+import { owedNetOf, tillOf } from '../order-rules/index.ts'
 import { CHANNELS, linesOf, paidOf, salesOf, type Channel, type Sale } from '../order-rules/door.ts'
 import { OWED, useClosed } from '../roles/sees.ts'
 import { SlipOpen } from './slip.tsx'
@@ -35,7 +35,7 @@ const useBillsNote = words(
   { note: 'Hoá đơn đã thu đủ hiển thị dịu mắt, còn khoản chưa thu hoặc quá hạn nổi bật màu vàng/đỏ. Bấm vào từng dòng để thu tiền hoặc xem chi tiết ngay bên cạnh.' },
 )
 export function Bills({ id, slip }: { id?: string; slip: boolean }) {
-  const box = useBox(), t = useDesk(), bar = usePageBar(), billsNote = useBillsNote(), { lang, currency } = useHouse(), sales = useSales(), now = useNow(60_000), today = dayKey(now), pictures = usePictures()
+  const box = useBox(), t = useDesk(), bar = usePageBar(), billsNote = useBillsNote(), { lang, currency } = useHouse(), sales = useSales(), ways = useAll('transit'), now = useNow(60_000), today = dayKey(now), pictures = usePictures()
   const urlInit = useMemo(() => readHashQuery(), [])
   const [q, setQ] = useState(() => urlInit.get('q') ?? '')
   const [view, setView] = useState<(typeof VIEWS)[number]>(() => parseEnum(urlInit.get('view'), VIEWS, 'all'))
@@ -53,7 +53,7 @@ export function Bills({ id, slip }: { id?: string; slip: boolean }) {
   const fits = (each: Sale, but?: 'channel' | 'view') => (but === 'channel' || !channel || each.channel === channel) && (but === 'view' || view === 'all' || paidOf(each.pot) !== 'all') && each.at >= from
   const rows = found.filter((each) => fits(each)), many = (of: Channel) => found.filter((each) => each.channel === of && fits(each, 'channel')).length, has = CHANNELS.filter((each) => each === channel || sales.some((sale) => sale.channel === each)), reset = () => { setQ(''); setChannel(''); setView('all'); setSince('') }
   // What is owed, of the bills in our money: late and not yet.
-  const owed = useMemo(() => owedOf(box, currency, today), [box, sales, currency, today]), sum = (some: Sale[], of: 'owes' | 'worth') => some.reduce((n, each) => n + each.pot[of], 0), month = sales.filter((each) => each.pot.currency === currency && each.at >= dayAt(today) - 29 * 86_400_000), open = () => { reset(); setView('open') }
+  const owed = useMemo(() => owedNetOf(box, currency, today, tillOf(box)), [box, sales, ways, currency, today]), sum = (some: Sale[], of: 'owes' | 'worth') => some.reduce((n, each) => n + each.pot[of], 0), month = sales.filter((each) => each.pot.currency === currency && each.at >= dayAt(today) - 29 * 86_400_000), open = () => { reset(); setView('open') }
   const columns: DeskColumn<Sale>[] = [
     { id: 'who', header: t.who, value: (each) => each.who, cell: (each) => <Whom who={each.who} none={t.walkIn} under={<>{each.number} · {channelWords(each.channel, lang)}<span className="md:hidden"> · {day(dayKey(each.at))}</span></>} /> },
     { id: 'what', header: t.what, priority: 3, sortable: false, cell: (each) => <Things lines={linesOf(each)} pictures={pictures} /> },

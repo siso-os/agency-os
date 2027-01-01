@@ -106,7 +106,7 @@ describe('what is overdue is one sum in every place', () => {
     expect(cut).toEqual({ total: 103_000, late: 81_000, soon: 2_000, later: 10_000, undated: 6_000, sent: 4_000 }); expect(pieces.reduce((n, one) => n + one.owes, 0)).toBe(cut.total); expect([said.late, said.week, said.later, said.undated, who.reduce((n, one) => n + one.owes, 0) + cut.sent], 'Tuesday next is within seven days, and not this week').toEqual([cut.late, cut.soon, cut.later, cut.undated, cut.total])
     const top = (await draw(box, h(Bills, {}))).querySelector('.ws-top')!, stat = [...(await draw(box, h(Customers, { path: [] }))).querySelectorAll('.ws-cust-stat')].map((one) => one.textContent).join(' ')
     expect(top.querySelector('.num-band-amount')!.textContent).toBe('€1,030.00'); expect(partsOf(top)).toEqual(['Late€810.00', 'Due this week€20.00', 'Later€100.00', 'No day agreed€60.00', 'Sent already€40.00'])
-    expect(stat).toContain('€1,030.00'); expect(stat).toContain('€810.00')
+    expect(stat).toContain('€990.00'); expect(stat).toContain('€810.00'); expect(stat).toContain('€40.00')
   })
   it('ends "this week" on the Sunday, on a Sunday too', () => { expect(['2026-06-15', '2026-06-16', '2026-06-20', '2026-06-21', '2026-06-22'].map(weekEnds)).toEqual(['2026-06-21', '2026-06-21', '2026-06-21', '2026-06-21', '2026-06-28']) })
   it('follows on Today while the page stands open: money that is sent, one that does not come, and an old debt written down', async () => {

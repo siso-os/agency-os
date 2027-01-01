@@ -3,6 +3,23 @@
 @layer app {
   .ws-owe-view { display: grid; gap: 12px; min-width: 0; }
   .ws-owe-late-line { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; } .ws-owe-late-line b { color: var(--sys-crit-ink); } .ws-owe-late-line:hover { color: var(--sys-ink); }
+  .ws-cod-strip { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--sys-line); border-radius: var(--sys-radius-surface); background: var(--sys-surface); min-width: 0; }
+  .ws-cod-strip > header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+  .ws-cod-strip h3 { margin: 0; font-size: var(--sys-text-sm); font-weight: var(--sys-weight-display); }
+  .ws-cod-strip > header span { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+  .ws-cod-strip > header b { color: var(--sys-ink); font-weight: var(--sys-weight-display); }
+  .ws-cod-carriers { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; }
+  .ws-cod-pill { display: grid; gap: 2px; text-align: left; min-block-size: 44px; padding: 10px 12px; border: 1px solid var(--sys-line); border-radius: var(--sys-radius-control); background: var(--sys-surface-sunken); color: var(--sys-ink); font: inherit; cursor: pointer; }
+  .ws-cod-pill[aria-pressed='true'] { border-color: var(--sys-action); background: var(--sys-action-tint); color: var(--sys-action-ink); }
+  .ws-cod-pill strong { font-size: var(--sys-text-xs); font-weight: var(--sys-weight-display); }
+  .ws-cod-pill span { font-size: var(--sys-text-md); font-weight: var(--sys-weight-display); }
+  .ws-cod-pill small { color: var(--sys-ink-muted); font-size: var(--sys-text-xs); }
+  .ws-cod-ages { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 6px 12px; margin: 0; padding-top: 8px; border-top: 1px solid var(--sys-line); }
+  .ws-cod-ages > div { display: grid; gap: 2px; }
+  .ws-cod-ages dt { color: var(--sys-ink-muted); font-size: var(--sys-text-xs); }
+  .ws-cod-ages dd { margin: 0; font-size: var(--sys-text-sm); font-weight: var(--sys-weight-display); }
+  .ws-cod-ages dd small { color: var(--sys-ink-muted); font-weight: var(--sys-weight-body); }
+  .ws-cod-ages [data-age="older"] dd { color: var(--sys-crit-ink); }
 
   /* debt by age bars in the top band */
   .ws-owe-ages { display: block; color: inherit; text-decoration: none; border-radius: var(--sys-radius-control); }

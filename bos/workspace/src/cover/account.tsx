@@ -21,7 +21,7 @@ import { LINK, linkIn } from './whose.ts'
 import { put, useT, type T } from './words.ts'
 import { called } from '../base/called.ts'
 
-const WIRES: Wire[] = ['whatsapp', 'email', 'web'], NAMES: Record<Wire, string> = { whatsapp: 'WhatsApp', email: 'Email', web: 'Web', pretend: 'Web' }
+const WIRES: Wire[] = ['whatsapp', 'messenger', 'instagram', 'email', 'web'], NAMES: Record<Wire, string> = { whatsapp: 'WhatsApp', messenger: 'Messenger', instagram: 'Instagram', email: 'Email', web: 'Web', pretend: 'Web' }
 /** The fifth of January 2026 is a Monday. */
 const dayName = (n: number, lang: 'en' | 'vi') => sayDay(`2026-01-${String(4 + n).padStart(2, '0')}`, { weekday: 'short' }, lang)
 export function AccountPage({ id }: { id?: string }) {

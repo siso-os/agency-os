@@ -108,7 +108,7 @@ export const accountVi = {
   'acctBill.noInvoices': 'Chưa có hoá đơn nào.',
 
   // ai-payment (on the billing page)
-  'acctAi.title': 'Trả tiền cho AI',
+  'acctAi.title': 'Chi phí AI',
   'acctAi.month': 'AI đã dùng tháng này',
   'acctAi.byok': 'Khoá AI của bạn',
   'acctAi.byokLine': 'Nhà cung cấp AI tính tiền thẳng cho bạn. Không bao giờ dùng sang tín dụng của người khác.',

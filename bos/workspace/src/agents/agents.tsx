@@ -16,6 +16,7 @@ import { mayAnswer, mayAnswerJob } from '../hands/answer.ts'
 import { isOwner } from '../base/line.ts'
 import { openLearn, recordLearnAct } from '../learn/door.tsx'
 import { AgentPage } from './agent.tsx'
+import { isAgencyOnlyAgent, isShopWorkspace } from './monday.ts'
 import { DeedAsk, DeedPage, Deeds } from './deed.tsx'
 import { Doors } from './doors.tsx'
 import { AgentFace } from './face.tsx'
@@ -40,8 +41,8 @@ const useT = words(
 const LINES = 8
 /** "agents/penny" is an agent, "agents/<deed>" one thing it did, "agents/<job>" a job. */
 export default function Agents({ path: [id, ...rest] }: { path: string[] }) {
-  const owns = isOwner(useMe())
-  const agents = useAll('person').filter((one) => one.agent), deed = useOne('deed', id), agent = agents.find((one) => one.id === id)
+  const box = useBox(), owns = isOwner(useMe()), shop = isShopWorkspace(box)
+  const agents = useAll('person').filter((one) => one.agent && !(shop && isAgencyOnlyAgent(one))), deed = useOne('deed', id), agent = agents.find((one) => one.id === id)
   if (id === 'costs' && owns) return <Costs path={rest} />
   if (id === 'may' && owns) return <AgentRules />
   if (id === 'doors' && owns) return <Doors />

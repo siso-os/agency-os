@@ -3,9 +3,9 @@
 // what somebody owed before this book began comes off its own rows, by the same rule as "Who owes" (`debts/owed.ts`), so the two never say two sums.
 // Pure: the server and a page ask the same here. The words are in `stands-say.ts`.
 import type { World } from '../base/line.ts'
-import { openingBalance } from '../debts/way.ts'
+import { awayOf, onTheWay, openingBalance } from '../debts/way.ts'
 import { dayKey } from '../fields/values.ts'
-import { customerKeyOf, owedOf, tillOf, type OwedSummary, type Pot, type Till } from './pay.ts'
+import { customerKeyOf, owedInBites, owedOf, tillOf, type OwedSummary, type Pot, type Till } from './pay.ts'
 
 type Here = Pick<World, 'all' | 'one'>
 
@@ -15,7 +15,7 @@ export const paysOf = ({ owes, spare, worth, order }: Pick<Pot, 'owes' | 'spare'
 
 /** Two facts about one customer, in cents of one currency, and never one sum of both. */
 export interface Stand {
-  /** Theirs to pay today: it was handed over, an invoice for it is out, or it is an old debt. What "Who owes" says, with what is on its way still in it. */ now: number
+  /** Theirs to pay today: it was handed over, an invoice for it is out, or it is an old debt. Excludes unreconciled COD and awaited transfers on their way. */ now: number
   /** Of `now`, what is left of what they owed before this book began. A return or an overpayment never takes it down. */ old: number
   /** Of `now`, what should have been here already, and since when. */ late: number; since?: string
   /** Ordered and agreed, neither handed over nor invoiced, and not paid yet. */ ahead: number
@@ -26,6 +26,19 @@ export const NOTHING: Stand = { now: 0, old: 0, late: 0, ahead: 0 }
 export const NONE: ReadonlyMap<string, Stand> = new Map()
 /** An order is ahead until `owedOf` counts it: from then on it is owed now, so nothing is ever in both. */
 const isAhead = ({ order, bills }: Pot) => (order?.state === 'confirmed' || order?.state === 'ready') && !bills.some((one) => one.state === 'sent' || one.state === 'paid')
+
+/** Money currently on its way (unreconciled COD and awaited transfers), keyed by order/bill/opening id. */
+export const awayNow = (world: Here, today = dayKey(Date.now()), till: Till = tillOf(world)): Map<string, number> =>
+  awayOf(world, onTheWay(world, today, till))
+
+/** What customers owe in one currency after subtracting money already on its way (unreconciled COD and awaited transfers). */
+export const owedNetOf = (world: Here, currency: string, today = dayKey(Date.now()), till: Till = tillOf(world), away: ReadonlyMap<string, number> = awayNow(world, today, till)): OwedSummary =>
+  owedOf(world, currency, today, { till, away })
+
+/** Same as `owedNetOf`, yielding between bites so long scans never block saves. */
+export function* owedNetInBites(world: Here, currency: string, today = dayKey(Date.now()), till: Till = tillOf(world), away: ReadonlyMap<string, number> = awayNow(world, today, till)) {
+  return yield* owedInBites(world, currency, today, { till, away })
+}
 
 /** The same two facts for all orders in one currency, whoever they are for. Orders and nothing else: an invoice without one, and an old debt, stand with "Who owes". */
 export function standOfOrders(world: Here, currency: string, { pieces }: Pick<OwedSummary, 'pieces'>, till: Till = tillOf(world)): Stand {
@@ -50,9 +63,11 @@ export function standsOf(world: Here, today = dayKey(Date.now()), till: Till = t
     if (pot.owes && isAhead(pot)) put(one.row, pot.currency, { ahead: (all.get(one.row)?.get(pot.currency)?.ahead ?? 0) + pot.owes })
   }
   for (const one of world.all('bill')) if (one.way === 'in') currencies.add(one.currency)
-  for (const currency of currencies) for (const [row, { owes, late, since }] of owedOf(world, currency, today, { till }).byRow) put(row, currency, { now: owes, late, ...(since ? { since } : {}) })
+  const away = awayOf(world, onTheWay(world, today, till))
+  for (const currency of currencies) for (const [row, { owes, late, since }] of owedOf(world, currency, today, { till, away }).byRow) put(row, currency, { now: owes, late, ...(since ? { since } : {}) })
   // After the papers: whoever has an old debt and nothing else owes it all the same.
-  for (const { row, currency, left, due } of oldDebtsOf(world)) {
+  for (const { id, row, currency, left: rawLeft, due } of oldDebtsOf(world)) {
+    const left = Math.max(0, rawLeft - (away.get(id) ?? 0)); if (!left) continue
     const was = all.get(row)?.get(currency) ?? NOTHING, late = !!due && due < today
     put(row, currency, { now: was.now + left, old: was.old + left, ...(late ? { late: was.late + left, since: was.since && was.since < due! ? was.since : due } : {}) })
   }
@@ -63,10 +78,11 @@ export function standsOf(world: Here, today = dayKey(Date.now()), till: Till = t
 export interface Owing { id: string; of: 'bill' | 'order' | 'old'; number: string; currency: string; /** Absent: no day was agreed. */ due?: string; late: boolean; left: number }
 export function owingOf(world: Here, row: string | undefined, today = dayKey(Date.now()), till: Till = tillOf(world)): Owing[] {
   if (!row) return []
+  const away = awayOf(world, onTheWay(world, today, till))
   const currencies = new Set([...world.all('order'), ...world.all('bill')].flatMap((one) => (one.row === row ? [one.currency] : [])))
   return [
-    ...[...currencies].flatMap((currency) => (owedOf(world, currency, today, { till }).byRow.get(row)?.pieces ?? []).map(({ id, of, number, due, late, owes }): Owing => ({ id, of, number, currency, due, late, left: owes }))),
-    ...oldDebtsOf(world).flatMap((one): Owing[] => (one.row === row ? [{ id: one.id, of: 'old', number: one.number, currency: one.currency, ...(one.due ? { due: one.due } : {}), late: !!one.due && one.due < today, left: one.left }] : [])),
+    ...[...currencies].flatMap((currency) => (owedOf(world, currency, today, { till, away }).byRow.get(row)?.pieces ?? []).map(({ id, of, number, due, late, owes }): Owing => ({ id, of, number, currency, due, late, left: owes }))),
+    ...oldDebtsOf(world).flatMap((one): Owing[] => { const left = Math.max(0, one.left - (away.get(one.id) ?? 0)); return one.row === row && left ? [{ id: one.id, of: 'old', number: one.number, currency: one.currency, ...(one.due ? { due: one.due } : {}), late: !!one.due && one.due < today, left }] : [] }),
   ].sort((a, z) => (a.due ?? '9').localeCompare(z.due ?? '9'))
 }
 /** Sums of the same money together, and of two moneys apart. */

@@ -6,6 +6,7 @@ import type { Held, Role } from '../workspace/src/base/model.ts'
 import { canCapture, isSafeHttpUrl, makeCaptureDoc, markCaptureRetry } from '../workspace/src/docs/capture-core.ts'
 import { readCapture, runPendingCaptures } from '../workspace/src/docs/capture-server.ts'
 import { findDocs } from '../workspace/src/docs/passages.ts'
+import { openDoor } from '../workspace/src/masks/door.ts'
 
 const ownerRole: Role = {
   id: 'owner',
@@ -112,22 +113,22 @@ it('reads photos, links, files via data-os and keeps originals with clean Vietna
   expect(rFile.extracted).toContain('Giao trước 17h')
 })
 
-it('never sends voice notes to an AI key while disabled, and transcribes only when owner opts in', async () => {
+it('never sends voice notes to an AI key while disabled, noAi, or ZERO_EGRESS, and transcribes through masks/door only when owner opts in', async () => {
   const box = makeBox()
   const files = new Map<string, { bytes: Uint8Array<ArrayBuffer>; type: string; by: string }>([
     ['aud-1', { bytes: new Uint8Array([1, 2, 3, 4]), type: 'audio/webm', by: 'owner' }],
   ])
-  const keep = { file: async (id: string) => files.get(id) ?? null }
+  const keep = { file: async (id: string) => files.get(id) ?? null, secrets: { get: async () => null, put: async () => {} } }
   const vault = { get: async (id: string) => (id === 'ai-openai' ? { key: 'sample-vault-value' } : null) }
   const fetchOff = vi.fn<typeof fetch>()
   const voice = makeCaptureDoc(box, { kind: 'speak', fileId: 'aud-1', fileName: 'ghi-am.webm', mime: 'audio/webm', lang: 'vi' })
+  const doorOff = await openDoor({ keep, box, vault, zeroEgress: () => false, fetch: fetchOff })
 
   const denied = await readCapture(voice, {
     keep,
-    vault,
     aiSpeechAllowed: false,
     lang: 'vi',
-    fetchFn: fetchOff,
+    transcribeAudio: (req) => doorOff.transcribeAudio(req),
     speech: async () => ({ text: '', how: 'nothing here hears: install whisper.cpp' }),
   })
   expect(fetchOff).not.toHaveBeenCalled()
@@ -135,13 +136,34 @@ it('never sends voice notes to an AI key while disabled, and transcribes only wh
   expect(denied.error).toContain('Bản ghi gốc vẫn được giữ nguyên')
   expect(denied.error).not.toMatch(/whisper|ffmpeg|tesseract|data-os|openai/i)
 
-  const fetchOn = vi.fn<typeof fetch>().mockResolvedValue(new Response(JSON.stringify({ text: 'Nhắc gọi nhà cung cấp đèn gốm sáng mai' }), { status: 200 }))
-  const allowed = await readCapture(voice, {
+  // Even if caller forgets aiSpeechAllowed, masks/door still refuses while house switch is off, ZERO_EGRESS=1, or doc is noAi.
+  const bypassed = await readCapture(voice, {
     keep,
-    vault,
     aiSpeechAllowed: true,
     lang: 'vi',
-    fetchFn: fetchOn,
+    transcribeAudio: (req) => doorOff.transcribeAudio(req),
+    speech: async () => ({ text: '', how: 'nothing here hears' }),
+  })
+  expect(fetchOff).not.toHaveBeenCalled()
+  expect(bypassed.status).toBe('failed')
+
+  box.patch('house', 'house', { knowledgeAiSpeech: true })
+  const doorZero = await openDoor({ keep, box, vault, zeroEgress: () => true, fetch: fetchOff })
+  expect((await doorZero.transcribeAudio({ doc: voice, bytes: new Uint8Array([1, 2]), fileName: 'a.webm', mime: 'audio/webm', lang: 'vi' }))).toBeNull()
+  expect(fetchOff).not.toHaveBeenCalled()
+
+  box.patch('doc', voice.id, { noAi: true })
+  const fetchOn = vi.fn<typeof fetch>().mockResolvedValue(new Response(JSON.stringify({ text: 'Nhắc gọi nhà cung cấp đèn gốm sáng mai' }), { status: 200 }))
+  const doorOn = await openDoor({ keep, box, vault, zeroEgress: () => false, fetch: fetchOn })
+  expect((await doorOn.transcribeAudio({ doc: box.one('doc', voice.id)!, bytes: new Uint8Array([1, 2]), fileName: 'a.webm', mime: 'audio/webm', lang: 'vi' }))).toBeNull()
+  expect(fetchOn).not.toHaveBeenCalled()
+
+  box.patch('doc', voice.id, { noAi: false })
+  const allowed = await readCapture(box.one('doc', voice.id)!, {
+    keep,
+    aiSpeechAllowed: true,
+    lang: 'vi',
+    transcribeAudio: (req) => doorOn.transcribeAudio(req),
     speech: async () => ({ text: '', how: 'nothing here hears' }),
   })
   expect(fetchOn).toHaveBeenCalledTimes(1)

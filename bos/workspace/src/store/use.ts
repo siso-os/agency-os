@@ -4,15 +4,15 @@ import { useEffect, useMemo, useRef, type RefObject } from 'react'
 import { useAll, useBox, useMe } from '../base/box.ts'
 import type { Store, StoreSlip } from '../base/model.ts'
 import { useMayChange, useThings } from '../goods/use.ts'
-import { isOwner } from '../base/line.ts'
+import { isOwner, putsStockRight } from '../base/line.ts'
 import { lyingIn, type Lying } from './lying.ts'
 import { storesOf, waysOf } from './stores.ts'
 
-export interface Stock { all: Lying[]; byId: Map<string, Lying>; stores: Store[]; ways: ReadonlyMap<string, StoreSlip>; /** Somebody here may send goods out, count them and carry them. */ may: boolean; owner: boolean; /** What things cost arrives here at all. */ costs: boolean }
+export interface Stock { all: Lying[]; byId: Map<string, Lying>; stores: Store[]; ways: ReadonlyMap<string, StoreSlip>; /** Somebody here may send goods out, count them and carry them. */ may: boolean; owner: boolean; /** They finish a count themselves, and say yes to one that was handed in. */ rights: boolean; /** What things cost arrives here at all. */ costs: boolean }
 export function useStock(): Stock {
   const box = useBox(), things = useThings(), slips = useAll('slip'), trips = useAll('trip'), house = useAll('house'), me = useMe(), change = useMayChange()
   const now = useMemo(() => { const stores = storesOf(box), ways = waysOf(box), all = lyingIn(box, things, stores, ways); return { all, stores, ways, byId: new Map(all.map((one) => [one.id, one])), costs: all.some((one) => one.value !== undefined) } }, [box, things, slips, trips, house])
-  return { ...now, owner: isOwner(me), may: now.all.some((one, n, all) => (n === 0 || all[n - 1]!.thing.table !== one.thing.table) && change(one.thing.table, one.thing.row, one.thing.table.stock!.field)) }
+  return { ...now, owner: isOwner(me), rights: putsStockRight(box, me), may: now.all.some((one, n, all) => (n === 0 || all[n - 1]!.thing.table !== one.thing.table) && change(one.thing.table, one.thing.row, one.thing.table.stock!.field)) }
 }
 /** Names things have been bought from, the most used first. */
 export function useSellers(): string[] {

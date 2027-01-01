@@ -22,17 +22,68 @@ export function knownOf(things: readonly Ours[], others: Iterable<string> = [], 
   for (const { brand, models } of things) if (brand) for (const model of models ?? []) { const code = lettersOnly(model); if (code) add(codes, letters(brand), code) }
   return { brands, others: out, letters: codes, groups: new Map(groups.map((one) => [letters(one), one])), viet }
 }
+const addThing = (
+  index: Index,
+  thing: Ours,
+  addSet: (map: Map<string, Set<string>>, key: string, value: string) => void = add,
+  pushList: (map: Map<string, string[]>, key: string, value: string) => void = push,
+) => {
+  const side = sideOf(index.known, { ...thing, barcode: thing.barcode ?? thing.codes.find((one) => gtin(one)) }), { id } = thing
+  index.things.set(id, thing); index.sides.set(id, side); index.families.set(id, familyOf(id, side.brand?.key, thing.models ?? []))
+  if (side.gtin) pushList(index.bars, side.gtin, id)
+  for (const one of [...thing.codes, ...(thing.models ?? [])]) { const code = plain(one); if (code.length > 2) addSet(index.codes, code, id) }
+  for (const one of thing.models ?? []) { const code = plain(one); if (code.length > 2) addSet(index.models, code, id) }
+  for (const one of `${side.words} ${side.other ?? ''}`.split(' ')) if (one.length > 2) pushList(index.words, one, id)
+  for (const code of side.codes) { addSet(index.codes, code, id); if (code.length > 4) addSet(index.begins, code.slice(0, 5), id) }
+}
 export function indexOf(things: readonly Ours[], known: Known): Index {
   const index: Index = { known, brandless: !known.brands.size, things: new Map(), sides: new Map(), bars: new Map(), codes: new Map(), models: new Map(), words: new Map(), begins: new Map(), families: new Map() }
-  for (const thing of things) {
-    const side = sideOf(known, { ...thing, barcode: thing.barcode ?? thing.codes.find((one) => gtin(one)) }), { id } = thing
-    index.things.set(id, thing); index.sides.set(id, side); index.families.set(id, familyOf(id, side.brand?.key, thing.models ?? []))
-    if (side.gtin) push(index.bars, side.gtin, id)
-    for (const one of [...thing.codes, ...(thing.models ?? [])]) { const code = plain(one); if (code.length > 2) add(index.codes, code, id) }
-    for (const one of thing.models ?? []) { const code = plain(one); if (code.length > 2) add(index.models, code, id) }
-    for (const one of `${side.words} ${side.other ?? ''}`.split(' ')) if (one.length > 2) push(index.words, one, id)
-    for (const code of side.codes) { add(index.codes, code, id); if (code.length > 4) add(index.begins, code.slice(0, 5), id) }
+  for (const thing of things) addThing(index, thing)
+  return index
+}
+/** True when adding `added` leaves `known` (and every supplier line's `Side`) identical to rebuilding `knownOf` from scratch. */
+export function sameKnownForAdded(known: Known, added: readonly Ours[]): boolean {
+  for (const { brand, group, models } of added) {
+    if (brand) {
+      if (!known.brands.size) return false
+      for (const one of spellings(brand)) if (!known.brands.has(one)) return false
+      const key = letters(brand), had = known.letters.get(key)
+      for (const model of models ?? []) {
+        const code = lettersOnly(model)
+        if (code && !had?.has(code)) return false
+      }
+    }
+    if (group && !known.groups.has(letters(group))) return false
   }
+  return true
+}
+/** Incrementally return a new `Index` with `added` inserted without re-indexing existing products or mutating `prev`. */
+export function extendIndex(prev: Index, added: readonly Ours[]): Index {
+  const index: Index = {
+    known: prev.known, brandless: prev.brandless,
+    things: new Map(prev.things), sides: new Map(prev.sides),
+    bars: new Map(prev.bars), codes: new Map(prev.codes),
+    models: new Map(prev.models), words: new Map(prev.words),
+    begins: new Map(prev.begins), families: new Map(prev.families),
+  }
+  const clonedSets = new WeakMap<Map<string, Set<string>>, Set<string>>()
+  const clonedArrs = new WeakMap<Map<string, string[]>, Set<string>>()
+  const addSet = (map: Map<string, Set<string>>, key: string, value: string) => {
+    let seen = clonedSets.get(map); if (!seen) clonedSets.set(map, seen = new Set())
+    let had = map.get(key)
+    if (!had) map.set(key, new Set([value]))
+    else if (seen.has(key)) had.add(value)
+    else { seen.add(key); const copy = new Set(had); copy.add(value); map.set(key, copy) }
+  }
+  const pushList = (map: Map<string, string[]>, key: string, value: string) => {
+    let seen = clonedArrs.get(map); if (!seen) clonedArrs.set(map, seen = new Set())
+    const had = map.get(key)
+    if (!had) map.set(key, [value])
+    else if (had.at(-1) === value) return
+    else if (seen.has(key)) had.push(value)
+    else { seen.add(key); map.set(key, [...had, value]) }
+  }
+  for (const thing of added) addThing(index, thing, addSet, pushList)
   return index
 }
 /** What this supplier's refusals taught, for the family of one thing. */

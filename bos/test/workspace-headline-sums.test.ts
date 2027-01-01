@@ -38,7 +38,7 @@ const OTHER: Record<string, { why: string; is: (mine: Head[], his: Head[], role:
   'flow/': { why: 'the same cases and the same late ones, but whom each waits for is told from where they stand', is: (mine, his) => all(mine).split(' late')[0] === all(his).split(' late')[0] },
   'pay/': { why: 'their own payslip, never what the business pays', is: (mine, his) => !(all(his).match(/\$[\d,.]+/g) ?? []).some((sum) => all(mine).includes(sum)) },
   // Its head is closed as it should be; the line and the chart under it go with `t3/figures-no-reminder-for-what-is-paid`. Take this line out when that is in.
-  'buying/papers': { why: 'whoever takes the goods in has all of them, not the owner alone', is: (mine) => mine.length === 1 && isSaid(mine[0]!) && whole.all('person').some((one) => given(one.id, 'invoice').length === given(OWNER, 'invoice').length) },
+  'buying/papers': { why: 'whoever takes the goods in has all of them, not the owner alone', is: (mine) => mine.length === 1 && whole.all('person').some((one) => isSaid(mine[0]!) && given(one.id, 'invoice').length === given(OWNER, 'invoice').length) },
   'debts/ages': { why: 'whoever may not know which customers owe reads the suppliers\' side, which they have all of', is: (mine) => mine.length === 1 && mine[0]!.join(' ').startsWith(`${pages.find((one) => one.name === 'cash/pay')!.heads[0]![0]} owed to suppliers`) },
   'ways/': { why: 'which guides they have read themselves', is: (mine) => all(mine).includes('guides you have read') },
 }

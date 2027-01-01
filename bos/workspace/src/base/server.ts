@@ -6,10 +6,12 @@ import { fill, type Opening, type OpeningView, type RecentOrder } from './openin
 export type { RecentOrder } from './opening.ts'
 import { mayStandAlone, served } from './alone.ts'
 import { onto, slim } from './merge.ts'
+import type { Texts } from './far.ts'
 import { away, pause, retryAfterMs } from './pause.ts'
 import type { HandWork } from '../rules/hand.ts'
 import type { Line, Run } from '../runs/names.ts'
 import type { Watching } from '../watch/names.ts'
+import type { AutoJobsStatus } from '../watch/auto-jobs.ts'
 import type { MovingNow } from '../moving/index.ts'
 import type { Masking } from '../masks/names.ts'
 import type { ActiveDay, MyDays } from '../days/days.ts'
@@ -254,9 +256,9 @@ export function serverSource(base = '/api', has: Access = {}, opening?: OpeningV
       if (renewed ? late : onDemand && all.pageSize === 2000 && typeof location !== 'undefined' && !/^#?\/?(home)?$/.test(location.hash)) {
         const snapshot = { ...all, held: {} }, later = async <T>(path: string): Promise<T> => (await call(path, { cache: 'no-store', redirect: 'error' })).json()
         // What the page has open is read before anything is put in its place, so it never goes blank under somebody's hands.
-        for (let kind; (kind = PAGED.find((one) => opened.has(one) && !all.held[one]));) all.held = { ...all.held, ...(await fill(snapshot, page, [kind])) }
-        next = { counts: all.counts!, load: async (kind) => { const held = await fill(snapshot, later, [kind]); opened.add(kind); return held }, refresh: () => { if (renewing) return; at = -1; again() } }
-      } else all.held = await fill(all, page)
+        for (let kind; (kind = PAGED.find((one) => opened.has(one) && !all.held[one]));) all.held = { ...all.held, ...(await fill(snapshot, page, [kind], onDemand)) }
+        next = { counts: all.counts!, load: async (kind) => { const held = await fill(snapshot, later, [kind], onDemand); opened.add(kind); return held }, refresh: () => { if (renewing) return; at = -1; again() } }
+      } else all.held = await fill(all, page, PAGED, onDemand)
     }
     deferred = next
     at = all.at
@@ -288,6 +290,7 @@ export function serverSource(base = '/api', has: Access = {}, opening?: OpeningV
     // Direct readers always get a complete snapshot. Only the browser opts into deferred reads.
     get deferred() { return deferred },
     get installationId() { return installationId },
+    texts: (ids) => get<Texts>('/texts?' + new URLSearchParams({ ids: ids.join(',') }).toString()),
     read: async () => {
       // Let the first screen arrive before starting the full visibility scans.
       // A slow or older server must still get the complete opening request.
@@ -550,6 +553,7 @@ export function serverSource(base = '/api', has: Access = {}, opening?: OpeningV
     fileAt: (id) => `${base}/files/${id}`,
     async openFile(id) { try { return await (await call(`/files/${id}`)).blob() } catch (error) { if (error instanceof Away) throw error; return null } },
     wires: { list: () => get<Wired[]>('/wires'), join: (wire, given) => send('/wires/' + wire, given), end: async (wire) => { await call('/wires/' + wire, { method: 'DELETE' }) }, fetch: async () => (await send<{ many: number }>('/wires/ready', {})).many },
+    draftReply: (threadId) => send('/inbox/draft', { threadId }),
     gcal: { status: () => get<GCalInfo>('/gcal'), begin: () => send<{ url: string }>('/gcal/begin'), sync: () => send<GCalInfo>('/gcal/sync'), end: async () => { await call('/gcal', { method: 'DELETE' }) } },
     reach: async (address) => { const answer = await call(`/reach?at=${encodeURIComponent(address)}`), said = answer.headers; return { blob: await answer.blob(), type: said.get('x-said-type') ?? '', at: said.get('x-said-at') ?? address } },
     look: async (url) => { const { picture, icon, ...said } = await get<Linked>(`/look?at=${encodeURIComponent(url)}`); return { ...said, ...(picture ? { picture: base + picture } : {}), ...(icon ? { icon: base + icon } : {}) } },
@@ -602,6 +606,7 @@ export function serverSource(base = '/api', has: Access = {}, opening?: OpeningV
         would: (what, how) => send('/moving/look', { what, ...how }), does: (what, copy) => send('/moving/does', { what, ...(copy ? { copy } : {}) }), changes: () => send('/moving/changes'), file: `${base}/moving/changes`,
       },
       watch: { look: () => get<Watching>('/watch'), outside: (address) => (address ? send<Watching>('/watch/outside', { address }) : call('/watch/outside', { method: 'DELETE' }).then((said) => said.json() as Promise<Watching>)), try: () => send<Watching>('/watch/try'), add: (name, every) => send<Watching>('/watch/things', { name, every }), end: async (id) => (await call(`/watch/things/${id}`, { method: 'DELETE' })).json() as Promise<Watching>, seen: (ids) => send<Watching>('/watch/seen', { ids }), copy: () => send<Watching>('/watch/copy') },
+      autoJobs: { status: () => get<AutoJobsStatus>('/auto-jobs/status'), act: (action) => send<AutoJobsStatus>('/auto-jobs/action', action) },
       sending: { list: () => get<Sending>('/send'), rules: (rules) => send<Sending>('/send', { rules }), does: (id, does) => send<Sending>(`/send/${id}`, { does }) },
       services: { list: () => get<{ ready: boolean; all: Joined[] }>('/services'), put: (id, fields) => send<Joined>(`/services/${id}`, { fields }), end: async (id) => { await call(`/services/${id}`, { method: 'DELETE' }) }, openRouterModels: async () => (await get<{ models: { id: string; name: string; input: number; output: number; cacheRead?: number; cacheWrite?: number; free?: boolean }[] }>('/services/openrouter/models')).models },
       looks: { begin: lookAs, end: async () => { await call('/looks', { method: 'DELETE', keepalive: true }) }, list: async () => (await get<{ looks: Look[] }>('/looks')).looks },

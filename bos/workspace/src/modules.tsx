@@ -31,6 +31,8 @@ export interface Module {
   id: string
   /** Record kinds read by this route, including its counters and cards. */
   data?: readonly Kind[]
+  /** Nothing on it reads a product's long texts, so it does not wait for them (`base/far.ts`). Left out, they are all there before the page is drawn. */
+  farTexts?: true
   label: string
   /** What it is for, in a line: stands beside its switch in the settings. */
   line?: string

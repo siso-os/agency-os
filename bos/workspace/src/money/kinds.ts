@@ -31,6 +31,10 @@ export interface Bill { /** What stood under the name of the house when it was s
   /** Sub-source within the sales channel (storefront, chat account, branch, campaign). */ subSource?: string
   /** Seller who owns this sales invoice (`person.id`). */ seller?: string
   /** Append-only audit history of post-issue buyer-detail corrections (never alters lines, prices, or payments). */ buyerFixes?: BillBuyerFix[]
+  /** Imported payment method from legacy system (e.g. 'cod', 'chuyen_khoan', 'tien_mat'). */ payMethod?: string
+  /** Whether a COD invoice has been reconciled (settled or returned back into customer debt). */ reconciled?: boolean
+  /** Carrier name/code holding cash on delivery for this invoice. */ carrier?: string
+  /** Awaited bank transfer amount (minor units) tracked outside customer debt until cleared. */ awaitedTransfer?: number
   papers?: PaperAt[]; again?: string; key?: string; reason?: string }
 export type PayWay = 'cash' | 'card' | 'transfer' | 'other'
 /** Money that came in, or went back. It is never changed: a wrong one is turned back by another (`turns`), which says why. */

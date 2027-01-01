@@ -10,7 +10,7 @@ import { Views } from '../base/views.tsx'
 import { major, minor } from '../money/sums.ts'
 import { readNumber } from '../base/number.ts'
 import { minorDigits } from '@siso-blocks/bos'
-import { VIEWS, batchOptionsOf, countViews, filterChipsOf, heapsOf, picked, supplierOptionsOf, togglePickList, usual, type AvailabilityFilter, type Column, type Need, type Picks, type Sort, type State, type Thing, type View } from './list.ts'
+import { EXTRA_GAPS, VIEWS, batchOptionsOf, countViews, filterChipsOf, heapsOf, missingCountsOf, picked, supplierOptionsOf, togglePickList, usual, type AvailabilityFilter, type Column, type ExtraGap, type Need, type Picks, type Sort, type State, type Thing, type View } from './list.ts'
 import { SALE } from './sale.tsx'
 import { setLeft, useFilterRights, useLeft } from './use.ts'
 import { useT } from './words.ts'
@@ -35,6 +35,9 @@ export function Tools({ all, onFilter, onColumns, as, onAs }: { all: Thing[]; on
 }
 
 const STATES: State[] = ['fine', 'low', 'out', 'blank'], NEEDS: Need[] = ['price', 'picture', 'group', 'brand', 'code', 'words']
+const GAP_LABEL_KEY: Record<ExtraGap, 'gapSupplier' | 'gapBuyingPrice' | 'gapModel' | 'gapBarcode' | 'gapSpecs' | 'gapOrigin' | 'gapWarranty' | 'gapLink' | 'gapArticle'> = {
+  supplier: 'gapSupplier', buyingPrice: 'gapBuyingPrice', model: 'gapModel', barcode: 'gapBarcode', specs: 'gapSpecs', origin: 'gapOrigin', warranty: 'gapWarranty', link: 'gapLink', article: 'gapArticle',
+}
 /** What is on, each with a way to take it off. */
 export function Chosen({ all = [] }: { all?: Thing[] }) {
   const box = useBox(), t = useT(), house = useHouse(), rights = useFilterRights(), { picks, sort } = useLeft(), off = (key: keyof Picks) => { const { [key]: _, ...rest } = picks; setLeft({ picks: rest }) }
@@ -43,8 +46,8 @@ export function Chosen({ all = [] }: { all?: Thing[] }) {
   const chips = filterChipsOf(picks, rights, {
     group: t.group, brand: t.brand, table: t.table, state: t.state, missing: t.missing, from: t.from, to: t.to,
     supplier: t.supplier, batch: t.batch, source: t.source, sourceOurs: t.sourceOurs, sourceTheirs: t.sourceTheirs, sourceNone: t.sourceNone,
-    noCost: t.noCost, unmatched: t.unmatched,
-    stateLabel: (one) => t[one === 'fine' ? 'fineOnly' : one], needLabel: (one) => t[one],
+    noCost: t.noCost, noKind: t.noKind, unmatched: t.unmatched,
+    stateLabel: (one) => t[one === 'fine' ? 'fineOnly' : one], needLabel: (one) => t[one], gapLabel: (one) => t[GAP_LABEL_KEY[one]],
     money: (cents) => minor(cents, house.currency, true, true),
     supplierName: (id) => supplierNames.get(id) ?? id,
     batchName: (id) => batchNames.get(id) ?? id,
@@ -61,7 +64,11 @@ export function Filters({ open, onClose, all, shown, columns }: { open: boolean;
   const set = (key: 'group' | 'brand' | 'state' | 'table' | 'supplier' | 'batch', value: string) => { const { [key]: _, ...rest } = picks; setLeft({ picks: value ? { ...rest, [key]: [value] } : rest }) }
   const setSource = (value: string) => { const { source: _, ...rest } = picks; setLeft({ picks: value ? { ...rest, source: value as AvailabilityFilter } : rest }) }
   const flipMiss = (need: Need) => { const next = togglePickList(picks.miss, need); const { miss: _, ...rest } = picks; setLeft({ picks: next ? { ...rest, miss: next } : rest }) }
-  const flipFlag = (key: 'noCost' | 'unmatched') => { const { [key]: was, ...rest } = picks; setLeft({ picks: was ? rest : { ...rest, [key]: true } }) }
+  const flipGap = (gap: ExtraGap) => { const next = togglePickList(picks.gaps, gap); const { gaps: _, ...rest } = picks; setLeft({ picks: next ? { ...rest, gaps: next } : rest }) }
+  const missCounts = missingCountsOf(all, rights)
+  const visibleGaps = EXTRA_GAPS.filter((gap) => (gap !== 'supplier' || !rights.hideSuppliers) && (gap !== 'buyingPrice' || !rights.hideCost))
+  const hasKind = tables.some((one) => !!one.sell?.specs?.kind)
+  const flipFlag = (key: 'noCost' | 'noKind' | 'unmatched') => { const { [key]: was, ...rest } = picks; setLeft({ picks: was ? rest : { ...rest, [key]: true } }) }
   const amount = (key: 'from' | 'to', typed: string) => { const { [key]: _, ...rest } = picks, n = readNumber(typed); setLeft({ picks: typed.trim() && Number.isFinite(n) && n >= 0 ? { ...rest, [key]: Math.round(n * 10 ** minorDigits(house.currency)) } : rest }) }
   const one = (key: 'group' | 'brand' | 'state' | 'table' | 'supplier' | 'batch', label: string, options: { value: string; label: string; meta?: ReactNode }[]) => (options.length ? <PickOne label={label} showLabel options={options} value={picks[key]?.[0] ?? ''} empty={t.every} onChange={(value) => set(key, value)} /> : null)
   return (
@@ -78,9 +85,11 @@ export function Filters({ open, onClose, all, shown, columns }: { open: boolean;
           {one('batch', t.batch, batches.map((each) => ({ value: each.value, label: each.label, meta: formatNumber(each.many) })))}
         </div></DrawerSection>
         <DrawerSection title={t.aboutPage}><div className="gd-miss-grid">
-          {NEEDS.map((each) => <button key={each} type="button" className="gd-pill gd-miss-pill" aria-pressed={!!picks.miss?.includes(each)} onClick={() => flipMiss(each)}>{t[each]}</button>)}
-          {!rights.hideCost ? <button type="button" className="gd-pill gd-miss-pill" aria-pressed={!!picks.noCost} onClick={() => flipFlag('noCost')}>{t.noCost}</button> : null}
-          {!rights.hideSuppliers ? <button type="button" className="gd-pill gd-miss-pill" aria-pressed={!!picks.unmatched} onClick={() => flipFlag('unmatched')}>{t.unmatched}</button> : null}
+          {NEEDS.map((each) => <button key={each} type="button" className="gd-pill gd-miss-pill" aria-pressed={!!picks.miss?.includes(each)} onClick={() => flipMiss(each)}>{t[each]} <span className="gd-n">{formatNumber(missCounts[each])}</span></button>)}
+          {hasKind ? <button type="button" className="gd-pill gd-miss-pill" aria-pressed={!!picks.noKind} onClick={() => flipFlag('noKind')}>{t.noKind} <span className="gd-n">{formatNumber(missCounts.noKind)}</span></button> : null}
+          {visibleGaps.map((gap) => <button key={gap} type="button" className="gd-pill gd-miss-pill" aria-pressed={!!picks.gaps?.includes(gap)} onClick={() => flipGap(gap)}>{t[GAP_LABEL_KEY[gap]]} <span className="gd-n">{formatNumber(missCounts[gap])}</span></button>)}
+          {!rights.hideCost ? <button type="button" className="gd-pill gd-miss-pill" aria-pressed={!!picks.noCost} onClick={() => flipFlag('noCost')}>{t.noCost} <span className="gd-n">{formatNumber(missCounts.noCost)}</span></button> : null}
+          {!rights.hideSuppliers ? <button type="button" className="gd-pill gd-miss-pill" aria-pressed={!!picks.unmatched} onClick={() => flipFlag('unmatched')}>{t.unmatched} <span className="gd-n">{formatNumber(missCounts.unmatched)}</span></button> : null}
         </div></DrawerSection>
         <footer>{picked(picks) ? <Button variant="outline" onClick={() => setLeft({ picks: {} })}>{t.clear}</Button> : null}<Button onClick={onClose}>{t.show} {count(shown, t.products)}</Button></footer>
       </div>

@@ -23,6 +23,7 @@ export const writes: WritesFor<typeof supply> = {
     if (me.agent && ((now.url && now.url !== was?.url) || (now.daily && !was?.daily) || now.drop !== was?.drop || !same(was?.held, now.held))) return 'open'
     if (was ? was.by !== now.by || was.seller !== now.seller : now.by !== me.id) return was ? 'fixed' : 'name'
     if (now.feedBy !== was?.feedBy && now.feedBy !== me.id) return 'server'
+    if (now.acceptFirstPrice !== was?.acceptFirstPrice) return 'server'
     const reviewer = canReview(here, me)
     for (const key of ['priceHoldPct', 'missingHoldPct'] as const) {
       const value = now[key]

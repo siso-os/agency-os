@@ -117,13 +117,14 @@ async function makeEnv({
     return (await (await told(res)).json()) as RpcReply
   }
 
+  let askDepth = 0
   const readRpc = async (who: string, _hushed: boolean, method: string, params: Record<string, unknown> = {}): Promise<RpcReply> => {
     const req = new Request('http://local/mcp', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) })
     const { request: plain, lost, told } = await models.agent(who, req, true)
     if (lost) return (await lost.json()) as RpcReply
-    const prev = box.me, prevApp = box.app; box.me = who; box.app = { id: 'ask', name: 'Ask', may: MAY.read, reads: true }
+    const prev = box.me; box.me = who; askDepth += 1; box.app = { id: 'ask', name: 'Ask', may: MAY.read, reads: true }
     let res: Response
-    try { res = await hands(plain, who, box) } finally { box.me = prev; box.app = prevApp }
+    try { res = await hands(plain, who, box) } finally { box.me = prev; askDepth -= 1; if (!askDepth) box.app = undefined }
     return (await (await told(res)).json()) as RpcReply
   }
 
@@ -142,7 +143,8 @@ async function makeEnv({
 describe('atwork round 2: money, pausing, concurrency, deeds, and SSRF', () => {
   it('refuses to start or spend in non-USD house without a USD rate, and works once rate is written', async () => {
     const fake = await startFake([
-      { body: oai('All clear.', [], { in: 100_000, out: 10_000 }) }, // $0.20 + $0.10 = $0.30 = 7,620 VND at 25,400
+      { body: oai('All clear.', [], { in: 100_000, out: 10_000 }) }, // askBusiness (no FX rate needed)
+      { body: oai('All clear.', [], { in: 100_000, out: 10_000 }) }, // job: $0.20 + $0.10 = $0.30 = 7,620 VND at 25,400
     ])
     const { box, atwork } = await makeEnv({ url: fake.url, housePart: { currency: 'VND' } })
     expect(microsToHouseMinor(box, 1_000_000, NOW)).toBeNull()
@@ -155,10 +157,10 @@ describe('atwork round 2: money, pausing, concurrency, deeds, and SSRF', () => {
     expect(asked.state).toBe('asks')
     expect(asked.ask?.to).toBe('#/settings/house')
 
-    // Ask in non-USD house with no USD rate also spends nothing and returns plain owner message
+    // Ask answers directly in USD without requiring a house USD rate (purchase cost/pay own FX rates)
     const askRes = await atwork.askBusiness('ann', 'How many tasks?')
-    expect(fake.seen).toHaveLength(0)
-    expect(askRes?.answer.toLowerCase()).toContain('usd')
+    expect(fake.seen).toHaveLength(1)
+    expect(askRes?.answer).toBe('All clear.')
 
     // Add USD rate: 1 USD = 25,400 VND, approve the job, and run
     box.put('rate', { id: 'r1', currency: 'USD', rate: '25400', per: 'theirs', from: '2026-12-23', by: 'ann', at: NOW } as never)
@@ -166,7 +168,7 @@ describe('atwork round 2: money, pausing, concurrency, deeds, and SSRF', () => {
     answer(box, box.one('job', job.id)!, true, 'Rate added, go on.')
     await atwork.look()
     await atwork.quiet()
-    expect(fake.seen).toHaveLength(1)
+    expect(fake.seen).toHaveLength(2)
     const done = box.one('job', job.id)!
     expect(done.state).toBe('done')
     expect(done.cost).toBe(7_620)

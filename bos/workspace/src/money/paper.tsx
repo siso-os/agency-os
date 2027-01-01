@@ -32,7 +32,7 @@ import { dayKey, dayWords } from '../fields/values.ts'
 import { answers, isOwner, mayAnswerFor, payOf } from '../base/line.ts'
 import { WaitsFor } from '../people/who.tsx'
 import { Held } from '../yes/parts.tsx'
-import { agreeBill, agreed } from './agree.ts'
+import { agreeBill, agreed, ownYes } from './agree.ts'
 import { onBill, potFor } from '../order-rules/pay.ts'
 import { knownTo } from './known.tsx'
 import { EveryModule } from '../modules.tsx'
@@ -68,7 +68,7 @@ export function Paper({ bill: kept }: { bill: Bill }) {
   const fill = (text: string) => text.replace('{n}', bill.number).replace('{sum}', minor(sum.all, bill.currency, undefined, true)).replace('{due}', dayWords(bill.due, true)), mail = `mailto:${encodeURIComponent(bill.email ?? '')}?subject=${encodeURIComponent(`${t.invoice} ${bill.number}, ${house.name}`)}&body=${encodeURIComponent(fill(t.mailWords))}`
   const input = (name: 'who' | 'address' | 'number' | 'note', label: string, rows = 0) => (rows ? <textarea key={`${name}${draft}`} rows={rows} readOnly={!draft} className="ws-ink" defaultValue={bill[name] ?? ''} placeholder={draft ? label : ''} aria-label={label} onBlur={(event) => { if (event.target.value !== (bill[name] ?? '')) set({ [name]: event.target.value }) }} /> : <input key={`${name}${bill[name] ?? ''}`} readOnly={!draft} className="ws-ink" defaultValue={bill[name] ?? ''} placeholder={draft ? label : ''} aria-label={label} onBlur={(event) => { if (event.target.value !== (bill[name] ?? '')) set({ [name]: event.target.value }) }} />)
   const day = (name: 'sent' | 'due', label: string) => <div><dt>{label}</dt><dd>{draft ? <DateBox required className="ws-ink" value={bill[name]} aria-label={label} onChange={(event) => { if (event.target.value) set({ [name]: event.target.value }) }} /> : dayWords(bill[name], true)}</dd></div>
-  const goesOut = () => { const paidNow = !!(pot && !pot.owes && pot.paid); if (paidNow) setJustPaid(true); set({ ...(out ? {} : { who: named(box, bill).who, address: named(box, bill).address }), ...(paidNow ? { state: 'paid', paid: dayKey(pot.entries.at(-1)!.at) } : { state: 'sent' }), ...(out || !oursOf(house) ? {} : { ours: oursOf(house) }) }) }
+  const goesOut = () => { const paidNow = !!(pot && !pot.owes && pot.paid); if (paidNow) setJustPaid(true); set({ ...(out ? {} : { who: named(box, bill).who, address: named(box, bill).address }), ...(paidNow ? { state: 'paid', paid: dayKey(pot.entries.at(-1)!.at) } : { state: 'sent', ...(out ? ownYes(box) : {}) }), ...(out || !oursOf(house) ? {} : { ours: oursOf(house) }) }) }
   const act = draft ? { icon: out ? <Check aria-hidden="true" /> : <SendHorizontal aria-hidden="true" />, label: out ? t.owe : t.send, off: !ready, why: ready ? undefined : lacks ? firm.needAll : !out && !house.payto ? proof.oursLine : t.missing, run: goesOut }
     : bill.state !== 'sent' ? undefined
       : waits ? mine ? { icon: <Check aria-hidden="true" />, label: fill(t.agree), off: stuck, why: stuck ? proof.waits : undefined, run: () => { agreeBill(box, bill, t.agreeWords) } } : undefined

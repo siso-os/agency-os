@@ -1,0 +1,54 @@
+/* origin: siso build. Phone-first search-rank board (./search.tsx). Uses system tokens only. */
+@layer app {
+  .gs-search { display: grid; gap: 12px; max-inline-size: 980px; }
+  .gs-settings { border: 1px solid var(--sys-line); border-radius: var(--sys-radius-panel); padding: 10px 12px; background: var(--sys-surface); }
+  .gs-settings summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; list-style: none; cursor: pointer; font-weight: var(--sys-weight-display); font-size: var(--sys-text-sm); }
+  .gs-settings summary::-webkit-details-marker { display: none; }
+  .gs-settings-title { display: inline-flex; align-items: center; gap: 8px; }
+  .gs-settings-meta { display: inline-flex; align-items: center; gap: 6px; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--sys-ink-muted); font-weight: var(--sys-weight-body); }
+  .gs-settings[open] .gs-settings-meta svg { transform: rotate(180deg); }
+  .gs-settings-body { display: grid; gap: 12px; margin-block-start: 12px; padding-block-start: 12px; border-block-start: 1px solid var(--sys-line); }
+  .gs-switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: var(--sys-text-md); }
+  .gs-chips { min-inline-size: 0; overflow-x: auto; scrollbar-width: none; }
+  .gs-chips::-webkit-scrollbar { display: none; }
+  .gs-chips > * { flex-wrap: nowrap; }
+  .gs-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+  .gs-card { display: grid; gap: 10px; inline-size: 100%; padding: 12px 14px; border: 1px solid var(--sys-line); border-radius: var(--sys-radius-panel); background: var(--sys-surface); color: inherit; text-align: start; cursor: pointer; transition: border-color 150ms ease; }
+  .gs-card:hover { border-color: var(--sys-action); }
+  .gs-card-top { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: start; gap: 10px; }
+  .gs-card-top > :first-child { inline-size: 40px; block-size: 40px; }
+  .gs-name { display: grid; min-inline-size: 0; gap: 2px; }
+  .gs-name b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: var(--sys-text-md); font-weight: var(--sys-weight-display); line-height: 1.3; }
+  .gs-name small, .gs-meta { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+  .gs-rank { flex: none; white-space: nowrap; font-size: var(--sys-text-xs); font-weight: var(--sys-weight-display); font-variant-numeric: tabular-nums; padding: 4px 8px; border-radius: var(--sys-radius-control); background: var(--sys-surface-sunken); color: var(--sys-ink-muted); }
+  .gs-rank[data-state='ranked'] { color: var(--sys-ok-ink); background: color-mix(in srgb, var(--sys-ok-ink) 10%, transparent); }
+  .gs-rank[data-state='miss'] { color: var(--sys-ink); }
+  .gs-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 0.7fr) minmax(0, 1.1fr); gap: 8px 12px; margin: 0; font-variant-numeric: tabular-nums; }
+  .gs-nums div { display: grid; gap: 2px; }
+  .gs-nums dt { font-size: var(--sys-text-xs); color: var(--sys-ink-muted); margin: 0; }
+  .gs-nums dd { font-size: var(--sys-text-sm); font-weight: var(--sys-weight-display); margin: 0; }
+  .gs-nums-ours { padding-inline-start: 12px; border-inline-start: 1px solid var(--sys-line); }
+  .gs-empty-line { font-size: var(--sys-text-sm); color: var(--sys-ink-muted); font-variant-numeric: tabular-nums; }
+  .gs-empty-line b { color: var(--sys-ink); }
+  .gs-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; font-size: var(--sys-text-sm); }
+  .gs-side[data-side='above'] { color: var(--sys-warn-ink); font-weight: var(--sys-weight-display); }
+  .gs-side[data-side='below'] { color: var(--sys-ok-ink); font-weight: var(--sys-weight-display); }
+  .gs-side[data-side='inside'], .gs-side[data-side='chua_tim'], .gs-side[data-side='khong_ma'], .gs-side[data-side='khong_dem'] { color: var(--sys-ink-muted); }
+  .gs-meta[data-warn='yes'] { color: var(--sys-warn-ink); }
+  .gs-sheet { display: grid; gap: 12px; }
+  .gs-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .gs-sheet-toggle { padding-block: 8px; border-block: 1px solid var(--sys-line); font-size: var(--sys-text-sm); }
+  .gs-cost-bar { font-variant-numeric: tabular-nums; }
+  .gs-cost-bar b { color: var(--sys-ink); }
+  .gs-hits { display: grid; margin: 0; padding: 0; list-style: none; }
+  .gs-hits li { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding-block: 10px; border-block-end: 1px solid var(--sys-line); font-variant-numeric: tabular-nums; }
+  .gs-hits li[data-counted='no'] { color: var(--sys-ink-muted); }
+  .gs-hits li[data-own='yes'] { color: var(--sys-ok-ink); padding-inline: 8px; margin-inline: -8px; border-radius: var(--sys-radius-control); background: color-mix(in srgb, var(--sys-ok-ink) 8%, transparent); }
+  .gs-hits small { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+  .gs-hits a { color: inherit; text-underline-offset: 3px; }
+  @container (max-width: 520px) {
+    .gs-nums { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .gs-nums-ours { grid-row: 2; grid-column: 1 / 3; padding-inline-start: 0; border-inline-start: 0; }
+    .gs-nums-shops { grid-row: 2; grid-column: 3; }
+  }
+}

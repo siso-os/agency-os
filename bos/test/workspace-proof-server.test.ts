@@ -118,7 +118,7 @@ describe('asked twice at the same moment', () => {
     const os = await open(), call = await agentOf(os), given = { way: 'we_were_sent', who: 'Paint shop', state: 'sent', lines: [{ words: 'Paint', price: 80 }] }, count = () => os.box.all('bill').filter((one) => one.who === 'Paint shop').length
     const said = await both(() => call('bill', { ...given, once: 'paint-1' })); expect(said.map((one) => one.wrong), said.map((one) => one.text).join('\n')).toEqual([false, false]); expect(count()).toBe(1)
     const other = await call('bill', { ...given, lines: [{ words: 'Paint', price: 90 }], once: 'paint-1' }); expect(other.wrong).toBe(true); expect(count()).toBe(1)
-    const nameless = await call('bill', given); expect(nameless.wrong).toBe(true); expect(nameless.text).toContain('Paint shop'); expect(count()).toBe(1)
+    const nameless = await call('bill', given); expect(nameless.wrong).toBe(true); expect(nameless.text).toMatch(/\[NAME_\w{4}\]/); expect(nameless.text).not.toContain('Paint shop'); expect(count()).toBe(1)
     expect((await call('bill', { ...given, once: 'paint-2' })).wrong).toBe(false); expect(count()).toBe(2)
   })
   it('a line of the bank: the file brought in twice and the line booked in two windows is one payment', async () => {

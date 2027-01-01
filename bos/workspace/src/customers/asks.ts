@@ -13,7 +13,7 @@ import { answer as answerOffset, mayAnswer, movedOn, offsetSays } from '../trade
 import { groupsIn } from '../trade/terms.ts'
 import { howWords } from '../outside/how.ts'
 import { unheardAll } from './how.ts'
-import { hers, triSidesOf } from './tri-offset.ts'
+import { hers, mayBook, triSidesOf } from './tri-offset.ts'
 import { sayThree } from './tri-offset-ask.ts'
 import { threeWords } from './tri-offset-say.ts'
 import { whyNot } from '../base/ask-door.ts'
@@ -73,8 +73,8 @@ export function customersAsks(box: Box, lang: Lang): Ask[] {
         refuse: (why) => { answerOffset(box, one.id, false, why) },
       }
     }),
-    // One's debt to us against ours to another: only another owner than whoever asked says yes, and the server writes both sides.
-    ...(owner ? box.all('triOffset').filter((one) => one.state === 'asks' && !hers(box, one, me!)) : []).map((one): Ask => {
+    // One's debt to us against ours to another: only an owner or a deputy other than whoever asked says yes, and the server writes both sides.
+    ...box.all('triOffset').filter((one) => one.state === 'asks' && !!me && !hers(box, one, me) && mayBook(box, one, me)).map((one): Ask => {
       const now = triSidesOf(box, one.customerRow, one.supplierRow, one.currency), moved = one.cents > Math.min(now.customerOwes, now.supplierOwed), to_ = (cents: number) => `${v(cents, one.currency)} → ${v(cents - one.cents, one.currency)}`
       const say = async (approved: boolean, why?: string) => { const said = await sayThree(box, { action: 'decide', id: one.id, approved, ...(why ? { why } : {}) }); if (!said.ok) throw new Error(whyNot(said, threeWords(lang))) }
       return {

@@ -25,6 +25,8 @@ import { Fact, Write, canType } from './box.tsx'
 import { DealNote, DealSheet, Deals } from '../goods-prices/deal.tsx'
 import { useDealT } from '../goods-prices/deal-words.ts'
 import { late } from '../base/late.ts'
+import { isFar } from '../base/far.ts'
+import { WhenRead } from '../base/far-text.tsx'
 import { Make } from '../base/make.tsx'
 import { AfterGoods, OnShelf } from '../after/on-goods.tsx'
 import { Goes } from './goes.tsx'
@@ -59,6 +61,7 @@ const OnThing = late(() => import('../making/on-thing.tsx').then((all) => ({ def
 export default function ThingPage({ id: said, need, back }: { id: string; need?: string; back?: { at: string[]; label: string } }) {
   const canChange=useMayChange()
   const t = useT(), h = useThingT(), box = useBox(), me=useMe(), id = homeOf(box, said), all = useThings(), one = all.find((each) => each.id === id), way = back ?? { at: ['goods'], label: h.allOnes }
+  box.text(id)
   if (!one) return <NotHere title={h.gone} back={way.at} backLabel={h.back2} />
   return (
     <div className="ws-sheet gd-page gt-page">
@@ -82,7 +85,7 @@ function Way({ back, more }: { back: { at: string[]; label: string }; more: (Mor
 }
 function Whole({ one, all, need }: { one: Thing; all: Thing[]; need?: Need }) {
   const box = useBox(), h = useThingT(), house = useHouse(), may = useMayChange(), stock = useStock(), lying = stock.byId.get(one.id), sell = one.table.sell!, at = (id: string | undefined) => one.table.fields.find((each) => each.id === id), edit = (field: Field | undefined) => !!field && may(one.table, one.row, field.id)
-  const has = (field: Field) => field.type === 'check' ? !!one.row.values[field.id] : !!say(box, one.table, one.row, field), cost = costOf(one.table), from = at(one.table.stock?.from), listed = (some: (Field | undefined)[]) => some.flatMap((field) => (field ? [field] : []))
+  const has = (field: Field) => field.type === 'check' ? !!one.row.values[field.id] : !!say(box, one.table, one.row, field), cost = costOf(one.table), from = at(one.table.stock?.from), listed = (some: (Field | undefined)[]) => some.flatMap((field) => (field && !isFar(one.row, field.id) ? [field] : []))
   const hasFact = (id: string) => !!at(id) && has(at(id)!)
   const resolved = resolveFacts(one.table,one.row), assigned = new Set(resolved?.map(f => f.field.id))
   const facts = listed([at(sell.code), at(sell.brand), at(sell.group), ...(sell.facts ?? []).filter(id => !resolved || (hasFact(id) && !assigned.has(id))).map(at), at(sell.tax)]), own = new Set([one.table.fields[0]!.id, sell.price, sell.picture, sell.words, sell.online, sell.was, one.table.stock?.field, from?.id, cost?.id, ...facts.map((each) => each.id), ...assigned, ...(sell.facts ?? []), ...(sell.channels ?? []).flatMap((each) => [each.field, each.on])])
@@ -182,6 +185,8 @@ function Does({ one }: { one: Thing }) {
 }
 function Words({ one, field, may, start }: { one: Thing; field: Field; may: boolean; start: boolean }) {
   const h = useThingT(), house = useHouse(), [open, setOpen] = useState(start && may)
+  // No line: what is there is not said to be missing, and nothing is written over it.
+  if (isFar(one.row, field.id)) return <Piece title={h.words}><WhenRead id={one.id}>{() => null}</WhenRead></Piece>
   return (
     <Piece title={h.words} aside={may && one.words && !open ? <button type="button" onClick={() => setOpen(true)}>{h.edit}</button> : undefined}>
       {open ? <Write table={one.table} row={one.row} field={field} currency={house.currency} onDone={() => setOpen(false)} /> : one.words ? <p className="gt-words">{one.words}</p> : <p className="gt-words" data-none="">{h.noWordsYet}{may ? <Button variant="outline" size="sm" onClick={() => setOpen(true)}>{h.write}</Button> : null}</p>}

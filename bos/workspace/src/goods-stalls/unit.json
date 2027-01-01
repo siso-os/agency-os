@@ -2,7 +2,7 @@
   "id": "goods-stalls",
   "name": "Goods stalls",
   "what": "Marketplace listings, stalls, and rival prices",
-  "door": ["others.ts", "others.tsx", "places.tsx", "stalls.ts", "stalls.tsx"],
+  "door": ["door.tsx", "others.ts", "others.tsx", "places.tsx", "stalls.ts", "stalls.tsx"],
   "needs": ["base", "calls", "doors", "goods", "goods-prices", "money", "parts/desk", "parts/forms", "parts/hooks", "parts/money", "prices", "shop-desk", "store", "supply", "ui/button", "ui/field", "ui/format", "ui/input", "ui/state-notice", "ui/switch", "ui/toast", "ui/toolbar"],
   "versions": [
     {"n":1,"on":"2026-12-25","what":"Marketplace listings, stalls, and rival prices; updated imports after module cuts; Rows and corners follow the look a business picked: close, normal or open; sharp, soft or round","seal":"2f8c9780344d42cd"},

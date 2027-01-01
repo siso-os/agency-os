@@ -31,7 +31,7 @@ const bare = (page: string) => page.split('?')[0]!.slice(0, 120)
 function call(box: Box, one: Incident, to: string[]) {
   const name = called(box.one('person', one.who))
   tell(box, to, one, one.drill ? say(box, `Drill, nothing has happened: ${name} tries the button.`, `Diễn tập, không có gì xảy ra: ${name} thử nút gọi.`) : say(box, `${name} needs help now.`, `${name} cần giúp ngay.`), one.drill ? undefined : 'now')
-  for (const id of to) sayIn(box, directRoom(box, id), one.drill ? say(box, 'Drill: I am trying the help button. Nothing has happened. Please press “I am coming” all the same.', 'Diễn tập: mình đang thử nút gọi giúp. Không có gì xảy ra. Bạn vẫn bấm “Tôi tới đây” nhé.') : say(box, 'I need help now. It is open under Safety.', 'Mình cần giúp ngay. Xem trong mục An toàn.'))
+  for (const id of to) sayIn(box, directRoom(box, id), one.drill ? say(box, 'Drill: I am trying the help button. Nothing has happened. Please press “I am coming” all the same.', 'Diễn tập: mình đang thử nút gọi giúp. Không có gì xảy ra. Bạn vẫn bấm “Tôi tới đây” nhé.') : say(box, 'I need help now. It is open under Safety.', 'Mình cần giúp ngay. Xem trong mục Báo sự cố.'))
 }
 /** One press. Again while it is open: the same case, one more line in it; and once nobody has seen it for long, the others hear too. */
 export function press(box: Box, { drill = false, page = '' }: { drill?: boolean; page?: string } = {}): Incident {

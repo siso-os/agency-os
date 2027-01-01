@@ -35,7 +35,7 @@ export const rotaOf = (a: Agency): Held => {
   const clocked = new Set((held.shift ?? []).map((one) => `${one.who} ${dayKey(one.start)}`))
   const hash = (text: string, seed: number) => [...text].reduce((sum, each) => (sum * 31 + each.charCodeAt(0)) % 997, seed)
   const BREAKS = [25, 30, 35, 40, 45] as const
-  const shift = duty.filter((one) => one.start + 4 * MINUTE < now && one.start > at(first - 7, 0) && !clocked.has(`${one.who} ${dayKey(one.start)}`)).map((one): Shift => {
+  const shift = duty.filter((one) => (one.id === 'ag-duty-iris-now' || one.start + 4 * MINUTE < now) && one.start > at(first - 7, 0) && !clocked.has(`${one.who} ${dayKey(one.start)}`)).map((one): Shift => {
     const startOff = (hash(one.id, 7) % 19) - 10, endOff = (hash(one.id, 53) % 27) - 8, rest = BREAKS[hash(one.id, 19) % BREAKS.length]!
     const end = one.end + endOff * MINUTE
     return { id: `ag-clock-${one.id}`, who: one.who!, start: Math.min(now - MINUTE, one.start + startOff * MINUTE), ...(end < now ? { end, rest } : {}) }

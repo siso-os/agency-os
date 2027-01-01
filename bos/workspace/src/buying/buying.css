@@ -115,7 +115,7 @@
     td[data-phone="end"] > .ws-buy-owes { display: inline-grid; }
     .ws-buy-tick { width: 44px; height: 44px; }
     a.ws-buy-ask { display: inline-flex; min-height: 44px; align-items: center; }
-    .ws-buy-picked { position: sticky; inset: auto 0 -40px; margin-inline: calc(var(--pad) * -1); padding-bottom: 10px; flex-wrap: wrap; gap: 0 8px; box-shadow: none; }
+    .ws-buy-picked { position: sticky; inset: auto 0 0; margin-inline: calc(var(--pad) * -1); padding-bottom: 10px; flex-wrap: wrap; gap: 0 8px; box-shadow: none; }
     .ws-buy-picked > .ds-pickbar-all { margin-left: auto; padding: 0; }
     .ws-buy-picked > .ds-pickbar-go { display: grid; flex: 1 0 100%; grid-template-columns: minmax(0, 1fr) auto; }
     .ws-buy-picked > .ds-pickbar-go > [role="alert"] { min-height: 0; grid-column: 1 / -1; }

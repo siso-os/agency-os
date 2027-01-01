@@ -37,18 +37,32 @@ export function allowance(here: World, by: string) {
   return { delegated, limit: Math.max(delegated, rules.band), owner: isOwner(person) }
 }
 const exceeds = (amount: number, full: number, cap: number) => BigInt(amount) * 10000n > BigInt(full) * BigInt(cap)
-const counted = (here: World) => here.one('house', 'house')?.till?.agreedPrices === 'countTowardCap'
+export type AgreedMode = 'countTowardCap' | 'downToCost'
+/** Per-role agreed-price mode: if any role of the caller grants `downToCost` (e.g. wholesale or deputy), it applies; else `countTowardCap`; else the house default. */
+export function agreedModeOf(here: World, by: string | undefined): AgreedMode | undefined {
+  const till = here.one('house', 'house')?.till, map = till?.agreedByRole
+  if (map && by) {
+    const roles = here.one('person', by)?.roles ?? []
+    if (roles.some(id => map[id] === 'downToCost')) return 'downToCost'
+    if (roles.some(id => map[id] === 'countTowardCap')) return 'countTowardCap'
+  }
+  return till?.agreedPrices
+}
+const counted = (here: PricingBook, by?: string) => agreedModeOf(here, by) === 'countTowardCap'
+const allowsUnknownCost = (here: World) => here.one('house', 'house')?.sellingPolicy?.allowUnknownCost === true
+export const UNKNOWN_COST_NOTE = 'bán khi chưa có giá vốn'
 function listed(here: World, order: Sale, line: Order['lines'][number]) {
   if (!line.stock) return
   const id = homeOf(here, line.stock), piece = here.one('piece', line.pieces?.[0])
   return (piece?.row === id ? piece.own?.cents : undefined) ?? priceFor(here, order.row, id)
 }
-export function manual(here: World, sale: Sale) {
+export function manual(here: PricingBook, sale: Sale, by?: string) {
   const programme = (!!sale.promo && !!sale.off && 'cents' in sale.off && sale.off.cents === sale.promo.cents) || isGift(here, sale)
   const bill = sumOf(programme ? { ...sale, off: undefined } : sale)
   // Use the same precision and rounding as a sale. Only add reductions:
   // an above-list line must not erase a reduction on a different one.
-  const full = counted(here) ? sumOf({ lines: sale.lines.map(line => ({ ...line, price: Math.max(line.price, listed(here, sale, line) ?? line.price) })) }).full : bill.full
+  // Buy-for-sale orders (`withPurchaseCosts`) sell at the agreed customer price vs supplier cost, not the list cap.
+  const full = counted(here, by) && !here[purchaseCosts] ? sumOf({ lines: sale.lines.map(line => ({ ...line, price: Math.max(line.price, listed(here, sale, line) ?? line.price) })) }).full : bill.full
   return { cents: bill.off + (full - bill.full), full, lines: bill.lines }
 }
 const messages = {
@@ -65,7 +79,7 @@ const messages = {
   settings: ['Only the owner can set limits from 0 to 100%.', 'Chỉ chủ mới được đặt giới hạn từ 0 đến 100%.'],
 }
 export type PriceStop = keyof typeof messages
-export const priceMessage = (here: World, why: PriceStop) => messages[counted(here) && (why === 'limit' || why === 'loss' || why === 'unknown' || why === 'floor') ? 'refused' : why][here.one('house', 'house')?.lang === 'vi' ? 1 : 0]!
+export const priceMessage = (here: World, why: PriceStop, by?: string) => messages[counted(here, by) && (why === 'limit' || why === 'loss' || why === 'unknown' || why === 'floor') ? 'refused' : why][here.one('house', 'house')?.lang === 'vi' ? 1 : 0]!
 
 export interface RefusedSale { by: string; order: string; currency: string; lines: { item: string; price: number; count: number; net: number }[] }
 export type PriceAudit = (sale: RefusedSale) => void
@@ -74,12 +88,15 @@ export type PriceAudit = (sale: RefusedSale) => void
 // before the rejected transaction is discarded. Never include the floor.
 export function priceStop(here: World, order: Order, by: string, audit?: PriceAudit | 'preview'): PriceStop | undefined {
   const why = checkPrice(here, order, by)
-  if (why && audit !== 'preview' && here.one('house','house')?.till?.agreedPrices === 'downToCost') {
-    if (!audit) throw new Error('Price audit is required when refusing an agreed price.')
-    const sum = sumOf(order)
-    audit({ by, order: order.id, currency: order.currency, lines: order.lines.map((line, i) => ({
-      item: line.stock ?? line.id, price: line.price, count: line.count, net: sum.lines[i]!.net,
-    })) })
+  const mode = agreedModeOf(here, by)
+  if (why && audit !== 'preview' && (mode === 'downToCost' || mode === 'countTowardCap')) {
+    if (!audit && mode === 'downToCost') throw new Error('Price audit is required when refusing an agreed price.')
+    if (audit) {
+      const sum = sumOf(order)
+      audit({ by, order: order.id, currency: order.currency, lines: order.lines.map((line, i) => ({
+        item: line.stock ?? line.id, price: line.price, count: line.count, net: sum.lines[i]!.net,
+      })) })
+    }
   }
   return why
 }
@@ -169,8 +186,8 @@ export function figuresOf(here: World, order: Order): { price: number; net: numb
 }
 const saidWhy = (order: Pick<Order, 'discountReason'>) => { const why = order.discountReason?.trim() ?? ''; return why.length >= 3 && why.length <= 500 }
 /** Whom an owner lets give something away may go under the margin with a reason. Under the cost, or a lowest price that is fixed, goes only an owner, with a reason too. */
-function lowStop(low: Under, order: Order, owner: boolean, delegated: number): PriceStop | undefined {
-  if (low.why === 'costless') return 'costless'
+function lowStop(low: Under, order: Order, owner: boolean, delegated: number, unknownOk: boolean): PriceStop | undefined {
+  if (low.why === 'costless') return unknownOk ? undefined : 'costless'
   if (!owner && (low.why === 'loss' || low.hard || !delegated)) return low.why
   return saidWhy(order) ? undefined : 'waive'
 }
@@ -178,13 +195,13 @@ function checkPrice(here: PricingBook, order: Order, by: string): PriceStop | un
   // An owner said yes to these very prices: the order is judged as if that owner sold it, with the reason it was asked for.
   const low = lowYes(here, order)
   if (low) { by = low.by; if (!saidWhy(order)) order = { ...order, discountReason: low.why } }
-  const { owner, limit, delegated } = allowance(here, by), bill = manual(here, order), sum = sumOf(order), costs = costsOf(here, order), unders = undersOf(here, order, sum, costs)
-  if (!owner && !here[purchaseCosts] && counted(here) && exceeds(bill.cents, bill.full, limit)) return 'limit'
-  if (!owner && bill.lines.some(l => l.cut || l.share) && !order.discountReason?.trim()) return 'reason'
+  const { owner, limit, delegated } = allowance(here, by), unknownOk = allowsUnknownCost(here), mode = agreedModeOf(here, by), freeAgree = mode === 'downToCost', countCap = mode === 'countTowardCap', bill = manual(here, order, by), sum = sumOf(order), costs = costsOf(here, order), unders = undersOf(here, order, sum, costs)
+  if (!owner && !here[purchaseCosts] && countCap && exceeds(bill.cents, bill.full, limit)) return 'limit'
+  if (!owner && !freeAgree && bill.lines.some(l => l.cut || l.share) && !order.discountReason?.trim()) return 'reason'
   const used = new Map<string, number>()
   for (const [i, line] of order.lines.entries()) {
     const amount = bill.lines[i]!, reduction = amount.cut + amount.share
-    const purchase = here[purchaseCosts]?.get(line.id), low = unders.find(one => one.at === i), lowly = low && lowStop(low, order, owner, delegated)
+    const purchase = here[purchaseCosts]?.get(line.id), low = unders.find(one => one.at === i), lowly = low && lowStop(low, order, owner, delegated, unknownOk)
     if (!line.stock) {
       if (purchase !== undefined) {
         if (lowly) return lowly
@@ -192,7 +209,7 @@ function checkPrice(here: PricingBook, order: Order, by: string): PriceStop | un
       }
       // Something without a code is sold over the counter, unless this shop has set who may give what away.
       if (!owner && order.drawer && here.one('house', 'house')?.till?.selling) return 'price'
-      if (!owner && reduction) return 'unknown'
+      if (!owner && reduction && !unknownOk) return 'unknown'
       continue // a service may be quoted without a stock code
     }
     const id = homeOf(here, line.stock), row = here.one('row', id), table = here.one('table', row?.table)
@@ -205,9 +222,9 @@ function checkPrice(here: PricingBook, order: Order, by: string): PriceStop | un
     if (order.drawer && here.one('house', 'house')?.till?.selling?.sellZero === false && stockOf(table) && tooFew([freeOf(here, id, [order.id], true)!], new Map([[id, total]]))) return 'stock'
     if (lowly) return lowly
     if (owner || purchase !== undefined) continue
-    if (costs[i]?.total === undefined && (reduction || (list !== undefined && line.price < list))) return 'unknown'
+    if (costs[i]?.total === undefined && !unknownOk && (reduction || (list !== undefined && line.price < list))) return 'unknown'
   }
-  if (!owner && (here[purchaseCosts] || !counted(here)) && exceeds(bill.cents, bill.full, limit)) return 'limit'
+  if (!owner && !freeAgree && (here[purchaseCosts] || !countCap) && exceeds(bill.cents, bill.full, limit)) return 'limit'
 }
 
 // ---- how many may be sold
@@ -292,15 +309,27 @@ export function signDiscount(here: World, by: string, was: Order | null, order: 
   if ((order.state === 'confirmed' && (!was || was.state === 'draft')) || revising(was, order)) {
     const { owner, delegated, limit } = allowance(here, by)
     let cents = 0, full = 0
-    try { ({ cents, full } = manual(here, order)) } catch { return order }
+    try { ({ cents, full } = manual(here, order, by)) } catch { return order }
     if (!owner && cents && exceeds(cents, full, delegated) && !exceeds(cents, full, limit)) {
       log = { by, at: Date.now(), cents, basisPoints: Math.round(cents * 10000 / full), reason: order.discountReason?.trim() ?? '' }
     }
   }
   const waived = waivedIn(here, by, was, order)
-  if (same(log, order.discountLog) && same(waived, order.marginLog)) return order
-  const { discountLog: _, marginLog: _m, ...rest } = order
-  return { ...rest, ...(log ? { discountLog: log } : {}), ...(waived ? { marginLog: waived } : {}) }
+  const unknown = unknownCostIn(here, by, was, order)
+  if (same(log, order.discountLog) && same(waived, order.marginLog) && same(unknown, order.unknownCostLog)) return order
+  const { discountLog: _, marginLog: _m, unknownCostLog: _u, ...rest } = order
+  return { ...rest, ...(log ? { discountLog: log } : {}), ...(waived ? { marginLog: waived } : {}), ...(unknown ? { unknownCostLog: unknown } : {}) }
+}
+/** Append-only owner-visible mark when a sale goes through with any stocked line lacking a known cost. */
+function unknownCostIn(here: World, by: string, was: Order | null, order: Order): Order['unknownCostLog'] {
+  const had = was?.unknownCostLog
+  if (!allowsUnknownCost(here)) return had
+  if (!((order.state === 'confirmed' && (!was || was.state === 'draft')) || revising(was, order))) return had
+  let costs: (Known | undefined)[]
+  try { costs = costsOf(here, order) } catch { return had }
+  const lines = order.lines.flatMap((line, i) => line.stock && line.count > 0 && costs[i]?.total === undefined ? [{ line: line.id, words: line.words, price: line.price }] : [])
+  if (!lines.length) return had
+  return [...(had ?? []), { by, at: Date.now(), note: UNKNOWN_COST_NOTE, lines }]
 }
 /** Who let this sale go under its lowest price, why, what that was and what it went for: one entry each time, and none is ever taken out. */
 function waivedIn(here: World, by: string, was: Order | null, order: Order): Order['marginLog'] {
@@ -325,8 +354,10 @@ export function sellingStop(here: World, of: Change['of'], before: Change['was']
     if (over !== (before as House | null)?.till?.backOver && (!isOwner(here.one('person', by)) || (over !== undefined && (!Number.isSafeInteger(over) || over < 0)))) return priceMessage(here, 'settings')
     const agreed = (after as House | null)?.till?.agreedPrices
     if (agreed !== (before as House | null)?.till?.agreedPrices && (!isOwner(here.one('person', by)) || !agreed || !['countTowardCap','downToCost'].includes(agreed))) return priceMessage(here, 'settings')
+    const wasByRole = (before as House | null)?.till?.agreedByRole, nextByRole = (after as House | null)?.till?.agreedByRole
+    if (!same(wasByRole, nextByRole) && (!isOwner(here.one('person', by)) || (nextByRole && (typeof nextByRole !== 'object' || Array.isArray(nextByRole) || !Object.values(nextByRole).every(v => v === 'countTowardCap' || v === 'downToCost'))))) return priceMessage(here, 'settings')
     const wasPol = (before as House | null)?.sellingPolicy, nextPol = (after as House | null)?.sellingPolicy
-    if (!same(wasPol, nextPol) && !isOwner(here.one('person', by))) return priceMessage(here, 'settings')
+    if (!same(wasPol, nextPol) && (!isOwner(here.one('person', by)) || (nextPol?.alone !== undefined && !(Array.isArray(nextPol.alone) && nextPol.alone.every((one) => typeof one === 'string'))))) return priceMessage(here, 'settings')
   }
   if (of !== 'order' || !after) return
   const was = before as Order | null, now = after as Order
@@ -335,5 +366,5 @@ export function sellingStop(here: World, of: Change['of'], before: Change['was']
   // Sent prices and their approver are checked against the frozen version by quoteStop.
   if (!edited && now.quote?.versions?.length) return
   const why = priceStop(here, now, by, audit)
-  if (why) return priceMessage(here, why)
+  if (why) return priceMessage(here, why, by)
 }

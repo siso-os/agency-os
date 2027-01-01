@@ -1,7 +1,7 @@
 // origin: siso build. What was said, drawn: words, pictures, a voice note as bars, a place as a small map, a card, a file with its type.
 // The talk and the drawn phone use the same drawings, each from its own side.
 import { useState, type ReactNode, type MouseEvent } from 'react'
-import { Check, CheckCheck, CircleAlert, Clock, Contact, FileText, Globe, Heart, Image, Mail, MapPin, MessageCircle, PartyPopper, Pause, Play, Smartphone, ThumbsDown, ThumbsUp } from 'lucide-react'
+import { Camera, Check, CheckCheck, CircleAlert, Clock, Contact, FileText, Globe, Heart, Image, Mail, MapPin, MessageCircle, MessageSquare, PartyPopper, Pause, Play, Smartphone, ThumbsDown, ThumbsUp } from 'lucide-react'
 import { useBox, useHouse, useOne } from '../base/box.ts'
 import { FirmLogo } from '../base/firm.tsx'
 import type { Kept, Turn, Wire } from '../base/model.ts'
@@ -16,7 +16,7 @@ const useT = words(
   { sending: 'On its way', sent: 'Sent', delivered: 'Arrived', read: 'Read', failed: 'Did not go out', play: 'Play', pause: 'Pause', voice: 'Voice note', jump: 'Where in the voice note', map: 'Open the map', coming: 'Still coming', quoted: 'Quoted message', showPics: 'Show outside pictures', mail: 'Their email', auto: 'Auto-reply', unsure: 'This may not really be from them' },
   { sending: 'Đang gửi', sent: 'Đã gửi', delivered: 'Đã đến', read: 'Đã xem', failed: 'Không gửi được', play: 'Nghe', pause: 'Dừng', voice: 'Tin nhắn thoại', jump: 'Vị trí trong tin nhắn thoại', map: 'Mở bản đồ', coming: 'Đang tải', quoted: 'Phần trích dẫn', showPics: 'Hiện ảnh bên ngoài', mail: 'Thư của họ', auto: 'Thư tự động', unsure: 'Có thể không phải do họ gửi' },
 )
-const WIRES = { whatsapp: MessageCircle, email: Mail, web: Globe, pretend: Smartphone }
+const WIRES: Record<Wire, typeof MessageCircle> = { whatsapp: MessageCircle, messenger: MessageSquare, instagram: Camera, email: Mail, web: Globe, pretend: Smartphone }
 /** The small mark of the wire, on the corner of a face or beside a word. */
 export function WireMark({ wire }: { wire: Wire }) { const Icon = WIRES[wire]; if (wire === 'whatsapp') return <i className="ws-wire" data-wire={wire} aria-hidden="true"><FirmLogo name="WhatsApp" size={18} else={<Icon />} /></i>; return <i className="ws-wire" data-wire={wire} aria-hidden="true"><Icon /></i> }
 

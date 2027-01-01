@@ -1,6 +1,7 @@
 // End-to-end proof for server/at-work.ts: a scripted fake model server speaking both Anthropic Messages and OpenAI
 // Chat Completions drives real jobs through the exact MCP + masks door: reads, writes, approvals, stop, restart,
 // purse limits, wrong key, working hours, hidden names, and fenced customer messages.
+import { createHash } from 'node:crypto'
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import { mkdtempSync, rmSync } from 'node:fs'
 import type { AddressInfo } from 'node:net'
@@ -185,6 +186,20 @@ describe.each(['anthropic', 'openai'] as Protocol[])('at-work full lifecycle (%s
 })
 
 describe('at-work safety, controls, and recovery', () => {
+  it('a key in what the model wants to write never gets to the tool', async () => {
+    // Made up as the test runs: it has the shape of a key and opens nothing.
+    const made = `sk-ant-api03-${createHash('sha256').update('made up').digest('hex')}`
+    const fake = await startFake([
+      { body: replyOf('openai', '', [{ id: 'c1', name: 'put_rows', input: { table: 'Tasks', rows: [{ values: { Task: `Send ${made}`, State: 'To do' } }] } }]) },
+      { body: replyOf('openai', 'Done.') },
+    ])
+    const { box, atwork } = await makeHarness({ protocol: 'openai', url: fake.url })
+    giveJob(box, 'scout', 'Write a task.')
+    await atwork.look()
+    expect(box.all('row').filter((row) => row.table === 'tasks').map((row) => row.id)).toEqual(['t1'])
+    expect(JSON.stringify([box.all('row'), box.all('deed'), box.all('job')])).not.toContain(made)
+  })
+
   it('stops before the next step when Stop is pressed', async () => {
     let jobRef: Job | undefined
     let boxRef: Box | undefined

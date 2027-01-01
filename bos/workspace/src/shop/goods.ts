@@ -128,6 +128,17 @@ function standing(here: World, table: Table, row: Row, ahead: boolean, offers: R
   const them = free < 1 ? fromThem(here, here.one('house', 'house'), row, offers, takenMap) : undefined; if (them) return { free, ...(word && word.is !== 'out' ? { word } : {}), theirs: them, state: 'order' }
   return { free, ...(word ? { word } : {}), ...(free < 1 && level >= 1 ? { kept: true as const } : {}), state: free >= 1 ? 'in' : ahead && coming > 0 ? 'order' : 'out' }
 }
+/** What a buyer has bought in another shop of ours already, in a house that sells ahead of its goods: it is ordered here as well, as many as they bought.
+ *  A no would reach nobody there. What is `never` sold without goods stays shut, and so does a piece that is sold only as itself. */
+export function boughtElsewhere(here: World, goods: Goods, bought: ReadonlyMap<string, number>): Goods {
+  if (!here.one('house', 'house')?.sellingPolicy?.sellAhead) return goods
+  const asked = (one: Variant): Variant => {
+    const n = bought.get(one.id); if (n === undefined || one.piece || (canBuy(one) && n <= mostOf(one)) || here.one('row', one.id)?.theirs === 'never') return one
+    const { supply: _, ...rest } = one; return { ...rest, state: 'order', theirs: { n } }
+  }
+  const products = goods.products.map((one) => (one.variants.some((each) => bought.has(each.id)) ? { ...one, variants: one.variants.map(asked) } : one))
+  return { ...goods, products, byId: new Map(products.map((one) => [one.id, one])), of: new Map(products.flatMap((one) => one.variants.map((each) => [each.id, one] as const))) }
+}
 /** What one costs in the shop right now, by the same rule as the counter. */
 export const priceNow = (here: World, id: string): number | null => listed(here, id) ?? null
 export const offOf = (price: number | null, was: number | null) => (price !== null && was !== null && was > price ? Math.round(100 - (100 * price) / was) : 0)

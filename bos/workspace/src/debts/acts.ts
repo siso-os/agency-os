@@ -87,17 +87,29 @@ export function took(box: Box, pieces: readonly Piece[], cents: number, way: Pay
     }
   })
 }
+function reconcileCod(box: Box, transit: Pick<Transit, 'how' | 'bill' | 'order'>) {
+  if (transit.how !== 'carrier') return
+  const direct = transit.bill ? box.one('bill', transit.bill) : undefined
+  if (direct && direct.payMethod === 'cod' && !direct.reconciled) box.patch('bill', direct.id, { reconciled: true })
+  if (transit.order) for (const one of box.all('bill')) if (one.order === transit.order && one.payMethod === 'cod' && !one.reconciled) box.patch('bill', one.id, { reconciled: true })
+}
 /** It is here. What it still was is asked again: a page that stood open while somebody else said so writes nothing a second time. */
 export function comesIn(box: Box, { transit }: Way, way: PayWay): Stop | undefined {
   const now = onTheWay(box, dayKey(Date.now())).find((one) => one.transit.id === transit.id); if (!now) return 'gone'
   if (transit.opening) return payOpening(box, transit.opening, now.left, way)
   if (unevenDebts(box, { only: new Set([(transit.order ?? transit.bill)!]) }).length) return 'uneven'
-  const said = pay(box, { ...(transit.order ? { order: transit.order } : { bill: transit.bill! }), way, amount: now.left }); return typeof said === 'string' ? said : undefined
+  const said = pay(box, { ...(transit.order ? { order: transit.order } : { bill: transit.bill! }), way, amount: now.left })
+  if (typeof said === 'string') return said
+  reconcileCod(box, transit)
 }
 /** The same for the carriers' page, which has the words of the orders only: there, what does not add up is a book that may not be written on. */
 export const arrived = (box: Box, one: Way, way: PayWay): OrderStop | undefined => { const stop = comesIn(box, one, way); return stop === 'uneven' ? 'entry' : stop }
 export const chase = (box: Box, id: string, how: Chased['how'], words: string, again?: string) => box.patch('transit', id, { chased: [...(box.one('transit', id)?.chased ?? []), { id: newId(), by: box.me, at: Date.now(), how, ...(words.trim() ? { words: words.trim() } : {}), ...(again ? { again } : {}) }] })
-export const willNot = (box: Box, id: string, why: string) => box.patch('transit', id, { off: { by: box.me, at: Date.now(), why: why.trim() } })
+export const willNot = (box: Box, id: string, why: string) => box.together(() => {
+  const transit = box.one('transit', id)
+  box.patch('transit', id, { off: { by: box.me, at: Date.now(), why: why.trim() } })
+  if (transit) reconcileCod(box, transit)
+})
 const nextOpeningNumber = (all: readonly OpeningDebt[]) => `OB-${String(Math.max(0, ...all.map((one) => Number(/(\d{1,9})$/.exec(one.number)?.[1] ?? 0))) + 1).padStart(4, '0')}`
 /** Record an opening balance from before this book began as its own counted row, never a dated invoice. */
 export const writeOld = (box: Box, said: { who: string; row?: string; cents: number; on: string; due: string; words: string; currency?: string }): OpeningDebt => {

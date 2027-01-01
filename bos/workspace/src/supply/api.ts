@@ -8,4 +8,5 @@ export {
   type SupplierAvailabilityEntry,
   type SupplierOfferSummary,
   type SupplierSummaryText,
+  whyNoDraft,
 } from './theirs.ts'

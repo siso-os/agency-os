@@ -6,7 +6,7 @@ import { Button, useToast } from '@siso-blocks/bos/ui'
 import { useAll, useBox, useHouse } from '../base/box.ts'
 import { Two } from '../base/list.tsx'
 import { go, words } from '../base/words.ts'
-import { isOwner } from '../base/line.ts'
+import { isDeputyOrOwner, samePerson } from '../base/line.ts'
 import { owesLine } from '../order-rules/index.ts'
 import { fill, numbered } from '../till/said.ts'
 import { wallSays, wallsOf } from '../trade/walls.ts'
@@ -14,11 +14,11 @@ import { fillsOf, join, movesOf, twinOf } from './join.ts'
 import { useT } from './said.ts'
 import { useCustomers, type Customer } from './use.ts'
 
-import { canJoinPage, financial, pendingJoin } from './join-rules.ts'
+import { canJoinPage, financial, mayPutAway, pendingJoin } from './join-rules.ts'
 
 const useJoinWords = words(
-  { safe: 'Safe to join now. You can split these records again.', final: 'An approved join cannot be undone.', missing: 'Another owner must approve this join.', pending: 'A join is already awaiting approval.', stale: 'The records changed. Compare them again.', order: 'Orders or quotes', bill: 'Invoices', openingDebt: 'Opening balances', accord: 'Agreements', repeat: 'Recurring bills', offset: 'Debt offsets', owed: 'Balance owed' },
-  { safe: 'Có thể gộp ngay và tách lại sau.', final: 'Không thể tách sau khi duyệt gộp.', missing: 'Cần một chủ khác duyệt việc gộp.', pending: 'Đã có đề nghị gộp đang chờ duyệt.', stale: 'Hồ sơ đã thay đổi. Hãy so sánh lại.', order: 'Đơn hàng hoặc báo giá', bill: 'Hoá đơn', openingDebt: 'Số dư đầu kỳ', accord: 'Thoả thuận', repeat: 'Hoá đơn định kỳ', offset: 'Cấn trừ', owed: 'Còn nợ' },
+  { safe: 'Safe to join now. You can split these records again.', final: 'An approved join cannot be undone.', missing: 'Another owner or a deputy must approve this join.', pending: 'A join is already awaiting approval.', stale: 'The records changed. Compare them again.', order: 'Orders or quotes', bill: 'Invoices', openingDebt: 'Opening balances', accord: 'Agreements', repeat: 'Recurring bills', offset: 'Debt offsets', owed: 'Balance owed' },
+  { safe: 'Có thể gộp ngay và tách lại sau.', final: 'Không thể tách sau khi duyệt gộp.', missing: 'Cần một chủ hoặc phó khác duyệt việc gộp.', pending: 'Đã có đề nghị gộp đang chờ duyệt.', stale: 'Hồ sơ đã thay đổi. Hãy so sánh lại.', order: 'Đơn hàng hoặc báo giá', bill: 'Hoá đơn', openingDebt: 'Số dư đầu kỳ', accord: 'Thoả thuận', repeat: 'Hoá đơn định kỳ', offset: 'Cấn trừ', owed: 'Còn nợ' },
 )
 export function JoinUp({ one, compare }: { compare?: string; one: Customer }) {
   const box = useBox(), t = useT(), j = useJoinWords(), { groups, lang } = useHouse(), { toast } = useToast(), { list } = useCustomers(), people = useAll('person')
@@ -29,7 +29,7 @@ export function JoinUp({ one, compare }: { compare?: string; one: Customer }) {
   const two = others.find((each) => each.id === other)
   if (!two) return <SearchPick label={t.joinWho} placeholder={t.find} autoFocus minChars={0} find={(q) => (q.trim() ? rank(q, pick, 30) : pick.slice(0, 8))} onPick={(each) => setOther(each.value)} />
   const both = [one, two], keep = both.find((each) => each.id === stays) ?? (two.known.times > one.known.times ? two : one), gone = keep === one ? two : one, moves = movesOf(box, gone.id), fills = fillsOf(box, one.table, keep.row, gone.row)
-  const bosses = people.filter((each) => isOwner(each) && each.id !== box.me).map((each) => each.name), blockers = financial(box, gone.id), waits = !!blockers.length
+  const bosses = people.filter((each) => isDeputyOrOwner(box, each) && mayPutAway(box, each, gone.row) && each.id !== box.me && !samePerson(each, box.one('person', box.me))).map((each) => each.name), blockers = financial(box, gone.id), waits = !!blockers.length
   const blocked = pendingJoin(box, keep.id, gone.id) ? j.pending : !both.every(each => canJoinPage(box, box.me, each.row)) ? t.readonly : waits && !bosses.length ? j.missing : ''
   const some = (n: number, single: string, many: string) => (n ? [n === 1 ? single : fill(many, { n: numbered(n) })] : [])
   const over = [...some(moves.orders, t.oneOrder, t.manyOrders), ...some(moves.bills, t.oneBill, t.manyBills), ...some(moves.talks, t.oneTalk, t.manyTalks)], takes = one.table.fields.filter((field) => field.id in fills).map((field) => field.name)

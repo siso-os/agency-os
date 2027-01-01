@@ -10,7 +10,7 @@
 .ws-inbox-ring { display: grid; grid-template-columns: 44px minmax(0, 1fr) 16px; align-items: center; gap: 0 12px; margin-block-start: 8px; padding: 10px; border-radius: var(--sys-radius-surface); color: var(--sys-ink); text-decoration: none; } .ws-inbox-ring:hover { background: color-mix(in oklab, var(--sys-ink) 5%, transparent); } .ws-inbox-ring span { grid-row: 1 / 3; display: grid; place-items: center; block-size: 44px; border-radius: 50%; background: var(--sys-action-tint); color: var(--sys-action-ink); } .ws-inbox-ring span svg { inline-size: 20px; block-size: 20px; } .ws-inbox-ring b { font-size: var(--sys-text-md); font-weight: var(--sys-weight-display); } .ws-inbox-ring small { grid-area: 2 / 2; font-size: var(--sys-text-md); color: var(--sys-ink-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ws-inbox-ring > svg { grid-area: 1 / 3 / 3; inline-size: 16px; block-size: 16px; color: var(--sys-ink-muted); }
 .ws-inbox-list section[data-heap='open'] > h2 { gap: 10px; padding-block-end: 0; font: var(--sys-weight-display) var(--sys-text-md)/1.2 var(--sys-font-body); color: var(--sys-ink); } .ws-inbox-list section[data-heap='open'] > h2 b { font: var(--sys-weight-display) 44px/1 var(--sys-font-display); letter-spacing: -.03em; color: var(--sys-ink); } .ws-inbox-list section[data-heap='open'] > h2[data-none] { font: var(--sys-weight-display) var(--sys-text-3xl)/1.15 var(--sys-font-display); letter-spacing: -.02em; padding-block-end: 10px; } .ws-inbox-list h2 > i { margin-inline-start: auto; } .ws-inbox-list section > h2 + p { padding: 4px 10px 12px; font-size: var(--sys-text-sm); color: var(--sys-ink-muted); } .ws-inbox-list section > h2 + p[data-late] { color: var(--sys-crit-ink); }
 .ws-inbox-list :is(li, .bos-swipe-face) > a { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: var(--sys-radius-surface); transition: background-color 140ms var(--sys-ease-out); } .ws-inbox-list :is(li, .bos-swipe-face) > a:hover { background: color-mix(in oklab, var(--sys-ink) 5%, transparent); } .ws-inbox-list :is(li, .bos-swipe-face) > a[aria-current] { background: var(--sys-action-tint); } .ws-inbox-list :is(li, .bos-swipe-face) > a:focus-visible { outline: 2px solid var(--sys-focus); outline-offset: -2px; }
-.ws-on-wire { position: relative; flex: none; display: grid; } .ws-wire { display: inline-grid; place-items: center; flex: none; inline-size: 18px; block-size: 18px; border-radius: 50%; background: var(--sys-ink-muted); color: var(--sys-surface); } .ws-wire svg { inline-size: 11px; block-size: 11px; stroke-width: 2.4; } .ws-wire[data-wire='whatsapp'] { background: var(--sys-ok-ink, var(--sys-ok)); } .ws-wire[data-wire='web'] { background: var(--sys-action); } .ws-wire[data-wire='live'] { background: var(--sys-crit); }
+.ws-on-wire { position: relative; flex: none; display: grid; } .ws-wire { display: inline-grid; place-items: center; flex: none; inline-size: 18px; block-size: 18px; border-radius: 50%; background: var(--sys-ink-muted); color: var(--sys-surface); } .ws-wire svg { inline-size: 11px; block-size: 11px; stroke-width: 2.4; } .ws-wire[data-wire='whatsapp'] { background: var(--sys-ok-ink, var(--sys-ok)); } .ws-wire[data-wire='messenger'] { background: var(--sys-info-ink, var(--sys-action)); } .ws-wire[data-wire='instagram'] { background: var(--sys-crit-ink, var(--sys-crit)); } .ws-wire[data-wire='web'] { background: var(--sys-action); } .ws-wire[data-wire='live'] { background: var(--sys-crit); }
 .ws-wire > .ws-firm { inline-size: 100% !important; block-size: 100% !important; border: 0; border-radius: 50%; } .ws-wire > .ws-firm > img { inline-size: 86%; block-size: 86%; }
 .ws-on-wire > .ws-wire { position: absolute; inset: auto -3px -3px auto; box-shadow: 0 0 0 2px var(--sys-surface); } .ws-inbox-list .ws-on-wire > .ws-wire { box-shadow: 0 0 0 2px var(--sys-canvas); } .ws-inbox-list [aria-current] .ws-on-wire > .ws-wire { box-shadow: 0 0 0 2px var(--sys-action-tint); }
 .ws-line-in { flex: 1; min-inline-size: 0; display: grid; gap: 1px; } .ws-line-in > span { display: flex; align-items: center; gap: 6px; min-inline-size: 0; } .ws-line-in b { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--sys-text-md); font-weight: var(--sys-weight-strong); } .ws-line-in time { flex: none; font-size: var(--sys-text-xs); color: var(--sys-ink-muted); font-variant-numeric: tabular-nums; } .ws-line-in time[data-wait='long'] { color: var(--sys-crit-ink); font-weight: var(--sys-weight-display); }
@@ -167,5 +167,37 @@
   }
   @media (max-width: 359px) {
     .ws-inbox-talk > header .ws-tool[aria-keyshortcuts] svg { display: none; }
+  }
+  /* Unified, calm draft-reply & draft-order bar above the composer. */
+  .ws-assist { display: grid; gap: 6px; padding: 0 2px 6px; }
+  .ws-assist-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .ws-assist-pill { display: inline-flex; align-items: center; gap: 6px; min-block-size: 32px; padding: 4px 11px; border: var(--hair); border-radius: 99px; background: var(--sys-surface-sunken); color: var(--sys-ink); font-size: var(--sys-text-sm); font-weight: var(--sys-weight-strong); line-height: 1.2; text-decoration: none; cursor: pointer; transition: background-color 140ms var(--sys-ease-out); }
+  .ws-assist-pill:hover { background: var(--sys-surface-hover); }
+  .ws-assist-pill:focus-visible { outline: 2px solid var(--sys-focus); outline-offset: 2px; }
+  .ws-assist-pill:disabled { opacity: .6; cursor: default; }
+  .ws-assist-pill[data-order] { background: var(--sys-action-tint); color: var(--sys-action-ink); border-color: transparent; }
+  .ws-assist-pill svg { flex: none; inline-size: 14px; block-size: 14px; }
+  .ws-assist-pill small { font-size: var(--sys-text-xs); color: var(--sys-warn-ink); font-weight: var(--sys-weight-display); }
+  .ws-draft-card { display: grid; gap: 6px; max-block-size: min(52dvh, 460px); overflow-y: auto; overscroll-behavior: contain; padding: 10px 12px; border-radius: var(--sys-radius-surface); background: var(--sys-surface-sunken); border: var(--hair); font-size: var(--sys-text-sm); line-height: 1.42; }
+  .ws-draft-card > header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .ws-draft-card > header b { display: inline-flex; align-items: center; gap: 6px; font-weight: var(--sys-weight-display); color: var(--sys-ink); }
+  .ws-draft-card > header svg { inline-size: 14px; block-size: 14px; color: var(--sys-action-ink); }
+  .ws-draft-x { display: grid; place-items: center; inline-size: 28px; block-size: 28px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--sys-ink-muted); cursor: pointer; }
+  .ws-draft-x:hover { background: var(--sys-surface-hover); }
+  .ws-draft-text { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--sys-ink); font-size: var(--sys-text-sm); line-height: 1.45; }
+  .ws-draft-warn { display: inline-flex; align-items: center; gap: 6px; font-size: var(--sys-text-xs); color: var(--sys-warn-ink); }
+  .ws-draft-warn svg { flex: none; inline-size: 14px; block-size: 14px; }
+  .ws-draft-sources { display: grid; gap: 4px; padding-block-start: 2px; border-block-start: var(--hair); }
+  .ws-draft-sources li { display: flex; align-items: flex-start; gap: 7px; font-size: var(--sys-text-xs); color: var(--sys-ink-muted); }
+  .ws-draft-sources li svg { flex: none; inline-size: 14px; block-size: 14px; translate: 0 2px; }
+  .ws-draft-sources li > span { display: grid; min-inline-size: 0; }
+  .ws-draft-sources b { color: var(--sys-ink); font-weight: var(--sys-weight-strong); }
+  .ws-draft-sources small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ws-draft-card > footer { display: flex; gap: 6px; }
+  .ws-draft-use { display: inline-flex; align-items: center; gap: 6px; min-block-size: 32px; padding: 4px 12px; border: 0; border-radius: var(--sys-radius-field); background: var(--sys-action); color: var(--sys-ink-on-action); font-size: var(--sys-text-sm); font-weight: var(--sys-weight-display); cursor: pointer; }
+  .ws-draft-use svg { inline-size: 14px; block-size: 14px; }
+  @media (max-width: 767.98px) {
+    .ws-assist-pill, .ws-draft-use { min-block-size: 44px; padding-inline: 14px; }
+    .ws-draft-x { inline-size: 44px; block-size: 44px; }
   }
 }

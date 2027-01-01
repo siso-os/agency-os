@@ -21,12 +21,14 @@ const useF = words({
   picks: 'It would be bought from {who}: {why}.', only: 'the only one who has it', enough: 'the only one who has enough', price: 'the cheapest', last: 'brought it last', list: 'first on your lists', at: '{who}, {v}',
   isRule: 'When you have none, it is sold as long as one of them has it.', isOff: 'The rule is off: only what lies here is sold.', isAlways: 'It is sold even when nobody is known to have it. Other shops are told at least 5.', isNever: 'Only what lies here is sold, whatever the rule says.',
   house: 'Sell what only a supplier has', houseWhy: 'When you have none, a product is sold while a supplier has it by a list no older than a day. The purchase is written for the order and waits for a yes. Picked is who has it, has enough, is cheapest, brought it last, stands first here.',
+  short: 'Write a purchase when a sale goes beyond the stock', shortWhy: 'At the counter too. The sale is saved first. Then the supplier and the cost are filled in, and whoever buys confirms. Only for what is sold from now on.',
 }, {
   title: 'Bán khi nhà cung cấp còn', stockTitle: 'NCC còn', rule: 'Theo quy tắc', always: 'Luôn bán', never: 'Không', has: '{who} còn {n}, theo bảng hàng hôm nay', hasSome: '{who} còn hàng, theo bảng hàng hôm nay', more: '{n} nhà cung cấp còn hàng hôm nay', none: 'Không ai còn hàng theo bảng hàng mới',
   stale: 'Dữ liệu cũ — không chắc chắn ({age})', orderable: 'Có thể đặt hàng', orderableAge: 'Có thể đặt hàng ({age})', orderableStale: 'Chưa chắc chắn: lần đọc đã cũ ({age})',
   picks: 'Sẽ mua của {who}: {why}.', only: 'chỉ họ còn hàng', enough: 'chỉ họ còn đủ', price: 'rẻ nhất', last: 'lần trước mua của họ', list: 'đứng đầu danh sách', at: '{who}, {v}',
   isRule: 'Khi mình hết hàng, vẫn bán chừng nào còn một nơi có.', isOff: 'Quy tắc đang tắt: chỉ bán hàng có trong kho.', isAlways: 'Vẫn bán dù không rõ ai còn hàng. Nơi bán khác được báo ít nhất 5.', isNever: 'Chỉ bán hàng có trong kho, dù quy tắc nói gì.',
   house: 'Bán hàng chỉ nhà cung cấp có', houseWhy: 'Khi mình hết hàng, vẫn bán nếu nhà cung cấp còn, theo bảng hàng không quá một ngày. Phiếu mua được soạn cho đơn và chờ duyệt. Thứ tự chọn: còn hàng, còn đủ, rẻ nhất, lần trước mua, đứng đầu danh sách.',
+  short: 'Tự soạn phiếu mua khi bán quá tồn kho', shortWhy: 'Cả khi bán tại quầy. Đơn bán được lưu trước. Sau đó nhà cung cấp và giá vốn được điền sẵn, người mua hàng xác nhận. Chỉ áp dụng cho đơn bán từ bây giờ.',
 })
 type Said = 'rule' | 'always' | 'never'
 export function FromThem({ row, may, entry }: { row: Row; may: boolean; entry?: SupplierAvailabilityEntry }) {
@@ -76,4 +78,9 @@ export function FromThem({ row, may, entry }: { row: Row; may: boolean; entry?: 
 export function SellsRule() {
   const box = useBox(), f = useF(), house = useHouse(); if (!isOwner(box.one('person', box.me))) return null
   return <label className="fm-rule"><span><b>{f.house}</b><small>{f.houseWhy}</small></span><Switch hideLabel label={f.house} checked={!!house.sellsTheirs} onCheckedChange={(on) => box.patch('house', 'house', { sellsTheirs: on ? true : undefined })} /></label>
+}
+/** A draft purchase for every sale beyond the stock. Turned on, it counts from that moment: what was sold before is somebody's own to buy. */
+export function ShortRule() {
+  const box = useBox(), f = useF(), house = useHouse(); if (!isOwner(box.one('person', box.me))) return null
+  return <label className="fm-rule"><span><b>{f.short}</b><small>{f.shortWhy}</small></span><Switch hideLabel label={f.short} checked={!!house.sellingPolicy?.buyShort} onCheckedChange={(on) => box.patch('house', 'house', { sellingPolicy: { ...house.sellingPolicy, buyShort: on ? Date.now() : 0 } })} /></label>
 }

@@ -11,15 +11,21 @@ import { tableLot } from '../roles/things.ts'
 import type { Chip } from './match/score.ts'
 import { pairId, standsAt } from './pairs.ts'
 import { canReview } from './review.ts'
-import { pointsFor, workOf, type Their } from './work.ts'
+import { pointsFor, workOf, type Their, type Work } from './work.ts'
 
 export const DEFAULT_RECENT_DAYS = 7
 export const MAX_BULK = 500
 export const MAX_RECENT = 200
 const DAY = 86_400_000
+const BATCH_ID = /^[\w-]{6,64}$/
+const batchOf = (raw: unknown): string | undefined => (typeof raw === 'string' && BATCH_ID.test(raw.trim()) ? raw.trim() : undefined)
 const VALID_CHIPS = new Set<Chip>(['colour', 'size', 'kind', 'model', 'brand'])
 const EXACT_HOW = new Set<PairStep['how']>(['barcode', 'model', 'code'])
-const VARIANT_DIFFS = new Set(['brand', 'colour', 'size', 'kind', 'model', 'length', 'volume', 'weight', 'power', 'storage', 'charge', 'box', 'set', 'pieces'])
+const VARIANT_DIFFS = new Set(['brand', 'colour', 'size', 'kind', 'model', 'length', 'volume', 'weight', 'power', 'storage', 'charge', 'box', 'set', 'pieces', 'unit', 'pack'])
+
+/** True when any scoring point disagrees on brand, model, kind, or a variant/pack fact (colour, size, pieces, set, unit, pack, box, etc.). */
+export const hasVariantMismatch = (points: readonly { is: string; of: string; fact?: string }[]): boolean =>
+  points.some((p) => p.is === 'differs' && VARIANT_DIFFS.has(p.fact ?? p.of))
 
 export type MatchWhy =
   | 'invalid'
@@ -59,7 +65,7 @@ export interface RecentMatch {
   at: number
   batch?: string
 }
-export interface RecentBatch { batch: string; by: string; at: number; count: number }
+export interface RecentBatch { batch: string; by: string; at: number; count: number; kind?: 'held' | 'kept' | 'refused' }
 export interface RecentResult { scope: 'mine' | 'all'; days: number; truncated: boolean; items: RecentMatch[]; batches: RecentBatch[] }
 
 export function mayManageMatches(here: World, me: Person | undefined): boolean {
@@ -109,11 +115,12 @@ function appendStep(
 export function planBulkApprove(
   here: World,
   who: string,
-  input: { items: readonly BulkItemInput[]; confirmName?: boolean; replace?: boolean },
+  input: { items: readonly BulkItemInput[]; confirmName?: boolean; replace?: boolean; batch?: string },
   now = Date.now(),
+  knownWork?: Work,
 ): { changes: Change[]; result: BulkApproveResult } {
-  const work = workOf(asBox(here), now)
-  const batch = newId()
+  const work = knownWork ?? workOf(asBox(here), now)
+  const batch = batchOf(input.batch) ?? newId()
   const before = new Map<string, Pair | undefined>(), after = new Map<string, Pair>()
   // Track which supplier code currently holds (seller, row), updated as this batch proceeds.
   const heldByRow = new Map<string, Pair>()
@@ -146,6 +153,15 @@ export function planBulkApprove(
       continue
     }
 
+    const rowKey = `${seller} ${row}`
+    const conflict = heldByRow.get(rowKey)
+    // Report an existing match on this product before variant mismatch (unless replacing it,
+    // in which case all mismatch/confirmation checks must pass before detaching the old code).
+    if (conflict && normCode(conflict.code) !== normCode(code) && !input.replace) {
+      items.push({ key, seller, code, row, ok: false, why: 'conflict', by: conflict.code })
+      continue
+    }
+
     // Re-weigh against live supplier sheets to enforce brand and name-guess guards server-side.
     const their = work.byKey.get(key) ?? work.theirs.find((one) => one.seller === seller && normCode(one.code) === normCode(code))
     const how: NonNullable<PairStep['how']> = raw.how ?? (their?.found?.row === row ? their.found.how : 'hand')
@@ -156,19 +172,17 @@ export function planBulkApprove(
         items.push({ key, seller, code, row, ok: false, why: 'brand_mismatch' })
         continue
       }
+      if (hasVariantMismatch(points)) {
+        items.push({ key, seller, code, row, ok: false, why: 'variant_mismatch' })
+        continue
+      }
     }
     if (effectiveHow === 'name' && !input.confirmName) {
       items.push({ key, seller, code, row, ok: false, why: 'name_unconfirmed' })
       continue
     }
 
-    const rowKey = `${seller} ${row}`
-    const conflict = heldByRow.get(rowKey)
     if (conflict && normCode(conflict.code) !== normCode(code)) {
-      if (!input.replace) {
-        items.push({ key, seller, code, row, ok: false, why: 'conflict', by: conflict.code })
-        continue
-      }
       const offStep: PairStep = { id: newId(), to: 'off', row, by: who, at: now, batch, note: 'replaced' }
       appendStep(here, before, after, conflict.seller, conflict.code, offStep, who, now)
     }
@@ -193,8 +207,9 @@ export function planExactApprove(
   who: string,
   input: { seller?: string; dryRun?: boolean },
   now = Date.now(),
+  knownWork?: Work,
 ): { changes: Change[]; result: BulkExactResult } {
-  const work = workOf(asBox(here), now)
+  const work = knownWork ?? workOf(asBox(here), now)
   const kept: Partial<Record<MatchWhy, number>> = {}
   const bump = (why: MatchWhy) => { kept[why] = (kept[why] ?? 0) + 1 }
   const heldByRow = new Map<string, string>()
@@ -217,7 +232,7 @@ export function planExactApprove(
     const pair = here.one('pair', pairId(one.seller, one.code))
     if (standsAt(pair).held) { bump('already_held'); continue }
     if (one.points.some((p) => p.is === 'differs' && p.of === 'brand')) { bump('brand_mismatch'); continue }
-    if (one.points.some((p) => p.is === 'differs' && VARIANT_DIFFS.has(p.of))) { bump('variant_mismatch'); continue }
+    if (hasVariantMismatch(one.points)) { bump('variant_mismatch'); continue }
     const rowKey = `${one.seller} ${one.found.row}`
     if (heldByRow.has(rowKey)) { bump('conflict'); continue }
     targetCount.set(rowKey, (targetCount.get(rowKey) ?? 0) + 1)
@@ -262,10 +277,10 @@ export function planExactApprove(
 export function planBulkRefuse(
   here: World,
   who: string,
-  input: { items: readonly BulkItemInput[]; why?: readonly Chip[]; note?: string },
+  input: { items: readonly BulkItemInput[]; why?: readonly Chip[]; note?: string; batch?: string },
   now = Date.now(),
 ): { changes: Change[]; result: BulkRefuseResult } {
-  const batch = newId()
+  const batch = batchOf(input.batch) ?? newId()
   const why = (input.why ?? []).filter((c): c is Chip => VALID_CHIPS.has(c))
   const note = input.note?.trim() ?? ''
   const before = new Map<string, Pair | undefined>(), after = new Map<string, Pair>()
@@ -305,10 +320,10 @@ export function givenSince(here: World, pair: Pair, at: number): boolean {
 export function planBulkKeep(
   here: World,
   who: string,
-  input: { items: readonly BulkItemInput[] },
+  input: { items: readonly BulkItemInput[]; batch?: string },
   now = Date.now(),
 ): { changes: Change[]; result: BulkKeepResult } {
-  const batch = newId(), before = new Map<string, Pair | undefined>(), after = new Map<string, Pair>(), seen = new Set<string>(), items: BulkItemOutcome[] = []
+  const batch = batchOf(input.batch) ?? newId(), before = new Map<string, Pair | undefined>(), after = new Map<string, Pair>(), seen = new Set<string>(), items: BulkItemOutcome[] = []
   let kept = 0
   for (const raw of input.items) {
     const seller = typeof raw?.seller === 'string' ? raw.seller.trim() : '', code = typeof raw?.code === 'string' ? raw.code.trim() : '', row = typeof raw?.row === 'string' ? raw.row.trim() : '', key = keyOf(seller, code)
@@ -443,7 +458,15 @@ export function recentMatches(
     if (!item.batch) continue
     const had = byBatch.get(item.batch)
     if (had) { had.count += 1; if (item.at > had.at) had.at = item.at }
-    else byBatch.set(item.batch, { batch: item.batch, by: item.by, at: item.at, count: 1 })
+    else byBatch.set(item.batch, { batch: item.batch, by: item.by, at: item.at, count: 1, kind: 'held' })
+  }
+  for (const pair of here.all('pair')) {
+    const last = pair.steps.at(-1)
+    if (!last || !last.batch || last.undoes || (last.to !== 'kept' && last.to !== 'refused')) continue
+    if (last.at < cutoff || (scope === 'mine' && last.by !== who)) continue
+    const had = byBatch.get(last.batch)
+    if (had) { had.count += 1; if (last.at > had.at) had.at = last.at }
+    else byBatch.set(last.batch, { batch: last.batch, by: last.by, at: last.at, count: 1, kind: last.to })
   }
   const batches = [...byBatch.values()].sort((a, z) => z.at - a.at)
   return { scope, days, truncated, items, batches }
@@ -466,10 +489,12 @@ export async function matchesCall(
   body: Record<string, unknown>,
   commit: (changes: Change[]) => Promise<boolean>,
   now = Date.now(),
+  supplierWork?: (at: number) => unknown,
 ): Promise<Response> {
   const me = here.one('person', who)
   if (!mayManageMatches(here, me)) return reply({ error: 'forbidden' }, 403)
   const action = body.action
+  const work = () => (supplierWork ? (supplierWork(now) as Work) : undefined)
 
   if (action === 'recent') {
     const scope = body.scope === undefined ? 'mine' : body.scope
@@ -485,7 +510,8 @@ export async function matchesCall(
       items: body.items as BulkItemInput[],
       confirmName: body.confirmName === true,
       replace: body.replace === true,
-    }, now)
+      batch: batchOf(body.batch),
+    }, now, work())
     if (changes.length) await commit(changes)
     return reply(result)
   }
@@ -493,7 +519,7 @@ export async function matchesCall(
   if (action === 'approve_exact') {
     const seller = typeof body.seller === 'string' && body.seller.trim() ? body.seller.trim() : undefined
     const dryRun = body.dryRun === true
-    const { changes, result } = planExactApprove(here, who, { seller, dryRun }, now)
+    const { changes, result } = planExactApprove(here, who, { seller, dryRun }, now, work())
     if (!dryRun && changes.length) await commit(changes)
     return reply(result)
   }
@@ -504,14 +530,14 @@ export async function matchesCall(
     if (rawWhy.some((c) => typeof c !== 'string' || !VALID_CHIPS.has(c as Chip))) return reply({ error: 'invalid_reason' }, 422)
     const note = typeof body.note === 'string' ? body.note.trim() : ''
     if (!rawWhy.length && !note) return reply({ error: 'reason_required' }, 422)
-    const { changes, result } = planBulkRefuse(here, who, { items: body.items as BulkItemInput[], why: rawWhy as Chip[], note }, now)
+    const { changes, result } = planBulkRefuse(here, who, { items: body.items as BulkItemInput[], why: rawWhy as Chip[], note, batch: batchOf(body.batch) }, now)
     if (changes.length) await commit(changes)
     return reply(result)
   }
 
   if (action === 'keep') {
     if (!Array.isArray(body.items) || !body.items.length || body.items.length > MAX_BULK) return reply({ error: 'invalid_items' }, 400)
-    const { changes, result } = planBulkKeep(here, who, { items: body.items as BulkItemInput[] }, now)
+    const { changes, result } = planBulkKeep(here, who, { items: body.items as BulkItemInput[], batch: batchOf(body.batch) }, now)
     if (changes.length) await commit(changes)
     return reply(result)
   }
@@ -527,4 +553,34 @@ export async function matchesCall(
   }
 
   return reply({ error: 'unknown_action' }, 400)
+}
+
+export const chunkItems = <T,>(items: readonly T[], size = MAX_BULK): T[][] => {
+  if (size <= 0 || !items.length) return []
+  const out: T[][] = []
+  for (let i = 0; i < items.length; i += size) out.push(items.slice(i, i + size))
+  return out
+}
+
+export async function runChunkedMatch<T, R extends { batch: string; items: BulkItemOutcome[] }>(
+  items: readonly T[],
+  key: 'approved' | 'refused' | 'kept',
+  runChunk: (chunk: readonly T[], batch: string) => Promise<R | undefined>,
+  batch = newId(),
+): Promise<{ result?: R; failedChunks: number }> {
+  const chunks = chunkItems(items, MAX_BULK)
+  if (!chunks.length) return { failedChunks: 0 }
+  let total = 0
+  let failedChunks = 0
+  const merged: BulkItemOutcome[] = []
+  let okAny = false
+  for (const chunk of chunks) {
+    const res = await runChunk(chunk, batch)
+    if (!res) { failedChunks += 1; continue }
+    okAny = true
+    total += Number((res as Record<string, unknown>)[key] ?? 0)
+    merged.push(...res.items)
+  }
+  if (!okAny) return { failedChunks }
+  return { result: { batch, [key]: total, items: merged } as R, failedChunks }
 }

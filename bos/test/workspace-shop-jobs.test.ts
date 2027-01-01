@@ -179,6 +179,41 @@ afterEach(() => {
 })
 
 describe('shop daily jobs 1, 2, and 6', () => {
+  it('defaults ALL 6 shop jobs to look-only on the first morning (zero proposals, zero AI calls)', async () => {
+    const defaults = resolveShopJobs(undefined)
+    expect(defaults).toHaveLength(6)
+    for (const job of defaults) {
+      expect(job.mode).toBe('look')
+      expect(job.useAi).toBe(false)
+    }
+    const supply: Supply = {
+      id: 'sup_first_morning',
+      name: 'Bảng giá ngày đầu',
+      seller: 'sup1',
+      way: 'file',
+      currency: 'VND',
+      lines: [{ code: 'FM-1', name: 'Nồi đất FM-1', brand: 'Gốm Việt', model: 'FM-1', left: 5, price: 210_000 }],
+      heldPrices: [],
+      reads: [],
+      changes: [],
+      by: 'owner',
+      at: at(DAY1, 4),
+    }
+    const box = makeShop({
+      rows: [productRow('p_fm1', 'Nồi đất FM-1', { model: 'FM-1', code: 'FM-1', price: 400_000, cost: 200_000 })],
+      supplies: [supply],
+    })
+    let aiCalls = 0
+    await runShopJobs(box, SHOP_JOB_HANDLERS, {
+      now: at(DAY1, 9, 10),
+      force: ['supplier_files', 'marketing_draft'],
+      ai: { hasKey: true, complete: async () => { aiCalls += 1; return 'should not run' } },
+    })
+    expect(aiCalls).toBe(0)
+    expect(box.all('deed').filter((d) => d.tool.startsWith(SHOP_JOB_TOOL_PREFIX))).toHaveLength(0)
+    expect(box.all('copy')).toHaveLength(0)
+  })
+
   it('Job 1 flags missing photo, category, cost, under-cost, and duplicates with rights fence + silence', async () => {
     const box = makeShop({
       rows: [
@@ -243,6 +278,7 @@ describe('shop daily jobs 1, 2, and 6', () => {
       rows: [productRow('p_nt10', 'Nồi đất Bát Tràng NT-10', { model: 'NT-10', code: 'NT-10', price: 400_000, cost: 200_000 })],
       supplies: [supply],
     })
+    withDeputy.patch('house', 'house', { shopJobs: patchShopJob(withDeputy.one('house', 'house')?.shopJobs, 'supplier_files', { mode: 'propose' }) })
     await runShopJobs(withDeputy, SHOP_JOB_HANDLERS, { now: at(DAY1, 5, 50) })
     const depDeed = withDeputy.all('deed').find((d) => d.tool === `${SHOP_JOB_TOOL_PREFIX}supplier_files`)!
     expect(depDeed.approveBy).toEqual(['r_deputy'])
@@ -263,6 +299,7 @@ describe('shop daily jobs 1, 2, and 6', () => {
       supplies: [supply],
     })
     noDeputy.patch('person', 'deputy', { left: at(DAY1, 0) })
+    noDeputy.patch('house', 'house', { shopJobs: patchShopJob(noDeputy.one('house', 'house')?.shopJobs, 'supplier_files', { mode: 'propose' }) })
     await runShopJobs(noDeputy, SHOP_JOB_HANDLERS, { now: at(DAY1, 5, 50) })
     const ownerDeed = noDeputy.all('deed').find((d) => d.tool === `${SHOP_JOB_TOOL_PREFIX}supplier_files`)!
     expect(ownerDeed.approveBy).toBeUndefined()
@@ -295,6 +332,7 @@ describe('shop daily jobs 1, 2, and 6', () => {
       rows: [productRow('p_nt', 'Nồi đất Bát Tràng NT-20', { model: 'NT-20', code: 'NT-20', price: 400_000, cost: 200_000 })],
       supplies: [supply],
     })
+    box.patch('house', 'house', { shopJobs: patchShopJob(box.one('house', 'house')?.shopJobs, 'supplier_files', { mode: 'propose' }) })
 
     const res = await runShopJobs(box, SHOP_JOB_HANDLERS, { now: at(DAY1, 5, 50) })
     expect(res.ran).toContain('supplier_files')
@@ -424,6 +462,7 @@ describe('shop daily jobs 1, 2, and 6', () => {
         productRow('p_m2', 'Đĩa gốm tròn 22cm', { qty: 8, group: 'Chén bát' }),
       ],
     })
+    box.patch('house', 'house', { shopJobs: patchShopJob(box.one('house', 'house')?.shopJobs, 'marketing_draft', { mode: 'propose', useAi: true }) })
     // No AI key -> deterministic draft proposal with explicit Vietnamese status note.
     const r1 = await runShopJobs(box, SHOP_JOB_HANDLERS, { now: at(DAY1, 9, 5), ai: { hasKey: false } })
     expect(r1.proposals).toBe(1)

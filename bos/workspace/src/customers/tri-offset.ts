@@ -6,7 +6,8 @@ import { newId } from '../base/model.ts'
 import { backsBy } from '../buying/back.ts'
 import { asksBy, owedOn } from '../buying/owed.ts'
 import { tillOf } from '../order-rules/pay.ts'
-import { samePerson } from '../base/line.ts'
+import { isDeputy, isDeputyOrOwner, isOwner, samePerson, works } from '../base/line.ts'
+import { carriesAll } from '../roles/api.ts'
 import { rowName } from '../base/links.ts'
 import { dayKey } from '../fields/values.ts'
 import { billSum } from '../money/sums.ts'
@@ -16,6 +17,10 @@ import type { TriOffset } from './kinds.ts'
 export type Here = Pick<Box, 'one' | 'all'>
 /** This one asked for it, with this login or with their other one: then the yes is somebody else's. */
 export const hers = (here: Pick<Here, 'one'>, one: Pick<TriOffset, 'by'>, me: Person): boolean => one.by === me.id || samePerson(here.one('person', one.by), me)
+/** An owner, or a deputy whose role lets them book all of it. Whether they asked for it themselves is `hers`. */
+export const mayBook = (here: Here, one: TriOffset, me: Person | undefined): boolean => !!me && works(me) && !me.agent && (isOwner(me) || (one.state === 'asks' && isDeputy(here, me) && carriesAll(here, me, settle(here, me, one, Date.now()).changes)))
+/** Who could say yes to this one: never whoever asked. */
+export const answerers = (here: Here, one: TriOffset): Person[] => here.all('person').filter((each) => !hers(here, one, each) && mayBook(here, one, each))
 export type TriOffsetStop =
   | 'same_party'
   | 'customer'
@@ -115,6 +120,7 @@ export function planProposeTriOffset(
     by: me.id,
     at: now,
   }
+  if (!answerers(here, offset).length) return { ok: false, stop: 'alone' }
   return {
     ok: true,
     offset,
@@ -129,9 +135,9 @@ export function planDecideTriOffset(
   now = Date.now(),
 ): { ok: true; offset: TriOffset; changes: Change[] } | { ok: false; stop: TriOffsetStop } {
   const was = here.one('triOffset', clean(input.id)), own = was?.by === me.id && !input.approved
-  // Whoever asked may take their question back. The yes is always another owner's.
-  if (!own && (me.access !== 'owner' || me.agent)) return { ok: false, stop: 'owner' }
-  if (!was) return { ok: false, stop: 'gone' }
+  // Whoever asked may take their question back. The yes is always somebody else's: an owner's or a deputy's.
+  if (!was) return { ok: false, stop: isDeputyOrOwner(here, me) ? 'gone' : 'owner' }
+  if (!own && (was.state === 'asks' ? !mayBook(here, was, me) : !isDeputyOrOwner(here, me))) return { ok: false, stop: 'owner' }
   if (was.state !== 'asks') return { ok: false, stop: 'state' }
   if (input.approved && hers(here, was, me)) return { ok: false, stop: 'self' }
 
@@ -150,10 +156,15 @@ export function planDecideTriOffset(
   }
 
   // Re-check live balances at approval time: refuse if either side dropped below the offset amount.
-  const day = dayKey(now)
-  const sides = triSidesOf(here, was.customerRow, was.supplierRow, was.currency, day)
+  const sides = triSidesOf(here, was.customerRow, was.supplierRow, was.currency, dayKey(now))
   if (was.cents > sides.customerOwes || was.cents > sides.supplierOwed) return { ok: false, stop: 'moved' }
 
+  return { ok: true, ...settle(here, me, was, now, note) }
+}
+
+/** What a yes to it writes: what the customer owes, oldest first, and our purchases of that supplier. */
+function settle(here: Here, me: Person, was: TriOffset, now: number, note?: string): { offset: TriOffset; changes: Change[] } {
+  const day = dayKey(now), sides = triSidesOf(here, was.customerRow, was.supplierRow, was.currency, day)
   const changes: Change[] = []
   const paymentIds: string[] = []
   let leftCust = was.cents
@@ -203,7 +214,7 @@ export function planDecideTriOffset(
     due: day,
     paid: day,
     lines: billLines,
-    yes: { by: me.id, at: now },
+    // No `yes`: that is for money that leaves, and here two people agreed on a set-off.
     note: `${noteOf(here, was.number)}: ${was.why}`,
     by: me.id,
     at: now,
@@ -217,7 +228,7 @@ export function planDecideTriOffset(
     steps: [...was.steps, { to: 'done', by: me.id, at: now, ...(note ? { why: note } : {}) }],
   }
   changes.push({ id: newId(), of: 'triOffset', item: was.id, was, now: done, by: me.id, at: now })
-  return { ok: true, offset: done, changes }
+  return { offset: done, changes }
 }
 
 export function planUndoTriOffset(
@@ -230,8 +241,8 @@ export function planUndoTriOffset(
   const was = here.one('triOffset', clean(input.id))
   if (!was) return { ok: false, stop: 'gone' }
   if (was.state !== 'done') return { ok: false, stop: 'state' }
-  // The yes is another owner's. With nobody to give it, it would wait for ever.
-  if (!here.all('person').some((one) => one.access === 'owner' && !one.agent && !one.left && one.id !== me.id && !samePerson(one, me))) return { ok: false, stop: 'alone' }
+  // The yes is another owner's or a deputy's. With nobody to give it, it would wait for ever.
+  if (!here.all('person').some((one) => isDeputyOrOwner(here, one) && one.id !== me.id && !samePerson(one, me))) return { ok: false, stop: 'alone' }
   const why = clean(input.why)
   if (!why || why.length > 500) return { ok: false, stop: 'reason' }
 
@@ -306,7 +317,7 @@ export function wrongTriOffset(
   ) {
     return 'fixed'
   }
-  if ((me.access !== 'owner' || me.agent) && !(was.by === me.id && was.state === 'asks' && now.state === 'no')) return 'owner'
+  if (!mayBook(here, was, me) && !(was.by === me.id && was.state === 'asks' && now.state === 'no')) return 'owner'
   const added = now.steps.slice(was.steps.length)
   if (!added.length || added.some((one) => one.by !== me.id)) return 'name'
   if (was.state === 'asks' && (now.state === 'done' || now.state === 'no')) {

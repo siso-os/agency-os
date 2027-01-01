@@ -5,7 +5,7 @@ import type { App, OwnAiRules } from './mcp.ts'
 import type { Lang } from '../base/kind.ts'
 import type { Person } from '../base/model.ts'
 
-/** Write tools a deputy's own AI key may execute directly (undoable for 24 h). */
+/** Write tools a deputy's own AI key may execute directly (undoable for 7 days). */
 export const PHO_CEO_TRUC_TIEP_CONG_CU: ReadonlySet<string> = Object.freeze(new Set([
   'price.change',
   'supplier_match.approve',
@@ -50,7 +50,9 @@ export const OWN_AI_OPEN_TOOLS: ReadonlySet<string> = Object.freeze(new Set([
   'stock.alternatives',
   'know.selling_notes',
   'content.article_queue',
+  'content.history',
   'content.submit',
+  'workflow.get',
   'supplier_match.propose',
   'supplier_match.approve',
   'supplier_match.refuse',
@@ -134,7 +136,30 @@ export const OWN_AI_SUPPLIER_TOOLS = new Set([
   'supplier_match.refuse',
   'product.create_proposal',
 ])
+/** Marketing own-AI access: product texts, pictures and posts only. No cost, no supplier, no stock, no price edits, no customers. */
+export const OWN_AI_MARKETING_TOOLS: ReadonlySet<string> = Object.freeze(new Set([
+  'product.search',
+  'product.facts',
+  'product.profile',
+  'know.selling_notes',
+  'content.article_queue',
+  'product.edit',
+  'product.flag_issue',
+  'content.article_done',
+  'content.submit',
+  'undo',
+]))
+/** True for content staff whose role is marketing only (not deputy, not product role). */
+export function isOwnAiMarketingOnly(me: Person | undefined, rules: OwnAiRules | undefined): boolean {
+  if (!isOwnAiContentStaff(me, rules) || isOwnAiDeputy(me, rules)) return false
+  const roles = me?.roles ?? []
+  return roles.includes('r-marketing') && !roles.includes('r-product')
+}
 export const OWN_AI_UNDO_MS = 86_400_000
+/** Deputy AI actions are undoable for 7 days; other staff keep the 24-hour window. */
+export const DEPUTY_AI_UNDO_MS = 7 * 86_400_000
+/** Price-change refusal lock and anchor band remain strictly 24 hours so probing cannot reveal cost. */
+export const PRICE_LOCK_MS = 86_400_000
 export const OWN_AI_WRITE_TOOLS = new Set([
   ...PHO_CEO_TRUC_TIEP_CONG_CU,
   'content.submit',

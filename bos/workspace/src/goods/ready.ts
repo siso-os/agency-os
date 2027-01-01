@@ -3,6 +3,7 @@
 // stays out whatever it has, for that is always a slip: a lower price for some days is given by a deal (`deals.ts`) and stands beside the usual one.
 import { minorDigits } from '@siso-blocks/bos'
 import { resolveFacts } from './specs.ts'
+import { isFar } from '../base/far.ts'
 export { validSpecs, validFactEdit, type Specs, type FactInfo } from './specs.ts'
 import type { Box } from '../base/box.ts'
 import type { Field, House, Row, Sells, Table } from '../base/model.ts'
@@ -39,7 +40,7 @@ export function haltsOf(table: Table, row: Row, house: Pick<House, 'currency'>):
   if (blank(row.values[sell.price])) out.push('price'); else if (isUnder(table, row, house)) out.push('under')
   const facts = resolveFacts(table, row)
   const needs = facts ? [...needsOf(table).filter(ask => !ask.startsWith('field:')), ...facts.filter(f => !f.hidden && f.rule.web === 'need').map((f): Ask => `field:${f.field.id}`)] : needsOf(table)
-  for (const ask of needs) { const value = row.values[columnOf(sell, ask) ?? '']; if (blank(value) || (typeof value === 'string' && !value.trim()) || (ask === 'picture' && [value].flat().length < (sell.photos ?? 1))) out.push(ask) }
+  for (const ask of needs) { if (isFar(row, columnOf(sell, ask))) continue; const value = row.values[columnOf(sell, ask) ?? '']; if (blank(value) || (typeof value === 'string' && !value.trim()) || (ask === 'picture' && [value].flat().length < (sell.photos ?? 1))) out.push(ask) }
   return out
 }
 /** What the shop on the web itself holds back, whatever the tick says: a slip in the price, and what the house has set down that a product needs. */

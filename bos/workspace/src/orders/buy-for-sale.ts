@@ -14,9 +14,10 @@ import { peopleTables } from '../customers/door.ts'
 import { unitCostOf } from '../making/cost.ts'
 import { nextNumber as nextOrderNumber, sumOf } from '../order-rules/api.ts'
 import { billFor, potNow } from '../order-rules/door.ts'
-import { limitsOf } from '../roles/api.ts'
 import { offersIn, type TheirOffer } from '../supply/theirs.ts'
 import { pairId, standsAt } from '../supply/pairs.ts'
+import { isDeputyOrOwner, isOwner, samePerson } from '../base/line.ts'
+import { limitsOf, hiddenSupplier, noSupplierPrices } from '../roles/api.ts'
 import type { ProductProposal } from './kinds.ts'
 
 export type Here = Pick<Box, 'one' | 'all'> & Partial<Pick<Box, 'numbers' | 'begins'>>
@@ -44,17 +45,36 @@ export type BuyForSaleStop =
 
 const clean = (value: unknown) => (typeof value === 'string' ? value.normalize('NFC').trim() : '')
 const todayIso = (now: number) => new Date(now).toISOString().slice(0, 10)
-const isOwner = (me: Person) => me.access === 'owner' && !me.agent
 const PAY_WAYS: readonly PayWay[] = ['cash', 'card', 'transfer', 'other']
 const REQUEST_KEY = /^[A-Za-z0-9:_-]{6,100}$/
 const TAX_FIELD = /\b(tax|vat|mst|ma so thue)\b/
 const ADDRESS_FIELD = /\b(address|dia chi)\b/
 
-/** Same rights as the ordinary sale screen (`orders.add`, active non-agent staff). */
+/** Same rights as the server for buy-for-sale: `orders.add`, active non-agent staff, and (when configured) a `buyToSell` role or owner. */
 export function mayBuyForSale(here: Pick<Box, 'one' | 'all'>, me: Person | undefined): boolean {
   if (!me || me.left || me.agent || me.access === 'guest') return false
+  const allowed = here.one('house', 'house')?.settings?.rules?.buyToSell
+  if (allowed && !isOwner(me) && !me.roles?.some((id) => allowed.includes(id))) return false
   const limits = limitsOf(here, me)
   return !limits.some((limit) => limit.withheld?.includes('orders.add') || !limit.roles.some((role) => role.parts.orders?.add))
+}
+
+/** Names of the roles allowed to sell from a supplier (always in addition to the owner). */
+export function buyForSaleRoles(here: Pick<Box, 'one' | 'all'>): string[] {
+  const allowed = here.one('house', 'house')?.settings?.rules?.buyToSell
+  const roles = here.all('role')
+  const matched = allowed
+    ? roles.filter((role) => allowed.includes(role.id))
+    : roles.filter((role) => role.parts.orders?.add)
+  return matched.map((role) => role.name).filter(Boolean)
+}
+
+/** Whether the caller can create a customer invoice (`bills.add`) alongside a buy-for-sale order. */
+export function mayMakeBill(here: Pick<Box, 'one' | 'all'>, me: Person | undefined): boolean {
+  if (!me || me.left || me.agent || me.access === 'guest') return false
+  if (isOwner(me)) return true
+  const limits = limitsOf(here, me)
+  return limits.every((limit) => !limit.withheld?.includes('bills.add') && limit.roles.some((role) => role.parts.bills?.sees !== 'none' && !!role.parts.bills?.add))
 }
 
 export interface BuyForSalePaymentInput { way: PayWay; amount: number }
@@ -245,9 +265,11 @@ export interface PublicOffer {
   costCents?: number
 }
 
-/** Supplier offers visible for buy-for-sale: strips supplier buying cost for non-owners. */
+/** Supplier offers visible for buy-for-sale: hides supplier names for hidden-supplier roles and strips buying cost unless allowed to see supplier prices. */
 export function visibleSupplierOffers(here: Here, me: Person, rowFilter?: string, now = Date.now()): PublicOffer[] {
-  const showCost = isOwner(me)
+  const limits = limitsOf(here, me)
+  const hideNames = !isOwner(me) && hiddenSupplier(limits)
+  const showCost = isOwner(me) || (!hideNames && !noSupplierPrices(here, limits))
   const offers = offersIn(here, now)
   const out: PublicOffer[] = []
   for (const [row, list] of offers) {
@@ -255,8 +277,8 @@ export function visibleSupplierOffers(here: Here, me: Person, rowFilter?: string
     for (const one of list) {
       out.push({
         row,
-        supplierRow: one.seller,
-        supplierName: one.who,
+        supplierRow: hideNames ? '' : one.seller,
+        supplierName: hideNames ? '' : one.who,
         code: one.code,
         ...(one.colour ? { colour: one.colour } : {}),
         ...(one.left !== undefined ? { left: one.left } : {}),
@@ -326,7 +348,7 @@ export function planBuyForSale(
   me: Person,
   input: BuyForSaleInput,
   now = Date.now(),
-  selected?: readonly TheirOffer[],
+  selected?: readonly (TheirOffer | undefined)[],
   loses: (line: Asked) => boolean = (line) => underCost(here, line, now),
 ): {
   ok: true
@@ -410,10 +432,10 @@ export function planBuyForSale(
       }
 
       const matches = (offers?.get(stockId) ?? []).filter(o => o.seller === supplierRow && (!raw.supplierCode || o.code === raw.supplierCode))
-      if (!picked && (matches.length > 1 || (raw.supplierCode && !matches.length))) return { ok: false, stop: 'supplier' }
+      if (!selected && (matches.length > 1 || (raw.supplierCode && !matches.length))) return { ok: false, stop: 'supplier' }
       const offer = picked ?? matches[0]
       const cost = raw.costPrice ?? knownUnitCost(here, product, offer)
-      if (!picked && !owner && loses(raw)) return { ok: false, stop: 'loss' }
+      if (!selected && !owner && loses(raw)) return { ok: false, stop: 'loss' }
 
       const words = rowName(here as Box, stockId) || stockId
       orderLines.push({
@@ -566,9 +588,10 @@ export function planDecideProductProposal(
   input: { id: string; approved: boolean; note?: string; table?: string },
   now = Date.now(),
 ): { ok: true; proposal: ProductProposal; changes: Change[] } | { ok: false; stop: BuyForSaleStop } {
-  if (!isOwner(me)) return { ok: false, stop: 'owner' }
+  if (!isDeputyOrOwner(here, me)) return { ok: false, stop: 'owner' }
   const was = here.one('productProposal', clean(input.id))
   if (!was) return { ok: false, stop: 'gone' }
+  if (!isOwner(me) && samePerson(here.one('person', was.by), me)) return { ok: false, stop: 'owner' }
   if (was.state !== 'pending') return { ok: false, stop: 'state' }
   const note = clean(input.note).slice(0, 500) || undefined
 
@@ -642,6 +665,7 @@ function leadTo(here: Here, me: Person, asked: ProductProposal, row: string, now
 }
 
 export function wrongProductProposal(
+  here: Here,
   me: Person,
   was: ProductProposal | null,
   now: ProductProposal | null,
@@ -665,7 +689,8 @@ export function wrongProductProposal(
     return 'fixed'
   }
   if (was.state === 'pending' && (now.state === 'approved' || now.state === 'refused')) {
-    if (!isOwner(me)) return 'owner'
+    if (!isDeputyOrOwner(here, me)) return 'owner'
+    if (!isOwner(me) && samePerson(here.one('person', was.by), me)) return 'owner'
     if (now.decidedBy !== me.id || typeof now.decidedAt !== 'number') return 'name'
     return undefined
   }

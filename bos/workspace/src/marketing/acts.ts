@@ -3,7 +3,7 @@ import type { Box } from '../base/box.ts'
 import { newId, type Net, type Outlet, type Pitch, type PitchForm, type PitchTheme, type PitchTo, type Stint } from '../base/model.ts'
 import { goodAt, type Good } from '../till/goods.ts'
 import { maySayPitch } from './may.ts'
-import { heldBy, priceNow, refusesTyped } from './price.ts'
+import { hasMoneyInPitch, heldBy, priceNow, refusesTyped } from './price.ts'
 import { cleanBreaks, hasPrice, typedPrice, wrongOn, type Wrong } from './post.ts'
 
 /** What stands in the form: strings, as they are typed. */
@@ -37,7 +37,7 @@ export function askPitch(box: Box, id: string): 'lacks' | undefined {
 /** A yes takes the price as it is now with it, so what everybody reads is what somebody agreed to. */
 export function yesPitch(box: Box, id: string, now = Date.now()): 'lacks' | 'own' | undefined {
   const one = box.one('pitch', id); if (!one || one.state === 'yes') return
-  if (!maySayPitch(box, box.one('person', box.me), one.by)) return 'own'
+  if (!maySayPitch(box, box.one('person', box.me), one.by, hasMoneyInPitch(box, one))) return 'own'
   if (lacksOf(box, one).length) return 'lacks'
   const price = priceNow(box, one)
   box.put('pitch', { ...one, state: 'yes', said: { by: box.me, at: now }, ...(price ? { price } : {}) })

@@ -20,9 +20,21 @@ const carrierChannels: Chased['how'][] = ['app', 'phone', 'driver', 'other']
 const chasedBy = (t: ReturnType<typeof useT>, how: Chased['how']) => (how === 'other' ? t.else : t[how])
 
 export function OnTheWay({ ways, open, onOpen }: { ways: Way[]; open: string | null; onOpen: (id: string) => void }) {
-  const t = useT(), money = useMoney(), closed = useOwedClosed(), { currency } = useHouse(), people = usePeople(), [asked, setAsked] = useState(''), [only, setOnly] = useState<'transfer' | 'carrier' | 'late' | ''>(''), q = asked.trim(), name = (id: string | undefined) => people.get(id ?? '')?.name ?? ''
-  const found = q ? best(q, ways, (one) => ({ label: one.who, codes: [one.number, one.transit.code], more: [one.transit.holder, name(one.whose)] })) : ways, rows = found.filter((one) => !only || (only === 'late' ? one.late : one.transit.how === only)), of = (test: (one: Way) => boolean) => { const all = ways.filter((one) => test(one) && one.transit.currency === currency); const sum = all.reduce((n, one) => n + one.left, 0); return { n: all.length, sum, v: money(sum) } }
-  const all = of(() => true), turn = (to: typeof only) => () => setOnly(only === to ? '' : to), transfers = of((one) => one.transit.how === 'transfer'), carriers = of((one) => one.transit.how === 'carrier'), late = of((one) => one.late), anyChased = ways.some((one) => one.transit.chased?.length)
+  const t = useT(), money = useMoney(), closed = useOwedClosed(), { currency } = useHouse(), people = usePeople(), [asked, setAsked] = useState(''), [only, setOnly] = useState<'transfer' | 'carrier' | 'late' | ''>(''), [carrier, setCarrier] = useState(''), q = asked.trim(), name = (id: string | undefined) => people.get(id ?? '')?.name ?? ''
+  const carrierKey = (one: Way) => one.transit.holder?.trim() || '__none__'
+  const carrierLabel = (key: string) => (key === '__none__' ? t.codUnknownCarrier : key)
+  const found = q ? best(q, ways, (one) => ({ label: one.who, codes: [one.number, one.transit.code], more: [one.transit.holder, name(one.whose)] })) : ways, rows = found.filter((one) => (!only || (only === 'late' ? one.late : one.transit.how === only)) && (!carrier || (one.transit.how === 'carrier' && carrierKey(one) === carrier))), of = (test: (one: Way) => boolean) => { const all = ways.filter((one) => test(one) && one.transit.currency === currency); const sum = all.reduce((n, one) => n + one.left, 0); return { n: all.length, sum, v: money(sum) } }
+  const all = of(() => true), turn = (to: typeof only) => () => { setOnly(only === to ? '' : to); if (to !== 'carrier') setCarrier('') }, transfers = of((one) => one.transit.how === 'transfer'), carriers = of((one) => one.transit.how === 'carrier'), late = of((one) => one.late), anyChased = ways.some((one) => one.transit.chased?.length)
+  const codWays = ways.filter((one) => one.transit.how === 'carrier' && one.transit.currency === currency)
+  const carrierRows = [...codWays.reduce((map, one) => {
+    const key = carrierKey(one), prev = map.get(key) ?? { key, count: 0, sum: 0, over30: 0 }
+    prev.count += 1; prev.sum += one.left; if (one.days > 30) prev.over30 += 1
+    map.set(key, prev); return map
+  }, new Map<string, { key: string; count: number; sum: number; over30: number }>()).values()].sort((a, z) => z.sum - a.sum || z.count - a.count)
+  const codAges = codWays.reduce((acc, one) => {
+    const b = one.days <= 30 ? 'd30' : one.days <= 60 ? 'd60' : one.days <= 90 ? 'd90' : 'older'
+    acc[b].count += 1; acc[b].sum += one.left; return acc
+  }, { d30: { count: 0, sum: 0 }, d60: { count: 0, sum: 0 }, d90: { count: 0, sum: 0 }, older: { count: 0, sum: 0 } })
   function identity({ number, transit, who }: Way) {
     const route = transit.how === 'transfer' ? t.aTransfer : [t.aCarrier, transit.holder].filter(Boolean).join(', ')
     const date = transit.expected && fill(t.expectedFact, { d: shortDay(transit.expected) })
@@ -50,9 +62,35 @@ export function OnTheWay({ ways, open, onOpen }: { ways: Way[]; open: string | n
     <section className="ws-owe-view">
       {closed ? <ClosedTop says={t.comes} of={closed} /> : ways.length ? <Top figure={all.v} says={t.comes} parts={[{ id: 'transfer', sum: transfers.sum, shown: transfers.v, says: t.aTransfers, tone: 'action', go: turn('transfer') }, { id: 'carrier', sum: carriers.sum, shown: carriers.v, says: t.withCarriers, tone: 'info', go: turn('carrier') }]}
         line={late.n ? <button type="button" className="ws-owe-late-line" onClick={turn('late')}><b>{late.v}</b> {t.dueNow}</button> : undefined} /> : null}
-      {ways.length > 7 || q || only ? <div className="dk-tools ws-work-line"><SearchInput value={asked} onValueChange={setAsked} label={t.waySearch} placeholder={t.waySearchHint} />{only ? <Button variant="outline" size="sm" onClick={() => setOnly('')}>{t.clear}</Button> : null}</div> : null}
+      {!closed && codWays.length ? (
+        <section className="ws-cod-strip" aria-label={t.codTitle}>
+          <header>
+            <h3>{t.codTitle}</h3>
+            <span className="tabular-nums"><b>{money(carriers.sum)}</b> · {fill(t.codInvoices, { n: carriers.n })}</span>
+          </header>
+          <div className="ws-cod-carriers" role="group" aria-label={t.holder}>
+            {carrierRows.map((item) => (
+              <button key={item.key} type="button" className="ws-cod-pill" aria-pressed={carrier === item.key}
+                onClick={() => { setCarrier(carrier === item.key ? '' : item.key); setOnly(carrier === item.key ? '' : 'carrier') }}>
+                <strong>{carrierLabel(item.key)}</strong>
+                <span className="tabular-nums">{money(item.sum)}</span>
+                <small>{fill(t.codInvoices, { n: item.count })}{item.over30 ? ` · ${fill(t.codOver30, { n: item.over30 })}` : ''}</small>
+              </button>
+            ))}
+          </div>
+          <dl className="ws-cod-ages">
+            {([['d30', t.codAge30], ['d60', t.codAge60], ['d90', t.codAge90], ['older', t.codAgeOlder]] as const).map(([id, label]) => (
+              <div key={id} data-age={id}>
+                <dt>{label}</dt>
+                <dd className="tabular-nums">{money(codAges[id].sum)} <small>({codAges[id].count})</small></dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      ) : null}
+      {ways.length > 7 || q || only || carrier ? <div className="dk-tools ws-work-line"><SearchInput value={asked} onValueChange={setAsked} label={t.waySearch} placeholder={t.waySearchHint} />{only || carrier ? <Button variant="outline" size="sm" onClick={() => { setOnly(''); setCarrier('') }}>{t.clear}</Button> : null}</div> : null}
       <DataTable<Way> label={t.way} rows={rows} columns={columns} openIn="what" rowKey={(one) => one.transit.id} columnFilters={false} maxHeight="none" state="ready" onOpen={(one) => onOpen(one.transit.id)} activeKey={open}
-        empty={q || only ? { title: t.wayNoMatch, action: <Button variant="outline" size="sm" onClick={() => { setAsked(''); setOnly('') }}>{t.clear}</Button> } : { title: t.wayNone, why: t.wayNoneWhy }} />
+        empty={q || only || carrier ? { title: t.wayNoMatch, action: <Button variant="outline" size="sm" onClick={() => { setAsked(''); setOnly(''); setCarrier('') }}>{t.clear}</Button> } : { title: t.wayNone, why: t.wayNoneWhy }} />
     </section>
   )
 }

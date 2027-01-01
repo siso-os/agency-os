@@ -17,6 +17,8 @@ export function heldBy(here: World, one: Pitch): { was: Price; now?: Price } | u
 }
 /** A price somebody typed instead of the tag: nothing reads it again. Refused, unless the house only wants to be warned. */
 export const typedIn = (here: World, words: string) => typedPrice(words, houseOf(here).currency)
+/** True when a post carries a locked price, a `{price}` tag, or a hand-typed price amount (keeps price approval strict). */
+export const hasMoneyInPitch = (here: World, one: Pick<Pitch, 'words' | 'price'>): boolean => Boolean(one.price || hasPrice(one.words) || typedIn(here, one.words))
 export const refusesTyped = (here: World) => houseOf(here).posts?.typed !== 'warn'
 /** What a yes has to carry: the price of this minute, no other. */
 export const wrongYes = (here: World, one: Pitch): 'price' | 'typed' | undefined => (hasPrice(one.words) && (!one.price || !same(one.price, priceNow(here, one))) ? 'price' : refusesTyped(here) && typedIn(here, one.words) ? 'typed' : undefined)

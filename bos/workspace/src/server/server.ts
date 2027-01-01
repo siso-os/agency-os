@@ -22,8 +22,10 @@ import { textOf } from '../docs/write.ts'
 import { captureSearchText } from '../docs/passages.ts'
 import { noAiInChain } from '../base/seen.ts'
 import type { RefusedSale } from '../order-rules/selling.ts'
-import { isOwner, needsStep } from '../base/line.ts'
+import { isOwner, namesAlone, needsStep } from '../base/line.ts'
 import { observed, priceClock } from '../prices/observe.ts'
+import { RIVAL_FETCH_INTERVAL_MS, runRivalFetch } from '../prices/fetch.ts'
+import { SEARCH_INTERVAL_MS, runRivalSearch, searchFromEnv } from '../prices/search.ts'
 import { wrongBatch } from '../prices/batch.ts'
 import { wrongPrice } from '../prices/guard.ts'
 import { calendarResponse } from '../booking/feeds.ts'
@@ -33,6 +35,7 @@ import { wrongPromo } from '../goods-prices/promos.ts'
 import { stampMakeCost } from '../making/server.ts'
 import { joinedReceipt, keepBuyCosts, keepBuyRest, stampBuyBatchCosts } from '../buying/server.ts'
 import { onto, same, slim, stands as isAsMade } from '../base/merge.ts'
+import { TEXTS, near, textsOf, whole as withTexts, type Texts } from '../base/far.ts'
 import { stopSays } from '../order-rules/say.ts'
 import { safely } from './say.ts'
 import { openingConflict } from '../till/drawer.ts'
@@ -42,6 +45,9 @@ import { OFTEN, runRules } from '../rules/turns.ts'
 import { dueOn, sayMorning } from '../daily/morning.ts'
 import { SHOP_JOB_HANDLERS } from '../shop-jobs/handlers.ts'
 import { runShopJobs } from '../shop-jobs/runner.ts'
+import { patchShopJob } from '../shop-jobs/spec.ts'
+import { comesAlone } from '../supply/hold.ts'
+import { evaluateAutoJobs, parseLibraryBackupNote, parseShopJobTarget } from '../watch/auto-jobs.ts'
 import { mailFor } from '../numbers/send.ts'
 import { longMarks, papersRound, reportsRound } from './one-by-one.ts'
 import { writeBooks } from '../books/nightly.ts'
@@ -74,7 +80,7 @@ import type { Keep, Run, Written } from './sql.ts'
 import { openJobs } from './jobs.ts'
 import { wake } from '../cover/agent.ts'
 import { NAMES } from '../runs/names.ts'
-import { isOn } from '../own/block.ts'
+import { isOn, named } from '../own/block.ts'
 import { openSeal } from './seal.ts'
 import { openVault } from './vault.ts'
 import { openZalo } from './zalo.ts'
@@ -82,7 +88,7 @@ import { holderOf, pageAsked } from '../base/holder.ts'
 import { sessions as accountSessions, type AccountsHost } from '../accounts/sessions.ts'
 import { seesCosts } from '../profit/earned.ts'
 import { openLogins } from './vault-logins.ts'
-import { customerPage, mayRequest, notAll, ownRecord, recordsFor, requestsOf, scopedFiles, scopedKv, scopedSecrets, seesTheirPage } from './requests.ts'
+import { customerPage, mayRequest, notAll, ownRecord, recordsFor, requestsOf, scopedFiles, scopedKv, scopedSecrets, seesTheirPage, supplierWorkFor } from './requests.ts'
 import { openSure } from './sure.ts'
 import { touches, veiled, veilHeld, veilSteps } from './veil.ts'
 import { turnedDown } from '../hatch/hatch.ts'
@@ -109,15 +115,21 @@ import { SHOWS, look as lookNew } from '../people/seen.ts'
 import { askIn, forgetAsks, invited, readAsk } from '../people/asking.ts'
 import { another } from '../proof/twice.ts'
 import { rowName } from '../base/links.ts'
+import { sum as sumSays } from '../base/money-say.ts'
 import { supplierNotices, supplierSale } from '../orders/supplier-sale.ts'
 import { underCost } from '../orders/buy-for-sale.ts'
 import { assignee } from '../roles/assignment.ts'
 import { arrive, knowing } from '../roles/came.ts'
 import { hiddenSupplier, limitsOf, noSupplierListPrices, noSupplierPrices } from '../roles/rights.ts'
+import { shelves } from '../buying/find.ts'
+import { tableLot } from '../roles/things.ts'
 import { buildSupplierAvailability } from '../supply/theirs.ts'
 import { dress } from '../settings/style.ts'
 import { closedTo, pagesOf } from '../roles/pages.ts'
 import { postRoom } from '../inbox/post.ts'
+import { prepareReplyDraft } from '../inbox/draft-reply.ts'
+import { isOutsideAiAllowed } from '../inbox/privacy.ts'
+import { turnsOf } from '../inbox/threads.ts'
 import { sureOf } from '../base/phones.ts'
 import { rulesOf } from '../send/names.ts'
 import { joinConflict, owner as ownsCatalogue } from '../goods-way/join-guard.ts'
@@ -205,7 +217,11 @@ import { stretchOf } from '../then/stretch.ts'
 import { handWork, WEEK, type HandWork } from '../rules/hand.ts'
 import { web, type Pictures } from './web.ts'
 import { hold } from '../yes/hold.ts'
-import { aloneBack } from '../yes/gate.ts'
+import { countedAlone } from '../stock/count-check.ts'
+import { aloneBack, doneAlone, isFresh, JOINS, left as gateLeft, missingApprover, ownPays, REVERSAL, toBeRead } from '../yes/gate.ts'
+import { mayAnswer, writesTo } from '../hands/answer.ts'
+import { deedSays } from '../hands/told.ts'
+import { line as jobLine } from '../agents/jobs.ts'
 import { fitsHour } from '../hands/fuse.ts'
 import { whereIs } from '../hands/where.ts'
 import { speaksFor } from '../hands/speaks.ts'
@@ -281,6 +297,8 @@ export interface Serving {
   fetch?: typeof fetch
   /** Optional shorter check interval (ms) for the existing `lists` job; unset uses the default server clock. */
   listsTickMs?: number
+  rivalFetchTickMs?: number
+  rivalSearchTickMs?: number
 }
 export interface Served {
   /** `from` is the address of whoever asks, so that wrong tries can be slowed. */
@@ -310,6 +328,8 @@ export const MOST_BYTES = 2_000_000, MOST_CHANGES = 2_000, MOST_FILE = 25 * 1024
 const MOST_WORD = 64 * 1024, ICE: Ice[] = []
 /** Missed more than this, and all of it is sent instead. */
 const MOST_MISSED = 5_000
+/** How long a sale beyond the stock rests before its purchase is written (ms): the next sale of a rush goes in the same turn. */
+const SHORT_SOON = 300
 /** A page waits so long for one answer about its figures; then it asks again. Shorter than anything between the two lets a line stand still. */
 const MOST_FIGURING = 25_000
 /** All of the business is held in memory, at about twice its written size. A computer of its own has room for this much with ease; one object at Cloudflare has 128 MB for everything. */
@@ -361,14 +381,14 @@ export function seatOf(request: Request, box: Pick<Box, 'one' | 'all'>): string 
 }
 /** The business as one person sees it, held for whoever works for them. `door`: the long lists are looked up through it, and not held. */
 interface Seat { box: Box; ear: Ear; door?: Theirs }
-export async function serve({ bankRegion, countryPack, accounts, keep, first, style, seats: demo, who: given, sure: hostSure, hands, own: ownDoors, apart, ask, address, pictures, fonts, ice: givenIce, reach: givenReach, post: givenPost, photos, copies, offsite, moving, machine, seal: sealWith, env, fetch: givenWay, paused, listsTickMs }: Serving): Promise<Served> {
+export async function serve({ bankRegion, countryPack, accounts, keep, first, style, seats: demo, who: given, sure: hostSure, hands, own: ownDoors, apart, ask, address, pictures, fonts, ice: givenIce, reach: givenReach, post: givenPost, photos, copies, offsite, moving, machine, seal: sealWith, env, fetch: givenWay, paused, listsTickMs, rivalFetchTickMs, rivalSearchTickMs }: Serving): Promise<Served> {
   const setting: EnvReader = (name) => (env ? env(name) : process.env[name])
   // The one chokepoint out: every way out this server hands on is wrapped here, once, and reads ZERO_EGRESS=1 at each call (`egress.ts`).
   const way = zeroEgressFetch(givenWay ?? (((...asked: Parameters<typeof fetch>) => globalThis.fetch(...asked)) as typeof fetch), setting)
   const reach = givenReach && zeroEgressReach(givenReach, setting), postOut = givenPost && zeroEgressReach(givenPost, setting)
   const ice = resolveServerIce(givenIce, ICE, setting), peers = serverPeerPolicy(setting), ruled = peers.zeroEgress || peers.localOnly || peers.disablePeer
   const installationId = await keep.beside(run => String([...run("SELECT value FROM about WHERE key='installation'")][0]?.value ?? ''))
-  const kept = keep.big ? await keep.big.allSmall() : await keep.all(), ears = new Set<Ear>(), seats = new Map<string, Promise<Seat>>()
+  const kept = keep.big ? await keep.big.allSmall() : await keep.all(), ears = new Set<Ear>(), seats = new Map<string, Promise<Seat>>(), runningDeeds = new Set<string>()
   let at = kept.at
   let phones: Phones | undefined, chats: Chats | undefined, sure: Awaited<ReturnType<typeof openSure>> | undefined
   /** How often each owner had a website read lately. */
@@ -461,6 +481,7 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
     snapshots.revoke((who, as) => loses(box, who) || (!!as && (as.startsWith('role:') ? roleSight(as.slice(5)) : loses(box, as))))
   }
   let wakeLists: (() => void) | undefined
+  let wakeShort: ((done: readonly Pick<Step, 'of'>[]) => void) | undefined
   function tell(step: Step[], writer?: string, from?: Ear, amend: Change[] = [], erased = false) {
     // An ordinary write is replayed after the snapshot. A permission change
     // closes it immediately, even if no event stream has connected yet.
@@ -523,6 +544,25 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
   const box = await Box.open(own, async () => { const start = await first(); return { ...start, house: start.house?.map(knowing) } }), doors = openDoors(keep, box, (session) => { screens?.revoke(session); sure?.ends(session); for (const ear of ears) if (ear.pass === session) ear.shut(); if (phones) void phones.gone({ session }).catch((error) => console.error(error)); else endedBeforePhones.push(session) })
   const bigLists = keep.big ? wholeLists(box, keep.big, () => at === keep.big!.logN(), () => PAGED.reduce((n, kind) => n + (isBigKind(kind) ? keep.big!.count(kind) : 0), 0) <= MOST_MISSED) : undefined
   if (bigLists) box.attachBacking(bigLists.backing)
+  const supplyDeps = new Set<Kind>(['house', 'role', 'table', 'row', 'supply'])
+  const personAccessKey = (p: Kinds['person'] | null | undefined) => (p ? JSON.stringify([p.id, p.access, p.roles, p.exception, p.left, p.agent, p.talent, p.dept, p.team, p.boss, p.away, p.cover, p.off]) : '')
+  let supplyDataGen = 0
+  const bumpSupply = (step: readonly { of: Kind; was?: unknown; now?: unknown; had?: unknown; whole?: unknown }[]) => {
+    for (const one of step) {
+      if (supplyDeps.has(one.of)) { supplyDataGen += 1; return }
+      if (one.of === 'person') {
+        const a = (one.had !== undefined ? one.had : one.was) as Kinds['person'] | null | undefined
+        const b = (one.whole !== undefined ? one.whole : one.now) as Kinds['person'] | null | undefined
+        if (personAccessKey(a) !== personAccessKey(b)) { supplyDataGen += 1; return }
+      }
+    }
+  }
+  box.heed(bumpSupply, true)
+  box.overhear(bumpSupply)
+  box.leaving((of, was, now) => {
+    if (was === undefined || supplyDeps.has(of)) supplyDataGen += 1
+    else if (of === 'person' && personAccessKey(was as Kinds['person']) !== personAccessKey(now as Kinds['person'] | null)) supplyDataGen += 1
+  })
   // Whom the business knows, for the wall before every model: kept, so that nobody waits while all of it is read again.
   const names = keep.big ? keepBook({ box, disk: bookDisk(keep.big, () => at === keep.big!.logN() && !PAGED.some((of) => box.hasStaged(of))) }) : undefined
   if (names) lend(box, names) // The first model request waits for names before any text is returned.
@@ -570,6 +610,7 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
       await box.settled()
       return out
     })
+    if (res.errors > 0) throw new Error(`${res.errors} shop job(s) failed`)
     return res.cardsSent + res.proposals + res.autoDeeds
   }
   /** The business as somebody gets it in a paper or a mail: with the past of pages left out, and nothing of a connector's. The long lists are looked up. */
@@ -626,7 +667,7 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
   })
   const owners = () => box.all('person').filter((one) => one.access === 'owner' && !one.agent && !one.left)
   foundation.onOutage(keep, service => {
-    const name = { email: say('Email', 'Email'), whatsapp: 'WhatsApp', card: say('Card payments', 'Thanh toán thẻ'), model: say('Agent model', 'Mô hình trợ lý') }[service]
+    const name = { email: say('Email', 'Email'), whatsapp: 'WhatsApp', messenger: 'Messenger', instagram: 'Instagram', card: say('Card payments', 'Thanh toán thẻ'), model: say('Agent model', 'Mô hình trợ lý') }[service]
     void inTurn(async () => {
       for (const to of owners()) box.put('notice', { id: newId(), to: to.id, by: to.id, at: Date.now(),
         words: say(`${name} is unavailable. Requests are paused and will resume when the service responds.`, `${name} hiện không khả dụng. Các yêu cầu tạm dừng và sẽ tiếp tục khi dịch vụ phản hồi.`) })
@@ -659,7 +700,7 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
     }
   }
   /** Nothing here reaches a model but through this. */
-  const models = await openDoor({ keep, box, model: ask, resolveModel: vaultModel, hasModel: () => hasVaultModel, log: keep.big ? keep.big.before : async (after) => { const some = await keep.since(after, 1_000); return { to: some.at(-1)?.n ?? after, end: some.length < 1_000, lines: some.flatMap(({ of, item, was }) => (was ? [{ of, item, was }] : [])) } } })
+  const models = await openDoor({ keep, box, model: ask, resolveModel: vaultModel, hasModel: () => hasVaultModel, vault, zeroEgress: () => isZeroEgress(setting), fetch: way, log: keep.big ? keep.big.before : async (after) => { const some = await keep.since(after, 1_000); return { to: some.at(-1)?.n ?? after, end: some.length < 1_000, lines: some.flatMap(({ of, item, was }) => (was ? [{ of, item, was }] : [])) } } })
   /** What reports here does so every quarter of an hour at most; a key is not found by trying. */
   const beating = slowed(120, 60_000), asking = slowed(120, 60_000), troubled = slowed(20, 60_000), /** Everybody of a new shop on one morning, from one address. */ wantsIn = slowed(20, 3_600_000)
   /** What is wrong is told in one place (watch.ts): beside each owner's name, on the phones of whoever has one, and on Telegram. */
@@ -728,7 +769,7 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
         if (bigGuards && !bigGuards.canTheirs()) return 0
         // A supplier list alone does not enable buying to sell. Check row overrides in bites
         // before preparing every order. Existing drafts still need to be amended or cancelled.
-        if (bigLists && !box.one('house', 'house')?.sellsTheirs && !box.all('buy').some(b => b.sells && b.state === 'draft' && !b.placed)) {
+        if (bigLists && !box.one('house', 'house')?.sellsTheirs && !box.one('house', 'house')?.sellingPolicy?.buyShort && !box.all('buy').some(b => b.sells && b.state === 'draft' && !b.placed)) {
           const overrides = await bigLists.sift('row', () => row => row.theirs === 'always', signal)
           if (overrides && !overrides.length) return 0
         }
@@ -741,7 +782,7 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
       }], ['back', async () => { const n = step('back', () => markTurns(box))(); await n; return (await send.talk({ by: '', alone: true, answers: false })) === 'go' ? step('back-2', () => sayBack(box, Date.now(), pageIn(box, address)))() : n }], ['visits', step('visits', () => passOn(box).length)], ['remind', async () => ((await send.talk({ by: '', alone: true, answers: false })) === 'go' ? step('remind', () => tellDue(box, Date.now(), outLink))() : 0)], ['ask', step('ask', () => askDue(box, Date.now(), outLink))], ['paper', papers], ['morning', morning], ['reports', reportJob], ['stays', async () => { await inTurn(() => logins.sweep()); await inTurn(() => sweepOutsideCloseouts(box)); return step('stays', () => { forgetAsks(box); return leaveDue(box) + lookNew(box) })() }], ['budgets', step('budgets', () => { watchBudgets(box); return tellSpent(box) })], ['books', step('books', () => writeBooks(box, ownerOf(box)?.id ?? '', Date.now()))], ['held', step('held', () => freeQuiet(box) + stepBacks(box))], ['desk', step('desk', () => wake(box).length)], ['phones', () => { phones?.look(); chats?.look() }]] as const).map(([id, run]) => ({ id, every: OFTEN_ENOUGH, most: SOON, run })),
       { id: 'shop-jobs', every: OFTEN_ENOUGH, most: SOON, run: shopJobs },
       { id: 'customer-tiers', every: OFTEN_ENOUGH, most: SOON, run: step('customer-tiers', () => reviewTiers(box)) },
-      { id: 'know-read', every: OFTEN_ENOUGH, most: LONG, run: async () => (await import('../docs/capture-server.ts')).runPendingCaptures({ box, keep, vault, inTurn }) },
+      { id: 'know-read', every: OFTEN_ENOUGH, most: LONG, run: async () => (await import('../docs/capture-server.ts')).runPendingCaptures({ box, keep, transcribeAudio: (req) => models.transcribeAudio(req), env: setting, inTurn }) },
       { id: 'watch', every: OFTEN_ENOUGH, most: SOON, run: () => watch.round() },
       ...(hands ? [{ id: 'atwork', every: OFTEN_ENOUGH, most: LONG, run: (signal: AbortSignal) => atwork?.look(signal) ?? 0 }] : []),
       // It begins the steps and does not wait for them: one that takes long holds up no other.
@@ -770,6 +811,124 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
   wakeLists = () => { void jobs.now('lists').catch(() => {}) }
   const listsTimer = listsTickMs ? setInterval(() => { if (!closing) void jobs.now('lists').catch(() => {}) }, Math.max(50, listsTickMs)) : undefined
   if (listsTimer && typeof listsTimer === 'object' && 'unref' in listsTimer) listsTimer.unref()
+  // A sale beyond the stock is saved by now. Its purchase is written a moment later, in a turn of its own, so it can neither hold up nor refuse the sale.
+  // What fails here comes again with the clock.
+  let shortSoon: ReturnType<typeof setTimeout> | undefined, shortAgain = false
+  const shortLater = () => {
+    shortSoon = setTimeout(async () => {
+      shortAgain = false; if (!closing) await jobs.now('theirs').catch(() => {})
+      shortSoon = undefined; if (shortAgain && !closing) shortLater()
+    }, SHORT_SOON)
+    shortSoon.unref?.()
+  }
+  wakeShort = (done) => {
+    if (!box.one('house', 'house')?.sellingPolicy?.buyShort || !done.some(({ of }) => of === 'order' || of === 'trip' || of === 'buy')) return
+    shortAgain = true; if (!shortSoon) shortLater()
+  }
+  const rivalStop = new AbortController()
+  let rivalRunning = false
+  const runRivalsIfDue = async () => {
+    if (closing || rivalRunning || paused?.()) return
+    const cfg = box.one('house', 'house')?.rivalFetch
+    if (!cfg || cfg.on !== true) return
+    if (isZeroEgress(setting)) {
+      if (cfg.lastReason !== 'zero_egress') {
+        await inTurn(async () => {
+          const cur = box.one('house', 'house')?.rivalFetch
+          if (!cur || cur.on !== true) return
+          box.patch('house', 'house', { rivalFetch: { ...cur, lastRunAt: Date.now(), lastReason: 'zero_egress' } })
+          await box.settled()
+        })
+      }
+      return
+    }
+    if (Date.now() - (cfg.lastRunAt ?? 0) < RIVAL_FETCH_INTERVAL_MS) return
+    rivalRunning = true
+    try {
+      await runRivalFetch(box, {
+        signal: rivalStop.signal,
+        write: (fn) => inTurn(async () => { fn(); await box.settled() }),
+      })
+    } catch (error) {
+      const msg = error instanceof Error ? error.message.slice(0, 160) : 'error'
+      console.error('rivalFetch failed:', error instanceof Error ? error.name : 'error')
+      await inTurn(async () => {
+        const cur = box.one('house', 'house')?.rivalFetch
+        if (!cur) return
+        box.patch('house', 'house', { rivalFetch: { ...cur, lastRunAt: Date.now(), lastStatus: 'failed', lastReason: 'error', lastError: msg } })
+        await box.settled()
+      }).catch(() => {})
+    } finally {
+      rivalRunning = false
+    }
+  }
+  const rivalTimer = setInterval(() => { void runRivalsIfDue() }, Math.max(50, rivalFetchTickMs ?? 15 * 60_000))
+  if (typeof rivalTimer === 'object' && 'unref' in rivalTimer) rivalTimer.unref()
+  let rivalSearchRunning = false
+  const runRivalSearchIfDue = async () => {
+    if (closing || rivalSearchRunning || paused?.()) return
+    const cfg = box.one('house', 'house')?.rivalSearch
+    if (!cfg || cfg.on !== true || !(cfg.ownDomains?.length)) return
+    const blockedReason = isZeroEgress(setting) ? 'zero_egress' : !searchFromEnv(setting) ? 'no_source' : null
+    if (blockedReason) {
+      if (cfg.lastReason !== blockedReason) {
+        await inTurn(async () => {
+          const cur = box.one('house', 'house')?.rivalSearch
+          if (!cur || cur.on !== true) return
+          box.patch('house', 'house', { rivalSearch: { ...cur, lastRunAt: Date.now(), lastReason: blockedReason } })
+          await box.settled()
+        })
+      }
+      return
+    }
+    const src = searchFromEnv(setting)!
+    rivalSearchRunning = true
+    try {
+      await runRivalSearch(box, {
+        source: src,
+        signal: rivalStop.signal,
+        write: (fn) => inTurn(async () => { fn(); await box.settled() }),
+      })
+    } catch (error) {
+      const msg = error instanceof Error ? error.message.slice(0, 160) : 'error'
+      console.error('rivalSearch failed:', error instanceof Error ? error.name : 'error')
+      await inTurn(async () => {
+        const cur = box.one('house', 'house')?.rivalSearch
+        if (!cur) return
+        box.patch('house', 'house', { rivalSearch: { ...cur, lastRunAt: Date.now(), lastStatus: 'failed', lastReason: 'error', lastError: msg } })
+        await box.settled()
+      }).catch(() => {})
+    } finally {
+      rivalSearchRunning = false
+    }
+  }
+  const rivalSearchTimer = setInterval(() => { void runRivalSearchIfDue() }, Math.max(50, rivalSearchTickMs ?? SEARCH_INTERVAL_MS))
+  if (typeof rivalSearchTimer === 'object' && 'unref' in rivalSearchTimer) rivalSearchTimer.unref()
+
+  const autoJobsStatus = async (now = Date.now()) => {
+    const house = box.one('house', 'house')
+    const haravanInstalled = Boolean(ownDoors?.haravan)
+    const haravanKeys = haravanInstalled ? await vault.get('own-haravan').catch(() => null) : null
+    const watching = await watch.shown(now)
+    const rawLibrary = copies?.library ? await copies.library().catch(() => null) : null
+    return evaluateAutoJobs({
+      box,
+      now,
+      runs: jobs.list(now),
+      sheetSync: lists.status(),
+      watching: { copies: watching.copies, offsite: watching.offsite },
+      canMakeCopy: Boolean(copies?.make),
+      haravan: {
+        installed: haravanInstalled,
+        enabled: house ? isOn(house, 'haravan') : false,
+        hasToken: Boolean(haravanKeys?.token),
+        hasSecret: Boolean(haravanKeys?.secret),
+      },
+      hasSearchSource: Boolean(searchFromEnv(setting)),
+      zeroEgress: isZeroEgress(setting),
+      libraryBackup: rawLibrary ? parseLibraryBackupNote(rawLibrary) : null,
+    })
+  }
   look()
   const air = openAir(box, ears, (id, { from, to, by, who }) => {
     const room = box.one('room', id), names = who.map((one) => box.one('person', one)?.name).filter(Boolean).join(', '), long = Math.max(1, Math.round((to - from) / 60_000))
@@ -839,6 +998,7 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
       return
     }
     keepBuyRest(step)
+    bumpSupply(step)
     supplierNotices(box, step, () => over(box, new Map(step.map(one => [`${one.of}/${one.item}`, one.whole]))))
     const done = number(step), whole = done.map(({ id, of, item, by, at, had, whole }): Change => ({ id, of, item, by, at, was: had, now: whole }))
     const next = over(box, new Map(done.map(one => [`${one.of}/${one.item}`, one.whole]))), yes = book(who, step, next)
@@ -886,6 +1046,7 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
         if (peer) void atwork.answerChat(room.id, msg.id, msg.by, peer.id)
       }
     }
+    wakeShort?.(done)
     for (const { of, had, whole: next } of done) {
       if (of !== 'turn' || had || !next) continue
       const turn = next as Kinds['turn'], thread = box.one('thread', turn.thread)
@@ -919,9 +1080,12 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
     if (still) for (const to of box.all('person')) if (to.access === 'owner' && !to.agent && !to.left) box.put('notice', { id: newId(), to: to.id, by: to.id, at: Date.now(), words: say(`${name} is no owner any more, so the keys they made have stopped. Make a new key for: ${still}.`, `${name} không còn là chủ, nên các khoá họ tạo đã ngừng. Hãy tạo khoá mới cho: ${still}.`) })
   }
   /** What needs a yes first is not made: it is kept as a deed that asks, and whoever wants it hears who has to say so. */
-  async function holds(who: string, step: Omit<Step, 'n'>[], yes: Deed | undefined, receipt?: (run: Run, count: number, asked?: Asked) => void): Promise<Asked | null> {
-    const held = hold(box, who, step.map(({ id, of, item, had, whole, by, at }) => ({ id, of, item, was: had, now: whole, by, at })), yes, Date.now())
+  async function holds(who: string, step: Omit<Step, 'n'>[], yes: Deed | undefined, receipt?: (run: Run, count: number, asked?: Asked) => void, pressed = false): Promise<Asked | null> {
+    const held = hold(box, who, step.map(({ id, of, item, had, whole, by, at }) => ({ id, of, item, was: had, now: whole, by, at })), yes, Date.now(), pressed)
     if (!held) return null
+    // Two customers put together is one step of many parts, and only the whole of it says that it waits. With nobody to answer it, it is not asked.
+    const made = held.keep.find((one) => one.of === 'deed' && one.item === held.deed)?.now as Deed | undefined, nobody = made?.gates?.includes(JOINS) ? missingApprover(box, made.by, made.changes) : undefined
+    if (nobody) throw new No(403, nobody)
     // Asked again with the same words, after an answer that got lost on the way: it waits already.
     const asked = new Asked(held.words, held.deed)
     if (!box.one('deed', held.deed)?.gates) await commit(who, held.keep.map(({ was, now, ...one }) => ({ ...one, ...slim(was, now), had: was, whole: now })), undefined, [], run => receipt?.(run, held.keep.length, asked))
@@ -1027,16 +1191,16 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
       : say('Somebody else has just taken this one.', 'Người khác vừa nhận khách này.'))
   }
   /** One person's step, whole or not at all. `Asked` when it has to wait for somebody's yes. */
-  const write = async (who: string, asked: Change[], from?: Ear, /** An app of theirs does it. */ app?: string, /** It comes from a chat of theirs. */ link?: string, envelope?: { id: string; result?: TillReceipt }): Promise<Asked | null> => {
+  const write = async (who: string, asked: Change[], from?: Ear, /** An app of theirs does it. */ app?: string, /** It comes from a chat of theirs. */ link?: string, envelope?: { id: string; result?: TillReceipt }, /** Whoever is signed in did it on their own screen. Only the doors of the screen say so. */ pressed = false): Promise<Asked | null> => {
     const deed = asked.filter(s => s.of === 'deed' && (s.now as Deed | null)?.state === 'done').map(s => box.one('deed', s.item)).find(d => d?.state === 'asks' && d.tool === FORGET)
     const id = deed?.changes.find(s => s.of === 'row' && !s.now)?.item
     const release = id && keep.holdCopies?.()
     try {
       const removal = id && deed ? await readied({ of: 'row', id }, deed.by) : undefined
-      return await inTurn(() => writeInTurn(who, asked, from, app, link, envelope, removal))
+      return await inTurn(() => writeInTurn(who, asked, from, app, link, envelope, removal, pressed))
     } finally { if (release) release() }
   }
-  async function writeInTurn(who: string, asked: Change[], from?: Ear, app?: string, link?: string, envelope?: { id: string; result?: TillReceipt }, removal?: Worked): Promise<Asked | null> {
+  async function writeInTurn(who: string, asked: Change[], from?: Ear, app?: string, link?: string, envelope?: { id: string; result?: TillReceipt }, removal?: Worked, pressed = false): Promise<Asked | null> {
     if (ownerOfChanges(asked)) throw new No(403, whyWords(box, 'gone'))
     const conflict = () => new No(409, say('This till request conflicts with a previous sale.', 'Yêu cầu này xung đột với giao dịch trước đó.'))
     const digest = envelope && fingerprint(asked)
@@ -1061,16 +1225,18 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
     const answers = asked.map((one) => answered(box, who, one)).filter((one) => !!one)
     const staleSettings = reviewSettings(box, who, asked, answers)
     if (staleSettings) throw new No(409, staleSettings)
-    for (const change of asked) {
-      const { id, of, item } = change
+    for (const sent of asked) {
+      const { id, of, item } = sent
       // The same request again is the first answer again. The same key with something else in it is refused, whoever comes with it.
-      if (another(of, here.one(of, item), change)) throw new No(409, say('That was asked for already, and it said something else then. Look at what is there.', 'Việc này đã được yêu cầu với nội dung khác. Hãy xem lại khoản đã ghi.'))
+      if (another(of, here.one(of, item), sent)) throw new No(409, say('That was asked for already, and it said something else then. Look at what is there.', 'Việc này đã được yêu cầu với nội dung khác. Hãy xem lại khoản đã ghi.'))
       const before = had.get(id)
       // A key belongs to one thing and to whoever used it first: what comes under it for something else was never done.
       if (before && (before.of !== of || before.item !== item || before.by !== who)) throw new No(409, say('That key was used for something else already. Load the page again and do it once more.', 'Mã này đã dùng cho việc khác. Hãy tải lại trang rồi làm lại.'))
       if (before) continue
       had.set(id, { of, item, by: who })
       const was = here.one(of, item) ?? null, key = `${of}/${item}`
+      const taken = of === 'row' && !was ? undoable.get(key) : undefined
+      const fixed = withTexts(sent, was as Row | null, of === 'row' && was ? here.one('table', (was as Row).table) : undefined, taken?.who === who ? taken.item as Row : undefined), change = fixed === 'lost' ? sent : fixed
       if (of === 'person' && was && change.was && change.now) {
         const before = (change.was as Person).dayPlan, after = (change.now as Person).dayPlan
         if (!same(before, after) && (who !== item || !isAsMade({ dayPlan: after }, { dayPlan: before }, was)))
@@ -1110,6 +1276,7 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
       if (yes?.back && was && (!isAsMade(change.now, change.was, asSeen(here, who, of, was)) || (!mine && leaned(here, yes.deed).has(item)))) throw new No(409, say('Somebody has changed that since, or added to it. It was left as they have it.', 'Có người đã sửa hoặc thêm vào mục này. Hệ thống giữ nguyên như hiện tại.'))
       const blind = unseen(here, who, change)
       if (blind) throw refuse(blind)
+      if (fixed === 'lost') throw new No(409, say('The long text of this product was not read yet, so nothing was written over it. Open the product and do it once more.', 'Phần mô tả dài của sản phẩm này chưa tải xong nên hệ thống không ghi đè. Hãy mở sản phẩm rồi làm lại.'))
       if (of === 'row' && was && !agent && !app && change.was && change.now) {
         const row = was as Row, rule = here.one('table', row.table)?.assignment
         if (rule) {
@@ -1215,9 +1382,10 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
     // Both leave one private note per order with every attempted price.
     for (const sale of attempts) for (const owner of owners()) {
       const order = (whole.find(one => one.of === 'order' && one.item === sale.order)?.now ?? box.one('order', sale.order)) as Kinds['order'] | null | undefined
-      const lines = sale.lines.map((line, i) => (box.one('row', line.item) ? rowName(box, line.item) : order?.lines[i]?.words ?? '') + ' · ' + line.count + ' × ' + line.price + ' → ' + line.net)
+      // Record who and which products only — never prices, net sums, or currency amounts.
+      const lines = sale.lines.map((line, i) => (box.one('row', line.item) ? rowName(box, line.item) : order?.lines[i]?.words ?? '')).filter(Boolean)
       const title = against ? say('Sale refused', 'Từ chối bán') : say('Quote needs review', 'Báo giá cần duyệt')
-      box.put('notice', { id: 'sale-audit-' + newId(), to: owner.id, by: owner.id, at: now, ...(box.one('order', sale.order) ? { on: { of: 'order', id: sale.order } } : {}), words: [title, box.one('person', sale.by)?.name ?? sale.by, order ? order.number + ' (' + order.who + ')' : sale.order, ...lines, sale.currency].join(' · ') })
+      box.put('notice', { id: 'sale-audit-' + newId(), to: owner.id, by: owner.id, at: now, ...(box.one('order', sale.order) ? { on: { of: 'order', id: sale.order } } : {}), words: [title, box.one('person', sale.by)?.name ?? sale.by, order ? order.number : sale.order, ...lines].join(' · ') })
     }
     if (attempts.length) await box.settled()
     if (against) {
@@ -1226,7 +1394,7 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
       throw new No(conflict ? 409 : 403, against)
     }
     if (wrongBatch(box, whole)) throw new No(409, say('Prices changed. Check the batch again.', 'Giá đã thay đổi. Kiểm tra lại đợt giá.'))
-    const priceStop = wrongPrice(here, whole)
+    const priceStop = wrongPrice(here, whole, pressed)
     if (priceStop) throw new No(400, priceStop === 'large' ? say('Confirm the large change in Products.', 'Xác nhận thay đổi lớn trong Sản phẩm.') : say('Check the price and its floor in Products.', 'Kiểm tra giá và giá sàn trong Sản phẩm.'))
     const badPromo = wrongPromo(box, whole)
     if (badPromo) throw new No(403, badPromo)
@@ -1234,12 +1402,23 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
     const wrongJoin = wrongCustomerJoin(box, who, whole, agreed)
     if (wrongJoin) throw new No(409, wrongJoin)
     if (agreed?.gates && now - agreed.at > WAITS_FOR) throw new No(410, say('That has waited too long. Ask again if it is still wanted.', 'Việc này đã chờ quá lâu. Hãy hỏi lại nếu vẫn cần.'))
+    // Only a person on their own screen lets go what nobody else said yes to. An app with their sign-in cannot, and what it asked for a deputy does not let through themselves: an owner may, as anywhere.
+    const pays = namesAlone(box) ? ownPays(whole, who) : []
+    if (pays.length && (!pressed || (agreed && !isOwner(box.one('person', who))))) throw new No(403, say('Somebody else has to say yes to paying this.', 'Khoản chi này phải do người khác duyệt.'))
+    const own = pressed ? doneAlone(box, who, agreed ? whole.filter((one) => one.of === 'bill') : whole) : []
     // Only what is taken back goes past the sentences that hold things: whatever else comes with it is asked like anything.
-    const waits = step.some((one) => !returned.has(one.id)) ? await holds(who, step, agreed, receipt) : null
+    const waits = step.some((one) => !returned.has(one.id)) ? await holds(who, step, agreed, receipt, pressed) : null
     if (waits) return waits
     // Whoever works here alone gives money back without a second person: it goes ahead, and stands in the book as let through.
-    for (const one of aloneBack(box, who, whole)) {
-      const odd: Kinds['odd'] = { id: `alone-${one.id}`, on: { of: 'payment', id: one.id }, why: say('Given back with nobody else here to say yes', 'Đã trả tiền khi không có ai khác để duyệt'), cents: one.amount, currency: one.currency, day: dayIn(now, zoneOf(box)), by: who, at: now }
+    // So does what the shop lets some do alone: money back, a paid sale called off, a supplier paid, a cost that jumps.
+    const why = (one: (typeof own)[number]) => { const thing = one.kind === 'cost' ? rowName(box, one.on.id) : '', sums = [one.was, one.cents].map((n) => sumSays(n ?? 0, one.currency)); return ({
+      void: say('Called off a paid sale without a second person', 'Tự huỷ đơn đã trả tiền, không có người thứ hai duyệt'), back: say('Gave this back without a second person', 'Tự trả lại, không có người thứ hai duyệt'), pay: say('Agreed to pay this without a second person', 'Tự duyệt khoản chi, không có người thứ hai duyệt'),
+      cost: say(`Cost of ${thing} went from ${sums[0]} to ${sums[1]} without a second person`, `Giá vốn của ${thing} đổi từ ${sums[0]} thành ${sums[1]}, không có người thứ hai duyệt`) })[one.kind] }
+    const alone = [...own.map((one) => ({ id: one.on.of === 'payment' || one.on.of === 'bill' ? one.on.id : `${one.on.of}-${one.on.id}-${whole[0]!.id}`, alone: true as const, on: one.on, cents: one.cents, currency: one.currency, why: why(one) })),
+      ...(own.some((one) => one.kind === 'back') ? [] : aloneBack(box, who, whole).map((one) => ({ id: one.id, on: { of: 'payment' as const, id: one.id }, cents: one.amount, currency: one.currency, why: say('Given back with nobody else here to say yes', 'Đã trả tiền khi không có ai khác để duyệt') })))]
+    if (pressed) for (const { slip, cents } of countedAlone(box, who, whole)) alone.push({ id: `slip-${slip.id}-${whole[0]!.id}`, alone: true as const, on: { of: 'slip' as const, id: slip.id }, cents, currency: box.one('house', 'house')!.currency, why: slip.state === 'off' ? say('Called off a stock count without a second person', 'Tự huỷ phiếu kiểm kho, không có người thứ hai duyệt') : say('Put the stock right from a count without a second person', 'Tự sửa tồn theo kiểm kho, không có người thứ hai duyệt') })
+    for (const { id, ...one } of alone) {
+      const odd: Kinds['odd'] = { id: `alone-${id}`, ...one, day: dayIn(now, zoneOf(box)), by: who, at: now }
       step.push({ id: newId(), of: 'odd', item: odd.id, by: who, at: now, was: null, now: odd, had: null, whole: odd })
     }
     if (step.length) {
@@ -1247,6 +1426,7 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
       stampMakeCost(here, who, step)
       // The share of what is off has to be right before the goods get their cost.
       keepBuyRest(step)
+    bumpSupply(step)
       stampBuyBatchCosts(here, who, step)
       await commit(who, step, from, amend, run => receipt(run, step.length), removal)
       await displays.settled(step)
@@ -1585,7 +1765,7 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
     }
     const session = host ? null : await doors.session(request), known = host ? await host(request) : session?.person, found = known ? box.one('person', known) : undefined, me = found?.left ? undefined : found
     const fresh = session?.cookie ? { 'set-cookie': session.cookie } : undefined
-    if (is('GET', '/hello')) { const { name, mark, line, look, mode, lang, ground, logo, letters, frame, icons } = box.one('house', 'house')!; const canAsk = Boolean(ask || (await atwork?.hasModel())), bare = await stepless(session?.person, session?.id), who = bare ? null : me?.id ?? null, packInfo = who ? pack.summary() : undefined; return json({ workspace: 1, who, ...(bare ? { step: true } : {}), ask: canAsk, doors: !host, ...(!host && (provider || await ways.any()) ? { words: true } : {}), ...(demo ? { seats: true } : {}), ...(packInfo ? { pack: packInfo } : {}), ...(holder ? { held: holder } : {}), house: { name, mark, line, look, mode, lang, ground, logo, letters, frame, icons } }, 200, fresh) }
+    if (is('GET', '/hello')) { const { name, mark, line, look, mode, lang, ground, logo, letters, frame, icons, door } = box.one('house', 'house')!; const canAsk = Boolean(ask || (await atwork?.canAsk())), bare = await stepless(session?.person, session?.id), who = bare ? null : me?.id ?? null, packInfo = who ? pack.summary() : undefined; return json({ workspace: 1, who, ...(bare ? { step: true } : {}), ask: canAsk, doors: !host, ...(!host && (provider || await ways.any()) ? { words: true } : {}), ...(demo ? { seats: true } : {}), ...(packInfo ? { pack: packInfo } : {}), ...(holder ? { held: holder } : {}), house: { name, mark, line, look, mode, lang, ground, logo, letters, frame, icons, ...(door ? { door } : {}) } }, 200, fresh) }
     if (arrives && !provider?.login?.held) return json({ why: 'There is nothing here.' }, 404)
     if (provider?.login && (arrives || is('POST', '/door/word'))) {
       const form = arrives ? new URLSearchParams(new TextDecoder().decode(await bodyOf(request, 8_192) ?? undefined)) : null
@@ -1780,6 +1960,7 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
                 (list) => sees(box, me.id, 'supply', list),
               )
             },
+            supplierWork: (now) => supplierWorkFor(box, me.id, !!session && sure!.shut(session.id, me.id), now, supplyDataGen),
           })
         })
         allowed()
@@ -1797,7 +1978,14 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
     if (is('GET', '/supply/sync')) {
       const limits = limitsOf(box, me)
       if (hiddenSupplier(limits) || noSupplierPrices(box, limits)) throw gone()
-      return json(lists.status(), 200, fresh)
+      const status = lists.status()
+      const tables = shelves(box)
+      const canAddSource = me.access !== 'guest' && limits.every(({ roles }) => !tables.length || tables.some((table) => roles.some((role) => tableLot(role, table.id).change)))
+      if (!canAddSource) {
+        const { serviceEmail: _email, serviceEmailState: _state, ...restricted } = status
+        return json(restricted, 200, fresh)
+      }
+      return json(status, 200, fresh)
     }
     // Their rights may have changed while this was made ready.
     const still = () => { stands.get(request)!(false); const now = box.one('person', me.id); if (!now || now.left) throw gone(); return now }
@@ -1871,6 +2059,20 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
       for (const kind of PAGED) delete held[kind]
       return json({ held, at: one.at, installationId }, 200, fresh)
     })
+    // The long texts a page left behind, of the products it asks for, as this person may read them.
+    if (is('GET', '/texts')) return inTurn(async () => {
+      const me = still(), shut = hushed(), as = looking(), here = as ? lookHere(as) : box, whoId = (as ?? me).id
+      const ids = [...new Set((url.searchParams.get('ids') ?? '').split(',').filter(Boolean))]
+      if (!ids.length || ids.length > TEXTS) throw new No(400, 'Invalid page')
+      const texts: Texts = {}
+      for (const id of ids) {
+        const one = box.one('row', id)
+        if (!one || (as && !sees(box, me.id, 'row', one)) || !sees(here, whoId, 'row', one)) continue
+        const shown = asSeen(here, whoId, 'row', one), seen = (shut ? veiled('row', shown, shown) : shown) as Row | null
+        if (seen) texts[id] = textsOf(box.one('table', one.table), seen)
+      }
+      return json(texts, 200, fresh)
+    })
     if (method === 'GET' && path.startsWith('/k/')) return ready(me.id, looking, path.slice(3) as Kind).then(() => {
       // A large page gives way: read in bites, and whoever saves goes between them. Who asks and what they may see is looked at again at every bite.
       const wide = keep.big && isBigKind(path.slice(3) as Kind) && url.searchParams.get('cursor'), many = Number(url.searchParams.get('limit'))
@@ -1889,6 +2091,8 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
       if (!KINDS.includes(kind) || kind === 'past') throw gone()
       if (!/^[1-9]\d{0,3}$/.test(size) || limit > (cursor ? 2000 : 250) || params.getAll('limit').length > 1 || params.getAll('cursor').length > 1) throw new No(400, 'Invalid page')
       const shut = hushed(), as = looking(), asId = lookKey(as)
+      // Only when the page asks: an older one would take a product without its text for one that has none.
+      const light = <P extends { rows: unknown[] } | null | undefined>(part: P): P => (part && kind === 'row' && params.get('far') === '1' ? { ...part, rows: (part.rows as Row[]).map((one) => near(box.one('table', one.table), one)) } : part)
       let next = cursor
       if (keep.big && isBigKind(kind)) {
         const here = as ? lookHere(as) : box
@@ -1898,9 +2102,9 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
         if (!parsed || !snap) throw new No(400, 'Invalid or expired cursor')
         const read = (next: string, limit: number) => {
           const at = snapshots.parse(kind, next)
-          return !at ? undefined : snap.held[kind]
+          return !at ? undefined : light(snap.held[kind]
             ? snapshots.read(kind, next, limit, me.id, session?.id, shut, asId)
-            : readBigPage({ big: keep.big!, box, here, me, as, shut, kind, snap, offset: at.start, limit, token: snapshots.token, key: at.key })
+            : readBigPage({ big: keep.big!, box, here, me, as, shut, kind, snap, offset: at.start, limit, token: snapshots.token, key: at.key }))
         }
         if (bite) { if (!bite(read)) throw new No(400, 'Invalid or expired cursor'); return json(null) }
         const part = read(next, limit)
@@ -1914,7 +2118,7 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
           .sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
         next = snapshots.token(snapshots.remember(me.id, session?.id, shut, at, { [kind]: items }, asId), kind)
       }
-      const part = snapshots.read(kind, next, limit, me.id, session?.id, shut, asId)
+      const part = light(snapshots.read(kind, next, limit, me.id, session?.id, shut, asId))
       if (!part) throw new No(400, 'Invalid or expired cursor')
       return json(part, 200, fresh)
     }
@@ -2063,12 +2267,138 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
           || till.house !== box.one('house', 'house')!.id || till.principal !== me.id || !changes.length || changes.some(c => c.by !== me.id))
           throw new No(403, say('Wrong till or operator.', 'Sai quầy hoặc người dùng.'))
         const envelope: { id: string; result?: TillReceipt } = { id: till.id }
-        await write(me.id, changes, undefined, undefined, undefined, envelope)
+        await write(me.id, changes, undefined, undefined, undefined, envelope, true)
         if (!envelope.result) throw new No(409, say('No receipt for this sale.', 'Không có biên nhận cho giao dịch này.'))
         return json(envelope.result, envelope.result.asked ? 202 : 200, fresh)
       }
-      const waits = await write(me.id, changes)
+      const waits = await write(me.id, changes, undefined, undefined, undefined, undefined, true)
       return json({ at, ...(waits ? { asked: { deed: waits.deed, words: waits.message } } : {}) }, waits ? 202 : 200, fresh)
+    }
+    if (is('POST', '/deeds/approve')) {
+      const as = looking()
+      if (as) throw lookOnly(as)
+      if (hushed()) return unsure()
+      if (me.agent) throw refuse(whyWords(box, 'agent'))
+      const body = await parsed(request)
+      const deedId = typeof body.deed === 'string' && isId(body.deed) ? body.deed : ''
+      const words = typeof body.words === 'string' && body.words.trim() ? body.words.trim().slice(0, 500) : undefined
+      const seen = body.seen === true
+      if (!deedId) throw new No(400, say('Say which approval card to approve.', 'Cần mã phiếu cần duyệt.'))
+      const start = await inTurn(async () => {
+        const live = box.one('deed', deedId)
+        if (!live) throw gone()
+        if (live.progress?.state === 'running') return { status: 202 as const, body: { deed: live.id, state: live.state, progress: live.progress } }
+        if (live.state !== 'asks') return { status: 409 as const, body: { why: say('This card was already answered.', 'Phiếu này đã được xử lý.') } }
+        if (!mayAnswer(box, me.id, live)) throw refuse(whyWords(box, 'owner'))
+        if (toBeRead(live) && !seen) return { status: 409 as const, body: { read: true, why: say('Open and review the card first.', 'Hãy mở xem chi tiết trước khi duyệt.') } }
+        if (live.gates && !isFresh(box, live)) return { status: 409 as const, body: { why: say('Somebody changed it since it was asked.', 'Có người đã sửa từ lúc được hỏi.') } }
+        if (live.gates && live.yes?.some((one) => one.by === me.id)) return { status: 409 as const, body: { why: say('You already agreed to this card.', 'Bạn đã duyệt phiếu này rồi.') } }
+        // What goes back is one step under every rule of the book (the drawer, the sale, the stock). This way in lays a card down part by part, so it is not for that: the page then sends it as one.
+        if (live.gates?.includes(REVERSAL)) return { status: 405 as const, body: { why: say('Say yes to this on its own page.', 'Hãy duyệt việc này ở trang Duyệt.') } }
+        const now = Date.now()
+        // Multi-signature, undo, outbound message, or small cards finish synchronously.
+        if ((live.gates && gateLeft(live) > 1) || live.undoes || writesTo(live) || live.changes.length <= 10) {
+          if (live.gates && gateLeft(live) > 1) {
+            const nextDeed: Deed = { ...live, yes: [...(live.yes ?? []), { by: me.id, at: now }] }
+            await commit(me.id, [{ id: newId(), of: 'deed', item: live.id, by: me.id, at: now, ...slim(live, nextDeed), had: live, whole: nextDeed }], undefined, [])
+            return { status: 200 as const, body: { deed: live.id, state: nextDeed.state } }
+          }
+          const applied: Step[] = []
+          const laidChanges: Change[] = []
+          const laid = new Map<string, Kinds[Kind] | null>(), here = over(box, laid)
+          for (const ch of live.changes) {
+            const was = here.one(ch.of, ch.item) ?? null
+            if (was && !reaches(here, me.id, ch.of, was) && !reaches(here, live.by, ch.of, was)) continue
+            if (!was && ch.was) continue
+            const target = (!ch.was && ch.now && was ? was : onto(ch.was, ch.now, was)) as Kinds[Kind] | null
+            if (same(was, target)) continue
+            const edit: Edit = { of: ch.of, was, now: target, app: live.app?.id }
+            if (mayCarry(here, me.id, live.by, edit) !== true) continue
+            const sid = newId()
+            laid.set(`${ch.of}/${ch.item}`, target)
+            applied.push({ n: 0, id: sid, of: ch.of, item: ch.item, by: me.id, at: now, ...slim(was, target), had: was, whole: target })
+            laidChanges.push({ ...ch, id: sid, by: me.id, at: now, was, now: target })
+          }
+          const finalState: Deed['state'] = laidChanges.length ? 'done' : 'no'
+          const progress = { done: live.changes.length, total: live.changes.length, ...(live.changes.length - laidChanges.length > 0 ? { failed: live.changes.length - laidChanges.length } : {}), state: 'done' as const, at: now }
+          const nextDeed: Deed = { ...live, state: finalState, changes: laidChanges.length ? laidChanges : live.changes, progress, said: { by: me.id, at: now, ...(words ? { words } : {}) } }
+          const steps: Omit<Step, 'n'>[] = [...applied.map(({ n: _n, ...rest }) => rest), { id: newId(), of: 'deed', item: live.id, by: me.id, at: now, ...slim(live, nextDeed), had: live, whole: nextDeed }]
+          await commit(me.id, steps, undefined, [])
+          return { status: 200 as const, body: { deed: live.id, state: finalState, progress } }
+        }
+        // Large card (> 10 lines): persist running progress immediately and reply 202 well under 1.5 s.
+        const progress = { done: 0, total: live.changes.length, failed: 0, state: 'running' as const, at: now }
+        const runningDeed: Deed = { ...live, progress }
+        await commit(me.id, [{ id: newId(), of: 'deed', item: live.id, by: me.id, at: now, ...slim(live, runningDeed), had: live, whole: runningDeed }], undefined, [])
+        return { status: 202 as const, body: { deed: live.id, state: 'asks' as const, progress }, kick: true as const }
+      })
+      if ('kick' in start && start.kick) {
+        if (!runningDeeds.has(deedId)) {
+          runningDeeds.add(deedId)
+          const CHUNK = 5
+          const stepChunk = () => {
+            void inTurn(async () => {
+              const live = box.one('deed', deedId)
+              if (!live || live.state !== 'asks' || live.progress?.state !== 'running') { runningDeeds.delete(deedId); return }
+              const doneWas = live.progress.done, total = live.changes.length, failedWas = live.progress.failed ?? 0
+              const end = Math.min(total, doneWas + CHUNK), now = Date.now()
+              const laid = new Map<string, Kinds[Kind] | null>(), here = over(box, laid)
+              const steps: Omit<Step, 'n'>[] = []
+              const nextChanges = live.changes.slice()
+              let chunkFailed = 0
+              for (let i = doneWas; i < end; i++) {
+                const ch = nextChanges[i]!
+                const was = here.one(ch.of, ch.item) ?? null
+                if ((was && !reaches(here, me.id, ch.of, was) && !reaches(here, live.by, ch.of, was)) || (!was && ch.was)) { chunkFailed += 1; continue }
+                const target = (!ch.was && ch.now && was ? was : onto(ch.was, ch.now, was)) as Kinds[Kind] | null
+                if (same(was, target)) continue
+                const edit: Edit = { of: ch.of, was, now: target, app: live.app?.id }
+                if (mayCarry(here, me.id, live.by, edit) !== true) { chunkFailed += 1; continue }
+                const sid = newId()
+                laid.set(`${ch.of}/${ch.item}`, target)
+                steps.push({ id: sid, of: ch.of, item: ch.item, by: me.id, at: now, ...slim(was, target), had: was, whole: target })
+                nextChanges[i] = { ...ch, id: sid, by: me.id, at: now, was, now: target }
+              }
+              const done = end, failed = failedWas + chunkFailed, finished = done >= total
+              const appliedTotal = done - failed
+              const progress = { done, total, ...(failed ? { failed } : {}), state: finished ? 'done' as const : 'running' as const, at: now }
+              const nextDeed: Deed = {
+                ...live,
+                changes: nextChanges,
+                progress,
+                ...(finished ? { state: (appliedTotal > 0 ? 'done' : 'no') as Deed['state'], said: { by: me.id, at: now, ...(words ? { words } : {}) } } : {}),
+              }
+              steps.push({ id: newId(), of: 'deed', item: live.id, by: me.id, at: now, ...slim(live, nextDeed), had: live, whole: nextDeed })
+              if (finished) {
+                const job = box.one('job', live.job)
+                if (job && job.state !== 'done' && job.state !== 'stopped') {
+                  const nextJob = { ...job, state: (job.state === 'running' ? 'running' : 'waiting') as typeof job.state, at: now, lines: [...job.lines, { ...jobLine(me.id, words ?? ''), did: [{ words: live.told.split('\n')[0]!, ok: appliedTotal > 0 }] }] }
+                  steps.push({ id: newId(), of: 'job', item: job.id, by: me.id, at: now, ...slim(job, nextJob), had: job, whole: nextJob })
+                }
+                const to = box.one('person', live.by)
+                if (live.gates && to && !to.agent && to.id !== me.id) {
+                  const vi = box.one('house', 'house')?.lang === 'vi'
+                  const notice = { id: newId(), to: to.id, by: me.id, at: now, words: `${appliedTotal > 0 ? (vi ? 'đồng ý' : 'said yes') : vi ? 'không đồng ý' : 'said no'}: ${deedSays(box, nextDeed, vi ? 'vi' : 'en')}${words ? `. “${words}”` : ''}`, on: { of: 'deed' as const, id: live.id } }
+                  steps.push({ id: newId(), of: 'notice', item: notice.id, by: me.id, at: now, ...slim(null, notice), had: null, whole: notice })
+                }
+              }
+              await commit(me.id, steps, undefined, [])
+              if (finished) runningDeeds.delete(deedId)
+              else setImmediate(stepChunk)
+            }).catch(() => {
+              runningDeeds.delete(deedId)
+              void inTurn(async () => {
+                const live = box.one('deed', deedId)
+                if (!live || live.progress?.state !== 'running') return
+                const failedDeed: Deed = { ...live, progress: { ...live.progress, state: 'failed', at: Date.now() } }
+                await commit(me.id, [{ id: newId(), of: 'deed', item: live.id, by: me.id, at: Date.now(), ...slim(live, failedDeed), had: live, whole: failedDeed }], undefined, [])
+              }).catch(() => {})
+            })
+          }
+          setImmediate(stepChunk)
+        }
+      }
+      return json(start.body, start.status, fresh)
     }
     if (block) {
       const door = ownDoors?.[block]
@@ -2614,6 +2944,128 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
     }
     const signed_in = /^\/sessions\/([\w-]{1,40})$/.exec(path)?.[1]
     if (!host && signed_in && method === 'DELETE') { await doors.endSession(me.id, signed_in); return json({}) }
+    if (is('GET', '/auto-jobs/status')) {
+      if (!isOwner) throw notOwner()
+      return json(await autoJobsStatus(), 200, fresh)
+    }
+    if (is('POST', '/auto-jobs/action')) {
+      if (!isOwner) throw notOwner()
+      const { kind, target } = await parsed(request)
+      if ((kind !== 'enable' && kind !== 'run') || typeof target !== 'string' || !target.trim()) {
+        throw new No(400, say('Invalid action.', 'Thao tác không hợp lệ.'))
+      }
+      const now = Date.now()
+      const shopId = parseShopJobTarget(target)
+      if (kind === 'enable' && target === 'supply_sheets') {
+        await inTurn(async () => {
+          const sheets = box.all('supply').filter((one) => one.way === 'link' && Boolean(one.sheetId?.trim()))
+          const active = sheets.filter((one) => !one.off)
+          const toEnable = active.length > 0 ? active.filter((one) => !comesAlone(one)) : sheets
+          for (const one of toEnable) {
+            const ask = Math.max(now, (one.reads.at(-1)?.at ?? 0) + 1)
+            box.patch('supply', one.id, { off: false, daily: true, ask })
+          }
+          await box.settled()
+        })
+        await lists.look()
+        return json(await autoJobsStatus(), 200, fresh)
+      }
+      if (kind === 'run' && target === 'supply_sheets') {
+        await inTurn(async () => {
+          const links = box.all('supply').filter((one) => one.way === 'link' && !one.off && comesAlone(one))
+          for (const one of links) {
+            const ask = Math.max(now, (one.reads.at(-1)?.at ?? 0) + 1)
+            box.patch('supply', one.id, { ask })
+          }
+          await box.settled()
+        })
+        await lists.look()
+        return json(await autoJobsStatus(), 200, fresh)
+      }
+      if (kind === 'enable' && target === 'haravan_orders') {
+        if (!ownDoors?.haravan) throw gone()
+        await inTurn(async () => {
+          const house = box.one('house', 'house')
+          if (!house) return
+          const nextPlaces = named(house)
+            ? (house.places.includes('haravan') ? house.places : [...house.places, 'haravan'])
+            : (house.places.includes('+haravan') ? house.places : [...house.places.filter((p) => p !== '-haravan'), '+haravan'])
+          if (house.shut && 'haravan' in house.shut) {
+            const { haravan: _drop, ...restShut } = house.shut
+            const { shut: _oldShut, ...restHouse } = house
+            box.put('house', { ...restHouse, places: nextPlaces, ...(Object.keys(restShut).length ? { shut: restShut } : {}) })
+          } else {
+            box.patch('house', 'house', { places: nextPlaces })
+          }
+          await box.settled()
+        })
+        if (jobs.knows('own-haravan-fetch')) await jobs.now('own-haravan-fetch')
+        return json(await autoJobsStatus(), 200, fresh)
+      }
+      if (kind === 'run' && target === 'haravan_orders') {
+        if (!jobs.knows('own-haravan-fetch')) throw gone()
+        await jobs.now('own-haravan-fetch')
+        return json(await autoJobsStatus(), 200, fresh)
+      }
+      if (kind === 'run' && target === 'haravan_stalls') {
+        await jobs.now('stalls')
+        return json(await autoJobsStatus(), 200, fresh)
+      }
+      if (kind === 'enable' && shopId) {
+        let shouldRun = false
+        await inTurn(async () => {
+          const house = box.one('house', 'house')
+          if (!house) return
+          const prev = house.shopJobs?.runs?.[shopId]
+          const lastWork = prev?.lastWorkAt ?? (prev && prev.status !== 'error' ? prev.at : undefined)
+          shouldRun = prev?.status === 'error' || (lastWork !== undefined && now - lastWork > 26 * 3_600_000)
+          box.patch('house', 'house', { shopJobs: patchShopJob(house.shopJobs, shopId, { enabled: true }) })
+          await box.settled()
+        })
+        if (shouldRun) {
+          await inTurn(async () => {
+            await runShopJobs(box, SHOP_JOB_HANDLERS, { now: Date.now(), ai: { hasKey: hasVaultModel }, force: [shopId] })
+            await box.settled()
+          })
+        }
+        return json(await autoJobsStatus(), 200, fresh)
+      }
+      if (kind === 'run' && shopId) {
+        await inTurn(async () => {
+          await runShopJobs(box, SHOP_JOB_HANDLERS, { now: Date.now(), ai: { hasKey: hasVaultModel }, force: [shopId] })
+          await box.settled()
+        })
+        return json(await autoJobsStatus(), 200, fresh)
+      }
+      if (kind === 'run' && target === 'rival_fetch') {
+        if (isZeroEgress(setting)) throw new No(422, say(...NOT_THERE.egress))
+        if (box.one('house', 'house')?.rivalFetch?.on === true) {
+          await runRivalFetch(box, { force: true, signal: rivalStop.signal, write: (fn) => inTurn(async () => { fn(); await box.settled() }) })
+        }
+        return json(await autoJobsStatus(), 200, fresh)
+      }
+      if (kind === 'run' && target === 'rival_search') {
+        if (isZeroEgress(setting)) throw new No(422, say(...NOT_THERE.egress))
+        const src = searchFromEnv(setting)
+        if (!src) throw new No(422, say('No search backend is configured.', 'Máy chủ chưa kết nối công cụ tìm kiếm.'))
+        if (box.one('house', 'house')?.rivalSearch?.on === true) {
+          await runRivalSearch(box, { source: src, signal: rivalStop.signal, write: (fn) => inTurn(async () => { fn(); await box.settled() }) })
+        }
+        return json(await autoJobsStatus(), 200, fresh)
+      }
+      if (kind === 'run' && target === 'backup_copy') {
+        if (!copies?.make) throw gone()
+        await watch.makeCopy()
+        return json(await autoJobsStatus(), 200, fresh)
+      }
+      if (kind === 'run' && target.startsWith('server_job:')) {
+        const jobId = target.slice('server_job:'.length)
+        if (!jobs.knows(jobId)) throw gone()
+        await jobs.now(jobId)
+        return json(await autoJobsStatus(), 200, fresh)
+      }
+      throw new No(400, say('Unknown automatic job.', 'Không tìm thấy tác vụ tự động này.'))
+    }
     const ran = /^\/jobs\/([\w-]{1,160})$/.exec(path)?.[1]
     if (path === '/jobs' || ran) {
       if (!isOwner) throw notOwner()
@@ -2722,7 +3174,26 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
       if ('quiet' in kept) throw new No(502, say(`${called} does not answer just now. Nothing was changed. Try again in a minute.`, `${called} chưa trả lời. Chưa có gì thay đổi. Hãy thử lại sau một phút.`))
       await refreshVaultModel(); await told(say(`${me.name} connected ${called}.`, `${me.name} đã kết nối ${called}.`)); return json(kept)
     }
-    const wire = /^\/wires\/(whatsapp|web|email)$/.exec(path)?.[1] as 'whatsapp' | 'web' | 'email' | undefined
+    if (is('POST', '/inbox/draft')) {
+      if (me.agent || me.access === 'guest') throw gone()
+      const { threadId } = await parsed(request)
+      const thread = typeof threadId === 'string' ? box.one('thread', threadId) : undefined
+      if (!thread || !sees(box, me.id, 'thread', thread)) throw gone()
+      const house = box.one('house', 'house')
+      const canAi = !!atwork && isOutsideAiAllowed(house) && (await atwork.hasModel())
+      const complete = canAi
+        ? async ({ system, user }: { system: string; user: string }) => {
+          const out = await atwork!.answerCustomer(`${system}\n\n${user}`, [], request.signal, true)
+          if (!out) throw new Error('no-ai')
+          return out
+        }
+        : undefined
+      const draft = await prepareReplyDraft(box, thread, turnsOf(box.all('turn'), thread.id), complete ? { complete } : {})
+      // Never return internal audit field over the API.
+      const { maskedInput: _masked, ...publicDraft } = draft
+      return json(publicDraft)
+    }
+    const wire = /^\/wires\/(whatsapp|web|email|messenger|instagram)$/.exec(path)?.[1] as 'whatsapp' | 'web' | 'email' | 'messenger' | 'instagram' | undefined
     if (path === '/gcal' || path.startsWith('/gcal/')) {
       if (me.agent || me.access === 'guest') throw gone()
       const origin = address?.replace(/\/$/, '') ?? url.origin
@@ -2738,6 +3209,44 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
       if (is('POST', '/wires/ready')) return json({ many: await post.wires.fetch(me.id) })
       if (wire && method === 'POST') return json(await post.wires.join(wire, await parsed(request)))
       if (wire && method === 'DELETE') { await post.wires.end(wire); return json({}) }
+    }
+    if (path === '/marketing/wires' || path === '/marketing/publish' || path === '/marketing/insights') {
+      const readMetaKeys = async (channel: 'messenger' | 'instagram') => {
+        const raw = await keep.secrets.get(`wire/${channel}`)
+        if (!raw) return null
+        try {
+          const obj = JSON.parse(raw) as Record<string, unknown>
+          if (typeof obj?.pageId === 'string' && typeof obj?.key === 'string' && obj.pageId && obj.key) {
+            return { pageId: obj.pageId, key: obj.key, secret: String(obj.secret ?? ''), check: String(obj.check ?? '') }
+          }
+        } catch { /* unreadable secret treated as unconnected */ }
+        return null
+      }
+      if (is('GET', '/marketing/wires')) {
+        if (me.access === 'guest') throw gone()
+        return json({ facebook: Boolean(await readMetaKeys('messenger')), instagram: Boolean(await readMetaKeys('instagram')) })
+      }
+      const { publishPitchToOutlet, refreshPitchInsights } = await import('../marketing/publish.ts')
+      const body = (await parsed(request).catch(() => ({}))) as Record<string, unknown>
+      const pitchId = typeof body.pitchId === 'string' ? body.pitchId : ''
+      const outletId = typeof body.outletId === 'string' ? body.outletId : ''
+      if (is('POST', '/marketing/publish')) {
+        const out = await inTurn(async () => {
+          const res = await publishPitchToOutlet({ box, me, pitchId, outletId, getKeys: readMetaKeys, publicBase: address, fetch: way })
+          await box.settled()
+          return res
+        })
+        return json(out, out.status)
+      }
+      if (is('POST', '/marketing/insights')) {
+        const out = await inTurn(async () => {
+          const res = await refreshPitchInsights({ box, me, pitchId, outletId, getKeys: readMetaKeys, fetch: way })
+          await box.settled()
+          return res
+        })
+        return json(out, out.status)
+      }
+      throw gone()
     }
     const bank = /^\/bank-feeds\/([\w-]{22,40})(\/try)?$/.exec(path)
     if (path === '/bank-feeds' || bank) {
@@ -2862,6 +3371,23 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
           const their = await seatWith(['row'], access.person, true, access.grant); their.me = access.person
           return await postSpecs(their,access.grant,await parsed(request))
         }
+        if (pathname === '/api/v1/mcp' || pathname.startsWith('/api/v1/mcp/')) {
+          let reqId: string | number | null = null
+          if (request.method === 'POST') {
+            const raw = await bodyOf(request, 16_000)
+            if (raw) {
+              try {
+                const parsedBody = JSON.parse(new TextDecoder().decode(raw)) as { id?: unknown }
+                if (typeof parsedBody?.id === 'string' || typeof parsedBody?.id === 'number' || parsedBody?.id === null) reqId = parsedBody.id
+              } catch { /* ignore malformed body */ }
+            }
+          }
+          const msg = say(
+            'The old connection address (/api/v1/mcp) was retired after moving to the new app. Open Settings → Connected apps to get the /mcp address and create a new key.',
+            'Địa chỉ kết nối cũ (/api/v1/mcp) đã ngưng sau khi chuyển sang bản mới. Mở Cài đặt → Ứng dụng đã kết nối để lấy địa chỉ /mcp và tạo khoá mới.',
+          )
+          return json({ jsonrpc: '2.0', id: reqId, error: { code: -32001, message: msg }, message: msg, why: msg }, 410, { 'cache-control': 'no-store' })
+        }
         if (pathname === '/mcp') return await agents(request, from)
         if (pathname.startsWith('/letin/') || pathname.startsWith('/.well-known/oauth-')) return (await apps.open(request, pathname, from))!
         if (pathname.startsWith('/app/')) { const file = request.method === 'GET' || request.method === 'HEAD' ? await appFile(pathname.slice(5), box, keep, behind) : null; if (file) return file; throw gone() }
@@ -2937,6 +3463,6 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
     },
     // An opening can also have asked for its own figures, including the stock on its shelves.
     get overviewReady() { return figuring.size ? Promise.all([warming, ...figuring.values()]).then(() => {}) : warming },
-    async close() { closing = true; clearTimeout(sendPing); clearInterval(listsTimer); displays.close(); air.stop(); await doors.disposeTickets(); clearInterval(clock); box.dispose(); await accountDesk.close(); for (const one of bridges.values()) await one.stop?.(); await jobs.stop(); await atwork?.stop(); await routes.stop(); await old.stop(); await helps.stop(); await letters.stop(); await looking; phones?.stop(); chats?.stop(); await chats?.quiet(); rules.stop(); past.stop(); post.stop(); for (const ear of ears) ear.shut(); await idle(); if (keep.big) forgetSmall(keep.big); await keep.close() },
+    async close() { closing = true; rivalStop.abort(); clearTimeout(sendPing); clearTimeout(shortSoon); clearInterval(listsTimer); clearInterval(rivalTimer); clearInterval(rivalSearchTimer); displays.close(); air.stop(); await doors.disposeTickets(); clearInterval(clock); box.dispose(); await accountDesk.close(); for (const one of bridges.values()) await one.stop?.(); await jobs.stop(); await atwork?.stop(); await routes.stop(); await old.stop(); await helps.stop(); await letters.stop(); await looking; phones?.stop(); chats?.stop(); await chats?.quiet(); rules.stop(); past.stop(); post.stop(); for (const ear of ears) ear.shut(); await idle(); if (keep.big) forgetSmall(keep.big); await keep.close() },
   }
 }

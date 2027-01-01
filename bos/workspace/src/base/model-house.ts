@@ -7,6 +7,7 @@ import type { AppRules, OwnAiRules } from '../apps/names.ts'
 import type { ChatRules } from '../chat/names.ts'
 import type { Sheet } from '../print/sheet.ts'
 import type { Alarm } from '../watch/level.ts'
+import type { HouseDoor } from './door-style.ts'
 import type { HouseFields, Lang, Reach } from './kind.ts'
 import type { BuyerIs, Otherwise, Rate } from './model-aliases.ts'
 import type { Leash, StayStep, Team, Tone } from './model-people.ts'
@@ -62,6 +63,9 @@ export interface Deed { id: string; by: string; at: number; tool: string; state:
   said?: { by: string; at: number; words?: string; /** An app of theirs took it back, by itself. */ app?: string }
   /** Only an owner says yes to it. */ to?: 'owner'
   /** Optional role ids whose active human holders may also answer this proposal (e.g. exact supplier matches). */ approveBy?: string[]
+  /** Carried-over brand/country label proposal (`de_xuat` `cat.nhan`) reviewed in Approvals without mutating rows. */
+  labelProposal?: { kind: 'brand' | 'country'; code: string; label: string; note?: string }
+  /** Server-managed background progress when approving a card with many lines (survives reload). */ progress?: { done: number; total: number; failed?: number; state: 'running' | 'done' | 'failed'; at: number }
   /** Whom an erasing was asked about, with the talks and pages that were theirs then (`fingerprint` in `server/forget.ts`). */ whom?: string
   /** It asks to take these back: they were a person's to say, or had money or stock in them. */ undoes?: string[]
   /** Taken back, but for these: somebody had changed them since. `kind/id`, and of a row the column. */ left?: string[]
@@ -83,8 +87,8 @@ export interface Gate { /** A different human holding one of these roles must ag
 export interface Reason { id: string; label: string }
 /** Less than the price says: so many percent ("10"), or so many cents. */
 export type Off = { percent: string } | { cents: number }
-/** Points for what customers paid (`customers/points.ts`): one for so many cents, how many months they last, and what they buy. */
-export interface PointPlan { per: number; /** Left out: they never end. */ months?: number; gifts: PointGift[] }
+/** Points for what customers paid (`customers/points.ts`): one for so many cents, how many months they last, and what they buy. `since`: only orders created at or after this ms earn dynamically (pre-switch history lives in `buyer.pointsHistory`). */
+export interface PointPlan { per: number; /** Left out: they never end. */ months?: number; since?: number; gifts: PointGift[] }
 /** `most`: a percentage takes off no more than this. `least`: only from a sale of so much. `days`: coupon validity days when minted. All sums in cents. */
 export interface PointGift { id: string; name: string; points: number; off: Off; most?: number; least?: number; days?: number; offNow?: boolean }
 /** A way to pay in parts that the house offers. `first`: so many percent at once; `fee`: so many percent on the rest, said on a line of its own; `least`: only from a sale of so much, in cents. */
@@ -127,7 +131,7 @@ export interface Letter { id: string; key: string; on: { of: 'bill' | 'order' | 
 /** `drawn` is the line of their finger, as an SVG path 300 wide and 100 high. `from` is the address of their machine, `on` its browser. */
 export interface Signed { name: string; at: number; drawn?: string; from: string; on?: string }
 /** What a customer writes by. `pretend` is a phone drawn on the page: it needs no account and goes nowhere. */
-export type Wire = 'whatsapp' | 'web' | 'email' | 'pretend'
+export type Wire = 'whatsapp' | 'web' | 'email' | 'messenger' | 'instagram' | 'pretend'
 /** A page a customer said yes to on their own page, from before papers were letters. No new ones are made; one that still waits becomes a letter when they open it (`print/older.ts`). */
 export interface Paper { title: string; body: unknown[]; by: string; at: number; yes?: { name: string; at: number } }
 export type ShiftKey = 'early' | 'day' | 'late' | 'night'
@@ -162,8 +166,8 @@ export interface Pitch { id: string; words: string; /** What it is called in her
   /** Who answered it. A no comes with why, and it is a draft again. */ said?: { by: string; at: number; no?: string }; by: string; at: number }
 export type PitchForm = 'post' | 'photos' | 'short' | 'video' | 'story'
 export type PitchTheme = 'product' | 'offer' | 'howto' | 'story' | 'season'
-/** How it went on one page. `seen` and `pressed` are what the network said of it. */
-export interface PitchTo { outlet: string; state: 'waits' | 'out' | 'failed'; url?: string; why?: string; at?: number; /** Who put it there, when no wire did. */ by?: string; tries?: number; seen?: number; pressed?: number }
+/** How it went on one page. `seen` and `pressed` are what the network said of it. `idem` prevents double-posting on retry; `extId` is the remote post id. */
+export interface PitchTo { outlet: string; state: 'waits' | 'out' | 'failed'; url?: string; why?: string; at?: number; /** Who put it there, when no wire did. */ by?: string; tries?: number; seen?: number; pressed?: number; idem?: string; extId?: string; metricsAt?: number }
 /** An advert that runs somewhere else, and what each day of it came to: from a file, by hand, or over a wire. Money is whole cents. */
 export interface Advert {
   report?: { platform?: string; account?: string; campaign?: string; title?: string; group?: string; item?: string; ad?: string }
@@ -213,6 +217,8 @@ export interface House {
   /** Nobody here speaks to the app: an owner switched that off (`ask/voice.tsx`). */ hears?: false
   /** Opt-in: allow sending recorded personal voice notes to the shop's configured AI key when local speech reading is unavailable. Off by default. */
   knowledgeAiSpeech?: boolean
+  /** Owner-switched-off automatic jobs whose quiet Home reminder the owner dismissed (job id → timestamp). */
+  dismissedOffJobs?: Record<string, number>
   /** Which icon of it was drawn last, for a phone's home screen (`server/app.ts`). The server writes it. */
   icon?: string
   /** The account our customers pay into, as it stands on an invoice; `cash`: this house is paid by hand only. Without one no invoice goes out. */
@@ -240,7 +246,7 @@ export interface House {
   saleChecks?: { chief?: string; sampleSize?: number; overdueDays?: number }
   /** How the counter works. `names`: its tills. `round`: the smallest coin, in cents. `scale`: what stands in a code that a scale prints. */
   creditLimitMode?: 'block' | 'warn'
-  till?: { agreedPrices?: 'downToCost' | 'countTowardCap'; selling?: { caps: Record<string, number>; band: number; sellZero: boolean }; names?: string[]; round?: number; /** More cash than this goes back over the counter only when a second person says yes (`order-rules/acts.ts`). */ backOver?: number; tax?: string; taxIn?: boolean; scale?: 'weight' | 'price'; foot?: string; /** What counts as bought together: so many days back, from so many sales on. */ along?: { days?: number; least?: number } }
+  till?: { agreedPrices?: 'downToCost' | 'countTowardCap'; agreedByRole?: Record<string, 'downToCost' | 'countTowardCap'>; selling?: { caps: Record<string, number>; band: number; sellZero: boolean }; names?: string[]; round?: number; /** More cash than this goes back over the counter only when a second person says yes (`order-rules/acts.ts`). */ backOver?: number; tax?: string; taxIn?: boolean; scale?: 'weight' | 'price'; foot?: string; /** What counts as bought together: so many days back, from so many sales on. */ along?: { days?: number; least?: number } }
   /** The road everybody walks here (left out: `wins/road.ts`), and whether each week has a board that shows who did most. */
   road?: Rung[]; board?: boolean; /** How the quests are played (`quests/`). */ game?: GameRules
   /** Whoever sells sees what they sold themselves, and with `place` also where they stand (`profit/sellers.ts`). Left out: only those above them do. */ sellers?: 'own' | 'place'
@@ -289,7 +295,11 @@ export interface House {
   /** What the page of open jobs says of working here, and for how many months the papers of somebody who was told no are kept (`hiring/`). */
   hiring?: { line?: Partial<Record<Lang, string>>; keep?: number }
   /** The page where somebody asks for our letters (`news/`): the line under its name, whether it is shut, and whether the shop asks for them too. */
-  news?: { line?: Partial<Record<Lang, string>>; shut?: true; quiet?: true } }
+  news?: { line?: Partial<Record<Lang, string>>; shut?: true; quiet?: true }
+  /** Customer-inbox reply helper settings. Outside AI rewriting stays off until an owner switches it on. */
+  inboxAi?: { outsideAi?: boolean }
+  /** Optional per-shop sign-in door look, crest logo, backdrop glows, and forgotten-password note (`base/door-style.ts`). */
+  door?: HouseDoor }
 
 /** Settings owned by the modules in kinds.ts. */
 export interface House extends HouseFields {}

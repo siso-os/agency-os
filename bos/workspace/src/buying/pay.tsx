@@ -14,7 +14,7 @@ import { unevenBuys } from './uneven.ts'
 export function PayIt({ buy, owed, onClose }: { buy: Buy; owed: Owed; onClose: () => void }) {
   const box = useBox(), t = useT(), house = useHouse(), { toast } = useToast(), [typed, setTyped] = useState(typedOf(owed.owes, buy.currency)), [asked, setAsked] = useState(false)
   const say = (n: number) => sum(n, buy.currency, buy.currency === house.currency), amount = typedCents(typed, buy.currency) ?? null, wrong = partWrong(amount, owed.owes)
-  const send = () => { setAsked(true); if (wrong || amount === null) return; const done = askFor(box, [{ id: buy.id, amount }]).length; toast(done ? { type: 'success', title: fill(t.sent, { sum: say(amount) }) } : { type: 'error', title: unevenBuys(box, [buy]).size ? t.wrongUneven : t.moved }); onClose() }
+  const send = () => { setAsked(true); if (wrong || amount === null) return; const done = askFor(box, [{ id: buy.id, amount }]); toast(done.length ? { type: 'success', title: fill(done[0]!.yes ? t.let : t.sent, { sum: say(amount) }) } : { type: 'error', title: unevenBuys(box, [buy]).size ? t.wrongUneven : t.moved }); onClose() }
   return (
     <section aria-label={fill(t.payTo, { n: buy.who })} className="ws-buy-form">
       <h3 className="ws-buy-h">{fill(t.payTo, { n: buy.who })}</h3>

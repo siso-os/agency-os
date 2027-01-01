@@ -3,12 +3,19 @@
 import type { Box } from '../base/box.ts'
 import type { Change, Order, Person } from '../base/model.ts'
 import { newId } from '../base/model.ts'
-import { samePerson } from '../base/line.ts'
+import { isDeputy, isOwner, samePerson, type World } from '../base/line.ts'
 import { same } from '../base/merge.ts'
-import { sumOf } from '../order-rules/order.ts'
+import { figuresOf, sumOf } from '../order-rules/api.ts'
 import type { AskedPrice, PriceException } from './kinds.ts'
 
 export type Here = Pick<Box, 'one' | 'all'>
+/** True when a price exception would sell below a KNOWN cost (or cannot be verified against a draft order). Owner-only. */
+export function isBelowKnownCost(here: Here, one: PriceException): boolean {
+  if (!one.forOrder) return true
+  const order = here.one('order', one.forOrder)
+  if (!order) return true
+  return figuresOf(here as World, order).some((part) => part.cost !== undefined && part.net < part.cost)
+}
 /** They asked for it, or it is theirs to sell, with this login or with their other one: then the yes is somebody else's. */
 export const hers = (here: Pick<Here, 'one'>, one: PriceException, me: Person): boolean => [one.by, one.seller].some((id) => id === me.id || samePerson(here.one('person', id), me))
 export type ExceptionStop =
@@ -142,9 +149,11 @@ export function planDecidePriceException(
   input: { id: string; approved: boolean; note?: string },
   now = Date.now(),
 ): { ok: true; exception: PriceException; changes: Change[] } | { ok: false; stop: ExceptionStop } {
-  if (me.access !== 'owner' || me.agent) return { ok: false, stop: 'owner' }
+  // Reject callers without decision rights before reading the row so sight-filtered records return 403, not 404.
+  if (!isOwner(me) && !isDeputy(here, me)) return { ok: false, stop: 'owner' }
   const was = here.one('priceException', clean(input.id))
   if (!was) return { ok: false, stop: 'gone' }
+  if (!isOwner(me) && isBelowKnownCost(here, was)) return { ok: false, stop: 'owner' }
   if (hers(here, was, me)) return { ok: false, stop: 'self' }
   if (was.state !== 'pending') return { ok: false, stop: 'state' }
   // A yes to prices that no longer stand on the order would be a yes to something nobody asked.
@@ -244,7 +253,7 @@ export function wrongPriceException(
     return 'fixed'
   }
   if (was.state === 'pending' && (now.state === 'approved' || now.state === 'refused')) {
-    if (me.access !== 'owner' || me.agent) return 'owner'
+    if (!isOwner(me) && !(isDeputy(here, me) && !isBelowKnownCost(here, was))) return 'owner'
     if (hers(here, was, me)) return 'owner'
     if (now.decidedBy !== me.id || typeof now.decidedAt !== 'number') return 'name'
     if (now.order || now.usedAt) return 'fixed'

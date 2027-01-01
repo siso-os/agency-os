@@ -5,7 +5,7 @@ import { useMemo, useState } from 'react'
 import { RivalAlert, RivalSettings } from '../prices/alerts.tsx'
 import { Position, Schedule } from '../prices/standing.tsx'
 import { Button, Field, Input, SearchInput, StateNotice, formatCount, formatNumber, useToast } from '@siso-blocks/bos/ui'
-import { Chips, MoreMenu, Sheet } from '@siso-blocks/bos/desk'
+import { Chips, MoreMenu, PickBar, Sheet } from '@siso-blocks/bos/desk'
 import { minorDigits } from '@siso-blocks/bos'
 import { useAll, useBox, useHouse } from '../base/box.ts'
 import { Top } from '../base/list.tsx'
@@ -18,7 +18,7 @@ import { fill } from '../store/words.ts'
 import { nameOf, saidOf } from '../supply/sides.tsx'
 import { useT as useSupplyT, type T as SupplyT } from '../supply/say.ts'
 import { Bar } from '../base/page-bar.tsx'
-import { bringPrice, pageOf, sayRival, shelfOf, sideOfGap, standOf, type Stand, type Theirs } from './others.ts'
+import { bringPrice, pageOf, sayRival, sayRivals, shelfOf, sideOfGap, standOf, type Stand, type Theirs } from './others.ts'
 import { useOthersT, type OthersSaid } from './others-words.ts'
 import type { Thing } from '../goods/list.ts'
 import { Picture } from '../base/picture.tsx'
@@ -30,10 +30,21 @@ export const useStands = (): { of: (one: Thing) => Stand; rivals: Rival[] } => {
   const box = useBox(), rivals = useAll('rival'), rows = useAll('row'), tables = useAll('table')
   return useMemo(() => { const index = shelfOf(box), by = new Map<string, Rival[]>(), now = Date.now(); for (const one of rivals) by.set(one.row, [...(by.get(one.row) ?? []), one]); return { rivals, of: (one) => standOf(index, one, by.get(one.id) ?? [], now) } }, [box, rivals, rows, tables])
 }
+/** Short date for failed rival reads ("Chưa đọc được từ 31/12/2026"). */
+const dayOf = (at: number, lang: string) => new Date(at).toLocaleDateString(lang === 'vi' ? 'vi-VN' : 'en-GB')
 /** Why one waits or does not count, in one line. */
-function whyOf(t: OthersSaid, s: SupplyT, { judged, quiet }: Theirs): string {
-  if (judged.fit !== 'same') { const lines = [...judged.points.map((one) => (one.is === 'missing' ? (one.lone ? (saidOf(s, one, one.theirs) ? fill(t.onlyThere, { f: nameOf(s, one), a: saidOf(s, one, one.theirs) }) : '') : fill(t.silent, { f: nameOf(s, one) })) : fill(t.fact, { f: nameOf(s, one), a: saidOf(s, one, one.theirs), b: saidOf(s, one, one.ours) }))), ...judged.unsaid.map((v) => fill(t.unsaid, { v }))].filter(Boolean); return judged.fit === 'other' ? [t.other, ...lines.slice(0, 2)].join(' · ') : lines.slice(0, 2).join(' · ') || t.words }
-  return quiet ? t[quiet] : ''
+function whyOf(t: OthersSaid, s: SupplyT, { one, judged, quiet, last }: Theirs, lang: string): string {
+  const failLine = quiet === 'failed'
+    ? (one.failed?.lastOk ?? last?.at) !== undefined
+      ? fill(t.notReadSince, { d: dayOf((one.failed?.lastOk ?? last?.at)!, lang) })
+      : t.notReadEver
+    : ''
+  if (judged.fit !== 'same') {
+    const lines = [...judged.points.map((p) => (p.is === 'missing' ? (p.lone ? (saidOf(s, p, p.theirs) ? fill(t.onlyThere, { f: nameOf(s, p), a: saidOf(s, p, p.theirs) }) : '') : fill(t.silent, { f: nameOf(s, p) })) : fill(t.fact, { f: nameOf(s, p), a: saidOf(s, p, p.theirs), b: saidOf(s, p, p.ours) }))), ...judged.unsaid.map((v) => fill(t.unsaid, { v }))].filter(Boolean)
+    const base = judged.fit === 'other' ? [t.other, ...lines.slice(0, 2)].join(' · ') : lines.slice(0, 2).join(' · ') || t.words
+    return failLine ? `${failLine} · ${base}` : base
+  }
+  return failLine || (quiet ? t[quiet] : '')
 }
 export function Others({ one }: { one: Thing }) {
   const t = useOthersT(), s = useSupplyT(), box = useBox(), house = useHouse(), may = useMayChange(), stand = useStands().of(one), { toast } = useToast(), [form, setForm] = useState<{ of?: Rival }>(), money = (cents: number, currency = one.currency) => minor(cents, currency, currency === house.currency, true), can = may(one.table, one.row)
@@ -45,11 +56,11 @@ export function Others({ one }: { one: Thing }) {
       {says ? <p className="go-says" data-side={gap === undefined ? undefined : sideOfGap(gap)}>{says}</p> : <p className="sl-none">{t.none} {t.noneWhy}</p>}
       {stand.all.length ? <><RivalAlert row={one.row} rivals={stand.all.map(r => r.one)} actions /><RivalSettings key={one.id} row={one.row} /></> : null}
       <Position stand={stand} currency={one.currency} />
-      {stand.all.length ? <ul className="go-list">{stand.all.map((each) => { const { one: rival, last, before, vs, judged } = each, why = whyOf(t, s, each), counts = stand.count.includes(each), asks = stand.asks.includes(each); return (
+      {stand.all.length ? <ul className="go-list">{stand.all.map((each) => { const { one: rival, last, before, vs, judged, quiet } = each, why = whyOf(t, s, each, house.lang), counts = stand.count.includes(each), asks = stand.asks.includes(each); return (
         <li key={rival.id} data-off={!counts || undefined}>
           <div><b>{rival.url ? <a href={rival.url} target="_blank" rel="noopener noreferrer nofollow">{rival.shop}</a> : rival.shop}</b>
-            <small>{[last ? fill(t.byWho, { n: box.one('person', last.by)?.name ?? '', w: when(last.at) }) : '', before === undefined ? '' : fill(t.was, { v: money(before, last!.currency) })].filter(Boolean).join(' · ')}</small>{why ? <small data-why={asks ? 'ask' : ''}>{asks ? `${t.ask} ${why}` : why}</small> : null}</div>
-          <span>{last?.cents === undefined ? '–' : <b>{money(last.cents, last.currency)}</b>}{counts && vs !== undefined ? <small>{vs === 0 ? t.same : fill(vs > 0 ? t.more : t.less, { p: percent(t, vs) })}</small> : null}</span>
+            <small>{[last && quiet !== 'failed' ? fill(t.byWho, { n: box.one('person', last.by)?.name ?? '', w: when(last.at) }) : '', before === undefined || quiet === 'failed' ? '' : fill(t.was, { v: money(before, last!.currency) })].filter(Boolean).join(' · ')}</small>{why ? <small data-why={asks ? 'ask' : ''}>{asks ? `${t.ask} ${why}` : why}</small> : null}</div>
+          <span>{quiet === 'failed' || last?.cents === undefined ? '–' : <b>{money(last.cents, last.currency)}</b>}{counts && vs !== undefined ? <small>{vs === 0 ? t.same : fill(vs > 0 ? t.more : t.less, { p: percent(t, vs) })}</small> : null}</span>
           {can ? <MoreMenu label={fill(t.moreOf, { s: rival.shop })} items={[{ id: 'again', label: t.again, onSelect: () => setForm({ of: rival }) }, rival.said?.same !== true && { id: 'yes', label: t.yes, onSelect: () => sayRival(box, rival.id, true) }, rival.said?.same !== false && judged.fit !== 'other' && { id: 'no', label: t.no, onSelect: () => sayRival(box, rival.id, false) }, { id: 'out', label: t.forget, separated: true, onSelect: () => drop(rival) }]} /> : null}
           {asks && can ? <p><Button size="sm" variant="outline" onClick={() => sayRival(box, rival.id, true)}>{t.yes}</Button><Button size="sm" variant="outline" onClick={() => sayRival(box, rival.id, false)}>{t.no}</Button></p> : null}
         </li>) })}</ul> : null}
@@ -76,18 +87,100 @@ function Form({ one, of, t, onDone }: { one: Thing; of?: Rival; t: OthersSaid; o
 
 type Show = 'all' | 'above' | 'ask'
 export default function OthersPage() {
-  const t = useOthersT(), house = useHouse(), things = useThings(), { of, rivals } = useStands(), [show, setShow] = useState<Show>('all'), [words, setWords] = useState('')
-  const seen = useMemo(() => { const had = new Set(rivals.map((one) => one.row)); return things.filter((one) => had.has(one.id)).map((one) => ({ one, stand: of(one) })) }, [things, rivals, of]), gapOf = ({ stand }: (typeof seen)[number]) => (stand.gap === undefined ? undefined : sideOfGap(stand.gap)), above = seen.filter((each) => gapOf(each) === 'above').length, asks = seen.filter((each) => each.stand.asks.length).length
-  const said = words.trim().toLowerCase(), some = seen.filter((each) => (show === 'all' || (show === 'above' ? gapOf(each) === 'above' : each.stand.asks.length > 0)) && (!said || `${each.one.name} ${each.one.code}`.toLowerCase().includes(said))).sort((a, z) => (z.stand.gap ?? -Infinity) - (a.stand.gap ?? -Infinity) || a.one.name.localeCompare(z.one.name)), money = (cents: number, currency: string) => minor(cents, currency, currency === house.currency, true)
-  if (!seen.length) return <div className="ws-sheet"><StateNotice kind="empty" title={t.nobody} why={t.nobodyWhy} action={<Button size="sm" onClick={() => go('goods')}>{t.products}</Button>} /></div>
+  const t = useOthersT(), s = useSupplyT(), box = useBox(), house = useHouse(), may = useMayChange(), things = useThings(), { of, rivals } = useStands(), { toast } = useToast()
+  const [show, setShow] = useState<Show>('all'), [words, setWords] = useState(''), [picked, setPicked] = useState<ReadonlySet<string>>(new Set())
+  const seen = useMemo(() => { const had = new Set(rivals.map((one) => one.row)); return things.filter((one) => had.has(one.id)).map((one) => ({ one, stand: of(one) })) }, [things, rivals, of])
+  const gapOf = ({ stand }: (typeof seen)[number]) => (stand.gap === undefined ? undefined : sideOfGap(stand.gap)), above = seen.filter((each) => gapOf(each) === 'above').length
+  const askItems = useMemo(() => seen.flatMap(({ one, stand }) => stand.asks.map((theirs) => ({ one, theirs, can: may(one.table, one.row) }))), [seen, may])
+  const asks = askItems.length
+  const said = words.trim().toLowerCase()
+  const some = seen.filter((each) => (show === 'all' || (show === 'above' ? gapOf(each) === 'above' : each.stand.asks.length > 0)) && (!said || `${each.one.name} ${each.one.code}`.toLowerCase().includes(said))).sort((a, z) => (z.stand.gap ?? -Infinity) - (a.stand.gap ?? -Infinity) || a.one.name.localeCompare(z.one.name))
+  const shownAsks = askItems.filter(({ one, theirs }) => !said || `${one.name} ${one.code} ${theirs.one.shop} ${theirs.one.title ?? ''} ${theirs.one.code ?? ''}`.toLowerCase().includes(said))
+  const canAsks = shownAsks.filter((item) => item.can)
+  const ticked = canAsks.filter((item) => picked.has(item.theirs.one.id))
+  const pickAll = () => setPicked(new Set(canAsks.map((item) => item.theirs.one.id)))
+  const pickNone = () => setPicked(new Set())
+  const toggleOne = (id: string, on: boolean) => setPicked((cur) => { const next = new Set(cur); if (on) next.add(id); else next.delete(id); return next })
+  const decide = (ids: readonly string[], same: boolean) => {
+    const res = sayRivals(box, ids, same)
+    if (!res.changed) return
+    setPicked((cur) => { const next = new Set(cur); for (const id of ids) next.delete(id); return next })
+    toast({
+      type: 'success',
+      title: fill(same ? t.markedSameN : t.markedDiffN, { n: formatNumber(res.changed) }),
+      action: {
+        label: t.back,
+        onClick: () => {
+          const undone = res.undo()
+          toast(undone > 0 ? { type: 'success', title: fill(t.undoneN, { n: formatNumber(undone) }) } : { type: 'error', title: t.undoNone })
+        },
+      },
+    })
+  }
+  const money = (cents: number, currency: string) => minor(cents, currency, currency === house.currency, true)
+  if (!seen.length) return <div className="ws-sheet"><StateNotice kind="empty" title={t.nobody} why={t.nobodyWhy} action={<><Button size="sm" onClick={() => go('goods')}>{t.products}</Button><Button size="sm" variant="outline" onClick={() => go('goods', 'search')}>{t.searchRank}</Button></>} /></div>
   return (
     <div className="ws-sheet go-page">
-      <Bar title={t.page} say={t.page} back={{ at: ['goods'], label: t.products }} />
+      <Bar title={t.page} say={t.page} back={{ at: ['goods'], label: t.products }} more={[{ id: 'search', label: t.searchRank, onSelect: () => go('goods', 'search') }]} />
       <Top figure={formatNumber(above)} says={above === 1 ? t.pageOne : t.pageMany} parts={[{ id: 'above', sum: above, shown: formatNumber(above), says: t.fAbove, tone: 'warn' as const }, ...(['level', 'under'] as const).map((side) => { const n = seen.filter((each) => gapOf(each) === side).length; return { id: side, sum: n, shown: formatNumber(n), says: side === 'level' ? t.pLevel : t.pUnder, tone: side === 'level' ? 'info' as const : 'ok' as const } })]} />
-      <div className="dk-tools"><SearchInput label={t.find} placeholder={t.search} value={words} onValueChange={setWords} /><Chips label={t.page} value={show} onValueChange={(next: string) => setShow(next as Show)} options={(['all', 'above', 'ask'] as const).filter((each) => each === 'all' || each === show || (each === 'above' ? above : asks)).map((value) => ({ value, label: value === 'all' ? t.fAll : value === 'above' ? t.fAbove : t.fAsk, ...(value === 'all' ? {} : { count: value === 'above' ? above : asks }) }))} /></div>
-      {some.length ? <ul className="go-gaps">{some.map(({ one, stand }) => <li key={one.id}><a href={to('goods', one.id)}>
+      <div className="dk-tools"><SearchInput label={t.find} placeholder={t.search} value={words} onValueChange={setWords} /><Chips label={t.page} value={show} onValueChange={(next: string) => { pickNone(); setShow(next as Show) }} options={(['all', 'above', 'ask'] as const).filter((each) => each === 'all' || each === show || (each === 'above' ? above : asks)).map((value) => ({ value, label: value === 'all' ? t.fAll : value === 'above' ? t.fAbove : t.fAsk, ...(value === 'all' ? {} : { count: value === 'above' ? above : asks }) }))} /></div>
+      {show === 'ask' ? (
+        shownAsks.length ? (
+          <>
+            {canAsks.length ? (
+              <div className="go-bulk-head">
+                <label className="go-tick">
+                  <input type="checkbox" aria-label={t.tickAll} checked={canAsks.length > 0 && canAsks.every((item) => picked.has(item.theirs.one.id))} onChange={(event) => (event.target.checked ? pickAll() : pickNone())} />
+                  <span>{t.tickAll} ({formatNumber(canAsks.length)})</span>
+                </label>
+              </div>
+            ) : null}
+            <ul className="go-asks">
+              {shownAsks.map(({ one, theirs, can }) => {
+                const { one: rival, last, quiet } = theirs
+                const why = whyOf(t, s, theirs, house.lang)
+                const rivalLabel = rival.title || rival.shop
+                return (
+                  <li key={rival.id} data-picked={picked.has(rival.id) || undefined} data-readonly={!can || undefined}>
+                    {can ? (
+                      <label className="go-ask-pick">
+                        <input type="checkbox" aria-label={fill(t.tickOf, { s: `${one.name} · ${rivalLabel}` })} checked={picked.has(rival.id)} onChange={(event) => toggleOne(rival.id, event.target.checked)} />
+                      </label>
+                    ) : null}
+                    <Picture src={one.pictures[0]} name="" />
+                    <div className="go-ask-main">
+                      <a href={to('goods', one.id)}><b>{one.name}</b></a>
+                      <small className="go-ask-rival">
+                        {rival.url ? <a href={rival.url} target="_blank" rel="noopener noreferrer nofollow">{rival.shop}</a> : rival.shop}
+                        {rival.title ? ` · ${rival.title}` : ''}
+                      </small>
+                      {why ? <small data-why="ask">{why}</small> : null}
+                    </div>
+                    <div className="go-ask-side">
+                      <span className="go-ask-price">
+                        <b>{quiet === 'failed' || last?.cents === undefined ? t.noPrice : money(last.cents, last.currency)}</b>
+                        <small>{fill(t.vsOurs, { v: one.price === undefined ? '–' : money(one.price, one.currency) })}</small>
+                      </span>
+                      {can ? (
+                        <span className="go-ask-acts">
+                          <Button size="sm" variant="outline" onClick={() => decide([rival.id], true)}>{t.yes}</Button>
+                          <Button size="sm" variant="outline" onClick={() => decide([rival.id], false)}>{t.no}</Button>
+                        </span>
+                      ) : null}
+                    </div>
+                  </li>
+                )
+              })}
+            </ul>
+            <PickBar count={ticked.length} says={fill(t.tickedN, { n: formatNumber(ticked.length) })} total={canAsks.length} onAll={pickAll} onNone={pickNone}>
+              <Button variant="outline" onClick={() => decide(ticked.map((item) => item.theirs.one.id), false)}>{fill(t.diffN, { n: formatNumber(ticked.length) })}</Button>
+              <Button onClick={() => decide(ticked.map((item) => item.theirs.one.id), true)}>{fill(t.sameN, { n: formatNumber(ticked.length) })}</Button>
+            </PickBar>
+          </>
+        ) : <StateNotice kind="no-results" title={t.nothing} />
+      ) : some.length ? <ul className="go-gaps">{some.map(({ one, stand }) => <li key={one.id}><a href={to('goods', one.id)}>
         <Picture src={one.pictures[0]} name="" />
-        <span><b>{one.name}</b><small>{stand.cheapest ? `${t.cheapest}: ${stand.cheapest.one.shop}, ${money(stand.cheapest.last!.cents!, one.currency)}` : stand.asks.length ? t.ask : t.noCount}</small><RivalAlert row={one.row} rivals={stand.all.map(r => r.one)} /><Position stand={stand} currency={one.currency} /></span>
+        <span><b>{one.name}</b><small>{stand.cheapest ? `${t.cheapest}: ${stand.cheapest.one.shop}, ${money(stand.cheapest.last!.cents!, one.currency)}` : stand.asks.length ? t.ask : stand.all.length && stand.all.every((each) => each.quiet === 'failed') ? t.failed : t.noCount}</small><RivalAlert row={one.row} rivals={stand.all.map(r => r.one)} /><Position stand={stand} currency={one.currency} /></span>
         <span><b>{one.price === undefined ? '–' : money(one.price, one.currency)}</b>{stand.gap === undefined ? stand.asks.length ? <small data-side="ask">{t.fAsk}</small> : null : <small data-side={sideOfGap(stand.gap)}>{sideOfGap(stand.gap) === 'level' ? t.pLevel : `${stand.gap > 0 ? '+' : '−'}${percent(t, stand.gap > 0 ? stand.gap : stand.cheapest!.vs ?? stand.gap)}`}</small>}</span>
       </a></li>)}</ul> : <StateNotice kind="no-results" title={t.nothing} />}
     </div>

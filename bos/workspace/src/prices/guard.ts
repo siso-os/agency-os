@@ -70,6 +70,7 @@ export function costFor(here: World, table: Table, row: Row) {
  *  binds nobody until the shop saves its own floors. Nothing asked for is no margin, never no cost. */
 export function marginBps(here: World, table: Table, row: Row): bigint | undefined {
   const house = here.one('house', 'house'), floor = marginFloorFor(house, table, row)
+  if (house?.marginFloors?.warns) return
   return floor.source === 'default' && !house?.marginFloors ? undefined : BigInt(Math.round(floor.pct * 100))
 }
 /** The least one may be listed at. `hard`: no reason lets this person go under it. */
@@ -90,26 +91,31 @@ export function impact(old: number | undefined, next: number, cost?: number) {
   const pct = (price?: number) => price ? (price - cost!) * 100 / price : undefined
   return {
     ...(old ? { delta: (next - old) * 100 / old } : {}),
-    ...(cost === undefined ? {} : { before: pct(old), after: pct(next), profit: old === undefined ? undefined : next - old }),
+    ...(cost === undefined ? {} : { before: pct(old), after: pct(next) }),
   }
 }
 
-export function guard(old: number | undefined, next: number, cost: number | undefined, rule?: Rule, answer: Answer = {}, batch = false, least?: Least): Stop | undefined {
+export function guard(old: number | undefined, next: number, cost: number | undefined, rule?: Rule, answer: Answer = {}, batch = false, least?: Least, owner = false): Stop | undefined {
   if (!valid(next)) return 'invalid'
   if (rule && next < rule.floor) {
     if (batch || !rule.soft) return 'floor'
     if (typeof answer.reason !== 'string' || !answer.reason.trim()) return 'reason'
   }
-  if (cost !== undefined && (!valid(cost) || next < cost)) return 'cost'
-  // Under the margin, never under the cost, and only an owner who says why.
+  const said = typeof answer.reason === 'string' && !!answer.reason.trim()
+  // Under what it cost: only an owner, one price at a time, who says why.
+  if (cost !== undefined && (!valid(cost) || next < cost)) {
+    if (!valid(cost) || batch || !owner) return 'cost'
+    if (!said) return 'reason'
+  }
+  // Under the margin: the same.
   if (least && next < least.cents) {
     if (batch || least.hard) return 'floor'
-    if (typeof answer.reason !== 'string' || !answer.reason.trim()) return 'reason'
+    if (!said) return 'reason'
   }
   if (old && valid(old) && BigInt(Math.abs(next - old)) * 100n > BigInt(old) * BigInt(rule?.limit ?? DEFAULT_LIMIT) && answer.large !== true) return 'large'
 }
 
-export function checkRow(table: Table, was: Row | null, row: Row, currency: string, cost: number | undefined, answer: Answer = {}, batch = false, least?: Least): Stop | undefined {
+export function checkRow(table: Table, was: Row | null, row: Row, currency: string, cost: number | undefined, answer: Answer = {}, batch = false, least?: Least, owner = false): Stop | undefined {
   const before = was ? book(table, was, currency) : [], after = book(table, row, currency)
   const stops: Stop[] = []
   for (const price of after) {
@@ -117,14 +123,15 @@ export function checkRow(table: Table, was: Row | null, row: Row, currency: stri
     if (raw === was?.values[field] && prior === price.cents) continue
     if (raw != null && raw !== '' && (!valid(price.cents) || raw !== price.cents / 10 ** minorDigits(currency))) return 'invalid'
     if (price.cents === undefined) continue // removing a listing, never a sale for zero
-    const stop = guard(prior, price.cents, cost, row.priceRule, answer, batch, least)
+    const stop = guard(prior, price.cents, cost, row.priceRule, answer, batch, least, owner)
     if (stop) stops.push(stop)
   }
   return stops.find(stop => stop !== 'large') ?? stops[0]
 }
 
-/** Called under the workspace's serial write lock, after permissions and merge, before any commit. */
-export function wrongPrice(here: World, changes: readonly Change[]): Stop | undefined {
+/** Called under the workspace's serial write lock, after permissions and merge, before any commit. `pressed`: whoever is signed in did it on their own
+ *  screen. An app, an import or a job that has an owner's sign-in is no owner here, and never goes under cost. */
+export function wrongPrice(here: World, changes: readonly Change[], pressed = false): Stop | undefined {
   const edits = changes.filter(c => c.of === 'row' && c.now)
   for (const c of edits) {
     const was = c.was as Row | null, row = c.now as Row, table = here.one('table', row.table)
@@ -150,7 +157,7 @@ export function wrongPrice(here: World, changes: readonly Change[]): Stop | unde
     }
     const sign = row.priceSign, manual = !changes.some(edit => edit.of === 'priceRun') && !who?.agent && edits.length === 1 && changed.length === 1
     const answer = sign && sign.id && sign.id !== was?.priceSign?.id && changed.includes(sign.field) && !who?.agent ? sign : {}
-    const stop = checkRow(table, was, row, currencyOf(here, table), cost, answer, !manual, least)
+    const stop = checkRow(table, was, row, currencyOf(here, table), cost, answer, !manual, least, pressed && isOwner(who))
     if (stop) return stop
   }
 }

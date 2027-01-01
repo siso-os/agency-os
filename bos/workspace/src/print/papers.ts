@@ -1,6 +1,6 @@
 // origin: siso build. What stands on each paper of the business, read out of what the business already keeps. Every figure comes from the one
 // place that adds it up (money/sums.ts, orders/order.ts, orders/pay.ts); here nothing is added but the running line of a statement. Pure.
-import { lineColour, returned, sumOf, wayWords } from '../order-rules/api.ts'
+import { dueOn, lineColour, returned, sumOf, wayWords } from '../order-rules/api.ts'
 import { spanWords } from '../repeats/span.ts'
 import { actOf, colourOf, contrast, hexFrom, lchOf, minorDigits, vietQrPayload, vnBankBin, vnBankName } from '@siso-blocks/bos'
 import { finishInBites, throughAll, toTheEnd, worked, type Bites } from '../base/bites.ts'
@@ -302,7 +302,7 @@ export interface Entry { day: string; at: number; words: string; plus: number; l
 export function accountOf(box: World, bill: Bill, lang: Lang): Entry[] {
   return toTheEnd(accountSteps(box, bill, lang)).all
 }
-function* accountSteps(box: World, bill: Bill, lang: Lang) {
+function* accountSteps(box: World, bill: Bill, lang: Lang, today = dayKey(Date.now())) {
   const t = SAY[lang], ways = wayWords(lang), theirs: Bill[] = [], pots = new Map<string, Pot>()
   const linked = bill.row ? (box as Partial<Box>).linked?.('bill', 'row', bill.row) : undefined
   const take = (one: Bill) => {
@@ -316,8 +316,8 @@ function* accountSteps(box: World, bill: Bill, lang: Lang) {
     const pot = till.bill(one), plus = billSum(one).all
     pots.set(pot.order?.id ?? one.id, pot)
     all.push({ day: one.sent, at: Date.parse(one.sent), words: `${t.invoice} ${one.number}`, plus, less: 0, due: one.due })
-    // Its own, not what another invoice of the same order still asks for.
-    const { left } = onBill(till, one); if (one.state === 'sent' && plus > 0 && left > 0) open.push({ due: one.due, owes: Math.min(plus, left) })
+    // Its own, not what another invoice of the same order still asks for; money on its way or unreconciled COD is not overdue.
+    const { left } = onBill(till, one), net = one.state === 'sent' && plus > 0 && left > 0 ? dueOn(box, one, today, till).all : 0; if (net > 0) open.push({ due: one.due, owes: Math.min(plus, net) })
   }
   const paid = (one: Payment): Entry => ({ day: dayKey(one.at), at: one.at, words: one.dir === 'back' ? `${t.back}, ${ways[one.way].toLowerCase()}` : `${t.paid}, ${ways[one.way].toLowerCase()}`, plus: one.dir === 'back' ? one.amount : 0, less: one.dir === 'in' ? one.amount : 0 })
   for (const pot of pots.values()) {
@@ -337,7 +337,7 @@ function* accountSteps(box: World, bill: Bill, lang: Lang) {
   return { all, open }
 }
 function* statementOf(box: Box, house: House, bill: Bill, now: number, size?: Size): Bites<Sheet> {
-  const { lang } = house, t = SAY[lang], { all, open } = yield* accountSteps(box, bill, lang), show = cashOn(house, bill.currency, all.flatMap((one) => [one.plus, one.less])), today = dayKey(now), from = dayKey(new Date(now).setFullYear(new Date(now).getFullYear() - 1)), old = all.filter((one) => one.day < from), left = all.reduce((n, one) => n + one.plus - one.less, 0)
+  const { lang } = house, t = SAY[lang], today = dayKey(now), { all, open } = yield* accountSteps(box, bill, lang, today), show = cashOn(house, bill.currency, all.flatMap((one) => [one.plus, one.less])), from = dayKey(new Date(now).setFullYear(new Date(now).getFullYear() - 1)), old = all.filter((one) => one.day < from), left = all.reduce((n, one) => n + one.plus - one.less, 0)
   const late = open.filter((one) => one.due < today).reduce((n, one) => n + one.owes, 0)
   let run = old.reduce((n, one) => n + one.plus - one.less, 0)
   const rows: Cell[][] = old.length ? [[{ text: '' }, { text: put(t.before, { day: paperDay(from, lang) }) }, { text: '' }, { text: '' }, { text: show(run) }]] : []

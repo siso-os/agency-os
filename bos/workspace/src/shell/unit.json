@@ -3,7 +3,7 @@
   "name": "Side bar",
   "what": "What frames every page: the places at the side in their order, and everything about you.",
   "door": ["held.tsx", "horizon.css", "index.ts", "job-menu.ts", "me.tsx", "rows.ts", "side.tsx", "sky.tsx", "use-dept-lens.ts", "use-phone-sheets.ts"],
-  "needs": ["base", "every-page", "parts/art", "parts/core", "parts/desk", "parts/frame", "parts/loved", "parts/parts", "parts/ui", "tour", "ui/i18n", "yours"],
+  "needs": ["base", "every-page", "learn", "parts/art", "parts/core", "parts/desk", "parts/frame", "parts/loved", "parts/parts", "parts/ui", "tour", "ui/i18n", "yours"],
   "versions": [
     {"n":1,"on":"2026-12-24","what":"A few main places at the side, each opening what belongs under it","why":"A few places are found faster than forty","at":"2ef10e95dea","seal":"e98b36fa2cc78951","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
     {"n":2,"on":"2026-12-25","what":"Places can also stand along the top, the ones a shop opens all day first","why":"For the dark frame, which came back","at":"d8ae0227af1","seal":"6e4fd18992561ae1","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},

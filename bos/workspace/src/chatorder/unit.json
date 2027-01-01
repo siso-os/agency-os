@@ -2,8 +2,8 @@
   "id": "chatorder",
   "name": "Order from a chat",
   "what": "Writes an order while talking to a customer: who, what, and how it closes.",
-  "door": ["chatorder.tsx"],
-  "needs": ["base", "came", "customers", "doors", "fields", "inbox", "money", "order-rules", "parts/desk", "till", "trade", "ui/button", "ui/input", "ui/quantity", "ui/segmented-control", "ui/status-badge", "ui/textarea", "ui/toast"],
+  "door": ["chatorder.tsx", "propose.ts", "read.ts"],
+  "needs": ["base", "came", "customers", "doors", "fields", "inbox", "money", "order-rules", "parts/desk", "parts/ui", "till", "trade"],
   "versions": [
     {"n":1,"on":"2026-12-24","what":"What a customer writes becomes the lines of an order","why":"Many customers order in messages, not in forms","at":"62f2d88d219","seal":"8de0268b9180e553","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
     {"n":2,"on":"2026-12-25","what":"Name, number, address and wishes read from the talk, as a proposal to take over","why":"So nothing is typed twice","at":"311ad885b35","seal":"8d2f659eacd2d545","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},

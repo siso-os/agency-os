@@ -13,12 +13,12 @@ import './prices.css'
 export const usePriceWords = words({
   minimum: 'Price floor', hard: 'Require a reason for a manual exception', limit: 'Confirm changes above (%)',
   invalid: 'Enter a valid amount.', floor: 'Below the price floor', reason: 'Reason for going below the floor',
-  cost: 'Below cost', large: 'Confirm this large change', owner: 'Only an owner can set a floor.',
+  cost: 'Below cost', costWhy: 'Reason for going below cost', costOwner: 'Only an owner may, with a reason', large: 'Confirm this large change', owner: 'Only an owner can set a floor.',
   margin: 'Margin', profit: 'Profit per unit', save: 'Save', cancel: 'Cancel', remove: 'Clear price', follows: 'Use the channel rule',
 }, {
   minimum: 'Giá sàn', hard: 'Yêu cầu lý do khi sửa thủ công dưới sàn', limit: 'Xác nhận khi thay đổi trên (%)',
   invalid: 'Nhập số tiền hợp lệ.', floor: 'Thấp hơn giá sàn', reason: 'Lý do bán dưới giá sàn',
-  cost: 'Thấp hơn giá vốn', large: 'Xác nhận thay đổi lớn này', owner: 'Chỉ chủ sở hữu được đặt giá sàn.',
+  cost: 'Thấp hơn giá vốn', costWhy: 'Lý do bán dưới giá vốn', costOwner: 'Chỉ chủ đặt được, kèm lý do', large: 'Xác nhận thay đổi lớn này', owner: 'Chỉ chủ sở hữu được đặt giá sàn.',
   margin: 'Biên lợi nhuận', profit: 'Lãi mỗi đơn vị', save: 'Lưu', cancel: 'Huỷ', remove: 'Xoá giá', follows: 'Dùng quy tắc của kênh',
 })
 
@@ -27,7 +27,7 @@ export function Impact({ old, next, cost, currency }: { old?: number; next: numb
   const t = usePriceWords(), result = impact(old, next, cost)
   return <span className="pr-impact">
     <b>{old === undefined ? '—' : minor(old, currency)} → {minor(next, currency)} {result.delta === undefined ? '' : '(' + (result.delta > 0 ? '+' : '') + pct(result.delta) + ')'}</b>
-    {cost === undefined ? null : <span data-loss={next < cost || undefined}>{t.margin} {pct(result.before)} → {pct(result.after)}{result.profit === undefined ? '' : ' · ' + t.profit + ' ' + (result.profit > 0 ? '+' : '') + minor(result.profit, currency)}</span>}
+    {cost === undefined ? null : <span data-loss={next < cost || undefined}>{t.margin} {pct(result.before)} → {pct(result.after)}{old === undefined ? '' : ` · ${t.profit} ${minor(old - cost, currency)} → ${minor(next - cost, currency)}`}</span>}
   </span>
 }
 
@@ -37,7 +37,7 @@ export function PriceEdit({ row, table, field, onDone, start }: { row: Row; tabl
   const n = input.trim() ? Math.round(readNumber(input) * scale) : undefined
   const values = { ...row.values, [field.id]: n === undefined ? undefined : n / scale }, proposed = { ...row, values }
   const was = book(table, row, currency), after = book(table, proposed, currency), cost = costFor(box, table, row)
-  const check = (why: string, yes: boolean): Stop | undefined => checkRow(table, row, proposed, currency, cost, { reason: why, large: yes }, false, leastFor(box, table, row, cost, box.me))
+  const check = (why: string, yes: boolean): Stop | undefined => checkRow(table, row, proposed, currency, cost, { reason: why, large: yes }, false, leastFor(box, table, row, cost, box.me), isOwner(box.one('person', box.me)))
   const first = check('', false), second = check(reason, false), stop = check(reason, large)
   const save = () => {
     if (stop || box.one('row', row.id) !== row) return
@@ -50,9 +50,9 @@ export function PriceEdit({ row, table, field, onDone, start }: { row: Row; tabl
     {row.priceRule ? <small>{t.minimum} {minor(row.priceRule.floor, currency)}</small> : null}
     {after.map((p, i) => (p.field === field.id || p.cents !== was[i]?.cents) && valid(p.cents) ? <span key={p.id}>{p.field !== field.id ? p.name : null}<Impact old={was[i]?.cents} next={p.cents} cost={cost} currency={currency} /></span> : null)}
     {n === undefined ? <small>{field.id === table.sell?.price ? t.remove : t.follows}</small> : null}
-    {first === 'reason' ? <label>{t.reason}<Input value={reason} maxLength={250} onChange={e => setReason(e.target.value)} /></label> : null}
+    {first === 'reason' ? <label>{cost !== undefined && after.some((p, i) => p.cents !== undefined && p.cents !== was[i]?.cents && p.cents < cost) ? t.costWhy : t.reason}<Input value={reason} maxLength={250} onChange={e => setReason(e.target.value)} /></label> : null}
     {second === 'large' ? <label><input type="checkbox" checked={large} onChange={e => setLarge(e.target.checked)} /> {t.large} (&gt;{row.priceRule?.limit ?? DEFAULT_LIMIT}%)</label> : null}
-    {stop && stop !== 'large' && stop !== 'reason' ? <span role="alert">{t[stop]}</span> : null}
+    {stop && stop !== 'large' && stop !== 'reason' ? <span role="alert">{t[stop]}{stop === 'cost' ? `. ${t.costOwner}` : ''}</span> : null}
     <span><Button size="sm" disabled={!!stop} onClick={save}>{t.save}</Button> <Button variant="ghost" size="sm" onClick={onDone}>{t.cancel}</Button></span>
   </span>
 }

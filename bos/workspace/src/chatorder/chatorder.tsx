@@ -6,6 +6,7 @@ import { HelpNote, NextStep, rank, SearchPick, usePageBar, usePhone, type PickAn
 import { Button, Input, QuantityStepper, SegmentedControl, StatusBadge, Textarea, toMissing, useToast } from '@siso-blocks/bos/ui'
 import { Moment, TurnIcon } from '../base/art.tsx'
 import { useAll, useBox, useHouse, useOne, useSaving } from '../base/box.ts'
+import { WhenRead } from '../base/far-text.tsx'
 import type { Order, OrderLine, Thread } from '../base/model.ts'
 import { Two } from '../base/list.tsx'
 import { Marked } from '../base/marked.tsx'
@@ -127,16 +128,17 @@ function Fold({ name, holds, open = false, children }: { name: string; holds: st
   if (open !== was) { setWas(open); if (open) setIs(true) }
   return <details className="ws-co-fold" open={is} onToggle={(event) => { if (event.target === event.currentTarget) setIs(event.currentTarget.open) }}><summary>{name}<span>{holds}</span></summary><div>{children}</div></details>
 }
-function Row({ one, good, sum, mayCut, currency, onChange }: { one: OrderLine; good?: Good; sum: (n: number) => string; mayCut: boolean; currency: string; onChange: (part: Partial<OrderLine>) => void }) {
-  const t = useT(), { toast } = useToast(), box = useBox(), short = good?.left !== undefined && good.left < one.count, { full, cut } = lineOf(one), table = good && box.one('table', box.one('row', good.id)?.table), about = table?.sell?.words ? String(box.one('row', good!.id)!.values[table.sell.words] ?? '') : ''
-  const facts = [one.words, sum(one.price), good?.left ? fill(t.left, { n: numbered(good.left) }) : '', about].filter(Boolean).join('\n')
+export function Row({ one, good, sum, mayCut, currency, onChange }: { one: OrderLine; good?: Good; sum: (n: number) => string; mayCut: boolean; currency: string; onChange: (part: Partial<OrderLine>) => void }) {
+  const t = useT(), { toast } = useToast(), box = useBox(), short = good?.left !== undefined && good.left < one.count, { full, cut } = lineOf(one), table = good && box.one('table', box.one('row', good.id)?.table)
+  // The text is read when the line is drawn, and what is copied has all of it.
+  const factsOf = (id: string) => { const about = table?.sell?.words ? String(box.one('row', id)!.values[table.sell.words] ?? '') : ''; return [one.words, sum(one.price), good?.left ? fill(t.left, { n: numbered(good.left) }) : '', about].filter(Boolean).join('\n') }
   return (
     <li className="ws-co-line">
       <div className="ws-co-name"><Two {...(good?.picture ? { picture: good.picture } : {})} top={one.stock ? <a href={to('tables', table?.id ?? '', one.stock)}>{one.words}</a> : <>{one.words} <StatusBadge tone="info">{t.notListed}</StatusBadge></>} under={<span data-short={short || undefined}>{[good?.codes[0], good?.left === undefined ? '' : good.left ? fill(t.canSell, { n: numbered(good.left) }) : t.gone].filter(Boolean).join(' · ')}</span>} /></div>
       <div className="ws-co-count"><QuantityStepper label={fill(t.count, { name: one.words })} hideLabel size="lg" min={1} max={9999} value={one.count} onValueChange={(n) => onChange({ count: Math.max(1, Math.round(n || 1)) })} /></div>
       <div className="ws-co-price">{cut ? <s>{sum(full)}</s> : null}<span>{sum(full - cut)}</span></div>
       <Button variant="ghost" size="icon-sm" className="ws-co-off" aria-label={fill(t.remove, { name: one.words })} title={fill(t.remove, { name: one.words })} onClick={() => onChange({ count: 0 })}><X aria-hidden="true" /></Button>
-      {good || mayCut ? <details className="ws-co-more"><summary>{good ? t.facts : t.lineOff}</summary><div>{good ? <><p>{facts}</p><CopyTurn text={facts} label={t.copy} copiedLabel={t.copied} /></> : null}{mayCut ? <Cut off={one.off} currency={currency} label={t.lineOff} onOff={(off) => onChange({ off })} /> : null}</div></details> : null}
+      {good || mayCut ? <details className="ws-co-more"><summary>{good ? t.facts : t.lineOff}</summary><div>{good ? <WhenRead id={good.id}>{() => <><p>{factsOf(good.id)}</p><CopyTurn text={factsOf(good.id)} label={t.copy} copiedLabel={t.copied} /></>}</WhenRead> : null}{mayCut ? <Cut off={one.off} currency={currency} label={t.lineOff} onOff={(off) => onChange({ off })} /> : null}</div></details> : null}
     </li>
   )
 }

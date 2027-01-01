@@ -18,6 +18,7 @@ export function trial(box: Box, me: string, sees: Sight = ALL, /** Whoever it is
   const on = new Box({ ...NOWHERE, talking: box.source.talking }, Object.fromEntries(KINDS.filter((of) => !box.looksUp(of)).map((of) => [of, theirs(of, box.all(of))])) as Held), step: Change[] = []
   if (KINDS.some((of) => box.looksUp(of))) on.attachBacking(through(box, theirs, (of, start) => worked(on, `all of ${of}`, start), !shows))
   on.me = me
+  on.app = box.app
   // What is worked out in bites for the box is worked out so for the trial too, until something is changed in it. What this one may see is in its name.
   const way = letsOf(box), before = on.edits, eyes = `tried ${me} ${ruleOf(sees)} ${as ? JSON.stringify(as) : ''} ${!!shows}`
   if (way) lets(on, (name, start, kept) => (on.edits === before || kept ? way(`${eyes} ${name}`, start) : toTheEnd(start())))

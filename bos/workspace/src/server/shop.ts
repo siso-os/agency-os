@@ -18,7 +18,7 @@ import tellCss from '../shop-brand/tell.css?inline'
 import itemCss from '../shop-brand/item.css?inline'
 import { change as changeAgain } from '../shop/again.ts'
 import { LIST_FOR } from '../supply/theirs.ts'
-import { canBuy, goodsIn, type Goods } from '../shop/goods.ts'
+import { boughtElsewhere, canBuy, goodsIn, type Goods } from '../shop/goods.ts'
 import { foundIn, shotsOfFound, type Found } from '../shop/found.ts'
 import { plain } from '../found/plain.ts'
 import { cardName, readName } from '../found/pages.ts'
@@ -400,6 +400,7 @@ export function openShop({ keep, box, inTurn, beside, body, ours, pictures = asy
       const codes = inShop(guest, byCode), cart: CartLine[] = []
       for (const [sku, n] of JSON.parse(linesOf(event)) as [string, string][]) { const one = codes.get(sku); if (!one) return { status: 422, error: 'UNKNOWN_SKU', sku }; cart.push({ id: one.id, qty: Number(n) }) }
       if (cart.length > MOST_LINES) return { status: 422, error: 'TOO_MANY_LINES' }
+      guest.goods = boughtElsewhere(box, guest.goods, new Map(cart.map((one) => [one.id, one.qty])))
       const { paid } = event, costs = new Map(paid ? [...codes].flatMap(([sku, one]) => (one && Object.hasOwn(paid.each, sku) ? [[one.id, paid.each[sku]!] as const] : [])) : []), off = paid?.off
       // Their prices have the tax in them, whatever ours do.
       const as: Shop = paid ? { ...guest, cart, goods: atPrices(guest.goods, (id) => costs.get(id)), house: { ...guest.house, till: { ...guest.house.till, taxIn: true } as Shop['house']['till'] }, ...(off ? { code: () => ({ ok: true, code: off.code, cents: off.cents, off: { cents: off.cents }, belowCost: false }) as PromoResult } : {}) } : { ...guest, cart }

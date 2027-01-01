@@ -1,13 +1,13 @@
 // origin: siso build. One customer owes us and we owe a supplier: both go down by the same sum. Chosen here from whoever stands open, with each side before
-// and after, asked for by one person and agreed to by another owner. What is owed is read from the server, and it judges the sum again at the yes.
+// and after, asked for by one person and agreed to by another owner or a deputy. What is owed is read from the server, and it judges the sum again at the yes.
 import { useState, type FormEvent } from 'react'
 import { SearchSelect } from '@siso-blocks/bos/desk'
 import { Button, Field, Input } from '@siso-blocks/bos/ui'
-import { useAll, useHouse, useMe, usePeople } from '../base/box.ts'
+import { useAll, useBox, useHouse, useMe } from '../base/box.ts'
 import { newId } from '../base/model.ts'
 import { MoneyBox, typedOf } from '../base/money-box.tsx'
 import { exact, fill } from '../till/said.ts'
-import { anotherOwner, threeFirst, threeFrom, threeOf, threePick } from './tri-offset-read.ts'
+import { somebodyElse, threeFirst, threeFrom, threeOf, threePick } from './tri-offset-read.ts'
 import { ThreeSides } from './three-sides.tsx'
 import { ThreePaper } from './tri-offset-paper.tsx'
 import { threeWords, useThreeT } from './tri-offset-say.ts'
@@ -23,14 +23,14 @@ export function Three({ row, write }: { row: string; write: boolean }) {
 }
 
 function Ask({ row }: { row: string }) {
-  const t = useThreeT(), { currency, lang } = useHouse(), me = useMe(), people = usePeople(), { busy, wrong, setWrong, say } = useThree()
+  const t = useThreeT(), { currency, lang } = useHouse(), me = useMe(), box = useBox(), { busy, wrong, setWrong, say } = useThree()
   const { read, lost, again } = useThreeRead(), [id, setId] = useState(newId)
   const [picked, setPicked] = useState<{ from?: string | null; into?: string | null }>({}), [typed, setTyped] = useState(''), [paper, setPaper] = useState(''), [why, setWhy] = useState('')
   if (lost && !read) return <div role="alert"><p>{lost}</p><Button size="sm" variant="outline" onClick={again}>{t.again}</Button></div>
   if (!read) return <p role="status">{t.reading}</p>
   if (!read.owing.length || !read.owed.length) return <><p>{t.line}</p><p role="status">{fill(read.owing.length ? t.noneTo : t.noneFrom, { currency })}</p></>
   const first = threeFirst(read, row), from = picked.from === undefined ? first.from : picked.from, into = picked.into === undefined ? first.into : picked.into
-  const v = (n: number) => exact(n, currency), { a, c, most, sum, over } = threePick(read, from, into, typed, currency), others = anotherOwner(people.values(), me?.id)
+  const v = (n: number) => exact(n, currency), { a, c, most, sum, over } = threePick(read, from, into, typed, currency), others = somebodyElse(box, me)
   const send = async (event: FormEvent) => {
     event.preventDefault()
     const said = await say({ action: 'propose', id, customerRow: from, supplierRow: into, cents: sum, currency, why, ...(paper.trim() ? { bridge: paper.trim() } : {}) }, t.asked)

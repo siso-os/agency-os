@@ -46,4 +46,4 @@ export function moodOf(box: Box, agent: Person, jobs: Job[], still?: boolean): C
   return live.has('asks') || box.all('deed').some((one) => one.by === agent.id && one.state === 'asks') ? 'asking' : live.has('running') ? 'working' : live.has('waiting') ? 'thinking' : 'resting'
 }
 
-export { mondayAgent } from './monday.ts'
+export { isAgencyOnlyAgent, isShopHouse, isShopWorkspace, mondayAgent } from './monday.ts'

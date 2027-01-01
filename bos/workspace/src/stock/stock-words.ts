@@ -55,5 +55,5 @@ export function unitOf(n: number, unit: string): string {
 }
 export const many = (n: number, unit: string) => `${formatNumber(n)}${unit ? ` ${unitOf(n, unit)}` : ''}`
 /** "L204", or what lay there before batches, or the day it came. */
-export const batchName = (one: Batch, t: StockWords, lang: Lang) => one.code || (one.first ? t.before : `${t.cameOn} ${shortDay(one.came, lang)}`)
+export const batchName = (one: Batch, t: StockWords, lang: Lang) => one.code ? (one.code.startsWith('ton/') ? `${one.code} (${lang === 'vi' ? 'chưa có phiếu nhập' : 'no receipt yet'})` : one.code) : (one.first ? t.before : `${t.cameOn} ${shortDay(one.came, lang)}`)
 export const refusal = (why: No, t: StockWords, free?: number) => `${{ few: t.few, gone: t.gone1, held: t.held1, which: t.which1, twice: t.twice, none: t.none1 }[why]}${why === 'few' && free !== undefined ? ` (${formatNumber(free)})` : ''}`

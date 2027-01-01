@@ -107,7 +107,8 @@ export function One({ order, at }: { order: Order; /** Money is taken or given b
   const packing = !draft && order.lines.length > 0
   const take = pot.owes && next && packing && will?.does !== 'pay' ? <Button variant="outline" onClick={() => go('orders', order.id, 'pay')}><HandCoins aria-hidden="true" />{t.take}</Button> : null
   const problem = will?.missing && !draft && !isShort(box, order) ? <p className="ws-ord-line" role="status" data-missing="">{missingSays(n, will, order, lang)}{brings ? <a href={to('buying', brings.id)}>{fill(n.brings, { n: brings.number })}</a> : null}</p> : null
-  const actions = <div className="ws-bench-acts" data-foot={phone || undefined} ref={hand.row}>{hand.choice ?? <>{main}{take}</>}</div>
+  const webBuy = isWaiting(order) && !!house.sellingPolicy?.manualBuying && !review ? <Button variant="outline" onClick={() => go('orders', 'supplier', order.id)}><PackagePlus aria-hidden="true" />{supplier.title}</Button> : null
+  const actions = <div className="ws-bench-acts" data-foot={phone || undefined} ref={hand.row}>{hand.choice ?? <>{main}{webBuy}{take}</>}</div>
   const money = <section className="ws-ord-money" data-is={pot.spare ? 'spare' : !pot.owes && pot.worth ? 'paid' : undefined}><h2>{t.money}</h2>
     <strong>{pot.spare ? sum(pot.spare) : pot.owes ? sum(pot.owes) : pot.worth ? t.allPaid : t.free}</strong>
     <p>{pot.spare ? (order.back?.some((one) => one.credit) ? t.kept : t.over) : pot.owes ? `${order.market ? t.payout : t.open}${pot.paid ? `, ${fill(t.of, { sum: sum(pot.worth) })}` : ''}` : pot.worth ? sum(pot.worth) : null}</p>
@@ -127,7 +128,7 @@ export function One({ order, at }: { order: Order; /** Money is taken or given b
   const where = <Where order={order} set={set} open={!!next} />
   return (
     <div className="ws-sheet ws-order">
-      <Head reference title={`${t.order} ${order.number}`}>{phone || packing ? null : main}<span className="ws-sale-dots"><MoreMenu label={t.more} items={[
+      <Head reference title={`${t.order} ${order.number}`}>{phone || packing ? null : <>{main}{webBuy}</>}<span className="ws-sale-dots"><MoreMenu label={t.more} items={[
         !!bill && { id: 'bill', label: `${t.seeBill} ${bill.number}`, icon: <FileText />, onSelect: () => go('money', bill.id) }, !bill && mayBill(pot) && { id: 'bill', label: t.bill, icon: <FileText />, onSelect: () => go('money', box.put('bill', billFor(box, order)).id) },
         !!house.sellingPolicy?.manualBuying && !!next && order.lines.some(l => l.stock) && { id: 'supplier', label: supplier.title, icon: <PackagePlus />, onSelect: () => go('orders', 'supplier', order.id) },
         packing && !hand.waiting && mayTakeIn(box, order) && { id: 'trade', label: trade.open, icon: <PackagePlus />, onSelect: () => setOld(true) },
@@ -147,8 +148,10 @@ export function One({ order, at }: { order: Order; /** Money is taken or given b
       </Bench> : <>{who}{due}{where}</>}
       <Before order={order} />
       {packing ? null : problem}
+      {order.supplied ? <p className="ws-ord-line" role="status" data-supplied={order.supplied}>{order.supplied === 'here' ? supplier.isHere : supplier.isOrdered}</p> : null}
       {waits && kept!.all ? <p className="ws-ord-line" role="status" data-waits="">{waits}</p> : null}
       {order.creditOverride ? <p className="ws-ord-over">{c.approve} · {box.one('person', order.creditOverride.by)?.name} · {when(order.creditOverride.at)} · {order.creditOverride.reason}</p> : null}
+      {order.unknownCostLog?.length ? <p className="ws-ord-over" role="status">{order.unknownCostLog.at(-1)!.note} ({order.unknownCostLog.at(-1)!.lines.length})</p> : null}
       <PriceAsk order={order} closeLabel={t.shut} />
       {balance ? <div className="ws-ord-over" data-credit={balance.held ? 'held' : 'open'}>
         <span role="status">{c.after} {sum(balance.owes)} · {c.limit} {sum(balance.limit)}</span>
@@ -245,11 +248,11 @@ export function Lines({ order, set, sum, editing, compact }: { compact?: boolean
         <thead><tr><th scope="col">{t.what}</th><th scope="col">{t.count}</th><th scope="col">{t.each}</th>{columns.map(([id, name]) => <th key={id} scope="col">{name}</th>)}{cuts ? <th scope="col">{t.off}</th> : null}{taxed ? <th scope="col">{t.tax}{draft ? ' %' : ''}</th> : null}<th scope="col">{t.sum}</th>{draft ? <th aria-hidden="true" /> : null}</tr></thead>
         <tbody>{order.lines.map((one, n) => { const back = figure((order.back ?? []).flatMap((each) => each.lines).reduce((k, each) => (each.line === one.id ? k + each.count : k), 0)), stocked = shelved(box, one); return <tr key={one.id}>
           <td>{draft ? <span>{naming(one)}{pickStock(one, stocked)}</span> : <span className="ws-ord-thing">{pictures(one.stock) ? <Picture src={pictures(one.stock)!} small /> : null}<span>{one.words}{stocked && !pictures(one.stock) ? <Package aria-label={t.shelved} /> : null}{one.note ? <small>{one.note}</small> : null}{back === '0' ? null : <small>{back} {t.returned}</small>}</span></span>}{product(one, n)}</td>
-          <td data-word={t.count}>{draft ? input(t.count, one, String(one.count), (typed) => ({ count: Number(rate(typed)) || 0, by: undefined })) : figure(one.count)}</td>
-          <td data-word={t.each}>{draft && order.saw?.prices[one.id] === undefined ? input(t.each, one, one.price ? typedOf(one.price, currency) : '', (typed) => ({ price: cents(typed, currency) }), '0') : sum(one.price)}{movedTo(box, order, one) === undefined ? null : <small className="ws-trade-now">{fill(f.o_today, { sum: sum(movedTo(box, order, one)!) })}</small>}</td>
+          <td data-col="count" data-word={t.count}>{draft ? input(t.count, one, String(one.count), (typed) => ({ count: Number(rate(typed)) || 0, by: undefined })) : figure(one.count)}</td>
+          <td data-col="price" data-word={t.each}>{draft && order.saw?.prices[one.id] === undefined ? input(t.each, one, one.price ? typedOf(one.price, currency) : '', (typed) => ({ price: cents(typed, currency) }), '0') : sum(one.price)}{movedTo(box, order, one) === undefined ? null : <small className="ws-trade-now">{fill(f.o_today, { sum: sum(movedTo(box, order, one)!) })}</small>}</td>
           {columns.map(([id, name]) => <td key={id} data-word={name}>{tier(one, n, id)}</td>)}
-          {cuts ? <td data-word={t.off}>{draft && order.saw?.prices[one.id] === undefined ? input(t.off, one, offWords(one.off, currency), (typed) => ({ off: readOff(typed, currency) }), t.offHint) : one.off ? ('percent' in one.off ? `${one.off.percent}%` : sum(one.off.cents)) : ''}</td> : null}
-          {taxed ? <td data-word={draft ? `${t.tax} %` : t.tax}>{draft ? input(`${t.tax}, %`, one, rateOf(one.tax) === '0' ? '' : rateOf(one.tax), (typed) => ({ tax: rateOf(typed) }), '0') : `${rateOf(one.tax)}%`}</td> : null}
+          {cuts ? <td data-col="off" data-word={t.off}>{draft && order.saw?.prices[one.id] === undefined ? input(t.off, one, offWords(one.off, currency), (typed) => ({ off: readOff(typed, currency) }), t.offHint) : one.off ? ('percent' in one.off ? `${one.off.percent}%` : sum(one.off.cents)) : ''}</td> : null}
+          {taxed ? <td data-col="tax" data-word={draft ? `${t.tax} %` : t.tax}>{draft ? input(`${t.tax}, %`, one, rateOf(one.tax) === '0' ? '' : rateOf(one.tax), (typed) => ({ tax: rateOf(typed) }), '0') : `${rateOf(one.tax)}%`}</td> : null}
           <td>{sum(all.lines[n]!.full - all.lines[n]!.cut)}</td>
           {draft ? <td><button type="button" className="ws-quiet" aria-label={t.out} title={t.out} disabled={order.lines.length < 2} onClick={() => setLines(order.lines.filter((other) => other.id !== one.id))}><X aria-hidden="true" /></button></td> : null}
         </tr> })}</tbody>

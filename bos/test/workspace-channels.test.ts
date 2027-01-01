@@ -108,11 +108,17 @@ describe('zero-AI cited channel copy builder (item 2)', () => {
     expect(proposeChannelDraft(box, draft.draft.id, prov)).toMatchObject({ ok: false, stop: 'stops' })
   })
 
-  it('lets a solo owner approve with one yes by default (two-person off), while non-owners still need someone else, and never writes to product row (K-rieng)', () => {
+  it('lets marketing staff apply clean channel drafts directly by default (two-person off), keeps read-only staff and agents out, and never writes to product row (K-rieng)', () => {
     const box = openBox()
     const owner = box.one('person', box.me)!
-    const staff: Person = { ...owner, id: 'p-staff', name: 'Staff Writer', access: 'member', roles: ['m'] }
-    box.put('person', staff)
+    box.put('role', { id: 'r-mkt', name: 'Marketing', icon: 'megaphone', order: 1, opens: ['marketing'], parts: { marketing: { sees: 'all', change: true } }, tables: {}, by: owner.id, at: NOW })
+    box.put('role', { id: 'r-read', name: 'Reader', icon: 'eye', order: 2, opens: ['marketing'], parts: { marketing: { sees: 'all' } }, tables: {}, by: owner.id, at: NOW })
+    const mkt: Person = { ...owner, id: 'p-mkt', name: 'Marketing Writer', access: 'member', roles: ['r-mkt'] }
+    const reader: Person = { ...owner, id: 'p-read', name: 'Read Only', access: 'member', roles: ['r-read'] }
+    const bot: Person = { ...owner, id: 'p-bot', name: 'Writer Bot', access: 'member', roles: ['r-mkt'], agent: { kind: 'helper', boss: owner.id } as unknown as Person['agent'] }
+    box.put('person', mkt)
+    box.put('person', reader)
+    box.put('person', bot)
     // Default setting: house.posts?.second is off (undefined)
     expect(box.one('house', 'house')?.posts?.second).toBeUndefined()
 
@@ -129,18 +135,39 @@ describe('zero-AI cited channel copy builder (item 2)', () => {
     expect(box.one('copy', created.draft.id)!.state).toBe('yes')
     expect(box.one('row', 'k1')!.values.about).toBe(beforeAbout)
 
-    // Non-owner staff still cannot self-approve even when two-person-for-owners is off
-    box.me = staff.id
-    const staffDraft = createChannelDraft(box, 'k1', 'social', { now: NOW + 200 })
-    expect(staffDraft.ok).toBe(true)
-    if (!staffDraft.ok) return
-    expect(proposeChannelDraft(box, staffDraft.draft.id)).toEqual({ ok: true })
-    const staffProposed = box.one('copy', staffDraft.draft.id)!
-    expect(approveChannelDraft(box, staffDraft.draft.id, { now: NOW + 300 })).toEqual({ ok: false, stop: 'own' })
-    expect(wrongCopy(staff, staffProposed, { ...staffProposed, state: 'yes', said: { by: staff.id, at: NOW + 300 } }, box)).toBe('own')
-    // Owner can approve the staff draft
-    box.me = owner.id
-    expect(approveChannelDraft(box, staffDraft.draft.id, { now: NOW + 400 })).toEqual({ ok: true })
+    // Marketing staff applies their own clean draft directly from todo (no colleague approval wait, undoable, audited)
+    box.me = mkt.id
+    const mktDraft = createChannelDraft(box, 'k1', 'social', { now: NOW + 200 })
+    expect(mktDraft.ok).toBe(true)
+    if (!mktDraft.ok) return
+    const todo = box.one('copy', mktDraft.draft.id)!
+    expect(wrongCopy(mkt, todo, { ...todo, state: 'yes', said: { by: mkt.id, at: NOW + 300 } }, box)).toBeUndefined()
+    expect(approveChannelDraft(box, mktDraft.draft.id, { now: NOW + 300 })).toEqual({ ok: true })
+    expect(box.one('copy', mktDraft.draft.id)).toMatchObject({ state: 'yes', said: { by: mkt.id, at: NOW + 300 } })
+    expect(box.one('row', 'k1')!.values.about).toBe(beforeAbout)
+    // Both writes happened in the same synchronous turn, so one undo removes the created+applied draft cleanly.
+    box.undo()
+    expect(box.one('copy', mktDraft.draft.id)).toBeUndefined()
+    // Pre-existing todo draft rolls back to todo on undo when applied in its own step.
+    const existing = createChannelDraft(box, 'k1', 'social', { now: NOW + 250 })
+    expect(existing.ok).toBe(true)
+    if (!existing.ok) return
+    expect(approveChannelDraft(box, existing.draft.id, { now: NOW + 310 })).toEqual({ ok: true })
+    expect(box.one('copy', existing.draft.id)).toMatchObject({ state: 'yes', said: { by: mkt.id, at: NOW + 310 } })
+
+    // Read-only staff cannot apply or approve channel drafts
+    box.me = reader.id
+    const readDraft = createChannelDraft(box, 'k1', 'marketplace', { now: NOW + 350 })
+    expect(readDraft.ok).toBe(true)
+    if (!readDraft.ok) return
+    const readTodo = box.one('copy', readDraft.draft.id)!
+    expect(approveChannelDraft(box, readDraft.draft.id, { now: NOW + 360 })).toEqual({ ok: false, stop: 'own' })
+    expect(wrongCopy(reader, readTodo, { ...readTodo, state: 'yes', said: { by: reader.id, at: NOW + 360 } }, box)).toBe('own')
+
+    // AI agents still cannot approve channel drafts
+    box.me = bot.id
+    expect(approveChannelDraft(box, mktDraft.draft.id, { now: NOW + 370 })).toEqual({ ok: false, stop: 'agent' })
+    expect(wrongCopy(bot, todo, { ...todo, state: 'yes', said: { by: bot.id, at: NOW + 370 } }, box)).toBe('agent')
   })
 
   it('enforces two-person rule when enabled (house.posts.second = true), stale-record fingerprint rejection, and never writes to product row (K-rieng)', () => {

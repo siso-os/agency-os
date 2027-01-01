@@ -10,7 +10,7 @@ import type { Hides, Many } from './names.ts'
 import { plainly } from './plain.ts'
 import { opened } from '../base/cut.ts'
 import { both, endsOf, Halves, marksOf, nameOf, norm, placeOf, WORD, type Name, type Said, type Shelf } from './shelf.ts'
-import { COMMON, CUES, FAMILY, FAMILY_ONLY, isEveryday, isOrdinary, isPair, STOP, TITLES, WEAK } from './words.ts'
+import { COMMON, CUES, FAMILY, FAMILY_ONLY, isEveryday, isOrdinary, isPair, STOP, TITLES, VN_CITIES, WEAK } from './words.ts'
 
 /** Words a model may read. Only `masks/` makes them, so nothing else can be handed to one. */
 declare const masked: unique symbol
@@ -30,7 +30,7 @@ const uuid = [8, 4, 4, 4, 12].map(width => `[a-f0-9]{${width}}`).join('-')
 const routeId = String.raw`(?<![_\p{N}\p{L}])(?:${PLACES_HERE})/([~.\w-]+)(?![\w\p{M}\p{L}])`
 const IDS = new RegExp(`${routeId}|${uuid}`, 'giu')
 const FENCED = /⟦outside: ([^⟧]*)⟧/g
-const GAP = /^[ \u00a0\t.,'’&/_-]{1,3}$/, TITLED = /^(?:\.[ \u00a0\t]*|[ \u00a0\t]+|\/)$/, BLANK = '\u0001'
+const GAP = /^[ \u00a0\t.,'’&/_()-]{1,4}$/, TITLED = /^(?:\.[ \u00a0\t]*|[ \u00a0\t]+|\/)$/, BLANK = '\u0001'
 /** What of a name was not hidden before. */
 const LEFT = /[\p{L}\p{N}](?:[^\u0001]*[\p{L}\p{M}\p{N}])?/gu
 interface Span { start: number; end: number; is: Hides; /** What it is told apart by, and which half of it stands there. */ key: string; part?: number; said: string; /** The whole name, when only a half of it stands there. */ full?: string }
@@ -127,7 +127,11 @@ export class Masks {
       // Looked for with everybody known still in it too: half of a name is known, and what stands beside it is the rest of the same one.
       const whole = strangers()
       take(namesIn(bare, text, shelf, known))
+      // Mask standalone VN cities after known names so a name like "Company (Hà Nội)" is hidden whole instead of leaking its prefix.
+      take(citiesIn(bare, own))
       for (const all of [whole, strangers]) take((typeof all === 'function' ? all() : all).flatMap(({ start, end }) => [...bare.slice(start, end).matchAll(LEFT)].map((one): Span => ({ start: start + one.index, end: start + one.index + one[0].length, is: 'name', key: norm(one[0]), said: one[0] }))))
+    } else {
+      take(citiesIn(bare, own))
     }
     const bits: string[] = []; let at = 0, cut = 0
     const upTo = (end: number) => {
@@ -278,5 +282,15 @@ function placesIn(bare: string, shelf: Shelf, known: Known[], free?: boolean, ow
   }
   if (free) scan(bare, 0)
   else for (const match of bare.matchAll(FENCED)) scan(match[1]!, match.index + '⟦outside: '.length)
+  return out
+}
+// Mask Vietnamese provinces/cities consistently everywhere, whether or not prefixed with `TP`.
+function citiesIn(bare: string, own: readonly string[] = []): Span[] {
+  const out: Span[] = []
+  for (const hit of bare.matchAll(VN_CITIES)) {
+    const start = hit.index, said = hit[0].replace(/[-\s,;.]+$/u, ''), key = norm(said)
+    if (!said || said.includes(BLANK) || own.some(address => ` ${address} `.includes(` ${key} `))) continue
+    out.push({ start, end: start + said.length, said, key, is: 'place' })
+  }
   return out
 }

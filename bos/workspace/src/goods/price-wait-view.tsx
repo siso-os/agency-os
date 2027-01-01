@@ -34,6 +34,7 @@ const useText = words({
   settings: 'Category margin floors',
   defaultFloor: 'Default minimum markup (%)',
   overdueDays: 'Flag overdue after (days)',
+  warns: 'Only warn, never stop a price below it',
   saveSettings: 'Save floors',
   savedSettings: 'Margin floors saved',
   approved: 'Approved selling price',
@@ -61,6 +62,7 @@ const useText = words({
   settings: 'Sàn lãi tối thiểu theo danh mục',
   defaultFloor: 'Sàn lãi mặc định (% trên giá nhập)',
   overdueDays: 'Báo quá hạn sau (ngày)',
+  warns: 'Chỉ cảnh báo, không chặn giá thấp hơn',
   saveSettings: 'Lưu sàn lãi',
   savedSettings: 'Đã lưu sàn lãi theo danh mục',
   approved: 'Đã duyệt giá bán',
@@ -83,6 +85,7 @@ export default function PriceWaitView() {
   const [lastRun, setLastRun] = useState<string | null>(null)
   const [defaultPct, setDefaultPct] = useState(String(floors.defaultPct))
   const [overdueDays, setOverdueDays] = useState(String(floors.overdueDays))
+  const [warns, setWarns] = useState(!!house.marginFloors?.warns)
   const [catPcts, setCatPcts] = useState<Record<string, string>>(() =>
     Object.fromEntries(categories.map((c) => [c.id, String(c.pct)])),
   )
@@ -150,6 +153,7 @@ export default function PriceWaitView() {
       defaultPct: Number(defaultPct),
       overdueDays: Number(overdueDays),
       byCategory,
+      warns,
     }) as { ok?: boolean } | null
     if (data?.ok) toast({ type: 'success', title: t.savedSettings })
   }
@@ -179,6 +183,10 @@ export default function PriceWaitView() {
               <Input type="number" min={1} max={90} value={overdueDays} onChange={(e) => setOverdueDays(e.target.value)} />
             </label>
           </div>
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={warns} onChange={(e) => setWarns(e.target.checked)} />
+            <span>{t.warns}</span>
+          </label>
           {categories.length > 0 ? (
             <div className="grid gap-2 sm:grid-cols-2">
               {categories.map((cat) => (

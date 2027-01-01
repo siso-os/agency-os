@@ -9,6 +9,7 @@ import { code, codePath } from '../../src/doors/qr.ts'
 import { useAskOwn, useOwn } from '../../src/own/ask.ts'
 import { isOwner } from '../../src/base/line.ts'
 import { useHas } from '../../src/modules.tsx'
+import { AgreedSection } from './agreed-view.tsx'
 import { toneForPhase, whatsappPhase } from './view.ts'
 import type { LinkStatusView } from './wire.ts'
 import './page.css'
@@ -349,6 +350,10 @@ export default function WhatsappConnectPage() {
               </div>
             </div>
           </section>
+        ) : null}
+
+        {owner && phase !== 'unconfigured' ? (
+          <AgreedSection ready={phase === 'connected' || phase === 'readonly'} />
         ) : null}
 
         <details className="ws-cwa-tech">

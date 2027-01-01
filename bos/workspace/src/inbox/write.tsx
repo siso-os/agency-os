@@ -4,7 +4,7 @@ import { SendLater } from './choose-later.tsx'
 import type { Plan } from './later.ts'
 import type { QueueSend } from './use-flow.ts'
 import { resolveFailure } from './failed.ts'
-import { Suspense, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { ArrowRight, FileText, Paperclip, SendHorizontal, StickyNote, X } from 'lucide-react'
 import { useToast } from '@siso-blocks/bos/ui'
 import { Who } from '../agents/face.tsx'
@@ -12,9 +12,8 @@ import { useAll, useBox, usePeople } from '../base/box.ts'
 import { called } from '../base/called.ts'
 import { newId, type Deed, type Saying, type Thread, type Turn } from '../base/model.ts'
 import { keyed, to, when, words } from '../base/words.ts'
-import { late } from '../base/late.ts'
+import { useHas } from '../modules.tsx'
 import { useKept } from '../files/use-kept.ts'
-import { lastAsked } from '../help/pages.ts'
 import { agreeAs } from '../hands/answer.ts'
 import { asked, currentDraft, keepDraft, namesIn, nearest, useDraft, type Draft } from '../talk/draft.ts'
 import { caretTo } from '../tables/use-today.ts'
@@ -24,9 +23,9 @@ import { didOf, holeIn, linesFor, withItem } from '../cover/lines.ts'
 import { breaksIn } from '../cover/never.ts'
 import { careOn, lastLook, lookSays } from '../care/last.ts'
 import { put as putIn, useT as useCover } from '../cover/words.ts'
+import { DraftBar } from './draft-bar.tsx'
 import { toLine, useTyping } from './use-inbox.ts'
 
-const FromHelp = late(() => import('../help/hint.tsx'))
 const useT = words(
   { write: 'Write to', note: 'Only for us', aside: 'Write a note between us', send: 'Send', keep: 'Leave the note', file: 'Add a file', take: 'Take away', big: 'Over 25 MB.', off: 'Files cannot be kept here.', drop: 'Drop it here', kept: 'Kept answers', first: '{name} was faster', also: 'Send mine too', leave: 'Leave mine', changing: 'In your words', stop: 'Leave it', ready: 'Ready messages', none: 'Make a ready message', answers: 'Answers' },
   { write: 'Viết cho', note: 'Chỉ nội bộ', aside: 'Viết ghi chú nội bộ', send: 'Gửi', keep: 'Lưu ghi chú', file: 'Thêm tệp', take: 'Bỏ', big: 'Quá 25 MB.', off: 'Không lưu được tệp ở đây.', drop: 'Thả vào đây', kept: 'Câu trả lời có sẵn', first: '{name} đã trả lời trước', also: 'Vẫn gửi của mình', leave: 'Thôi không gửi', changing: 'Theo lời của bạn', stop: 'Thôi', ready: 'Tin nhắn mẫu', none: 'Tạo tin nhắn mẫu', answers: 'Trả lời' },
@@ -56,7 +55,7 @@ export function Answer({ onSend, repair, cancelRepair, thread, turns, edit, to: 
   </>
 }
 function Line({ onSend, at, draft, thread, turns, edit, under, answers, onEdit, onUnder }: { onSend: QueueSend; at: string; draft: Draft; thread: Thread; turns: Turn[]; edit: Deed | null; under: Turn | null; answers: Saying[]; onEdit: (deed: Deed | null) => void; onUnder: (turn: Turn | null) => void }) {
-  const box = useBox(), t = useT(), { toast } = useToast(), people = usePeople(), me = people.get(box.me), input = useRef<HTMLTextAreaElement>(null), typing = useTyping(thread.id)
+  const box = useBox(), t = useT(), has = useHas(), { toast } = useToast(), people = usePeople(), me = people.get(box.me), input = useRef<HTMLTextAreaElement>(null), typing = useTyping(thread.id)
   const [caret, setCaret] = useState(0), [on, setOn] = useState(0), [shut, setShut] = useState(false), [over, setOver] = useState(false), [met, setMet] = useState<string>(), files = draft.files ?? [], isNote = !!draft.note
   // "/" at the start of a word is a kept answer; "@" in a note is one of us.
   const slash = !shut && !isNote ? /(?:^|\s)\/([^\n/]{0,32})$/.exec(draft.words.slice(0, caret)) : null, name = !shut && isNote ? asked(draft.words, caret, Object.keys(draft.names)) : null
@@ -134,7 +133,7 @@ function Line({ onSend, at, draft, thread, turns, edit, under, answers, onEdit, 
       {look && look.verdict !== 'fine' ? <p className="ws-no-send" role="alert" data-soft={!shy || undefined}>{lookSays(look, house!.lang)}{look.better ? <button type="button" className="ws-quiet" onClick={() => { set({ words: look.better! }); focus(look.better!.length) }}>{house!.lang === 'vi' ? 'Viết lại giúp tôi' : 'Write it without'}</button> : null}</p> : null}
       {wrong ? <p className="ws-no-send" role="alert" data-soft={!no || undefined}>{wrong}</p> : null}
       {edit ? <p><Who person={people.get(edit.by)} size={20} />{t.changing}<button type="button" onClick={leave}><X aria-hidden="true" />{t.stop}</button></p> : under ? <p><q>{under.words || when(under.at)}</q><button type="button" aria-label={t.stop} onClick={() => onUnder(null)}><X aria-hidden="true" /></button></p> : null}
-      {!draft.words && !files.length && !isNote && !edit && box.all('helppage').length ? <Suspense fallback={null}><FromHelp words={lastAsked(turns)} onPick={(words) => { set({ words }); focus(words.length) }} /></Suspense> : null}
+      {!isNote && !edit ? <DraftBar thread={thread} turns={turns} hasOrders={has('orders')} onUse={(words) => { set({ words }); focus(words.length) }} /> : null}
       {ready && !isNote && !edit && !stands && !no && !shy && !hole ? <SendLater send={send} /> : null}
       <div>
         {offers.length ? <ul className="ws-saids" role="listbox" aria-label={slash ? t.kept : t.aside}>{offers.map((one, n) => <li key={one.id} role="option" aria-selected={n === on} onPointerMove={() => { if (n !== on) setOn(n) }} onPointerDown={(event) => { event.preventDefault(); pick(one) }}>{one.mark}<span><b>{one.label}</b>{one.line ? <small>{one.line}</small> : null}</span></li>)}</ul> : null}

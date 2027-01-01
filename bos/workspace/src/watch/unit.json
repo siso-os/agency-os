@@ -2,7 +2,7 @@
   "id": "watch",
   "name": "Server health",
   "what": "How the server stands on one page: what is wrong first, copies, errors without private data.",
-  "door": ["clean.ts", "copies.ts", "fault.tsx", "ladder.ts", "late.ts", "level.ts", "make-one.ts", "names.ts", "ninety.tsx", "offsite-row.tsx", "offsite.ts", "saw.ts", "use-watch.ts", "watch.tsx"],
+  "door": ["auto-jobs.ts", "clean.ts", "copies.ts", "fault.tsx", "ladder.ts", "late.ts", "level.ts", "make-one.ts", "names.ts", "ninety.tsx", "offsite-row.tsx", "offsite.ts", "saw.ts", "use-watch.ts", "watch.tsx"],
   "needs": ["agents", "base", "files", "keys", "runs", "snags", "ui/button", "ui/switch", "ui/toast"],
   "versions": [
     {"n":1,"on":"2026-12-25","what":"One line that says it, then only what is wrong","why":"So the owner hears of trouble before a customer does","at":"c320dd3ff8e","seal":"a0226fefee65dd96"},

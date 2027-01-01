@@ -18,7 +18,7 @@ interface Here { row: Row; table: Table; shelf?: Shelf }
 /** `also`: one that is part of another by now (`goods/same.ts`), for what is still to come back to it. */
 function at(box: Box, id: string, also = false): Here | undefined { const row = box.one('row', id), table = row && box.one('table', row.table); if (!row || (row.bin && !(also && row.joined)) || !table || !stockOf(table)) return undefined; const shelf = lotsOf(box, table, row); return { row, table, ...(shelf ? { shelf } : {}) } }
 /** Whole cents of what the row says one costs. */
-export function costNow(box: Box, table: Table, row: Row): number | undefined { const field = table.fields.find((one) => one.id === table.stock?.cost), value = field && row.values[field.id]; return field && value !== undefined && value !== null && value !== '' ? Math.round(num(value) * 10 ** minorDigits(field.currency ?? box.one('house', 'house')?.currency ?? 'EUR')) : undefined }
+export function costNow(box: Pick<Box, 'one'>, table: Table, row: Row): number | undefined { const field = table.fields.find((one) => one.id === table.stock?.cost), value = field && row.values[field.id]; return field && value !== undefined && value !== null && value !== '' ? Math.round(num(value) * 10 ** minorDigits(field.currency ?? box.one('house', 'house')?.currency ?? 'EUR')) : undefined }
 /** Writes trips one after the other, so no two of one thing share a moment. What was only read off rows until now is written down first: a later one never changes which batch an earlier one left. */
 function writer(box: Box, { row, shelf }: Here, /** Never before this moment. */ since = 0) {
   let last = Math.max(since - 1, shelf?.last ?? Math.max(0, ...tripsOf(box, row).map((one) => one.at)))

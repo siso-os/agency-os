@@ -8,9 +8,9 @@ export interface Transit { collector?: 'supplier'; id: string; how: 'transfer' |
   chased?: Chased[]; off?: { by: string; at: number; why: string } }
 export interface Chased { id: string; by: string; at: number; how: 'app' | 'phone' | 'driver' | 'other'; words?: string; again?: string }
 /** Something in the money that was let through without its paper: what about, why, and who looked at it since (`bank/odd.ts`). */
-export interface Odd { id: string; on: { of: 'payment' | 'bill' | 'order' | 'entry'; id: string }; why: string; cents: number; currency: string; day: string; by: string; at: number; seen?: { by: string; at: number; words?: string }; off?: { by: string; at: number } }
+export interface Odd { id: string; on: { of: 'payment' | 'bill' | 'order' | 'entry' | 'row' | 'slip'; id: string }; /** Somebody did it without the second person that others need (`yes/gate.ts`). It says nothing about a paper. */ alone?: true; why: string; cents: number; currency: string; day: string; by: string; at: number; seen?: { by: string; at: number; words?: string }; off?: { by: string; at: number } }
 /** A payment collected against an opening balance, or its reversal (`turns`). Append-only. */
-export interface OpeningPay { id: string; amount: number; way: PayWay; on?: string; by: string; at: number; turns?: string; why?: string }
+export interface OpeningPay { id: string; amount: number; way: PayWay; on?: string; by: string; at: number; turns?: string; why?: string; /** No money moved: it was set against what we owed them (`trade/offset.ts`). */ offset?: string }
 /** An opening balance from before this book began: its own counted row, never a dated invoice or sales revenue. */
 export interface OpeningDebt { id: string; number: string; who: string; row?: string; cents: number; currency: string; on: string; /** Absent: nobody ever agreed on a day, so it is owed and never late. */ due?: string; words: string; paid?: OpeningPay[]; off?: { by: string; at: number; why: string }; by: string; at: number }
 

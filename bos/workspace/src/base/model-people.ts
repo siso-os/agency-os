@@ -70,7 +70,7 @@ export interface Person { personal?: import('../yours/choices.ts').Choices; id: 
   may?: Partial<Record<Reach, Leash>>; off?: boolean
   /** An agent: what its own record brings it, and up to what sum somebody else than an owner may say yes (`agents/trust.ts`). */ trust?: Trust
   /** An agent that works here by itself: which connected model service and model name it thinks with (`server/at-work.ts`). Off when omitted. */
-  mind?: { service: string; model: string; on?: boolean } }
+  mind?: { service: string; model: string; fallbackModel?: string; on?: boolean } }
 
 /** A team of the house. Whoever carries its name in `Person.team` is in it. `roles`: what somebody new in it starts with (`people/teams.ts`). */
 export interface Team { id: string; name: string; tone: Tone; lead?: string; roles?: string[] }
@@ -104,7 +104,7 @@ export interface Lot { sees: 'all' | 'own' | 'none'; add?: boolean; change?: boo
 export interface TableLot extends Lot { money?: Column; columns?: Record<string, Column> }
 export type Column = 'hidden' | 'read' | 'free'
 /** What somebody with this role sees and does here (`roles/rights.ts`). Of several, the most generous wins. */
-export interface Role { hideSuppliers?: boolean; /** Explicitly read supplier price lists even when our own cost is hidden. Never overrides hideSuppliers. */ supplierPrices?: boolean; personal?: import('../yours/choices.ts').Choices; id: string; name: string; icon: string; order: number; /** The pages it opens, by their module. */ opens: string[]; /** Which pages stand first in the menu for this job (5–7 daily pages); every other open page sits under More. Omitted or empty: default menu. */ daily?: string[]; parts: Partial<Record<RolePart, Lot>>; tables: Record<string, TableLot>
+export interface Role { hideSuppliers?: boolean; /** Authorized deputy approver (never grants payroll, commission close, or below-cost sales, and never self-approves). */ deputy?: boolean; /** Explicitly read supplier price lists even when our own cost is hidden. Never overrides hideSuppliers. */ supplierPrices?: boolean; personal?: import('../yours/choices.ts').Choices; id: string; name: string; icon: string; order: number; /** The pages it opens, by their module. */ opens: string[]; /** Which pages stand first in the menu for this job (5–7 daily pages); every other open page sits under More. Omitted or empty: default menu. */ daily?: string[]; parts: Partial<Record<RolePart, Lot>>; tables: Record<string, TableLot>
   /** Every table that is not named, those made later too. */ rest?: TableLot
   /** May make tables and change their columns; may give people roles that hold no more than their own. */ builds?: boolean; gives?: boolean; /** May change a price and take something off at the counter. */ cuts?: boolean; /** May sign in here from an AI app of their own, or make a key for one (`apps/`). */ apps?: boolean; /** May let an order through without the part that is paid ahead (`trade/ahead.ts`). */ passes?: boolean; /** The course to finish before a first shift. */ course?: string; /** It sees more than a new role of its kind would, and an owner said that is right (`roles/ready.ts`). */ kept?: true
   by: string; at: number }

@@ -7,6 +7,7 @@ import { compare, feederOf, guarded } from './review.ts'
 import { hasIt } from './work.ts'
 
 export const READS = 30
+export const DEFAULT_POLL_INTERVAL_MS = 30 * 60 * 1000
 const CHANGES = 500
 /** What is different, the lines in the order they stand now and those that are gone behind them. Nothing: it is all as it was. */
 export function changed(was: readonly SupplyLine[], now: readonly SupplyLine[], at: number): SupplyChange[] {

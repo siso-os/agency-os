@@ -10,8 +10,10 @@ import type { HandWork } from '../rules/hand.ts'
 import type { Line, Run } from '../runs/names.ts'
 import type { Sending, SendRules } from '../send/names.ts'
 import type { WatchSource } from '../watch/names.ts'
+import type { AutoJobsStatus } from '../watch/auto-jobs.ts'
 import type { MovingSource } from '../moving/index.ts'
 import type { Kind, Kinds } from './model.ts'
+import type { Texts } from './far.ts'
 import type { Past } from './model-aliases.ts'
 import type { Job, Wire } from './model-house.ts'
 
@@ -86,6 +88,8 @@ export interface Source {
   read(): Promise<Held>
   /** Browser only. Reads the remaining kinds at the opening revision, before replaying live edits. */
   deferred?: { counts: Partial<Record<Kind, number>>; load(kind: Kind): Promise<Held>; refresh(): void }
+  /** The long texts that were left out of these products (`base/far.ts`). */
+  texts?(ids: readonly string[]): Promise<Texts>
   /** An edit is what lies between `was` and `now`: lay it over the item as you have it (`onto`, merge.ts), so two people on one
    *  thing both keep their work. `refused` (people/line.ts) says what may not be: ask it first. Throws a plain sentence when it is refused, and the edit comes back out of the page; throws
    *  `Away` when nobody answered, and it is sent again. */
@@ -120,6 +124,8 @@ export interface Source {
   talking?(): { room: string; who: string[] }[]
   /** A model behind the server: answers from what was found, a few words at a time. The key stays there, never in the page. */
   ask?(question: string, found: { title: string; words: string; href: string }[]): AsyncIterable<string>
+  /** Grounded customer-inbox draft reply (`inbox/draft-reply.ts`); outside AI only runs when the owner enables it. */
+  draftReply?(threadId: string): Promise<import('../inbox/draft-reply.ts').DraftReply>
   /** Same question answered through the read-only tool loop with clickable record links it read from. */
   askRecords?(question: string, found: { title: string; words: string; href: string }[], /** Told while it is being answered. */ live?: AskLive): Promise<{ answer: string; sources: { of: string; id: string; title: string; href: string }[] }>
   /** From here on only a server has them (`base/server.ts`). The keys agents come in with: `make` gives the key itself, once. */
@@ -135,6 +141,8 @@ export interface Source {
   /** Ways to other shops that blocks of this business brought (`goods/stalls.ts`). */ outways?: () => Promise<{ id: string; name: [en: string, vi: string] }[]>
   runs?: { list(): Promise<Run[]>; lines(id: string): Promise<Line[]>; now(id: string): Promise<Run> }
   /** What the server says of itself (`watch/`). */ watch?: WatchSource
+  /** Owner-only status and direct recovery actions for automatic shop jobs (`watch/auto-jobs.ts`). */
+  autoJobs?: { status(): Promise<AutoJobsStatus>; act(action: { kind: 'enable' | 'run'; target: string }): Promise<AutoJobsStatus> }
   /** Where an owner moves a whole business in (`moving/`). */ moving?: MovingSource
   /** What no model reads as it is, for an owner (`masks/`). */ masks?: MasksSource
   /** People's own AI apps and keys (`apps/`). */ apps?: AppsSource

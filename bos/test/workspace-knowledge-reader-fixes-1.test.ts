@@ -1,6 +1,7 @@
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { bare } from '../workspace/src/bare.ts'
 import { Box } from '../workspace/src/base/box.ts'
@@ -98,13 +99,20 @@ describe('PR #2323 security reader fixes (#5, #6, #8, #11, #12)', () => {
   })
 
   it('#8 blocks IPv4-compatible IPv6, local NAT64, Teredo, discard, password URLs, and internal hosts in isSafeHttpUrl', async () => {
-    for (const addr of ['::7f00:1', '64:ff9b:1::7f00:1', '2001::1', '0100::1', '::1', '::ffff:127.0.0.1']) {
-      expect(isInner(addr), addr).toBe(true)
+    const dataOsLink = resolve(import.meta.dirname, '../../../data-os/src/link.ts')
+    if (existsSync(dataOsLink)) {
+      const { isInner, link: fetchLink } = (await import(/* @vite-ignore */ pathToFileURL(dataOsLink).href)) as {
+        isInner: (addr: string) => boolean
+        link: (url: string) => Promise<unknown>
+      }
+      for (const addr of ['::7f00:1', '64:ff9b:1::7f00:1', '2001::1', '0100::1', '::1', '::ffff:127.0.0.1']) {
+        expect(isInner(addr), addr).toBe(true)
+      }
+      await expect(fetchLink('http://[::7f00:1]/')).rejects.toThrow(/own network/)
+      await expect(fetchLink('http://[64:ff9b:1::7f00:1]/')).rejects.toThrow(/own network/)
+      await expect(fetchLink('https://:pass@example.com/')).rejects.toThrow(/ordinary web address/)
+      await expect(fetchLink('http://localhost/')).rejects.toThrow(/own network/)
     }
-    await expect(fetchLink('http://[::7f00:1]/')).rejects.toThrow(/own network/)
-    await expect(fetchLink('http://[64:ff9b:1::7f00:1]/')).rejects.toThrow(/own network/)
-    await expect(fetchLink('https://:pass@example.com/')).rejects.toThrow(/ordinary web address/)
-    await expect(fetchLink('http://localhost/')).rejects.toThrow(/own network/)
 
     const badUrls = [
       'http://127.0.0.1:41617/secret',

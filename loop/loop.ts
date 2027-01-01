@@ -3,7 +3,7 @@
 import { callModel, ModelError, usageMicros, type CallDeps, type Message, type ModelPrice, type ModelTarget, type ToolCall, type ToolDef, type Usage } from './model.ts'
 
 export type LoopStatus = 'running' | 'done' | 'waiting' | 'stopped' | 'budget' | 'steps' | 'failed'
-export type FailKind = 'auth' | 'stuck' | 'error'
+export type FailKind = 'auth' | 'stuck' | 'error' | 'rate'
 
 export interface PendingCall {
   id: string
@@ -855,7 +855,8 @@ export async function stepLoop(initial: LoopState, deps: StepDeps): Promise<Loop
           }
         }
         const message = error instanceof Error ? error.message : 'The model did not answer.'
-        return finishTerminal({ ...state, status: 'failed', failed: { kind: 'error', message } })
+        const kind: FailKind = error instanceof ModelError && error.kind === 'rate' ? 'rate' : 'error'
+        return finishTerminal({ ...state, status: 'failed', failed: { kind, message } })
       }
     }
 
