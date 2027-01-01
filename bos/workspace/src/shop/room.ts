@@ -39,17 +39,26 @@ export function lightOf(n: number, of: number): { evening: number; night: number
   const start = Math.min(3, of - 1), gone = n <= start ? 0 : (n - start) / (of - start), part = (at: number) => Math.round(Math.min(1, Math.max(0, at)) * 100) / 100
   return { evening: part(gone * 2), night: part(gone * 2 - 1) }
 }
-/** The first room this thing can stand in, with it on its place beside what stands there first. `row`: which of its kinds. */
+/** The first room this thing can stand in, with it on its place in the fullest of the ready-made sets it belongs to, or else in the fullest of all. `row`: which of its kinds. */
 export function roomWith(goods: Goods, scenes: readonly Scene[], product: Pick<Product, 'variants'>, row?: string): { room: Room; spot: Spot } | null {
   const of = new Set(product.variants.map((one) => one.id))
   for (const scene of scenes) {
     const room = roomOf(goods, scene); if (!room) continue
     for (const { spot, could } of room.spots) {
       const mine = could.filter((one) => one.stand.wide !== undefined && of.has(one.variant.id)), one = mine.find((each) => each.variant.id === row) ?? mine[0]
-      if (one) return { room: roomOf(goods, scene, { stand: writeStand(withOn(room, spot.id, one.variant.id)), at: spot.id })!, spot }
+      if (!one) continue
+      const full = (all: Room['sets']) => all.reduce<Room['sets'][number] | undefined>((most, each) => (most && Object.keys(most.with).length >= Object.keys(each.with).length ? most : each), undefined), id = one.variant.id
+      const set = full(room.sets.filter((each) => each.with[spot.id] === id)) ?? full(room.sets), on = set ? { ...set.with, [spot.id]: id } : withOn(room, spot.id, id)
+      return { room: roomOf(goods, scene, { stand: writeStand(on), at: spot.id })!, spot }
     }
   }
   return null
+}
+/** What goes with a thing in its room, step by step: the thing by itself, with the two that stand nearest to it, and all there is. A step that adds nothing is left out. */
+export function stepsOf(room: Pick<Room, 'spots'>, spot: Spot): Piece[][] {
+  const on = room.spots.filter((one) => one.on), mine = on.find((one) => one.spot.id === spot.id); if (!mine) return []
+  const up = (one: Spot) => one.y ?? (one.hangs ? 100 : 0), far = ({ spot: one }: Stood) => Math.hypot(one.x - spot.x, up(one) - up(spot)), near = on.filter((one) => one !== mine).sort((a, b) => far(a) - far(b))
+  return [[mine], [mine, ...near.slice(0, 2)], [mine, ...near]].filter((step, i, all) => !i || step.length > all[i - 1]!.length).map((step) => step.map((one) => one.on!))
 }
 /** A thing that opens its own page in the room it belongs in, large and alone: the room, its place there, and for each of its photos the same thing cut out. */
 export interface Staged { scene: Scene; spot: Spot; of: Map<number, Stand> }

@@ -202,6 +202,13 @@ to count and a shop three such sets, else the part is not there; five are shown,
 with a character of their own (`For somebody who cooks`, `Light and quiet`), and choose things that belong together, for they are now seen side by side. The owner
 moves the part or puts it away under Shop, Front, like any other.
 
+## As much of the room as somebody wants
+
+On the page of a product that has its place in a room, the room stands below its photos with three choices: only this, with the two things that stand nearest,
+or the whole room, each with its sum and one press for the cart. The picture shows what is chosen, and with the whole room one steps back and the light turns to
+evening if the room has that photo. It is the fullest of the ready-made sets the thing belongs to (`roomWith`, `stepsOf` in `shop/room.ts`), so name a thing in the set it
+looks best in. A colour without its own cut-out in the room shows the room and nothing to choose: give it one (`alone`) and the choices come by themselves.
+
 ## The whole window
 
 From 1280 px a room has a button **Whole screen** on its photo. It grows until the window is the room (`[data-whole]` on `.rm-lit`, `grow` in

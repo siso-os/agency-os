@@ -79,7 +79,7 @@ function OptionParts({ view, id }: { view: ProductView; id: string }) {
   const v = chosenVariant(view, id)!, most = mostShown(v);
   return (
     <>
-      <StateLine view={view} chosen={id} /><CodeLine view={view} chosen={id} /><PriceSection view={view} chosen={id} /><Chosen view={view} chosen={id} /><Stock view={view} chosen={id} /><Held view={view} chosen={id} /><BarThing view={view} chosen={id} />
+      <InRoom lang={view.lang} product={view.product} row={id} /><StateLine view={view} chosen={id} /><CodeLine view={view} chosen={id} /><PriceSection view={view} chosen={id} /><Chosen view={view} chosen={id} /><Stock view={view} chosen={id} /><Held view={view} chosen={id} /><BarThing view={view} chosen={id} />
       <span className="text-xs text-mute" data-part="most">{t(view.lang, most < MOST ? "qtyLeft" : "qtyMax", { n: most })}</span>
     </>
   );

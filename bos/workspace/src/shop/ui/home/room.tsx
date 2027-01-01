@@ -1,7 +1,7 @@
 // origin: a partner's screen, taken over as code and set on the box. A furnished room whose things can be bought. Every choice is a link with
 // the whole room in its address, so it works with no script, can be sent to somebody, and says today's price wherever it is opened.
 import { minorDigits } from "@siso-blocks/bos";
-import { Check, ChevronRight, Download, Lightbulb, Maximize2, Plus, Share, X } from "lucide-react";
+import { Check, ChevronRight, Download, Lightbulb, Maximize2, Plus, Share, ShoppingCart, X } from "lucide-react";
 import type { CSSProperties } from "react";
 import { normalizeLocaleTag } from "../../../base/kind.ts";
 import { formatDate } from "../../../base/words.ts";
@@ -11,7 +11,7 @@ import { fill, money, t } from "../../lib/i18n.ts";
 import { foreign, href, own, shop, shopName, type Lang } from "../../lib/now.ts";
 import { roomPicsFor } from "../../lib/scenery.ts";
 import { productHref } from "../../lib/shell.ts";
-import { lightOf, nextEmpty, roomOf, roomWith, standing, withOn, writeStand, type Piece, type Room as Stands, type Stood } from "../../room.ts";
+import { lightOf, nextEmpty, roomOf, roomWith, standing, stepsOf, withOn, writeStand, type Piece, type Room as Stands, type Stood } from "../../room.ts";
 import type { PictureData } from "../../picture.ts";
 import type { Scene } from "../../settings.ts";
 import { Photo } from "../product/photo.tsx";
@@ -43,11 +43,11 @@ function Shape({ piece, across, room, ghost }: { piece: Piece; across: number; /
     </span>
   );
 }
-/** `plain`: a link to another page, not a choice in this room. */
-function Thing({ lang, room, stood, to, plain, wide }: { lang: Lang; room: Stands; stood: Stood; to: string; plain?: boolean; wide?: boolean }) {
+/** `plain`: a link to another page, not a choice in this room. `step`: with how much around it this one comes in. */
+function Thing({ lang, room, stood, to, plain, step, wide }: { lang: Lang; room: Stands; stood: Stood; to: string; plain?: boolean; step?: number; wide?: boolean }) {
   const { spot, on, could } = stood, piece = on ?? could[0]!, drawn = piece.stand.wide !== undefined, name = own(spot.name, lang);
   return (
-    <li className="rm-spot" data-spot={spot.id} data-stands={on ? `${spot.id}~${on.variant.id}` : undefined} data-on={on ? "" : undefined} data-hangs={spot.hangs || undefined} data-wall={spot.wall || spot.hangs || undefined} data-lies={(spot.wall && (spot.y ?? 100) <= 2) || undefined} data-glows={spot.glows || undefined} data-at={room.at === stood || undefined}
+    <li className="rm-spot" data-spot={spot.id} data-stands={on ? `${spot.id}~${on.variant.id}` : undefined} data-on={on ? "" : undefined} data-hangs={spot.hangs || undefined} data-wall={spot.wall || spot.hangs || undefined} data-lies={(spot.wall && (spot.y ?? 100) <= 2) || undefined} data-glows={spot.glows || undefined} data-at={room.at === stood || undefined} data-from={step || undefined}
       style={vars({ "--x": spot.x, "--xs": spot.xSmall ?? spot.x, "--y": spot.y ?? 0 })}>
       <a href={to} {...(plain ? {} : { "data-ask": "still", "data-again": `spot ${room.scene.id} ${spot.id}`, rel: "nofollow" })} aria-current={room.at === stood ? "true" : undefined} className="rm-thing" aria-label={on ? `${name}: ${nameOn(on)}, ${money(lang, on.variant.price!)}` : `${name}: ${t(lang, "roomEmpty")}`}>
         {drawn && <Shape piece={piece} across={room.scene.across} room={wide ? EDGE_TO_EDGE : ON_PAGE} ghost={!on} />}
@@ -280,30 +280,59 @@ export function StillRoom({ room, seen }: { room: Stands; /** How many pixels of
     </span>
   );
 }
-/** One thing in the room it belongs in, beside what else stands there, a little nearer: how big it is and how it looks, before it is bought. */
+/** One thing in the room it belongs in: how big it is and how it looks, before it is bought. Beside it stands as much as somebody chooses, the thing by itself,
+ *  with two more or the whole room, and one press puts all of that into the cart. What is chosen shows in the picture without a script: every step is drawn, and
+ *  the style sheet hides what the choice leaves out. Where the option of the page has no picture of its own in the room there is nothing to choose: it would be another one that is bought. */
 export function InRoom({ lang, product, row }: { lang: Lang; product: Product; row?: string }) {
   const found = roomWith(shop().goods, scenesOf(), product, row); if (!found) return null;
-  const { room, spot } = found, { scene } = room, n = room.spots.filter((one) => one.on).length, pics = roomPicsFor(scene), light = pics?.night ? lightOf(n, room.spots.length) : null, stood = room.spots.find((one) => one.spot.id === spot.id)!;
+  const { room, spot } = found, { scene } = room, pics = roomPicsFor(scene), stood = room.spots.find((one) => one.spot.id === spot.id)!, all = stepsOf(room, spot), steps = stood.on!.variant.id === row && all.length > 1 ? all : [];
   const to = `${href(lang)}?room=${scene.id}&stand=${writeStand(standing(room))}&at=${spot.id}#rm-${scene.id}`, { wide = 0, cut = [0, 0, 100, 100], shape = 1, alone } = stood.on!.stand, tall = alone ? wide / shape : (wide * cut[3]) / (cut[2] * shape);
+  const first = Math.min(1, steps.length - 1), from = (stand: Stood) => Math.max(0, steps.findIndex((step) => step.some((one) => one.variant.id === stand.on!.variant.id)));
+  const light = pics?.night ? (steps.length ? steps.map((step) => step.length) : [room.n]).map((n) => lightOf(n, room.spots.length)) : null;
   return (
-    <section data-section="in-room" data-part="in-room" aria-labelledby="h-in-room" className="overflow-hidden rounded-card bg-card shadow-card">
+    <section data-section="in-room" data-part="in-room" data-steps={steps.length || undefined} aria-labelledby="h-in-room" className="overflow-hidden rounded-card bg-card shadow-card">
       <div className="rm-lit" data-follows={light ? "" : undefined} data-photo={pics ? "" : undefined}>
-        <div className="rm rm-near" data-from-top={spot.hangs || undefined} style={vars({ "--eye": spot.x, "--eyes": spot.xSmall ?? spot.x, "--up": spot.hangs ? 0 : spot.y ?? 0, "--tall": Math.round(tall), ...(light ? { "--evening": light.evening, "--night": light.night } : {}) })}>
+        <div className="rm rm-near" data-from-top={spot.hangs || undefined} style={vars({ "--eye": spot.x, "--up": spot.hangs ? 0 : spot.y ?? 0, "--tall": Math.round(tall), ...Object.fromEntries((light ?? []).flatMap((one, i) => [[`--evening-${i}`, one.evening], [`--night-${i}`, one.night]])) })}>
           <div className="rm-scene" style={vars({ "--across": scene.across, "--across-s": scene.acrossSmall ?? scene.across })}>
             <Walls pics={pics} late />
             <ul className="rm-spots" aria-label={own(scene.title, lang)} data-worktop={scene.worktop}>
-              {room.spots.filter((one) => one.on).map((one) => <Thing key={one.spot.id} lang={lang} room={{ ...room, at: stood }} stood={one} to={one === stood ? to : productHref(lang, one.on!.product, one.on!.variant.id)} plain />)}
+              {room.spots.filter((one) => one.on).map((one) => <Thing key={one.spot.id} lang={lang} room={{ ...room, at: stood }} stood={one} to={one === stood ? to : productHref(lang, one.on!.product, one.on!.variant.id)} plain step={from(one)} />)}
             </ul>
           </div>
         </div>
       </div>
-      <div className="flex items-center justify-between gap-3 px-4 py-3 md:px-5 md:py-4">
-        <div className="min-w-0">
-          <h2 id="h-in-room" className="m-0 font-display text-base font-semibold leading-tight text-ink lg:text-lg">{own(scene.title, lang)}</h2>
-          <p className="m-0 mt-1 text-[length:var(--text-xs-px)] text-mute">{t(lang, "roomTrue")}</p>
+      <div className="grid gap-3 px-4 py-3 md:gap-4 md:px-5 md:py-4">
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <h2 id="h-in-room" className="m-0 font-display text-base font-semibold leading-tight text-ink lg:text-lg">{own(scene.title, lang)}</h2>
+            <p className="m-0 mt-1 text-[length:var(--text-xs-px)] text-mute">{t(lang, "roomTrue")}</p>
+          </div>
+          <a href={to} className="inline-flex min-h-11 shrink-0 items-center rounded-control bg-tint px-4 text-sm font-semibold text-brand no-underline hover:brightness-95">{t(lang, "roomTry")}</a>
         </div>
-        <a href={to} className="inline-flex min-h-11 shrink-0 items-center rounded-control bg-tint px-4 text-sm font-semibold text-brand no-underline hover:brightness-95">{t(lang, "roomTry")}</a>
+        {steps.length > 0 && (
+          <>
+            <fieldset className="rm-steps m-0 grid min-w-0 gap-2 border-0 p-0" data-long={steps.some((step) => money(lang, sumOf(step)).length > 8) || undefined}>
+              <legend className="sr-only">{t(lang, "stepsTitle")}</legend>
+              {steps.map((step, i) => (
+                <label key={step.length} className="rm-step">
+                  <input type="radio" name="in-room" value={i} defaultChecked={i === first} data-much={i} data-all={step.length > 3 || undefined} />
+                  <span>{step.length === 1 ? t(lang, "stepOne") : step.length > 3 ? t(lang, "stepAll") : t(lang, "stepMore", { n: step.length - 1 })}</span>
+                  <b>{money(lang, sumOf(step))}</b>
+                </label>
+              ))}
+            </fieldset>
+            {steps.map((step, i) => (
+              <form key={step.length} method="post" action={href(lang, "cart")} data-add data-of={i} className="rm-take">
+                {step.map(({ variant }) => <input key={variant.id} type="hidden" name="add" value={variant.id} />)}
+                <button type="submit" data-add-button className="inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-control border-0 bg-brand px-5 text-sm font-semibold text-on-brand hover:opacity-90 active:translate-y-px aria-busy:opacity-70">
+                  <ShoppingCart aria-hidden="true" className="size-5" strokeWidth={1.8} />{step.length > 1 ? t(lang, "readyAdd", { n: step.length }) : t(lang, "addToCart")}
+                </button>
+              </form>
+            ))}
+          </>
+        )}
       </div>
     </section>
   );
 }
+const sumOf = (step: readonly Piece[]) => step.reduce((sum, { variant }) => sum + variant.price!, 0);

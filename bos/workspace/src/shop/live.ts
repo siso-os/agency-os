@@ -184,7 +184,8 @@ export function live(base: string): void {
   }
   function pick(id: string) {
     const made = one<HTMLTemplateElement>(`template[data-option-parts="${CSS.escape(id)}"]`), field = one<HTMLInputElement>('#buy-qty'); if (!made) return
-    swap(made.content); if (field) field.max = made.dataset.most ?? field.max; step(0); front(Number(made.dataset.photo))
+    const step_ = one<HTMLInputElement>('[name="in-room"]:checked')?.value; swap(made.content); const same = step_ && one<HTMLInputElement>(`[name="in-room"][value="${step_}"]`); if (same) same.checked = true
+    if (field) field.max = made.dataset.most ?? field.max; step(0); front(Number(made.dataset.photo))
     const at = new URL(location.href); at.searchParams.set('v', id); history.replaceState(history.state, '', at); page_ = at.pathname + at.search
   }
   const smooth = (): ScrollBehavior => (calm() ? 'auto' : 'smooth')
