@@ -12,15 +12,21 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
-  # The same files are not tested twice. A pull request is tried here before it is merged; when main then gets exactly those files and that run was green
-  # in the last day, this one only says so. Anything else, and a question GitHub does not answer, runs all of it.
+  # The same files are not tested twice, and a try branch skips non-overlapping suites when only bos/ changed.
+  # Main and release tags ALWAYS run the full suite; main only reuses a prior green run whose jobs ALL ran with zero skips.
   known:
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     permissions:
+      contents: read
       actions: read
     outputs:
       green: ${{ steps.look.outputs.green }}
+      run_blocks: ${{ steps.scope.outputs.run_blocks }}
+      run_chat: ${{ steps.scope.outputs.run_chat }}
+      run_screens: ${{ steps.scope.outputs.run_screens }}
+      run_workspace_build: ${{ steps.scope.outputs.run_workspace_build }}
+      test_suites: ${{ steps.scope.outputs.test_suites }}
     steps:
       - id: look
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -28,21 +34,117 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TREE: ${{ github.event.head_commit.tree_id }}
         run: |
-          green=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?event=push&status=success&per_page=100" \
-            --jq '[.workflow_runs[] | select(.conclusion == "success" and .head_commit.tree_id == env.TREE and (.created_at | fromdate) > (now - 86400))][0].html_url // ""') || green=''
+          green=''
+          ids=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?event=push&status=success&per_page=100" \
+            --jq '[.workflow_runs[] | select(.conclusion == "success" and .head_commit.tree_id == env.TREE and (.created_at | fromdate) > (now - 86400))][:10] | .[] | "\(.id) \(.html_url)"') || ids=''
+          while read -r id url; do
+            [ -n "$id" ] || continue
+            full=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs?filter=latest&per_page=100" \
+              --jq '(.jobs | length) >= 6 and all(.jobs[]; .conclusion == "success") and any(.jobs[]; .name == "types" or (.name | startswith("types ("))) and any(.jobs[]; .name == "screens") and any(.jobs[]; .name == "tests (blocks-1)") and any(.jobs[]; .name == "tests (blocks-2)") and any(.jobs[]; .name == "tests (blocks-3)") and any(.jobs[]; .name == "tests (chat)") and ((any(.jobs[]; .name == "all") | not) or (any(.jobs[]; .name == "workspace-build") and any(.jobs[]; .name == "workspace (1)")))') || full='false'
+            if [ "$full" = 'true' ]; then
+              green="$url"
+              break
+            fi
+          done <<< "$ids"
           echo "green=$green" >> "$GITHUB_OUTPUT"
-          echo "${green:-Not seen before: everything runs}" >> "$GITHUB_STEP_SUMMARY"
+          echo "${green:-Not seen before as a full green run: everything runs}" >> "$GITHUB_STEP_SUMMARY"
+      - if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/try/')
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref }}
+        run: |
+          run_blocks=true
+          run_chat=true
+          run_screens=true
+          run_workspace_build=true
+          if [ "$EVENT_NAME" = 'push' ] && [[ "$REF_NAME" == refs/heads/try/* ]]; then
+            fetched=false
+            if [ -n "${GH_TOKEN:-}" ]; then
+              auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')
+              if git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" fetch -q --no-tags --depth=20 origin main; then
+                fetched=true
+              fi
+            elif git fetch -q --no-tags --depth=20 origin main; then
+              fetched=true
+            fi
+            if [ "$fetched" = 'true' ] && changed=$(git diff --name-only origin/main...HEAD); then
+              run_blocks=false
+              run_chat=false
+              run_screens=false
+              run_workspace_build=false
+              while IFS= read -r path; do
+                [ -n "$path" ] || continue
+                case "$path" in
+                  SHA256SUMS|README.md|LICENSE|CONTRIBUTING.md|SECURITY.md|CREDITS.md|.gitignore|.github/assets/*)
+                    ;;
+                  package.json|package-lock.json|tsconfig.json|tsconfig.web.json|tsconfig.web-test.json|vitest.config.ts|.github/workflows/ci.yml|bin/shards.ts|bin/shards.json)
+                    run_blocks=true
+                    run_chat=true
+                    run_screens=true
+                    run_workspace_build=true
+                    ;;
+                  .gitleaks.toml|bin/screens.mjs|bin/screens.d.mts|bin/tenant-guard.mjs)
+                    run_screens=true
+                    ;;
+                  bos/bin/new-os.mjs|bos/vite.mjs|bos/test/adr0032-*)
+                    run_workspace_build=true
+                    ;;
+                  bos/src/ops/guards.ts|bos/bin/shelf.mjs|bos/workspace/src/watch/late.ts|bos/src/icons/*|bos/src/parts/switch.tsx)
+                    run_blocks=true
+                    ;;
+                  bos/*)
+                    ;;
+                  chat/*)
+                    run_chat=true
+                    run_screens=true
+                    ;;
+                  docs/*|sheets/*)
+                    run_blocks=true
+                    run_screens=true
+                    ;;
+                  host/*|ui/*|ui-kit/*)
+                    run_blocks=true
+                    run_chat=true
+                    run_screens=true
+                    ;;
+                  *)
+                    run_blocks=true
+                    ;;
+                esac
+              done <<< "$changed"
+            fi
+          fi
+          if [ "$run_blocks" = 'true' ] && [ "$run_chat" = 'true' ]; then
+            test_suites='["blocks-1","blocks-2","blocks-3","chat"]'
+          elif [ "$run_blocks" = 'true' ]; then
+            test_suites='["blocks-1","blocks-2","blocks-3"]'
+          elif [ "$run_chat" = 'true' ]; then
+            test_suites='["chat"]'
+          else
+            test_suites='["blocks-1","blocks-2","blocks-3","chat"]'
+          fi
+          {
+            echo "run_blocks=$run_blocks"
+            echo "run_chat=$run_chat"
+            echo "run_screens=$run_screens"
+            echo "run_workspace_build=$run_workspace_build"
+            echo "test_suites=$test_suites"
+          } >> "$GITHUB_OUTPUT"
+          echo "Scope: blocks=$run_blocks chat=$run_chat screens=$run_screens workspace-build=$run_workspace_build" >> "$GITHUB_STEP_SUMMARY"
 
   # 24.04 by name: it has PostgreSQL 16, which ubuntu-latest (26.04 now) neither has nor can install.
+  # All three tsconfigs run in parallel on one runner to save 2 runner slots and 2x npm ci per PR.
   types:
     needs: known
     if: needs.known.outputs.green == ''
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix:
-        config: [tsconfig.json, tsconfig.web.json, tsconfig.web-test.json]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -52,17 +154,37 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci --no-audit --no-fund
-      - run: node_modules/.bin/tsc -p "${{ matrix.config }}" --noEmit
+      - name: Type-check all three tsconfigs in parallel
+        run: |
+          set -u
+          fail=0
+          pids=()
+          configs=(tsconfig.json tsconfig.web.json tsconfig.web-test.json)
+          for cfg in "${configs[@]}"; do
+            node_modules/.bin/tsc -p "$cfg" --noEmit >"$RUNNER_TEMP/$cfg.log" 2>&1 &
+            pids+=("$!")
+          done
+          for i in "${!configs[@]}"; do
+            cfg="${configs[$i]}"
+            if wait "${pids[$i]}"; then
+              echo "PASS $cfg"
+            else
+              echo "::error::$cfg failed"
+              cat "$RUNNER_TEMP/$cfg.log"
+              fail=1
+            fi
+          done
+          exit "$fail"
 
   tests:
     needs: known
-    if: needs.known.outputs.green == ''
+    if: needs.known.outputs.green == '' && (needs.known.outputs.run_blocks == 'true' || needs.known.outputs.run_chat == 'true')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
-        suite: [blocks-1, blocks-2, blocks-3, chat]
+        suite: ${{ fromJSON(needs.known.outputs.test_suites) }}
     services:
       postgres:
         image: postgres:16
@@ -116,7 +238,7 @@ jobs:
 
   screens:
     needs: known
-    if: needs.known.outputs.green == ''
+    if: needs.known.outputs.green == '' && needs.known.outputs.run_screens == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -168,12 +290,12 @@ jobs:
     needs: known
     if: needs.known.outputs.green == ''
     runs-on: ubuntu-24.04
-    # One file alone (a client app's whole check) takes six minutes. At 10 a part that had passed everything was cut off two seconds later (31 Dec 2026).
+    # Six balanced shards with --maxWorkers=2 match the single-file critical path (~6 min) while keeping each PR at <=8 runners so 2+ PRs run in parallel under the 20-runner org cap.
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+        part: [1, 2, 3, 4, 5, 6]
     env:
       TZ: UTC
       GOMEMLIMIT: 1500MiB
@@ -214,11 +336,11 @@ jobs:
           TESTED_ELSEWHERE: 'bos/test/adr0032-*'
           # The first version of this repository: a test makes an app from it and gives it today's update. A copy without this history leaves that test out.
           FIRST_PUBLIC: ${{ github.repository == 'siso-os/agency-os' && '6282b9149c077f2241972c71a0f8087181134a77' || '' }}
-        run: npm test -- --project blocks bos/test/ bos/workspace/src/ --shard="$PART/12" --maxWorkers=2
+        run: npm test -- --project blocks bos/test/ bos/workspace/src/ --shard="$PART/6" --maxWorkers=2
 
   workspace-build:
     needs: known
-    if: needs.known.outputs.green == ''
+    if: needs.known.outputs.green == '' && needs.known.outputs.run_workspace_build == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -249,7 +371,17 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 1
     steps:
-      - name: Require every job and matrix part to succeed, here or in the run that tested the same files
+      - name: Require every required job and matrix part to succeed, here or in the full run that tested the same files
         env:
           RESULTS: ${{ toJSON(needs) }}
-        run: jq -e '.known.result == "success" and ((.known.outputs.green // "") != "" or all(.[]; .result == "success"))' <<< "$RESULTS"
+        run: |
+          jq -e '.known.result == "success" and (
+            ((.known.outputs.green // "") != "" and all(.[]; .result == "success" or .result == "skipped"))
+            or (
+              .types.result == "success"
+              and .workspace.result == "success"
+              and (.tests.result == "success" or (.tests.result == "skipped" and .known.outputs.run_blocks == "false" and .known.outputs.run_chat == "false"))
+              and (.screens.result == "success" or (.screens.result == "skipped" and .known.outputs.run_screens == "false"))
+              and (.["workspace-build"].result == "success" or (.["workspace-build"].result == "skipped" and .known.outputs.run_workspace_build == "false"))
+            )
+          )' <<< "$RESULTS"
