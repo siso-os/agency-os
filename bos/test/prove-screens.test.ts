@@ -86,6 +86,18 @@ const PAGES: Record<string, string> = {
     body { margin: 0; font-family: sans-serif; } button { background: #1d4ed8; color: #fff; border: 0; padding: 12px 24px; } h2 { margin: 0; padding: 40px 0; }
     .line { overflow: hidden; width: 40px; white-space: nowrap; }
   </style></head><body><main><details><summary>Requests</summary><p class="line">Tomorrow morning</p><button type="button" data-primary>Review</button></details><h2>This week</h2><p>Two things wait.</p></main></body></html>`,
+  // The button goes while it is being pressed: on the way to another page, whose code came late, or just so.
+  ...Object.fromEntries([['/page-came-late', "location.hash = '/money'"], ['/slips-away', '']].map(([path, go]) => [path, `<!doctype html><html><head><meta charset=utf-8></head><body><main><h1>Goods</h1><p>Visible text</p><button>Filter</button></main><script>
+    const button = document.querySelector('button')
+    const find = document.elementFromPoint.bind(document)
+    document.elementFromPoint = (x, y) => {
+      if (!button.getAttribute('data-prove-ref')) return find(x, y)
+      document.elementFromPoint = find
+      const moving = setInterval(() => { button.style.marginLeft = (parseFloat(button.style.marginLeft || 0) + 3) % 90 + 'px' }, 5)
+      setTimeout(() => { clearInterval(moving); ${go}; button.remove() }, 500)
+      return find(x, y)
+    }
+  </script></body></html>`])),
   '/covered-button': `<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><style>
     body { margin: 0; font-family: sans-serif; padding: 16px; }
     button { background: #1d4ed8; color: #fff; border: 0; padding: 12px 24px; }
@@ -190,6 +202,13 @@ describe('prove-screens planted faults and fail-closed invariants', () => {
   it('leaves out a button whose view went away before the press: nobody can press it', async () => {
     const receipt = await runPlanted('/moves-on')
     expect(receipt.pages[0]?.findings.filter((f: { code: string }) => f.code === 'click-error')).toEqual([])
+  })
+
+  it('leaves out a button that went with its page, as the press before led to another; one that goes while the page stays is a fault', async () => {
+    const [moved, slipped] = await Promise.all([runPlanted('/page-came-late'), runPlanted('/slips-away')])
+    const faults = (receipt: typeof moved) => receipt.pages[0]?.findings.filter((f: { code: string }) => f.code === 'click-error').length
+    expect(faults(moved)).toBe(0)
+    expect(faults(slipped)).toBeGreaterThan(0)
   })
 
   it('planted fault 3: turns red when a button is cut off at 390 px', async () => {

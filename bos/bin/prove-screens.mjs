@@ -955,6 +955,8 @@ function noPrinter() { window.print = () => {} }
 function makeSmokeDriver(pwPage, state, seedText, { skipGoto = false, onBeforeClick = null, andThen = null } = {}) {
   let currentUrl = pwPage.url() || ''
   const refMap = new Map()
+  /** The address the buttons were read at. */
+  let readAt = ''
   return {
     name: 'playwright-bedrock-smoke',
     async goto(url) {
@@ -991,6 +993,7 @@ function makeSmokeDriver(pwPage, state, seedText, { skipGoto = false, onBeforeCl
     },
     async snapshotInteractive() {
       refMap.clear()
+      readAt = pwPage.url()
       const items = await pwPage.evaluate(() => {
         const SKIP = '[data-look-skip],[aria-hidden="true"],[hidden],[inert],nav,[role="navigation"]'
         const scope = document.querySelector('.ws-main') || document.querySelector('main') || document.body
@@ -1053,7 +1056,13 @@ function makeSmokeDriver(pwPage, state, seedText, { skipGoto = false, onBeforeCl
       }).catch(() => null)
       // Closing a dialog and scrolling take time on a busy machine, and the press before may finish its change of view in it: look once more.
       if (!free && !(await loc.isVisible().catch(() => false))) return
-      await loc.click({ timeout: 8000, noWaitAfter: true, ...(free ? { position: free } : {}) })
+      // The press before may lead to a page whose code is still on its way: until it is there the old page stands whole and still, and goes just as its next
+      // button is pressed. Gone with its page is no fault; gone while the address stayed the same is one.
+      const pressed = await loc.click({ timeout: 8000, noWaitAfter: true, ...(free ? { position: free } : {}) }).then(() => true, async (error) => {
+        if (pwPage.url() === readAt || (await loc.count()) > 0) throw error
+        return false
+      })
+      if (!pressed) return
       await waitForAppSettle(pwPage, 5000)
       // Close any modal/drawer/popover opened by this click so the next safe click can reach the page cleanly.
       const openedModal = await pwPage.evaluate(() => Boolean(document.querySelector('dialog[open],[role="dialog"],[data-slot="dialog-overlay"],[data-base-ui-inert]'))).catch(() => false)

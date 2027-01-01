@@ -369,7 +369,6 @@
 080b269e0043ef2d77879921c37531f1fa73b830fb597a911117a53c49e0eb24  bos/workspace/src/templates/kept/meeting-room-booking.json
 080dc576c33573b5ee4adc4441fbd7cc7e1c2b7079701f820a98806e7c30f83f  bos/workspace/src/base/small/world-street-morning.webp
 081296d9f3e33d093ed84e019d299dff54cb38c7ada8c4fbbb3b14960af3f46d  bos/src/control/index.ts
-0814e76dc6269e3282bf64ac3bbe88b641b2eadc3647f5c7e327e477eba07a24  bos/test/prove-screens.test.ts
 081ee82ace57d43319cabbd37440f811fd207fa3b7f2fe26fdf9636522d21c62  bos/test/big-masks-kept.test.ts
 082075ae7c4dd2dc2cdca7a466eca8c4b04f7677bacb640c2f83df3d1ec13e23  bos/bin/vietnam-files.mjs
 0821725470da756875dfe7272782c2b4fdbbbd93018d69d4ab0a9c0127986b0f  bos/workspace/src/punch/dormouse.webp
@@ -835,6 +834,7 @@
 127e2439178982a0c137d7071280a24af7b6d87428a9ca6b7f6c527c7cafe891  bos/workspace/src/screens/who.ts
 127e8275aaa1b43846e8a4f7479b670fea596abb4d0a5b54a76cfe867bfdf516  .github/assets/hero.webp
 1282343eec5f92ec23721654bce77c7b615aeaed95679ebf89718d7b0984d812  bos/workspace/src/goods-prices/door.ts
+1283e5b7e6c316b1707671ce577c5021f410c8e53050f6b3baabb7260caa3f53  bos/test/prove-screens.test.ts
 129a6eb3b0f5ad9f4abc87b47daedf391f02b16fabef2b572d6b306597fa6e0f  shelf/vendor/arc/arc/context-menu/context-menu.module.css
 12a8e1d4ea395055481919ba36628aa3926863a00432d7523fecc7b57c4601b5  bos/workspace/src/bespoke/unit-notes/00000001-c6e3cf5b-6ea6-451e-9ae4-a5354098dc48.json
 12aa18d835189e9a9e019151c9f6fc6af4d0ec3f60e037a9b4ced86456f04701  ui/src/library/charts/quick.tsx
@@ -3205,6 +3205,7 @@
 470765ffb3858101d69d68a11332308cd1a7fe8c6cc74516ac7187e9193f892c  bos/workspace/src/deliver/deliver.css
 4713d6767ab0aabd730127647b29e1f9c74d14d3ae29acc208e695cf73e2defd  shelf/vendor/panelo/panelo-ui/blocks/charts/activity-heatmap.tsx
 47163c520fc9e206ad5e5176c631900d2c6bc40e92ebdac48cbdc4a161ce13de  bos/workspace/src/masks/stranger.ts
+4716f2b03ce01ea1d29d2c9b5c07ed18d87534c04998a1f21c41663b7cdde78e  bos/bin/prove-screens.mjs
 47174c2e262c419011b72844c499665614c8ea478756e8e4685d73fdac7bedc5  bos/workspace/src/server/keep.ts
 4720460205e46d73e4a7ec68c79da1cc9ab31081540ca942685b29801044b776  bos/test/message-asks.test.ts
 473a9d1c09088471475143f50de7d313ddb3ca4ac106ba6e3a6b10fd51718d05  bos/workspace/src/agents/changed.ts
@@ -10498,7 +10499,6 @@ ea4e34f55d791b895c5b0dad9be20254be8967602f7644260c80b6c7bb649f1a  bos/workspace/
 ea576f907f6b859350ca79fff3427b65c93fc0422ebeb122437c196d5345f8df  bos/workspace/src/screens/screens.css
 ea5af713565feca9c442f77868f5865a3cd2f851789dd1a1395723fb4dcf5716  bos/workers/auto-edit-engine/auto_edit/stylekit.py
 ea5e860c33e33396c00040a06dafae31c4aaedf3540e11d947cff87e67ce680f  bos/workspace/src/server/unit-notes/00000020-4fe51b20-64f0-46eb-8653-771d4037c6fd.json
-ea647cbeda49530598d7091b3bf17aa781868635af56908563efcf699a5b1976  bos/bin/prove-screens.mjs
 ea6b0a1dfb5a065ccd2b49c0bbab17843910130bbe9eb014bcf020a2ce3521db  bos/workspace/src/talent/unit.json
 ea6fe68238fd047a23ea7b30efa27d918bf816f0be7f0b2749f9d2b4ba80b201  bos/workspace/src/settings/ways.tsx
 ea716bc53981bb0262c3d5267fa0de320933f6642c86b7150b5f0cf3e16ffc5b  bos/workspace/src/stock/server.ts
