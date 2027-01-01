@@ -653,7 +653,7 @@ describe('rules', () => {
   })
 })
 it('answers a question a few words at a time, from what the page found', async () => {
-  const os = await open(folder(), { ask: async function* (question, found) { yield `${question} `; yield found[0]!.title } }), bob = await enter(os, 'bob'); page(os, bob); let said = ''; for await (const part of serverSource('/api', { ask: true }).ask!('Why?', [{ title: 'Because', words: '', href: '' }])) said += part; expect(said).toBe('Why? Because'); expect(serverSource().ask).toBeUndefined()
+  const os = await open(folder(), { ask: async function* (question, found) { yield `${question} `; yield found[0]!.title } }), bob = await enter(os, 'bob'); page(os, bob); let said = ''; for await (const part of serverSource('/api', { ask: true }).ask!('Why?', [{ title: 'Because', words: '', href: 'row/roof' }])) said += part; expect(said).toBe('Why? roof'); expect(serverSource().ask).toBeUndefined()
 })
 
 describe('a page: its versions, and one of them open to the web', () => {

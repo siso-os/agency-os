@@ -25,8 +25,8 @@ import './paper.css'
 import { called } from '../base/called.ts'
 
 const useT = words(
-  { paper: 'Morning paper', others: 'More', listen: 'Read it to me', stop: 'Stop reading', print: 'Print', before: 'The day before', now: 'Today’s paper', number: 'No.', for: 'For', money: 'Money', customers: 'Customers', work: 'Work', today: 'Today', in: 'came in', owed: 'open with customers', late: 'late', pay: 'to pay this week', wrote: 'wrote', answered: 'got an answer', waiting: 'still wait', min: 'min until the first answer', done: 'finished', past: 'past their day', best: 'Most of it', free: 'Nothing in the calendar.', away: 'Away', agents: 'done by agents', call: 'Ring first', all: 'All calls', by: 'from', weeks: 'What came in, week by week', more: 'more', every: 'Bring it to me every working day at', set: 'Set up the phone', allDay: 'all day', hours: 'h until the first answer', outside: 'Outside', open: 'Take a look', week: 'This week' },
-  { paper: 'Báo sáng', others: 'Thêm', listen: 'Đọc cho tôi nghe', stop: 'Dừng đọc', print: 'In', before: 'Ngày trước', now: 'Báo hôm nay', number: 'Số', for: 'Gửi', money: 'Tiền', customers: 'Khách hàng', work: 'Công việc', today: 'Hôm nay', in: 'đã về', owed: 'khách chưa trả', late: 'quá hạn', pay: 'phải trả tuần này', wrote: 'đã nhắn', answered: 'được trả lời', waiting: 'còn chờ', min: 'phút đến câu trả lời đầu', done: 'đã xong', past: 'quá hạn', best: 'Nhiều nhất', free: 'Lịch hôm nay trống.', away: 'Vắng', agents: 'trợ lý đã làm', call: 'Gọi trước', all: 'Mọi cuộc gọi', by: 'từ', weeks: 'Tiền về theo tuần', more: 'nữa', every: 'Gửi cho tôi mỗi ngày làm việc lúc', set: 'Cài điện thoại', allDay: 'cả ngày', hours: 'giờ đến câu trả lời đầu', outside: 'Bên ngoài', open: 'Xem ngay', week: 'Tuần này' },
+  { paper: 'Morning paper', others: 'More', listen: 'Read it to me', stop: 'Stop reading', print: 'Print', before: 'The day before', now: 'Today’s paper', number: 'No.', for: 'For', money: 'Money', customers: 'Customers', work: 'Work', today: 'Today', in: 'came in', owed: 'open with customers', late: 'late', pay: 'to pay this week', wrote: 'wrote', answered: 'got an answer', waiting: 'still wait', min: 'min until the first answer', done: 'finished', past: 'past their day', best: 'Most of it', free: 'Nothing in the calendar.', away: 'Away', agents: 'done by agents', call: 'Ring first', all: 'All calls', by: 'from', weeks: 'What came in, week by week', more: 'more', every: 'Bring it to me every working day at', set: 'Set up the phone', allDay: 'all day', hours: 'h until the first answer', outside: 'Outside', open: 'Take a look', week: 'This week', savedTitle: 'What you saved yesterday', savedAll: 'Open Knowledge' },
+  { paper: 'Báo sáng', others: 'Thêm', listen: 'Đọc cho tôi nghe', stop: 'Dừng đọc', print: 'In', before: 'Ngày trước', now: 'Báo hôm nay', number: 'Số', for: 'Gửi', money: 'Tiền', customers: 'Khách hàng', work: 'Công việc', today: 'Hôm nay', in: 'đã về', owed: 'khách chưa trả', late: 'quá hạn', pay: 'phải trả tuần này', wrote: 'đã nhắn', answered: 'được trả lời', waiting: 'còn chờ', min: 'phút đến câu trả lời đầu', done: 'đã xong', past: 'quá hạn', best: 'Nhiều nhất', free: 'Lịch hôm nay trống.', away: 'Vắng', agents: 'trợ lý đã làm', call: 'Gọi trước', all: 'Mọi cuộc gọi', by: 'từ', weeks: 'Tiền về theo tuần', more: 'nữa', every: 'Gửi cho tôi mỗi ngày làm việc lúc', set: 'Cài điện thoại', allDay: 'cả ngày', hours: 'giờ đến câu trả lời đầu', outside: 'Bên ngoài', open: 'Xem ngay', week: 'Tuần này', savedTitle: 'Bạn đã lưu gì hôm qua', savedAll: 'Mở Kiến thức' },
 )
 
 export default function Paper() {
@@ -46,6 +46,7 @@ export default function Paper() {
         {one.more.length ? <ul className="ws-press-more" data-many={one.more.length + (shot ? 1 : 0)}>{one.more.map((each, n) => <li key={each.id} data-said={voice.at === n + 1 || undefined} style={{ '--n': n } as CSSProperties}><Brief one={each} /></li>)}{shot ? <li style={{ '--n': one.more.length } as CSSProperties}><Shot one={one} by={t.by} /></li> : null}</ul> : null}
         {blank ? null : <Figures one={one} t={t} />}
         <Rest one={one} t={t} />
+        {one.savedYesterday.length ? <SavedYesterday one={one} t={t} /> : null}
         {one.outside.length ? <section className="ws-press-outside"><h3>{has('briefingnews') ? <a href={to('briefingnews')}>{t.outside}</a> : t.outside}</h3><ul>{one.outside.map((each) => <Outside key={each.id} one={each} now={now} read={false} small />)}</ul></section> : null}
         {me.access === 'guest' || then ? null : <Bring t={t} />}
       </article>
@@ -118,6 +119,31 @@ function Rest({ one, t }: { one: Edition; t: T }) {
       </section>
       {one.call && has('calls') ? <a className="ws-press-call" href={to('calls')}><span><Phone aria-hidden="true" />{t.call}</span><strong>{one.call.name}</strong><p>{weighed(reason(one.call, house.lang, today.now()))}</p><em>{one.calls > 1 ? `${one.calls - 1} ${t.more}` : t.all}<ArrowRight aria-hidden="true" /></em></a> : null}
     </div>
+  )
+}
+function SavedYesterday({ one, t }: { one: Edition; t: T }) {
+  return (
+    <section className="ws-press-saved">
+      <h3><a href={to('docs')}>{t.savedTitle}</a></h3>
+      <ol>
+        {one.savedYesterday.map((each) => (
+          <li key={each.id}>
+            <a href={each.href}>
+              <time>{clock(each.at)}</time>
+              <b>{each.title}</b>
+            </a>
+          </li>
+        ))}
+        {one.savedYesterdayTotal > one.savedYesterday.length ? (
+          <li>
+            <a href={to('docs')}>
+              <time />
+              <b>{one.savedYesterdayTotal - one.savedYesterday.length} {t.more} · {t.savedAll}</b>
+            </a>
+          </li>
+        ) : null}
+      </ol>
+    </section>
   )
 }
 /** Asked for once, it comes by itself. */

@@ -19,6 +19,8 @@ import { widePage, type Part } from './wide-page.ts'
 import { Box } from '../base/box.ts'
 import { fold } from '../base/fold.ts'
 import { textOf } from '../docs/write.ts'
+import { captureSearchText } from '../docs/passages.ts'
+import { noAiInChain } from '../base/seen.ts'
 import type { RefusedSale } from '../order-rules/selling.ts'
 import { isOwner, needsStep } from '../base/line.ts'
 import { observed, priceClock } from '../prices/observe.ts'
@@ -2159,7 +2161,58 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
     if (is('POST', '/ask')) {
       const { question, found, before } = await parsed(request), words = new TextEncoder()
       if (typeof question !== 'string' || !Array.isArray(found)) throw new No(400, say('That could not be read.', 'Không đọc được nội dung này.'))
-      const items = found.filter(isThing).map((one) => ({ title: String(one.title ?? ''), words: String(one.words ?? ''), href: String(one.href ?? '') }))
+      const docAt = <K extends Kind>(of: K, id: string | null | undefined) => box.one(of, id)
+      const items = found.filter(isThing).flatMap((one) => {
+        const href = String(one.href ?? '')
+        let id: string | undefined
+        if ((id = /#?\/docs\/([\w.-]+)/.exec(href)?.[1] ?? /^page\/([\w.-]+)$/.exec(href)?.[1])) {
+          const doc = box.one('doc', id)
+          if (!doc || doc.bin || noAiInChain(docAt, doc) || !sees(box, me.id, 'doc', doc)) return []
+          const seen = asSeen(box, me.id, 'doc', doc)
+          return [{
+            title: seen.title,
+            words: [textOf(seen.body), captureSearchText(seen)].filter(Boolean).join('\n').slice(0, 4_000),
+            href: `#/docs/${doc.id}`,
+          }]
+        }
+        if ((id = /\/api\/files\/([\w.-]+)/.exec(href)?.[1] ?? /^file\/([\w.-]+)$/.exec(href)?.[1])) {
+          const f = box.one('file', id)
+          if (!f || f.bin || !sees(box, me.id, 'file', f)) return []
+          if (f.of?.startsWith('doc/') && noAiInChain(docAt, box.one('doc', f.of.slice(4)))) return []
+          return [{ title: asSeen(box, me.id, 'file', f).name, words: '', href: `/api/files/${f.id}` }]
+        }
+        if ((id = /#?\/orders\/([\w.-]+)/.exec(href)?.[1] ?? /^order\/([\w.-]+)$/.exec(href)?.[1])) {
+          const ord = box.one('order', id)
+          if (!ord || !sees(box, me.id, 'order', ord)) return []
+          const seen = asSeen(box, me.id, 'order', ord)
+          return [{
+            title: seen.who || seen.number,
+            words: seen.lines.map((l) => l.words).join('\n').slice(0, 4_000),
+            href: `#/orders/${ord.id}`,
+          }]
+        }
+        if ((id = /#?\/money\/([\w.-]+)/.exec(href)?.[1] ?? /^bill\/([\w.-]+)$/.exec(href)?.[1])) {
+          const bill = box.one('bill', id)
+          if (!bill || !sees(box, me.id, 'bill', bill)) return []
+          const seen = asSeen(box, me.id, 'bill', bill)
+          return [{
+            title: seen.who || seen.number,
+            words: seen.amountHidden ? seen.state : seen.lines.map((l) => l.words).join('\n').slice(0, 4_000),
+            href: `#/money/${bill.id}`,
+          }]
+        }
+        if ((id = /^row\/([\w.-]+)$/.exec(href)?.[1])) {
+          const r = box.one('row', id)
+          if (!r || r.bin || !sees(box, me.id, 'row', r)) return []
+          const seen = asSeen(box, me.id, 'row', r)
+          return [{
+            title: rowName(box, seen.id),
+            words: seen.body ? textOf(seen.body).slice(0, 4_000) : '',
+            href: `row/${r.id}`,
+          }]
+        }
+        return []
+      })
       if (atwork && await atwork.hasModel()) {
         // The last few of the same conversation, so "and last month?" is understood.
         const history = (Array.isArray(before) ? before : []).filter(isThing).slice(-4).flatMap((one) => (typeof one.asked === 'string' && typeof one.said === 'string' ? [{ role: 'user' as const, text: one.asked.slice(0, 2_000) }, { role: 'assistant' as const, text: one.said.slice(0, 4_000) }] : []))

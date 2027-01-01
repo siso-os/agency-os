@@ -7,8 +7,8 @@ import { sha256 } from '../print/letters.ts'
 import { missingApprover, needsYes } from '../yes/gate.ts'
 import { Box } from '../base/box.ts'
 import { nameOf } from '../base/links.ts'
-import { newId, type Bill, type Change, type Deed, type Duty, type Job, type Kind, type Message, type Person, type Room, type Screen } from '../base/model.ts'
-import { seenBy } from '../base/seen.ts'
+import { newId, type Amend, type Bill, type Change, type Deed, type Doc, type Duty, type Job, type Kept, type Kind, type Message, type Past, type Person, type Remark, type Room, type Screen } from '../base/model.ts'
+import { carriesNoAi, changeTouchesNoAi, noAiInChain, seenBy } from '../base/seen.ts'
 import { seesDraft } from '../rota/who.ts'
 import { firstSays, likeOne, named } from '../proof/twice.ts'
 import { takeBack } from './answer.ts'
@@ -31,6 +31,39 @@ export type { Sight } from './trial.ts'
 /** What somebody may see. A room of two is theirs, a page for some is theirs, news is for its reader, and an agent reads its own deeds. A server gives its own. */
 const inRoom = (box: Box, me: string, id: string) => { const room = box.one('room', id); return !!room && ((room.kind === 'room' && !room.closed) || room.people.includes(me)) }
 export const usually: Sight = (box, me, of, item) => { const one = item as { id: string; room?: string; to?: string; by?: string }, houseMay = box.one('house', 'house')?.agentMay; return of === 'room' ? inRoom(box, me, one.id) : of === 'message' ? inRoom(box, me, one.room!) : of === 'notice' ? one.to === me : of === 'deed' ? one.by === me : of === 'bill' ? leashOf(box.one('person', me), 'money', houseMay) !== 'never' : of === 'thread' || of === 'turn' ? leashOf(box.one('person', me), 'customers', houseMay) !== 'never' : of === 'wage' ? false : of === 'duty' ? !!(item as Duty).told || seesDraft(box, me, item as Duty) : seenBy((kind, id) => box.one(kind, id), me, of, item) }
+/** Closed at every AI door (both agents and /mcp app tokens): pages marked "không cho AI đọc", their child chain, versions, proposals, remarks, deeds, messages carrying them, and attached files. */
+const aiSights = new WeakMap<Sight, Sight>()
+const aiSight = (sees: Sight): Sight => {
+  let wrapped = aiSights.get(sees)
+  if (!wrapped) {
+    wrapped = (box, me, of, item) => {
+      const one = <K extends Kind>(kind: K, id: string | null | undefined) => box.one(kind, id)
+      if (of === 'doc' && noAiInChain(one, item as Doc)) return false
+      if (of === 'past' && noAiInChain(one, box.one('doc', (item as Past).doc))) return false
+      if (of === 'amend' && noAiInChain(one, box.one('doc', (item as Amend).doc))) return false
+      if (of === 'remark' && (item as Remark).on.of === 'doc' && noAiInChain(one, box.one('doc', (item as Remark).on.id))) return false
+      if (of === 'file') {
+        const ref = (item as Kept).of
+        if (ref?.startsWith('doc/') && noAiInChain(one, box.one('doc', ref.slice(4)))) return false
+      }
+      if (of === 'message' && carriesNoAi(one, (item as Message).carries)) return false
+      if (of === 'deed' && (item as Deed).changes.some((ch) => changeTouchesNoAi(one, ch))) return false
+      return sees(box, me, of, item)
+    }
+    aiSights.set(sees, wrapped)
+  }
+  return wrapped
+}
+const aiBlocked = (box: Box, changes: Change[]) => {
+  const one = <K extends Kind>(kind: K, id: string | null | undefined) => box.one(kind, id)
+  return changes.some((ch) => {
+    // Allow creating a fresh page marked noAi (matching writes.doc), unless it sits under an existing noAi ancestor.
+    if (ch.of === 'doc' && !ch.was && (ch.now as Doc | null)?.noAi) {
+      return noAiInChain(one, one('doc', (ch.now as Doc).parent))
+    }
+    return changeTouchesNoAi(one, ch)
+  })
+}
 
 /** Checked by its own shape, so a wrong word is answered and never lost. */
 type Shape = Tool['takes']
@@ -143,16 +176,18 @@ export function act(box: Box, who: string, name: string, input: unknown, sees: S
     box.quietly(() => box.put('deed', deed))
     return { text: 'The settings request waits for the owner.', ...(!box.source.rules ? { deed: deed.id } : {}) }
   }
-  const waits = name === 'report' ? undefined : box.all('deed').findLast((one) => mine(one) && one.job === job?.id && one.lease === job?.held?.id && one.state === 'asks' && one.tool === 'set_up' && one.to !== 'owner'), joined = waits && tool.writes ? join(box, agent, waits, tool, given, sees) : undefined
+  const aiSees = aiSight(sees)
+  const waits = name === 'report' ? undefined : box.all('deed').findLast((one) => mine(one) && one.job === job?.id && one.lease === job?.held?.id && one.state === 'asks' && one.tool === 'set_up' && one.to !== 'owner'), joined = waits && tool.writes ? join(box, agent, waits, tool, given, aiSees) : undefined
   if (joined && 'text' in joined) return joined
   // An app looks through things without any account number in them, so what it finds tells it nothing of one.
-  const hidden = app && !tool.writes ? accountsIn(box) : undefined, { on, step } = trial(box, who, sees, app && agent, hidden && ((of, item) => without(of, item, hidden)))
+  const hidden = app && !tool.writes ? accountsIn(box) : undefined, { on, step } = trial(box, who, aiSees, app && agent, hidden && ((of, item) => without(of, item, hidden)))
   if (app?.goods && !tool.writes) return catalogueRead(on, name, given)
   let told: string
-  try { told = joined?.told ?? on.together(() => tool.run(on, given)) } catch (error) { if (!saysNo(error)) throw error; return (waits && !tool.writes && ahead(box, who, waits, tool, given, sees)) || no(joined?.not ?? error.message) }
+  try { told = joined?.told ?? on.together(() => tool.run(on, given)) } catch (error) { if (!saysNo(error)) throw error; return (waits && !tool.writes && ahead(box, who, waits, tool, given, aiSees)) || no(joined?.not ?? error.message) }
   if (app && name === 'look') told += `\n\nYou work as ${agent.name}, who let ${app.name} in. What you write stands under their name, with yours beside it, and what has to wait waits for their yes.`
   const wrote = joined?.changes ?? step(), kept = app?.goods && tool.writes ? onlyGoods(box, wrote) : undefined, all = kept?.changes ?? wrote
   if (kept?.no) return no(kept.no)
+  if (aiBlocked(box, all)) return no(box.one('house', 'house')?.lang === 'vi' ? 'Trang này không cho AI đọc.' : 'This page is closed to AI.')
   if (kept?.left.length) told += `\nLeft as a person typed it: ${kept.left.join('; ')}.`
   if (given.dry_run === true) return { text: `Nothing was done, this only says what it would be. ${all.length} changes.\n${told}` }
   const made = app ? all.map((one) => ((one.of === 'message' || one.of === 'remark') && !one.was && one.now ? { ...one, now: { ...(one.now as Message), app: app.name } } : one)) : all, changes = once ? named(box, made, `${who}${app ? `/${app.id}` : ''}/${once}`) : made

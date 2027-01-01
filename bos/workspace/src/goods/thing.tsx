@@ -45,6 +45,7 @@ import { Waiting } from './wait.tsx'
 import { useT } from './words.ts'
 import { Focus } from './focus.tsx'
 import { Review } from './review.tsx'
+import { SellingNotes } from './selling-notes.tsx'
 import { resolveFacts } from './specs.ts'
 import './thing.css'
 
@@ -112,6 +113,7 @@ function Whole({ one, all, need }: { one: Thing; all: Thing[]; need?: Need }) {
           {some.length ? <Guesses one={one} some={some} /> : null}
           {one.row.make?.parts.length ? <Suspense fallback={null}><OnThing one={one} may={may(one.table, one.row)} /></Suspense> : null}
           {words ? <Words one={one} field={words} may={edit(words)} start={need === 'words'} /> : null}
+          <SellingNotes rowId={one.id} />
           {facts.length ? <Piece title={h.factsAre}><dl className="gt-facts">{facts.filter(has).map(line)}</dl><Lacking one={one} fields={open} start={need?.startsWith('field:') ? need.slice(6) : need && ['code', 'brand', 'group'].includes(need) ? sell[need as 'code'] : undefined} currency={house.currency} /></Piece> : null}
           <Kinds one={one} all={all} may={may(one.table)} />
           {!one.row.make?.parts.length ? <Suspense fallback={null}><OnThing one={one} may={may(one.table, one.row)} /></Suspense> : null}

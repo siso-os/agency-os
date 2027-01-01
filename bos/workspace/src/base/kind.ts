@@ -103,7 +103,7 @@ export type Why =
   | 'circle' | 'price' | 'typed' | 'own' | 'reader' | 'fixed' | 'agent' | 'open' | 'server' | 'role'
   | 'unpicked' | 'give' | 'held' | 'goods' | 'step' | 'learn' | 'nothing' | 'stepped' | 'unready'
   | 'unfilled' | 'waits' | 'said' | 'alike' | 'moved' | 'shut' | 'early' | 'rest' | 'recount' | 'seen'
-  | 'righted' | 'fixes' | 'handed' | 'agreed' | 'first' | 'tell' | 'stopped'
+  | 'righted' | 'fixes' | 'handed' | 'agreed' | 'first' | 'tell' | 'stopped' | 'pii'
 
 /** Hash address builder, shared with `base/words.ts` so `kinds.ts` needs no React. */
 export const to = (...at: (string | number | undefined)[]) =>

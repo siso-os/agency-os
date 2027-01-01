@@ -6,7 +6,7 @@ import { closeSync, openSync, readSync, writeSync } from 'node:fs'
 import type { Role, TableLot } from '../base/model.ts'
 
 export const FORMAT = 'business-records', VERSION = 1
-export const AREAS = ['role', 'staff', 'supplier', 'file', 'product', 'offer', 'batch', 'customer', 'order', 'invoice', 'payment', 'debt', 'account', 'gone'] as const
+export const AREAS = ['role', 'staff', 'supplier', 'file', 'product', 'offer', 'batch', 'customer', 'order', 'invoice', 'payment', 'debt', 'account', 'doc', 'productNote', 'gone'] as const
 export type Area = (typeof AREAS)[number]
 
 export interface Head {
@@ -49,9 +49,22 @@ export interface PaymentLine { area: 'payment'; id: string; order?: string; invo
 export interface DebtLine { area: 'debt'; id: string; side: 'theirs' | 'ours'; customer?: string; supplier?: string; number: string; day: string; /** Absent: due on `day`, unless `undated`. */ due?: string; /** Nobody ever agreed a day to pay (`theirs` only): it is owed and never late. */ undated?: true; amount: number; words?: string }
 /** Money at the end of `day`. Cash boxes are added up to one, because there is one cash book here; each bank account stands by itself. */
 export interface AccountLine { area: 'account'; id: string; kind: 'cash' | 'bank'; name: string; number?: string; day: string; amount: number }
+/** A knowledge space or page carried over from an older wiki (`know_khong_gian`, `know_trang`, `know_da_doc`). */
+export interface DocLine {
+  area: 'doc'; id: string; parent?: string; title: string; about?: string; body: string
+  state: 'space' | 'draft' | 'published' | 'archived'; handbook?: boolean; order?: number
+  viewRoles?: string[]; editRoles?: string[]; by?: string; at: number; made: number
+  version?: number; seen?: Record<string, number>; readsCount?: number; origin: 'space' | 'page'
+}
+/** A selling note per product with useful votes (`know_ghi_chu_sp`, `know_ghi_chu_sp_phieu`). */
+export interface ProductNoteLine {
+  area: 'productNote'; id: string; product: string
+  kind: 'key_ban' | 'cau_hoi' | 'kinh_nghiem' | 'usp' | 'cong_thuc'
+  text: string; by?: string; at: number; hiddenBy?: string; hiddenAt?: number; votes: Record<string, number>
+}
 /** It was in an earlier file and is not in the old system any more. */
 export interface GoneLine { area: 'gone'; id: string; of: Exclude<Area, 'gone'> }
-export type Line = RoleLine | StaffLine | SupplierLine | FileLine | ProductLine | OfferLine | BatchLine | CustomerLine | OrderRecord | InvoiceLine | PaymentLine | DebtLine | AccountLine | GoneLine
+export type Line = RoleLine | StaffLine | SupplierLine | FileLine | ProductLine | OfferLine | BatchLine | CustomerLine | OrderRecord | InvoiceLine | PaymentLine | DebtLine | AccountLine | DocLine | ProductNoteLine | GoneLine
 
 /** What a kind of thing adds up to: `n` of them, and its money or amounts by name. */
 export type Figures = Record<string, number>
@@ -76,6 +89,8 @@ export function saidBy(one: Line): Figures {
     case 'debt': return { n: 1, theirs: one.side === 'theirs' ? one.amount : 0, ours: one.side === 'ours' ? one.amount : 0 }
     // Cash boxes become one figure here, so only bank accounts can be counted.
     case 'account': return one.kind === 'cash' ? { n: 0, cash: one.amount, bank: 0 } : { n: 1, cash: 0, bank: one.amount }
+    case 'doc': return { n: 1, spaces: one.origin === 'space' ? 1 : 0, pages: one.origin === 'page' ? 1 : 0, reads: one.readsCount ?? Object.keys(one.seen ?? {}).length }
+    case 'productNote': return { n: 1, votes: Object.keys(one.votes).length }
     default: return { n: 1 }
   }
 }

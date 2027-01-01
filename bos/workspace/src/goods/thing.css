@@ -21,6 +21,31 @@
   .gt-lacking { display: grid; gap: 8px; padding-block-start: 10px; } .gt-lacking > label { display: grid; gap: 4px; } .gt-lacking span { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); } .gt-lacking > p { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; }
   .gt-rest > summary { display: flex; min-block-size: 44px; align-items: center; gap: 8px; font: var(--sys-weight-display) var(--sys-text-lg)/1.4 var(--sys-font-display); letter-spacing: -.015em; list-style: none; cursor: pointer; } .gt-rest > summary::-webkit-details-marker { display: none; } .gt-rest > summary > svg { inline-size: 16px; block-size: 16px; color: var(--sys-ink-muted); transition: rotate var(--sys-dur-fast); } .gt-rest[open] > summary > svg { rotate: 90deg; } .gt-rest > summary > small { color: var(--sys-ink-muted); font: var(--sys-weight-body) var(--sys-text-md)/1 var(--sys-font-body); } .gt-rest > summary:focus-visible { outline: 2px solid var(--sys-focus); outline-offset: 2px; border-radius: var(--sys-radius-control); }
   .gt-guesses { margin: 0; padding: 0; list-style: none; } .gt-guesses > li { display: flex; min-block-size: calc(60px * var(--sys-air, 1)); align-items: center; gap: 12px; padding-block: 8px; } .gt-guesses > li + li { border-block-start: 1px solid var(--sys-line-faint, var(--sys-line)); } .gt-guesses > li > svg { flex: none; inline-size: 18px; block-size: 18px; color: var(--sys-action); } .gt-guesses > li > div { display: grid; flex: 1; min-inline-size: 0; gap: 1px; } .gt-guesses b { font-size: var(--sys-text-md); font-weight: var(--sys-weight-display); overflow-wrap: anywhere; } .gt-guesses small { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+  .gt-sell-add { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; } .gt-sell-add svg { inline-size: 16px; block-size: 16px; flex: none; }
+  .gt-sell-form { display: grid; gap: 10px; margin-block-end: 14px; }
+  .gt-sell-kinds { display: flex; flex-wrap: wrap; gap: 6px; }
+  .gt-sell-kinds button { min-block-size: 36px; padding: 4px 12px; border: 1px solid var(--sys-line); border-radius: 99px; background: var(--sys-surface); color: var(--sys-ink-muted); font-size: var(--sys-text-sm); font-weight: var(--sys-weight-strong); cursor: pointer; }
+  .gt-sell-kinds button[aria-checked='true'] { background: var(--sys-action-tint); border-color: var(--sys-action); color: var(--sys-action-ink, var(--sys-action)); }
+  .gt-sell-form textarea { inline-size: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--sys-line); border-radius: var(--sys-radius-field); background: var(--sys-surface); color: var(--sys-ink); font: 16px/1.45 var(--sys-font-body); resize: vertical; }
+  .gt-sell-err { margin: 0; color: var(--sys-crit-ink); font-size: var(--sys-text-sm); font-weight: var(--sys-weight-strong); }
+  .gt-sell-actions { display: flex; gap: 8px; }
+  .gt-sell-list { margin: 0; padding: 0; list-style: none; }
+  .gt-sell-list > li { display: grid; gap: 6px; padding-block: 12px; }
+  .gt-sell-list > li + li { border-block-start: 1px solid var(--sys-line-faint, var(--sys-line)); }
+  .gt-sell-list > li[data-hidden] { opacity: .55; }
+  .gt-sell-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+  .gt-sell-meta small { color: var(--sys-ink-muted); font-size: var(--sys-text-xs); }
+  .gt-sell-tag { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 99px; background: var(--sys-action-tint); color: var(--sys-action-ink, var(--sys-action)); font-size: var(--sys-text-xs); font-weight: var(--sys-weight-strong); }
+  .gt-sell-tag[data-dim] { background: var(--sys-surface-sunken); color: var(--sys-ink-muted); }
+  .gt-sell-list p { margin: 0; font-size: var(--sys-text-md); line-height: 1.5; overflow-wrap: anywhere; }
+  .gt-sell-list p a { color: inherit; text-decoration: none; }
+  .gt-sell-list p a:hover { text-decoration: underline; }
+  .gt-sell-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .gt-sell-vote, .gt-sell-hide { display: inline-flex; align-items: center; gap: 5px; min-block-size: 36px; padding: 4px 10px; border: 1px solid var(--sys-line); border-radius: 99px; background: var(--sys-surface); color: var(--sys-ink-muted); font-size: var(--sys-text-sm); font-weight: var(--sys-weight-strong); cursor: pointer; }
+  .gt-sell-vote[aria-pressed='true'] { background: var(--sys-action-tint); border-color: var(--sys-action); color: var(--sys-action-ink, var(--sys-action)); }
+  .gt-sell-vote:disabled { opacity: .5; cursor: default; }
+  .gt-sell-vote svg, .gt-sell-hide svg { inline-size: 14px; block-size: 14px; }
+  @media (max-width: 767.98px) { .gt-sell-kinds button, .gt-sell-vote, .gt-sell-hide { min-block-size: 44px; } }
   @media (max-width: 1080px) { .gt-board { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 767.98px) {
     .gt-page { padding: 10px 16px 48px; } .gt-top { grid-template-columns: minmax(0, 1fr); gap: 16px; } .gt-look { justify-items: center; } .gt-look > .gd-pic { inline-size: min(100%, 300px); } .gt-board { gap: 34px; margin-block-start: 26px !important; } .gt-board > div { gap: 34px; }

@@ -12,6 +12,17 @@ export type Also = Record<string, { by: string; at: number; block: unknown }>
 /** How a quick capture arrived and where background reading stands. */
 export type CaptureKind = 'type' | 'speak' | 'photo' | 'link' | 'file'
 export type CaptureStatus = 'done' | 'pending' | 'reading' | 'failed'
+export type SellingNoteKind = 'key_ban' | 'cau_hoi' | 'kinh_nghiem' | 'usp' | 'cong_thuc'
+export interface SellingNote {
+  /** Product row id this selling note belongs to. */
+  row: string
+  kind: SellingNoteKind
+  /** Who marked this note useful ("hữu ích"), and when (never the writer). */
+  votes: Record<string, number>
+  /** Hidden notes stay for audit and count reconciliation instead of being deleted. */
+  hiddenBy?: string
+  hiddenAt?: number
+}
 export interface CaptureMeta {
   kind: CaptureKind
   status: CaptureStatus
@@ -35,6 +46,16 @@ export interface Doc { took?: Took; id: string; parent: string | null; order: nu
   by: string; at: number; made: number; star?: boolean; wide?: boolean; locked?: boolean; bin?: number
   /** Quick capture origin and extracted searchable text (photo OCR, speech transcript, link text, file words). */
   capture?: CaptureMeta
+  /** Imported knowledge space container (distinguishes spaces from pages for exact reconciliation). */
+  space?: true
+  /** Latest version number carried over from an older wiki. */
+  version?: number
+  /** Total raw read-mark rows carried over (including older versions) when reconciling migration counts. */
+  readsCount?: number
+  /** Product selling note attached to a product row (shared across Knowledge and the product page). */
+  selling?: SellingNote
+  /** Closed to outside AI assistants (pages holding cost, buying price, debt, customer data, or supplier contact). */
+  noAi?: boolean
   /** Whoever looks after it, when that is not who wrote it: it was handed over. */
   keeper?: string
   /** Only these people see it, and what is inside it (`base/seen.ts`). Not even an owner does. */

@@ -1,9 +1,49 @@
 // origin: siso build. Who sees a thing that is only for some. A page says so itself or stands inside one that does; what is said on it
 // and the rounds of a list go with it. The box asks here, so every list, search and link does too; a server asks before it sends.
 import { readsGuard, seesIncident } from '../care/who.ts'
-import type { Alarm, Amend, Card, Checklist, Day, Digest, Doc, Goal, Guard, Incident, Kind, Kinds, Past, Person, Question, Remark, Round, Table } from './model.ts'
+import type { Alarm, Amend, Card, Change, Checklist, Day, Digest, Doc, Goal, Guard, Incident, Kept, Kind, Kinds, Message, Past, Person, Question, Remark, Round, Table } from './model.ts'
 
 type One = <K extends Kind>(of: K, id: string | null | undefined) => Kinds[K] | undefined
+/** Whether a page or any ancestor in its parent chain carries "không cho AI đọc" (`noAi`). */
+export function noAiInChain(one: One, doc: Doc | undefined): boolean {
+  const been = new Set<string>()
+  for (let at: Doc | undefined = doc; at && !been.has(at.id); at = one('doc', at.parent)) {
+    if (at.noAi) return true
+    been.add(at.id)
+  }
+  return false
+}
+/** Whether a message attachment (`carries`) points to a `noAi` doc or a file attached to one. */
+export function carriesNoAi(one: One, carries: Message['carries'] | undefined): boolean {
+  if (!carries) return false
+  if (carries.of === 'doc') return noAiInChain(one, one('doc', carries.id))
+  if (carries.of === 'file') {
+    const ref = one('file', carries.id)?.of
+    return !!ref?.startsWith('doc/') && noAiInChain(one, one('doc', ref.slice(4)))
+  }
+  return false
+}
+/** Whether a recorded change touches a `noAi` page, any child page under one, or its history/proposals/comments/files/messages. */
+export function changeTouchesNoAi(one: One, change: Change): boolean {
+  if (change.of === 'doc') {
+    const cur = one('doc', change.item), was = change.was as Doc | null, now = change.now as Doc | null
+    return noAiInChain(one, cur) || Boolean(was?.noAi) || Boolean(now?.noAi) || noAiInChain(one, was ?? undefined) || noAiInChain(one, now ?? undefined)
+  }
+  if (change.of === 'past') return noAiInChain(one, one('doc', ((change.was ?? change.now) as Past | null)?.doc))
+  if (change.of === 'amend') return noAiInChain(one, one('doc', ((change.was ?? change.now) as Amend | null)?.doc))
+  if (change.of === 'remark') {
+    const on = ((change.was ?? change.now) as Remark | null)?.on
+    return on?.of === 'doc' && noAiInChain(one, one('doc', on.id))
+  }
+  if (change.of === 'file') {
+    const ref = ((change.was ?? change.now) as Kept | null)?.of
+    return !!ref?.startsWith('doc/') && noAiInChain(one, one('doc', ref.slice(4)))
+  }
+  if (change.of === 'message') {
+    return carriesNoAi(one, ((change.was ?? change.now) as Message | null)?.carries)
+  }
+  return false
+}
 /** A role stands in a list of people as `@` and its id: whoever has it is meant, today and later. */
 export const roleIn = (id: string) => `@${id}`
 export const isNamed = (some: string[], me: string, person: Pick<Person, 'roles'> | undefined) => some.includes(me) || !!person?.roles?.some((role) => some.includes(roleIn(role)))

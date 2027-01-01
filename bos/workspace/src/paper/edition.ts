@@ -4,6 +4,8 @@ import type { Box } from '../base/box.ts'
 import { called } from '../base/called.ts'
 import { hrefOf, rowName } from '../base/links.ts'
 import type { Bill, Kept, Lang, Person } from '../base/model.ts'
+import { seenBy } from '../base/seen.ts'
+import { docSource, type DocSource } from '../docs/door.ts'
 import { dayStart } from '../base/words.ts'
 import { everyDue, type Due } from '../calls/who.ts'
 import { tooLong } from '../inbox/threads.ts'
@@ -35,6 +37,8 @@ export interface Edition {
   /** How many things agents did. */ agents: { did: number }
   call?: Due; calls: number
   /** Three stories of the last day from the sources the owner picked (`briefingnews/`), as they came. */ outside: NewsStory[]
+  /** Only the caller's own readable Knowledge items saved yesterday. */ savedYesterday: { id: string; title: string; href: string; source: DocSource; at: number }[]
+  /** Total count of the caller's own saves yesterday (when more than 6). */ savedYesterdayTotal: number
 }
 /** The day before, and after days off the first of them. */
 export function stretchOf(box: Pick<Box, 'one'>, now = Date.now()): { from: number; until: number } {
@@ -113,6 +117,10 @@ export function editionOf(box: Box, now = Date.now()): Edition {
   const photo = (box.all('file') as Kept[]).filter((one) => !one.bin && !one.of && inside(one.at) && one.type.startsWith('image/')).at(-1), due = guest ? [] : everyDue(box, now), until1 = daysOn(until, 1)
   const plan = timesIn(box, until, until1).filter((one) => !one.private || one.people.includes(box.me)).sort((a, z) => Number(!!a.all) - Number(!!z.all) || a.start - z.start), deeds = box.all('deed').filter((one) => inside(one.at) && box.one('person', one.by)?.agent), firstEver = Math.min(...box.all('person').map((one) => dayAt(one.since ?? today)), until)
   const absent = human.flatMap((one) => { const leave = awayOn(box.all('leave'), one.id, today); return leave ? [{ who: one.id, until: leave.until }] : one.away && one.away.until >= today ? [{ who: one.id, until: one.away.until }] : [] })
+  const mySaves = box.all('doc')
+    .filter((doc) => !doc.bin && !doc.space && !doc.selling && doc.by === box.me && inside(doc.made) && seenBy((of, id) => box.one(of, id), box.me, 'doc', doc))
+    .sort((a, z) => z.made - a.made)
+  const savedYesterday = mySaves.slice(0, 6).map((doc) => ({ id: doc.id, title: doc.title || t('Untitled', 'Chưa đặt tên'), href: `#/docs/${doc.id}`, source: docSource(doc), at: doc.made }))
   return {
     from, until, number: Math.max(1, Math.round((until - firstEver) / DAY) + 1), lead, photo, more: told.slice(1, 5),
     ...(shown && (bills.length || rows.length) ? { money: { in: all, owed: standing.total, late: standing.late, lateMany: late.length, toPay: sum(bills.filter((one) => one.way === 'out' && one.state === 'sent' && one.due <= dayKey(daysOn(until, 7)))), weeks } } : {}),
@@ -121,6 +129,8 @@ export function editionOf(box: Box, now = Date.now()): Edition {
     today: plan.map((one) => { const href = hrefOf(box, { of: 'day', id: one.id }); return { id: one.id, at: one.start, all: one.all, title: one.title, who: one.people, ...(hrefOn(box, href) ? { href } : {}) } }), away: absent,
     agents: { did: deeds.filter((one) => one.state === 'done').length }, call: due[0], calls: due.length,
     outside: outsideOf(box, now),
+    savedYesterday,
+    savedYesterdayTotal: mySaves.length,
   }
 }
 /** What the phone says at breakfast: the headline, and the two figures one wants to know. */

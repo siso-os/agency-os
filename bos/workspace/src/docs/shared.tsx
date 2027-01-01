@@ -1,6 +1,6 @@
 // origin: siso build. Who reads a page and who writes in it: three plain levels first (only me, chosen positions, everybody), with per-person rules tucked under Details.
 import { useState } from 'react'
-import { Copy, Eye, EyeOff, Globe, Lock, Pencil, Search, UserCheck, Users } from 'lucide-react'
+import { Copy, Eye, EyeOff, Globe, Lock, Pencil, Search, ShieldOff, UserCheck, Users } from 'lucide-react'
 import { DateBox, useToast } from '@siso-blocks/bos/ui'
 import { Who } from '../agents/api.ts'
 import { useAll, useBox, useMe } from '../base/box.ts'
@@ -14,8 +14,8 @@ import { monthsOn } from './keeper.ts'
 import { everyone, invited, levelFor, levelOf, privacyOf, setLevel, setPrivacy, ways, type Level, type Privacy } from './share.ts'
 
 const useT = words(
-  { share: 'Who can see this', onlyMe: 'Only me', chosenRoles: 'Chosen positions', all: 'Everybody', pickRoles: 'Pick positions that can see this', noRoles: 'No positions yet', details: 'Per-person settings', write: 'Writes', read: 'Reads', none: 'Does not see it', find: 'Search', from: 'Set on', web: 'Open to anybody with the link', until: 'Until', always: 'No end', copy: 'Copy the link', copied: 'Link copied', untitled: 'Untitled', you: 'you', role: 'Whoever has this role', privateNote: 'Private: hidden from search, counts, history, exports, and AI for everyone else.' },
-  { share: 'Ai được xem trang này', onlyMe: 'Chỉ mình tôi', chosenRoles: 'Vị trí đã chọn', all: 'Mọi người', pickRoles: 'Chọn vị trí được xem', noRoles: 'Chưa có vị trí nào', details: 'Tuỳ chọn từng người', write: 'Được viết', read: 'Chỉ đọc', none: 'Không thấy', find: 'Tìm', from: 'Đặt ở', web: 'Ai có liên kết đều xem được', until: 'Đến ngày', always: 'Không giới hạn', copy: 'Sao chép liên kết', copied: 'Đã sao chép', untitled: 'Chưa đặt tên', you: 'bạn', role: 'Ai có vai trò này', privateNote: 'Riêng tư: ẩn khỏi tìm kiếm, đếm số, lịch sử, xuất dữ liệu và AI của mọi người khác.' },
+  { share: 'Who can see this', onlyMe: 'Only me', chosenRoles: 'Chosen positions', all: 'Everybody', pickRoles: 'Pick positions that can see this', noRoles: 'No positions yet', details: 'Per-person settings', write: 'Writes', read: 'Reads', none: 'Does not see it', find: 'Search', from: 'Set on', web: 'Open to anybody with the link', until: 'Until', always: 'No end', copy: 'Copy the link', copied: 'Link copied', untitled: 'Untitled', you: 'you', role: 'Whoever has this role', privateNote: 'Private: hidden from search, counts, history, exports, and AI for everyone else.', noAi: 'Block AI access', noAiHint: 'Keep out of outside AI (cost, buying price, debt, customer data, supplier contact).' },
+  { share: 'Ai được xem trang này', onlyMe: 'Chỉ mình tôi', chosenRoles: 'Vị trí đã chọn', all: 'Mọi người', pickRoles: 'Chọn vị trí được xem', noRoles: 'Chưa có vị trí nào', details: 'Tuỳ chọn từng người', write: 'Được viết', read: 'Chỉ đọc', none: 'Không thấy', find: 'Tìm', from: 'Đặt ở', web: 'Ai có liên kết đều xem được', until: 'Đến ngày', always: 'Không giới hạn', copy: 'Sao chép liên kết', copied: 'Đã sao chép', untitled: 'Chưa đặt tên', you: 'bạn', role: 'Ai có vai trò này', privateNote: 'Riêng tư: ẩn khỏi tìm kiếm, đếm số, lịch sử, xuất dữ liệu và AI của mọi người khác.', noAi: 'Không cho AI đọc', noAiHint: 'Ẩn khỏi mọi trợ lý AI (giá vốn, giá nhập, công nợ, dữ liệu khách, nhà cung cấp).' },
 )
 const LEVELS = [['write', Pencil], ['read', Eye], ['none', EyeOff]] as const, RANK: Level[] = ['none', 'read', 'write']
 function Levels({ value, most, not, label, off, onPick }: { value: Level; most: Level; not?: Level; label: string; off?: boolean; onPick: (level: Level) => void }) {
@@ -48,7 +48,7 @@ export function Shared({ doc }: { doc: Doc }) {
   const web = doc.web, link = web ? `${location.origin}/p/${web.key}` : '', set = (part: Doc['web']) => box.patch('doc', doc.id, { web: part })
   const triggerIcon = privacy === 'me' ? <Lock aria-hidden="true" /> : privacy === 'roles' ? <UserCheck aria-hidden="true" /> : some.length ? <Faces ids={some} size={22} most={3} /> : <Users aria-hidden="true" />
   return (
-    <Pop label={t.share} align="end" className="ws-share" trigger={<button type="button" aria-label={t.share} title={t.share}>{triggerIcon}{web ? <Globe aria-hidden="true" /> : null}</button>}>
+    <Pop label={t.share} align="end" className="ws-share" trigger={<button type="button" aria-label={t.share} title={t.share}>{triggerIcon}{doc.noAi ? <ShieldOff aria-hidden="true" /> : null}{web ? <Globe aria-hidden="true" /> : null}</button>}>
       {above ? <a className="ws-share-from" href={to('docs', above.id)}>{t.from} <b>{above.title || t.untitled}</b></a> : null}
       <div className="ws-privacy-tiers" role="radiogroup" aria-label={t.share}>
         {([
@@ -77,6 +77,10 @@ export function Shared({ doc }: { doc: Doc }) {
           })}</ul>
         </div>
       ) : null}
+      <div className="ws-privacy-ai">
+        <label className="ws-share-web"><i><ShieldOff aria-hidden="true" /></i><b>{t.noAi}</b><input type="checkbox" role="switch" checked={!!doc.noAi} disabled={!may} onChange={(event) => box.patch('doc', doc.id, { noAi: event.target.checked || undefined })} /></label>
+        <p className="ws-privacy-hint">{t.noAiHint}</p>
+      </div>
       <details className="ws-privacy-details">
         <summary>{t.details}</summary>
         <div className="ws-share-all"><i><Users aria-hidden="true" /></i><b>{t.all}</b><Levels label={t.all} value={whole} most="write" off={!may} onPick={(to) => setLevel(box, doc, 'all', to)} /></div>

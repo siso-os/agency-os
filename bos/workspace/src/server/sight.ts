@@ -13,7 +13,7 @@ import { onto, same } from '../base/merge.ts'
 import { heldLook } from '../settings/style.ts'
 import { KINDS } from '../base/model.ts'
 import type { Bill, Change, Deed, House, Kind, Kinds, Letter, Person, Room, Row, Snag, Stay, Table, Turn, Week } from '../base/model.ts'
-import { isMoney, seenBy } from '../base/seen.ts'
+import { carriesNoAi, changeTouchesNoAi, isMoney, seenBy } from '../base/seen.ts'
 export { isMoney } from '../base/seen.ts'
 import { mayAnswer, mayAnswerJob } from '../hands/answer.ts'
 import { paced } from '../agents/purse.ts'
@@ -151,14 +151,14 @@ const BASE_SEES: { [K in BaseKind]: (me: Person, item: Kinds[K], here: Here) => 
   table: inside, row: inside,
   remark: (me, one, here) => { if (inside(me) && one.on.of === 'row') return true; const on = here.one(one.on.of, one.on.id); return !!on && sees(here, me.id, one.on.of, on) },
   room: (me, one) => inRoom(me, one),
-  message: (me, one, here) => inRoom(me, here.one('room', one.room)),
+  message: (me, one, here) => inRoom(me, here.one('room', one.room)) && !(me.agent && carriesNoAi(at(here), one.carries)),
   job: inside,
   notice: (me, one) => one.to === me.id,
   later: (me, one) => one.by === me.id,
   // What went wrong may say what is in a page: it is for whoever said it and for the owners.
   snag: (me, one) => one.by === me.id || isOwner(me),
   // What an agent did is for whoever answers for it, and for anybody who sees all that it changed.
-  deed: (me, one, here) => one.settingsRequest ? isOwner(me) || one.by === me.id : one.by === me.id || mayAnswer(here, me.id, one) || (inside(me) && !me.agent && one.changes.every(({ of, was, now }) => sees(here, me.id, of, (now ?? was) as never))),
+  deed: (me, one, here) => !(me.agent && one.changes.some((ch) => changeTouchesNoAi(at(here), ch))) && (one.settingsRequest ? isOwner(me) || one.by === me.id : one.by === me.id || mayAnswer(here, me.id, one) || (inside(me) && !me.agent && one.changes.every(({ of, was, now }) => sees(here, me.id, of, (now ?? was) as never)))),
   // Coming and going is between somebody, those above them and the owners. Whoever only asks to come in is for the owners to answer.
   stay: (me, one, here) => !me.agent && (one.asks ? isOwner(me) : inside(me) && over(here, me, one.id)),
   gate: inside,
@@ -461,6 +461,7 @@ const WHY: Record<Why, readonly [string, string]> = {
   first: ['Somebody holds those days before you, or they are taken. Whoever looks after them can still say yes.', 'Những ngày đó đã có người giữ trước hoặc đã kín lịch. Người phụ trách vẫn có thể đồng ý.'],
   tell: ['What everybody hears about their work is for a person to say.', 'Báo lịch làm cho mọi người thì phải do một người quyết định.'],
   stopped: ['They asked not to be written to again, so nobody can message them on any channel.', 'Họ đã từ chối nhận tin, nên không ai được nhắn lại trên mọi kênh.'],
+  pii: ['Do not save customer phone numbers, emails, or street addresses in selling notes.', 'Không lưu số điện thoại, email hoặc địa chỉ khách vào ghi chú bán hàng.'],
 } as const
 export const whyWords = (here: Here, why: Why) => WHY[why][here.one('house', 'house')?.lang === 'vi' ? 1 : 0]
 
@@ -494,14 +495,14 @@ export function signed(who: string, of: Kind, was: Kinds[Kind] | null, now: Kind
   if (of === 'row' && was && now && here) now = unseal(here, was as Row, now as Row)
   // Once it has stood in the shop on the web it goes back there by nobody's hand but a person's.
   if (of === 'row' && now && here && !(now as Row).stood && ((was as Row | null)?.stood || isOut(here, was as Row | null) || isOut(here, now as Row))) now = { ...(now as Row), stood: true }
-  // A page restricted by `only` (itself or via an ancestor) loses its public web link immediately.
+  // A page restricted by `only` or `noAi` (itself or via an ancestor) loses its public web link immediately.
   if (of === 'doc' && now && (now as Kinds['doc']).web) {
     const doc = now as Kinds['doc']
-    let restricted = Boolean(doc.only)
+    let restricted = Boolean(doc.only || doc.noAi)
     if (!restricted && here) {
       const seen = new Set<string>([doc.id])
       for (let up = doc.parent ? here.one('doc', doc.parent) : undefined; up && !seen.has(up.id); up = up.parent ? here.one('doc', up.parent) : undefined) {
-        if (up.only) { restricted = true; break }
+        if (up.only || up.noAi) { restricted = true; break }
         seen.add(up.id)
       }
     }

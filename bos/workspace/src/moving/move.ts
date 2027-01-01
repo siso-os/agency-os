@@ -9,7 +9,7 @@ import { billSum } from '../base/bill-sum.ts'
 import type { Box } from '../base/box.ts'
 import { fold } from '../base/fold.ts'
 import { slim } from '../base/merge.ts'
-import type { Account, Batch, Bill, Buy, Buyer, House, Kind, Kinds, Order, Pair, Payment, Person, Role, Row, Supply, SupplyLine, Table, Trip } from '../base/model.ts'
+import type { Account, Batch, Bill, Buy, Buyer, Doc, House, Kind, Kinds, Order, Pair, Payment, Person, Role, Row, Supply, SupplyLine, Table, Trip } from '../base/model.ts'
 import { sumOf } from '../base/order-sum.ts'
 import type { OpeningDebt } from '../debts/kinds.ts'
 import { balances } from '../order-rules/book.ts'
@@ -52,7 +52,7 @@ const BY_ITSELF = /,"way":\{"is":"[a-z]+","at":\d+\}/
 /** What a record was when we left it, to tell later whether somebody worked on it. What the program writes on it by itself is nobody's work. */
 export const sealOf = (text: string): string => createHash('sha256').update(text.replace(BY_ITSELF, '')).digest('base64url').slice(0, 16)
 export const markOf = (source: string): string => `mv-${createHash('sha256').update(source).digest('hex').slice(0, 6)}`
-const SHORT: Record<Area, string> = { role: 'r', staff: 's', supplier: 'v', file: 'f', product: 'p', offer: 'l', batch: 'b', customer: 'c', order: 'o', invoice: 'i', payment: 'y', debt: 'd', account: 'a', gone: 'x' }
+const SHORT: Record<Area, string> = { role: 'r', staff: 's', supplier: 'v', file: 'f', product: 'p', offer: 'l', batch: 'b', customer: 'c', order: 'o', invoice: 'i', payment: 'y', debt: 'd', account: 'a', doc: 'k', productNote: 'n', gone: 'x' }
 export const newIdOf = (mark: string, area: Area, old: string): string => `${mark}-${SHORT[area]}-${/^[\w.-]{1,60}$/.test(old) ? old : `~${sealOf(old)}`}`
 const DAY = /^\d{4}-\d{2}-\d{2}$/, isDay = (said: unknown): said is string => typeof said === 'string' && DAY.test(said) && !Number.isNaN(Date.parse(said)) && new Date(Date.parse(said)).toISOString().startsWith(said)
 const STATE = { draft: 'draft', open: 'confirmed', ready: 'ready', done: 'over', cancelled: 'cancelled' } as const
@@ -79,6 +79,11 @@ export function hereBy(area: string, kind: string, value: unknown, homes: Homes,
   if (kind === 'openingDebt') return { n: 1, theirs: (value as OpeningDebt).cents, ours: 0 }
   if (kind === 'buy') return { n: 1, theirs: 0, ours: (value as Buy).extra ?? 0 }
   if (kind === 'house') { const { book } = value as House; return { n: 0, cash: book?.cash ?? 0, bank: book?.bank ?? 0 } }
+  if (kind === 'doc') {
+    const one = value as Doc
+    if (area === 'productNote') return { n: 1, votes: Object.keys(one.selling?.votes ?? {}).length }
+    return { n: 1, spaces: one.space ? 1 : 0, pages: one.space ? 0 : 1, reads: one.readsCount ?? Object.keys(one.seen ?? {}).length }
+  }
   if (kind === 'account' || kind === 'person' || kind === 'role') return { n: 1 }
   return undefined
 }
@@ -295,6 +300,91 @@ export function bring(run: Run, path: string, { dry = false, leave = [], vi = fa
         if (one.kind === 'cash') { book.cash += amount; book.boxes += 1; return undefined }
         const does = settle(area, old, [{ kind: 'account', id, whole: { id, name: name(one.name), ...(text(one.number) ? { number: text(one.number) } : {}), currency: head.currency, by: seat, at: since, opens: { on, cents: amount } } satisfies Account }]); book.bank += amount; return does
       }
+      case 'doc': {
+        const at = hour(one.at, 'at'), made = hour(one.made, 'made')
+        const knownAuthor = one.by && isKnown('staff', one.by) ? by(one.by) : undefined
+        const who = knownAuthor ?? ''
+        const parent = one.parent ? ref('doc', one.parent) : null
+        const blocks = (text: string, prefix: string) => text.split(/\r?\n/).map((line, i) => {
+          const heading = /^(#{1,3})\s+(.+)$/.exec(line)
+          if (heading) return { id: `${prefix}-h-${i}`, type: 'heading', props: { level: heading[1]!.length }, content: [{ type: 'text', text: heading[2]!, styles: {} }] }
+          return { id: `${prefix}-p-${i}`, type: 'paragraph', content: line ? [{ type: 'text', text: line, styles: {} }] : [] }
+        })
+        const ownerIds = persons.filter((person) => person.access === 'owner' && !person.agent && !person.left).map((person) => person.id)
+        const mapRoles = (rawRoles: readonly string[]) => {
+          const resolved: string[] = []
+          for (const raw of rawRoles) {
+            if (!raw || raw === '__closed__') continue
+            if (raw === '__owner__') { resolved.push(...ownerIds); continue }
+            const target = roles.get(raw) ?? (isKnown('role', raw) ? roleOf(raw) : undefined)
+            // Unknown position stays closed: never emit a raw role name or widen access.
+            if (target) resolved.push(`@${target}`)
+            else if (stored('role', raw) !== undefined) resolved.push(`@${raw}`)
+          }
+          // Owners always read all spaces (matching old service.ts quyen); never fall back to importer `seat`.
+          const out = [...new Set([...ownerIds, ...resolved])]
+          return out.length ? out : ['__closed__']
+        }
+        const viewRoles = (one.viewRoles ?? []).filter(Boolean)
+        const editRoles = (one.editRoles ?? []).filter(Boolean)
+        const seen: Record<string, number> = {}
+        for (const [staffOld, when] of Object.entries(one.seen ?? {})) {
+          const mapped = isKnown('staff', staffOld) ? by(staffOld) : staffOld
+          seen[mapped] = when
+        }
+        const only = one.state === 'draft' ? (knownAuthor ? [knownAuthor] : (ownerIds.length ? ownerIds : ['__closed__'])) : viewRoles.length ? mapRoles(viewRoles) : undefined
+        const pen = one.state === 'draft' ? undefined : editRoles.length ? mapRoles(editRoles) : undefined
+        const rawBody = [one.about, one.body].filter(Boolean).join('\n\n')
+        const doc: Doc = {
+          id,
+          parent,
+          order: one.order ?? 0,
+          title: name(one.title),
+          icon: one.origin === 'space' ? (one.handbook ? 'BookOpen:action' : 'Folder:action') : one.handbook ? 'BookOpen:action' : 'FileText:action',
+          body: rawBody ? blocks(rawBody, id) : [],
+          by: who,
+          at,
+          made,
+          ...(one.origin === 'space' ? { space: true as const } : {}),
+          ...(one.handbook ? { way: '' } : {}),
+          ...(only ? { only } : {}),
+          ...(pen ? { pen } : {}),
+          ...(one.state === 'archived' ? { shelf: at } : {}),
+          ...(one.version !== undefined ? { version: one.version } : {}),
+          ...(Object.keys(seen).length ? { must: at, seen } : {}),
+          ...(one.readsCount !== undefined && one.readsCount !== Object.keys(seen).length ? { readsCount: one.readsCount } : {}),
+        }
+        return settle(area, old, [{ kind: 'doc', id, whole: doc }])
+      }
+      case 'productNote': {
+        const at = hour(one.at, 'at')
+        const who = one.by && isKnown('staff', one.by) ? by(one.by) : ''
+        const row = ref('product', one.product)
+        const votes: Record<string, number> = {}
+        for (const [voter, when] of Object.entries(one.votes)) {
+          const mapped = isKnown('staff', voter) ? by(voter) : voter
+          if ((who && mapped === who) || (one.by && voter.toLowerCase() === one.by.toLowerCase())) continue
+          votes[mapped] = when
+        }
+        const isHidden = Boolean(one.hiddenBy || one.hiddenAt)
+        const hiddenBy = isHidden ? (one.hiddenBy ? (isKnown('staff', one.hiddenBy) ? by(one.hiddenBy) : one.hiddenBy) : '__hidden__') : undefined
+        const hiddenAt = isHidden ? (one.hiddenAt ?? at) : undefined
+        const bodyText = name(one.text)
+        const doc: Doc = {
+          id,
+          parent: null,
+          order: 0,
+          title: Array.from(bodyText.split(/\r?\n/)[0]!).slice(0, 96).join(''),
+          icon: 'MessageSquare:action',
+          body: [{ id: `${id}-p-0`, type: 'paragraph', content: [{ type: 'text', text: bodyText, styles: {} }] }],
+          by: who,
+          at,
+          made: at,
+          ...(hiddenAt ? { shelf: hiddenAt } : {}),
+          selling: { row, kind: one.kind, votes, ...(hiddenBy ? { hiddenBy } : {}), ...(hiddenAt ? { hiddenAt } : {}) },
+        }
+        return settle(area, old, [{ kind: 'doc', id, whole: doc }])
+      }
       case 'gone': { const all = again ? [...run('SELECT * FROM moving_items WHERE source = ? AND area = ? AND old = ?', source, one.of, old)] : []; if (!all.length) return undefined; for (const led of all) takeOut(led); known.get(one.of)!.delete(old); if (!dry) run('DELETE FROM moving_files WHERE source = ? AND old = ? AND ? = ?', source, old, one.of, 'file'); count(one.of, 'gone'); return undefined }
     }
   }
@@ -375,7 +465,7 @@ export function counted(run: Run, source: string, homes: Homes, digits: number, 
     else if (kind === 'openingDebt') owed.debt('theirs', (value as OpeningDebt).cents)
     else if (kind === 'buy') owed.debt('ours', (value as Buy).extra ?? 0)
   }
-  for (const kind of ['role', 'person', 'row', 'buyer', 'supply', 'batch', 'trip', 'order', 'bill', 'payment', 'openingDebt', 'buy', 'account']) {
+  for (const kind of ['role', 'person', 'row', 'buyer', 'supply', 'batch', 'trip', 'order', 'bill', 'payment', 'openingDebt', 'buy', 'account', 'doc']) {
     for (const one of run('SELECT kind, id, value, m.area AS area, m.seal AS seal FROM items JOIN moving_items AS m USING (kind, id) WHERE kind = ? AND m.source = ?', kind, source)) { const text = String(one.value), id = String(one.id); put(kind, id, String(one.area), again && one.seal && sealOf(text) !== one.seal ? asCame(run, kind, id) ?? JSON.parse(text) : JSON.parse(text)) }
     if (again) for (const one of run('SELECT id, area FROM moving_items AS m WHERE kind = ? AND source = ? AND NOT EXISTS (SELECT 1 FROM items WHERE items.kind = m.kind AND items.id = m.id)', kind, source)) { const was = asCame(run, kind, String(one.id)); if (was) put(kind, String(one.id), String(one.area), was) }
   }

@@ -33,12 +33,12 @@ const PICTURE = /^image\/(png|jpeg|gif|webp|avif)$/
 const openChain = (box: Pick<Box, 'one'>, doc: Doc): boolean => {
   const been = new Set<string>()
   for (let at: Doc | undefined = doc; at && !been.has(at.id); at = box.one('doc', at.parent)) {
-    if (at.only || at.bin || at.shelf) return false
+    if (at.only || at.noAi || at.bin || at.shelf) return false
     been.add(at.id)
   }
   return true
 }
-export const isOpen = (doc: Doc, today: string) => !!doc.web && !doc.bin && !doc.shelf && !doc.only && (!doc.web.until || doc.web.until >= today)
+export const isOpen = (doc: Doc, today: string) => !!doc.web && !doc.bin && !doc.shelf && !doc.only && !doc.noAi && (!doc.web.until || doc.web.until >= today)
 export const webDoc = (box: Box, key: string): Doc | undefined => (/^[\w-]{22,64}$/.test(key) ? box.all('doc').find((one) => one.web?.key === key && isOpen(one, dayKey(Date.now())) && openChain(box, one)) : undefined)
 
 /** The receipt somebody was given a link to, or what they claimed on an evening live and have to pay. */
