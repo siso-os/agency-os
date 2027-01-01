@@ -32,7 +32,7 @@ export function mayOn(box: Pick<Box, 'all'>, roles: readonly Role[], page: strin
   const add = lots.some((one) => one.add), change = lots.some((one) => one.change)
   return add && change ? 'change' : change ? 'mend' : add ? 'add' : 'look'
 }
-const SAYS: Record<Lang, Record<Exclude<May, 'change'> | 'cost' | 'price' | 'cuts' | 'fixed' | 'from' | 'both', string>> = {
+export const SAYS: Record<Lang, Record<Exclude<May, 'change'> | 'cost' | 'price' | 'cuts' | 'fixed' | 'from' | 'both', string>> = {
   en: { add: 'You may add things here, not change them.', mend: 'You may change what is here, not add to it.', own: 'You see only your own here.', look: 'You look here. Changing is for somebody else.', cost: 'You do not see what things cost us.', price: 'You do not set the prices.', cuts: 'You may lower a price.', fixed: 'A price is as it stands. Ask before you lower one.', from: 'You do not see who we buy from.', both: 'You do not see what things cost us or who we buy from.' },
   vi: { add: 'Bạn được thêm ở đây, không được sửa.', mend: 'Bạn được sửa những gì có ở đây, không được thêm.', own: 'Bạn chỉ thấy phần của mình ở đây.', look: 'Bạn chỉ xem ở đây. Người khác sửa.', cost: 'Bạn không thấy giá nhập.', price: 'Bạn không đặt giá bán.', cuts: 'Bạn được giảm giá.', fixed: 'Giá giữ nguyên. Hãy hỏi trước khi giảm.', from: 'Bạn không thấy hàng mua từ ai.', both: 'Bạn không thấy giá nhập và hàng mua từ ai.' },
 }

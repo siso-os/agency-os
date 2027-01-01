@@ -36,7 +36,7 @@ export function Greet({ open, it, round }: { open: boolean; it: ReturnType<typeo
   const t = useT(), box = useBox(), house = useHouse(), me = useMe(), as = useAs(), modules = use(ModulesContext), seeAs = useSeeAs(), owner = me.access === 'owner' && !as
   const ids = it.all, main = mainOf(ids, house.front), hats = owner ? hatsOf(box, modules, round).filter((one) => one.pages > 3) : [], minutes = Math.max(2, Math.round(main.length * .33))
   const begin = (only: string[] | undefined, runs: boolean, part: string) => { turnRound({ greet: false, only, part }); it.first(only); play(runs) }
-  const wear = (hat: Hat) => { turnRound({ greet: false, only: undefined, part: hat.role.id }); play(false); seeAs(hat.as) }
+  const wear = (hat: Hat) => { turnRound({ greet: false, only: undefined, part: hat.role.id, turns: true }); play(false); void seeAs(hat.as).finally(() => turnRound({ turns: undefined })) }
   const tick = (part: string) => (been.has(part) ? <Check role="img" aria-label={t.done} /> : null)
   return <Dialog open={open} onOpenChange={(next) => { if (!next) turnRound({ greet: false }) }}><DialogContent className="ws-every-greet" showCloseButton={false}>
     <header><Ground cover={house.ground} deep greeting={!house.groundChosen || isWorld(house.ground)} hour />

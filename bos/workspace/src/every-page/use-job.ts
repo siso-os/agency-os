@@ -12,6 +12,6 @@ export function useJobLink(round: Round) {
   useEffect(() => {
     if (!round.job || as) return
     const hat = hatsOf(box, modules, round).find(({ role }) => role.id === round.job)
-    turnRound(hat ? { greet: false, part: hat.role.id } : { greet: true, job: undefined }); if (hat) seeAs(hat.as)
+    turnRound(hat ? { greet: false, part: hat.role.id, turns: true } : { greet: true, job: undefined }); if (hat) void seeAs(hat.as).finally(() => turnRound({ turns: undefined }))
   }, [])
 }

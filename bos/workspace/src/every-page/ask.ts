@@ -13,6 +13,10 @@ export interface Round {
   part?: string
   /** What the example says about itself under the question, as that its numbers are made up. */
   note?: string
+  /** The folder with a voice that says the cards (`voice.ts`). */
+  voice?: string
+  /** Somebody else's job is being put on. Until it is, there is no card: it would say what the one before does. */
+  turns?: boolean
   /** These pages and no others, in the order of the round. */
   only?: string[]
   /** How many went before, in another example. */

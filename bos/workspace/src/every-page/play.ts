@@ -2,6 +2,7 @@
 // something on the page has it back at once.
 import { useEffect, useRef, useSyncExternalStore } from 'react'
 import { howIs, howOver, showHow } from './how.ts'
+import { talks } from './voice.ts'
 
 let on = false
 const hears = new Set<() => void>()
@@ -24,7 +25,11 @@ export function usePlay(at: string, said: string | undefined, next: () => void):
       if (!here) return howIs() === at && tries < 14 ? wait(150, () => step(tries + 1)) : on()
       wait(readIn(here.querySelector('.driver-popover-description')?.textContent ?? ''), () => { lamp()?.querySelector<HTMLElement>('.driver-popover-next-btn')?.click(); wait(420, step) })
     }
-    if (howIs() === at) step(); else wait(700 + readIn(said), () => { showHow(at); wait(300, step) })
+    if (howIs() === at) step(); else {
+      // What the card says is heard to its end, also where it is read sooner.
+      const heard = (): void => (talks() ? wait(250, heard) : (showHow(at), wait(300, step)))
+      wait(700 + readIn(said), heard)
+    }
     return () => clearTimeout(timer)
   }, [plays, at, said])
   useEffect(() => {

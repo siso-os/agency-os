@@ -26,6 +26,6 @@ export function useEveryPage(at: string, round: Round) {
   const all = useMemo(() => chaptersOf(open, every, { ...round, only: undefined }, lang).flatMap((one) => one.stops.map(({ id }) => id)), [open, every, round, lang])
   const to = (id: string) => go(id, ...(round.start?.[id] ?? []))
   const rest = useMemo(() => (round.next && round.part !== 'main' ? restOf(every, stops) : []), [round, every, stops]), before = round.before ?? 0
-  const on = here + 1 < stops.length ? { label: stops[here + 1]!.label, run: () => to(stops[here + 1]!.id) } : rest.length ? { label: round.next!.label, run: () => { location.href = round.next!.href(rest, before + stops.length) } } : undefined
+  const on = here + 1 < stops.length ? { id: stops[here + 1]!.id, label: stops[here + 1]!.label, run: () => to(stops[here + 1]!.id) } : rest.length ? { id: undefined, label: round.next!.label, run: () => { location.href = round.next!.href(rest, before + stops.length) } } : undefined
   return { chapters, stop: stops[here], away: found < 0, seen, on, back: here > 0 ? () => to(stops[here - 1]!.id) : undefined, n: before + here + 1, of: before + stops.length + rest.length, lang, all, first: (only?: readonly string[]) => { const ids = chaptersOf(open, every, { ...round, only: only ? [...only] : undefined }, lang).flatMap((one) => one.stops); if (ids[0]) to(ids[0].id) }, end: endRound } as const
 }

@@ -3,7 +3,7 @@ import { useToast } from '@siso-blocks/ui'
 import { useBox } from '../base/box.ts'
 import { seeAs } from './as.ts'
 
-export function useSeeAs(): (whose: { role: string } | { person: string }) => void {
+export function useSeeAs(): (whose: { role: string } | { person: string }) => Promise<void> {
   const box = useBox(), { toast } = useToast()
-  return (whose) => { void seeAs(box, whose).catch((error: Error) => { toast({ type: 'error', title: error.message }) }) }
+  return (whose) => seeAs(box, whose).catch((error: Error) => { toast({ type: 'error', title: error.message }) })
 }
