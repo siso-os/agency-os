@@ -74,9 +74,9 @@ export function stepsOf(room: Pick<Room, 'spots'>, spot: Spot): Piece[][] {
 /** A thing that opens its own page in the room it belongs in, large and alone: the room, its place there, and for each of its photos the same thing cut out. */
 export interface Staged { scene: Scene; spot: Spot; of: Map<number, Stand> }
 export function stagedIn(scenes: readonly Scene[], product: Pick<Product, 'variants'>): Staged | null {
-  for (const scene of scenes) for (const spot of scene.spots) {
-    const of = new Map(spot.things.flatMap((one): [number, Stand][] => { const mine = one.alone && one.shape ? product.variants.find((each) => each.id === one.row) : undefined; return mine ? [[Math.max(0, mine.photoAt), one]] : [] }))
-    if (of.size) return { scene, spot, of }
-  }
-  return null
+  const all = scenes.flatMap((scene) => scene.spots.map((spot) => ({ scene, spot, of: new Map(spot.things.flatMap((one): [number, Stand][] => { const mine = one.alone && one.shape ? product.variants.find((each) => (each.as ?? each.id) === one.row) : undefined; return mine ? [[Math.max(0, mine.photoAt), one]] : [] })) }))), first = all.find((one) => one.of.size)
+  // A room has one colour of a thing, the head of its category the others: they stand in the same room too, each in its own picture.
+  // By day none of them is lit, whichever room its picture comes from.
+  const day = first && ![...first.of.values()].some((one) => one.light), kept = ({ light: _off, ...one }: Stand): Stand => one
+  return first ? { ...first, of: new Map([...all.flatMap((one) => [...one.of]), ...first.of].map(([at, one]) => [at, day ? kept(one) : one])) } : null
 }

@@ -24,8 +24,9 @@ export interface Link { id: string; label: Said; href: string; group?: 'about' |
  *  `shape`: how wide that photo is for its height, when it is not a square. */
 export interface Stand { row: string; wide?: number; cut?: [number, number, number, number]; shape?: number
   /** A picture of the thing alone, on nothing: it stands in the room as it is, and `shape` is that picture's own. */ alone?: string
-  /** A lamp: where its shade is in the picture alone, in hundredths: its middle from the left, its middle from the top, and how wide it is. In an evening room it is lit. */ light?: [number, number, number]
-  /** It does not stand: it hangs on the wall, or from the ceiling. */ hung?: 'wall' | 'ceiling' }
+  /** A lamp: where its shade is in the picture alone, in hundredths: its middle from the left, its middle from the top, and how wide it is. In an evening room it is lit. No light comes through a solid shade (metal, concrete): it keeps its own colour, and only what is around it is lit. */ light?: [number, number, number, 'solid'?]
+  /** It does not stand: it hangs on the wall, or from the ceiling. */ hung?: 'wall' | 'ceiling'
+  /** It lies flat on the table, and its picture has its own shadow. */ flat?: true }
 /** A place in the room, and what could stand there. `x`: its middle, `y`: its foot above the lower edge, both in hundredths of the picture. What
  *  `hangs` comes from the ceiling. What is written first stands furthest back. */
 export interface Spot { id: string; name: Said; x: number; /** Its middle on a phone, where things stand bigger. */ xSmall?: number; y?: number; hangs?: boolean; /** On the wall: it casts no shadow on the floor. */ wall?: boolean; /** It shines when the lights are on. */ glows?: boolean; /** It gives a little steam when it is put down. */ steams?: boolean; things: Stand[] }

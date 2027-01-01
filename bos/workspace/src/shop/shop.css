@@ -755,10 +755,10 @@ ul[data-gallery] > li:first-child > a > * { view-transition-name: thing; } ::vie
 [data-staged] ul[data-gallery] > li > a { position: relative; }
 .st-thing { --tall: 78cqh; --under: 4%; position: absolute; bottom: var(--under); left: 50%; width: min(88cqw, calc(var(--tall) * var(--shape))); aspect-ratio: var(--shape); transform: translateX(-50%); }
 .st-thing > img { position: relative; width: 100%; height: 100%; object-fit: contain; }
-.st-thing[data-how="hangs"] { --tall: 66cqh; top: 16%; bottom: auto; } .st-thing[data-how="wall"] { --tall: 56cqh; --under: 33%; } .st-thing[data-how="lies"] { --under: 6%; }
-.st-thing[data-how="hangs"]::before { content: ""; position: absolute; bottom: 99%; left: calc(50% - 1px); width: 2px; height: 50vh; background: color-mix(in oklab, var(--sys-ink) 70%, transparent); }
+.st-thing[data-how="hangs"] { --tall: 66cqh; top: 16%; bottom: auto; } .st-thing[data-how="window"] { --tall: 56cqh; --under: 33%; } .st-thing[data-how="wall"] { --tall: 48cqh; --under: 46%; } .st-thing[data-how="flat"] { --tall: 20cqh; --under: 5%; } .st-thing[data-how="lies"] { --under: 6%; }
+.st-thing[data-how="hangs"]::before { content: ""; position: absolute; bottom: 99%; left: calc(50% - 1px); width: 3px; height: 50vh; background: linear-gradient(90deg, color-mix(in oklab, var(--sys-ink) 70%, transparent) 66%, color-mix(in oklab, var(--shop-cream) 24%, transparent) 66%); }
 .st-thing:is([data-how="worktop"], [data-how="floor"])::before { content: ""; position: absolute; right: 1%; bottom: -2.5%; left: 1%; height: 9%; background: radial-gradient(closest-side, color-mix(in oklab, var(--sys-ink) 62%, transparent), transparent); }
-.st-thing[data-how="worktop"]::after, .hd[data-worktop] .hd-thing::after { content: ""; position: absolute; top: 99.4%; right: 0; left: 0; height: 16%; background: var(--alone) 50% 100% / 100% auto no-repeat; opacity: 0.26; transform: scaleY(-1); mask-image: linear-gradient(to top, black, transparent 85%); }
+.st-thing[data-how="worktop"]::after, .hd[data-worktop] .hd-place:not([data-hung]) .hd-thing::after { content: ""; position: absolute; top: 99.4%; right: 0; left: 0; height: 16%; background: var(--alone) 50% 100% / 100% auto no-repeat; opacity: 0.26; transform: scaleY(-1); mask-image: linear-gradient(to top, black, transparent 85%); }
 /* On a phone the room comes straight after what is bought, before what the house promises. */
 @media (max-width: 899px) { [data-staged] :is([data-right], .buy) { display: contents; } [data-staged] [data-section="in-room"] { order: 1; } [data-staged] [data-rail] { order: 2; } [data-staged] [data-section="specs"] { order: 3; } [data-staged] [data-section="description"] { order: 4; } }
 @media (min-width: 900px) {
@@ -766,7 +766,7 @@ ul[data-gallery] > li:first-child > a > * { view-transition-name: thing; } ::vie
   [data-staged] .st-ground { inset: 0 0 auto; height: var(--high); } [data-staged] .st-ground > div { width: max(100vw, 1.6271 * var(--high)); height: auto; aspect-ratio: 1.6271; }
   [data-staged] [data-crumbs] ol { width: fit-content; max-width: 100%; margin-top: 12px; padding: 0 16px; border-radius: var(--radius-full); background: var(--sys-surface); mask-image: none; } [data-staged] [data-crumbs] ol::after { content: none; }
   [data-staged] [data-left] { position: static; } [data-staged] [data-section="gallery"] { position: static; isolation: auto; height: calc(var(--high) - 92px); margin: 0 0 24px; padding: 0; }
-  [data-staged] ul[data-gallery] > li { height: calc(var(--high) - 92px); } .st-thing { --tall: 74cqh; --under: 14%; }
+  [data-staged] ul[data-gallery] > li { height: calc(var(--high) - 92px); } .st-thing { --tall: 74cqh; --under: 14%; } .st-thing[data-how="flat"] { --tall: 27cqh; --under: 14%; }
   [data-staged] ul[data-gallery] > li > a:not(:has(.st-thing)) { height: calc(100% - 88px); }
   [data-staged] [data-thumbs] { position: absolute; z-index: 2; top: calc(var(--high) - 92px); } [data-staged] [data-section="gallery"] > .relative > p { bottom: 20px; }
 }
@@ -777,7 +777,7 @@ ul[data-gallery] > li:first-child > a > * { view-transition-name: thing; } ::vie
 .hd-ground > img { --iw: max(100cqw, calc(122cqh * var(--ratio))); position: absolute; bottom: min(0px, calc(var(--line) - var(--foot) * var(--iw) / var(--ratio))); left: 50%; width: var(--iw); max-width: none; height: calc(var(--iw) / var(--ratio)); transform: translateX(-50%); object-fit: cover; }
 .hd-shade { position: absolute; inset: 0; background: linear-gradient(180deg, color-mix(in oklab, var(--shop-deep) 86%, transparent) 0%, color-mix(in oklab, var(--shop-deep) 62%, transparent) 30%, transparent 58%); }
 .hd [data-crumbs] :is(ol, a) { color: var(--shop-cream); } .hd [data-crumbs] li::before { color: color-mix(in oklab, var(--shop-cream) 60%, transparent); }
-.hd-in { position: relative; display: flex; flex: 1; flex-direction: column; min-height: 0; } .hd-words { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--shop-cream); }
+.hd-in { position: relative; display: flex; flex: 1; flex-direction: column; min-height: 0; } .hd-words, .hd [data-crumbs] { position: relative; z-index: 1; } .hd-words { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--shop-cream); }
 .hd-name { font-size: var(--text-2xl); line-height: 1.1; text-wrap: balance; } .hd-makes { display: none; }
 .hd-row { flex: 1; min-height: 0; margin: 8px 0 var(--line); container-type: size; }
 .hd-row > ul { --cm: min(calc(100cqh / var(--tall-few)), calc(100cqw / var(--side-few))); display: flex; align-items: flex-end; justify-content: space-evenly; height: 100%; margin: 0; padding: 0; list-style: none; }
@@ -790,6 +790,8 @@ ul[data-gallery] > li:first-child > a > * { view-transition-name: thing; } ::vie
 .lamp-wash { --warm: moccasin; position: absolute; top: var(--shade-y); left: var(--shade-x); width: calc(var(--shade-w) * 3.2); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(closest-side, color-mix(in oklab, var(--warm) 34%, transparent), color-mix(in oklab, var(--warm) 12%, transparent) 40%, transparent); pointer-events: none; }
 @media (max-width: 899px) { .st-thing .lamp-wash { width: calc(var(--shade-w) * 1.9); } }
 .lamp-shine { position: absolute; inset: 0; background: radial-gradient(calc(var(--shade-w) * 0.66) calc(var(--shade-w) * 0.66 * var(--shape)) at var(--shade-x) var(--shade-y), cornsilk, moccasin 62%, transparent); mask: var(--alone) 50% 100% / 100% 100% no-repeat; mix-blend-mode: multiply; pointer-events: none; }
+/* Where everything hangs, the head shows the wall: the picture from its top down. */
+.hd:has(.hd-place[data-hung]):not(:has(.hd-place:not([data-hung]))) .hd-ground > img { --iw: max(100cqw, calc(165cqh * var(--ratio))); top: 0; bottom: auto; }
 .hd-place[data-hung] { align-self: center; translate: 0 0; } .hd-place[data-hung="ceiling"] { align-self: flex-start; } .hd-place[data-hung="ceiling"]:nth-child(even) { translate: 0 14px; }
 .hd-place[data-hung] .hd-thing::before { content: none; } .hd-place[data-hung="wall"] .hd-thing > img { filter: drop-shadow(0 7px 5px color-mix(in oklab, var(--sys-ink) 34%, transparent)); }
 .hd-place[data-hung="ceiling"] .hd-thing::before { content: ""; top: auto; right: auto; bottom: 99%; left: calc(50% - 1px); width: 2px; height: 50vh; background: color-mix(in oklab, var(--sys-ink) 70%, transparent); }

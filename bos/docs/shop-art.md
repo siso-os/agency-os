@@ -216,6 +216,18 @@ or the whole room, each with its sum and one press for the cart. The picture sho
 evening if the room has that photo. It is the fullest of the ready-made sets the thing belongs to (`roomWith`, `stepsOf` in `shop/room.ts`), so name a thing in the set it
 looks best in. A colour without its own cut-out in the room shows the room and nothing to choose: give it one (`alone`) and the choices come by themselves.
 
+## Every thing opens in its room
+
+A product's page opens with the thing large in a room, when its row has a cut-out (`alone`, a picture with nothing behind it, with `wide` in centimetres and
+`shape`, its width for its height). Put it in a scene, or in `more` of its category's line-up: then it stands on its own page and not in the head of the category.
+Give every colour its own; the first room found is used for all of them (`stagedIn` in `shop/room.ts`).
+
+- How it stands follows from the row: on the floor or the table, `hung: 'wall'` free above the table, `hung: 'ceiling'` on a cord, and wider than 120 cm on a
+  wall it is a curtain and reaches down. What lies flat, like cutlery, says `flat`; its picture is seen from a low seat and brings its own shadow.
+- A lamp says where its shade is (`light`), one colour for itself if its picture differs. Then it shines.
+- Something sold as itself, an ex-display chair, stands there as its model does, until it has a photo of its own.
+- Look at a cut-out on blue before it goes in: on white nobody sees the white stripe, the clear glass or the corner that got lost.
+
 ## The shops one can walk into
 
 An address under Shop, About can have a photo of its front, the same at dusk, and the days and hours it is open. With a photo it stands on the first page under

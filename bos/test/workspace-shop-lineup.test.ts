@@ -101,4 +101,21 @@ describe('the page of a thing that stands there', () => {
       if (!stagedIn(set.scenes!, one)) { const html = drawn(held, ['products', one.slug, row]); expect(html, row).toContain('data-staged'); expect(html, row).toContain(said.picture!) }
     }
   })
+  it('is there for every colour that has a photo of its own: none opens on white while its sister stands in a room', () => {
+    const { goods, set } = shopOf(held), rooms = [...set.scenes!, ...roomsOfLineups(set.lineups)], bare: string[] = []; let seen = 0
+    for (const one of goods.products) { const staged = stagedIn(rooms, one); for (const each of one.variants) if (each.photoAt >= 0) { seen += 1; if (!staged?.of.has(each.photoAt)) bare.push(each.id) } }
+    expect(bare).toEqual([]); expect(seen).toBeGreaterThan(400)
+    // Another colour's picture never stands there in its place.
+    for (const one of goods.products) for (const [at, stand] of stagedIn(rooms, one)?.of ?? []) expect(one.variants.find((each) => (each.as ?? each.id) === stand.row)?.photoAt, stand.row).toBe(at)
+  })
+  it('hangs free above the table, reaches down where it is as wide as a window, and lies flat where it cannot stand', () => {
+    const how = (row: string) => { const { goods } = shopOf(held), one = goods.of.get(row)!; return /class="st-thing" data-how="(\w+)"/.exec(drawn(held, ['products', one.slug, row]))?.[1] }
+    expect(['cube-shelves-walnut', 'lantern-sconce-brass', 'blackout-curtains-blue', 'cutlery-matt-steel', 'tongs-steel', 'drum-chandelier-nickel', 'steel-pan-steel', 'corner-sofa-navy', 'knot-rug-aqua'].map(how)).toEqual(['wall', 'wall', 'window', 'flat', 'flat', 'hangs', 'worktop', 'floor', 'lies'])
+  })
+  it('is lit only in an evening room, and a solid shade keeps the colour that is sold', () => {
+    const light = (row: string) => { const { goods } = shopOf(held), one = goods.of.get(row)!, html = drawn(held, ['products', one.slug, row]).split('data-gallery-thumb')[0]!; return [html.includes('lamp-wash'), html.includes('lamp-shine')] }
+    expect(['glass-lamp-smoke', 'globe-sconce-brass'].map(light)).toEqual([[true, true], [true, true]])
+    for (const row of ['clerk-lamp-nickel', 'disc-lamp-black', 'task-lamp-white', 'wood-cap-sconce-white', 'concrete-pendant-concrete']) expect(light(row), row).toEqual([true, false])
+    for (const row of ['drum-chandelier-brass', 'drum-chandelier-black', 'drum-chandelier-nickel', 'five-globe-light-black']) expect(light(row), row).toEqual([false, false])
+  })
 })

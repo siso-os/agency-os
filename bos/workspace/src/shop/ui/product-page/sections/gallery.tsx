@@ -18,9 +18,11 @@ const CARD = "relative flex min-w-0 flex-col gap-3 rounded-card bg-card p-3 shad
 const ARROW = "absolute top-1/2 z-10 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-card text-ink shadow-card hover:text-brand max-[899px]:hidden";
 const FADE_PHONE = "max-[899px]:pr-10 max-[899px]:[mask-image:linear-gradient(to_right,var(--color-ink)_calc(100%-40px),transparent)]";
 const FADE_LAPTOP = "min-[900px]:pr-10 min-[900px]:[mask-image:linear-gradient(to_right,var(--color-ink)_calc(100%-40px),transparent)]";
-/** The thing itself in its room: on the worktop or the floor, on the wall, or from the ceiling. */
+/** As wide as this, in centimetres, and on the wall: it hangs at a window and reaches down. Anything less hangs free above what stands below. */
+const WINDOW = 120;
+/** The thing itself in its room: on the worktop or the floor, flat on the table, on the wall, or from the ceiling. */
 function Standing({ spot, scene, stand, alt, eager }: Pick<Stage, "spot" | "scene"> & { stand: Stand; alt: string; eager: boolean }) {
-  const src = srcOf(stand.alone)!, lies = spot.wall && (spot.y ?? 100) <= 2, how = spot.hangs ? "hangs" : lies ? "lies" : spot.wall ? "wall" : scene.worktop ? "worktop" : "floor";
+  const src = srcOf(stand.alone)!, lies = spot.wall && (spot.y ?? 100) <= 2, how = spot.hangs ? "hangs" : stand.flat ? "flat" : lies ? "lies" : spot.wall ? ((stand.wide ?? 0) > WINDOW ? "window" : "wall") : scene.worktop ? "worktop" : "floor";
   return (
     <span className="st-thing" data-how={how} style={{ "--shape": stand.shape, "--alone": `url("${sizedFor(src, 1)}")` } as CSSProperties}>
       {stand.light && <LampWash light={stand.light} />}
