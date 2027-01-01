@@ -342,14 +342,14 @@ function plainly<T>(here: Here, who: string, of: Kind, item: Kinds[Kind], some: 
       return { ...rest, ...(digest ? { asked: digest } : {}), ...(changes ? { changes: [] } : {}), ...(told !== undefined ? { told: '' } : {}) } as T
     }
   }
-  if (of === 'deed' && (some as Partial<Deed>).changes?.some(one => ['case','week','share','payrun'].includes(one.of))) {
+  if (of === 'deed' && (some as Partial<Deed>).changes?.some(one => ['case','week','share','payrun','supply'].includes(one.of))) {
     // A deed can hold several kinds at once: each is hidden by its own rule, and one that touched a case says nothing in words.
     const { told: _text, called: _label, why: _why, ...rest } = some as Deed
     const secret = (some as Deed).changes.some(one => one.of === 'case')
     return { ...(secret ? { ...rest, told: '' } : some), changes: (some as Deed).changes.map(one => {
       const hide = (side: Change['now']) => !side ? side : one.of === 'case' ? null : one.of === 'week'
         ? visibleWeek(here, me, one.item.split(' ')[0]!, side as Partial<Week>) as Change['now']
-        : one.of === 'payrun' || one.of === 'share' ? plainly(here,who,one.of,here.one(one.of,one.item) ?? side,side) : side
+        : one.of === 'payrun' || one.of === 'share' || one.of === 'supply' ? plainly(here,who,one.of,here.one(one.of,one.item) ?? side,side) : side
       return { ...one, was:hide(one.was), now:hide(one.now) }
     }) } as T
   }

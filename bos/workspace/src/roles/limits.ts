@@ -6,7 +6,7 @@ import { exceptions, principals, restricted } from './exceptions.ts'
 import { FULL, READ, PARTS, tableLot } from './things.ts'
 
 /** Some roles, of which one is enough, and whose "own" they speak of. */
-export interface Limit { who: Person; roles: Role[]; read?: string[]; withheld?: string[] }
+export interface Limit { who: Person; roles: Role[]; read?: string[]; withheld?: string[]; supplierPrices?: boolean }
 const NOTHING: Limit[] = []
 /** Nobody gave them a role: they see and do what everybody here does, but not what things cost. That is for an owner to give, by a role or for everybody (`house.costsSeen`). */
 export const COSTLESS: Limit[] = []
@@ -67,7 +67,8 @@ export function limitsOf(here: World, me: Person | undefined): Limit[] {
     if (!person.roles?.length && !fallback && !rule) continue
     const base = fallback ? [person.agent && isOwner(principal) ? publicHelper(here, fallback) : fallback] : held(roles, person)
     const read = rule?.read?.filter(path => !rule.deny?.includes(path))
-    limits.push({ who: principal, roles: rule ? base.map(r => restricted(r, rule)) : base, ...(read?.length ? { read } : {}), ...(rule?.rights?.length ? { withheld: rule.rights } : {}) })
+    const supplierPrices = rule?.supplierPrices === true && !rule.rights?.includes('suppliers')
+    limits.push({ who: principal, roles: rule ? base.map(r => restricted(r, rule)) : base, ...(read?.length ? { read } : {}), ...(supplierPrices ? { supplierPrices: true } : {}), ...(rule?.rights?.length ? { withheld: rule.rights } : {}) })
   }
   if (chain.every(p => p.roles?.length || isOwner(p))) kept.set(me, { people, roles, limits })
   return seen(limits)

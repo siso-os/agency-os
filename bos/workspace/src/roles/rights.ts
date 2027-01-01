@@ -182,8 +182,33 @@ const cheapless = ({ credits: _credits, off: _off, extra: _extra, tops: _tops, v
 /** What suppliers ask is a cost as well: for nobody who does not see what the things on some shelf cost. */
 const goodsTables = (here: World) => here.all('table').filter((one) => !!one.stock || !!one.sell)
 export const noSupplierPrices = (here: World, limits: Limit[]): boolean => limits === COSTLESS || limits.length > 0 && goodsTables(here).some((table) => limits.some(({ roles }) => seesTable(roles, table.id).every((role) => tableLot(role, table.id).money === 'hidden')) || table.fields.some((field) => field.id === table.stock?.cost && blind(here, limits, table.id)?.has(field.id)) || (!!table.stock && !table.stock.cost && limits.some(({ roles }) => seesTable(roles, table.id).every((role) => Object.entries(tableLot(role, table.id).columns ?? {}).some(([col, state]) => state === 'hidden' && !table.fields.some((f) => f.id === col))))))
-const bareLines = (lines: Supply['lines']) => lines.map(({ price: _price, sell: _sell, ...line }) => line)
-const askless = ({ lines, changes, held, heldPrices: _heldPrices, originals: _originals, stopped: _stopped, makes: _makes, sheetId: _sheetId, tab: _tab, url: _url, drop: _drop, headerRow: _headerRow, lastChecksum: _lastChecksum, decimalMark: _decimalMark, pollIntervalMs: _pollIntervalMs, ...left }: Partial<Supply>): Partial<Supply> => ({ ...left, ...(lines ? { lines: bareLines(lines) } : {}), ...(held ? { held: { ...held, lines: bareLines(held.lines) } } : {}), ...(changes ? { changes: changes.filter((one) => one.what !== 'price') } : {}) })
+/** Supplier price lists stay hidden whenever cost is hidden, unless explicitly granted on the person or role (never when suppliers are hidden). */
+export const noSupplierListPrices = (here: World, limits: Limit[]): boolean =>
+  hiddenSupplier(limits) || (noSupplierPrices(here, limits) && (limits === COSTLESS || !limits.every((limit) => limit.supplierPrices === true || limit.roles.some((role) => role.supplierPrices === true && !role.hideSuppliers))))
+const SUPPLY_ALLOW = ['id', 'name', 'seller', 'way', 'currency', 'prices', 'off', 'days', 'read', 'ask', 'by', 'at', 'daily'] as const satisfies readonly (keyof Supply)[]
+const SUPPLY_LINE_ALLOW = ['seenAt', 'code', 'name', 'bars', 'model', 'brand', 'group', 'colour', 'size', 'unit', 'pack', 'left', 'has', 'said', 'due', 'note', 'picture', 'section', 'video', 'link', 'origin', 'warranty', 'of', 'twice'] as const satisfies readonly (keyof Supply['lines'][number])[]
+const SUPPLY_LINE_PRICE_ALLOW = [...SUPPLY_LINE_ALLOW, 'price'] as const satisfies readonly (keyof Supply['lines'][number])[]
+const SUPPLY_READ_ALLOW = ['id', 'at', 'by', 'many', 'odd', 'wrong', 'no'] as const satisfies readonly (keyof Supply['reads'][number])[]
+const SUPPLY_CHANGE_ALLOW = ['id', 'at', 'code', 'name', 'what', 'was', 'now'] as const satisfies readonly (keyof Supply['changes'][number])[]
+const SUPPLY_HELD_ALLOW = ['id', 'at', 'by', 'currency', 'odd', 'prices'] as const satisfies readonly (keyof NonNullable<Supply['held']>)[]
+const pickKeys = <T extends object>(one: T, keys: readonly (keyof T)[]): T => {
+  const out = {} as T
+  for (const key of keys) if (Object.hasOwn(one, key) && one[key] !== undefined) out[key] = one[key]
+  return out
+}
+/** Strict allow-list projection for cost-hidden readers: any field not listed stays closed, including future fields. */
+const supplierListOf = (some: Partial<Supply>, withPrices: boolean): Partial<Supply> => {
+  const out = pickKeys(some, SUPPLY_ALLOW)
+  if (Array.isArray(some.lines)) out.lines = some.lines.map((line) => pickKeys(line, withPrices ? SUPPLY_LINE_PRICE_ALLOW : SUPPLY_LINE_ALLOW))
+  if (Array.isArray(some.reads)) out.reads = some.reads.map((read) => pickKeys(read, SUPPLY_READ_ALLOW))
+  if (Array.isArray(some.changes)) out.changes = some.changes.filter((one) => one.what !== 'price').map((one) => pickKeys(one, SUPPLY_CHANGE_ALLOW))
+  if (some.held && typeof some.held === 'object') {
+    const held = pickKeys(some.held, SUPPLY_HELD_ALLOW)
+    if (Array.isArray(some.held.lines)) held.lines = some.held.lines.map((line) => pickKeys(line, withPrices ? SUPPLY_LINE_PRICE_ALLOW : SUPPLY_LINE_ALLOW))
+    out.held = held
+  }
+  return out
+}
 const sumless = ({ read, total: _total, ...left }: Partial<Invoice>): Partial<Invoice> => { if (!read) return left; const { off: _off, extra: _extra, vat: _vat, all: _all, lines, ...some } = read; return { ...left, read: { ...some, lines: lines.map(({ sum: _sum, ...line }) => line) } } }
 export const noMakeCost = (here: World, limits: Limit[], make: Make): boolean => !free(limits) && (noCost(here, limits, here.one('row', make.row)) || make.parts.some((one) => { const r = here.one('row', one.row); return !!r && noCost(here, limits, r) }) || noSupplierPrices(here, limits))
 const costlessMake = ({ cost: _cost, labour: _labour, unknown: _unknown, parts, ...left }: Partial<Make>): Partial<Make> => ({ ...left, ...(parts ? { parts: parts.map(({ cents: _cents, ...part }) => part) } : {}) })
@@ -487,7 +512,7 @@ export function cut<T>(here: World, limits: Limit[], of: Kind, item: Any, some: 
   }
   if (of === 'make' && noMakeCost(here, limits, item as Make)) return costlessMake(some as Partial<Make>) as T
   if (of === 'invoice' && noSupplierPrices(here, limits)) return sumless(some as Partial<Invoice>) as T
-  if (of === 'supply' && noSupplierPrices(here, limits)) return askless(some as Partial<Supply>) as T
+  if (of === 'supply' && noSupplierPrices(here, limits)) return supplierListOf(some as Partial<Supply>, !noSupplierListPrices(here, limits)) as T
   if (isGoods(of)) {
     const { cents, total, who, ...left } = some as Partial<Trip & Batch>, order = here.one('order', (item as Trip).order), names = who === undefined || (order ? sees('order', order) : limits.every((one) => partOf(one, 'customers') !== 'none')), hideCost = noCost(here, limits, here.one('row', (item as Trip).row))
     const noNames = hiddenSupplier(limits)
@@ -692,18 +717,19 @@ export function mentioned(here: World, limits: Limit[], { of, item, was, now }: 
 const RANK = { none: 0, own: 1, all: 2 }, OPEN: Record<Column, number> = { hidden: 0, read: 1, free: 2 }
 const holdsLot = (mine_: Lot, theirs: Lot) => theirs.sees === 'none' || (RANK[mine_.sees] >= RANK[theirs.sees] && (['add', 'change', 'drop'] as const).every((act) => !theirs[act] || !!mine_[act]))
 /** Does one role of this limit hold all that the other role does? */
-const covers = (here: World, { roles }: Limit, other: Role): boolean => {
+const covers = (here: World, limits: Limit[], { roles }: Limit, other: Role): boolean => {
   const fields = here.all('table').map((one) => [one.id, one.fields] as const), ids = new Set([...fields.map(([id]) => id), ...Object.keys(other.tables)]), of = new Map(fields)
   const table = (a: Role, z: Role, id: string) => { const x = tableLot(a, id), y = tableLot(z, id); return holdsLot(x, y) && (y.sees === 'none' || ((of.get(id) ?? []).every((field) => OPEN[columnIn(x, field, a.id)] >= OPEN[columnIn(y, field, z.id)]) && OPEN[x.money ?? 'free'] >= OPEN[y.money ?? 'free'])) }
   const caps = here.one('house', 'house')?.till?.selling?.caps ?? {}
   if (other.cuts && (caps[other.id] ?? 0) > Math.max(0, ...roles.map(r => r.cuts ? caps[r.id] ?? 0 : 0))) return false
   if (here.all('gate').some(g => g.approveBy?.includes(other.id) && !roles.some(r => g.approveBy!.includes(r.id)))) return false
-  if (!other.hideSuppliers && roles.every(r => r.hideSuppliers)) return false
+  if (!other.hideSuppliers && (hiddenSupplier(limits) || roles.every(r => r.hideSuppliers))) return false
+  if (other.supplierPrices === true && noSupplierListPrices(here, limits)) return false
   return other.opens.every((id) => roles.some((role) => role.opens.includes(id))) && PARTS.every((part) => roles.some((role) => holdsLot(lotOf(role, part), lotOf(other, part)) || (part === 'owed' && holdsLot(lotOf(role, 'bills'), lotOf(other, part))))) && [...ids].every((id) => roles.some((role) => table(role, other, id)))
     && (!other.rest || roles.some((role) => !!role.rest && holdsLot(role.rest, other.rest!) && OPEN[role.rest.money ?? 'free'] >= OPEN[other.rest!.money ?? 'free'])) && (!other.builds || roles.some((role) => role.builds)) && (!other.gives || roles.some((role) => role.gives)) && (!other.cuts || roles.some((role) => role.cuts)) && (!other.passes || roles.some((role) => role.passes))
 }
 /** An agent that knows no more than they do. One that works for somebody else could be asked for what is not for them. */
-export const within = (here: World, limits: Limit[], me: Person, agent: Person | undefined): boolean => !!agent && (agent.boss === me.id || (limitsOf(here, agent).length > 0 && limitsOf(here, agent).some(({ roles }) => roles.length > 0 && roles.every((role) => limits.every((limit) => covers(here, limit, role))))))
+export const within = (here: World, limits: Limit[], me: Person, agent: Person | undefined): boolean => !!agent && (agent.boss === me.id || (limitsOf(here, agent).length > 0 && limitsOf(here, agent).some(({ roles }) => roles.length > 0 && roles.every((role) => limits.every((limit) => covers(here, limits, limit, role))))))
 /** May they give this person these roles in place of the ones they had? An owner may. Whoever may give roles gives them to people under
  *  them, never more than they hold themselves, and never takes the last one away: without a role somebody sees everything but what things cost. */
 export function mayGive(here: World, me: Person, was: Person, roles: string[]): boolean {
@@ -713,13 +739,13 @@ export function mayGive(here: World, me: Person, was: Person, roles: string[]): 
   // An approval cannot be passed on, even by a deputy who holds it.
   if (roles.some(id => !was.roles?.includes(id) && here.all('gate').some(g => g.approveBy?.includes(id)))) return false
   // Check the whole resulting combination, including pre-existing rights.
-  return [...new Set([...(was.roles ?? []), ...roles])].every((id) => { const role = here.one('role', id); return !!role && limits.every((limit) => covers(here, limit, role)) })
+  return [...new Set([...(was.roles ?? []), ...roles])].every((id) => { const role = here.one('role', id); return !!role && limits.every((limit) => covers(here, limits, limit, role)) })
 }
 const LOTS = new Set(['all', 'own', 'none']), COLUMNS = new Set(['hidden', 'read', 'free'])
 /** A role that says something nobody knows would be read as less, or as more, than was meant. */
 export function sound(role: Role): boolean {
   const lot = (one: Lot | undefined) => !!one && LOTS.has(one.sees) && (one.sees !== 'none' || !(one.add || one.change || one.drop)), table = (one: TableLotLike) => lot(one) && (one.money === undefined || COLUMNS.has(one.money)) && Object.values(one.columns ?? {}).every((each) => COLUMNS.has(each))
-  return (role.hideSuppliers === undefined || typeof role.hideSuppliers === 'boolean') && !!role.name?.trim() && Array.isArray(role.opens) && role.opens.every((one) => typeof one === 'string') && !!role.parts && Object.entries(role.parts).every(([part, one]) => PARTS.includes(part as RolePart) && lot(one) && (one.sees !== 'own' || OWN.has(part as RolePart))) && !!role.tables && Object.values(role.tables).every(table) && (role.rest === undefined || table(role.rest))
+  return (role.hideSuppliers === undefined || typeof role.hideSuppliers === 'boolean') && (role.supplierPrices === undefined || typeof role.supplierPrices === 'boolean') && !!role.name?.trim() && Array.isArray(role.opens) && role.opens.every((one) => typeof one === 'string') && !!role.parts && Object.entries(role.parts).every(([part, one]) => PARTS.includes(part as RolePart) && lot(one) && (one.sees !== 'own' || OWN.has(part as RolePart))) && !!role.tables && Object.values(role.tables).every(table) && (role.rest === undefined || table(role.rest))
 }
 type TableLotLike = Lot & { money?: Column; columns?: Record<string, Column> }
 // ---- when it changes

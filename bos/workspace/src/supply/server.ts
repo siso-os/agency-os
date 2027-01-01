@@ -95,9 +95,9 @@ export const plainly: PlainlyFor<typeof supply> = {
     if (!some || typeof some !== 'object') return some
     const { reservations, ...publicList } = some as Partial<Supply>
     if (canRelease(here, me)) return publicList as typeof some
-    const { heldPrices: _prices, stopped: _stopped, originals, fileEvent, ...visible } = publicList
+    const { heldPrices: _prices, stopped: _stopped, originals, fileEvent, makes, ...visible } = publicList
     if (!me || me.agent || noSupplierPrices(here,limitsOf(here,me))) return visible as typeof some
-    return { ...visible, ...(originals ? { originals } : {}), ...(fileEvent ? { fileEvent } : {}) } as typeof some
+    return { ...visible, ...(originals ? { originals } : {}), ...(fileEvent ? { fileEvent } : {}), ...(makes ? { makes } : {}) } as typeof some
   },
 }
 

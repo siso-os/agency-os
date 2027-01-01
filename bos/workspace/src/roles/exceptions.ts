@@ -42,7 +42,7 @@ export function exceptions(people: Person[]): Map<string, PersonalAccess> {
   }
   for (const p of people) {
     const shared = !p.agent && byMail.get(mail(p))
-    if (denied(p.exception) || p.exception?.read?.length || shared) result.set(p.id, shared ? { ...p.exception, ...shared } : p.exception!)
+    if (denied(p.exception) || p.exception?.read?.length || p.exception?.supplierPrices === true || shared) result.set(p.id, shared ? { ...p.exception, ...shared } : p.exception!)
   }
   index.set(people, result)
   return result
@@ -51,6 +51,10 @@ export function exceptions(people: Person[]): Map<string, PersonalAccess> {
 export function invalidAccess(value: unknown, fields: Map<string, Set<string>>, screens: Set<string>): string | undefined {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return 'needs an object.'
   for (const [key, list] of Object.entries(value)) {
+    if (key === 'supplierPrices') {
+      if (typeof list !== 'boolean') return key + ' needs true or false.'
+      continue
+    }
     if (!['read','deny','rights','screens'].includes(key)) return key + ' is not a supported exception.'
     if (!Array.isArray(list) || list.some(x => typeof x !== 'string' || !x) || new Set(list).size !== list.length) return key + ' needs distinct names.'
     for (const item of list) {
@@ -102,7 +106,7 @@ export function restricted(role: Role, x: PersonalAccess): Role {
   for (const right of x.rights ?? []) {
     if (right === 'cuts' || right === 'gives' || right === 'builds' || right === 'passes' || right === 'apps') r[right] = false
     // Who the suppliers are, whatever else their roles open: said of the person, a role given later does not bring it back.
-    else if (right === 'suppliers') r.hideSuppliers = true
+    else if (right === 'suppliers') { r.hideSuppliers = true; delete r.supplierPrices }
     else {
       const [part, name, act] = right.split('.') as [keyof Role['parts'] | 'tables', string, 'sees' | 'add' | 'change' | 'drop']
       if (part === 'tables') { if (act === 'sees') table(name).sees = 'none'; else table(name)[act] = false }
