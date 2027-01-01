@@ -830,3 +830,34 @@ ul[data-gallery] > li:first-child > a > * { view-transition-name: thing; } ::vie
   .kg-do { flex: 1 1 100%; }
   .kg-do > .kg-main, .kg-add-form > .kg-main { flex: 1; min-height: 40px; }
 }
+
+/* Rooms ready to buy: the room of the first page standing still, as wide as its card. Its photo keeps its own shape, so everything stands where it stands there. */
+.rm-still, .rm-still .rm-scene { display: block; }
+.rm-still .rm-scene { aspect-ratio: 1.6271; height: auto; min-height: 0; }
+.rm-still .rm-spots { --cm: calc(100cqw / var(--across)); display: block; }
+.rm-still .rm-spot { left: calc(var(--x) * 1%); }
+.rm-still .rm-spot[data-hangs] { top: 7.5cqw; }
+.rm-still .rm-spot[data-hangs]::before { height: 7.5cqw; width: 1px; }
+.rm-still .rm-thing { min-width: 0; min-height: 0; }
+.sh-ready { display: flex; gap: 12px; margin-inline: calc(-1 * var(--pad)); padding: 0 var(--pad) 4px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--pad); }
+.sh-ready-card { position: relative; display: flex; flex: none; flex-direction: column; width: 82%; overflow: clip; scroll-snap-align: start; }
+.sh-ready-foot { display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 16px; }
+.sh-ready-link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.sh-ready-link:focus-visible { outline: none; }
+.sh-ready-card:has(.sh-ready-link:focus-visible) { outline: 2px solid var(--sys-action-mark); outline-offset: 2px; }
+.sh-ready-things { display: none; }
+.sh-ready .rm-still { overflow: clip; }
+.sh-ready .rm-scene { transition: scale 500ms var(--ease-snap); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .sh-ready-card:hover .rm-scene { scale: 1.03; } }
+@media (min-width: 768px) {
+  .sh-ready { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-inline: 0; padding: 0; overflow: visible; }
+  .sh-ready-card { width: auto; }
+  .sh-ready-card[data-large] { grid-column: span 2; }
+}
+@media (min-width: 1024px) {
+  .sh-ready { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .sh-ready[data-n="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sh-ready-card[data-large] { grid-row: span 2; }
+  .sh-ready-things { display: flex; gap: 8px; padding: 0 16px 16px; }
+  .sh-ready-things > li { flex: 1 1 0; min-width: 0; max-width: 72px; }
+}

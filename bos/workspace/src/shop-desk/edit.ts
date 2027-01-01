@@ -3,7 +3,7 @@
 import type { Box } from '../base/box.ts'
 import { newId, type Lang, type Site } from '../base/model.ts'
 import type { Goods, Product, Variant } from '../shop/goods.ts'
-import { HOME, MOST_AREAS, type Area, type HomePart, type Said, type Scene, type Shopfront, type Spot, type Stand, type Way } from '../shop/settings.ts'
+import { homeParts, MOST_AREAS, type Area, type Said, type Scene, type Shopfront, type Spot, type Stand, type Way } from '../shop/settings.ts'
 
 /** The same words with this language said anew. Nothing left in any language: nothing is kept, and the shop says its own. */
 export function wordsWith(was: Said | undefined, lang: Lang, text: string | undefined): Said | undefined {
@@ -15,10 +15,7 @@ export const saidIn = (words: Said | undefined, lang: Lang) => words?.[lang] ?? 
 export const saidElse = (words: Said | undefined, lang: Lang) => words?.[lang === 'en' ? 'vi' : 'en'] ?? ''
 
 /** Every part of the first page once, in the order it has. */
-export function homeOf(set: Shopfront): { id: HomePart; off?: boolean }[] {
-  const seen = new Set<HomePart>(), had = (set.home ?? []).filter((one) => HOME.includes(one.id) && !seen.has(one.id) && !!seen.add(one.id))
-  return [...had, ...HOME.filter((id) => !seen.has(id)).map((id) => ({ id }))]
-}
+export const homeOf = (set: Shopfront) => homeParts(set.home)
 /** One place up or down. At either end nothing changes. */
 export function moved<T extends { id: string }>(all: readonly T[], id: string, by: 1 | -1): T[] {
   const at = all.findIndex((one) => one.id === id), to = at + by, next = [...all]

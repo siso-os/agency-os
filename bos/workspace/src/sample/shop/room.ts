@@ -15,12 +15,12 @@ export const LIVING: Scene = {
     { id: 'shelf', name: say('Shelf', 'Kệ'), x: 89, y: 27, things: [thing('ladder-shelf-white', 46, 36.2, 3.8, 27.5, 92.5), thing('zigzag-bookcase-oak', 89, 25.6, 4.1, 48.8, 91.9)] },
     { id: 'lamp', name: say('Floor lamp', 'Đèn cây'), x: 12, y: 22, glows: true, things: [thing('globe-floor-lamp-terrazzo', 23, 43.8, 3.8, 12.5, 92.2), thing('globe-floor-lamp-black-marble', 23, 43.8, 3.8, 12.5, 92.5), thing('globe-floor-lamp-white-marble', 23, 43.8, 3.8, 12.5, 92.5)] },
     { id: 'sofa', name: say('Sofa', 'Sofa'), x: 45, y: 17, things: [thing('tufted-sofa-emerald', 203, 4.1, 28.1, 92.2, 43.8), thing('low-sofa-cream', 203, 3.8, 28.8, 92.2, 42.2), thing('tufted-sofa-mustard', 203, 4.1, 28.1, 91.9, 43.8), thing('chesterfield-sofa-warm-grey', 236, 3.8, 31.6, 92.5, 36.9)] },
-    { id: 'chair', name: say('Armchair', 'Ghế bành'), x: 84, y: 8, things: [thing('leather-club-chair-cognac', 104, 4.1, 13.8, 92.2, 72.5), thing('round-armchair-dark-brown', 77, 3.8, 5.9, 92.2, 87.8), thing('frame-armchair-sky', 89, 7.5, 4.1, 85, 92.2), thing('tub-armchair-marine', 86, 5, 4.4, 90, 91.6)] },
+    { id: 'chair', name: say('Armchair', 'Ghế bành'), x: 84, y: 8, things: [thing('leather-club-chair-cognac', 104, 4.1, 13.8, 92.2, 72.5), thing('round-armchair-dark-brown', 77, 3.8, 5.9, 92.2, 87.8), thing('frame-armchair-white', 82, 7.5, 4.1, 85, 92.2), thing('tub-armchair-marine', 86, 5, 4.4, 90, 91.6)] },
     { id: 'table', name: say('Coffee table', 'Bàn trà'), x: 47, y: 4, things: [thing('block-coffee-table-oak', 90, 4.1, 24.7, 92.2, 50.6), thing('lift-coffee-table-oak', 100, 6.2, 20, 87.5, 59.7), thing('storage-ottoman-green', 91, 4.1, 23.8, 92.2, 51.9), thing('cube-pouf-mustard', 51, 3.8, 12.5, 92.5, 74.7)] },
   ],
   sets: [
     { id: 'wood', name: say('Green and oak', 'Xanh lá và gỗ'), with: { rug: 'diamond-rug-taupe', mirror: 'arch-mirror-whitewash', hanging: 'woven-pendant-natural', lamp: 'globe-floor-lamp-terrazzo', sofa: 'tufted-sofa-emerald', chair: 'leather-club-chair-cognac', table: 'block-coffee-table-oak' } },
-    { id: 'light', name: say('Light and quiet', 'Sáng và nhẹ'), with: { rug: 'persian-rug-teal', mirror: 'half-moon-mirror-brass', hanging: 'five-globe-light-brass', shelf: 'ladder-shelf-white', lamp: 'globe-floor-lamp-black-marble', sofa: 'low-sofa-cream', chair: 'round-armchair-dark-brown', table: 'lift-coffee-table-oak' } },
+    { id: 'light', name: say('Light and quiet', 'Sáng và nhẹ'), with: { rug: 'trellis-rug-sand', mirror: 'half-moon-mirror-brass', hanging: 'five-globe-light-brass', shelf: 'ladder-shelf-white', lamp: 'globe-floor-lamp-white-marble', sofa: 'low-sofa-cream', chair: 'frame-armchair-white', table: 'lift-coffee-table-oak' } },
     { id: 'sun', name: say('Mustard and blue', 'Vàng và xanh dương'), with: { rug: 'jute-rug-natural', mirror: 'compass-mirror-natural', hanging: 'drum-chandelier-brass', shelf: 'zigzag-bookcase-oak', lamp: 'globe-floor-lamp-white-marble', sofa: 'tufted-sofa-mustard', chair: 'tub-armchair-marine', table: 'cube-pouf-mustard' } },
   ],
 }
@@ -31,7 +31,7 @@ const SHAPES: Record<string, number> = {
   'compass-mirror-natural': 1.003, 'woven-pendant-natural': 1.001, 'five-globe-light-brass': 1.027, 'drum-chandelier-brass': 0.915, 'bamboo-pendant-natural': 0.504, 'ladder-shelf-white': 0.29,
   'zigzag-bookcase-oak': 0.532, 'globe-floor-lamp-terrazzo': 0.133, 'globe-floor-lamp-black-marble': 0.134, 'globe-floor-lamp-white-marble': 0.133, 'tufted-sofa-emerald': 2.103,
   'low-sofa-cream': 2.187, 'tufted-sofa-mustard': 2.103, 'chesterfield-sofa-warm-grey': 2.516, 'leather-club-chair-cognac': 1.274, 'round-armchair-dark-brown': 1.046,
-  'frame-armchair-sky': 0.919, 'tub-armchair-marine': 0.983, 'block-coffee-table-oak': 1.83, 'lift-coffee-table-oak': 1.469, 'storage-ottoman-green': 1.812, 'cube-pouf-mustard': 1.237,
+  'frame-armchair-white': 0.93, 'tub-armchair-marine': 0.983, 'block-coffee-table-oak': 1.83, 'lift-coffee-table-oak': 1.469, 'storage-ottoman-green': 1.812, 'cube-pouf-mustard': 1.237,
 }
 /** The living room where there are pictures of its things alone: clean edges, and nothing left to cut in the browser. */
 export const livingAt = (at: string): Scene => ({ ...LIVING, spots: LIVING.spots.map((spot) => ({ ...spot, things: spot.things.map((one) => ({ ...one, shape: SHAPES[one.row], alone: `${at}/alone/${one.row}-800.webp` })) })) })

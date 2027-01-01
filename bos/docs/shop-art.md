@@ -194,6 +194,14 @@ A visitor taps a colour and the kettle in the kitchen changes with it, so only t
 
 In the shop a colour is one more word in `colours` of the thing, one more photo under the same name, and one more line in the place where it stands (`room.ts`). A set such as "All in cream" is a list of places and colours.
 
+## Whole rooms, ready to buy
+
+Every set of a room (`sets` on a scene: a name and what stands where) that is not on the page already becomes a card there: a picture of the room with its
+things in it, what all of it comes to today, and one press that puts all of it into the cart. Nothing is drawn for it. A set needs three things for sale
+to count and a shop three such sets, else the part is not there; five are shown, one of each room in turn. So give each room two or three sets
+with a character of their own (`For somebody who cooks`, `Light and quiet`), and choose things that belong together, for they are now seen side by side. The owner
+moves the part or puts it away under Shop, Front, like any other.
+
 ## The whole window
 
 From 1280 px a room has a button **Whole screen** on its photo. It grows until the window is the room (`[data-whole]` on `.rm-lit`, `grow` in

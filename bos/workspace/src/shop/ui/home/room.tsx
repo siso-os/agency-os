@@ -262,6 +262,24 @@ export function Room({ lang, scene, ask, wide, title: H = "h2" }: { lang: Lang; 
   );
 }
 
+/** A room to look at and not to press: small, whole, and in the light it has with so many things in it. Whoever draws it says in words what stands there. */
+export function StillRoom({ room, seen }: { room: Stands; /** How many pixels of a large window it is wide. */ seen: number }) {
+  const { scene } = room, pics = roomPicsFor(scene), light = pics?.night ? lightOf(room.n, room.spots.length) : null;
+  return (
+    <span aria-hidden="true" className="rm-lit rm-still" data-photo={pics ? "" : undefined} data-follows={light ? "" : undefined} style={vars({ "--across": scene.across, "--across-s": scene.across, ...(light ? { "--evening": light.evening, "--night": light.night } : {}) })}>
+      <span className="rm-scene">
+        <Walls pics={pics} late />
+        <span className="rm-spots" data-worktop={scene.worktop}>
+          {room.spots.map(({ spot, on }) => on && on.stand.wide !== undefined && (
+            <span key={spot.id} className="rm-spot" data-on="" data-hangs={spot.hangs || undefined} data-wall={spot.wall || spot.hangs || undefined} data-lies={(spot.wall && (spot.y ?? 100) <= 2) || undefined} style={vars({ "--x": spot.x, "--xs": spot.x, "--y": spot.y ?? 0 })}>
+              <span className="rm-thing"><Shape piece={on} across={scene.across} room={seen} /></span>
+            </span>
+          ))}
+        </span>
+      </span>
+    </span>
+  );
+}
 /** One thing in the room it belongs in, beside what else stands there, a little nearer: how big it is and how it looks, before it is bought. */
 export function InRoom({ lang, product, row }: { lang: Lang; product: Product; row?: string }) {
   const found = roomWith(shop().goods, scenesOf(), product, row); if (!found) return null;

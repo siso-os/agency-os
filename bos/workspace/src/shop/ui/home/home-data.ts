@@ -5,7 +5,8 @@ import { bandsOf } from "../../list.ts";
 import { money, t } from "../../lib/i18n.ts";
 import { href, own, shop, type Lang } from "../../lib/now.ts";
 import { brandsIn, dealsIn, groupHref, inGroup, photoOf, productHref, searchHref, toCard, type CardProduct } from "../../lib/shell.ts";
-import { HOME, type HomePart, type Scene } from "../../settings.ts";
+import { roomOf, writeStand, type Room } from "../../room.ts";
+import { homeParts, type HomePart, type Scene } from "../../settings.ts";
 import { stageOf, whyBannersFor, type StagePic, type WhyBannerItem } from "../../lib/scenery.ts";
 import type { PromiseCard } from "../../lib/shell.ts";
 
@@ -15,8 +16,23 @@ export type DealTab = { key: string; label: string; href: string; pills: { g: st
 export type PairTab = { id: string; slug: string; title: string; href: string; photo: string | null; stage: StagePic; count: number; pills: { label: string; href: string; photo: string | null }[]; items: CardProduct[] };
 const PER_PILL = 5, PILLS = 6, PAIRS = 3, PER_SHELF = 8, FEW = 4;
 
-export const partsOf = (): HomePart[] => { const set = shop().set.home ?? [], known = set.filter((one) => HOME.includes(one.id)); return [...known.filter((one) => !one.off).map((one) => one.id), ...HOME.filter((id) => !known.some((one) => one.id === id))]; };
+export const partsOf = (): HomePart[] => homeParts(shop().set.home).filter((one) => !one.off).map((one) => one.id);
 export const scenesOf = (): Scene[] => (shop().set.scenes ?? []).filter((one) => !one.off);
+/** A room somebody of the house put together, as it stands today. */
+export type ReadyRoom = { key: string; title: string; href: string; room: Room };
+const READY = 5, ENOUGH = 3;
+/** The ready-made rooms that do not stand on this page already, one of each room in turn. The room on top comes last: its picture was just seen. */
+export function readyOf(lang: Lang): ReadyRoom[] {
+  const { goods } = shop(), by = scenesOf().reverse().map((scene) => {
+    const now = roomOf(goods, scene);
+    return (now?.sets ?? []).flatMap((one): ReadyRoom[] => {
+      const stand = writeStand(one.with), room = one.id === now!.set ? null : roomOf(goods, scene, { stand });
+      return room && room.n >= ENOUGH ? [{ key: `${scene.id}-${one.id}`, title: own(one.name, lang), href: `${href(lang)}?room=${scene.id}&stand=${stand}#rm-${scene.id}`, room }] : [];
+    });
+  });
+  const all = Array.from({ length: Math.max(0, ...by.map((one) => one.length)) }, (_, i) => by.flatMap((one) => one[i] ?? [])).flat();
+  return all.length < ENOUGH ? [] : all.slice(0, READY);
+}
 const topOf = (id: string): Group | undefined => { const { groupBy } = shop().goods, one = groupBy.get(id); return one?.parent ? groupBy.get(one.parent) : one; };
 
 function tabOf(lang: Lang, key: string, label: string, to: string, all: Product[]): DealTab {

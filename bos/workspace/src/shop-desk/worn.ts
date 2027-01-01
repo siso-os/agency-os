@@ -5,7 +5,7 @@ import { same } from '../base/merge.ts'
 import type { Lang, Site } from '../base/model.ts'
 import { ABOUT, sayOf, type Front, type Section } from '../shop-brand/front.ts'
 import { LOOKS } from '../shop-brand/looks.ts'
-import { HOME, WORN, said, type Dress, type HomePart, type Shopfront, type Worn } from '../shop/settings.ts'
+import { homeParts, WORN, said, type Dress, type HomePart, type Shopfront, type Worn } from '../shop/settings.ts'
 
 /** So many earlier fronts are kept. */
 export const KEEPS = 6
@@ -51,10 +51,10 @@ const SAYS = {
 /** What a part of the big shop's first page is called. */
 export const PART: Record<HomePart, Record<Lang, string>> = {
   top: { en: 'The big picture', vi: 'Hình lớn' }, seen: { en: 'What they looked at', vi: 'Món đã xem' }, banner: { en: 'Promises', vi: 'Lời hứa' }, tiles: { en: 'Shelves with pictures', vi: 'Kệ hàng có hình' },
-  deals: { en: 'On sale', vi: 'Đang giảm giá' }, rooms: { en: 'Rooms to furnish', vi: 'Phòng tự bày' }, groups: { en: 'Shelf by shelf', vi: 'Từng kệ hàng' }, brands: { en: 'Makers', vi: 'Hãng' },
+  deals: { en: 'On sale', vi: 'Đang giảm giá' }, rooms: { en: 'Rooms to furnish', vi: 'Phòng tự bày' }, ready: { en: 'Ready-made rooms', vi: 'Phòng phối sẵn' }, groups: { en: 'Shelf by shelf', vi: 'Từng kệ hàng' }, brands: { en: 'Makers', vi: 'Hãng' },
 }
 /** Every part of the first page, in its order, those nobody spoke of at the end. */
-export const partsIn = (set: Worn): { id: HomePart; off?: boolean }[] => { const had = (set.home ?? []).filter((one) => HOME.includes(one.id)); return [...had, ...HOME.filter((id) => !had.some((one) => one.id === id)).map((id) => ({ id }))] }
+export const partsIn = (set: Worn): { id: HomePart; off?: boolean }[] => homeParts(set.home)
 function between<T extends { id: string }>(t: (typeof SAYS)[Lang], was: readonly T[], now: readonly T[], name: (one: T) => string, on: (one: T) => boolean, bare: (one: T) => unknown): string[] {
   const out: string[] = [], put = (words: string, one: T) => out.push(words.replace('{name}', name(one)))
   for (const one of now) { const had = was.find((each) => each.id === one.id); if (!had) put(t.added, one); else if (on(had) !== on(one)) put(on(one) ? t.on : t.off, one); else if (!same(bare(had), bare(one))) put(t.said, one) }

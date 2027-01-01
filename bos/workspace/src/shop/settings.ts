@@ -41,8 +41,14 @@ export interface Lineup { picture?: string; shape?: number; stand?: number; /** 
 export const CARDS = ['framed', 'gallery', 'editorial', 'row'] as const
 export type CardLook = (typeof CARDS)[number]
 /** What its first page is made of, from top to bottom. */
-export const HOME = ['top', 'seen', 'banner', 'tiles', 'deals', 'rooms', 'groups', 'brands'] as const
+export const HOME = ['top', 'seen', 'banner', 'tiles', 'deals', 'rooms', 'ready', 'groups', 'brands'] as const
 export type HomePart = (typeof HOME)[number]
+/** Every part once: first those somebody put in order, then the rest as they come in `HOME`. Ready-made rooms came after people had chosen, so they stand behind the rooms and not at the foot of the page. */
+export function homeParts(chosen: readonly { id: HomePart; off?: boolean }[] = []): { id: HomePart; off?: boolean }[] {
+  const had = chosen.filter((one, i) => HOME.includes(one.id) && chosen.findIndex((each) => each.id === one.id) === i), out = [...had, ...HOME.filter((id) => id !== 'ready' && !had.some((one) => one.id === id)).map((id) => ({ id }))]
+  if (!had.some((one) => one.id === 'ready')) out.splice(out.findIndex((one) => one.id === 'rooms') + 1, 0, { id: 'ready' })
+  return out
+}
 
 /** A photo panel on the first page (a story, collection or reason to buy from this shop). */
 export interface Panel { id: string; title: Said; note?: Said; picture: string; /** It is dark at the left, where the words stand, and needs hardly any shade from us. */ dark?: true; href?: string }

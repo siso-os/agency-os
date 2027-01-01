@@ -10,7 +10,8 @@ import { CategoryTiles, launcherTiles } from "../cart/category-tiles.tsx";
 import { AddedMoment } from "../cart/added-moment.tsx";
 import { HomeMenu } from "../shell/category-menu.tsx";
 import { cn } from "../kit/cn.ts";
-import { brandTiles, dealsView, featuredProducts, heroOf, pairsView, panelsOf, partsOf, scenesOf, seenCards, type RoomAsk } from "./home-data.ts";
+import { brandTiles, dealsView, featuredProducts, heroOf, pairsView, panelsOf, partsOf, readyOf, scenesOf, seenCards, type RoomAsk } from "./home-data.ts";
+import { WholeRooms } from "./ready.tsx";
 import { Room } from "./room.tsx";
 import { Brands, DealBanner, Deals, Featured, Hero, Pair, Panels, Promises, Seen } from "./sections.tsx";
 const BESIDE = 6;
@@ -50,6 +51,7 @@ export function HomePage({ shell, ask }: { shell: ShellData; ask: RoomAsk }) {
     ),
     deals: () => deals && deals.tabs.length > 0 && <Deals lang={lang} deals={deals} />,
     rooms: () => rooms.map((one: Scene) => <div key={one.id} className="wrap mt-(--section) lg:mt-(--section-lg)" data-section="rooms"><Room lang={lang} scene={one} ask={ask} /></div>),
+    ready: () => <WholeRooms lang={lang} rooms={readyOf(lang)} />,
     groups: () => pairs.length > 0
       ? pairs.map((one, i) => <Pair key={one[0]!.id} lang={lang} tabs={one} n={i} />)
       : !showDeskInline && featured.length > 0
