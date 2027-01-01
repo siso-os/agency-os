@@ -16,6 +16,7 @@ import { ChooseLater } from './choose-later.tsx'
 import type { Plan } from './later.ts'
 import { dayStart, daysTo, fold, go, to, when, words } from '../base/words.ts'
 import { useHas } from '../modules.tsx'
+import { useMayOrder } from '../order-rules/door.ts'
 import { agree, deedWaits, mayAnswer, refuse, writesTo } from '../hands/answer.ts'
 import { WaitsFor } from '../people/who.tsx'
 import { MessageTasks, rich } from '../talk/said.tsx'
@@ -58,13 +59,13 @@ export function Talk({ thread, side, open, at, onMove, onSend, onJudge, pending 
   const later = (plan: Plan) => { setPutOff(false); if (!pending) onMove(plan) }, end_ = () => { if (!pending) onMove() }, line = () => document.getElementById('ws-answer')
   const aside = () => { keepDraft(`${box.me}/customer/${thread.id}`, { words: '', names: {}, note: true }); toLine() }
   useKeys({ '!': event => { if (!event.repeat && !pending && mayPutAway(thread) && pane.current?.checkVisibility?.()) onJudge() }, e: event => { if (!event.repeat && !event.isComposing && !thread.unwanted && pane.current?.checkVisibility?.()) end_() }, h: event => { if (!event.isComposing && !pending && !thread.unwanted && pane.current?.checkVisibility?.()) setPutOff(true) }, r: () => line()?.focus(), n: aside })
-  const phone = usePhone(), has = useHas(), say = (deed: Deed) => onSend(() => {
+  const phone = usePhone(), has = useHas(), mayOrder = useMayOrder(), say = (deed: Deed) => onSend(() => {
     if (box.one('deed', deed.id) !== deed || agree(box, deed) === 'moved') { toast({ title: t.moved }); return false }
     return true
   }, () => {})
   const away = useMemo(() => putAway(box, thread.id), [box, thread.id, cases])
   const extras = <>
-    {has('orders') ? <a className="ws-tool" href={to('orders', 'chat', thread.id)} aria-label={t.order} data-tip={t.order}><ShoppingBag aria-hidden="true" />{phone && t.order}</a> : null}
+    {has('orders') && mayOrder ? <a className="ws-tool" href={to('orders', 'chat', thread.id)} aria-label={t.order} data-tip={t.order}><ShoppingBag aria-hidden="true" />{phone && t.order}</a> : null}
     <ThreadCase labelled={phone} threadId={thread.id} title={thread.subject || thread.who.name} />
     {plays(box, thread) ? <a className="ws-tool" data-on={side === 'phone' || undefined} href={to('inbox', thread.id, side === 'phone' ? undefined : 'phone')} aria-label={t.phone} data-tip={t.phone}><Smartphone aria-hidden="true" />{phone && t.phone}</a> : null}
   </>

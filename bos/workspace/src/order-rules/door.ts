@@ -2,6 +2,7 @@
 export { billFor, isKept, isShort, keepersOf, mayBill, mayPay, pay, turnBack } from './acts.ts'
 export { WAYS } from './book.ts'
 export { bySoon, isLate, needOf } from './heaps.ts'
+export { mayOrder, useMayOrder } from './may-order.ts'
 export { newLine, newOrder } from './new.ts'
 export { nextFor, type Next } from './next.ts'
 export { onBill, potFor, potNow, standingIn, tillOf } from './pay.ts'

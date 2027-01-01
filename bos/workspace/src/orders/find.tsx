@@ -6,7 +6,7 @@ import type { Order } from '../base/model.ts'
 import { to } from '../base/words.ts'
 import { minor } from '../money/sums.ts'
 import type { Module } from '../modules.tsx'
-import { newOrder } from '../order-rules/door.ts'
+import { mayOrder, newOrder } from '../order-rules/door.ts'
 import { sumOf } from '../order-rules/api.ts'
 
 const ORDER_TEXT = new WeakMap<Order, { head: string; body: string }>()
@@ -42,5 +42,5 @@ export const ordersFinds = (_lang: Lang, t: (en: string, vi: string) => string):
     const chosen = hits.length > MAX_HITS ? hits.sort((a, z) => z.rank - a.rank || (z.one.at ?? 0) - (a.one.at ?? 0)).slice(0, MAX_HITS) : hits
     return chosen.map(({ one, worth, href }) => ({ id: one.id, title: [one.who, one.number].filter(Boolean).join(' · '), line: minor(sumOf(one).all, one.currency), icon: <ShoppingBag />, href, worth, at: one.at }))
   },
-  starts: [{ id: 'order', label: t('New order', 'Đơn hàng mới'), icon: <ShoppingBag />, run: (box) => to('orders', box.put('order', newOrder(box)).id) }],
+  starts: [{ id: 'order', label: t('New order', 'Đơn hàng mới'), icon: <ShoppingBag />, run: (box) => to('orders', box.put('order', newOrder(box)).id), may: (box) => mayOrder(box, box.me) }],
 })

@@ -22,7 +22,7 @@ export interface FindAction {
   run?: (value?: string) => Promise<FindResult>
 }
 export interface Found { actions?: () => FindAction[]; id: string; title: string; line?: string; icon: ReactNode; href: string; /** Higher stands first. */ worth?: number; /** When it was created or changed: newer ranks higher among equal matches. */ at?: number }
-export interface Start { id: string; label: string; icon: ReactNode; /** Makes it and gives the address to open. */ run: (box: Box) => string }
+export interface Start { id: string; label: string; icon: ReactNode; /** Makes it and gives the address to open. */ run: (box: Box) => string; /** Whether it is for whoever looks. Left out: for everybody who has the page. */ may?: (box: Box) => boolean }
 /** An answer. `opens`: it goes to a page, so it can only be given inside. */
 export interface Said { label: string; run: () => unknown; opens?: true; /** There is nothing to take back in it, so it goes at the press and no wait stands before it. It ends when it is done, and throws when it could not be. */ now?: { going: string; did: string; not: string } }
 /** Something that stands still until this person says something: a yes, a no, or that they have read it. */

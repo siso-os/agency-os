@@ -22,7 +22,7 @@ import {
   blankIn, isFilled, sumOf, conversionKey, convert, decideQuote, quoteDay, quoteText, reviewOf, isAsked,
   isOut, lacksWhy, nextStep, step, STEPS, stepOf, worthOfLine, yesRate, type Step,
 } from '../order-rules/api.ts'
-import { stopSays } from '../order-rules/door.ts'
+import { stopSays, useMayOrder } from '../order-rules/door.ts'
 import { isAhead } from '../trade/versions.ts'
 import { QuotePay, QuoteVersions } from '../trade/quote.tsx'
 import { SalesBoard } from './board.tsx'
@@ -41,7 +41,7 @@ function At({ one, today }: { one: Order; today: string }) {
 type Show = 'open' | 'all'
 type View = 'board' | 'list'
 export function Quotes({ id }: { id?: string }) {
-  const t = useDesk(), { currency, lang, plans } = useHouse(), now = useNow(60_000), today = quoteDay(useBox(), now), move = useStep(), pictures = usePictures(), all = useAll('order').filter((one) => one.quote).sort((a, z) => z.at - a.at), [q, setQ] = useState(''), [picked, setPicked] = useState<Show>(), [at, setAt] = useState<Step | ''>(''), [view, setView] = useState<View>('board'), one = all.find((each) => each.id === id), [last, setLast] = useState(one)
+  const t = useDesk(), may = useMayOrder(), { currency, lang, plans } = useHouse(), now = useNow(60_000), today = quoteDay(useBox(), now), move = useStep(), pictures = usePictures(), all = useAll('order').filter((one) => one.quote).sort((a, z) => z.at - a.at), [q, setQ] = useState(''), [picked, setPicked] = useState<Show>(), [at, setAt] = useState<Step | ''>(''), [view, setView] = useState<View>('board'), one = all.find((each) => each.id === id), [last, setLast] = useState(one)
   if (one && one !== last) setLast(one)
   const isOpen = (each: Order) => isAsked(each) && stepOf(each) !== 'no', show: Show = picked ?? (all.some(isOpen) ? 'open' : 'all'), found = q.trim() ? best(q.trim(), all, (each) => ({ label: each.who || t.noOne, codes: [each.number], more: [each.quote?.title ?? ''] })) : all, rows = found.filter((each) => (at ? stepOf(each) === at : show === 'all' || isOpen(each)))
   const sent = all.filter((each) => stepOf(each) === 'sent' && each.currency === currency), waiting = sent.filter((each) => !isOut(each, today)), ran = sent.filter((each) => isOut(each, today)), sum = (some: Order[]) => some.reduce((n, each) => n + sumOf(each).all, 0), rate = yesRate(all, now)
@@ -53,7 +53,7 @@ export function Quotes({ id }: { id?: string }) {
     { id: 'total', header: t.total, numeric: true, phone: 'end', value: (each) => sumOf(each).all, cell: (each) => (isFilled(each) ? <span className="ws-sale-sum"><b className="ws-sale-n">{exact(sumOf(each).all, each.currency)}</b>{blankIn(each) ? <small>{fill(t.unset, { n: numbered(blankIn(each)) })}</small> : null}</span> : <span className="ws-sale-soft">{t.noSum}</span>) },
     { id: 'do', header: <span className="sr-only">{t.acts}</span>, sortable: false, cell: (each) => <span className="ws-sale-do">{go_(each)}</span> },
   ]
-  if (!all.length) return <Nothing card="quote-cover" under scene="sorting-letters" picture="orders" title={t.noQuotes} line={t.noQuotesWhy}><Button onClick={() => go('orders', 'chat')}>{t.newQuote}</Button></Nothing>
+  if (!all.length) return <Nothing card="quote-cover" under scene="sorting-letters" picture="orders" title={t.noQuotes} line={t.noQuotesWhy}>{may ? <Button onClick={() => go('orders', 'chat')}>{t.newQuote}</Button> : null}</Nothing>
   return (
     <div className="ws-sale-part">
       {view === 'list' && sent.length ? <Top figure={exact(sum(sent), currency)} says={count(sent.length, t.talks)} parts={[{ id: 'held', sum: sum(waiting), shown: exact(sum(waiting), currency), says: t.inTime, tone: 'action', go: () => setAt('sent') }, { id: 'out', sum: sum(ran), shown: exact(sum(ran), currency), says: t.out, tone: 'warn', go: () => setAt('sent') }]} {...(rate === undefined ? {} : { line: <><b>{numbered(Math.round(rate * 100))}%</b> {t.saidYes}</> })} /> : null}

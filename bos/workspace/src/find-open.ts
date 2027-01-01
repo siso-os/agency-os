@@ -79,7 +79,7 @@ const billsIn = (one: Pick<Need, 'whole'>) => one.whole?.filter(([of]) => of ===
 /** What can be started, from the places they open most: at most one of each, so three buttons are three kinds of work. */
 export function startsHere(box: Box, modules: readonly Module[], front: readonly string[], most = STARTS): Row[] {
   const ours = startsIn(langOf(box)), at = (id: string) => { const n = front.indexOf(id); return n < 0 ? front.length : n }
-  return modules.filter((one) => !one.aside).map((one, n) => ({ one, n })).sort((a, z) => at(a.one.id) - at(z.one.id) || a.n - z.n).flatMap(({ one }) => (one.starts ?? ours[one.id] ?? []).slice(0, 1))
+  return modules.filter((one) => !one.aside).map((one, n) => ({ one, n })).sort((a, z) => at(a.one.id) - at(z.one.id) || a.n - z.n).flatMap(({ one }) => (one.starts ?? ours[one.id] ?? []).filter((each) => !each.may || each.may(box)).slice(0, 1))
     .slice(0, most).map((one) => ({ id: `start ${one.id}`, label: one.label, icon: one.icon, run: () => { location.hash = one.run(box) } }))
 }
 

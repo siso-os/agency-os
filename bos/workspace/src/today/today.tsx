@@ -29,7 +29,7 @@ import { TaskRow, useTaskRows } from '../mine/task-row.tsx'
 import { quickAdd } from '../mine/quick.ts'
 import { dayOf, heapsOf, workOf, type Work } from '../mine/work.ts'
 import { useAsks, useHas, useNeeds, type Ask } from '../modules.tsx'
-import { newOrder } from '../order-rules/new.ts'
+import { newOrder, useMayOrder } from '../order-rules/door.ts'
 import { worthOf } from '../order-rules/order.ts'
 import { isOwner } from '../base/line.ts'
 import { does, ruleFor, type Hand } from '../rules/hand.ts'
@@ -229,11 +229,11 @@ const handSays = (box: Box, one: Hand, t: Words): { title: string; where: string
 }
 
 function Orders({ today }: { today: string }) {
-  const t = useT(), box = useBox(), asks = useAsks(), orders = useAll('order'), payments = useAll('payment'), has = useHas()
+  const t = useT(), box = useBox(), asks = useAsks(), orders = useAll('order'), payments = useAll('payment'), has = useHas(), may = useMayOrder()
   const list = useMemo(() => ordersNow(box, today, new Set(asks.map((one) => one.href))), [box, orders, payments, today, asks])
   if (!has('orders')) return null
   // Before the first order the card says how one begins; afterwards it is there only while something is to be done.
-  if (!orders.length) return <Part id="orders" title={t.todo}><p>{t.begin}</p><div className="ws-today-begin"><Button variant="outline" onClick={() => go('orders', box.put('order', newOrder(box)).id)}><ShoppingBag aria-hidden="true" />{t.newOrder}</Button>{has('till') ? <Button variant="outline" render={<a href={to('till')} />} nativeButton={false}><Store aria-hidden="true" />{t.toTill}</Button> : null}</div></Part>
+  if (!orders.length) return !may ? null : <Part id="orders" title={t.todo}><p>{t.begin}</p><div className="ws-today-begin"><Button variant="outline" onClick={() => go('orders', box.put('order', newOrder(box)).id)}><ShoppingBag aria-hidden="true" />{t.newOrder}</Button>{has('till') ? <Button variant="outline" render={<a href={to('till')} />} nativeButton={false}><Store aria-hidden="true" />{t.toTill}</Button> : null}</div></Part>
   if (!list.length) return null
   return <Part id="orders" title={t.todo} many={list.length} out={<a href={to('orders')}>{t.allOrders}</a>}>
     <ul className="ws-today-orders">{list.slice(0, FEW).map(({ order, need }) => { const late = daysUntil(order.day!, today); return (

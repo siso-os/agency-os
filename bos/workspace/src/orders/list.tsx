@@ -7,6 +7,7 @@ import { Queue, QueueTools } from '../yours/queue.tsx'
 import { Top } from '../base/list.tsx'
 import { Views } from '../base/views.tsx'
 import { count, go, words } from '../base/words.ts'
+import { useMayOrder } from '../order-rules/door.ts'
 import { OrderRecords } from './records.tsx'
 import { Things, Whom } from './things.tsx'
 import { useOrdersList, type Heap, type OrdersLine, type Pin, type Show } from './use-orders-list.ts'
@@ -17,7 +18,7 @@ const useOrdersNote = words(
 )
 
 export function List({ pin }: { pin?: Pin }) {
-  const model = useOrdersList(pin)
+  const model = useOrdersList(pin), may = useMayOrder()
   const {
     phone, t, zone, now, today, pictures, money,
     q, setQ, show, setPicked, heap, setHeap, all, rows, pageKey, handed,
@@ -38,7 +39,7 @@ export function List({ pin }: { pin?: Pin }) {
   if (limitCol) columns.splice(3, 0, { id: 'limit', header: credit.limit, width: '1%', value: ({ order }) => limits.get(order.id) ?? '', cell: ({ order }) => <span className="ws-sale-at"><small data-tone={limits.get(order.id) !== credit.within ? 'late' : undefined}>{limits.get(order.id)}</small></span> })
   const queue = <Queue key={pageKey} records={(shown, view, pick) => <OrderRecords model={model} rows={shown} view={view} pick={pick} />} now={now} zone={zone} selection={selection} rows={rows} columns={columns} today={today} pin={pin} money={money} empty={q.trim() ? t.noMatch : t.nothing} filters={filters} inlineTools={!pin} />
   if (pin) return queue
-  if (!all.length) return <ListEnd place="orders" state="new" line={t.noOrders} action={<button type="button" onClick={() => go('orders', 'chat')}>{t.new}</button>} />
+  if (!all.length) return <ListEnd place="orders" state="new" line={t.noOrders} action={may ? <button type="button" onClick={() => go('orders', 'chat')}>{t.new}</button> : null} />
   const clear = handed && show === 'todo' && !rows.length && !heap && !q.trim()
   return (
     <div className="ws-sale-part ws-order-page">
@@ -50,7 +51,7 @@ export function List({ pin }: { pin?: Pin }) {
         <FilterMenu count={Number(!!heap)} onClear={() => setHeap('')}><QueueTools phone filters={filters} {...selection} /><FilterGroup name={t.state} value={heap} onValueChange={(next) => setHeap(next as Heap | '')} options={heapOptions} /></FilterMenu>
         <QueueTools inline filters={filters} {...selection} />
       </div>
-      {clear ? <ListEnd place="orders" state="done" line={ordersNote.sent} action={<button type="button" onClick={() => go('orders', 'chat')}>{t.new}</button>} /> : queue}
+      {clear ? <ListEnd place="orders" state="done" line={ordersNote.sent} action={may ? <button type="button" onClick={() => go('orders', 'chat')}>{t.new}</button> : null} /> : queue}
     </div>
   )
 }
