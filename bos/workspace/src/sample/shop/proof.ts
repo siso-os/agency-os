@@ -18,7 +18,7 @@ export function provedOf(held: Held, { now, lang, currency }: { now: number; lan
     file.push({ id, name: `${one.who || one.heap}, ${one.paid}.svg`, folder: null, type: 'image/svg+xml', size: bytes(text), by: 'owen', at: put, url: address('image/svg+xml', text), of: `bill/${one.id}` })
     papers.set(one.id, [{ id, how: 'photo', by: 'owen', at: put }])
   }
-  const waits = bills.filter((one) => one.way === 'out' && one.state === 'sent' && one.row), first = waits.findLast((one) => !one.yes) ?? waits.at(-1), rows = [...new Set(bills.flatMap((one) => (one.way === 'out' && one.row ? [one.row] : [])))]
+  const waits = bills.filter((one) => one.way === 'out' && one.state === 'sent' && one.row), runRows = new Set(waits.filter((one) => !one.yes && one.run).map((one) => one.row)), first = waits.findLast((one) => !one.yes && !runRows.has(one.row)) ?? waits.findLast((one) => !one.yes) ?? waits.at(-1), rows = [...new Set(bills.flatMap((one) => (one.way === 'out' && one.row ? [one.row] : [])))]
   const payee: Payee[] = rows.map((id, n) => {
     const holder = bills.find((one) => one.row === id)!.who, was = { id: `${id}-1`, holder, number: `GB29TEST6016133192${6800 + n}`, bank: t('Harbour Bank', 'Ngân hàng Bến Cảng'), by: 'owen', at: at(-200 + n, 11) }
     // One of them wrote last week that they have another bank now: the last one that waits for a yes, so that a payment is held up whatever the hour.

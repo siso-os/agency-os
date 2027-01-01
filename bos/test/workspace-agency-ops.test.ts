@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { freeQuiet } from '../workspace/src/agents/hold.ts'
 import { Box } from '../workspace/src/base/box.ts'
 import { memorySource } from '../workspace/src/base/browser.ts'
@@ -120,6 +120,17 @@ it('counts the example posts: a target met, one nearly there, one behind and a n
   const held = agencyOps({ lang: 'en' }, { examples: true }), now = Date.now(), month = new Date(now).toISOString().slice(0, 7)
   const counted = Object.fromEntries(held.posttarget!.filter(one => one.month === month).map(one => [one.client, progressOf(one, held.clientpost!, held.viewaccount!, held.viewsnap!, now).counted]))
   expect(counted).toEqual({ 'cl-juno': 7, 'cl-vela': 3, 'cl-kit': 4, 'cl-theo': 2 })
+})
+
+it('counts all four clients on day 1 right after midnight and through day 19', () => {
+  for (const now of [Date.UTC(2027, 0, 1, 0, 5), Date.UTC(2027, 0, 1, 0, 15), Date.UTC(2027, 0, 19, 12, 0)]) {
+    vi.useFakeTimers({ now, toFake: ['Date'] })
+    try {
+      const held = agencyOps({ lang: 'en' }, { examples: true }), month = new Date(now).toISOString().slice(0, 7)
+      const counted = Object.fromEntries(held.posttarget!.filter(one => one.month === month).map(one => [one.client, progressOf(one, held.clientpost!, held.viewaccount!, held.viewsnap!, now).counted]))
+      expect(counted).toEqual({ 'cl-juno': 7, 'cl-vela': 3, 'cl-kit': 4, 'cl-theo': 2 })
+    } finally { vi.useRealTimers() }
+  }
 })
 
 it('lets staff send a sale claim and see their own, nobody else\u2019s, and no other money', () => {

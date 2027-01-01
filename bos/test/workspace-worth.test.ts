@@ -63,4 +63,13 @@ describe('a month of AI', () => {
   it('of the sample shop agrees: the figure is the sum of its lines', async () => {
     const box = new Box(memorySource(), await shop()), is = monthOf(box, monthIn(box, Date.now())); expect(is.cost).toBe(is.sources.reduce((n, one) => n + (one.cost ?? 0), 0)); expect(is.missing).toEqual([]); expect(is.found.some((one) => one.state === 'counts')).toBe(true); expect(is.times).toBeGreaterThan(0)
   })
+  it('of the sample shop still agrees between 00:00Z and 00:50Z on day 1 of a month', async () => {
+    for (const now of [Date.UTC(2027, 0, 1, 0, 5), Date.UTC(2027, 0, 1, 0, 15)]) {
+      const box = new Box(memorySource(), await shop({ now })), is = monthOf(box, monthIn(box, now))
+      expect(is.cost).toBe(is.sources.reduce((n, one) => n + (one.cost ?? 0), 0))
+      expect(is.missing).toEqual([])
+      expect(is.found.some((one) => one.state === 'counts')).toBe(true)
+      expect(is.times).toBeGreaterThan(0)
+    }
+  })
 })

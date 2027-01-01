@@ -141,6 +141,21 @@ describe('a yes said here', () => {
     await Promise.all([talk.act(turn.id, plan, modules), talk.act(turn.id, plan, modules)]); expect(ends[0]).toBeUndefined(); expect(ends.at(-1)).toBe('done'); expect(ends.filter((is) => is === 'done')).toHaveLength(1)
     off(); await talk.unact(turn.id, id); expect(talk.turns[0]!.did![id]!.back).toEqual({ is: 'back' }); expect(ask().some((each) => each.id === id)).toBe(true)
   })
+  it('keeps both a barred payment and an agree-able payment, plus day-1 standing bills, right after midnight on day 1', async () => {
+    for (const now of [Date.UTC(2027, 0, 1, 0, 15), Date.UTC(2027, 7, 6, 12, 15)]) {
+      vi.useFakeTimers({ now, toFake: ['Date'] })
+      try {
+        const box = await Box.open(memorySource(), () => shop({ now })), modules = modulesFor('en')
+        await bringAsks(); askAll(box, modules); await vi.waitFor(() => expect(asksStand().is).toBe('here'))
+        const pay = askAll(box, modules).yours.filter((each) => /^Pay /.test(each.title) && !each.yes?.opens)
+        const plans = await Promise.all(pay.map((each) => planOf(box, modules, each.id)))
+        expect(plans.some((plan) => !!plan?.bars)).toBe(true)
+        expect(plans.some((plan) => !!plan && !plan.bars)).toBe(true)
+        const month = new Date(now).toISOString().slice(0, 7)
+        expect(box.all('bill').filter((one) => one.way === 'out' && one.state === 'paid' && one.paid === `${month}-01`).length).toBeGreaterThanOrEqual(3)
+      } finally { vi.useRealTimers() }
+    }
+  })
 })
 describe('tomorrow', () => {
   const kept = new Map<string, string>()

@@ -14,7 +14,7 @@ import { dayOf, midnight, type Year } from './year.ts'
 const MINUTE = 60_000, HOUR = 60 * MINUTE
 type Step = Job['steps'][number]
 export function helpers(year: Year, held: Held, { lang, currency, tasks, shelves }: { lang: Lang; currency: string; tasks: Table; shelves: Shelves }): Required<Pick<Held, 'person' | 'job' | 'thanks' | 'goal' | 'panel' | 'card' | 'digest' | 'alarm'>> & { road: Rung[] } {
-  const { now, items } = year, t = (en: string, vi: string) => say(lang, [en, vi]), at = (day: number, hour: number) => Math.min(now - 12 * MINUTE, midnight(now, day) + hour * HOUR)
+  const { now, items } = year, t = (en: string, vi: string) => say(lang, [en, vi]), at = (day: number, hour: number) => Math.max(midnight(now, day), Math.min(now - 12 * MINUTE, midnight(now, day) + hour * HOUR))
   const { low, still } = shelves, owed = lateOf(year), days = (due: string) => Math.round((midnight(now) - new Date(`${due}T00:00`).getTime()) / 86_400_000), week = year.held.order.filter((one) => one.at >= midnight(now, -7)), web = week.filter((one) => ['web', 'market'].includes(year.ways.get(one.id) ?? ''))
   const late = year.purchases.find((one) => one.state === 'late'), rugs = items.filter((one) => one.family.group === 'rugs'), points = (all: string[]) => all.map((one) => `\n- ${one}`).join('')
 

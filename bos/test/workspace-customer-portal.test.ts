@@ -6,7 +6,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { bare } from '../workspace/src/bare.ts'
-import type { Claim, Coupon, Held, Order, Payment, Person, Role, Row, Serial, Table } from '../workspace/src/base/model.ts'
+import type { Bill, Claim, Coupon, Held, Order, Payment, Person, Role, Row, Serial, Table } from '../workspace/src/base/model.ts'
+import { dayKey } from '../workspace/src/fields/values.ts'
 import type { MemberTier, TierPlan } from '../workspace/src/customers/kinds.ts'
 import type { OpeningDebt } from '../workspace/src/debts/kinds.ts'
 import type { CustomerPortalView } from '../workspace/src/outside/customer-page.ts'
@@ -101,6 +102,16 @@ async function startServer(change: (held: Held) => Held = (held) => held) {
     // Bob paid 5,000,000 of 9,500,000 -> owes 4,500,000 on SO-B900
     { id: 'pay-b1', order: 'ord-b1', dir: 'in', way: 'transfer', for: 'part', amount: 5_000_000, currency: 'VND', by: 'ann', at: now - 40_000_000 },
   ]
+  const bills: Bill[] = [
+    // Paid standalone invoice from 30 days ago (6,000,000 VND) so annual tier review (Jan 1–15) keeps Bob at Gold VIP (>= 5,000,000) all year.
+    {
+      id: 'bill-b0', way: 'in', number: 'INV-B800', who: 'Bob Tran', row: 'row-b',
+      lines: [{ id: 'lb0', words: 'Commercial Espresso Kit', count: 1, price: 6_000_000 }],
+      tax: '0', currency: 'VND', state: 'paid',
+      sent: dayKey(now - 30 * 86_400_000), due: dayKey(now - 15 * 86_400_000), paid: dayKey(now - 25 * 86_400_000),
+      by: 'bob', at: now - 30 * 86_400_000,
+    },
+  ]
   const openingDebts: OpeningDebt[] = [
     { id: 'open-a', number: 'OP-A01', row: 'row-a', who: 'Alice Nguyen', cents: 300_000, currency: 'VND', on: '2026-01-01', due: '2026-01-15', words: 'Brought forward', by: 'ann', at: 1000 },
     { id: 'open-b', number: 'OP-B99', row: 'row-b', who: 'Bob Tran', cents: 1_200_000, currency: 'VND', on: '2026-01-01', due: '2026-01-15', words: 'Bob old balance', by: 'ann', at: 1000 },
@@ -123,8 +134,8 @@ async function startServer(change: (held: Held) => Held = (held) => held) {
     by: 'ann', at: 1000,
   }
   const memberTiers: MemberTier[] = [
-    { id: 'row-a', level: 'base', spend: 2_000_000, since: '2026-01-01', checked: '2026-12-27', history: [] },
-    { id: 'row-b', level: 'gold', spend: 9_500_000, since: '2026-01-01', checked: '2026-12-27', history: [] },
+    { id: 'row-a', level: 'base', spend: 2_000_000, since: dayKey(now - 30 * 86_400_000), checked: dayKey(now - 86_400_000), history: [] },
+    { id: 'row-b', level: 'gold', spend: 6_000_000, since: dayKey(now - 30 * 86_400_000), checked: dayKey(now - 86_400_000), history: [] },
   ]
   const coupons: Coupon[] = [
     { id: 'cp-a', code: 'CP-ALICE1', row: 'row-a', name: 'Alice Coffee Perk', off: { cents: 50_000 }, points: 0, state: 'new', by: 'ann', at: now },
@@ -144,6 +155,7 @@ async function startServer(change: (held: Held) => Held = (held) => held) {
     row: rows,
     piece: pieces,
     order: orders,
+    bill: bills,
     payment: payments,
     openingDebt: openingDebts,
     claim: claims,
@@ -223,7 +235,7 @@ describe('customer self-service page (/k) by one-time link — privacy first', (
     // PRIVACY FIRST: Alice's page (JSON + HTML) leaks ZERO data of Bob or internal staff info
     for (const bobSecret of [
       'Bob Tran', '0909998888', 'bob-secret@example.com', 'row-b',
-      'SO-B900', 'OP-B99', 'Secret Commercial Oven', 'SN-BOB-999',
+      'SO-B900', 'INV-B800', 'OP-B99', 'Secret Commercial Oven', 'SN-BOB-999',
       'WR-B99', 'Thermostat', 'CP-BOB999', 'Bob Secret VIP Voucher',
       '4500000', '4,500,000', '9500000', '9,500,000', '1200000', '1,200,000',
       'alice-secret@example.com', '0901112222', 'ann@shop.test', 'bob@shop.test',

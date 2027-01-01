@@ -180,16 +180,20 @@ export function yearOf({ now, seed = 7, orders = 900, currency, lang, goods }: A
   // What the house costs, month by month.
   for (let month = 11; month >= 0; month -= 1) {
     const first = new Date(now); first.setDate(1); first.setHours(9, 0, 0, 0); first.setMonth(first.getMonth() - month)
-    for (const [id, who, words, sum, heap] of [['rent', 'Quayside Estates', t('Rent for both shops and the store', 'Tiền thuê hai cửa hàng và kho'), 6400, t('Rent', 'Tiền thuê')], ['power', 'Brightwell Power', t('Power and water', 'Điện nước'), 780, t('Power and water', 'Điện nước')], ['van', 'Harrowby Vans', t('The van', 'Xe giao hàng'), 540, t('Travel', 'Đi lại')]] as const) if (first.getTime() <= now) bill.push({ id: `${id}-${12 - month}`, way: 'out', number: `${id.toUpperCase()}-${dayOf(first.getTime()).slice(0, 7)}`, who, heap, lines: [{ id: 'l1', words, count: 1, price: coins(sum, currency) }], tax, taxIn: true, currency, sent: dayOf(first.getTime()), due: dayOf(first.getTime()), state: 'paid', paid: dayOf(first.getTime()), yes: { by: 'nora', at: first.getTime() }, by: 'owen', at: first.getTime() })
+    const paidAt = Math.min(first.getTime(), now), day = dayOf(paidAt)
+    for (const [id, who, words, sum, heap] of [['rent', 'Quayside Estates', t('Rent for both shops and the store', 'Tiền thuê hai cửa hàng và kho'), 6400, t('Rent', 'Tiền thuê')], ['power', 'Brightwell Power', t('Power and water', 'Điện nước'), 780, t('Power and water', 'Điện nước')], ['van', 'Harrowby Vans', t('The van', 'Xe giao hàng'), 540, t('Travel', 'Đi lại')]] as const) bill.push({ id: `${id}-${12 - month}`, way: 'out', number: `${id.toUpperCase()}-${day.slice(0, 7)}`, who, heap, lines: [{ id: 'l1', words, count: 1, price: coins(sum, currency) }], tax, taxIn: true, currency, sent: day, due: day, state: 'paid', paid: day, yes: { by: 'nora', at: paidAt }, by: 'owen', at: paidAt })
   }
   const coming = new Map<string, { n: number; at: number }>(); for (const what of waits) for (const line of what.lines) { const had = coming.get(line.product); coming.set(line.product, { n: (had?.n ?? 0) + line.count, at: what.made }) }
-  // Group the earliest bill from each of up to four suppliers. Other bills still wait separately.
+  // Group the earliest bill from each of up to four suppliers, always leaving at least one distinct supplier waiting separately.
   const waiting = bill.filter((one) => one.way === 'out' && one.state === 'sent' && !one.yes && one.lines[0]!.buy).sort((one, other) => one.due.localeCompare(other.due) || (one.id < other.id ? -1 : 1)), together: Bill[] = []
-  for (const one of waiting) {
-    if (one.by === waiting[0]!.by && !together.some(other => other.who === one.who)) together.push(one)
-    if (together.length === 4) break
+  const limit = Math.min(4, new Set(waiting.map((one) => one.who)).size - 1)
+  if (limit > 1) {
+    for (const one of waiting) {
+      if (one.by === waiting[0]!.by && !together.some(other => other.who === one.who)) together.push(one)
+      if (together.length === limit) break
+    }
+    if (together.length > 1) for (const one of together) one.run = 'run-1'
   }
-  if (together.length > 1) for (const one of together) one.run = 'run-1'
   return { now, start, items, buyers: people, levels, coming, purchases, carries, counts, ways, held: { batch, trip, order, payment, drawer, bill, buy: purchases.map((what) => buyOf(what, { items, currency, open: what === waits.findLast((each) => !each.order), t })) } }
 }
 /** A purchase as the workspace keeps it. What has not come is a draft; `open` is one nobody has the price of yet. */

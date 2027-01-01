@@ -217,10 +217,13 @@ export const postsOf = ({ t, at, on, now, house }: Agency): Held => {
   const account = (id: string, client: string, platform: Watched['platform'], handle: string): Watched => ({ id: `cw-acc-${id}`, client, platform, handle, status: 'connected', since: ago(80), changed: ago(80), by: 'leila', at: ago(80) })
   const viewaccount = [account('juno', 'cl-juno', 'instagram', 'junoash.example'), account('vela', 'cl-vela', 'tiktok', 'velanoor.example'), account('kit', 'cl-kit', 'youtube', 'kitmarlow.example'), account('theo', 'cl-theo', 'instagram', 'theolark.example')]
 
+  // Spread from the first of the month to now, so they are all of this month whatever today is.
+  const today = Number(on(0).slice(8, 10)), begun = at(1 - today, 0), soFar = (n: number, of: number) => Math.round(begun + ((now - begun) * n) / (of + 0.2))
   const viewsnap: Snap[] = [], clientpost: Post[] = []
   /** Read when it went out, on the mornings after, and this morning (`until` days ago, where nobody has read it since). */
   const read = (acc: Watched, post: string, out: number, most: number, until: number) => {
-    const last = ago(until, 8)
+    // Keep today's live read inside the current month even in the first 15 minutes after midnight on day 1.
+    const last = until ? ago(until, 8) : Math.max(begun, ago(0, 8))
     let before = out
     for (const taken of [out + 20 * MINUTE, out + DAY, out + 3 * DAY, out + 7 * DAY, last]) {
       if (taken <= before || taken > Math.min(last, now)) continue
@@ -239,8 +242,6 @@ export const postsOf = ({ t, at, on, now, house }: Agency): Held => {
     if (state === 'published' && most) read(acc, id, when, most, until)
   }
 
-  // Spread from the first of the month to now, so they are all of this month whatever today is.
-  const today = Number(on(0).slice(8, 10)), begun = at(1 - today, 0), soFar = (n: number, of: number) => Math.round(begun + ((now - begun) * n) / (of + 0.2))
   const [juno, vela, kit, theo] = viewaccount as [Watched, Watched, Watched, Watched]
   const old = (days: number) => at(-today - days, 11)
 
@@ -267,8 +268,9 @@ export const postsOf = ({ t, at, on, now, house }: Agency): Held => {
   KIT.forEach(([id, en, vi, most], n) => post(kit, id, 'video', t(en, vi), 'published', soFar(n + 1, KIT.length), most))
 
   // Theo has only begun, and nobody has read their account for nine days.
-  post(theo, 'theo-knife', 'video', t('How to hold a knife', 'Cách cầm dao'), 'published', ago(19, 12), 2_700, { until: 9 })
-  post(theo, 'theo-bread', 'post', t('Bread that waits for you', 'Bánh mì biết đợi'), 'published', ago(12, 12), 1_800, { until: 9 })
+  post(theo, 'theo-pan', 'video', t('Seasoning a cast-iron pan', 'Tôi chảo gang'), 'published', old(10), 2_100, { until: 9 })
+  post(theo, 'theo-knife', 'video', t('How to hold a knife', 'Cách cầm dao'), 'published', soFar(1, 2), 2_700, { until: 9 })
+  post(theo, 'theo-bread', 'post', t('Bread that waits for you', 'Bánh mì biết đợi'), 'published', soFar(2, 2), 1_800, { until: 9 })
   post(theo, 'theo-stock', 'video', t('Stock from what is left over', 'Nước dùng từ đồ còn lại'), 'scheduled', at(2, 12))
 
   // What was agreed for this month, and for the next, so the page is not bare when the month turns.
