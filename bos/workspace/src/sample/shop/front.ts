@@ -5,6 +5,7 @@ import { newKey } from '../../doors/keys.ts'
 import type { Said } from '../../shop/settings.ts'
 import { coins, TABLE } from './goods.ts'
 import { stagesAt } from './corners.ts'
+import { closeAt } from './close.ts'
 import { lineupsAt } from './lineups.ts'
 import { kitchenAt, LIVING, livingAt } from './room.ts'
 import { KINDS } from './kinds.ts'
@@ -41,7 +42,7 @@ export const frontOf = ({ lang, currency, name, by, start, pictures, dressed = f
       { id: 'help', mark: 'help', title: say('People who know the goods', 'Người am hiểu tư vấn'), note: say('Ring one of the shops', 'Gọi một trong hai cửa hàng') },
     ],
     ways: [{ id: 'door', name: say('To your door', 'Giao tận nhà'), price: coins(6, currency), free: coins(150, currency), days: [2, 4] }, { id: 'fetch', name: say('Fetch it from a shop', 'Nhận tại cửa hàng'), pickup: true, days: [1, 1] }],
-    scenes: pictures ? [kitchenAt(pictures), livingAt(pictures)] : [LIVING], ...(pictures && dressed ? { art: artAt(pictures), stagePictures: Object.fromEntries(Object.entries(stagesAt(pictures)).map(([group, stage]) => [`${TABLE}.${group}`, stage])), lineups: lineupsAt(pictures), panels: panelsAt(pictures) } : {}), closes: 16, pays: ['delivery', 'transfer'], bank: `${name}\nHarbour Bank, 00-11-22\n1234 5678`,
+    scenes: pictures ? [kitchenAt(pictures), livingAt(pictures)] : [LIVING], ...(pictures && dressed ? { art: artAt(pictures), stagePictures: Object.fromEntries(Object.entries(stagesAt(pictures)).map(([group, stage]) => [`${TABLE}.${group}`, stage])), lineups: lineupsAt(pictures), close: closeAt(pictures), panels: panelsAt(pictures) } : {}), closes: 16, pays: ['delivery', 'transfer'], bank: `${name}\nHarbour Bank, 00-11-22\n1234 5678`,
     seller: `${name}, 4 Mill Lane, Wexmoor. ${lang === 'vi' ? 'Ảnh sản phẩm' : 'Product photos'}: Amazon Berkeley Objects, CC BY 4.0.${pictures ? (lang === 'vi' ? ' Ảnh căn bếp và đồ bếp mới: vẽ riêng cho cửa hàng mẫu này.' : ' The kitchen and its new things: drawn for this example.') : ''}`,
   },
 })

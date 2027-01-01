@@ -67,6 +67,9 @@ export interface CornerSpot { x: number; y?: number; things: Stand[]; /** And on
 /** Pictures made for this house alone, in its own colours: the ground of the sale, what lies on it, and the ground of the foot. Left out, those of the kit
  *  stand there in the colours of the house. `giftShape`: how wide it is for its height. */
 export interface Art { band?: string; /** Alone, on nothing. */ gift?: string; giftShape?: number; foot?: string; /** How much of the house's deep colour lies over the picture of the foot, in parts of a hundred: 50 when not said. White words stand on it. */ footShade?: number; /** Over each part of the page of things good to know. */ know?: Partial<Record<'bring' | 'back' | 'promise' | 'pay', string>> }
+/** One part of a thing, seen close: a picture of it and what to say. `at`: where that part is on the thing's own photo, in hundredths from the left and the
+ *  top, and how many times nearer one goes to it. Left out: the whole thing, as it stands in a room. */
+export interface Close { pic: string; title: Said; line?: Said; at?: [x: number, y: number, near: number] }
 export interface Shopfront {
   own?: OwnWeb
   availability?: import('./availability.ts').Policy & { reviewed: string }
@@ -99,6 +102,7 @@ export interface Shopfront {
   /** What a shelf is called in the shop's other languages, by its id (`table.option`). In the first one it is called what the list of goods calls it. */ shelfNames?: Record<string, Said>
   /** Optional house photo behind a shelf's name, keyed by group id or slug. */ stagePictures?: Record<string, string | Stage>
   /** The room at the head of a category and what stands in it, by group id or slug. Left out: what stands in a room of the first page already. */ lineups?: Record<string, Lineup>
+  /** Parts of a thing seen close on its own page, by the row it is in the list of goods: two to five of them. Left out: no such part. */ close?: Record<string, Close[]>
   /** One maker's own front instead of the big one: its first page and the page of each thing (`brand/`). */
   brand?: { on: boolean; front: Front }
 }

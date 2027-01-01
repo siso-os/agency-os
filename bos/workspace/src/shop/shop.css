@@ -968,3 +968,56 @@ ul[data-gallery] > li:first-child > a > * { view-transition-name: thing; } ::vie
 }
 @keyframes ct-up { from { transform: translateY(70%); } } @keyframes ct-in { from { opacity: 0; transform: translateY(6px); } } @keyframes ct-settle { from { opacity: 0; transform: translateY(10px); } }
 .ct[aria-busy="true"] .ct-talk { opacity: 0.6; transition: opacity 160ms var(--ease-out); }
+/* A thing seen close. Without movement: the pictures side by side, the words below. */
+.nr-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 232px), 1fr)); gap: 24px 16px; margin: 0; padding: 16px; list-style: none; }
+.nr-step:first-child { grid-column: 1 / -1; } .nr-whole, .nr-list { display: none; }
+.nr-pic { position: relative; aspect-ratio: 1; overflow: hidden; border-radius: var(--radius-block); } /* A photo on nearly white becomes white, like the card it lies on. */ .nr-pic img { display: block; width: 100%; height: 100%; object-fit: cover; filter: brightness(1.02); }
+.nr-say { display: grid; align-content: start; gap: 8px; padding-top: 12px; } .nr-first { padding: 0; }
+.nr-photo { position: absolute; inset: 0; transform-origin: 0 0; } .nr-photo img { object-fit: contain; }
+@media (min-width: 900px) { .nr-steps { padding: 20px; } }
+/* With it: the photo stands still beside the words, and how far one has scrolled says how near it is. Each word has its own clock, `--nr-1` and on. */
+@supports (timeline-scope: --nr-1) and (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-still]) {
+      .nr { --side: min(100%, 54svh); }
+      .nr-steps { position: relative; grid-template-columns: minmax(0, 1fr); gap: 0; timeline-scope: --nr-1, --nr-2, --nr-3, --nr-4, --nr-5; }
+      .nr-step { display: contents; }
+      .nr-pic { display: block; grid-area: 1 / 1 / span var(--n) / 2; position: sticky; z-index: 2; top: calc(var(--hd-h) + 8px); width: var(--side); align-self: start; justify-self: center; }
+      .nr-whole { z-index: 1; outline: 12px solid var(--color-card); background: var(--color-card); }
+      .nr-say { grid-column: 1; min-height: 84svh; align-content: end; justify-items: center; padding: 0 8px calc(var(--bar-h) + (100svh - var(--hd-h) - var(--bar-h) - var(--side)) / 2 - 56px); text-align: center; text-wrap: balance; scroll-margin-top: 16svh; view-timeline-name: var(--mine); }
+      .nr-first { min-height: 0; align-content: start; padding: calc(var(--side) + 32px) 8px 0; }
+      .nr-photo { animation: nr-1 1ms linear both, nr-2 1ms linear forwards, nr-3 1ms linear forwards, nr-4 1ms linear forwards, nr-5 1ms linear forwards; animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1); animation-timeline: --nr-1, --nr-2, --nr-3, --nr-4, --nr-5; animation-range: entry 24% entry 66%; }
+      .nr-say h3 { font-size: var(--text-2xl); }
+      .nr-lens { --glass: 0%; clip-path: circle(var(--glass) at 50% 50%); animation: nr-open 1ms linear both, nr-shut 1ms linear forwards; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); animation-timeline: var(--mine), var(--next); animation-range: entry 54% entry 88%, entry 22% entry 46%; }
+      .nr-lens::after { content: ""; position: absolute; left: 50%; top: 50%; width: calc(2 * var(--glass)); aspect-ratio: 1; border: 5px solid var(--color-card); border-radius: 50%; transform: translate(-50%, -50%); }
+      .nr-lens img { animation: nr-in 1ms linear both; animation-timeline: var(--mine); animation-range: entry 54% exit 40%; }
+      .nr-dot { animation: nr-gone 1ms linear both; animation-timeline: --nr-1; animation-range: entry 4% entry 22%; }
+    }
+  }
+}
+.nr-dot { position: absolute; z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; margin: -22px 0 0 -22px; }
+.nr-dot i { width: 16px; height: 16px; border: 5px solid var(--color-card); border-radius: 50%; background: var(--sys-action); box-shadow: 0 0 0 1px var(--sys-line-strong); transition: transform 200ms var(--ease-snap); } .nr-dot:hover i { transform: scale(1.35); }
+@keyframes nr-1 { from { transform: translate(0%, 0%) scale(1); } to { transform: var(--at-1); } }
+@keyframes nr-2 { from { transform: var(--at-1); } to { transform: var(--at-2); } }
+@keyframes nr-3 { from { transform: var(--at-2); } to { transform: var(--at-3); } }
+@keyframes nr-4 { from { transform: var(--at-3); } to { transform: var(--at-4); } }
+@keyframes nr-5 { from { transform: var(--at-4); } to { transform: var(--at-5); } }
+/* How far the glass is open, in parts of the picture's side: 74 reaches past the corners. */
+@property --glass { syntax: "<percentage>"; inherits: true; initial-value: 0%; }
+@keyframes nr-open { from { --glass: 0%; } to { --glass: 74%; } }
+@keyframes nr-shut { from { --glass: 74%; } to { --glass: 0%; } }
+@keyframes nr-in { from { transform: scale(1.3); } 30% { transform: scale(1.06); } to { transform: scale(1); } }
+@keyframes nr-gone { to { opacity: 0; visibility: hidden; } }
+@supports (timeline-scope: --nr-1) and (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 900px) {
+    :root:not([data-still]) {
+      .nr-say h3 { font-size: var(--text-4xl); } .nr-say p { font-size: var(--text-xl); } .nr-first p { font-size: var(--text-sm); }
+      .nr { --side: min(56vw, 760px, calc(100svh - var(--hd-h) - 128px)); }
+      .nr-steps { grid-template-columns: var(--side) minmax(0, 1fr); column-gap: clamp(28px, 5vw, 80px); }
+      .nr-pic { width: 100%; top: calc(var(--hd-h) + 20px); }
+      .nr-say, .nr-first { grid-column: 2; min-height: 84svh; align-content: center; justify-items: start; gap: 14px; padding: 0 32px 0 0; text-align: left; scroll-margin-top: 8svh; }
+      .nr-first { min-height: var(--side); }
+      .nr-list { display: grid; margin: 8px 0 0; padding: 0; list-style: none; justify-self: stretch; } .nr-list li { border-top: 1px solid var(--sys-line); } .nr-list a { display: flex; align-items: center; min-height: 48px; text-decoration: none; }
+    }
+  }
+}

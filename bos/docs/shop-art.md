@@ -246,6 +246,26 @@ The shopkeeper is four cut-out pictures in `shop.keeper`: `hello`, `think`, `her
 On the shelf behind stand up to six small things from the rooms of the shop (pictures alone, no wider than 34 cm, no higher than 46 cm), as big as they are for
 each other.
 
+## Up close: one thing, seen nearer and nearer
+
+On the page of a thing its photo can stay in place while one scrolls: it goes to one part of it after another, and there a picture of that part opens like a
+magnifying glass. Write the parts into `close` of the shop's settings, under the id of the row in the list of goods:
+
+```ts
+close: { 'low-sofa-cream': [
+  { pic: '…/arm-1400.webp', title: { en: 'Square arms', vi: 'Tay ghế vuông' }, line: { en: 'A seam along every edge.' }, at: [88, 44, 3.4] },
+  { pic: '…/room-1400.webp', title: { en: 'Against a dark wall' } },
+] }
+```
+
+- `at` is where the part is on the thing's own photo: so many hundredths from the left, from the top, and how many times nearer (3 to 5 for a part, 1.5 for a side
+  view). Left out, the whole thing is there: right for a last picture of it in a room.
+- Two to five parts (`MOST_CLOSE` in `shop/near.ts`). One picture alone shows nothing. Square pictures, 320, 800 and 1400 px, real photos of this very thing.
+- Thing with more colours: give each colour its own, or only one; the page says which colour it is of and changes with the one somebody picks.
+- No script runs: it is a stylesheet (`.nr-` in `shop.css`) tied to scrolling. In a browser without that, or for somebody who wants no movement, the same
+  pictures lie side by side with their words below.
+- Say one thing a person can see in the picture, in a few words. The example shop has fifty of them (`sample/shop/close.ts`).
+
 ## The whole window
 
 From 1280 px a room has a button **Whole screen** on its photo. It grows until the window is the room (`[data-whole]` on `.rm-lit`, `grow` in

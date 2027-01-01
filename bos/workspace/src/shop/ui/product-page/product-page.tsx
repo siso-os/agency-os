@@ -14,6 +14,7 @@ import { Back } from "./sections/back.tsx";
 import { Buy, Held } from "./sections/buy.tsx";
 import { Description, hasWriteUp } from "./sections/description.tsx";
 import { HeardSection } from "./sections/heard.tsx";
+import { Near } from "./sections/near.tsx";
 import { Gallery } from "./sections/gallery.tsx";
 import { Instead } from "./sections/instead.tsx";
 import { Chosen, Options } from "./sections/options.tsx";
@@ -66,6 +67,7 @@ export function ProductPage({ view }: { view: ProductView }) {
           {p.facts.length > 0 && <Specs view={view} />}
         </div>
       </div>
+      <Near view={view} chosen={chosen} />
       <HeardSection view={view} />
       <Related view={view} />
       <StickyBuy view={view} chosen={chosen} />
