@@ -19,7 +19,7 @@ const TRADE = ['till', 'money', 'buying', 'inbox', 'orders', 'customers', 'calls
 const doesHere = (me: Person, sells: boolean) => (me.access === 'owner' ? RUNS : me.roles?.length ? TRADE : [...(sells ? COUNTER : []), ...ANYBODY])
 /** Has somebody of their team, or they themselves, opened a drawer? */
 export const sellsHere = (drawers: Pick<Drawer, 'by'>[], people: Person[], me: Person) => { const team = new Set(people.filter((one) => one.id === me.id || (!!me.team && one.team === me.team)).map((one) => one.id)); return drawers.some((one) => team.has(one.by)) }
-const COMMON = ['orders', 'customers', 'goods', 'inbox', 'calendar', 'money', 'talk', 'files', 'stock', 'cash', 'debts', 'shop', 'paper', 'docs', 'tables', 'training', 'agents']
+const COMMON = ['orders', 'customers', 'goods', 'inbox', 'calendar', 'money', 'talk', 'files', 'stock', 'cash', 'debts', 'shop', 'paper', 'docs', 'tables', 'agents']
 export const PLACES = [...new Set(['home', 'day', ...RUNS, ...TRADE, ...COMMON, 'ways', 'daily'])]
 export interface Asked { has: (id: string) => boolean; toRead: number; report: boolean; sells?: boolean; front?: string[] }
 /** Lead with the work this person does and the places the business pinned. Never invent a stop to fill the count. */

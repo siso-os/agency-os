@@ -62,7 +62,6 @@ export default {
   hiring: ['Viết một lần bạn cần người thế nào. Xem ai nộp đơn và gặp vài người tốt nhất.', 'Chăm sóc người nộp đơn: trả lời, hẹn giờ, ghi lại nhận xét.'],
   quests: ['Giao việc nhỏ như một trò chơi, cho những việc không ai chịu làm.', 'Chọn một việc, làm xong và nhận điểm.'],
   talent: ['Xem ai rảnh, ai đã có lịch và mỗi người kiếm được bao nhiêu.', 'Tìm người rảnh trong ngày, và giữ giấy tờ của họ đầy đủ.'],
-  training: ['Xem ai đã học gì, và người mới học gì trong tuần đầu.', 'Học bài ngắn tiếp theo. Chỉ mất vài phút.'],
   ways: ['Viết một lần bạn muốn làm thế nào, thay vì lần nào cũng phải nói lại.', 'Không biết làm thế nào thì xem ở đây trước.'],
   wins: ['Cảm ơn đích danh một người. Không tốn gì mà ở lại trên tường.', 'Cảm ơn đồng nghiệp, và xem cả nhóm đã làm được gì.'],
   tables: ['Danh sách nào bạn từng để trong Excel đều đưa vào đây được, và ai cũng thấy cùng một bản.', 'Tra cứu và thêm dòng. Mọi thứ tự lưu.'],

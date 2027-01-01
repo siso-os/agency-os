@@ -12,7 +12,7 @@ import { Marked } from '../base/marked.tsx'
 import { Head } from '../base/parts.tsx'
 import { Who } from '../agents/face.tsx'
 import { fill } from '../profit/say.ts'
-import { useTourActions } from '../tour/ask.ts'
+import { openLearn } from '../learn/door.tsx'
 import { Add } from './add.tsx'
 import { useLearn } from './learn-say.ts'
 import { CourseRow } from './learn-row.tsx'
@@ -35,7 +35,6 @@ export default function Ways({ path: [what, id, at] }: { path: string[] }) {
   return <All />
 }
 function All() {
-  const tour = useTourActions()
   const box = useBox(), t = useT(), w = useAsk(), l = useLearn(), me = useMe(), may = useMayAdd(), docs = useAll('doc'), amends = useAll('amend'), people = new Map(useAll('person').map((one) => [one.id, one])), [adds, setAdds] = useState(false)
   const every = waysOf(docs), answers = every.filter((one) => isAnswer(one) && !isDraft(one)).sort((a, z) => a.order - z.order), courses = every.filter((one) => one.course && (!isDraft(one) || one.only!.includes(me.id))).sort((a, z) => a.order - z.order), out = every.filter((one) => !isDraft(one) && !isAnswer(one) && !one.course).sort((a, z) => a.order - z.order), drafts = every.filter((one) => isDraft(one) && !one.course && one.only!.includes(me.id)), mine = out.filter((one) => forThem(one, me)), read = mine.filter((one) => readingOf(one, me.id) === 'read').length
   const asked = amends.filter((one) => { const doc = one.state === 'open' && one.by !== me.id ? box.one('doc', one.doc) : undefined; return doc && mayWrite(box, me, doc) }), own = amends.filter((one) => one.by === me.id && one.state !== 'back').sort((a, z) => z.at - a.at).slice(0, 5)
@@ -52,7 +51,7 @@ function All() {
         {answers.length ? <section><h2>{w.all}</h2><ul className="wy-rows">{answers.map((one) => <Row key={one.id} href={['docs', one.id]} mark={<Mark doc={one} />} top={one.title || t.untitled} under={one.asked?.[0]} />)}</ul></section> : null}
         {own.length ? <section><h2>{t.mine}</h2><ul className="wy-rows">{own.map((one) => <Row key={one.id} href={one.state === 'draft' ? ['ways', 'change', one.doc] : ['ways', 'see', one.id]} mark={<Who person={me} size={40} />} top={one.title || t.untitled} under={one.state === 'no' ? one.said?.why : one.note} end={<Stand is={one.state} />} />)}</ul></section> : null}
       </div> : <div className="ws-nothing" data-under=""><Marked id="ways" icon={null} size={76} /><h2>{t.none}</h2><p>{may ? t.noneLine : `${t.noneLine} ${t.noneOther}`}</p>{may ? <div><Button size="sm" onClick={() => setAdds(true)}>{t.add}</Button></div> : null}</div>}
-      {tour.map(action => <p key={action.label} className="wy-round" data-alone={!every.length || undefined}><button type="button" className="ws-quiet" onClick={action.run}><Compass aria-hidden="true" />{action.label}</button></p>)}
+      <p className="wy-round" data-alone={!every.length || undefined}><button type="button" className="ws-quiet" onClick={() => openLearn('page')}><Compass aria-hidden="true" />{t.round}</button></p>
       <Drawer open={adds} onClose={() => setAdds(false)} title={t.add} closeLabel={t.close}>{adds ? <Add onDone={() => setAdds(false)} /> : null}</Drawer>
     </div>
   )

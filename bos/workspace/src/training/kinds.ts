@@ -9,8 +9,7 @@ export type TrainAttempt = Attempt & Kept
 
 export const training = defineModuleKinds({
   id: 'training',
-  // Open to whoever works here, also in a role that was made before this page was: what each of them sees in it, the server says.
-  page: { always: true, group: 'team', sideGroup: 'team', after: 'quests' },
+  // Data kinds stay registered so existing training records remain readable after the separate screen folded into Learn.
   kinds: {
     traintrack: kind<TrainTrack>(null, { href: () => to('training'), name: (one) => one.title }),
     trainlesson: kind<TrainLesson>(null, { href: () => to('training'), name: (one) => one.title }),

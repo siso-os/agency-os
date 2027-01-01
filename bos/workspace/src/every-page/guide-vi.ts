@@ -62,7 +62,6 @@ export default {
   hiring: ['“Vị trí mới” (dấu + ở trên cùng) ghi công việc là gì và đăng lên trang web của bạn.', 'Mọi người ứng tuyển đều ở đây. Bấm vào một vị trí để xem họ.', 'Mở một người để đọc hồ sơ, viết cho họ và đưa họ sang bước tiếp theo.'],
   quests: ['Mỗi thẻ là một việc nhỏ đáng làm. Làm xong thì được điểm.', '“Chờ xem” là việc đồng nghiệp đã làm và chờ bạn đồng ý.', '“Quà” là những gì đổi được bằng điểm.'],
   talent: ['Số người rảnh hôm nay ở trên cùng. Bấm vào ngày bên cạnh để xem ngày khác.', '“Giữ hôm nay” giữ một người cho bạn.', '“Bảng kê” cho thấy mỗi người đã được bao nhiêu tiền. “Gửi khách” tạo một trang để gửi đi.'],
-  training: ['Một lộ trình gồm nhiều bài học ngắn. Bấm vào một bài để đọc và làm từng bước.', '“Lộ trình mới” tạo lộ trình của riêng bạn. “Bài học mới” thêm bài vào đó.', '“Tiến độ của nhóm” cho thấy ai đã học xong gì.'],
   ways: ['Hướng dẫn ngắn về cách làm việc ở đây. Bấm vào một bài để đọc.', '“Đề xuất cần xem” là điều đồng nghiệp muốn sửa trong một hướng dẫn.', '“Thêm hướng dẫn” (dấu + ở trên cùng) viết một bài mới.'],
   wins: ['“Nói cảm ơn” gửi một tấm thẻ cho đồng nghiệp và treo lên tường.', '“Vui cùng” để chung vui với điều người khác viết.', '“Con đường” cho thấy cả nhóm đang tiến đến đâu.'],
   tables: ['Mỗi bảng là một danh sách bạn lưu. Bấm vào một bảng để mở.', '“Bảng mới” (dấu + ở trên cùng) tạo một bảng. “Nhập từ tệp” lấy bảng từ Excel.', 'Các dòng đó cũng xem được dạng bảng kéo, lịch hoặc dòng thời gian.'],

@@ -10,7 +10,7 @@ import { isOwner, works } from '../base/line.ts'
 import { usePhone } from '../base/turn.ts'
 import { count, to, usePath, when } from '../base/words.ts'
 import { useAround } from '../chat/use-around.ts'
-import { showHow } from '../every-page/api.ts'
+import { openLearn } from '../learn/door.tsx'
 import { EveryModule, type Module } from '../modules.tsx'
 import { useTableWords } from '../tables/table-words.ts'
 import { MissingQuestions, Told } from '../ways/index.ts'
@@ -85,7 +85,7 @@ export function Conversation({ modules, asked, onClose }: { modules: Module[]; /
     <div className="ask-scroll" ref={scroller} tabIndex={-1}>
       <div className="ask-turns" ref={content} role="log" aria-busy={talk.busy}>
         {talk.turns.length ? talk.turns.map((one) => <Said key={one.id} turn={one} talk={talk} fresh={one.at >= born.current} modules={modules} onAgain={() => void talk.again(one, { ...where.current, about: one.about, scope: one.scope })} onPass={() => talk.pass(one)} />)
-          : <div className="ask-hello">{sign(true)}<h3>{t.hello}</h3>{offers.length ? <ul>{offers.map((one) => <li key={one.id}><button type="button" onClick={() => ask(one.words)}>{picture(one.place)}<span>{one.words}{one.line ? <small>{one.line}</small> : null}</span><ChevronRight aria-hidden="true" /></button></li>)}</ul> : null}{here ? <ul className="ask-how"><li><button type="button" onClick={() => { onClose(); showHow(here.id) }}><i className="ask-of" aria-hidden="true"><MousePointer2 /></i><span>{t.how.replace('{page}', here.label)}<small>{t.howLine}</small></span><ChevronRight aria-hidden="true" /></button></li></ul> : null}{talk.before ? <><h4>{t.earlier}</h4><ul><li><button type="button" onClick={() => talk.resume()}><span>{talk.before.at(-1)!.asked}<small>{when(talk.before.at(-1)!.at)}{talk.before.length > 1 ? ` · ${t.asked.replace('{n}', String(talk.before.length))}` : ''}</small></span><ChevronRight aria-hidden="true" /></button></li></ul></> : null}{isOwner(me) && modules.some((one) => one.id === 'docs') ? <MissingQuestions /> : null}</div>}
+          : <div className="ask-hello">{sign(true)}<h3>{t.hello}</h3>{offers.length ? <ul>{offers.map((one) => <li key={one.id}><button type="button" onClick={() => ask(one.words)}>{picture(one.place)}<span>{one.words}{one.line ? <small>{one.line}</small> : null}</span><ChevronRight aria-hidden="true" /></button></li>)}</ul> : null}{here ? <ul className="ask-how"><li><button type="button" onClick={() => { onClose(); openLearn('page') }}><i className="ask-of" aria-hidden="true"><MousePointer2 /></i><span>{t.how.replace('{page}', here.label)}<small>{t.howLine}</small></span><ChevronRight aria-hidden="true" /></button></li></ul> : null}{talk.before ? <><h4>{t.earlier}</h4><ul><li><button type="button" onClick={() => talk.resume()}><span>{talk.before.at(-1)!.asked}<small>{when(talk.before.at(-1)!.at)}{talk.before.length > 1 ? ` · ${t.asked.replace('{n}', String(talk.before.length))}` : ''}</small></span><ChevronRight aria-hidden="true" /></button></li></ul></> : null}{isOwner(me) && modules.some((one) => one.id === 'docs') ? <MissingQuestions /> : null}</div>}
       </div>
     </div>
     <div className="ask-foot">

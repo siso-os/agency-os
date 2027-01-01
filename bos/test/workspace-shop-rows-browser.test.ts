@@ -995,20 +995,22 @@ describe.skipIf(!chromePath())('Vietnamese retail shop capability matrix in real
           ])
         })
 
-        // 6. Staff Training Library navigation (390px More menu & 1440px sidebar)
+        // 6. Folded Staff Training route redirects into the unified Learn drawer (390px & 1440px)
         await recordCheck('staff-training-library-nav', ownerPage, async () => {
           await go(ownerPage, vnStack.url, 'day')
           if (viewport.width === 390) {
             await ownerPage.locator('nav.kit-tabbar').getByRole('button', { name: /^Thêm\b/ }).click()
           }
           await ownerPage.getByRole('button', { name: /^Mọi người:/ }).click()
-          const link = ownerPage.locator('a[data-page="training"]')
-          expect(await link.innerText()).toContain('Đào tạo nhân viên')
-          await link.click()
-          await ownerPage.getByRole('heading', { name: 'Đào tạo nhân viên', exact: true }).waitFor()
-          expect(new URL(ownerPage.url()).hash).toBe('#/training')
-          await btn(ownerPage, 'Lộ trình mới').click()
-          await ownerPage.locator('.ws-training form').waitFor()
+          expect(await ownerPage.locator('a[data-page="training"]').count()).toBe(0)
+          if (viewport.width === 390) await ownerPage.keyboard.press('Escape')
+          await go(ownerPage, vnStack.url, 'training')
+          await ownerPage.locator('.ln-drawer').waitFor()
+          await ownerPage.getByRole('heading', { name: '6 bài dùng trợ lý', exact: true }).waitFor()
+          expect(new URL(ownerPage.url()).hash).toBe('#/home')
+          expect(await ownerPage.locator('.ln-lessons > li').count()).toBe(6)
+          await ownerPage.getByRole('button', { name: 'Đóng', exact: true }).click()
+          await ownerPage.locator('.ln-drawer').waitFor({ state: 'detached' })
         })
 
         // 7. Bounded /then day-history API & interactive Chrome scrubber

@@ -11,7 +11,7 @@ export const TOLD = {
     calendar: 'See what today holds.', talk: 'Send a message to your team.', ways: 'Read the guides assigned to you.', daily: 'Send your end-of-day report.',
     goods: 'Look up a product and its price.', stock: 'Check how many are left in stock.', cash: 'See what came in and what went out.',
     debts: 'Check which payments are overdue.', shop: 'See what customers can buy online.', paper: 'Catch up on what changed overnight.',
-    docs: 'Find a team document.', tables: 'Look up a record in a table.', training: 'Continue your next lesson.', agents: 'See what your assistants are working on.',
+    docs: 'Find a team document.', tables: 'Look up a record in a table.', agents: 'See what your assistants are working on.',
   },
   vi: {
     home: 'Xem việc cần xử lý hôm nay.', day: 'Đánh dấu từng việc đã làm xong.',
@@ -22,7 +22,7 @@ export const TOLD = {
     calendar: 'Xem lịch hôm nay.', talk: 'Nhắn tin cho đồng nghiệp.', ways: 'Đọc hướng dẫn được giao.', daily: 'Gửi báo cáo cuối ngày.',
     goods: 'Tra tên và giá sản phẩm.', stock: 'Kiểm tra số lượng còn trong kho.', cash: 'Xem các khoản thu chi.',
     debts: 'Xem các khoản đã quá hạn.', shop: 'Xem các mặt hàng đang bán trên mạng.', paper: 'Đọc tin mới từ hôm qua.',
-    docs: 'Tìm tài liệu của nhóm.', tables: 'Tra cứu dữ liệu trong bảng.', training: 'Học tiếp bài đang dở.', agents: 'Xem trợ lý đang làm gì.',
+    docs: 'Tìm tài liệu của nhóm.', tables: 'Tra cứu dữ liệu trong bảng.', agents: 'Xem trợ lý đang làm gì.',
   },
 }
 export const useTold = words(TOLD.en, TOLD.vi)

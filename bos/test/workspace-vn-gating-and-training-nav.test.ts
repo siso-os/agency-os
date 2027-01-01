@@ -173,21 +173,21 @@ describe.skipIf(!chromePath())('Regional tools and staff training in Chrome', ()
   })
 
   it.each([['en', 390], ['vi', 390], ['en', 1440], ['vi', 1440]] as const)(
-    'opens staff training from the %s menu at %i px', async (lang, width) => {
+    'redirects #/training into the unified learn drawer in %s at %i px', async (lang, width) => {
       await visit('GBP', lang, width, false, async page => {
-        const vi = lang === 'vi', name = vi ? 'Đào tạo nhân viên' : 'Staff training'
+        const vi = lang === 'vi', ownerTab = vi ? '6 bài dùng trợ lý' : 'Running agents'
         await page.goto(origin + '/#/day')
         if (width === 390) await page.getByRole('button', { name: vi ? 'Thêm' : 'More', exact: true }).click()
         await page.getByRole('button', { name: vi ? /^Mọi người:/ : /^People:/ }).click()
-        const link = page.locator('a[data-page="training"]')
-        expect(await link.innerText()).toContain(name)
-        await link.click()
-        await page.getByRole('heading', { name, exact: true }).waitFor()
-        expect(new URL(page.url()).hash).toBe('#/training')
-        await page.getByRole('button', { name: vi ? 'Lộ trình mới' : 'New track' }).click()
-        await page.locator('.ws-training form').waitFor()
+        expect(await page.locator('a[data-page="training"]').count()).toBe(0)
+        if (width === 390) await page.keyboard.press('Escape')
+        await page.goto(origin + '/#/training')
+        await page.locator('.ln-drawer').waitFor()
+        await page.getByRole('heading', { name: ownerTab, exact: true }).waitFor()
+        expect(new URL(page.url()).hash).toBe('#/home')
+        expect(await page.locator('.ln-lessons > li').count()).toBe(6)
         await page.evaluate(() => document.fonts.ready.then(() => true))
-        expect(await page.evaluate(() => [document.documentElement, ...document.querySelectorAll('.ws-main, .ws-training, .training-layout')]
+        expect(await page.evaluate(() => [document.documentElement, ...document.querySelectorAll('.ws-main, .ln-drawer')]
           .filter(el => el.scrollWidth > el.clientWidth + 1).map(el => el.className))).toEqual([])
       })
     })

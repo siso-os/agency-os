@@ -62,7 +62,6 @@ export default {
   hiring: ['Write what you need once. Look at who applied and meet the best few.', 'Look after those who applied: answer, set a time, write down what you thought.'],
   quests: ['Give a small task as a game, for what never gets done otherwise.', 'Pick one, do it, and collect the points.'],
   talent: ['See who is free, who is booked and what each of them earns.', 'Find somebody free for the day, and keep their papers in order.'],
-  training: ['See who has done what, and what a new person learns in the first week.', 'Do the next short lesson. It takes a few minutes.'],
   ways: ['Write down how you want things done, once, instead of saying it each time.', 'Look here first when you do not know how something is done.'],
   wins: ['Thank somebody by name. It costs nothing and it stays on the wall.', 'Thank a colleague, and see what the team has managed.'],
   tables: ['Any list you kept in a spreadsheet can live here, and everybody sees the same one.', 'Look things up and add rows. It keeps by itself.'],

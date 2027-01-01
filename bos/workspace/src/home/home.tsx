@@ -46,6 +46,7 @@ import { sellsHere, useToday } from '../today/is.ts'
 import { timesIn } from '../calendar/times.ts'
 import { daysOn } from '../time/hours.ts'
 import { DocCard } from '../docs/card.tsx'
+import { FirstWeek } from '../learn/door.tsx'
 import { live, makeDoc } from '../docs/pages.ts'
 import { YourPeople } from '../people/mine.tsx'
 import { ShopBest, ShopMoney } from './shop.tsx'
@@ -94,7 +95,7 @@ function Mine() {
   const scope = useMemo(() => ({ businessId: house.name || house.id, userId: me.id }), [house.name, house.id, me.id])
   const boardContext: HomeBoardContext = useMemo(() => ({ isShop: sells, hasCapability: has }), [sells, has])
   const { layout } = useHomeBoard(scope, boardContext, horizon)
-  if (fresh) return <div className="ws-home ws-rise">{horizon ? <Opening /> : null}<BeginHere /><PersonalHome needs={null} /></div>
+  if (fresh) return <div className="ws-home ws-rise">{horizon ? <Opening /> : null}<FirstWeek /><BeginHere /><PersonalHome needs={null} /></div>
   const cards = <>
       {sells || house.front?.length ? <Suspense fallback={<div className="ws-cards ws-lately ws-sc-wait" aria-hidden="true"><i /><i /><i /><i /></div>}><HomeCards /></Suspense> : <div className="ws-cards ws-lately">{lately.map((one) => <DocCard key={one.id} doc={one} />)}{first.map((one) => <TableCard key={one.id} table={one} rows={rows.filter((row) => row.table === one.id && !row.bin)} />)}{has('docs') && lately.length + first.length < 4 ? <button type="button" onClick={() => go('docs', makeDoc(box).id)}><Plus aria-hidden="true" />{t.page}</button> : null}</div>}
       {has('briefingnews') ? <Suspense fallback={null}><NewsHere /></Suspense> : null}
@@ -171,6 +172,7 @@ function Mine() {
     .filter(one => one.drawn)
   const day = (
     <div className="ws-home-in" data-home-board="">
+      <FirstWeek />
       {together(visible, bare).map(group => {
         const first = group[0]!
         return group.length > 1

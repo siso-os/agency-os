@@ -533,7 +533,7 @@ export function takenOut(here: Here, of: Kind, was: Kinds[Kind] | null, now: Kin
   return [...left.values()]
 }
 /** What anybody may change on their own page. */
-const YOURS = ['dayPlan', 'desk', 'personal', 'name', 'called', 'paper', 'role', 'about', 'photo', 'cover', 'zone', 'phone', 'email', 'presence', 'icon', 'away', 'sort', 'wins', 'plain', 'toured']
+const YOURS = ['dayPlan', 'desk', 'personal', 'name', 'called', 'paper', 'role', 'about', 'photo', 'cover', 'zone', 'phone', 'email', 'presence', 'icon', 'away', 'sort', 'wins', 'plain', 'toured', 'learn']
 /** What whoever is above them may change on it. `refused` (people/line.ts) says the rest: no circles, and never past themselves. */
 const ABOVE = ['boss', 'left', 'off', 'away', 'presence', 'gifts', 'gaps']
 /** Whoever covered for somebody leaves: they are away still, with nobody in their place. */

@@ -176,7 +176,6 @@ export const GATHERED_LINES: Record<GatheredPageModule, PageLine> = {
   stores: stores.line,
   accounts: accounts.line,
   claims: claims.line,
-  training: training.line,
   revshare: revshare.line,
   postViews: postViews.line,
   targets: targets.line,

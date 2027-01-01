@@ -2,8 +2,8 @@
   "id": "every-page",
   "name": "Every page",
   "what": "One page after another with a Next button, and how each is used in three steps.",
-  "door": ["api.ts", "ask.ts", "bar.tsx", "how-here.tsx", "how.ts"],
-  "needs": ["base", "parts/desk", "parts/ui", "tour"],
+  "door": ["api.ts"],
+  "needs": ["base", "parts/frame", "parts/ui", "roles", "tour"],
   "versions": [
 
   ]

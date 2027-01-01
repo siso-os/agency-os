@@ -66,7 +66,7 @@ describe('the places at the side', () => {
   const all = ['money', 'tables', 'day', 'till', 'home', 'docs', 'orders', 'yes', 'numbers', 'inbox', 'talk', 'cash', 'stock'].map((id) => place(id)), read = (rows: ReturnType<typeof sideRows>) => rows.map(({ one, under }) => [one.id, ...under.map((each) => each.id)].join(' > '))
   it('stand in one order, whichever module says its place first', () => { expect(PARTS.map((ids) => ids.join(' '))).toEqual([
     'orders deliver after bespoke till customers reach partners care cover stores shop calls outside help', 'goods stock buying supply making words', 'money debts retainer repeats claims revshare cash bank profit', 'marketing news posts shows studio post-views targets adverts found',
-    'people accounts hiring talent coach rota time pay daily checks flow wins quests training deck', 'calendar', 'numbers', 'docs files client-drive tables boards screens', 'agents rules room-automations paper story',
+    'people accounts hiring talent coach rota time pay daily checks flow wins quests deck', 'calendar', 'numbers', 'docs files client-drive tables boards screens', 'agents rules room-automations paper story',
   ]) })
   it('stand in the order of the day, each part of the business under its first place', () => { expect(read(sideRows(all, new Set()))).toEqual(['home', 'yes', 'day', 'inbox', 'talk', 'orders > till', 'stock', 'money > cash', 'numbers', 'docs > tables']); expect(thumbRows(all).map((one) => one.id)).toEqual(['home', 'yes', 'orders']) })
   it('stand along the top with what a shop opens all day first, every other under its part, and what was put aside last', () => {

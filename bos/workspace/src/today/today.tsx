@@ -21,6 +21,7 @@ import type { Row, Table } from '../base/model.ts'
 import { clock, count, dayStart, go, to, when } from '../base/words.ts'
 import { timesIn } from '../calendar/times.ts'
 import { live } from '../docs/pages.ts'
+import { FirstWeek } from '../learn/door.tsx'
 import { CustomizeMark } from '../dress/index.ts'
 import { useThings } from '../goods/use.ts'
 import { Picture } from '../base/picture.tsx'
@@ -121,6 +122,7 @@ export default function Today({ first }: { /** The one thing to do now, over eve
       <Head title={t.title} line={longDay(now)} act={<CustomizeMark />} />
       <OwnerMorningCard />
       {first}
+      <FirstWeek />
       {sells && orders.length ? <Sold takings={takings} currency={currency} span={span} onSpan={setPicked} now={now} quiet={quiet} /> : null}
       <div className="ws-today-figures" data-own={own.length ? '' : undefined}>
         {own.length ? own.map((one) => <Own key={one.id} table={one} rows={rows.filter((row) => row.table === one.id && !row.bin)} />) : <>

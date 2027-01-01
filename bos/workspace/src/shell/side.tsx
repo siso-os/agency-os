@@ -1,23 +1,22 @@
 // origin: a partner's screen, set again from our own side nav. The frame of a business that sells: the places stand in a bar at the side, the
 // page's name and buttons in a bar on top, and on a phone the first places are at the thumb. It takes what the other frame takes.
-import { Fragment, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { ChevronLeft, ChevronRight, ChevronsUpDown, CircleHelp, MessageSquareWarning, Search } from 'lucide-react'
 import { AccountMenu, Edge, Face, SIDE_BASE, initials, useFramePrefs, useMedia, useTypingBelow, type AccountMenuProps, type NotchFrameProps, type NotchPlace } from '@siso-blocks/bos'
-import { PageBarProvider, Sheet } from '@siso-blocks/bos/desk'
-import { AskSign, BottomTabBar, Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuBadge, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarTrigger, useLocale, useSidebar, type BottomTab } from '@siso-blocks/bos/ui'
+import { PageBarProvider } from '@siso-blocks/bos/desk'
+import { AskSign, BottomTabBar, Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuBadge, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarTrigger, useSidebar, type BottomTab } from '@siso-blocks/bos/ui'
 import { TurnIcon } from '../base/art.tsx'
 import { BarContext } from '../base/bar.ts'
 import { keyed, to, words } from '../base/words.ts'
 import { phoneTabsFor } from './job-menu.ts'
 import { sideGroups } from './rows.ts'
 import { putAway } from './your-menu.ts'
-import { useTourActions } from '../tour/ask.ts'
-import { showHow, useGuide } from '../every-page/api.ts'
+import { closeLearn, LearnDrawer, openLearn, useLearnHost, useLearnNotesHost, useLearnState } from '../learn/door.tsx'
 import './side.css'
 
 const useT = words(
-  { find: 'Search…', more: 'show what is under it', less: 'hide what is under it', all: 'More', nav: 'Places', fold: 'Show or hide the side bar', you: 'You', help: 'How to use', helpSteps: 'Quick steps', show: 'Show me on the page', wrong: 'Feedback', ask: 'Ask', settings: 'Settings', phone: 'On your phone', pin: 'Pin', unpin: 'Unpin', pinned: 'Pinned', width: 'Side bar width', waits: 'waiting' },
-  { find: 'Tìm…', more: 'hiện các mục bên trong', less: 'ẩn các mục bên trong', all: 'Thêm', nav: 'Các mục', fold: 'Ẩn hoặc hiện thanh bên', you: 'Bạn', help: 'Cách dùng', helpSteps: '3 bước nhanh', show: 'Chỉ cho tôi trên trang', wrong: 'Góp ý', ask: 'Hỏi', settings: 'Cài đặt', phone: 'Trên điện thoại', pin: 'Ghim', unpin: 'Bỏ ghim', pinned: 'Đã ghim', width: 'Độ rộng thanh bên', waits: 'đang chờ' },
+  { find: 'Search…', more: 'show what is under it', less: 'hide what is under it', all: 'More', nav: 'Places', fold: 'Show or hide the side bar', you: 'You', help: 'How to do this', wrong: 'Feedback', ask: 'Ask', settings: 'Settings', phone: 'On your phone', pin: 'Pin', unpin: 'Unpin', pinned: 'Pinned', width: 'Side bar width', waits: 'waiting' },
+  { find: 'Tìm…', more: 'hiện các mục bên trong', less: 'ẩn các mục bên trong', all: 'Thêm', nav: 'Các mục', fold: 'Ẩn hoặc hiện thanh bên', you: 'Bạn', help: 'Cách làm việc này', wrong: 'Góp ý', ask: 'Hỏi', settings: 'Cài đặt', phone: 'Trên điện thoại', pin: 'Ghim', unpin: 'Bỏ ghim', pinned: 'Đã ghim', width: 'Độ rộng thanh bên', waits: 'đang chờ' },
 )
 /** As wide as the names in it need. */
 const WIDE = 232
@@ -112,12 +111,17 @@ function Places({ brand, deep, places, current, account, onFind, folds, onFold, 
 }
 
 function Page({ places, current, phone, foot, end, ask, onWrong, onFind, alone, children }: SideFrameProps) {
-  const t = useT(), locale = useLocale(), { isMobile, openMobile, setOpenMobile } = useSidebar(), typing = useTypingBelow(), here = places.find((one) => one.id === current)
-  const [name, setName] = useState<HTMLElement | null>(null), [does, setDoes] = useState<HTMLElement | null>(null), [notes, setNotes] = useState<HTMLElement | null>(null), [guideOpen, setGuideOpen] = useState(false)
-  useEffect(() => { setGuideOpen(false) }, [current])
-  const tour = useTourActions()
-  const guide = useGuide(current ?? '', locale === 'vi' ? 'vi' : 'en', guideOpen)
-  const goesBack = isMobile && !!phone?.back, bar = useMemo(() => ({ name, does, low: isMobile, back: goesBack }), [name, does, isMobile, goesBack]), desk = useMemo(() => ({ title: name, actions: does, notes: guideOpen ? notes : null }), [name, does, guideOpen, notes])
+  const t = useT(), { isMobile, openMobile, setOpenMobile } = useSidebar(), typing = useTypingBelow(), here = places.find((one) => one.id === current)
+  const learn = useLearnState(), hosted = useLearnHost(), notes = useLearnNotesHost()
+  const prev = useRef(current)
+  useEffect(() => {
+    if (prev.current !== current) {
+      if (prev.current !== 'training') closeLearn()
+      prev.current = current
+    }
+  }, [current])
+  const [name, setName] = useState<HTMLElement | null>(null), [does, setDoes] = useState<HTMLElement | null>(null)
+  const goesBack = isMobile && !!phone?.back, bar = useMemo(() => ({ name, does, low: isMobile, back: goesBack }), [name, does, isMobile, goesBack]), desk = useMemo(() => ({ title: name, actions: does, notes }), [name, does, notes])
   const row = phone?.first ? phone.first.slice(0, 3).flatMap((id) => places.filter((one) => one.id === id)) : phoneTabsFor(places).tabs, moreBadge = places.reduce((n, one) => n + (one.aside || row.includes(one) ? 0 : one.badge ?? 0), 0)
   const tab = (one: NotchPlace): BottomTab => ({ id: one.id, label: one.label, short: one.short, icon: one.icon, badge: one.badge, badgeLabel: t.waits, active: one.id === current, render: <a href={one.href} onClick={() => { if (one.id === current) phone?.onAgain?.() }} /> })
   return (
@@ -128,31 +132,17 @@ function Page({ places, current, phone, foot, end, ask, onWrong, onFind, alone, 
         <div className="ws-side-does" ref={setDoes} />
         <div className="ws-side-end">
           {isMobile ? <>
-            <button type="button" className="ws-side-do" aria-label={t.help} aria-expanded={guideOpen} onClick={() => setGuideOpen((open) => !open)}><CircleHelp aria-hidden="true" /></button>
+            <button type="button" className="ws-side-do" aria-label={t.help} aria-expanded={learn.open} onClick={() => openLearn('page')}><CircleHelp aria-hidden="true" /></button>
             <button type="button" className="ws-side-do" aria-label={t.find} onClick={onFind}><Search aria-hidden="true" /></button>
           </> : <>
-            <button type="button" className="ws-side-do" title={t.help} aria-expanded={guideOpen} onClick={() => setGuideOpen((open) => !open)}><CircleHelp aria-hidden="true" /><span>{t.help}</span></button>
+            <button type="button" className="ws-side-do" title={t.help} aria-expanded={learn.open} onClick={() => openLearn('page')}><CircleHelp aria-hidden="true" /><span>{t.help}</span></button>
             <button type="button" className="ws-side-do" title={t.wrong} onClick={onWrong}><MessageSquareWarning aria-hidden="true" /><span>{t.wrong}</span></button>
             <button type="button" className="ws-ask" title={t.ask} aria-expanded={ask.open} onClick={ask.onToggle}><AskSign full reply={ask.reply} /><span>{t.ask}</span></button></>}
           {end}
         </div>
       </header>}
       <div role={alone ? undefined : 'main'} className="ws-side-page bos-notch-page"><BarContext value={bar}><PageBarProvider value={desk}>{children}</PageBarProvider></BarContext></div>
-      {alone ? null : <Sheet open={guideOpen} onClose={() => setGuideOpen(false)} title={here ? `${t.help} · ${here.label}` : t.help} description={guide?.line || undefined} size="narrow">
-        <div className="ws-side-guide">
-          {guide ? <ol className="ws-side-guide-steps" aria-label={t.helpSteps}>
-            {guide.steps.map((step, i) => <li key={i}><span className="ws-side-guide-n" aria-hidden="true">{i + 1}</span><span>{step}</span></li>)}
-          </ol> : null}
-          {[...(current ? [{ label: t.show, run: () => showHow(current) }] : []), ...tour].map(action => <button type="button" className="ws-quiet" key={action.label} onClick={event => {
-            // Let the Help sheet release focus before the tour takes it.
-            const sheet = event.currentTarget.closest('dialog')
-            if (sheet?.open) sheet.addEventListener('close', action.run, { once: true })
-            else action.run()
-            setGuideOpen(false)
-          }}>{action.label}</button>)}
-          <div className="ws-side-guide-notes" ref={setNotes} />
-        </div>
-      </Sheet>}
+      {hosted ? null : <LearnDrawer pageId={current ?? 'home'} pageLabel={here?.label} />}
       {foot ? <div className="ws-side-foot">{foot}</div> : null}
       {isMobile && !phone?.whole && !typing ? <BottomTabBar placement="inline" aria-label={t.nav} tabs={[...row.map(tab),
         { id: '_ask', detached: true, label: t.ask, icon: <AskSign reply={ask.reply} />, active: ask.open, render: <button type="button" aria-pressed={ask.open} onClick={ask.onToggle} /> },

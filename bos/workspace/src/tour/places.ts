@@ -29,7 +29,6 @@ export const places = {
   paper: ['rising-sun', 'article, .ws-paper li'],
   docs: ['star-folder', 'a[href^="#/docs/"]'],
   tables: ['window-stack', 'a[href^="#/tables/"]'],
-  training: ['stacked-books', 'a[href^="#/training/"]'],
   agents: ['control-desk', 'a[href^="#/agents/"]'],
 } satisfies Record<keyof typeof TOLD.en, [ClaySpotName, string]>
 

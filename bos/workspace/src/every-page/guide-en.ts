@@ -62,7 +62,6 @@ export default {
   hiring: ['“New job” (the + at the top) says what the work is and puts it on your own web page.', 'Everybody who applies stands here. Press a job to see them.', 'Open a person to read what they sent, to write to them, and to take them a step further.'],
   quests: ['Each card is a small thing worth doing. When it is done, it brings points.', '“To look at” is what your colleagues did and what waits for your yes.', '“Rewards” is what the points can be swapped for.'],
   talent: ['Who is free today is counted at the top. Press the day beside it to look at another one.', '“Hold today” keeps somebody free for you.', '“Statements” shows what each of them earned. “For clients” makes a page you can send.'],
-  training: ['A track is a row of short lessons. Press a lesson to read it and go through its steps.', '“New track” begins one of your own. “New lesson” adds to it.', '“Team progress” shows who has finished what.'],
   ways: ['Short guides on how things are done here. Press one to read it.', '“Changes to look at” is what a colleague wants to change in a guide.', '“Add a guide” (the + at the top) writes a new one.'],
   wins: ['“Say thanks” sends a card to a colleague and puts it on the wall.', '“Glad with them” joins in with what somebody else wrote.', '“The road” shows what the team is on its way to.'],
   tables: ['Each table is a list you keep. Press one to open it.', '“New table” (the + at the top) begins one. “Bring in a sheet” takes one from Excel.', 'The same rows can also stand as a board, a calendar or a timeline.'],

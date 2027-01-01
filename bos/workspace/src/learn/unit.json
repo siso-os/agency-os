@@ -1,0 +1,10 @@
+{
+  "id": "learn",
+  "name": "Learn",
+  "what": "In-page help drawer, owner agent lessons, and per-position first week",
+  "door": ["door.tsx"],
+  "needs": ["base", "every-page", "own", "parts/desk", "roles"],
+  "versions": [
+
+  ]
+}

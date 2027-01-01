@@ -16,6 +16,7 @@ import { directRoom } from '../talk/rooms.ts'
 import { Connect } from './connect.tsx'
 import { Mind } from './mind.tsx'
 import { isOwner, may } from '../base/line.ts'
+import { recordLearnAct } from '../learn/door.tsx'
 import { PlaceOf } from '../people/page/place.tsx'
 import { BossFace } from '../people/who.tsx'
 import { zoneOf } from '../calendar/clock.ts'
@@ -51,7 +52,7 @@ export function AgentPage({ agent }: { agent: Person }) {
         face={<span className="ws-agent-hero-mark"><AgentFace person={agent} size={152} state={moodOf(box, agent, jobs, house.still)} full />{owner ? <PickIcon icon={agent.icon} or="Bot" size={16} label={t.icon} className="ws-agent-edit-icon" onPick={(icon) => set({ icon })} /> : null}</span>}
         name={<EditName value={agent.name} label={t.name} placeholder={t.name} readOnly={!owner} onChange={(name) => { if (name.trim()) set({ name: name.trim() }) }} />}
         role={<EditName value={agent.role} label={t.role} placeholder={t.role} readOnly={!owner} onChange={(role) => set({ role })} />}
-        ways={<><Button onClick={() => go('talk', directRoom(box, agent.id).id)}><MessageCircle aria-hidden="true" />{t.write}</Button><span className="ws-rule-on ws-agent-on" data-on={!agent.off || undefined}><Switch checked={!agent.off} disabled={!above} label={agent.off ? t.off : t.on} onCheckedChange={(on: boolean) => set({ off: on ? undefined : true })} /></span></>}
+        ways={<><Button onClick={() => go('talk', directRoom(box, agent.id).id)}><MessageCircle aria-hidden="true" />{t.write}</Button><span className="ws-rule-on ws-agent-on" data-on={!agent.off || undefined}><Switch checked={!agent.off} disabled={!above} label={agent.off ? t.off : t.on} onCheckedChange={(on: boolean) => { set({ off: on ? undefined : true }); if (!on) recordLearnAct(box, 'agent_off') }} /></span></>}
         facts={facts}
         side={<>
           <PersonPart id="month" title={t.month}><Money agent={agent.id} now={now} {...(owner ? { onSet: (budget: number | undefined) => set({ budget }) } : {})} /></PersonPart>

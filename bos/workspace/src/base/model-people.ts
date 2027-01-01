@@ -62,6 +62,8 @@ export interface Person { personal?: import('../yours/choices.ts').Choices; id: 
   plain?: boolean
   /** When they were shown round, on their first day (`tour/tour.ts`). */
   toured?: number
+  /** Self-only timestamps of real first-week visits and owner lesson actions (`learn/`). */
+  learn?: Record<string, number>
   /** The department they belong to (`departments/`). A lens, never a wall. */
   dept?: string
   /** An agent: what it may do on its own, only after a yes, or not at all. Left out: as usual (`hands/may.ts`). `off`: it does nothing for now. */

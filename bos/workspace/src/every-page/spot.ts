@@ -7,7 +7,7 @@ export const SPOTS: Readonly<Record<string, readonly [string?, string?, string?]
   home: ['.ws-first'], briefingnews: ['.ws-nw-pills'], inbox: ['.ws-inbox-list li'], calls: ['.ws-dial'], talk: ['.ws-rooms li, .ws-all-list li', undefined, '.ws-write'],
   shows: ['.ws-shw-stage-hero'], bespoke: [undefined, undefined, '.ws-bsp-card'], cover: [undefined, '.cv-tabs a:nth-child(2)'], partners: [undefined, '.ws-pr-month li'],
   posts: ['.ws-mk-seven'], 'post-views': ['.pv-pick'], people: ['.ws-people > a'], rota: [undefined, '.ws-rota-gap'], pay: [undefined, undefined, ''], company: [undefined, undefined, ''],
-  daily: [undefined, '.dy-step'], deck: ['.fd-deal', '.fd-deal li'], talent: ['.tal-count'], training: ['.training-choice'], tables: ['.ws-table-own', undefined, ''], docs: [undefined, undefined, ''],
+  daily: [undefined, '.dy-step'], deck: ['.fd-deal', '.fd-deal li'], talent: ['.tal-count'], tables: ['.ws-table-own', undefined, ''], docs: [undefined, undefined, ''],
   files: ['.ws-folders > a'], numbers: ['.ws-num-top'], boards: [undefined, undefined, ''], screens: [undefined, '.ws-scr-line'], paper: ['.ws-press-lead', undefined, '.ws-press .ws-head-do button'],
   story: ['.ws-film-run', '.ws-film-hours'], whatsapp: ['.ws-cwa-hero'], problems: ['', undefined, '.ws-ninety'], begin: ['.ws-trade-card', undefined, ''],
 }

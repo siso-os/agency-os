@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
-// origin: siso build. The "How to use" / "Cách dùng" sheet in SideFrame:
-//   - pages stay prose-free while the sheet is shut (<HelpNote> and <HelpField> render nothing on the page),
-//   - clicking "How to use" / "Cách dùng" opens a 3-step screen guide in EN or VI and portals the page's notes inside,
-//   - switching screens closes the sheet cleanly.
+// origin: siso build. The "How to do this" / "Cách làm việc này" drawer in SideFrame:
+//   - pages stay prose-free while the drawer is shut (<HelpNote> and <HelpField> render nothing on the page),
+//   - clicking "How to do this" / "Cách làm việc này" opens the screen guide in EN or VI and portals the page's notes inside,
+//   - switching screens closes the drawer cleanly.
 import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { setLocale } from '@siso-blocks/ui'
@@ -95,11 +95,17 @@ async function mount(box: Box, element: ReturnType<typeof createElement>) {
   return { host, root, rerender: async (next: ReturnType<typeof createElement>) => { await act(async () => { root.render(createElement(BoxContext.Provider, { value: box }, next)) }) } }
 }
 
-/** The steps of a page come once its sheet is open. */
-const stepsIn = (dialog: Element) => vi.waitFor(async () => { await act(async () => {}); expect(dialog.querySelectorAll('.ws-side-guide-steps li')).toHaveLength(3) }, { timeout: 5_000 })
+/** The steps and drawer come once the lazy LearnDrawer opens. */
+const drawerOf = () => vi.waitFor(async () => {
+  await act(async () => {})
+  const dialog = document.querySelector<HTMLElement>('[role="dialog"], dialog[open]')
+  expect(dialog).toBeTruthy()
+  expect(dialog!.querySelectorAll('.ln-steps li').length).toBeGreaterThanOrEqual(3)
+  return dialog!
+}, { timeout: 5_000 })
 
-describe('SideFrame "How to use" / "Cách dùng" sheet and HelpNote portal', () => {
-  it('keeps HelpNote and HelpField off the page while shut, then portals them alongside the 3-step guide when opened', async () => {
+describe('SideFrame "How to do this" / "Cách làm việc này" drawer and HelpNote portal', () => {
+  it('keeps HelpNote and HelpField off the page while shut, then portals them alongside the guide when opened', async () => {
     const box = makeBox('en')
     const page = createElement(
       'div',
@@ -114,26 +120,26 @@ describe('SideFrame "How to use" / "Cách dùng" sheet and HelpNote portal', () 
     expect(document.body.textContent).not.toContain('Orders are sorted longest-waiting first.')
     expect(document.body.textContent).not.toContain('Shows what needs action next.')
 
-    const helpBtn = [...host.querySelectorAll('button')].find((b) => b.textContent?.includes('How to use'))
+    const helpBtn = [...host.querySelectorAll('button')].find((b) => b.textContent?.includes('How to do this'))
     expect(helpBtn).toBeTruthy()
     expect(helpBtn!.getAttribute('aria-expanded')).toBe('false')
 
     await act(async () => { helpBtn!.click() })
     expect(helpBtn!.getAttribute('aria-expanded')).toBe('true')
-    const dialog = document.querySelector('dialog[open]')
-    expect(dialog).toBeTruthy()
-    expect(dialog!.textContent).toContain('How to use · Orders')
-    await stepsIn(dialog!)
-    expect(dialog!.textContent).toContain('Orders are sorted longest-waiting first.')
-    expect(dialog!.textContent).toContain('Status Shows what needs action next.')
+    const dialog = await drawerOf()
+    expect(dialog.textContent).toContain('How to do this · Orders')
+    await vi.waitFor(() => {
+      expect(dialog.textContent).toContain('Orders are sorted longest-waiting first.')
+      expect(dialog.textContent).toContain('Status Shows what needs action next.')
+    })
 
-    // Switching screens closes the guide sheet automatically so prose never lingers.
+    // Switching screens closes the guide drawer automatically so prose never lingers.
     await rerender(createElement(SideFrame, { ...frameProps('cash'), children: page }))
     expect(helpBtn!.getAttribute('aria-expanded')).toBe('false')
     expect(document.body.textContent).not.toContain('Orders are sorted longest-waiting first.')
   })
 
-  it('speaks Vietnamese ("Cách dùng") and renders the phone top-bar help trigger', async () => {
+  it('speaks Vietnamese ("Cách làm việc này") and renders the phone top-bar help trigger', async () => {
     setLocale('vi')
     stubMatchMedia(true)
     const box = makeBox('vi')
@@ -147,15 +153,15 @@ describe('SideFrame "How to use" / "Cách dùng" sheet and HelpNote portal', () 
         },
       ),
     )
-    const helpBtn = host.querySelector<HTMLButtonElement>('button[aria-label="Cách dùng"]')
+    const helpBtn = host.querySelector<HTMLButtonElement>('button[aria-label="Cách làm việc này"]')
     expect(helpBtn).toBeTruthy()
     expect(document.body.textContent).not.toContain('Dòng đã ghi không bị xoá mất.')
 
     await act(async () => { helpBtn!.click() })
-    const dialog = document.querySelector('dialog[open]')
-    expect(dialog).toBeTruthy()
-    expect(dialog!.textContent).toContain('Cách dùng')
-    await stepsIn(dialog!)
-    expect(dialog!.textContent).toContain('Dòng đã ghi không bị xoá mất.')
+    const dialog = await drawerOf()
+    expect(dialog.textContent).toContain('Cách làm việc này')
+    await vi.waitFor(() => {
+      expect(dialog.textContent).toContain('Dòng đã ghi không bị xoá mất.')
+    })
   })
 })
