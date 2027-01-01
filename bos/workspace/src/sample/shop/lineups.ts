@@ -144,14 +144,17 @@ const HUNG: Record<string, 'wall' | 'ceiling'> = {
   'globe-sconce': 'wall', 'lantern-sconce': 'wall', 'wood-cap-sconce': 'wall', 'dot-clock': 'wall', 'number-clock': 'wall', 'blackout-curtains': 'wall', 'loop-curtains': 'wall',
   'woven-pendant': 'ceiling', 'five-globe-light': 'ceiling', 'drum-chandelier': 'ceiling', 'concrete-pendant': 'ceiling',
 }
-/** `at`: where the pictures lie. The first three of a row are the three a phone shows. */
-export function lineupsAt(at: string): Record<string, Lineup> {
+/** What is named comes first, each in the colour it is named in; then their other colours, for when those are sold out and for their own pages. */
+export function placesAt(at: string): (names: string) => Stand[] {
   const thing = (family: string, colour: string): Stand => ({ row: `${family}-${colour}`, wide: THINGS[family]![0], shape: THINGS[family]![1][colour]!, alone: `${at}/alone/${family}-${colour}-800.webp`, ...(LIGHTS[family] ? { light: LIGHTS[family] } : {}), ...(HUNG[family] ? { hung: HUNG[family] } : {}) })
-  /** What is named comes first, each in the colour it is named in; then their other colours, for when those are sold out and for their own pages. */
-  const place = (names: string): Stand[] => {
+  return (names) => {
     const named = names.split(' or ').map((one): [string, string] => { const family = Object.keys(THINGS).find((each) => one.startsWith(`${each}-`))!; return [family, one.slice(family.length + 1)] })
     return [...named, ...named.flatMap(([family, colour]) => Object.keys(THINGS[family]![1]).filter((one) => one !== colour).map((one): [string, string] => [family, one]))].map(([family, colour]) => thing(family, colour))
   }
+}
+/** `at`: where the pictures lie. The first three of a row are the three a phone shows. */
+export function lineupsAt(at: string): Record<string, Lineup> {
+  const place = placesAt(at)
   const room = (name: string, stand: number, names: string[], set: Partial<Lineup>, besides: string[]): Lineup => ({ picture: `${at}/heads/${name}-1400.webp`, shape: 1.778, stand, ...set, places: names.map(place), more: besides.map(place) })
   const on = {
     kitchen: { ...room('', 20, [], { worktop: true }, ['milk-pan-steel', 'copper-saucepan-copper', 'mixing-bowls-harbour', 'baking-sheets-grey', 'spice-jars-black']), picture: `${at}/art/kitchen-day-1400.webp`, shape: 1.5 },

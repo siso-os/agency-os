@@ -16,9 +16,16 @@ import type { Tab } from './desk.tsx'
 import { SupplierStock } from './supplier-stock.tsx'
 import { Webhooks } from './webhooks.tsx'
 import { newWay, patched, without } from './edit.ts'
-import { Away, Choose, Flip, Part, Price, Say, Typed, Whole } from './parts.tsx'
+import { Away, Choose, Flip, Part, Picture, Price, Say, Typed, Whole } from './parts.tsx'
 
 const useGifts = words({ label: 'Receive company gift quotes and files in Inbox' }, { label: 'Nhận yêu cầu báo giá quà tặng doanh nghiệp và tệp trong Hộp thư' })
+const POSES = ['hello', 'think', 'here', 'note'] as const
+/** The first picture is there or none is: whoever takes it out takes the shopkeeper away. */
+const posed = (was: Shopfront['keeper'], pose: (typeof POSES)[number], picture: string | undefined): Shopfront['keeper'] => {
+  if (pose === 'hello') return picture ? { ...was, hello: picture } : undefined
+  if (!was) return undefined
+  const { [pose]: _out, ...rest } = was; return picture ? { ...was, [pose]: picture } : rest
+}
 export function Selling(tab: Tab) {
   const owner = isOwner(useMe()), gifts = useGifts()
   const { site, set, house, lang, t, goods } = tab
@@ -34,6 +41,7 @@ export function Selling(tab: Tab) {
       <Flip label={t.whenBack} on={!!shop.back} onChange={(on) => set({ back: on || undefined })} />
       {owner && <Flip label={gifts.label} on={!!shop.giftQuotes} onChange={on => set({ giftQuotes: on || undefined })} />}
       <Flip label={t.canAsk} on={!!shop.ask} onChange={(on) => set({ ask: on || undefined })} /><p className="ws-shopd-none">{t.canAskWhy}</p>
+      {shop.ask ? <div className="ws-shopd-keeper" role="group" aria-label={t.keeper}><strong>{t.keeper}</strong><p className="ws-shopd-none">{t.keeperWhy}</p>{POSES.map((pose) => pose !== 'hello' && !shop.keeper ? null : <Picture key={pose} label={t[`keeper_${pose}`]} value={shop.keeper?.[pose]} t={t} onKeep={(picture) => set({ keeper: posed(shop.keeper, pose, picture) })} />)}</div> : null}
       {shop.rings ? null : <><Flip label={t.asks} on={!!shop.asks} onChange={(on) => set({ asks: on ? {} : undefined })} />{shop.asks ? <><Whole label={t.asksDays} value={shop.asks.days} most={MOST_DAYS} or={`${WAITS_DAYS}`} onKeep={(days) => set({ asks: days ? { days } : {} })} /><p className="ws-shopd-none">{t.asksWhy}</p></> : null}</>}
       <Flip label={t.rings} on={!!shop.rings} onChange={(on) => set({ rings: on || undefined })} />
       <Flip label={t.remembers} on={!!shop.remembers} onChange={(on) => set({ remembers: on || undefined })} /><p className="ws-shopd-none">{t.remembersWhy}</p>

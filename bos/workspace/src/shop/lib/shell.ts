@@ -1,6 +1,7 @@
 // origin: a partner's screen, taken over as code and set on the box. What the frame round every page of the shop draws: its bar, its
 // menus, the strip at the foot of a phone and the footer. All of it comes from the shop's settings and its goods.
 import { offOf, saidOf, type Group, type Product } from "../goods.ts";
+import { isDusk, openSaid } from "./visit.ts";
 import { MOST_AREAS, type CardLook, type Mark, type Place } from "../settings.ts";
 import { deliveryLine } from "./delivery.ts";
 import { money, shelfText, t } from "./i18n.ts";
@@ -10,7 +11,7 @@ import { foreign, href, own, ownLang, shop, shopName, type Lang } from "./now.ts
 export type NavLink = { label: string; href: string; hreflang?: string };
 export type MiniDeal = { name: string; href: string; photo: string | null; price: number; was: number };
 export type MenuItem = { label: string; href: string; id: string; icon: string | null; subs: (NavLink & { photo: string | null })[]; brands: { name: string; href: string }[]; deals: MiniDeal[] };
-export type PlaceInfo = { id: string; label: string; address: string; map: string };
+export type PlaceInfo = { id: string; label: string; address: string; map: string; /** Its front as it looks at this hour first, then in the other light. */ pictures: string[]; open: ReturnType<typeof openSaid> };
 export type AreaInfo = { key: number; id: string; name: string; phone: string; place: PlaceInfo | null };
 export type PromiseCard = { id: string; mark: Mark; title: string; note: string; text: string; free?: boolean };
 export type CardProduct = { id: string; href: string; name: string; brand: string | null; price: number | null; was: number | null; state: Product["state"]; photo: string | null; from: boolean; /** The word on the shelf, where there is one. */ says?: string };
@@ -28,7 +29,9 @@ export const dealsIn = (all: Product[]): Product[] => all.filter((one) => one.st
 export const brandsIn = (all: Product[]): { name: string; n: number }[] => { const n = new Map<string, number>(); for (const one of all) if (one.brand) n.set(one.brand, (n.get(one.brand) ?? 0) + 1); return [...n].map(([name, many]) => ({ name, n: many })).sort((a, z) => z.n - a.n || a.name.localeCompare(z.name)); };
 export const inGroup = (one: Group | undefined): Product[] => (one?.products ?? []).flatMap((id) => shop().goods.byId.get(id) ?? []);
 
-const placeInfo = (lang: Lang, one: Place): PlaceInfo => ({ id: one.id, label: own(one.name, lang), address: one.address, map: one.map ?? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(one.address)}` });
+const placeInfo = (lang: Lang, one: Place): PlaceInfo => ({ id: one.id, label: own(one.name, lang), address: one.address, map: one.map ?? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(one.address)}`, pictures: (isDusk() ? [one.pictureEvening, one.picture] : [one.picture, one.pictureEvening]).filter((each): each is string => !!each), open: openSaid(lang, one.hours) });
+/** The shops one can walk into that have a photo, each with the number to ring there. */
+export const visitsOf = (lang: Lang): (PlaceInfo & { phone: string })[] => { const { areas = [], places = [] } = shop().set; return places.filter((one) => !one.store && (one.picture || one.pictureEvening)).slice(0, 6).map((one) => ({ ...placeInfo(lang, one), phone: areas.find((area) => area.place === one.id)?.phone ?? "" })); };
 export function areasHere(lang: Lang): AreaInfo[] {
   const { areas = [], places = [] } = shop().set;
   return areas.slice(0, MOST_AREAS).map((one, key) => { const place = places.find((each) => each.id === one.place); return { key, id: one.id, name: own(one.name, lang), phone: one.phone ?? "", place: place ? placeInfo(lang, place) : null }; });

@@ -51,7 +51,7 @@ describe('the parts of the first page', () => {
   it('puts a part that came after the choice behind the one it follows, and keeps the rest as chosen', () => {
     expect(homeParts([]).map((one) => one.id)).toEqual([...HOME])
     const old = [{ id: 'groups' }, { id: 'top' }, { id: 'rooms' }, { id: 'brands', off: true }, { id: 'seen' }, { id: 'banner' }, { id: 'tiles' }, { id: 'deals' }] as const, ids = homeParts(old).map((one) => one.id)
-    expect(ids).toEqual(['groups', 'top', 'rooms', 'ready', 'brands', 'seen', 'banner', 'tiles', 'deals']); expect(homeParts(old).find((one) => one.id === 'brands')!.off).toBe(true)
+    expect(ids).toEqual(['groups', 'top', 'rooms', 'ready', 'brands', 'seen', 'banner', 'tiles', 'deals', 'visit']); expect(homeParts(old).find((one) => one.id === 'brands')!.off).toBe(true)
   })
   it('keeps each once, and drops a name nobody knows', () => { expect(homeParts([{ id: 'deals' }, { id: 'deals', off: true }, { id: 'gone' as never }]).filter((one) => one.id === 'deals' || (one.id as string) === 'gone')).toEqual([{ id: 'deals' }]) })
   it('stands behind the rooms on the page', () => { const { order } = drawn(); expect(order.indexOf('ready')).toBe(order.indexOf('rooms') + 1) }, 60_000)

@@ -3,7 +3,7 @@ import { Fragment } from "react";
 import { t } from "../../lib/i18n.ts";
 import { own, shop, shopName } from "../../lib/now.ts";
 import { roomPicsFor } from "../../lib/scenery.ts";
-import type { ShellData } from "../../lib/shell.ts";
+import { visitsOf, type ShellData } from "../../lib/shell.ts";
 import { roomOf } from "../../room.ts";
 import type { HomePart, Scene } from "../../settings.ts";
 import { CategoryTiles, launcherTiles } from "../cart/category-tiles.tsx";
@@ -12,6 +12,7 @@ import { HomeMenu } from "../shell/category-menu.tsx";
 import { cn } from "../kit/cn.ts";
 import { brandTiles, dealsView, featuredProducts, heroOf, pairsView, panelsOf, partsOf, readyOf, scenesOf, seenCards, type RoomAsk } from "./home-data.ts";
 import { WholeRooms } from "./ready.tsx";
+import { Visit } from "./visit.tsx";
 import { Room } from "./room.tsx";
 import { Brands, DealBanner, Deals, Featured, Hero, Pair, Panels, Promises, Seen } from "./sections.tsx";
 const BESIDE = 6;
@@ -50,7 +51,7 @@ export function HomePage({ shell, ask }: { shell: ShellData; ask: RoomAsk }) {
       </>
     ),
     deals: () => deals && deals.tabs.length > 0 && <Deals lang={lang} deals={deals} />,
-    rooms: () => rooms.map((one: Scene) => <div key={one.id} className="wrap mt-(--section) lg:mt-(--section-lg)" data-section="rooms"><Room lang={lang} scene={one} ask={ask} /></div>),
+    rooms: () => rooms.map((one: Scene) => <div key={one.id} className="wrap mt-(--section) lg:mt-(--section-lg)" data-section="rooms"><Room lang={lang} scene={one} ask={ask} late /></div>),
     ready: () => <WholeRooms lang={lang} rooms={readyOf(lang)} />,
     groups: () => pairs.length > 0
       ? pairs.map((one, i) => <Pair key={one[0]!.id} lang={lang} tabs={one} n={i} />)
@@ -63,6 +64,7 @@ export function HomePage({ shell, ask }: { shell: ShellData; ask: RoomAsk }) {
         <Panels lang={lang} items={panels} />
       </>
     ),
+    visit: () => <Visit lang={lang} places={visitsOf(lang)} />,
   };
   return (
     <div className="pb-(--section) lg:pb-(--section-lg)" data-home>

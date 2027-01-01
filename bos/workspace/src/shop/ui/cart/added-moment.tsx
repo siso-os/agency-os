@@ -8,6 +8,7 @@ import { cn } from "../kit/cn.ts";
 import { OwnIcon } from "../kit/own-icon.tsx";
 import { Photo } from "../product/photo.tsx";
 import { PRICE } from "../product/price.tsx";
+import { OverPage } from "../shell/over-page.tsx";
 import { ToFree } from "./to-free.tsx";
 const BTN = "inline-flex min-h-12 flex-1 items-center justify-center rounded-control px-4 text-base font-semibold no-underline";
 /** Said the moment something went in, one thing or a whole room: on a phone a sheet, on a wider screen a card under the basket. The script opens it. */
@@ -17,8 +18,8 @@ export function AddedMoment({ lang, added }: { lang: Lang; added: readonly strin
   const { product, variant } = item, price = variant.price!, was = variant.was, vi = foreign(lang), promise = deliveryLine(lang, goods), way = toFree(goods);
   return (
     <div data-part="added">
-      <dialog aria-labelledby="added-title" data-added-moment
-        className="m-0 mt-auto max-h-[92svh] w-full max-w-none overflow-y-auto rounded-t-block bg-card p-0 text-ink shadow-pop min-[900px]:fixed min-[900px]:inset-auto min-[900px]:right-[max(var(--pad),calc((100vw-var(--wrap))/2+var(--pad)))] min-[900px]:top-[calc(var(--hd-h)+8px)] min-[900px]:z-40 min-[900px]:mt-0 min-[900px]:w-[400px] min-[900px]:rounded-card">
+      <OverPage aria-labelledby="added-title" data-added-moment
+        className="mt-auto max-h-[92svh] w-full overflow-y-auto rounded-t-block bg-card shadow-pop min-[900px]:fixed min-[900px]:inset-auto min-[900px]:right-[max(var(--pad),calc((100vw-var(--wrap))/2+var(--pad)))] min-[900px]:top-[calc(var(--hd-h)+8px)] min-[900px]:z-40 min-[900px]:mt-0 min-[900px]:w-[400px] min-[900px]:rounded-card">
         <div className="relative grid gap-4 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] min-[900px]:gap-3 min-[900px]:p-5" data-added-body>
           <button type="button" className="absolute right-2 top-2 grid size-11 place-items-center rounded-full text-brand-deep hover:bg-tint" aria-label={t(lang, "close")} data-added-close><X aria-hidden="true" className="size-5" /></button>
           <div className="-mx-4 grid justify-items-center gap-2 rounded-t-block bg-tint pb-3 pt-5 min-[900px]:mx-0 min-[900px]:flex min-[900px]:items-center min-[900px]:gap-3 min-[900px]:bg-transparent min-[900px]:p-0 min-[900px]:pr-10">
@@ -78,7 +79,7 @@ export function AddedMoment({ lang, added }: { lang: Lang; added: readonly strin
             <a href={href(lang, "cart")} className={cn(BTN, "bg-band text-on-brand hover:bg-brand-deep")}>{t(lang, "viewCart")}</a>
           </div>
         </div>
-      </dialog>
+      </OverPage>
     </div>
   );
 }

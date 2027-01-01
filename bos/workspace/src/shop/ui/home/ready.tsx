@@ -35,7 +35,7 @@ function WholeRoomCard({ lang, one, large }: { lang: Lang; one: ReadyRoom; large
       <div className="sh-ready-foot">
         <p className="m-0 min-w-0 flex-1">
           <a href={one.href} rel="nofollow" className="sh-ready-link line-clamp-2 font-display text-base font-semibold leading-snug text-ink no-underline" lang={foreign(lang)}>{one.title}</a>
-          <span className="block text-[length:var(--text-sm-px)] leading-snug text-mute">{t(lang, "basketCount", { n: room.n })} <b className="ml-1 font-bold tabular-nums text-ink">{money(lang, room.total)}</b></span>
+          <span className="flex flex-wrap items-baseline gap-x-2 text-[length:var(--text-sm-px)] leading-snug text-mute">{t(lang, "basketCount", { n: room.n })} <b className="font-bold tabular-nums text-ink">{money(lang, room.total)}</b></span>
         </p>
         <form method="post" action={href(lang, "cart")} data-add className="relative z-10 flex shrink-0">
           {things.map(({ variant }) => <input key={variant.id} type="hidden" name="add" value={variant.id} />)}

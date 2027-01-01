@@ -10,6 +10,7 @@ import { cn } from "../kit/cn.ts";
 import { OwnIcon } from "../kit/own-icon.tsx";
 import { PairedTabs } from "../kit/paired-tabs.tsx";
 import { Pill } from "../kit/pill.tsx";
+import { WidePicture } from "../kit/wide-picture.tsx";
 import { PillRow } from "../kit/pill-row.tsx";
 import { SeeAll } from "../kit/see-all.tsx";
 import { Photo } from "../product/photo.tsx";
@@ -19,6 +20,7 @@ import { GLAZE_URL, SHOP_SALE, SHOP_SILKS } from "@siso-blocks/bos/marks/shop";
 import { srcOf, widthsOf } from "../../lib/images.ts";
 import { Ground } from "../kit/ground.tsx";
 import { StageGround, standOf } from "../kit/stage.tsx";
+import { CornerView } from "./corner.tsx";
 import type { brandTiles, dealsView, heroOf, PairTab, panelsOf } from "./home-data.ts";
 const PANEL = "rounded-block bg-card p-3 shadow-card lg:p-6", GO = "inline-flex min-h-9 items-center gap-1 rounded-full bg-card px-4 text-[length:var(--text-sm-px)] font-semibold text-brand transition-transform duration-150 [@media(hover:hover)]:hover:translate-x-0.5";
 const ROW = `relative -mx-4 flex list-none gap-2 overflow-x-auto scroll-px-4 px-4 pb-1 [scrollbar-width:none] ${RAIL_SNAP} max-lg:mask-r-from-[calc(100%-2rem)] max-lg:after:block max-lg:after:w-8 max-lg:after:shrink-0 max-lg:after:content-[''] lg:mx-0 lg:px-0`;
@@ -119,7 +121,7 @@ export function DealBanner({ lang, deals }: { lang: Lang; deals: Deals_ }) {
             <span className={cn(GO, "mt-1.5")}>{t(lang, "seeNow")}<ChevronRight aria-hidden="true" className="size-4" /></span>
           </span>
           {gift ? (
-            <img src={gift} srcSet={widthsOf(gift)} sizes="(min-width: 1024px) 560px, 60vw" alt="" loading="lazy" decoding="async" className="sh-gift pointer-events-none w-auto max-w-[56%] shrink-0 self-end object-contain object-bottom" style={{ aspectRatio: art?.giftShape }} />
+            <img src={gift} srcSet={widthsOf(gift)} sizes="(min-width: 1024px) 300px, 46vw" alt="" loading="lazy" decoding="async" className="sh-gift pointer-events-none w-auto max-w-[56%] shrink-0 self-end object-contain object-bottom" style={{ aspectRatio: art?.giftShape }} />
           ) : (<>
           <span className="flex shrink-0 items-center gap-1.5 max-lg:[&>*:nth-child(n+3)]:hidden md:gap-2.5 max-sm:hidden">
             {deals.photos.slice(0, 3).map((one, idx) => (
@@ -173,18 +175,19 @@ export function Deals({ lang, deals }: { lang: Lang; deals: Deals_ }) {
   );
 }
 function Banner({ lang, tab }: { lang: Lang; tab: PairTab }) {
-  const hasPhoto = !!srcOf(tab.photo);
+  const hasPhoto = !!srcOf(tab.photo), full = tab.corner.length > 0;
   return (
     <a href={tab.href} className="group/pb relative isolate flex min-h-[126px] items-center justify-between gap-3 overflow-hidden rounded-block bg-brand-deep text-cream no-underline lg:row-span-2 lg:min-h-0 lg:flex-col lg:items-stretch lg:justify-between" data-banner>
-      <StageGround stage={tab.stage} sizes="(min-width: 1024px) 560px, 100vw" />
-      <span aria-hidden="true" className="sh-stage-scrim pointer-events-none absolute inset-0" />
+      {full && <CornerView stage={tab.stage} things={tab.corner} />}
+      <StageGround stage={tab.stage} sizes="(min-width: 1024px) 560px, 100vw" className={full ? "lg:hidden" : undefined} />
+      <span aria-hidden="true" className="sh-stage-scrim pointer-events-none absolute inset-0" data-corner={full || undefined} />
       <span className="relative z-10 flex min-w-0 max-w-[62%] flex-1 flex-col items-start gap-1 p-4 lg:max-w-none lg:flex-none lg:p-5">
         <span className="text-xs font-semibold text-cream">{t(lang, "items", { n: tab.count })}</span>
         <span className="font-display text-xl font-bold leading-tight text-cream lg:text-3xl" lang={foreignShelf(lang, tab.title)}>{tab.title}</span>
         <span className={cn(GO, "mt-2.5")}>{t(lang, "explore")}<ChevronRight aria-hidden="true" className="size-4" /></span>
       </span>
       {hasPhoto && (
-        <span className="sh-cutout relative z-10 mr-3 grid h-[102px] w-[118px] shrink-0 place-items-end max-lg:ml-auto lg:absolute lg:inset-x-2 lg:bottom-[var(--stand)] lg:mr-0 lg:h-[220px] lg:w-auto lg:place-items-center" style={{ "--stand": `${standOf(tab.stage)}%` } as CSSProperties}>
+        <span className={cn("sh-cutout relative z-10 mr-3 grid h-[102px] w-[118px] shrink-0 place-items-end max-lg:ml-auto lg:absolute lg:inset-x-2 lg:bottom-[var(--stand)] lg:mr-0 lg:h-[220px] lg:w-auto lg:place-items-center", full && "lg:hidden")} style={{ "--stand": `${standOf(tab.stage)}%` } as CSSProperties}>
           <Photo photo={tab.photo} alt="" sizes="(min-width: 1024px) 216px, 118px" className="max-h-full max-w-full object-contain transition-[transform] duration-200 ease-out [@media(hover:hover)]:group-hover/pb:scale-105" />
         </span>
       )}
@@ -245,10 +248,7 @@ export function Panels({ lang, items }: { lang: Lang; items: ReturnType<typeof p
         {items.map((one) => {
           const inner = (
             <span className="relative isolate flex aspect-[16/9] h-full w-full flex-col justify-center overflow-hidden rounded-block bg-brand-deep text-cream shadow-card">
-              {typeof one.picture === "string"
-                ? <span className="pointer-events-none absolute inset-0"><Photo photo={one.picture} fit="cover" alt="" sizes="(min-width: 768px) 420px, 84vw" /></span>
-                : <img src={one.picture.src} srcSet={one.picture.srcSet} sizes="(min-width: 768px) 420px, 84vw" width={one.picture.width} height={one.picture.height} alt="" loading="lazy" decoding="async" className="pointer-events-none absolute inset-0 size-full object-cover" />}
-              <span aria-hidden="true" className="sh-why-scrim pointer-events-none absolute inset-0" data-dark={one.dark} />
+              <WidePicture picture={one.picture} dark={one.dark} sizes="(min-width: 768px) 420px, 84vw" />
               <span className={cn("relative z-10 flex flex-col gap-1.5 p-4 lg:p-6", one.dark ? "max-w-[58%]" : "max-w-[68%]")}>
                 <strong className="font-display text-lg font-bold leading-tight text-cream lg:text-xl" lang={foreign(lang)}>{one.title}</strong>
                 {one.note && <span className="text-xs leading-relaxed text-cream lg:text-sm" lang={foreign(lang)}>{one.note}</span>}

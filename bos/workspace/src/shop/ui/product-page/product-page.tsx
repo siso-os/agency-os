@@ -1,10 +1,10 @@
 // origin: a partner's screen, taken over as code and set on the box. One thing for sale: its pictures, what it costs now, its options,
 // whether it lies here, and what goes with it. Every option is drawn beforehand, so choosing one asks nobody anything.
-import { MessageCircle } from "lucide-react";
 import { ASK } from "../../ask/words.ts";
 import { giftWords } from "../../gift.ts";
 import { shop, href } from "../../lib/now.ts";
 import { askHref } from "../ask/ask-page.tsx";
+import { KeeperFace } from "../ask/counter.tsx";
 import { AddedMoment } from "../cart/added-moment.tsx";
 import { TermsList } from "../product/terms-list.tsx";
 import { ShowroomCard } from "../product/showroom-card.tsx";
@@ -56,7 +56,7 @@ export function ProductPage({ view }: { view: ProductView }) {
               <Back view={view} />
               <Instead view={view} />
               {shop().set.giftQuotes && <a className="mx-4 flex min-h-11 items-center text-sm font-semibold text-brand md:mx-5" href={href(lang, "quote") + "?mau=" + encodeURIComponent(p.slug)}>{giftWords[lang].title}</a>}
-              {shop().set.ask && <a href={askHref(lang, p.id)} className="mx-4 flex min-h-11 items-center gap-2.5 text-sm font-semibold text-ink no-underline hover:text-brand md:mx-5"><MessageCircle aria-hidden="true" className="size-5 flex-none text-brand" />{ASK[lang].linkOne}</a>}
+              {shop().set.ask && <a href={askHref(lang, p.id)} data-counter-open className="mx-4 flex min-h-11 items-center gap-2.5 text-sm font-semibold text-ink no-underline hover:text-brand md:mx-5"><KeeperFace className="flex-none" />{ASK[lang].linkOne}</a>}
             </div>
             <div className="flex min-w-0 flex-col gap-3" data-rail>
               {view.promises.length > 0 && <div id="terms" className="grid gap-2" data-section="terms"><h2 className="sr-only">{t(lang, "promises")}</h2><TermsList lang={lang} all={view.promises} total={p.price ?? 0} shell={view.shell} /></div>}

@@ -6,7 +6,7 @@ import type { CSSProperties } from "react";
 import { normalizeLocaleTag } from "../../../base/kind.ts";
 import { formatDate } from "../../../base/words.ts";
 import { dayString, gameOf } from "../../game.ts";
-import { srcOf, widthsOf } from "../../lib/images.ts";
+import { sizedFor, srcOf, widthsOf } from "../../lib/images.ts";
 import { fill, money, t } from "../../lib/i18n.ts";
 import { foreign, href, own, shop, shopName, type Lang } from "../../lib/now.ts";
 import { roomPicsFor } from "../../lib/scenery.ts";
@@ -28,12 +28,14 @@ const ROUND = "grid size-11 shrink-0 cursor-pointer place-items-center rounded-f
 /** How many pixels of a large window the shelf of a room is wide: on the page, and where the room fills the window from edge to edge (`data-wide`). `live.ts` counts on both. */
 const ON_PAGE = 800, EDGE_TO_EDGE = 1200;
 /** The part of a photo the thing fills, standing as wide as the thing is. White falls away in the browser (`#rm-cut`). */
-function Shape({ piece, across, room, ghost }: { piece: Piece; across: number; /** How many pixels the room is wide on a large window. */ room: number; ghost?: boolean }) {
+export function Shape({ piece, across, room, ghost, late }: { piece: Piece; across: number; /** How many pixels the room is wide on a large window. */ room: number; ghost?: boolean; late?: boolean }) {
   const { wide = 0, cut = [0, 0, 100, 100], shape = 1, alone } = piece.stand, [left, top, w, h] = cut, src = srcOf(photoOn(piece)), itself = srcOf(alone);
   if (itself) {
+    // The style sheet cuts with the same picture, and takes it in one size only: the small one does on a phone, and wherever the thing stands small.
+    const small = sizedFor(itself, 1), large = sizedFor(itself, (wide * room * 0.8) / across);
     return (
-      <span className="rm-shape rm-alone" style={{ ...vars({ "--w": wide, "--alone": `url("${itself}")` }), aspectRatio: shape }} data-ghost={ghost || undefined}>
-        {!ghost && <img src={itself} srcSet={widthsOf(itself)} sizes={`(min-width: 1280px) ${Math.round((wide * room) / across)}px, ${Math.round((wide * 125) / across)}vw`} alt="" decoding="async" />}
+      <span className="rm-shape rm-alone" style={{ ...vars({ "--w": wide, "--alone": `url("${small}")`, ...(large !== small ? { "--alone-l": `url("${large}")` } : {}) }), aspectRatio: shape }} data-ghost={ghost || undefined}>
+        {!ghost && <img loading={late ? "lazy" : undefined} src={itself} srcSet={widthsOf(itself)} sizes={`(min-width: 1280px) ${Math.round((wide * room) / across)}px, ${Math.round((wide * 125) / across)}vw`} alt="" decoding="async" />}
       </span>
     );
   }
@@ -44,13 +46,13 @@ function Shape({ piece, across, room, ghost }: { piece: Piece; across: number; /
   );
 }
 /** `plain`: a link to another page, not a choice in this room. `step`: with how much around it this one comes in. */
-function Thing({ lang, room, stood, to, plain, step, wide }: { lang: Lang; room: Stands; stood: Stood; to: string; plain?: boolean; step?: number; wide?: boolean }) {
+function Thing({ lang, room, stood, to, plain, step, wide, late }: { lang: Lang; room: Stands; stood: Stood; to: string; plain?: boolean; step?: number; wide?: boolean; late?: boolean }) {
   const { spot, on, could } = stood, piece = on ?? could[0]!, drawn = piece.stand.wide !== undefined, name = own(spot.name, lang);
   return (
     <li className="rm-spot" data-spot={spot.id} data-stands={on ? `${spot.id}~${on.variant.id}` : undefined} data-on={on ? "" : undefined} data-hangs={spot.hangs || undefined} data-wall={spot.wall || spot.hangs || undefined} data-lies={(spot.wall && (spot.y ?? 100) <= 2) || undefined} data-glows={spot.glows || undefined} data-at={room.at === stood || undefined} data-from={step || undefined}
       style={vars({ "--x": spot.x, "--xs": spot.xSmall ?? spot.x, "--y": spot.y ?? 0 })}>
       <a href={to} {...(plain ? {} : { "data-ask": "still", "data-again": `spot ${room.scene.id} ${spot.id}`, rel: "nofollow" })} aria-current={room.at === stood ? "true" : undefined} className="rm-thing" aria-label={on ? `${name}: ${nameOn(on)}, ${money(lang, on.variant.price!)}` : `${name}: ${t(lang, "roomEmpty")}`}>
-        {drawn && <Shape piece={piece} across={room.scene.across} room={wide ? EDGE_TO_EDGE : ON_PAGE} ghost={!on} />}
+        {drawn && <Shape piece={piece} across={room.scene.across} room={wide ? EDGE_TO_EDGE : ON_PAGE} ghost={!on} late={late} />}
         {on && spot.steams && <span aria-hidden="true" className="rm-steam"><i /><i /><i /></span>}
         {(!on || !drawn) && <span className="rm-plus rounded-full"><Plus aria-hidden="true" strokeWidth={2.5} className="size-4" /></span>}
       </a>
@@ -100,7 +102,7 @@ export const Cut = () => (
 );
 
 /** `wide`: on a large window it fills the page from edge to edge, with its list as a card on top of it. Only a room with a photo can. */
-export function Room({ lang, scene, ask, wide, title: H = "h2" }: { lang: Lang; scene: Scene; ask: RoomAsk; wide?: boolean; title?: "h1" | "h2" }) {
+export function Room({ lang, scene, ask, wide, late, title: H = "h2" }: { lang: Lang; scene: Scene; ask: RoomAsk; wide?: boolean; /** Further down the page: its pictures wait until it comes near. */ late?: boolean; title?: "h1" | "h2" }) {
   const ctx = shop(), room = roomOf(ctx.goods, scene, ask.room === scene.id ? ask : {}); if (!room) return null;
   const { spots, at, n, total } = room, of = spots.length, next = nextEmpty(room), vi = foreign(lang), id = `rm-${scene.id}`;
   const link = (on: Record<string, string>, spot = at.spot.id) => `${href(lang)}?room=${scene.id}&stand=${writeStand(on)}&at=${spot}`, now = standing(room);
@@ -196,10 +198,10 @@ export function Room({ lang, scene, ask, wide, title: H = "h2" }: { lang: Lang; 
           </div>
         </div>
         <div className="rm-scene" style={vars({ "--across": scene.across, "--across-s": scene.acrossSmall ?? scene.across })}>
-          <Walls pics={pics} wide={wide} />
+          <Walls pics={pics} wide={wide} late={late} />
           <span className="rm-dusk" />
           <ul className="rm-spots" aria-label={own(scene.title, lang)} data-worktop={scene.worktop} data-full={n === of ? "" : undefined}>
-            {spots.map((one) => <Thing key={one.spot.id} lang={lang} room={room} stood={one} to={link(now, one.spot.id)} wide={wide} />)}
+            {spots.map((one) => <Thing key={one.spot.id} lang={lang} room={room} stood={one} to={link(now, one.spot.id)} wide={wide} late={late} />)}
           </ul>
           <button type="button" hidden data-room-grow className="rm-set rm-grow rounded-full text-[length:var(--text-xs-px)] font-semibold shadow-card"><Maximize2 aria-hidden="true" className="size-4" />{t(lang, "roomWhole")}</button>
           <div className="rm-top absolute inset-x-0 top-0 z-30 flex items-center pl-3 pt-2.5">
@@ -272,7 +274,7 @@ export function StillRoom({ room, seen }: { room: Stands; /** How many pixels of
         <span className="rm-spots" data-worktop={scene.worktop}>
           {room.spots.map(({ spot, on }) => on && on.stand.wide !== undefined && (
             <span key={spot.id} className="rm-spot" data-on="" data-hangs={spot.hangs || undefined} data-wall={spot.wall || spot.hangs || undefined} data-lies={(spot.wall && (spot.y ?? 100) <= 2) || undefined} style={vars({ "--x": spot.x, "--xs": spot.x, "--y": spot.y ?? 0 })}>
-              <span className="rm-thing"><Shape piece={on} across={scene.across} room={seen} /></span>
+              <span className="rm-thing"><Shape piece={on} across={scene.across} room={seen} late /></span>
             </span>
           ))}
         </span>

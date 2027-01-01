@@ -10,7 +10,7 @@ export const said = (words: Said | undefined, lang: Lang): string => words?.[lan
 /** The small drawings a promise or a card may carry. */
 export const MARKS = ['shield', 'truck', 'back', 'help', 'store', 'pin', 'paper', 'card', 'gift', 'new'] as const
 export type Mark = (typeof MARKS)[number]
-export interface Place { id: string; name: Said; address: string; /** Its page on a map. Left out: a search for the address. */ map?: string; /** Goods lie here, and nobody is served. */ store?: boolean }
+export interface Place { id: string; name: Said; address: string; /** Its page on a map. Left out: a search for the address. */ map?: string; /** Its front, by day and at dusk. */ picture?: string; pictureEvening?: string; /** When its doors are open. Left out: nothing is said about it. */ hours?: { days: number[]; from: string; until: string }; /** Goods lie here, and nobody is served. */ store?: boolean }
 /** Where a shopper is: whom they ring, and which showroom is near. The first one is shown until they choose. */
 export interface Area { id: string; name: Said; phone?: string; place?: string }
 export interface Promised { id: string; mark: Mark; title: Said; note?: Said; /** The whole of it, on the sheet behind the cards. */ text?: Said }
@@ -31,6 +31,8 @@ export interface Stand { row: string; wide?: number; cut?: [number, number, numb
 export interface Spot { id: string; name: Said; x: number; /** Its middle on a phone, where things stand bigger. */ xSmall?: number; y?: number; hangs?: boolean; /** On the wall: it casts no shadow on the floor. */ wall?: boolean; /** It shines when the lights are on. */ glows?: boolean; /** It gives a little steam when it is put down. */ steams?: boolean; things: Stand[] }
 /** Optional small game in the room: pick three real things under a round sum. */
 export interface SceneGame { spots?: string[]; title?: Said }
+/** The shopkeeper in four pictures: hello, let me think, here it is, I write it down. Only the first has to be there. */
+export interface Keeper { hello: string; think?: string; here?: string; note?: string }
 /** A room whose things can be bought. Without a `picture` its wall and floor are drawn in the colours of the house. `across`: how many
  *  centimetres of wall one sees. `sets`: what stands where, ready made; the first one stands there when somebody comes in. */
 export interface Scene { id: string; title: Said; picture?: string; /** Optional evening photo for the light switch; without it the day photo dims. */ pictureEvening?: string; /** The same room at night. With it the day goes by as the room fills: a full one stands in the evening light. */ pictureNight?: string; /** What stands here stands on a worktop: it shows a little in the stone. */ worktop?: true; across: number; /** And on a phone. */ acrossSmall?: number; spots: Spot[]; sets?: { id: string; name: Said; with: Record<string, string> }[]; game?: SceneGame; off?: boolean }
@@ -41,7 +43,7 @@ export interface Lineup { picture?: string; shape?: number; stand?: number; /** 
 export const CARDS = ['framed', 'gallery', 'editorial', 'row'] as const
 export type CardLook = (typeof CARDS)[number]
 /** What its first page is made of, from top to bottom. */
-export const HOME = ['top', 'seen', 'banner', 'tiles', 'deals', 'rooms', 'ready', 'groups', 'brands'] as const
+export const HOME = ['top', 'seen', 'banner', 'tiles', 'deals', 'rooms', 'ready', 'groups', 'brands', 'visit'] as const
 export type HomePart = (typeof HOME)[number]
 /** Every part once: first those somebody put in order, then the rest as they come in `HOME`. Ready-made rooms came after people had chosen, so they stand behind the rooms and not at the foot of the page. */
 export function homeParts(chosen: readonly { id: HomePart; off?: boolean }[] = []): { id: HomePart; off?: boolean }[] {
@@ -56,10 +58,15 @@ export interface Panel { id: string; title: Said; note?: Said; picture: string; 
  *  basket and the checkout. What is not said has no button. */
 export interface OwnWeb { at: Said; thing?: string; basket?: string; checkout?: string }
 /** A photo things stand on, and how far up it they stand, in parts of its height. */
-export interface Stage { url: string; stand?: number }
+export interface Stage { url: string; stand?: number; /** Things of the shelf that stand in it where the panel is tall. */ corner?: Corner }
+/** A tall corner of a room, and what stands there at its own size. `tall`: how many centimetres one sees from top to bottom. `at`: what part of the
+ *  photo a narrow panel shows, in hundredths from the left. */
+export interface Corner { tall: number; at?: number; spots: CornerSpot[] }
+/** Where something stands, in centimetres: its middle from the middle of the panel, its foot above the floor. What is written first stands furthest back. */
+export interface CornerSpot { x: number; y?: number; things: Stand[]; /** And on top of it, `sink` centimetres under its upper edge. It goes when that goes. */ top?: { x?: number; sink?: number; things: Stand[] } }
 /** Pictures made for this house alone, in its own colours: the ground of the sale, what lies on it, and the ground of the foot. Left out, those of the kit
  *  stand there in the colours of the house. `giftShape`: how wide it is for its height. */
-export interface Art { band?: string; /** Alone, on nothing. */ gift?: string; giftShape?: number; foot?: string }
+export interface Art { band?: string; /** Alone, on nothing. */ gift?: string; giftShape?: number; foot?: string; /** How much of the house's deep colour lies over the picture of the foot, in parts of a hundred: 50 when not said. White words stand on it. */ footShade?: number; /** Over each part of the page of things good to know. */ know?: Partial<Record<'bring' | 'back' | 'promise' | 'pay', string>> }
 export interface Shopfront {
   own?: OwnWeb
   availability?: import('./availability.ts').Policy & { reviewed: string }
@@ -84,6 +91,7 @@ export interface Shopfront {
   redirects?: Record<string, string>
   giftQuotes?: true
   /** Shoppers can ask the shop something: it answers from what is written in it, and what it does not know waits in the inbox (`ask/`). */ ask?: true
+  /** Who stands at the counter and answers: cut out, from the waist up. */ keeper?: Keeper
   /** The widths its pictures are there in, where their addresses end with one of them (`cup-800.webp`): a small screen then asks for a small one. */ sizes?: number[]
   card?: CardLook; /** So many goods beside each other on a wide screen. */ across?: 3 | 4 | 5 | 6; /** The colour of the bar on top. */ bar?: 'brand' | 'ink' | 'plain'
   home?: { id: HomePart; off?: boolean }[]; scenes?: Scene[]; /** Searches it offers before anybody types. */ popular?: string[]

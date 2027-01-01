@@ -3,6 +3,7 @@ import { t } from "../../lib/i18n.ts";
 import type { AreaInfo, ShellData } from "../../lib/shell.ts";
 import { OwnIcon } from "../kit/own-icon.tsx";
 import { dial } from "../shell/header-menus.tsx";
+import { ShopFront } from "../home/visit.tsx";
 const CHOSEN = [
   "[html:not([data-area])_&]:bg-card [html:not([data-area])_&]:shadow-card [html[data-area='0']_&]:bg-card [html[data-area='0']_&]:shadow-card",
   "[html[data-area='1']_&]:bg-card [html[data-area='1']_&]:shadow-card",
@@ -35,7 +36,8 @@ export function ShowroomCard({ shell }: { shell: ShellData }) {
       </div>
       {areas.map((a) => (
         <div key={a.key} className="grid gap-3" data-area-only={only(a)} data-showroom-area={a.key}>
-          <p className="m-0 text-pretty text-sm text-mute">{a.place.address}</p>
+          {a.place.pictures.length > 0 && <div className="overflow-hidden rounded-control"><ShopFront pictures={a.place.pictures} open={a.place.open} sizes="(min-width: 900px) 460px, 100vw" /></div>}
+          <p className="m-0 text-pretty text-sm text-mute">{a.place.address}{!a.place.pictures.length && a.place.open && <><br />{a.place.open.said}</>}</p>
           <div className="flex flex-wrap gap-2 [&>a]:flex-1 [&>a]:whitespace-nowrap">
             <a className={BTN} href={a.place.map} rel="noopener"><OwnIcon mark="pin" bare className="size-5" />{t(lang, "directions")}</a>
             {a.phone && <a className={BTN} href={`tel:${dial(a.phone)}`} aria-label={`${t(lang, "callUs")} ${a.phone}`}><OwnIcon mark="phone" bare className="size-5" />{t(lang, "callUs")}</a>}

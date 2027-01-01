@@ -126,7 +126,7 @@ export function openShop({ keep, box, inTurn, beside, body, ours, pictures = asy
   tellSoon()
   function standingIn(id: string): Stood {
     const had = stood.get(id); if (had && Date.now() < had.till) return had
-    const set = readShop(box.one('site', id)?.shop), goods = goodsIn(box, set), found = foundIn(box, goods), shown = [...shotsOfFound(found), ...goods.products.flatMap((one) => one.photos), set.cover, ...(set.scenes ?? []).map((one) => one.picture), ...(set.brand?.on ? shotsOf(set.brand.front) : [])].filter((one): one is string => !!one)
+    const set = readShop(box.one('site', id)?.shop), goods = goodsIn(box, set), found = foundIn(box, goods), shown = [...shotsOfFound(found), ...goods.products.flatMap((one) => one.photos), set.cover, ...(set.scenes ?? []).flatMap((one) => [one.picture, one.pictureEvening, one.pictureNight]), ...(set.places ?? []).flatMap((one) => [one.picture, one.pictureEvening]), ...Object.values(set.keeper ?? {}), ...(set.brand?.on ? shotsOf(set.brand.front) : [])].filter((one): one is string => !!one)
     const is: Stood = { goods, found, till: nextTurn(box.all('row'), Date.now()), refs: new Map(shown.map((ref) => [nameFor(ref), ref])) }
     if (box.one('house', 'house')?.sellsTheirs) {
       const now = Date.now()

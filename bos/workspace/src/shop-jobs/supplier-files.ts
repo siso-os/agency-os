@@ -36,9 +36,10 @@ export interface SupplierScanCounts {
 export const supplierFilesJob: ShopJobHandler = ({ box, spec, now, day, lang, sender }) => {
   const vi = lang === 'vi'
   const thresholdPct = spec.thresholds?.priceJumpPct ?? 10
+  const supplies = box.all('supply').filter((one) => !one.off)
+  if (!supplies.length) return { found: 0, notices: [], status: 'quiet' }
   const baseWork = workOf(box, now)
   const pricedWork = withPrices(baseWork)
-  const supplies = box.all('supply').filter((one) => !one.off)
 
   let priceJumps = 0
   let goneItems = 0

@@ -1,11 +1,12 @@
 // origin: a partner's screen, taken over as code and set on the box. What the first page shows: what is on sale, sorted by price and by shelf,
 // and the shelves themselves two by two. All of it follows from the goods; which parts there are, and in which order, is a setting.
+import { knowHref, knownOf } from "../../lib/know.ts";
 import { offOf, type Group, type Product } from "../../goods.ts";
 import { bandsOf } from "../../list.ts";
 import { money, t } from "../../lib/i18n.ts";
 import { href, own, shop, type Lang } from "../../lib/now.ts";
-import { brandsIn, dealsIn, groupHref, inGroup, photoOf, productHref, searchHref, toCard, type CardProduct } from "../../lib/shell.ts";
-import { roomOf, writeStand, type Room } from "../../room.ts";
+import { brandsIn, dealsIn, groupHref, inGroup, photoOf, productHref, searchHref, toCard, type CardProduct, visitsOf } from "../../lib/shell.ts";
+import { cornerOf, roomOf, writeStand, type Room } from "../../room.ts";
 import { homeParts, type HomePart, type Scene } from "../../settings.ts";
 import { stageOf, whyBannersFor, type StagePic, type WhyBannerItem } from "../../lib/scenery.ts";
 import type { PromiseCard } from "../../lib/shell.ts";
@@ -13,7 +14,7 @@ import type { PromiseCard } from "../../lib/shell.ts";
 /** What an address asks of a room on this page: which room, what stands in it, and for which spot one is choosing. */
 export type RoomAsk = { room?: string | null; stand?: string | null; at?: string | null };
 export type DealTab = { key: string; label: string; href: string; pills: { g: string; label: string; href: string }[]; items: (CardProduct & { g: string })[] };
-export type PairTab = { id: string; slug: string; title: string; href: string; photo: string | null; stage: StagePic; count: number; pills: { label: string; href: string; photo: string | null }[]; items: CardProduct[] };
+export type PairTab = { id: string; slug: string; title: string; href: string; photo: string | null; stage: StagePic; corner: ReturnType<typeof cornerOf>; count: number; pills: { label: string; href: string; photo: string | null }[]; items: CardProduct[] };
 const PER_PILL = 5, PILLS = 6, PAIRS = 3, PER_SHELF = 8, FEW = 4;
 
 export const partsOf = (): HomePart[] => homeParts(shop().set.home).filter((one) => !one.off).map((one) => one.id);
@@ -56,8 +57,8 @@ function pillsOf(lang: Lang, group: Group, all: Product[]): PairTab["pills"] {
 /** The shelves two by two: of each what can be had, with what costs less than it did first. */
 export function pairsView(lang: Lang): PairTab[][] {
   const tabs = shop().goods.groups.filter((one) => !one.parent).map((group): PairTab => {
-    const all = inGroup(group), ready = all.filter((one) => one.state !== "out" && one.photos.length), deals = dealsIn(ready), items = [...deals, ...ready.filter((one) => !deals.includes(one))].slice(0, PER_SHELF);
-    return { id: group.id, slug: group.slug, title: group.name, href: groupHref(lang, group), photo: photoOf(all), stage: stageOf(group, undefined, shop().set.stagePictures), count: all.length, pills: pillsOf(lang, group, all), items: items.map((one) => toCard(lang, one)) };
+    const all = inGroup(group), ready = all.filter((one) => one.state !== "out" && one.photos.length), deals = dealsIn(ready), items = [...deals, ...ready.filter((one) => !deals.includes(one))].slice(0, PER_SHELF), stage = stageOf(group, undefined, shop().set.stagePictures);
+    return { id: group.id, slug: group.slug, title: group.name, href: groupHref(lang, group), photo: photoOf(all), stage, corner: cornerOf(shop().goods, stage.corner), count: all.length, pills: pillsOf(lang, group, all), items: items.map((one) => toCard(lang, one)) };
   }).filter((one) => one.items.length >= FEW).slice(0, 2 * PAIRS);
   return tabs.flatMap((one, i) => (i % 2 ? [] : [tabs.slice(i, i + 2)]));
 }
@@ -78,4 +79,9 @@ export function heroOf(lang: Lang) {
   return { title: own(set.title, lang) || own(set.tagline, lang) || shop().house.name, line: own(set.line, lang), cover: set.cover ?? null, thing: first ? { href: productHref(lang, first), name: first.name, photo: first.photos[0]! } : null, all: href(lang, "collections/all") };
 }
 export const brandTiles = (lang: Lang) => brandsIn(shop().goods.products).slice(0, 14).map((one) => ({ name: one.name, href: searchHref(lang, one.name) }));
-export const panelsOf = (lang: Lang, promises: readonly PromiseCard[] = []): WhyBannerItem[] => whyBannersFor(lang, shop().set, promises, (path) => href(lang, path));
+/** Where a picture banner leads that has no address of its own: to what is good to know of the same subject. */
+const ABOUT: Record<string, string> = { brought: "bring", way: "bring", made: "promise", shown: "open" }, MARKED: Partial<Record<PromiseCard["mark"], string>> = { truck: "bring", back: "back", shield: "promise" };
+export const panelsOf = (lang: Lang, promises: readonly PromiseCard[] = []): WhyBannerItem[] => {
+  const known = new Set<string>([...knownOf(lang).map((one) => one.id), ...(visitsOf(lang).length ? ["open"] : [])]), all = whyBannersFor(lang, shop().set, promises, (path) => href(lang, path));
+  return known.size < 2 ? all : all.map((one) => { const mark = promises.find((each) => each.id === one.id)?.mark, to = ABOUT[one.id] ?? (mark && MARKED[mark]); return one.href || !to || !known.has(to) ? one : { ...one, href: knowHref(lang, to) }; });
+};

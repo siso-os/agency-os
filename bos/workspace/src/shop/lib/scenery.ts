@@ -5,7 +5,7 @@ import { SHOP_BANNERS, SHOP_ROOMS, SHOP_STAGES, SHOP_WIDE, type ResponsivePic, t
 import { own, type Lang } from './now.ts'
 import type { PromiseCard } from './shell.ts'
 import type { Group } from '../goods.ts'
-import type { Lineup, Scene, Shopfront, Stage } from '../settings.ts'
+import type { Corner, Lineup, Scene, Shopfront, Stage } from '../settings.ts'
 
 /** Check whether any English or Vietnamese word/phrase appears as whole words in `text`.
  * When `text` carries Vietnamese diacritics, compare NFC-lowercased letters so "Kế toán" never matches "kệ".
@@ -64,9 +64,10 @@ export function stageKindFor(name: string): ShopStageKind {
 }
 
 /** Category panel stage: house's own category picture first (keyed by id or slug), else keyword-matched neutral stage, else `stage-plain`. */
-export type StagePic = { src: string | (Partial<ResponsivePic> & { src: string }); own: boolean; kind: ShopStageKind | 'own' }
+export type StagePic = { src: string | (Partial<ResponsivePic> & { src: string }); own: boolean; kind: ShopStageKind | 'own'; /** What stands in it where the panel is tall. */ corner?: Corner }
 export function stagePicFor(name: string, ownPicture?: string | Stage | null): StagePic {
-  if (typeof ownPicture === 'string' ? ownPicture.trim() : ownPicture?.url) return { src: typeof ownPicture === 'string' ? ownPicture.trim() : { src: ownPicture!.url, stand: ownPicture!.stand }, own: true, kind: 'own' }
+  if (typeof ownPicture === 'string' && ownPicture.trim()) return { src: ownPicture.trim(), own: true, kind: 'own' }
+  if (ownPicture && typeof ownPicture === 'object' && ownPicture.url) { const { url, stand, corner } = ownPicture; return { src: { src: url, stand, ...(corner?.at === undefined ? {} : { at: `${corner.at}% 80%` }) }, own: true, kind: 'own', ...(corner ? { corner } : {}) } }
   const kind = stageKindFor(name)
   return { src: SHOP_STAGES[kind], own: false, kind }
 }

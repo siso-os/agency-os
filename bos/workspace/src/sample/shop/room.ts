@@ -37,7 +37,7 @@ const SHAPES: Record<string, number> = {
 export const livingAt = (at: string): Scene => ({ ...LIVING, spots: LIVING.spots.map((spot) => ({ ...spot, things: spot.things.map((one) => ({ ...one, shape: SHAPES[one.row], alone: `${at}/alone/${one.row}-800.webp` })) })) })
 
 /** A thing on the worktop: how wide it is, and how wide its picture alone is for its height. */
-const alone = (at: string) => (row: string, wide: number, shape: number): Stand => ({ row, wide, shape, alone: `${at}/alone/${row}-800.webp` })
+export const alone = (at: string) => (row: string, wide: number, shape: number): Stand => ({ row, wide, shape, alone: `${at}/alone/${row}-800.webp` })
 /** The kitchen it opens with. The three that stand there first are the morning; with all eight it is evening. `at`: where the pictures lie. */
 export function kitchenAt(at: string): Scene {
   const thing = alone(at), back = 36.5, front = 13.5

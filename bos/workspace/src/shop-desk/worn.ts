@@ -51,7 +51,7 @@ const SAYS = {
 /** What a part of the big shop's first page is called. */
 export const PART: Record<HomePart, Record<Lang, string>> = {
   top: { en: 'The big picture', vi: 'Hình lớn' }, seen: { en: 'What they looked at', vi: 'Món đã xem' }, banner: { en: 'Promises', vi: 'Lời hứa' }, tiles: { en: 'Shelves with pictures', vi: 'Kệ hàng có hình' },
-  deals: { en: 'On sale', vi: 'Đang giảm giá' }, rooms: { en: 'Rooms to furnish', vi: 'Phòng tự bày' }, ready: { en: 'Ready-made rooms', vi: 'Phòng phối sẵn' }, groups: { en: 'Shelf by shelf', vi: 'Từng kệ hàng' }, brands: { en: 'Makers', vi: 'Hãng' },
+  deals: { en: 'On sale', vi: 'Đang giảm giá' }, rooms: { en: 'Rooms to furnish', vi: 'Phòng tự bày' }, ready: { en: 'Ready-made rooms', vi: 'Phòng phối sẵn' }, groups: { en: 'Shelf by shelf', vi: 'Từng kệ hàng' }, brands: { en: 'Makers', vi: 'Hãng' }, visit: { en: 'Your shops', vi: 'Cửa hàng của bạn' },
 }
 /** Every part of the first page, in its order, those nobody spoke of at the end. */
 export const partsIn = (set: Worn): { id: HomePart; off?: boolean }[] => homeParts(set.home)

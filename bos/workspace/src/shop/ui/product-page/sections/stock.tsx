@@ -24,7 +24,7 @@ export function Stock({ view, chosen }: { view: BuyView; chosen: string | null }
     {asks.map(one => {
       const days = one.supply!.askDays!, label = [one.label || one.code, t(view.lang, "checkStock"), days ? t(view.lang, "askDays", { n: days }) : ""].filter(Boolean).join(" · ")
       const to = shop().set.ask ? askHref(view.lang, view.product.id, t(view.lang, "checkStock") + " " + one.code) : view.shell.chats[0]?.href
-      return <p key={one.id}>{to ? <a href={to} className="font-semibold text-brand">{label}</a> : label}</p>
+      return <p key={one.id}>{to ? <a href={to} data-counter-open={shop().set.ask || undefined} className="font-semibold text-brand">{label}</a> : label}</p>
     })}
   </div>
   const state = chosenVariant(view, chosen)?.state ?? view.product.state;

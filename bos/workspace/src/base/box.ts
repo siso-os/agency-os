@@ -1,7 +1,8 @@
 // origin: siso build. The workspace as every page sees it: read a kind, change an item, undo it. An edit shows at once, is sent to
 // the source behind it, and comes back out if the source refuses.
 import { createContext, use, useMemo, useState, useSyncExternalStore } from 'react'
-import { packSummary, type PackSummary } from './country-pack.ts'
+import type { PackSummary } from './country-pack.ts'
+import { packSummary } from './pack-summary.ts'
 import { markSearchDirty } from './alike.ts'
 import { holdLeave } from './hold.ts'
 import { insist, onto, stands } from './merge.ts'

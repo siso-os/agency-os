@@ -1,5 +1,6 @@
 // origin: a partner's screen, taken over as code and set on the box. What search engines and shopping lists read about the shop: structured data
 // (schema.org), the list of every page, and the feed of goods. Nothing is made up here: no terms the shop did not write, no stars but those of people who bought it.
+import { knowHref, knownOf } from "./know.ts";
 import { minorDigits } from "@siso-blocks/bos";
 import type { Product, State, Variant } from "../goods.ts";
 import type { Heard } from "../../found/heard.ts";
@@ -52,7 +53,7 @@ export function productLd(at: string, lang: Lang, p: Product, heardThere = true)
 const esc = (text: string) => text.replace(/[\p{Cc}]/gu, " ").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 /** Every page worth finding, in each language of the shop. */
 export function sitemap(at: string): string {
-  const { goods, langs } = shop(), all: ((lang: Lang) => string)[] = [(lang) => href(lang), (lang) => href(lang, "collections/all"), ...goods.groups.map((one) => (lang: Lang) => href(lang, `collections/${one.slug}/${encodeURIComponent(one.id)}`)), ...goods.products.map((one) => (lang: Lang) => productHref(lang, one)), ...(shop().found?.leaves ?? []).map((one) => (lang: Lang) => href(lang, leafPath(one.slug)))];
+  const { goods, langs } = shop(), all: ((lang: Lang) => string)[] = [(lang) => href(lang), (lang) => href(lang, "collections/all"), ...goods.groups.map((one) => (lang: Lang) => href(lang, `collections/${one.slug}/${encodeURIComponent(one.id)}`)), ...goods.products.map((one) => (lang: Lang) => productHref(lang, one)), ...(shop().found?.leaves ?? []).map((one) => (lang: Lang) => href(lang, leafPath(one.slug))), ...(knownOf(langs[0]!).length ? [(lang: Lang) => knowHref(lang)] : [])];
   const url = (to: (lang: Lang) => string) => langs.map((lang) => `<url><loc>${esc(at + to(lang))}</loc>${langs.length > 1 ? langs.map((each) => `<xhtml:link rel="alternate" hreflang="${each}" href="${esc(at + to(each))}"/>`).join("") : ""}</url>`).join("");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${all.slice(0, 20_000).map(url).join("")}</urlset>`;
 }

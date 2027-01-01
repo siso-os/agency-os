@@ -183,7 +183,7 @@ body:has([data-cart-empty]) [data-legal] { margin-top: 0; border-top: 0; }
 :where(.co, .od) .sum-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; margin: 0; font-size: var(--text-base); }
 :where(.co, .od) .sum-row strong { font-size: var(--text-xl); font-weight: 600; }
 :where(.co, .od) .co-price, :where(.co, .od) .sum-row strong { white-space: nowrap; font-variant-numeric: tabular-nums; }
-.co-code { display: grid; gap: 6px; padding-top: 14px; font-size: var(--text-sm); } .co-code label { font-weight: 600; } .co-code > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; } .co-code input { min-width: 0; min-height: 44px; padding: 0 12px; border: 1px solid var(--sys-line-strong, var(--sys-line)); border-radius: var(--sys-radius-field); background: var(--sys-surface); color: var(--sys-ink); font-size: 16px; text-transform: uppercase; } .co-code input[aria-invalid] { border-color: var(--sys-crit); } .co-code button { min-height: 44px; padding: 0 16px; border: 1px solid var(--sys-line-strong, var(--sys-line)); border-radius: var(--sys-radius-field); background: none; color: var(--sys-ink); font: inherit; font-weight: 600; cursor: pointer; }
+.co-code { display: grid; gap: 6px; padding-top: 14px; font-size: var(--text-sm); } .co-code label { font-weight: 600; } .co-code > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; } .co-code input { min-width: 0; min-height: 44px; padding: 0 12px; border: 1px solid var(--sys-line-strong); border-radius: var(--sys-radius-field); background: var(--sys-surface); color: var(--sys-ink); font-size: 16px; text-transform: uppercase; } .co-code input[aria-invalid] { border-color: var(--sys-crit); } .co-code button { min-height: 44px; padding: 0 16px; border: 1px solid var(--sys-line-strong); border-radius: var(--sys-radius-field); background: none; color: var(--sys-ink); font: inherit; font-weight: 600; cursor: pointer; }
 :where(.co, .od) .sum-link { display: inline-flex; align-items: center; justify-self: center; min-height: 44px; color: var(--sys-action-ink); font-size: var(--text-sm); font-weight: 600; text-align: center; text-underline-offset: 3px; }
 .od-state, .od-pay { border-radius: var(--radius-card); background: var(--color-card); box-shadow: var(--shadow-card); }
 .co-form { container-type: inline-size; }
@@ -436,6 +436,35 @@ img[data-lost] { visibility: hidden; }
   /* The words stand in the first 170 px, however tall the panel is; under them the room comes out. */
   .sh-stage-scrim { background: linear-gradient(180deg, color-mix(in oklab, var(--shop-deep) 92%, black) 0, color-mix(in oklab, var(--shop-deep) 78%, transparent) 170px, color-mix(in oklab, var(--shop-deep) 22%, transparent) 320px, transparent 440px); }
 }
+/* Good to know: a card for each subject, its picture on top and the plain facts under it. */
+.kn-grid { display: grid; gap: 12px; }
+.kn-card { overflow: hidden; display: flex; flex-direction: column; scroll-margin-top: calc(var(--hd-h) + 16px); }
+.kn-card:target { outline: 2px solid var(--sys-action); outline-offset: 3px; }
+.kn-top { position: relative; isolation: isolate; display: flex; align-items: center; aspect-ratio: 2.1; padding: 16px; }
+.kn-body { display: grid; gap: 14px; padding: 16px; }
+.kn-lines { margin: 0; padding: 0; list-style: none; }
+.kn-lines li { display: grid; gap: 2px; padding-block: 12px; } .kn-lines li + li { border-top: 1px solid var(--sys-line); } .kn-lines li:first-child { padding-top: 0; } .kn-lines li:last-child { padding-bottom: 0; }
+.kn-lines strong { line-height: 1.35; } .kn-lines span { color: var(--sys-ink-muted); font-size: var(--text-sm-px); line-height: 1.5; }
+.kn-way { display: grid; grid-template-columns: auto minmax(48px, 1fr) auto; align-items: center; gap: 12px; margin: 0; padding: 12px 16px; list-style: none; }
+.kn-way li { display: grid; gap: 2px; } .kn-way li > * { font-size: var(--text-sm-px); line-height: 1.3; }
+.kn-way li:last-child { text-align: right; }
+.kn-way .kn-road { position: relative; display: flex; justify-content: center; } .kn-road::before { content: ""; position: absolute; left: 0; right: 0; bottom: 3px; border-top: 2px dashed var(--sys-line-strong); }
+.kn-road > * { position: relative; }
+/* On a phone the road runs under both ends, so the days keep their line. */
+@media (max-width: 639px) { .kn-way { grid-template-columns: auto auto; align-items: start; justify-content: space-between; gap: 6px 12px; } .kn-way .kn-road { grid-row: 2; grid-column: 1 / -1; } }
+.kn-open { scroll-margin-top: calc(var(--hd-h) + 8px); }
+.kn-ask { display: flex; align-items: center; gap: 14px; padding: 14px 16px; } .ct-face.kn-face { width: 64px; height: 64px; flex: none; }
+@media (min-width: 1024px) { .kn-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; } .kn-top { padding: 28px; aspect-ratio: 2.3; } .kn-body { padding: 22px 28px 26px; gap: 18px; } .kn-ask { padding: 20px 28px; } .ct-face.kn-face { width: 84px; height: 84px; } }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .kn-road > * { transition: transform 700ms var(--ease-snap); } .kn-card:hover .kn-road > * { transform: translateX(38%); } }
+/* A tall corner: the photo as high as the panel, and everything in it in centimetres of that height, so a chair is as large beside a lamp as it is at home. */
+.sh-corner { container-type: size; transform-origin: 50% 84%; transition: transform 900ms var(--ease-snap); }
+.sh-corner .rm-spot { --cm: calc(100cqh / var(--tall)); left: calc(50% + var(--x) * var(--cm)); bottom: calc(var(--stand) * 1% + var(--y) * var(--cm)); }
+.sh-corner .rm-thing { min-width: 0; min-height: 0; } .sh-corner .rm-alone::after { content: none; }
+.sh-corner .rm-spot:not([data-wall])::before { opacity: 0.46; bottom: calc(-2.4 * var(--cm)); filter: blur(calc(1.3 * var(--cm))); }
+.sh-corner .rm-spot[data-top]::before { left: 12%; right: 12%; bottom: calc(-0.6 * var(--cm)); height: calc(2 * var(--cm)); filter: blur(calc(0.6 * var(--cm))); }
+.sh-corner .rm-spot[data-wall] .rm-shape img { filter: drop-shadow(0 calc(1.2 * var(--cm)) calc(1.4 * var(--cm)) color-mix(in oklab, black 34%, transparent)); }
+@media (min-width: 1024px) { .sh-stage-scrim[data-corner] { background: linear-gradient(180deg, color-mix(in oklab, var(--shop-deep) 88%, black) 0, color-mix(in oklab, var(--shop-deep) 72%, transparent) 120px, color-mix(in oklab, var(--shop-deep) 34%, transparent) 190px, transparent 270px); } }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .group\/pb:hover .sh-corner { transform: scale(1.035); } }
 .sh-head-scrim { background: linear-gradient(90deg, color-mix(in oklab, var(--shop-deep) 92%, black) 0%, color-mix(in oklab, var(--shop-deep) 74%, transparent) 46%, transparent 78%); }
 .sh-gift { height: 128px; margin-right: 8px; }
 @media (min-width: 1024px) { .sh-gift { height: 212px; margin-right: 28px; } }
@@ -444,7 +473,7 @@ img[data-lost] { visibility: hidden; }
 .sh-why-scrim { background: linear-gradient(90deg, color-mix(in oklab, var(--shop-deep) 92%, black) 0%, color-mix(in oklab, var(--shop-deep) 74%, transparent) 54%, transparent 88%); }
 /* A picture that is dark where the words stand keeps its light: the shade ends with them. */
 .sh-why-scrim[data-dark] { background: linear-gradient(90deg, color-mix(in oklab, var(--shop-deep) 88%, black) 0%, color-mix(in oklab, var(--shop-deep) 66%, transparent) 40%, transparent 66%); }
-.sh-foot-scrim { background: color-mix(in oklab, var(--shop-foot) 50%, transparent); }
+.sh-foot-scrim { background: color-mix(in oklab, var(--shop-foot) var(--foot-shade, 50%), transparent); }
 .sh-cutout img, :root[data-mode="dark"] .sh-cutout img { filter: var(--cut) drop-shadow(0 7px 6px oklch(0.2 0 0 / 0.3)); mix-blend-mode: normal; }
 .own-icon-3d { display: block; max-width: 100%; max-height: 100%; }
 .own-icon-plate { border: 1px solid var(--shop-tint-line); background: linear-gradient(155deg, color-mix(in oklab, var(--sys-surface) 82%, var(--sys-action-tint)), var(--sys-action-tint)); }
@@ -511,15 +540,16 @@ img[data-lost] { visibility: hidden; }
 .rm-spot[data-land] .rm-thing { animation: rm-drop 420ms calc(var(--step, 0) * 65ms) both; }
 .rm-spot[data-land][data-hangs] .rm-thing { animation: rm-hang 620ms calc(var(--step, 0) * 65ms) ease-out both; }
 /* A picture of a thing alone needs no cutting. On a worktop it touches the stone with a dark line, has a soft shade round its foot, and shows a little in it. */
-.rm-alone { overflow: visible; }
+.rm-alone { --cut: var(--alone); overflow: visible; }
+@media (min-width: 1024px) { .rm-alone { --cut: var(--alone-l, var(--alone)); } }
 .rm-alone img { position: static; display: block; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
 .rm-shape.rm-alone:not([data-ghost]) img { filter: none; }
-.rm-alone[data-ghost] { background: white; -webkit-mask: var(--alone) 50% 100% / contain no-repeat; mask: var(--alone) 50% 100% / contain no-repeat; }
+.rm-alone[data-ghost] { background: white; -webkit-mask: var(--cut) 50% 100% / contain no-repeat; mask: var(--cut) 50% 100% / contain no-repeat; }
 .rm-lit[data-photo] .rm-alone[data-ghost] { opacity: 0.42; }
 .rm-lit[data-photo] :is(.rm-spot[data-at], .rm-thing:hover, .rm-thing:focus-visible) .rm-alone[data-ghost] { opacity: 0.62; }
 [data-worktop] .rm-alone img { -webkit-box-reflect: below -2px linear-gradient(transparent 74%, color-mix(in oklab, black 24%, transparent)); }
 /* The evening lies over a thing in its own shape: it takes light away and leaves the colours their depth, less at the top where the lamps are. */
-.rm-alone:not([data-ghost])::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, color-mix(in oklab, bisque, black 4%), color-mix(in oklab, bisque, black 36%)); mix-blend-mode: multiply; opacity: calc((var(--evening, 0) + var(--night, 0)) * 0.46); transition: opacity 650ms var(--ease-snap); pointer-events: none; -webkit-mask: var(--alone) 50% 100% / contain no-repeat; mask: var(--alone) 50% 100% / contain no-repeat; }
+.rm-alone:not([data-ghost])::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, color-mix(in oklab, bisque, black 4%), color-mix(in oklab, bisque, black 36%)); mix-blend-mode: multiply; opacity: calc((var(--evening, 0) + var(--night, 0)) * 0.46); transition: opacity 650ms var(--ease-snap); pointer-events: none; -webkit-mask: var(--cut) 50% 100% / contain no-repeat; mask: var(--cut) 50% 100% / contain no-repeat; }
 [data-worktop] .rm-spot[data-on]:not([data-wall])::before { z-index: -1; left: -8%; right: -8%; bottom: calc(-2 * var(--cm)); height: calc(6 * var(--cm)); border-radius: 0; opacity: 0.6; filter: none; background: radial-gradient(closest-side, color-mix(in oklab, black 78%, transparent), transparent) 50% 62% / 86% 38% no-repeat, radial-gradient(closest-side, color-mix(in oklab, black 44%, transparent), transparent); }
 [data-worktop] .rm-spot { isolation: isolate; }
 [data-worktop] .rm-spot[data-at]::after { content: ""; position: absolute; z-index: -2; inset: auto -9% calc(-3 * var(--cm)); width: auto; height: calc(9 * var(--cm)); margin: 0; border: 0; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--sys-action); background: radial-gradient(closest-side, color-mix(in oklab, white 66%, transparent), transparent); }
@@ -835,6 +865,7 @@ ul[data-gallery] > li:first-child > a > * { view-transition-name: thing; } ::vie
 
 /* Rooms ready to buy: the room of the first page standing still, as wide as its card. Its photo keeps its own shape, so everything stands where it stands there. */
 .rm-still, .rm-still .rm-scene { display: block; }
+.sh-ready .rm-still { content-visibility: auto; }
 .rm-still .rm-scene { aspect-ratio: 1.6271; height: auto; min-height: 0; }
 .rm-still .rm-spots { --cm: calc(100cqw / var(--across)); display: block; }
 .rm-still .rm-spot { left: calc(var(--x) * 1%); }
@@ -882,3 +913,58 @@ ul[data-gallery] > li:first-child > a > * { view-transition-name: thing; } ::vie
 .rm-take { display: none; }
 [data-section="in-room"]:has([data-much="0"]:checked) [data-of="0"], [data-section="in-room"]:has([data-much="1"]:checked) [data-of="1"], [data-section="in-room"]:has([data-much="2"]:checked) [data-of="2"] { display: block; }
 @media (prefers-reduced-motion: reduce) { .rm-near [data-from] .rm-thing { animation: none !important; } .rm-near .rm-scene > * { transition: none; } }
+
+/* A shop one can walk into: its front in the light of the hour, and the other light under the pointer. */
+.sh-visit { display: grid; gap: 12px; } .sh-visit-card { display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+.sh-front { position: relative; overflow: hidden; aspect-ratio: 16 / 9; background: var(--color-well); } .sh-front img { width: 100%; height: 100%; object-fit: cover; }
+.sh-front-other { position: absolute; inset: 0; opacity: 0; transition: opacity 900ms var(--ease-snap); }
+/* On the pavement: higher up it would lie on the sign. */
+.sh-front-open { position: absolute; left: 12px; bottom: 12px; display: inline-flex; align-items: center; gap: 8px; margin: 0; min-height: 32px; padding: 0 12px 0 10px; border-radius: 9999px; background: var(--color-card); color: var(--color-ink); font-size: var(--text-sm); font-weight: var(--weight-heading); }
+.sh-front-open::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--color-mute); } .sh-front-open[data-open]::before { background: var(--color-ok); }
+@media (hover: hover) { :is(.sh-visit-card, [data-section="showroom"]):hover .sh-front-other { opacity: 1; } }
+/* Without a mouse it never shows, and so it is never fetched. */
+@media not all and (hover: hover) { .sh-front-other { display: none; } }
+@media (min-width: 768px) { .sh-visit[data-n="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } .sh-visit[data-n="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } .sh-visit[data-n="1"] .sh-front { aspect-ratio: 21 / 9; } }
+@media (prefers-reduced-motion: reduce) { .sh-front-other { transition: none; } }
+
+/* The counter: a wall in the colour of the house with a few of its things, the shopkeeper in front of it, and the white counter they stand behind. */
+/* Where there is little room they stand to the right: the sign of the hours leaves their face free. */
+.ct { --ct-high: 204px; --ct-cm: 1.5px; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-height: 0; }
+.ct-behind { position: relative; overflow: hidden; height: var(--ct-high); background-image: linear-gradient(color-mix(in oklab, var(--color-band), var(--sys-ink) 18%), var(--color-band) 60%); }
+.ct-behind[data-short] { --ct-high: 178px; }
+.ct-wall { position: absolute; inset: auto 0 40px; display: flex; justify-content: space-between; padding: 0 16px; border-bottom: 5px solid color-mix(in oklab, var(--color-band), var(--sys-surface) 26%); }
+.ct-things { display: flex; align-items: flex-end; gap: 8px; }
+.ct-things li { width: calc(var(--w) * var(--ct-cm)); aspect-ratio: var(--r); } .ct-things img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.ct-keeper { position: absolute; left: 66%; bottom: 2px; height: calc(var(--ct-high) - 10px); width: auto; translate: -50% 0; }
+.ct-keeper-none { position: absolute; left: 66%; bottom: 20px; width: 96px; height: 96px; translate: -50% 0; }
+.ct-doors { left: 16px; top: 16px; bottom: auto; z-index: 1; }
+.ct-talk { position: relative; display: grid; align-content: start; gap: 16px; min-width: 0; margin-top: -16px; padding: 20px 16px 16px; border-radius: var(--shop-r-card) var(--shop-r-card) 0 0; overflow-y: auto; overscroll-behavior: contain; }
+.ct-field { display: flex; align-items: center; gap: 8px; padding: 10px 16px max(10px, env(safe-area-inset-bottom)); border-top: 1px solid var(--color-line); }
+.ct-list { display: grid; margin: 0 -8px; } .ct-row { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px; }
+.ct-sign { display: grid; flex: none; place-items: center; width: 44px; height: 44px; } .ct-told .ct-sign { width: 36px; height: 36px; }
+.ct-photo { flex: none; overflow: hidden; width: 72px; height: 72px; background: var(--color-card); }
+.ct-told { display: grid; gap: 12px; } .ct-places { display: grid; gap: 12px; } .ct-places .sh-front { aspect-ratio: 21 / 9; }
+.ct-asked { justify-self: end; max-width: 85%; margin: 0; padding: 10px 14px; border-bottom-right-radius: 0; overflow-wrap: anywhere; }
+.ct-person > summary { list-style: none; } .ct-person > summary[hidden] { display: none; } .ct-person > summary::-webkit-details-marker { display: none; }
+.ct-face { display: block; position: relative; overflow: hidden; width: 30px; height: 30px; border-radius: 50%; }
+.ct-face img { position: absolute; left: -45%; top: 0; width: 190%; max-width: none; height: auto; } .ct-face-none { width: 60%; height: 60%; margin: 20%; }
+@media (min-width: 900px) { [data-float] .ct-face { width: 64px; height: 64px; outline: 3px solid var(--color-card); } [data-float] a:has(.ct-face) { width: 64px; height: 64px; margin-right: 20px; translate: none; } }
+.ct-sheet { position: fixed; inset: auto 0 0; width: 100%; height: min(92dvh, 780px); border-radius: var(--shop-r-card) var(--shop-r-card) 0 0; overflow: hidden; }
+.ct-sheet > .ct { height: 100%; } .ct-sheet::backdrop { background: color-mix(in oklab, var(--sys-ink) 46%, transparent); }
+.ct-close { position: absolute; right: 12px; top: 12px; z-index: 1; }
+.ct-sheet:focus { outline: none; } .ct-field input:focus-visible { outline-offset: -2px; }
+.ct-things[data-side="right"] li:not(:last-child) { display: none; }
+@media (max-width: 379px) { .ct-wall { padding: 0 12px; } .ct-doors { left: 12px; top: 12px; min-height: 28px; padding: 0 10px 0 8px; gap: 6px; font-size: var(--text-xs-px); } .ct-keeper, .ct-keeper-none { left: 69%; } .ct-things[data-side="right"], .ct-things[data-side="left"] li:nth-child(3) { display: none; } }
+.ct-page { padding: 16px var(--pad) 40px; } .ct-stand { overflow: hidden; max-width: 760px; margin: 0 auto; }
+.ct-page .ct-talk { overflow: visible; }
+@media (min-width: 700px) { .ct-page { padding-block: 32px 64px; } .ct-page .ct { --ct-high: 268px; --ct-cm: 2.1px; } .ct-page .ct-behind[data-short] { --ct-high: 220px; } .ct-page .ct-wall { bottom: 56px; padding: 0 40px; } .ct-page :is(.ct-keeper, .ct-keeper-none) { left: 50%; } .ct-page .ct-things[data-side="right"] li:not(:last-child) { display: block; } .ct-page :is(.ct-talk, .ct-field) { padding-inline: 40px; } .ct-page .ct-places { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 900px) { .ct-sheet { inset: auto 20px 20px auto; width: 420px; height: min(720px, calc(100dvh - 40px)); border-radius: var(--shop-r-card); } .ct-sheet::backdrop { background: color-mix(in oklab, var(--sys-ink) 24%, transparent); } }
+@media (max-height: 560px) { .ct-sheet .ct, .ct-sheet .ct-behind[data-short] { --ct-high: 84px; --ct-cm: 0.8px; } .ct-sheet .ct-wall { bottom: 22px; } .ct-sheet .ct-doors { top: 10px; } }
+/* They come up from behind the counter; an answer settles in below them. */
+@media (prefers-reduced-motion: no-preference) {
+  .ct-sheet { transition: transform 260ms var(--ease-snap), opacity 160ms var(--ease-out); } @starting-style { .ct-sheet[open] { transform: translateY(40px); opacity: 0; } }
+  .ct-sheet[open] .ct:not([data-come]) .ct-keeper { animation: ct-up 520ms var(--ease-snap) 80ms both; }
+  .ct[data-come] .ct-keeper { animation: ct-in 240ms var(--ease-out) both; } .ct[data-come] .ct-talk > * { animation: ct-settle 320ms var(--ease-snap) both; } .ct[data-come] .ct-talk > :nth-child(2) { animation-delay: 60ms; } .ct[data-come] .ct-talk > :nth-child(n + 3) { animation-delay: 120ms; }
+}
+@keyframes ct-up { from { transform: translateY(70%); } } @keyframes ct-in { from { opacity: 0; transform: translateY(6px); } } @keyframes ct-settle { from { opacity: 0; transform: translateY(10px); } }
+.ct[aria-busy="true"] .ct-talk { opacity: 0.6; transition: opacity 160ms var(--ease-out); }

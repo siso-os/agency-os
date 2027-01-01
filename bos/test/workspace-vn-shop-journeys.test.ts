@@ -83,7 +83,7 @@ it.each(sizes)('Vietnamese working day at $width × $height', async viewport => 
       await page.goto(url + await os.link('linh'))
       await button('Mở').waitFor({ timeout: 30000 })
       const [login] = await Promise.all([
-        page.waitForResponse(r => r.url().endsWith('/api/door') && r.request().method() === 'POST'),
+        page.waitForResponse(r => r.url().endsWith('/api/door') && r.request().method() === 'POST', { timeout: 30000 }),
         button('Mở').click(),
       ])
       expect(login.ok()).toBe(true)

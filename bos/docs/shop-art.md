@@ -9,9 +9,11 @@ A client's own photographs always come before drawn ones, and a thing that is re
 | The room by day, in the evening, at night; the same camera three times | 1536 x 1024 | `scenes[].picture`, `pictureEvening`, `pictureNight`; `worktop: true` when things stand on a worktop |
 | Each thing alone, on nothing, and on white | 800 on nothing; 320, 800, 1400 on white | `scenes[].spots[].things[].alone`; the picture of the goods row |
 | One wide room for each category, empty, its floor or table level across the picture | 1600 x 900; 320, 800, 1400 wide | `lineups`, by shelf: `{ picture, shape, stand, places }`. In each place what may stand there, with how wide it is in centimetres; what is sold out makes way for the next. Two things or more, or the page opens as it did. `more` names what else may stand there once somebody chose one kind of the category. A clock or a hanging lamp says `hung: 'wall'` or `'ceiling'` |
-| Silk for the sale and for the foot | 1536 x 400, 1920 x 1100 | `art.band`, `art.foot` |
+| Silk for the sale and for the foot | 1536 x 400, 1920 x 1100 | `art.band`, `art.foot`; the foot of the house's own green, light folds and all, takes `art.footShade: 28` instead of 50 |
 | Gifts, alone on nothing | 1400 wide | `art.gift`, and its width for its height in `art.giftShape` |
 | Tall stages, plain at the top | 1024 x 1536 | `stagePictures`, by shelf: `{ url, stand }`, `stand` is how far up things stand, in parts of a hundred |
+| Tall corners of a room, dark and plain at the top, their floor or table from 80 to 86 parts down | 832 x 1248 or larger | the same `stagePictures`, with `corner: { tall, at, spots }`: `tall` is how many centimetres one sees from top to bottom, `at` which part of the photo a narrow panel shows; in each spot what may stand there, with its middle `x` and its foot `y` in centimetres, and `top` for what stands on it. A phone shows one thing of the shelf in front of a strip of the same photo. `sample/shop/corners.ts` is the example |
+| Over each part of Good to know: a wide still on a dark table, the left 45 parts plain and dark for its name | 1400 x 788 | `art.know`: `{ bring, back, promise, pay }` |
 | Three wide banners, dark at the left | 1536 x 864 | `panels[].picture`, with `dark: true` |
 | Logo for light and for dark, and the emblem alone | drawn as outlines | `logo.url`, `logo.night`, `logo.symbol` |
 
@@ -135,6 +137,11 @@ Shared frame grammar across all five:
 | `stage-table` | Deep `{main colour}` plaster wall; single slender antique `{metal}` candlestick with lit cream taper candle tucked at the far right edge; empty dark walnut/oak dining table edge with warm candlelit wood grain over deep shadow. |
 | `stage-living` | Deep `{main colour}` plaster wall and matching painted skirting board at ~74%; heavy warm `{light surface}` flax linen curtain grazed by gentle right daylight down the far right border only; empty wide-plank oiled natural oak floor across lower 75%–100%. |
 | `stage-plinth` | Deep `{main colour}` plaster wall; centered wide cylindrical honed pale `{light surface}` marble plinth rising from bottom edge, flat empty circular top across ~75%–88% lit softly from upper-left. |
+| `corner-cook` | Dark `{main colour}` wall cupboards across the top quarter; under them a `{metal}` rail with one bundle of herbs; cream handmade tiles with soft window light; empty honed stone worktop from 80 parts down. |
+| `corner-table` | `{main colour}` panelled wall with one small lit `{metal}` wall lamp in the middle; empty oak table top from 82 parts down. |
+| `corner-living`, `corner-bedroom` | `{main colour}` ceiling and cornice, `{light surface}` plaster wall; a sash window in the middle with one `{main colour}` curtain, in the bedroom with a thin white one beside it; window light on wall and floor; empty oak floor from 86 parts down. |
+| `corner-dining` | `{main colour}` boarded ceiling, a sash window with ivy outside, `{main colour}` panelling under it; empty oak floor. |
+| `corner-storage` | `{main colour}` ceiling, a half-open `{main colour}` door in the middle with light coming through; plain wall at its right, where the things stand; empty oak floor. |
 
 ---
 
@@ -208,6 +215,36 @@ On the page of a product that has its place in a room, the room stands below its
 or the whole room, each with its sum and one press for the cart. The picture shows what is chosen, and with the whole room one steps back and the light turns to
 evening if the room has that photo. It is the fullest of the ready-made sets the thing belongs to (`roomWith`, `stepsOf` in `shop/room.ts`), so name a thing in the set it
 looks best in. A colour without its own cut-out in the room shows the room and nothing to choose: give it one (`alone`) and the choices come by themselves.
+
+## The shops one can walk into
+
+An address under Shop, About can have a photo of its front, the same at dusk, and the days and hours it is open. With a photo it stands on the first page under
+**Visit us** and on every product's page beside the address. By day the day photo is shown, from five in the afternoon the one at dusk, and the other comes up
+under the pointer. **Open now, until 18:00** is worked out on the clock of the house, and a day the whole house is shut counts. Without hours nothing is said.
+Take both photos from the same spot (16:9, 1400 px wide or more), with the sign in the upper half: the lower left corner carries the opening.
+
+## Good to know
+
+`/good-to-know` says what a shopper wants to know before paying: delivery, sending it back, the guarantee and how to pay, with the shops and their hours
+below. Nobody writes it: every line is read from the ways, promises and payments already set under Shop, so it cannot fall behind them. What the shop says
+nothing about has no card, and with fewer than two cards there is no page and no link. The foot of every page, the picture panels and the sitemap lead to it.
+Without `art.know` each card shows a neutral picture of ours.
+
+## The counter: somebody who answers
+
+**Shoppers can ask a question** (Shop, Selling) puts somebody behind a counter on every page: a round button with their face on a computer, **Ask** in the bar at
+the foot of a phone, **Ask about this** beside each product. It opens a card over the page, and works as a page (`/s/ask`) without the script. Every answer is
+made of what the shop already says: ways of delivery, promises, hours, addresses, ways to pay, the goods with their prices and stock. Nothing is made up; what is
+not written goes to the inbox with the thing it was about. No AI runs behind it, so it costs nothing and answers at once (`shop/ask/`).
+
+The shopkeeper is four cut-out pictures in `shop.keeper`: `hello`, `think`, `here`, `note`. One is enough; without any the shop's sign stands there. To make them:
+
+- One figure from the waist up, facing us, head to waist filling the height, the arms inside the frame. The same figure, clothes, light and size in all four.
+- On one plain colour that is in neither the hair nor the clothes, then cut out (webp with a clear ground, 320, 800 and 1400 px like every other picture).
+- Poses: a raised hand; a hand at the chin; both open hands low in front; writing on a pad. Look at the edges on the colour of the house before they go in.
+
+On the shelf behind stand up to six small things from the rooms of the shop (pictures alone, no wider than 34 cm, no higher than 46 cm), as big as they are for
+each other.
 
 ## The whole window
 

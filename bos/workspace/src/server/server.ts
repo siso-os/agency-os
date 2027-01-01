@@ -562,7 +562,9 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
     await sendMorning(box, send, { ...said, day, now, address })
     return 1
   }
-  const shopJobs = async () => {
+  let shopBooted = false
+  const shopJobs = async (_signal?: AbortSignal, asked = false) => {
+    if (!asked && !shopBooted) { shopBooted = true; return 0 }
     const res = await inTurn(async () => {
       const out = await runShopJobs(box, SHOP_JOB_HANDLERS, { now: Date.now(), ai: { hasKey: hasVaultModel } })
       await box.settled()
@@ -736,7 +738,8 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
         const now = Date.now(), some = await bigLists?.sift('row', () => { const moves = moveIn(box, now); return (row) => !!moves(row) }, signal)
         // Looked at in bites: only what comes to another step is written, and only that waits for its turn.
         return some ? (some.length && !signal?.aborted ? inTurn(async () => { const n = markWay(box, now, some); await box.settled(); return n }) : 0) : step('way', () => markWay(box))(signal)
-      }], ['back', async () => { const n = step('back', () => markTurns(box))(); await n; return (await send.talk({ by: '', alone: true, answers: false })) === 'go' ? step('back-2', () => sayBack(box, Date.now(), pageIn(box, address)))() : n }], ['visits', step('visits', () => passOn(box).length)], ['remind', async () => ((await send.talk({ by: '', alone: true, answers: false })) === 'go' ? step('remind', () => tellDue(box, Date.now(), outLink))() : 0)], ['ask', step('ask', () => askDue(box, Date.now(), outLink))], ['paper', papers], ['morning', morning], ['shop-jobs', shopJobs], ['reports', reportJob], ['stays', async () => { await inTurn(() => logins.sweep()); await inTurn(() => sweepOutsideCloseouts(box)); return step('stays', () => { forgetAsks(box); return leaveDue(box) + lookNew(box) })() }], ['budgets', step('budgets', () => { watchBudgets(box); return tellSpent(box) })], ['books', step('books', () => writeBooks(box, ownerOf(box)?.id ?? '', Date.now()))], ['held', step('held', () => freeQuiet(box) + stepBacks(box))], ['desk', step('desk', () => wake(box).length)], ['phones', () => { phones?.look(); chats?.look() }]] as const).map(([id, run]) => ({ id, every: OFTEN_ENOUGH, most: SOON, run })),
+      }], ['back', async () => { const n = step('back', () => markTurns(box))(); await n; return (await send.talk({ by: '', alone: true, answers: false })) === 'go' ? step('back-2', () => sayBack(box, Date.now(), pageIn(box, address)))() : n }], ['visits', step('visits', () => passOn(box).length)], ['remind', async () => ((await send.talk({ by: '', alone: true, answers: false })) === 'go' ? step('remind', () => tellDue(box, Date.now(), outLink))() : 0)], ['ask', step('ask', () => askDue(box, Date.now(), outLink))], ['paper', papers], ['morning', morning], ['reports', reportJob], ['stays', async () => { await inTurn(() => logins.sweep()); await inTurn(() => sweepOutsideCloseouts(box)); return step('stays', () => { forgetAsks(box); return leaveDue(box) + lookNew(box) })() }], ['budgets', step('budgets', () => { watchBudgets(box); return tellSpent(box) })], ['books', step('books', () => writeBooks(box, ownerOf(box)?.id ?? '', Date.now()))], ['held', step('held', () => freeQuiet(box) + stepBacks(box))], ['desk', step('desk', () => wake(box).length)], ['phones', () => { phones?.look(); chats?.look() }]] as const).map(([id, run]) => ({ id, every: OFTEN_ENOUGH, most: SOON, run })),
+      { id: 'shop-jobs', every: OFTEN_ENOUGH, most: SOON, run: shopJobs },
       { id: 'customer-tiers', every: OFTEN_ENOUGH, most: SOON, run: step('customer-tiers', () => reviewTiers(box)) },
       { id: 'know-read', every: OFTEN_ENOUGH, most: LONG, run: async () => (await import('../docs/capture-server.ts')).runPendingCaptures({ box, keep, vault, inTurn }) },
       { id: 'watch', every: OFTEN_ENOUGH, most: SOON, run: () => watch.round() },

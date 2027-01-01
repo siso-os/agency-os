@@ -34,7 +34,7 @@ export function scanProductData(box: Parameters<typeof thingsOf>[0], today: stri
       else if (one.price !== undefined && cost > 0 && one.price < cost) underCost += 1
     }
   }
-  const duplicates = twinsIn(box).length
+  const duplicates = things.length > 0 ? twinsIn(box).length : 0
   return { noPhoto, noCategory, noCost, underCost, duplicates }
 }
 

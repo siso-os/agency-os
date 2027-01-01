@@ -48,7 +48,10 @@ import { leafPath, saidIn, shotsIn } from "../found/leaf.ts";
 import { GiftPage } from "./ui/gift.tsx";
 import { giftWords } from "./gift.ts";
 import { AskPage } from "./ui/ask/ask-page.tsx";
+import { CounterSheet } from "./ui/ask/counter.tsx";
 import { answer, tries } from "./ask/answer.ts";
+import { isKnow, knowHref, knownOf } from "./lib/know.ts";
+import { KnowPage } from "./ui/know/know-page.tsx";
 import { ASK } from "./ask/words.ts";
 import { ReadPage } from "./ui/read/read-page.tsx";
 
@@ -137,8 +140,10 @@ function sheetOf(lang: Lang, parts: string[], q: URLSearchParams, at: string): S
   }
   if (what === "ask" && parts.length === 1 && shop().set.ask) {
     const of = goods.of.get(q.get("of") ?? "") ?? goods.byId.get(q.get("of") ?? ""), said = q.get("sent"), sent = said === "yes" || said === "reach" ? said : null, view = { reply: answer(lang, q.get("q") ?? "", of), of, tries: tries(lang, of), sent } as const;
-    return { status: 200, title: ASK[lang].title, path: href(lang, "ask"), hidden: true, main: (shell) => <AskPage lang={lang} view={view} shell={shell} /> };
+    return { status: 200, title: ASK[lang].title, path: href(lang, "ask"), hidden: true, alone: true, main: (shell) => <AskPage lang={lang} view={view} shell={shell} /> };
   }
+  const known = isKnow(parts) ? knownOf(lang) : [];
+  if (known.length) return { status: 200, title: t(lang, "knowTitle"), about: t(lang, "knowLine"), path: knowHref(lang), main: () => <><Breadcrumbs lang={lang} crumbs={[{ name: t(lang, "home"), href: href(lang) }, { name: t(lang, "knowTitle"), href: "" }]} /><KnowPage lang={lang} known={known} /></> };
   if (what === "cart" && parts.length === 1) return cartSheet(lang);
   const leaf = what === "read" && parts.length === 2 ? shop().found?.leaves.find((one) => one.slug === parts[1]) : undefined;
   if (leaf) {
@@ -178,6 +183,7 @@ function Body({ sheet, shell }: { sheet: Sheet; shell: ShellData }) {
       <main id="main" tabIndex={-1} className="outline-none">{sheet.main(shell)}</main>
       <Footer shell={shell} slim={!!sheet.bare} noPromises={sheet.cart ? countOf(shop().cart) > 0 : sheet.at === "home" && partsOf().includes("top")} />
       {!sheet.bare && !sheet.alone && <FloatContact data={shell} at={sheet.at ?? null} bar={!sheet.bar} />}
+      {!sheet.bare && !sheet.alone && shop().set.ask && <CounterSheet lang={shell.lang} view={{ reply: answer(shell.lang, ""), tries: tries(shell.lang), sent: null }} shell={shell} />}
     </>
   );
 }

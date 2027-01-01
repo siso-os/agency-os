@@ -97,11 +97,40 @@ export function live(base: string): void {
   const shut = (event: Event) => { const box = one<HTMLDialogElement>('[data-added-moment]'), at = event.target as Element; if (box?.open && (event instanceof KeyboardEvent ? event.key === 'Escape' : !box.contains(at) || at === box)) box.close() }
   doc.addEventListener('pointerdown', shut); doc.addEventListener('keydown', shut)
 
+  // The counter: what somebody asks is answered on a card over the page, which stays as it is. Nothing of it goes into the history of the browser.
+  const counter = () => one<HTMLDialogElement>('dialog[data-counter-sheet]')
+  let turnAt = 0, shownAt = ''
+  async function teller(to: string, form?: HTMLFormElement, body?: FormData) {
+    const sheet = counter(); if (!sheet) { location.assign(to); return }
+    if (!sheet.open) { sheet.showModal(); const field = one('[data-counter-ask] input[name="q"]', sheet); if (wide()) field?.focus({ preventScroll: true }); else sheet.focus() } if (!form && to === shownAt) return
+    const mine = ++turnAt, old = one('[data-counter-body]', sheet)!, small = { 'x-shop': '1' }; old.setAttribute('aria-busy', 'true')
+    const fails = () => { if (mine !== turnAt) return; if (form) form.submit(); else location.assign(to) }
+    try {
+      let got = await fetch(to, { headers: small, ...(body ? { method: 'POST', body: new URLSearchParams([...body].flatMap(([name, value]) => (typeof value === 'string' ? [[name, value]] : []))) } : {}) })
+      const goes = got.headers.get('x-to'); if (goes) got = await fetch(goes, { headers: small })
+      const made = doc.createElement('template'); made.innerHTML = got.ok ? await got.text() : ''; if (mine !== turnAt) return
+      const next = one('[data-counter-body]', made.content); if (!next) { fails(); return }
+      // What they write while an answer is on its way is theirs, and so is the field; once it is asked, a phone puts its keys away to show the answer.
+      const field = one<HTMLInputElement>('[data-counter-ask] input[name="q"]', old), writes = !!field && field === doc.activeElement, typed = writes ? field.value : '', ahead = writes && (!form || typed !== (new URL(to, location.href).searchParams.get('q') ?? '')), there = old.contains(doc.activeElement)
+      next.dataset.come = ''; old.replaceWith(next); shownAt = form ? '' : to
+      const now = one<HTMLInputElement>('[data-counter-ask] input[name="q"]', next); if (now && there) { if (ahead) now.value = typed; if (ahead || wide()) now.focus({ preventScroll: true }); else sheet.focus() }
+      // Only their number was wrong: what they wrote stands there still, and the field for it is theirs.
+      const again = one<HTMLFormElement>('form[method="post"]:has([aria-invalid])', next); if (again && body) { for (const name of ['name', 'reach']) { const at = one<HTMLInputElement>(`input[name="${name}"]`, again), was = body.get(name); if (at && typeof was === 'string') at.value = was } one('[aria-invalid]', again)?.focus() }
+      const says = one('[data-counter-says]', sheet), said = one('[role="status"]', next)?.textContent ?? ''; if (says) { says.textContent = said; setTimeout(() => { if (says.textContent === said) says.textContent = '' }, 2000) }
+    } catch { fails() }
+  }
+  const atCounter = (link: HTMLAnchorElement) => !!counter() && (link.hasAttribute('data-counter-open') || (link.hasAttribute('data-ask') && !!link.closest('[data-counter-sheet]')))
+
   // Forms and links that are answered in place.
   let busy = false; const waits: string[] = []
   doc.addEventListener('submit', (event) => {
     const form = event.target as HTMLFormElement, by = event.submitter as HTMLButtonElement | null, add = form.hasAttribute('data-add')
     if (event.defaultPrevented || (!add && !form.hasAttribute('data-ask'))) return
+    if (form.closest('[data-counter-sheet]')) {
+      event.preventDefault(); const body = new FormData(form), at = new URL(form.getAttribute('action')!, location.href), post = form.method === 'post'
+      if (!post) at.search = new URLSearchParams([...body].flatMap(([name, value]) => (typeof value === 'string' && value ? [[name, value]] : []))).toString()
+      void teller(at.href, form, post ? body : undefined); return
+    }
     event.preventDefault(); if (busy) { if (by?.dataset.again) waits.push(by.dataset.again); return }
     const body = new FormData(form, by), to = by?.getAttribute('formaction') ?? form.getAttribute('action') ?? location.href, buttons = add ? all('[data-add-button]') : by ? [by] : [], fails = () => { busy = false; for (const each of buttons) each.removeAttribute('aria-busy'); if (form.isConnected) form.submit() }
     if (form.method !== 'post') { const sheet = by?.closest('details'); if (sheet) sheet.open = false; const at = new URL(to, location.href); at.search = new URLSearchParams([...body].flatMap(([name, value]) => (typeof value === 'string' && value ? [[name, value]] : []))).toString(); void go(at.href); return }
@@ -145,6 +174,8 @@ export function live(base: string): void {
     if (at.closest('[data-open-filters]')) { const sheet = one<HTMLDetailsElement>('details.filters'); if (sheet) { sheet.scrollIntoView({ block: 'center' }); sheet.open = true; one('summary', sheet)?.focus({ preventScroll: true }) } return }
     const door = at.closest<HTMLElement>('[data-open]'); if (door) { one<HTMLDialogElement>(door.dataset.open!)?.showModal(); return }
     if (at.closest('[data-close]') || at.matches('dialog[data-sheet]')) { at.closest('dialog')?.close(); return }
+    if (link && plain && atCounter(link)) { event.preventDefault(); void teller(link.href); return }
+    if (link && plain && link.origin === location.origin) link.closest<HTMLDialogElement>('[data-counter-sheet]')?.close()
     if (link && plain && link.hasAttribute('data-ask')) { event.preventDefault(); void go(link.href, true, link.dataset.ask === 'still'); return }
     const pill = at.closest<HTMLElement>('[data-deal-tab] a[data-g]'), tab = pill?.closest<HTMLElement>('[data-deal-tab]')
     if (pill && tab && plain) { event.preventDefault(); for (const each of all('a[data-g]', tab)) { if (each === pill) each.setAttribute('aria-current', 'true'); else each.removeAttribute('aria-current') } for (const each of all('li[data-g]', tab)) each.hidden = !!pill.dataset.g && each.dataset.g !== pill.dataset.g; one('[data-deal-cards]', tab)?.scrollTo({ left: 0 }); return }

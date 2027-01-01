@@ -1,7 +1,7 @@
 // origin: a partner's screen, taken over as code and set on the box.
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { CSSProperties } from "react";
-import { srcOf, widthsOf } from "../../../lib/images.ts";
+import { sizedFor, srcOf, widthsOf } from "../../../lib/images.ts";
 import type { roomPicsFor } from "../../../lib/scenery.ts";
 import type { Staged } from "../../../room.ts";
 import type { Stand } from "../../../settings.ts";
@@ -22,7 +22,7 @@ const FADE_LAPTOP = "min-[900px]:pr-10 min-[900px]:[mask-image:linear-gradient(t
 function Standing({ spot, scene, stand, alt, eager }: Pick<Stage, "spot" | "scene"> & { stand: Stand; alt: string; eager: boolean }) {
   const src = srcOf(stand.alone)!, lies = spot.wall && (spot.y ?? 100) <= 2, how = spot.hangs ? "hangs" : lies ? "lies" : spot.wall ? "wall" : scene.worktop ? "worktop" : "floor";
   return (
-    <span className="st-thing" data-how={how} style={{ "--shape": stand.shape, "--alone": `url("${src}")` } as CSSProperties}>
+    <span className="st-thing" data-how={how} style={{ "--shape": stand.shape, "--alone": `url("${sizedFor(src, 1)}")` } as CSSProperties}>
       {stand.light && <LampWash light={stand.light} />}
       <img src={src} srcSet={widthsOf(src)} sizes="(min-width: 900px) 620px, 90vw" alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" />
       {stand.light && <LampShine light={stand.light} />}

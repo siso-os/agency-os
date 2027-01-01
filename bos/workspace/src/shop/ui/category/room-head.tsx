@@ -4,7 +4,7 @@ import { ChevronRight } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 import { makeKey, makeSize } from "../../../base/make.tsx";
 import { offOf, type Product } from "../../goods.ts";
-import { srcOf, widthsOf } from "../../lib/images.ts";
+import { sizedFor, srcOf, widthsOf } from "../../lib/images.ts";
 import { money, t } from "../../lib/i18n.ts";
 import { foreign, foreignShelf, shop } from "../../lib/now.ts";
 import type { WideRoom } from "../../lib/scenery.ts";
@@ -21,7 +21,7 @@ const LOGO = "grid h-11 w-[104px] shrink-0 place-items-center rounded-control bg
 function Standing({ lang, piece, eager, evening }: { lang: ListView["lang"]; piece: Piece; eager: boolean; evening: boolean }) {
   const { stand, product, variant } = piece, src = srcOf(stand.alone)!, price = money(lang, variant.price!), called = [product.name, variant.label].filter(Boolean).join(", "), lit = evening ? stand.light : undefined;
   return (
-    <li className="hd-place" data-hung={stand.hung} style={vars({ "--w": stand.wide!, "--shape": stand.shape!, "--alone": `url("${src}")` })}>
+    <li className="hd-place" data-hung={stand.hung} style={vars({ "--w": stand.wide!, "--shape": stand.shape!, "--alone": `url("${sizedFor(src, 1)}")` })}>
       <a href={productHref(lang, product, variant.id)} className="hd-thing" aria-label={`${called}, ${price}`}>
         {lit && <LampWash light={lit} />}
         <img src={src} srcSet={widthsOf(src)} sizes="(min-width: 1024px) 320px, 40vw" alt="" loading={eager ? "eager" : "lazy"} decoding="async" draggable={false} />

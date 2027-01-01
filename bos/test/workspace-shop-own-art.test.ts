@@ -54,6 +54,19 @@ describe('a thing in the room it fits', () => {
   })
 })
 
+describe('what a first page asks a phone to fetch', () => {
+  const part = (html: string, name: string) => { const from = html.indexOf(`data-section="${name}"`), to = html.indexOf('data-section="', from + 10); return html.slice(from, to < 0 ? undefined : to) }
+  it('cuts every shape out of the small picture, and names the large one only for a large window', () => {
+    const html = drawn(held, []), small = [...html.matchAll(/--alone:\s?url\((?:&quot;|")?([^)&"]+)/g)].map((one) => one[1]!), large = [...html.matchAll(/--alone-l:\s?url\((?:&quot;|")?([^)&"]+)/g)].map((one) => one[1]!)
+    expect(small.length).toBeGreaterThan(20); for (const one of small) expect(one).toMatch(/-320\.webp$/); expect(large.length).toBeGreaterThan(0); for (const one of large) expect(one).toMatch(/-(800|1400)\.webp$/)
+  })
+  it('fetches the things of the room on top at once, and those of every room below it when it comes near', () => {
+    const html = drawn(held, []), pictures = (name: string) => [...part(html, name).matchAll(/<img\b[^>]*>/g)].map((one) => one[0]).filter((one) => one.includes('/alone/'))
+    expect(pictures('top').some((one) => !one.includes('loading="lazy"'))).toBe(true)
+    for (const name of ['rooms', 'ready']) { expect(pictures(name).length, name).toBeGreaterThan(4); for (const one of pictures(name)) expect(one, name).toContain('loading="lazy"') }
+  })
+})
+
 describe('the example shop', () => {
   it('opens on its kitchen with every place filled by something it sells', () => {
     const { goods, set } = shopOf(held), room = roomOf(goods, set.scenes![0]!)!
@@ -65,7 +78,7 @@ describe('the example shop', () => {
   })
   it('wears its own art, with its logo in its own colours on the bar and its emblem on a phone', () => {
     const html = drawn(held, [])
-    for (const one of ['band', 'gifts', 'foot', 'kitchen-day', 'kitchen-evening', 'kitchen-night', 'stage-cook', 'why-made', 'logo-night', 'emblem']) expect(html, one).toContain(`${AT}/art/${one}`)
+    for (const one of ['band', 'gifts', 'foot', 'kitchen-day', 'kitchen-evening', 'kitchen-night', 'corner-cook', 'why-made', 'logo-night', 'emblem']) expect(html, one).toContain(`${AT}/art/${one}`)
     expect(html).toContain('data-worktop'); expect(html).toMatch(/alone\/lever-espresso-steel-800/); expect(html).not.toMatch(/undefined|NaN|\[object/)
   })
   it('says what it promises once on a page: beside a filled basket, or above the foot', () => {
@@ -78,7 +91,7 @@ describe('the example shop', () => {
     const { goods, set } = shopOf(held), shelf = goods.products.filter((one) => one.group.endsWith('.kitchen'))
     expect(shelf[0]!.name).toBe('Lever espresso machine'); expect(shelf.filter((one) => one.was && one.price! < one.was).length).toBeGreaterThanOrEqual(6)
     const group = goods.groups.find((one) => one.id.endsWith('.kitchen'))!; expect(goods.groups[0]).toBe(group)
-    expect(stageOf(group, undefined, set.stagePictures)).toMatchObject({ own: true, src: { src: `${AT}/art/stage-cook.webp`, stand: 20 } })
+    expect(stageOf(group, undefined, set.stagePictures)).toMatchObject({ own: true, src: { src: `${AT}/art/corner-cook.webp`, stand: 12 } })
     expect(drawn(held, ['collections', group.slug, group.id])).toContain('data-section="category-head" data-room="true"')
   })
   it('keeps its art to itself: a shop lent to somebody with a name or colour of their own wears the kit in their colours', async () => {

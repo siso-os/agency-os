@@ -1,7 +1,7 @@
 // origin: siso build. A furnished room whose things can be bought: which things stand where, read from an address and written into one, so a
 // room somebody put together is a link. What is not sold any more, or not there, never stands in it. Nothing is drawn here.
 import { canBuy, type Goods, type Product, type Variant } from './goods.ts'
-import type { Scene, Spot, Stand } from './settings.ts'
+import type { Corner, Scene, Spot, Stand } from './settings.ts'
 
 export interface Piece { stand: Stand; product: Product; variant: Variant }
 export interface Stood { spot: Spot; could: Piece[]; on?: Piece }
@@ -18,9 +18,20 @@ export function readStand(said: string): Record<string, string> {
 export const writeStand = (on: Record<string, string>): string => Object.entries(on).map(([spot, row]) => `${spot}~${row}`).join('.') || NONE
 export const standing = (room: Pick<Room, 'spots'>): Record<string, string> => Object.fromEntries(room.spots.flatMap(({ spot, on }) => (on ? [[spot.id, on.variant.id]] : [])))
 
+/** A thing that can stand somewhere: it is in the shop, it can be had, and there is a picture of it. */
+const pieceOf = (goods: Goods) => (one: Stand): Piece[] => { const product = goods.of.get(one.row), variant = product?.variants.find((each) => each.id === one.row); return product && variant && canBuy(variant) && (one.wide === undefined || product.photos.length) ? [{ stand: one, product, variant }] : [] }
+/** What stands in a tall corner today, each in centimetres from the middle and above the floor. The next of its kind stands in for what is sold out. */
+export function cornerOf(goods: Goods, corner: Corner | undefined): { x: number; y: number; piece: Piece; on?: true }[] {
+  const first = (things: Stand[]) => things.flatMap(pieceOf(goods)).find((one) => one.stand.wide && one.stand.alone)
+  return (corner?.spots ?? []).flatMap(({ x, y = 0, things, top }) => {
+    const piece = first(things), over = piece && top && first(top.things); if (!piece) return []
+    return [{ x, y, piece }, ...(over ? [{ x: x + (top.x ?? 0), y: y + piece.stand.wide! / (piece.stand.shape ?? 1) - (top.sink ?? 0), piece: over, on: true as const }] : [])]
+  })
+}
+
 /** The room as it stands, or nothing when there is nothing in it to sell. */
 export function roomOf(goods: Goods, scene: Scene, { stand, at }: Wanted = {}): Room | null {
-  const find = (one: Stand): Piece[] => { const product = goods.of.get(one.row), variant = product?.variants.find((each) => each.id === one.row); return product && variant && canBuy(variant) && (one.wide === undefined || product.photos.length) ? [{ stand: one, product, variant }] : [] }
+  const find = pieceOf(goods)
   const open = scene.spots.map((spot) => ({ spot, could: spot.things.flatMap(find) })).filter((one) => one.could.length)
   // A set was put together once, and one of its things may be sold out by now: the next one of its kind stands there, so nobody comes into a room half furnished.
   const had = (spot: string, row: string) => { const could = open.find((one) => one.spot.id === spot)?.could; return !could || could.some((one) => one.variant.id === row) ? row : could[0]!.variant.id }

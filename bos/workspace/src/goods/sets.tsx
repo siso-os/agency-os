@@ -70,6 +70,7 @@ function Editor({ table, things }: { table: Table; things: Thing[] }) {
       </Select></label>
       <label>{s.applies}<Select value={kind} disabled={!base.length || !kinds.length} onChange={e => apply(e.target.value)}><option value="">{s.all}</option>{opts(kinds)}</Select></label>
     </div>
+    {specs.kind && <p className="gd-quiet">{s.inShop}</p>}
     <p className="gd-quiet">{list.length ? s.hint : s.fallback}</p>
     <div>{list.map(rule => {
       const f = at(rule.field)

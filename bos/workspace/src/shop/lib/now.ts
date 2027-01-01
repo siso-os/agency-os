@@ -16,7 +16,7 @@ export interface Shop {
   regionalAddresses?: boolean
   /** A customer who buys all year, in on their own page (`trade/`): their row. The goods have their prices then. */ buyer?: string
   /** They are a firm and an invoice cannot name it yet: what we have of it. Then the checkout asks for it, once. */ firm?: Firm
-  house: Pick<House, 'name' | 'currency' | 'logo' | 'till' | 'lang' | 'line' | 'look' | 'letters' | 'icon' | 'corners' | 'spacing' | 'sheet' | 'second' | 'makes'>; site?: Site; set: Shopfront; goods: Goods; lang: Lang; langs: Lang[]
+  house: Pick<House, 'name' | 'currency' | 'logo' | 'till' | 'lang' | 'line' | 'look' | 'letters' | 'icon' | 'corners' | 'spacing' | 'sheet' | 'second' | 'makes' | 'hours'>; site?: Site; set: Shopfront; goods: Goods; lang: Lang; langs: Lang[]
   /** Where the shop begins ("/s"), and the page that is open, without the language ("/products/…"). */ base: string; path: string
   /** Its pages of words, what search engines are told, and what buyers said. */ found?: Found
   /** The address of a picture, or nothing when it cannot be shown. */ pic: (ref: string) => string | undefined
