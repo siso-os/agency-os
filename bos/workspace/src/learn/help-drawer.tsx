@@ -1,10 +1,11 @@
 // origin: siso build. The single in-page help drawer ("Cách làm việc này"): <=5 lines + matching short film, and owner's 6 agent lessons.
 import { useState } from 'react'
-import { ArrowRight, Check } from 'lucide-react'
+import { ArrowRight, Check, Route, MousePointer2 } from 'lucide-react'
 import { Drawer } from '@siso-blocks/bos/desk'
 import { useAll, useBox, useHouse, useMe } from '../base/box.ts'
 import { isOwner } from '../base/line.ts'
 import { words } from '../base/words.ts'
+import { beginRound, guideEn, guideVi, showHow } from '../every-page/api.ts'
 import { formatDuration } from './films.ts'
 import { guideForPage } from './guides.ts'
 import { ownerLessons } from './owner-lessons.ts'
@@ -21,6 +22,8 @@ const useT = words(
     filmLabel: 'Short guide ({d})',
     doneCount: '{n} / {m} done',
     done: 'Done',
+    show: 'Show me on the page',
+    every: 'Walk through every page',
     quiet: 'Each lesson ticks itself once you do the real step in the app.',
   },
   {
@@ -32,6 +35,8 @@ const useT = words(
     filmLabel: 'Video ngắn ({d})',
     doneCount: 'Đã xong {n} / {m}',
     done: 'Đã xong',
+    show: 'Chỉ cho tôi trên trang',
+    every: 'Xem lần lượt từng trang',
     quiet: 'Mỗi bài tự đánh dấu khi bạn làm thật trong ứng dụng.',
   },
 )
@@ -48,6 +53,7 @@ export default function HelpDrawer({ pageId, pageLabel }: { pageId: string; page
   const help = guideForPage(pageId, lang)
   const [failedSrc, setFailedSrc] = useState<string | null>(null)
   const videoFailed = Boolean(open && help.film?.src && failedSrc === help.film.src)
+  const shown = pageId in (lang === 'vi' ? guideVi : guideEn), walks = !box.still && !me.agent && !me.left && me.access !== 'guest'
   const handleClose = () => { setFailedSrc(null); closeLearn() }
 
   const heading = activeTab === 'owner'
@@ -75,6 +81,12 @@ export default function HelpDrawer({ pageId, pageLabel }: { pageId: string; page
                 </li>
               ))}
             </ol>
+            {shown || walks ? (
+              <nav className="ln-ways" aria-label={t.title}>
+                {shown ? <button type="button" className="ws-quiet" onClick={() => { handleClose(); showHow(pageId) }}><MousePointer2 aria-hidden="true" />{t.show}</button> : null}
+                {walks ? <button type="button" className="ws-quiet" onClick={() => { handleClose(); beginRound({ greet: true }) }}><Route aria-hidden="true" />{t.every}</button> : null}
+              </nav>
+            ) : null}
             <div className="ws-side-guide-notes" ref={setLearnNotesHost} />
             {help.film ? (
               <figure className="ln-film">

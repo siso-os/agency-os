@@ -36,6 +36,8 @@ import { pageName } from './base/title.ts'
 import { askWhat, useAskWhat } from './snags/open.ts'
 import { useShown } from './ways/pointed.ts'
 import { isOwner } from './base/line.ts'
+import { useRound } from './every-page/ask.ts'
+import { useHow } from './every-page/how.ts'
 import { LearnDrawer, LearnHostContext, openLearn, recordLearnAct, recordLearnVisit, trainingFolded, useLearnNotesHost, useTrainingRedirect } from './learn/door.tsx'
 import type { Asks } from './proof/again.tsx'
 import type { Waits } from './sync/kept.ts'
@@ -74,7 +76,7 @@ const Door = late(() => import('./door.tsx').then((all) => ({ default: all.Door 
 // The other frame. A house that wears it has it before the first draw (openWorkspace).
 const HeldFrame = late(() => import('./shell/held.tsx'), 'large'), SideFrame = late(() => import('./shell/side.tsx'), 'large'), Me = late(() => import('./shell/me.tsx')), DeptSwitch = late(() => import('./departments/switch.tsx'))
 const Stay = late(() => import('./own/stay.tsx'), 'large'), WayOut = late(() => import('./own/way-out.tsx'), 'large'), Sky = late(() => import('./shell/sky.tsx').then((all) => ({ default: all.Sky })))
-const Dress = late(() => import('./dress/host.tsx'))
+const Dress = late(() => import('./dress/host.tsx')), RoundBar = late(() => import('./every-page/bar.tsx'), 'large'), HowHere = late(() => import('./every-page/how-here.tsx'))
 const FaceCards = late(() => import('./people/card.tsx')), WinNews = late(() => import('./wins/news.tsx')), Night = late(() => import('./inbox/night.tsx')), Twice = late(() => import('./proof/again.tsx')), Call = late(() => import('./voice/foot.tsx')), Point = late(() => import('./ways/point.tsx')), Again = late(() => import('./live/again.tsx')), LeftBehind = late(() => import('./sync/left.tsx')), Leaving = late(() => import('./sync/leaving.tsx').then((all) => ({ default: all.Leaving }))), Past = late(() => import('./then/bar.tsx')), AsBar = late(() => import('./roles/bar.tsx')), ViewAsPicker = late(() => import('./roles/picker.tsx').then((all) => ({ default: all.ViewAsPicker }))), Palette = late(() => import('./find.tsx')), BesideTalk = late(() => import('./talk/beside.tsx').then((all) => ({ default: all.Beside }))), Helper = late(() => import('./home/helper.tsx').then((all) => ({ default: all.Helper })))
 
 const useT = words(
@@ -213,7 +215,7 @@ function Shell({ pressed, stands: standsAt, outlined, modules, ownIds = OWN, as,
   // What Customize has to know of it: how it comes, how many stand in front, and whether the others lie under one another.
   const arranges = { usual: menu.usual, front: phone ? (atSide || horizon ? 3 : 4) : atSide ? menu.daily : fit, under: atSide && !phone && !menu.daily, flat: menu.daily > 0, dept: atSide ? undefined : dept }
   usePhoneSheets(low)
-  const [title, setTitle] = useState<HTMLElement | null>(null), [actions, setActions] = useState<HTMLElement | null>(null), learnNotes = useLearnNotesHost()
+  const [title, setTitle] = useState<HTMLElement | null>(null), [actions, setActions] = useState<HTMLElement | null>(null), learnNotes = useLearnNotesHost(), round = useRound()
   const bar = useMemo(() => ({ name: title, does: actions, low: true, back: !!back, everywhere:()=>setFinding(true) }), [title, actions, !!back])
   const desk = useMemo(() => ({ title, actions, notes: learnNotes }), [title, actions, learnNotes])
   const profile = <Suspense fallback={<Face name={me.name} src={me.photo} size={36} />}><Me {...account} /></Suspense>
@@ -249,14 +251,14 @@ function Shell({ pressed, stands: standsAt, outlined, modules, ownIds = OWN, as,
       <TeaRoom />
       <Finder open={finding} onOpen={setFinding} modules={modules} front={inFront} beside={besides} onBroke={wrote(t.search)} />
       <Suspense fallback={null}><FaceCards /></Suspense>
-      <Suspense fallback={null}><WinNews /><Night />{useShown() ? <Point /> : null}{useOut() ? <Again /> : null}{box.source.rules ? <LeftBehind loose={saving.state === 'waiting' && !kept ? t.loose : undefined} /> : null}{leaving ? <Leaving waits={leaving} onSay={(how) => { setLeaving(null); if (how) signOut(how) }} /> : null}{twice ? <Twice asks={twice} onDone={() => setTwice(null)} /> : null}</Suspense>
+      <Suspense fallback={null}>{round ? null : <WinNews />}<Night />{useShown() ? <Point /> : null}{useHow() ? <HowHere at={at} label={here?.label ?? ''} /> : null}{useOut() ? <Again /> : null}{box.source.rules ? <LeftBehind loose={saving.state === 'waiting' && !kept ? t.loose : undefined} /> : null}{leaving ? <Leaving waits={leaving} onSay={(how) => { setLeaving(null); if (how) signOut(how) }} /> : null}{twice ? <Twice asks={twice} onDone={() => setTwice(null)} /> : null}</Suspense>
       <LearnDrawer pageId={at} pageLabel={here?.label} />
       <Dialog open={wrong} onOpenChange={askWhat}><DialogContent className="ws-quick" showCloseButton={false}><DialogTitle className="sr-only">{t.wrong}</DialogTitle><Suspense fallback={null}><Say title={called || undefined} onDone={() => askWhat(false)} /></Suspense></DialogContent></Dialog>
       <Dialog open={jotting} onOpenChange={setJotting}><DialogContent className="ws-quick" showCloseButton={false}><DialogTitle className="sr-only">{t.task}</DialogTitle><Suspense fallback={null}><Jot big autoFocus onDone={(row) => { setJotting(false); toast({ type: 'success', title: rowName(box, row.id), action: { label: t.undo, onClick: undo } }) }} /></Suspense></DialogContent></Dialog>
       {pickingAs ? <Suspense fallback={null}><ViewAsPicker open={pickingAs} onOpenChange={setPickingAs} live={realBox} as={as} /></Suspense> : null}
   </>
   // Whose eyes it is seen through, or that only a few see it yet, stands over all of it.
-  const few = !as && here && house.trial?.[here.id] && me.access === 'owner' ? here : undefined, over = (frame: ReactNode) => <div className="ws-over ws-skied" data-horizon={horizon ? at : undefined} data-open-at={alone ? undefined : at}><span role="status" className="sr-only">{reply ? t.answered : null}</span>{horizon ? <Suspense fallback={null}><Sky place={at} /></Suspense> : null}{as || few ? <Suspense fallback={null}><AsBar as={as} page={few} /></Suspense> : null}{frame}</div>
+  const few = !as && here && house.trial?.[here.id] && me.access === 'owner' ? here : undefined, over = (frame: ReactNode) => <div className="ws-over ws-skied" data-horizon={horizon ? at : undefined} data-open-at={alone ? undefined : at}><span role="status" className="sr-only">{reply ? t.answered : null}</span>{horizon ? <Suspense fallback={null}><Sky place={at} /></Suspense> : null}{as || few ? <Suspense fallback={null}><AsBar as={as} page={few} /></Suspense> : null}{frame}{round ? <Suspense fallback={null}><RoundBar at={at} round={round} /></Suspense> : null}</div>
   if (held) return over(<HeldFrame back={back} end={waiting}>{inside}</HeldFrame>)
   if (house.frame === 'side') return over(<LearnHostContext value={true}><Suspense fallback={null}><SideFrame {...said} deep={house.side === 'deep'} daily={menu.daily} alone={alone} account={account} onFind={() => setFinding(true)} onWrong={() => askWhat(true)} ask={{ reply, open: beside === 'helper', onToggle: turnAsk }} end={<div className="ws-end">{now}<News needs={waits.needs} /></div>}>{inside}</SideFrame></Suspense></LearnHostContext>)
   return over(

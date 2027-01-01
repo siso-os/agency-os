@@ -140,7 +140,7 @@ describe('learn: per-position first week and one-line stuck summary', () => {
     expect(trainingFolded('home', new Set())).toBe(false)
   })
 
-  it('folds training page and pop-up tour overlays out of the app shell', () => {
+  it('folds the training page and the tour that opens by itself out of the app shell; the walk comes only when asked for', () => {
     const root = resolve(import.meta.dirname, '../workspace/src')
     const pagesSrc = readFileSync(resolve(root, 'pages.tsx'), 'utf8')
     const osSrc = readFileSync(resolve(root, 'os.tsx'), 'utf8')
@@ -149,8 +149,8 @@ describe('learn: per-position first week and one-line stuck summary', () => {
     expect(pagesSrc).not.toContain('training')
     expect(readySrc).not.toContain("'training'")
     expect(osSrc).not.toContain('TourHere')
-    expect(osSrc).not.toContain('RoundBar')
-    expect(osSrc).not.toContain('HowHere')
+    expect(osSrc).toContain('{round ? <Suspense fallback={null}><RoundBar at={at} round={round} /></Suspense> : null}')
+    expect(osSrc).toContain('{useHow() ? <HowHere at={at}')
     expect(osSrc).toContain('LearnDrawer')
     expect(sideSrc).not.toContain('guideOpen')
     expect(sideSrc).toContain("openLearn('page')")

@@ -10,6 +10,7 @@
   .ln-steps > li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; align-items: start; color: var(--sys-ink); font-size: var(--sys-text-md); line-height: 1.5; }
   .ln-step-n { display: grid; place-items: center; inline-size: 24px; block-size: 24px; border-radius: 999px; background: var(--sys-action-tint); color: var(--sys-action-ink); font-size: var(--sys-text-xs); font-weight: var(--sys-weight-display); font-variant-numeric: tabular-nums; }
 
+  .ln-ways { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-inline-start: -10px; } .ln-ways > button { display: inline-flex; align-items: center; gap: 8px; min-block-size: 44px; } .ln-ways svg { inline-size: 16px; block-size: 16px; }
   .ln-film { display: grid; gap: 8px; margin: 4px 0 0; padding: 12px; border: 1px solid var(--sys-line); border-radius: var(--sys-radius-panel); background: var(--sys-surface-sunken); }
   .ln-film figcaption { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
   .ln-film b { color: var(--sys-ink); font-size: var(--sys-text-sm); font-weight: var(--sys-weight-strong); }
