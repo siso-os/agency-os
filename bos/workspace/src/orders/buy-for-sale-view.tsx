@@ -1,12 +1,13 @@
 // origin: siso build. Sells what a supplier has and we do not: which supplier, for how much, and the order and the draft to the supplier are made together.
 // A product we do not have yet is proposed on the spot, and an owner says yes to it here.
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { Plus, X } from 'lucide-react'
 import { Button, Card, CardContent, Field, Input, MoneyInput, SearchSelect, useToast } from '@siso-blocks/bos/ui'
 import { NextStep } from '@siso-blocks/bos/desk'
 import { useAll, useBox, useHouse, useOne } from '../base/box.ts'
 import { isOwner } from '../base/line.ts'
 import { rowName } from '../base/links.ts'
+import { newId } from '../base/model.ts'
 import { MoneyBox } from '../base/money-box.tsx'
 import { day, fill, typedCents } from '../base/money-say.ts'
 import { Bar } from '../base/page-bar.tsx'
@@ -15,15 +16,17 @@ import { sellersOf } from '../buying/find.ts'
 import { PickBuyer } from '../customers/pick.tsx'
 import { exact } from '../till/said.ts'
 import { sumOf, reviewOf, supplierAsk } from '../order-rules/api.ts'
+import { potNow } from '../order-rules/door.ts'
 import { lacks } from '../order-rules/next.ts'
 import { serverSays } from './said.ts'
 import { useSupplierWords, type OfferChoice } from './supplier-words.ts'
 import { useSupplierOffers } from './use-supplier-offers.ts'
-import { visibleSupplierOffers } from './buy-for-sale.ts'
+import { mayBuyForSale, visibleSupplierOffers } from './buy-for-sale.ts'
+import { parsedPayments, SalePaySection, type PayDraft } from './buy-for-sale-pay.tsx'
 
 const useT = words(
-  { title: 'Sell from a supplier', back: 'Orders', sub: 'The order and a draft to each supplier are made together.', who: 'Customer', other: 'Change', good: 'Product', goodHint: 'Find a product a supplier has', none: 'No supplier list has this', supplier: 'Supplier', choose: 'Choose a supplier', left: '{n} left', many: 'How many', price: 'Price for one', name: 'Name of the new product', code: 'Maker’s code', add: 'Another product', fresh: 'A product we do not have yet', off: 'Take off', make: 'Make the order', loss: 'That is less than it costs us. Ask an owner.', count: 'Look at the numbers again.', not: 'The order could not be made.', asks: 'New products waiting for a yes', yes: 'Yes, add it', no: 'No', added: 'Added to the products', refused: 'Not added' },
-  { title: 'Bán hàng của nhà cung cấp', back: 'Đơn hàng', sub: 'Đơn bán và phiếu nháp cho từng nhà cung cấp được tạo cùng lúc.', who: 'Khách', other: 'Đổi khách', good: 'Sản phẩm', goodHint: 'Tìm sản phẩm nhà cung cấp đang có', none: 'Không có trong bảng của nhà cung cấp nào', supplier: 'Nhà cung cấp', choose: 'Chọn nhà cung cấp', left: 'còn {n}', many: 'Số lượng', price: 'Giá một cái', name: 'Tên sản phẩm mới', code: 'Mã hãng', add: 'Thêm sản phẩm', fresh: 'Sản phẩm mình chưa có', off: 'Bỏ', make: 'Tạo đơn', loss: 'Thấp hơn giá vốn. Hãy hỏi chủ cửa hàng.', count: 'Xem lại số lượng và giá.', not: 'Chưa tạo được đơn.', asks: 'Sản phẩm mới chờ duyệt', yes: 'Duyệt', no: 'Không', added: 'Đã thêm vào sản phẩm', refused: 'Không thêm' },
+  { title: 'Sell from a supplier', back: 'Orders', sub: 'The order and a draft to each supplier are made together.', who: 'Customer', other: 'Change', good: 'Product', goodHint: 'Find a product a supplier has', none: 'No supplier list has this', supplier: 'Supplier', choose: 'Choose a supplier', left: '{n} left', many: 'How many', price: 'Price for one', name: 'Name of the new product', code: 'Maker’s code', add: 'Another product', fresh: 'A product we do not have yet', off: 'Take off', make: 'Make the order', loss: 'That is less than it costs us. Ask an owner.', count: 'Look at the numbers again.', not: 'The order could not be made.', asks: 'New products waiting for a yes', yes: 'Yes, add it', no: 'No', added: 'Added to the products', refused: 'Not added', done: 'Order recorded', openOrder: 'Open order', openBill: 'Open invoice', printBill: 'Print invoice', another: 'Sell another', denied: 'You cannot sell from this screen.' },
+  { title: 'Bán hàng của nhà cung cấp', back: 'Đơn hàng', sub: 'Đơn bán và phiếu nháp cho từng nhà cung cấp được tạo cùng lúc.', who: 'Khách', other: 'Đổi khách', good: 'Sản phẩm', goodHint: 'Tìm sản phẩm nhà cung cấp đang có', none: 'Không có trong bảng của nhà cung cấp nào', supplier: 'Nhà cung cấp', choose: 'Chọn nhà cung cấp', left: 'còn {n}', many: 'Số lượng', price: 'Giá một cái', name: 'Tên sản phẩm mới', code: 'Mã hãng', add: 'Thêm sản phẩm', fresh: 'Sản phẩm mình chưa có', off: 'Bỏ', make: 'Tạo đơn', loss: 'Thấp hơn giá vốn. Hãy hỏi chủ cửa hàng.', count: 'Xem lại số lượng và giá.', not: 'Chưa tạo được đơn.', asks: 'Sản phẩm mới chờ duyệt', yes: 'Duyệt', no: 'Không', added: 'Đã thêm vào sản phẩm', refused: 'Không thêm', done: 'Đã tạo đơn', openOrder: 'Mở đơn', openBill: 'Mở hoá đơn', printBill: 'In hoá đơn', another: 'Tạo đơn khác', denied: 'Bạn không có quyền bán hàng ở màn hình này.' },
 )
 interface Line { key: number; fresh: boolean; stock: string; supplier: string; name: string; code: string; many: string; price: string }
 const blank = (key: number, fresh: boolean): Line => ({ key, fresh, stock: '', supplier: '', name: '', code: '', many: '1', price: '' })
@@ -44,28 +47,65 @@ function Who({ who, onWho, disabled }: { who: Buyer; onWho: (who: Buyer) => void
 function LegacySale() {
   const box = useBox(), t = useT(), { toast } = useToast(), { currency, lang } = useHouse(), me = box.one('person', box.me), rows = useAll('row')
   const [who, setWho] = useState<Buyer>({ name: '' }), [lines, setLines] = useState<Line[]>([blank(0, false)]), [busy, setBusy] = useState(false)
+  const [makeBill, setMakeBill] = useState(true), [payRows, setPayRows] = useState<PayDraft[]>([{ way: 'transfer', amount: '' }])
+  const [recorded, setRecorded] = useState<{ order: string; bill?: string }>()
+  const attempt = useRef<{ orderId: string; requestKey: string } | null>(null)
+  const inFlight = useRef(false)
   const offers = useMemo(() => (me ? visibleSupplierOffers(box, me) : []), [box, me, rows]), sellers = sellersOf(box)
   const goods = useMemo(() => [...new Set(offers.map((one) => one.row))].map((row) => ({ value: row, label: rowName(box, row), keywords: offers.filter((one) => one.row === row).map((one) => one.code) })), [box, offers])
-  const set = (key: number, part: Partial<Line>) => setLines((all) => all.map((one) => (one.key === key ? { ...one, ...part } : one)))
-  const more = (fresh: boolean) => setLines((all) => [...all, blank(Math.max(-1, ...all.map((one) => one.key)) + 1, fresh)])
-  const ready = lines.length > 0 && !!who.name && lines.every((one) => (one.fresh ? one.name.trim() : one.stock) && one.supplier && Number(one.many) > 0 && typedCents(one.price, currency) !== undefined)
+  const resetAttempt = () => { if (!inFlight.current) attempt.current = null }
+  const set = (key: number, part: Partial<Line>) => { resetAttempt(); setLines((all) => all.map((one) => (one.key === key ? { ...one, ...part } : one))) }
+  const more = (fresh: boolean) => { resetAttempt(); setLines((all) => [...all, blank(Math.max(-1, ...all.map((one) => one.key)) + 1, fresh)]) }
+  const total = lines.reduce((sum, one) => {
+    const qty = Number(one.many), price = typedCents(one.price, currency)
+    return qty > 0 && price !== undefined ? sum + qty * price : sum
+  }, 0)
+  const paid = parsedPayments(payRows, currency)
+  const payBad = paid.bad || paid.sum > total
+  const ready = !payBad && lines.length > 0 && !!who.name && lines.every((one) => (one.fresh ? one.name.trim() : one.stock) && one.supplier && Number(one.many) > 0 && typedCents(one.price, currency) !== undefined)
+  if (!mayBuyForSale(box, me)) return <div className="ws-sheet ws-work ws-ord-bfs"><Bar title={t.title} say="" back={{ at: ['orders'], label: t.back }} /><p role="alert">{t.denied}</p></div>
   const make = async () => {
+    if (inFlight.current || !ready) return
+    inFlight.current = true
+    const ids = (attempt.current ??= { orderId: newId(), requestKey: newId() })
     setBusy(true)
-    const said = await box.source.orderFromSupplier?.({
-      action: 'place', who: who.name, ...(who.row ? { row: who.row } : {}), currency,
-      lines: lines.map((one) => ({ supplierRow: one.supplier, ...(one.stock && one.code ? { supplierCode: one.code } : {}), count: Number(one.many), sellPrice: typedCents(one.price, currency), ...(one.fresh ? { newProduct: { name: one.name, ...(one.code.trim() ? { code: one.code } : {}) } } : { stock: one.stock }) })),
-    }).finally(() => setBusy(false))
-    if (said?.ok) return go('orders')
-    const stop = ((await said?.json().catch(() => null)) as { why?: string } | null)?.why
-    toast({ type: 'error', title: stop === 'loss' ? t.loss : stop === 'count' || stop === 'price' ? t.count : serverSays(stop, lang) ?? t.not })
+    try {
+      const said = await box.source.orderFromSupplier?.({
+        action: 'place', newOrderId: ids.orderId, requestKey: ids.requestKey, makeBill, payments: paid.payments,
+        who: who.name, ...(who.row ? { row: who.row } : {}), currency,
+        lines: lines.map((one) => ({ supplierRow: one.supplier, ...(one.stock && one.code ? { supplierCode: one.code } : {}), count: Number(one.many), sellPrice: typedCents(one.price, currency), ...(one.fresh ? { newProduct: { name: one.name, ...(one.code.trim() ? { code: one.code } : {}) } } : { stock: one.stock }) })),
+      })
+      const body = (await said?.json().catch(() => null)) as { why?: string; order?: string; bill?: string } | null
+      if (said?.ok) {
+        setRecorded({ order: body?.order ?? ids.orderId, ...(body?.bill ? { bill: body.bill } : {}) })
+        return
+      }
+      const stop = body?.why
+      toast({ type: 'error', title: stop === 'loss' ? t.loss : stop === 'count' || stop === 'price' || stop === 'amount' ? t.count : stop === 'denied' ? t.denied : serverSays(stop, lang) ?? t.not })
+    } finally {
+      inFlight.current = false
+      setBusy(false)
+    }
   }
+  const again = () => { attempt.current = null; setWho({ name: '' }); setLines([blank(0, false)]); setPayRows([{ way: 'transfer', amount: '' }]); setMakeBill(true); setRecorded(undefined) }
+  if (recorded) return (
+    <div className="ws-sheet ws-work ws-ord-bfs">
+      <Bar title={t.title} say="" back={{ at: ['orders'], label: t.back }} />
+      <NextStep title={t.done} value={exact(total, currency)} note={who.name}>
+        <Button onClick={() => go('orders', recorded.order)}>{t.openOrder}</Button>
+        {recorded.bill ? <Button variant="outline" onClick={() => go('money', recorded.bill)}>{t.openBill}</Button> : null}
+        {recorded.bill ? <Button variant="outline" onClick={() => go('print', 'bill', recorded.bill)}>{t.printBill}</Button> : null}
+        <Button variant="ghost" onClick={again}>{t.another}</Button>
+      </NextStep>
+    </div>
+  )
   return (
     <div className="ws-sheet ws-work ws-ord-bfs">
       <Bar title={t.title} say="" back={{ at: ['orders'], label: t.back }} />
       <Proposals />
       <p className="ws-ord-bfs-empty">{t.sub}</p>
       <form className="ws-ord-bfs" onSubmit={(event) => { event.preventDefault(); void make() }}>
-        <Who who={who} onWho={setWho} disabled={busy} />
+        <Who who={who} onWho={(next) => { resetAttempt(); setWho(next) }} disabled={busy} />
         <ul className="ws-ord-bfs-list">{lines.map((one) => { const theirs = offers.filter((offer) => offer.row === one.stock); return (
           <li className="ws-ord-bfs-card" key={one.key}>
             {one.fresh ? <><Field label={t.name}>{(props) => <Input {...props} value={one.name} maxLength={160} onChange={(event) => set(one.key, { name: event.target.value })} />}</Field>
@@ -80,11 +120,14 @@ function LegacySale() {
               <Field label={t.many}>{(props) => <Input {...props} type="number" min={1} value={one.many} onChange={(event) => set(one.key, { many: event.target.value })} />}</Field>
               <MoneyBox label={t.price} currency={currency} value={one.price} onValueChange={(price) => set(one.key, { price })} />
             </div>
-            {lines.length > 1 ? <div className="ws-ord-bfs-actions"><Button size="sm" variant="outline" onClick={() => setLines((all) => all.filter((each) => each !== one))}><X aria-hidden="true" />{t.off}</Button></div> : null}
+            {lines.length > 1 ? <div className="ws-ord-bfs-actions"><Button size="sm" variant="outline" onClick={() => { resetAttempt(); setLines((all) => all.filter((each) => each !== one)) }}><X aria-hidden="true" />{t.off}</Button></div> : null}
           </li>) })}</ul>
         <div className="ws-ord-bfs-actions">
           <Button variant="outline" onClick={() => more(false)}><Plus aria-hidden="true" />{t.add}</Button>
           <Button variant="outline" onClick={() => more(true)}><Plus aria-hidden="true" />{t.fresh}</Button>
+        </div>
+        <SalePaySection total={total} owed={total} currency={currency} customer={who.name} makeBill={makeBill} onMakeBill={(next) => { resetAttempt(); setMakeBill(next) }} rows={payRows} onRows={(next) => { resetAttempt(); setPayRows(next) }} disabled={busy} />
+        <div className="ws-ord-bfs-actions">
           <Button type="submit" disabled={busy || !ready}>{t.make}</Button>
         </div>
       </form>
@@ -147,9 +190,12 @@ function ManualSale({ orderId }: { orderId?: string }) {
     }] : [])
   })
   const [busy, setBusy] = useState(false), [refresh, reload] = useState(0)
-  const [error, setError] = useState(''), [leads, lead] = useState<{ order: string; quote?: boolean }>(), [valid, setValid] = useState(false), [recorded, done] = useState('')
+  const [makeBill, setMakeBill] = useState(true), [payRows, setPayRows] = useState<PayDraft[]>([{ way: 'transfer', amount: '' }])
+  const [error, setError] = useState(''), [leads, lead] = useState<{ order: string; quote?: boolean }>(), [valid, setValid] = useState(false), [recorded, done] = useState<{ order: string; bill?: string }>()
   const [refusal, refuse] = useState<{ key: number; why: string; review?: boolean }>()
-  const reset = () => { setValid(false); setError(''); lead(undefined) }
+  const attempt = useRef<string | null>(null)
+  const inFlight = useRef(false)
+  const reset = () => { setValid(false); setError(''); lead(undefined); if (!inFlight.current) attempt.current = null }
   const set = (key: number, part: Partial<Pick>) => {
     reset()
     const before = items.find(one => one.key === key)
@@ -157,16 +203,23 @@ function ManualSale({ orderId }: { orderId?: string }) {
         ('count' in part && Number(before.count) !== Number(part.count)) || ('choice' in part && before.choice?.id !== part.choice?.id))) refuse(undefined)
     setItems(all => all.map(one => one.key === key ? { ...one, ...part } : one))
   }
-  const ready = !busy && !!items.length && !!who.name && items.every(one =>
-    one.choice && one.name.trim() && Number(one.count) > 0 && one.price !== null)
+  const existingPot = order ? potNow(box, order) : undefined
   const total = order ? sumOf(order).all : items.reduce((sum, item) => sum + Number(item.count) * (item.price ?? 0), 0)
+  const owed = existingPot ? existingPot.owes : total
+  const hasBill = Boolean(existingPot?.bills.some((b) => b.way === 'in' && b.state !== 'void'))
+  const paid = parsedPayments(payRows, currency)
+  const payBad = paid.bad || paid.sum > owed
+  const ready = !busy && !payBad && !!items.length && !!who.name && items.every(one =>
+    one.choice && one.name.trim() && Number(one.count) > 0 && one.price !== null)
   const review = order && supplierAsk(order), decision = review && reviewOf(box, order)?.result
   async function submit(action: 'check' | 'place' | 'review') {
-    if (!ready || (refusal && action !== 'review')) return
-    reset()
+    if (inFlight.current || !ready || (refusal && action !== 'review')) return
+    inFlight.current = true
+    const requestKey = action === 'place' ? (attempt.current ??= newId()) : undefined
+    setValid(false); setError(''); lead(undefined)
     setBusy(true)
     try {
-      const response = await box.source.orderFromSupplier?.({ action, orderId, who: who.name, ...(who.row ? { row: who.row } : {}),
+      const response = await box.source.orderFromSupplier?.({ action, orderId, ...(requestKey ? { requestKey, makeBill, payments: paid.payments } : {}), who: who.name, ...(who.row ? { row: who.row } : {}),
         lines: items.map(({ line, choice, name, count, price }) => ({ line, choice: choice!.id, name, count: Number(count), sellPrice: price })) })
       const result = await response?.json()
       if (!response?.ok) {
@@ -182,19 +235,22 @@ function ManualSale({ orderId }: { orderId?: string }) {
       }
       if (action === 'check') return setValid(true)
       if (result.pending) return go('orders', 'quotes', result.order)
-      done(result.order)
-    } catch { setError(w.failed) } finally { setBusy(false) }
+      done({ order: result.order, ...(result.bill ? { bill: result.bill } : {}) })
+    } catch { setError(w.failed) } finally { inFlight.current = false; setBusy(false) }
   }
   const again = () => {
     if (orderId) return go('orders', 'supplier')
-    setWho({ name: '' }); setItems([emptyPick(0)]); done(''); reload(0)
+    attempt.current = null
+    setWho({ name: '' }); setItems([emptyPick(0)]); setPayRows([{ way: 'transfer', amount: '' }]); setMakeBill(true); done(undefined); reload(0)
   }
   return (
     <div className="ws-sheet ws-work ws-ord-bfs">
       <Bar title={w.title} say="" back={{ at: orderId ? ['orders', orderId] : ['orders'], label: t.back }} />
       {recorded ? <>
         <NextStep title={w.recorded} value={exact(total, currency)} note={who.name}>
-          <Button onClick={() => go('orders', recorded)}>{w.open}</Button>
+          <Button onClick={() => go('orders', recorded.order)}>{w.open}</Button>
+          {recorded.bill ? <Button variant="outline" onClick={() => go('money', recorded.bill)}>{t.openBill}</Button> : null}
+          {recorded.bill ? <Button variant="outline" onClick={() => go('print', 'bill', recorded.bill)}>{t.printBill}</Button> : null}
           <Button variant="outline" onClick={again}>{w.another}</Button>
         </NextStep>
         <Card><CardContent className="ws-ord-bfs">
@@ -224,7 +280,7 @@ function ManualSale({ orderId }: { orderId?: string }) {
             </CardContent></Card>
           })}
           {!order && <Button type="button" disabled={busy} variant="outline" onClick={() => { reset(); setItems(all => [...all, emptyPick(Math.max(...all.map(i => i.key)) + 1)]) }}><Plus aria-hidden="true" />{t.add}</Button>}
-          <strong className="ws-ord-bfs-total">{w.total}<span>{exact(total, currency)}</span></strong>
+          <SalePaySection total={total} owed={owed} currency={currency} customer={order?.who ?? who.name} hasBill={hasBill} makeBill={makeBill} onMakeBill={(next) => { reset(); setMakeBill(next) }} rows={payRows} onRows={(next) => { reset(); setPayRows(next) }} disabled={busy} />
           {error && <p role="alert">{error}</p>}
           {leads && <Button type="button" variant="outline" className="min-h-11" onClick={() => leads.quote ? go('orders', 'quotes', leads.order) : go('orders', leads.order)}>{leads.quote ? w.toQuote : w.open}</Button>}
           {valid && <p role="status">{w.valid}</p>}

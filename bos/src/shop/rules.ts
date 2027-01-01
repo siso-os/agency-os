@@ -2,6 +2,7 @@
 // Every pure business rule of the shop lane: integer minor units, country-neutral, zero fetch/storage/DOM side effects.
 import { decimalToRational, divHalfUp } from '../docs/money-math.ts'
 import { addTax, lineMinor, roundHalfUp, splitTax, sumMinor } from './money.ts'
+import { vnBankBin } from './vn-banks.ts'
 
 export type ISODate = string
 export type ISODateTime = string
@@ -936,11 +937,12 @@ export function bankQrPayload(spec: BankQrSpec): string | null {
 
 export function vietQrPayload(opts: { bankBin: string; account: string; amount?: number; purpose?: string }): string | null {
   const acct = opts.account.replace(/\D/g, '')
-  if (!/^\d{6}$/.test(opts.bankBin) || !/^\d{1,19}$/.test(acct)) return null
+  const bin = vnBankBin(opts.bankBin)
+  if (!bin || !/^\d{1,19}$/.test(acct)) return null
   if (opts.amount !== undefined && !Number.isInteger(opts.amount)) return null
   return bankQrPayload({
     merchantTag: '38',
-    merchantInfo: tlv('00', 'A000000727') + tlv('01', tlv('00', opts.bankBin) + tlv('01', acct)) + tlv('02', 'QRIBFTTA'),
+    merchantInfo: tlv('00', 'A000000727') + tlv('01', tlv('00', bin) + tlv('01', acct)) + tlv('02', 'QRIBFTTA'),
     currencyCode: '704',
     countryCode: 'VN',
     amount: opts.amount,

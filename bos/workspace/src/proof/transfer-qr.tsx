@@ -37,6 +37,7 @@ const useT = words(
     undoWaiting: 'Waiting for another person to approve the undo',
     undoneToast: 'Transfer confirmation undone',
     noBank: 'Add a business bank account to show a transfer QR.',
+    unknownBank: 'Unrecognized bank, the QR code will not show',
     qrAlt: 'Bank transfer QR code',
   },
   {
@@ -61,6 +62,7 @@ const useT = words(
     undoWaiting: 'Đang chờ người khác duyệt hoàn tác',
     undoneToast: 'Đã hoàn tác xác nhận chuyển khoản',
     noBank: 'Thêm tài khoản ngân hàng của cửa hàng để hiện mã QR chuyển khoản.',
+    unknownBank: 'Không nhận ra ngân hàng, mã QR sẽ không hiện',
     qrAlt: 'Mã QR chuyển khoản',
   },
 )
@@ -170,6 +172,9 @@ export function TransferQr({
       </header>
       {owes > 0 && prepared && !prepared.ready && prepared.reason === 'no_bank_account' ? (
         <p className="ws-proof-qr-note">{t.noBank}</p>
+      ) : null}
+      {owes > 0 && prepared && !prepared.ready && prepared.reason === 'unknown_bank' ? (
+        <p className="ws-proof-qr-note" role="status">{t.unknownBank}</p>
       ) : null}
       {owes > 0 && prepared?.ready && grid ? (
         <div className="ws-proof-qr-body">

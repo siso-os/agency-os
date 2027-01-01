@@ -32,7 +32,7 @@ export default function Letterhead() {
         {box.pack?.taxLookup && <BusinessTax value={paper.tax} lookup={box.source.pack?.taxLookup ?? box.localPack?.taxLookup?.lookup} save={tax => set({ tax })} />}
         {lines(paper.foot, t.foot, t.footHint, 2, (foot) => set({ foot }))}
         <div><b>{t.ink}</b><span><input type="color" aria-label={t.ink} value={paper.ink ?? inkOf(house)} onChange={(event) => set({ ink: event.target.value })} />{paper.ink ? <button type="button" className="ws-quiet" onClick={() => set({ ink: undefined })}>{t.look}</button> : null}</span></div>
-        <div><b>{t.size}</b><div className="ws-two" role="group" aria-label={t.size}>{(['A4', 'Letter'] as const).map((one) => <button key={one} type="button" aria-pressed={(paper.size ?? 'A4') === one} onClick={() => set({ size: one })}>{one === 'A4' ? 'A4' : 'US Letter'}</button>)}</div></div>
+        <div><b>{t.size}</b><div className="ws-two" role="group" aria-label={t.size}>{(['A4', 'A5', '80mm', 'Letter'] as const).map((one) => <button key={one} type="button" aria-pressed={(paper.size ?? 'A4') === one} onClick={() => set({ size: one })}>{one === 'Letter' ? 'US Letter' : one}</button>)}</div></div>
       </div>
       <figure aria-label={t.sample}>{shown ? <Pages pages={shown.pages.slice(0, 1)} urls={shown.urls} name={t.sample} /> : <div className="ws-print-pages" aria-busy="true"><i /></div>}</figure>
     </div>

@@ -3,7 +3,7 @@
   "name": "Goods pictures",
   "what": "Product picture library and canvas compression",
   "door": ["pics-bring.ts", "pics.ts", "pics.tsx", "shrink-canvas.ts", "shrink.ts"],
-  "needs": ["base", "fields", "files", "goods", "parts/desk", "store", "ui/button", "ui/format", "ui/segmented-control", "ui/state-notice", "ui/toast", "ui/toolbar"],
+  "needs": ["base", "fields", "files", "goods", "parts/desk", "print", "store", "ui/button", "ui/format", "ui/segmented-control", "ui/state-notice", "ui/toast", "ui/toolbar"],
   "versions": [
     {"n":1,"on":"2026-12-25","what":"Product picture library and canvas compression; Shared NotHere state on missing product pictures; Rows and corners follow the look a business picked: close, normal or open; sharp, soft or round","seal":"aab09f505350344c"}
   ]

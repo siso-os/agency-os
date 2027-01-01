@@ -73,13 +73,17 @@ const BFS_STATUS: Record<BuyForSaleStop, number> = {
   table: 400,
   cost_owner: 403,
   owner: 403,
+  denied: 403,
   order: 404,
   gone: 404,
   cancelled: 409,
   already_ordered: 409,
   state: 409,
+  duplicate: 409,
   binned: 422,
   loss: 422,
+  amount: 400,
+  pay_way: 400,
 }
 
 const failBfs = (stop: BuyForSaleStop) =>
@@ -264,7 +268,7 @@ export const requests: ModuleRequest[] = [
     path: '/modules/orders/buy-for-sale',
     write: 'held',
     who: 'person',
-    run({ here, who, body, underCost }) {
+    async run({ here, who, body, underCost, commit }) {
       const me = here.one('person', who)
       if (!me) return { response: failBfs('gone') }
       const action = typeof body.action === 'string' ? body.action : 'place'
@@ -289,9 +293,20 @@ export const requests: ModuleRequest[] = [
           subSource: typeof body.subSource === 'string' ? body.subSource : undefined,
           seller: typeof body.seller === 'string' ? body.seller : undefined,
           note: typeof body.note === 'string' ? body.note : undefined,
+          makeBill: body.makeBill === true,
+          payments: Array.isArray(body.payments) ? (body.payments as never) : undefined,
+          requestKey: typeof body.requestKey === 'string' ? body.requestKey : undefined,
           lines: Array.isArray(body.lines) ? (body.lines as never) : [],
         }, undefined, undefined, underCost)
-        return res.ok ? { changes: res.changes } : { response: failBfs(res.stop) }
+        if (!res.ok) return { response: failBfs(res.stop) }
+        if (res.duplicate) {
+          return { value: { ok: true, duplicate: true, order: res.order.id, ...(res.bill ? { bill: res.bill.id } : {}), payments: res.payments.map((p) => p.id) } }
+        }
+        if (commit && (body.makeBill === true || Array.isArray(body.payments) || typeof body.requestKey === 'string')) {
+          if (!(await commit(res.changes))) return { response: failBfs('state') }
+          return { value: { ok: true, order: res.order.id, ...(res.bill ? { bill: res.bill.id } : {}), payments: res.payments.map((p) => p.id) } }
+        }
+        return { changes: res.changes }
       }
       return { response: failBfs('lines') }
     },

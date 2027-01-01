@@ -2,7 +2,7 @@
   "id": "print",
   "name": "Papers",
   "what": "Papers as they come out of a printer: invoices, slips, labels, contracts, to print, send or sign.",
-  "door": ["face.ts", "here.ts", "kept.ts", "labels.ts", "letterhead.tsx", "letters.ts", "make.ts", "older.ts", "onto.ts", "papers.ts", "picked.ts", "pictures.ts", "print.tsx", "reader.ts", "seen.tsx", "sheet.ts", "ttf.ts", "went.tsx", "zip.ts"],
+  "door": ["door.ts", "face.ts", "here.ts", "kept.ts", "labels.ts", "letterhead.tsx", "letters.ts", "make.ts", "older.ts", "onto.ts", "papers.ts", "picked.ts", "pictures.ts", "print.tsx", "reader.ts", "seen.tsx", "sheet.ts", "ttf.ts", "went.tsx", "zip.ts"],
   "needs": ["base", "buying", "calendar", "docs", "doors", "fields", "goods-prices", "money", "order-rules", "outside", "parts/frame", "parts/money", "parts/ui", "pay", "proof", "repeats", "roles", "shop", "shop-brand", "stock", "supply"],
   "versions": [
     {"n":1,"on":"2026-12-24","what":"Papers from one design, labels with codes, and signing at a link","why":"So all of them look like the same business","at":"299913ec6e0","seal":"1b7eca0e09f59bba"},

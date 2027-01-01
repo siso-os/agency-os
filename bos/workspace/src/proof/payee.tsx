@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { ArrowLeft, Check, Landmark, ShieldAlert } from 'lucide-react'
 import { Button, Field, Input, useToast } from '@siso-blocks/bos/ui'
+import { vnBankBin } from '@siso-blocks/bos'
 import { ActionFoot } from '@siso-blocks/bos/desk'
 import { useAll, useBox, useHouse, useMe, useOne, usePeople } from '../base/box.ts'
 import type { Payee, PayTo } from '../base/model.ts'
@@ -66,15 +67,18 @@ export function PayeePage({ id }: { id: string }) {
 /** Ours, on an invoice that is being written: asked once, and then a line with a way to change it. */
 export function OurAccount() {
   const box = useBox(), t = useT(), house = useHouse(), me = useMe(), said = house.payto, own = said && said !== 'cash' ? said : undefined, [edits, setEdits] = useState(false), [holder, setHolder] = useState(own?.holder ?? house.name), [number, setNumber] = useState(own?.number ?? ''), [bank, setBank] = useState(own?.bank ?? '')
+  const savedUnknown = house.currency === 'VND' && !!own?.bank?.trim() && !vnBankBin(own.bank)
   if (!isOwner(me)) return said ? null : <p className="ws-proof-ours" role="status"><b>{t.ours}</b><small>{t.oursLine}</small></p>
-  if (said && !edits) return <p className="ws-proof-ours"><small>{own ? `${t.oursIs} ${inFours(own.number)}` : t.handIs}</small><button type="button" className="ws-quiet" onClick={() => setEdits(true)}>{t.edit}</button></p>
-  const save = () => { box.patch('house', 'house', { payto: { holder: holder.trim(), number: asWritten(number), ...(bank.trim() ? { bank: bank.trim() } : {}) } }); setEdits(false) }
+  if (said && !edits) return <p className="ws-proof-ours"><small>{own ? `${t.oursIs} ${inFours(own.number)}` : t.handIs}</small><button type="button" className="ws-quiet" onClick={() => setEdits(true)}>{t.edit}</button>{savedUnknown ? <small className="ws-proof-new" data-tone="warn" role="status">{t.unknownBank}</small> : null}</p>
+  const save = () => { const cleanBank = bank.trim(); const resolved = cleanBank ? (vnBankBin(cleanBank) ?? cleanBank) : undefined; box.patch('house', 'house', { payto: { holder: holder.trim(), number: asWritten(number), ...(resolved ? { bank: resolved } : {}) } }); setEdits(false) }
+  const unknownBank = house.currency === 'VND' && !!bank.trim() && !vnBankBin(bank)
   return (
     <form className="ws-proof-ours ws-proof-form" onSubmit={(event) => { event.preventDefault(); save() }}>
       <p><b>{t.ours}</b><small>{t.oursLine}</small></p>
       <Field label={t.holder}>{(props) => <Input {...props} value={holder} onChange={(event) => setHolder(event.target.value)} />}</Field>
       <Field label={t.number}>{(props) => <Input {...props} value={number} autoComplete="off" onChange={(event) => setNumber(event.target.value)} />}</Field>
       <Field label={t.bankName}>{(props) => <Input {...props} value={bank} onChange={(event) => setBank(event.target.value)} />}</Field>
+      {unknownBank ? <p className="ws-proof-new" data-tone="warn" role="status">{t.unknownBank}</p> : null}
       <ActionFoot><Button type="submit" variant="outline" disabled={!accountIs({ holder, number })}>{t.save}</Button><Button variant="ghost" onClick={() => { box.patch('house', 'house', { payto: 'cash' }); setEdits(false) }}>{t.byHand}</Button></ActionFoot>
     </form>
   )

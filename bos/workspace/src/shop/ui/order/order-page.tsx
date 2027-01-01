@@ -1,6 +1,6 @@
 // origin: a partner's screen, taken over as code and set on the box. An order, for whoever has its address: the thank-you, what happens next,
 // how to pay what is left, and all of it once more. It is read from the book each time, so it always says how things stand.
-import { vietQrPayload } from "@siso-blocks/bos";
+import { vietQrPayload, vnBankBin } from "@siso-blocks/bos";
 import { MessageCircle } from "lucide-react";
 import type { ReactNode } from "react";
 import { stripDiacritics } from "../../../base/fold.ts";
@@ -80,7 +80,7 @@ export function OrderPage({ order, pot, card, shell }: { order: Order; pot: Pot;
 
 /** What they need to pay it from their bank: a code for a phone where the bank reads one, and the same in words. */
 function Transfer({ order, owes, shell }: { order: Order; owes: number; shell: ShellData }) {
-  const lang = shell.lang, { set } = shop(), note = stripDiacritics(order.number).replace(/[^A-Za-z0-9 ]+/g, " ").trim(), sent = set.scan && order.currency === "VND" ? vietQrPayload({ bankBin: set.scan.bin, account: set.scan.account, amount: owes, purpose: note }) : null, grid = sent ? code(sent) : null, wide = grid ? grid.length + 8 : 0, v = money(lang, owes, order.currency);
+  const lang = shell.lang, { set } = shop(), note = stripDiacritics(order.number).replace(/[^A-Za-z0-9 ]+/g, " ").trim(), bin = vnBankBin(set.scan?.bin), sent = set.scan && bin && order.currency === "VND" ? vietQrPayload({ bankBin: bin, account: set.scan.account, amount: owes, purpose: note }) : null, grid = sent ? code(sent) : null, wide = grid ? grid.length + 8 : 0, v = money(lang, owes, order.currency);
   return (
     <div className="od-pay">
       <h2 className="co-h m-0">{t(lang, "transferTitle")}</h2>

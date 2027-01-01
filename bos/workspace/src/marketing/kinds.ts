@@ -20,6 +20,7 @@ export const marketing = defineModuleKinds({
   source: ({ get, raw }) => ({
     advertWork: () => get('/modules/marketing/today'),
     advertRequest: (query, file) => raw('/modules/marketing/adverts?' + query, { method: 'POST', body: file }),
+    reportArticleLinks: (body) => raw('/modules/marketing/article-links', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
   }),
   page: { part: 'marketing', group: 'push', sideGroup: 'push', after: '^' },
   kinds: {
@@ -38,5 +39,6 @@ declare module '../base/kind.ts' {
   interface SourceFields {
     advertWork?(): Promise<import('./adverts/today.ts').Work>
     advertRequest?(query: URLSearchParams, file?: File): Promise<Response>
+    reportArticleLinks?(body: import('./copy/article-links.ts').ReportArticleLinksInput): Promise<Response>
   }
 }

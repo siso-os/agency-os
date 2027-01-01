@@ -12,4 +12,7 @@
   .gi-page { min-block-size: 60dvh; } .gi-page[data-over] { outline: 2px dashed var(--sys-action); outline-offset: 8px; border-radius: var(--sys-radius-surface); }
   .gi-busy { margin: 0 0 16px; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); } .gi-rest { margin-block-start: 20px; }
   .gi-list { display: grid; margin: 0; padding: 0; list-style: none; } .gi-list > li { display: flex; min-block-size: calc(76px * var(--sys-air, 1)); align-items: center; gap: 14px; padding-block: 10px; } .gi-list > li + li { border-block-start: 1px solid var(--sys-line-faint, var(--sys-line)); } .gi-list > li > span:not(.gd-pic) { display: grid; flex: 1; min-inline-size: 0; } .gi-list small { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+  .gi-zipbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-block-end: 16px; } .gi-zipbar > span { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); font-variant-numeric: tabular-nums; }
+  .gi-part-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-block-end: 14px; } .gi-part-head > h2 { margin: 0; font-size: var(--sys-text-md); font-weight: var(--sys-weight-display); }
+  .gi-pick { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; cursor: pointer; } .gi-pick input { inline-size: 18px; height: 18px; accent-color: var(--sys-action); cursor: pointer; }
 }

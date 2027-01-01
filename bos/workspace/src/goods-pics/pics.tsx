@@ -20,7 +20,8 @@ import { Bar } from '../base/page-bar.tsx'
 import { says, type Thing } from '../goods/list.ts'
 import { needOf } from '../goods/look.ts'
 import { FINE, bringBack, byRef, findPics, isPic, picLack, refOf, shelfOf, takeDown, takeName, versionsOf, type Put } from './pics.ts'
-import { MOST_RAW, bringPic, bringVersion, takeHome } from './pics-bring.ts'
+import { MOST_RAW, bringPic, bringVersion, downloadPicsZip, takeHome } from './pics-bring.ts'
+import { collectPicsForZip, picsZipName } from './pics-zip.ts'
 import { usePicsT } from './pics-words.ts'
 import { Picture } from '../base/picture.tsx'
 import { NoPicture } from './shrink.ts'
@@ -38,11 +39,24 @@ export default function Pics({ id }: { id?: string }) {
 }
 
 function Every({ all }: { all: Thing[] }) {
-  const box = useBox(), house = useHouse(), mayRow = useMayChange(), files = useAll('file'), t = usePicsT(), [tab, setTab] = useState<'lacks' | 'all'>(), [words, setWords] = useState(''), [most, setMost] = useState(STEP)
+  const box = useBox(), house = useHouse(), mayRow = useMayChange(), files = useAll('file'), t = usePicsT(), { toast } = useToast(), [tab, setTab] = useState<'lacks' | 'all'>(), [words, setWords] = useState(''), [most, setMost] = useState(STEP), [picked, setPicked] = useState<string[]>([]), [zipping, setZipping] = useState(false)
   const sold = useMemo(() => all.filter((one) => one.table.sell!.picture), [all]), known = useMemo(() => byRef(files), [files]), byId = useMemo(() => new Map(sold.map((one) => [one.id, one])), [sold]), lacking = useMemo(() => sold.flatMap((one) => { const why = picLack(one, known); return why ? [{ one, why }] : [] }), [sold, known]), every = useMemo(() => findPics(files, byId, ''), [files, byId])
   const now = tab ?? (lacking.length ? 'lacks' : 'all'), some = now === 'lacks' ? lacking.filter(({ one }) => says(one, words)) : [], found = useMemo(() => (now === 'all' ? findPics(files, byId, words).sort((a, z) => z.at - a.at) : []), [now, files, byId, words]), n = now === 'lacks' ? some.length : found.length
   const canShopPhotos = isOn(house, 'haravan') && pageOn(box, 'haravan', undefined, OWN) && (sold.length ? sold.some((one) => mayRow(one.table, one.row, one.table.sell!.picture!)) : box.all('table').some((tb) => !!tb.sell?.picture && mayRow(tb, undefined, tb.sell.picture)))
   const whose = (one: Kept) => one.shows!.flatMap((id) => byId.get(id) ?? [])[0], turn = (next: () => void) => { next(); setMost(STEP) }
+  const visibleIds = now === 'lacks' ? some.slice(0, most).flatMap(({ one }) => (one.pictures.length ? [one.id] : [])) : [...new Set(found.slice(0, most).flatMap((one) => { const its = whose(one); return its && its.pictures.length ? [its.id] : [] }))]
+  const pickedSet = new Set(picked), toggle = (id: string) => setPicked((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]))
+  const pickVisible = () => setPicked((cur) => [...new Set([...cur, ...visibleIds])])
+  const runZip = async () => {
+    const chosen = picked.flatMap((id) => byId.get(id) ?? []), planned = collectPicsForZip(chosen, files)
+    if (!planned.length) { toast({ type: 'info', title: t.zipNone }); return }
+    setZipping(true)
+    try {
+      const { count: done, skipped } = await downloadPicsZip(box, planned, picsZipName(chosen))
+      if (!done) toast({ type: 'error', title: t.zipNone })
+      else toast({ type: skipped ? 'info' : 'success', title: fill(skipped ? t.zipSkip : t.zipDone, { n: formatNumber(done), skip: formatNumber(skipped) }) })
+    } finally { setZipping(false) }
+  }
   return (
     <div className="ws-sheet gd-page">
       <Bar title={t.title} say={t.more} back={{ at: ['files'], label: t.back }} />
@@ -52,9 +66,17 @@ function Every({ all }: { all: Thing[] }) {
         <SearchInput label={t.find} placeholder={t.find} value={words} onValueChange={(next) => turn(() => setWords(next))} />
         {canShopPhotos ? <a className="ws-quiet" href={to('haravan', 'photos')}><Store aria-hidden="true" />{t.shopPhotos}</a> : null}
       </div>
+      {visibleIds.length || picked.length ? (
+        <div className="gi-zipbar">
+          {visibleIds.length ? <Button size="sm" variant="outline" disabled={zipping} onClick={pickVisible}>{t.pickAll}</Button> : null}
+          {picked.length ? <span>{fill(t.pickedCount, { n: formatNumber(picked.length) })}</span> : null}
+          {picked.length ? <Button size="sm" disabled={zipping} onClick={() => void runZip()}><Download aria-hidden="true" />{zipping ? t.zipBusy : fill(t.zipPicked, { n: formatNumber(picked.length) })}</Button> : null}
+          {picked.length ? <Button size="sm" variant="ghost" disabled={zipping} onClick={() => setPicked([])}>{t.clearPick}</Button> : null}
+        </div>
+      ) : null}
       {!n ? <StateNotice kind="empty" title={words ? t.nothing : now === 'lacks' ? t.fine : t.empty} />
-        : now === 'lacks' ? <ul className="gl-shelf">{some.slice(0, most).map(({ one, why }, at) => { const first = known.get(one.pictures[0] ?? ''); return <li key={one.id}><Picture src={one.pictures[0]} soon={at < 12} className="gd-pic-row" /><button type="button" className="gl-of" onClick={() => go('files', 'products', one.id)}><span>{one.name}</span><small>{plainCodeOf(one)}</small></button><span className="gl-end"><b>{why === 'few' ? fill(t.few, { n: formatNumber((one.table.sell!.photos ?? 1) - one.pictures.length) }) : t[why]}{why === 'small' && first ? ` · ${across(first)}` : ''}</b></span></li> })}</ul>
-          : <ul className="gi-grid">{found.slice(0, most).map((one, at) => { const its = whose(one); return <li key={one.id}><a href={to('files', its ? 'products' : one.id, its?.id ?? '')}><Picture src={refOf(one)} soon={at < 12} /><span className="gi-says"><span><b>{its?.name ?? one.name}</b><small>{[across(one), one.version ? fill(t.version, { n: one.version.n }) : ''].filter(Boolean).join(' · ')}</small></span></span></a></li> })}</ul>}
+        : now === 'lacks' ? <ul className="gl-shelf">{some.slice(0, most).map(({ one, why }, at) => { const first = known.get(one.pictures[0] ?? ''); return <li key={one.id}>{one.pictures.length ? <label className="gi-pick"><input type="checkbox" aria-label={fill(t.pickOne, { name: one.name })} checked={pickedSet.has(one.id)} onChange={() => toggle(one.id)} /></label> : null}<Picture src={one.pictures[0]} soon={at < 12} className="gd-pic-row" /><button type="button" className="gl-of" onClick={() => go('files', 'products', one.id)}><span>{one.name}</span><small>{plainCodeOf(one)}</small></button><span className="gl-end"><b>{why === 'few' ? fill(t.few, { n: formatNumber((one.table.sell!.photos ?? 1) - one.pictures.length) }) : t[why]}{why === 'small' && first ? ` · ${across(first)}` : ''}</b></span></li> })}</ul>
+          : <ul className="gi-grid">{found.slice(0, most).map((one, at) => { const its = whose(one); return <li key={one.id}><a href={to('files', its ? 'products' : one.id, its?.id ?? '')}><Picture src={refOf(one)} soon={at < 12} /></a><span className="gi-says">{its && its.pictures.length ? <label className="gi-pick"><input type="checkbox" aria-label={fill(t.pickOne, { name: its.name })} checked={pickedSet.has(its.id)} onChange={() => toggle(its.id)} /></label> : null}<span><b>{its?.name ?? one.name}</b><small>{[across(one), one.version ? fill(t.version, { n: one.version.n }) : ''].filter(Boolean).join(' · ')}</small></span></span></li> })}</ul>}
       {n > most ? <Button className="gi-rest" variant="outline" onClick={() => setMost(most + STEP)}>{fill(t.rest, { n: formatNumber(Math.min(STEP, n - most)) })}</Button> : null}
     </div>
   )
@@ -80,7 +102,18 @@ function One({ one }: { one: Thing }) {
     if (fresh) toast({ type: 'success', title: count(fresh, t.did_new) })
   }
   const bring = (list: FileList | null) => { const some = [...(list ?? [])]; if (some.length) void work(some, (file) => bringPic(box, file, one.id)) }
+  const [zipping, setZipping] = useState(false)
   const home = async (file: Kept, n?: number) => { if (!(await takeHome(box, file, takeName(file, one, n)))) toast({ type: 'error', title: t.noTake }) }
+  const homeAll = async () => {
+    const planned = collectPicsForZip([one], files)
+    if (!planned.length) { toast({ type: 'info', title: t.zipNone }); return }
+    setZipping(true)
+    try {
+      const { count: done, skipped } = await downloadPicsZip(box, planned, picsZipName([one]))
+      if (!done) toast({ type: 'error', title: t.zipNone })
+      else toast({ type: skipped ? 'info' : 'success', title: fill(skipped ? t.zipSkip : t.zipDone, { n: formatNumber(done), skip: formatNumber(skipped) }) })
+    } finally { setZipping(false) }
+  }
   const menu = (file: Kept | undefined, ref: string, n: number, there: boolean): MoreItem[] => [
     ...(can && there && n > 1 ? [{ id: 'first', label: t.first, icon: <ArrowUpToLine aria-hidden="true" />, onSelect: () => keep([ref, ...one.pictures.filter((each) => each !== ref)], t.did_on) }] : []),
     ...(can && !there ? [{ id: 'use', label: t.use, icon: <ImagePlus aria-hidden="true" />, onSelect: () => keep([...one.pictures, ref], t.did_on) }] : []),
@@ -92,12 +125,12 @@ function One({ one }: { one: Thing }) {
   const tile = (ref: string, file: Kept | undefined, n: number, there: boolean, extra?: ReactNode) => { const items = menu(file, ref, n, there), need = needOf(file, there && n === 1 ? [...on.slice(1).map((each) => each.file), ...beside] : []); return <li key={ref}><Picture src={ref} name={`${one.name}, ${fill(t.photo, { n })}`} soon={n < 9} /><span className="gi-says"><span><b>{file?.name ?? fill(t.photo, { n })}</b><small>{file ? [across(file), sizeWords(file.size), file.version ? fill(t.version, { n: file.version.n }) : ''].filter(Boolean).join(' · ') : null}</small></span>{items.length ? <MoreMenu label={`${t.more}: ${fill(t.photo, { n })}`} items={items} /> : null}</span>{need ? <p className="gi-need">{fill(t[`need_${need}`], { n: formatNumber(Math.min(file?.wide ?? 0, file?.high ?? 0)), fine: formatNumber(FINE) })}</p> : null}{extra}</li> }
   return (
     <div className="ws-sheet gd-page gi-page" data-over={over || undefined} onDragOver={(event) => { if (event.dataTransfer.types.includes('Files')) { event.preventDefault(); setOver(true) } }} onDragLeave={(event) => { if (event.target === event.currentTarget) setOver(false) }} onDrop={(event) => { event.preventDefault(); setOver(false); bring(event.dataTransfer.files) }}>
-      <Bar title={t.title} say={t.more} back={{ at: ['files', 'products'], label: t.every_one }} act={{ label: t.add, icon: <ImagePlus aria-hidden="true" />, run: () => input.current?.click(), off: busy }} more={[{ id: 'product', label: t.product, icon: <Package aria-hidden="true" />, onSelect: () => go('goods', one.id) }]} />
+      <Bar title={t.title} say={t.more} back={{ at: ['files', 'products'], label: t.every_one }} act={{ label: t.add, icon: <ImagePlus aria-hidden="true" />, run: () => input.current?.click(), off: busy }} more={[{ id: 'product', label: t.product, icon: <Package aria-hidden="true" />, onSelect: () => go('goods', one.id) }, ...(on.length ? [{ id: 'zip', label: t.zipAll, icon: <Download aria-hidden="true" />, onSelect: () => void homeAll() }] : [])]} />
       <h1 className="gi-name">{one.name}</h1>
       <input ref={input} type="file" accept="image/*" multiple hidden aria-label={t.add} onChange={(event) => { bring(event.target.files); event.target.value = '' }} />
       <input ref={next} type="file" accept="image/*" hidden aria-label={t.next} onChange={(event) => { const file = event.target.files?.[0], was = swaps.current; if (file && was) void work([file], (each) => bringVersion(box, was, each, may)); event.target.value = '' }} />
       {busy ? <p className="gi-busy" role="status">{t.busy}</p> : null}
-      {on.length ? <section className="gi-part"><h2>{t.on}</h2><ul className="gi-grid">{on.map(({ ref, file }, n) => tile(ref, file, n + 1, true))}</ul></section> : null}
+      {on.length ? <section className="gi-part"><div className="gi-part-head"><h2>{t.on}</h2><Button size="sm" variant="outline" disabled={zipping} onClick={() => void homeAll()}><Download aria-hidden="true" />{zipping ? t.zipBusy : t.zipAll}</Button></div><ul className="gi-grid">{on.map(({ ref, file }, n) => tile(ref, file, n + 1, true))}</ul></section> : null}
       {beside.length ? <section className="gi-part"><h2>{t.beside}</h2><ul className="gi-grid">{beside.map((file, n) => tile(refOf(file), file, on.length + n + 1, false, !n && better ? <Button size="sm" onClick={() => keep([refOf(file), ...one.pictures], t.did_on)}>{on.length ? t.first : t.use}</Button> : undefined))}</ul></section> : null}
       {on.length || beside.length ? null : <StateNotice kind="empty" title={t.empty} why={t.emptyWhy} />}
       <Sheet open={!!shown} onClose={() => setSeen(undefined)} title={t.versions} description={one.name}>{shown ? <ul className="gi-list">{versionsOf(files.filter(isPic), shown).map((file) => <li key={file.id}><Picture src={refOf(file)} className="gd-pic-row" /><span><b>{fill(t.version, { n: file.version?.n ?? 1 })}</b><small>{[file.version?.old ? '' : t.now, when(file.at), across(file)].filter(Boolean).join(' · ')}</small></span><MoreMenu label={`${t.more}: ${fill(t.version, { n: file.version?.n ?? 1 })}`} items={[{ id: 'take', label: t.take, icon: <Download aria-hidden="true" />, onSelect: () => void home(file) }, ...(file.version?.old ? [{ id: 'again', label: t.again, icon: <History aria-hidden="true" />, onSelect: () => { bringBack(box, file, may); setSeen(file.id); toast({ type: 'success', title: t.did_back, action: back }) } }] : [])]} /></li>)}</ul> : null}</Sheet>

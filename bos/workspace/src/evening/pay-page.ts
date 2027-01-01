@@ -1,6 +1,6 @@
 // origin: siso build. What a buyer of an evening live sees behind the link in their message: what is theirs, until when, and where the money goes. Once it
 // is paid it says so; once its time is over it says that too, and asks for nothing any more.
-import { vietQrPayload } from '@siso-blocks/bos'
+import { vietQrPayload, vnBankBin } from '@siso-blocks/bos'
 import { stripDiacritics } from '../base/fold.ts'
 import { normalizeLocaleTag, resolveLang } from '../base/kind.ts'
 import type { House, Lang, Order } from '../base/model.ts'
@@ -21,7 +21,7 @@ export function claimPage(house: House, order: Order, pot: Pick<Pot, 'entries' |
   if (pot.owes <= 0) return { slip: { ...slip, title, foot: '' }, more: say(t.paid) }
   const until = order.evening?.until, late = until !== undefined && until <= now && order.state === 'confirmed', note = stripDiacritics(order.number).replace(/[^A-Za-z0-9 ]+/g, ' ').trim(), at = until === undefined ? '' : new Date(until).toLocaleTimeString(normalizeLocaleTag(house.lang), { hour: '2-digit', minute: '2-digit', timeZone: house.zone })
   if (late) return { slip: { ...slip, title, foot: '' }, more: say(t.late) }
-  const sent = set.scan?.account && order.currency === 'VND' ? vietQrPayload({ bankBin: set.scan.bin, account: set.scan.account, amount: pot.owes, purpose: note }) : null, grid = sent ? code(sent) : null, wide = grid ? grid.length + 8 : 0, to = set.bank?.trim() || (set.scan?.account ? [set.scan.name, set.scan.account].filter(Boolean).join(', ') : '')
+  const bin = vnBankBin(set.scan?.bin), sent = set.scan?.account && bin && order.currency === 'VND' ? vietQrPayload({ bankBin: bin, account: set.scan.account, amount: pot.owes, purpose: note }) : null, grid = sent ? code(sent) : null, wide = grid ? grid.length + 8 : 0, to = set.bank?.trim() || (set.scan?.account ? [set.scan.name, set.scan.account].filter(Boolean).join(', ') : '')
   const row = (left: string, right: string) => `<div><dt>${safe(left)}</dt><dd>${safe(right).replace(/\n/g, '<br>')}</dd></div>`
   return { slip: { ...slip, title, foot: '' }, more: `${at && order.state === 'confirmed' ? say(t.until.replace('{at}', at)) : ''}<h2>${safe(t.pay)}</h2>${grid ? `<svg viewBox="0 0 ${wide} ${wide}" role="img" aria-label="QR" shape-rendering="crispEdges"><rect width="${wide}" height="${wide}" fill="#fff"/><path d="${codePath(grid)}" fill="#000"/></svg>${say(t.scan)}` : ''}${to ? `<dl>${row(t.sum, sum)}${row(t.note, note)}${row(t.to, to)}</dl>` : say(t.ask)}` }
 }

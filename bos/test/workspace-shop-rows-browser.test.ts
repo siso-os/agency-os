@@ -1427,7 +1427,10 @@ describe.skipIf(!chromePath())('Vietnamese retail shop capability matrix in real
           await cards.nth(1).getByLabel('Giá một cái').fill('900000')
           expect(await checkHorizontalFit(seller.page)).toEqual([])
           await btn(seller.page, 'Tạo đơn').click()
-          await seller.page.waitForURL('**/#/orders')
+          await seller.page.getByText('Đã tạo đơn').waitFor()
+          await btn(seller.page, 'Mở đơn').click()
+          await seller.page.waitForFunction(() => location.hash.startsWith('#/orders/') && location.hash !== '#/orders/supplier')
+          await seller.page.getByText('Đã tạo đơn').waitFor({ state: 'detached' })
 
           await expect.poll(() => vnStack.os.box.all('order').find(o => o.who === 'Anh Phúc Trịnh')).toBeDefined()
           await expect
@@ -1436,7 +1439,7 @@ describe.skipIf(!chromePath())('Vietnamese retail shop capability matrix in real
 
           // Seller cannot approve the proposal
           await go(seller.page, vnStack.url, 'orders/supplier')
-          await seller.page.getByText('Ấm đun gang 1,2 lít').waitFor()
+          await seller.page.locator('.ws-ord-rpt-name', { hasText: 'Ấm đun gang 1,2 lít' }).waitFor()
           expect(await seller.page.getByRole('button', { name: 'Duyệt' }).count()).toBe(0)
           await closeNow(seller.context)
 

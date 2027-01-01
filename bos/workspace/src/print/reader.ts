@@ -11,6 +11,7 @@ import { dayKey } from '../fields/values.ts'
 import { cardWords, dueOn } from '../order-rules/api.ts'
 import { minor } from '../money/sums.ts'
 import { paperDay } from './papers.ts'
+import { shapeOf, squareFor } from './codes.ts'
 import type { Bit, Block, Sheet } from './sheet.ts'
 
 const bits = (all: Bit[]) => all.map((one) => { let html = safe(one.text).replace(/\n/g, '<br>'); for (const [on, tag] of [['code', 'code'], ['bold', 'strong'], ['slant', 'em'], ['strike', 's']] as const) if (one[on]) html = `<${tag}>${html}</${tag}>`; const to = address(one.href); return to ? `<a href="${safe(to)}" target="_blank" rel="noopener noreferrer">${html}</a>` : html }).join('')
@@ -26,6 +27,12 @@ function part(on: Ctx, one: Block): string {
     case 'rule': return '<hr>'
     case 'hand': return handHtml(one)
     case 'sign': return ''
+    case 'qr': {
+      const grid = squareFor(one.payload)
+      if (!grid) return ''
+      const side = grid.length
+      return `<div class="ws-o-qr">${one.title ? `<p><strong>${safe(one.title)}</strong></p>` : ''}<svg viewBox="-4 -4 ${side + 8} ${side + 8}" width="160" height="160" role="img" aria-label="${safe(one.title ?? 'QR')}"><rect x="-4" y="-4" width="${side + 8}" height="${side + 8}" fill="#fff"/><path d="${shapeOf(grid)}" fill="#000"/></svg>${one.lines?.length ? `<p class="ws-o-quiet">${one.lines.map(safe).join('<br>')}</p>` : ''}</div>`
+    }
   }
 }
 /** Every picture that stands on it, and no other, can be fetched through its address. */

@@ -69,7 +69,7 @@ export const writes: WritesFor<typeof money> = {
 }
 
 export const forget: ForgetFor<typeof money> = {
-  bill: { via: ['row', 'order'], fields: ['who', 'email', 'address', 'note', 'papers', 'buyerFixes.was', 'buyerFixes.why', 'chase.sent.to', 'chase.sent.words', 'chase.disputed.why', 'no.why', 'undone.why'] },
+  bill: { via: ['row', 'order'], fields: ['who', 'email', 'phone', 'taxCode', 'company', 'address', 'note', 'papers', 'buyerFixes.was', 'buyerFixes.why', 'chase.sent.to', 'chase.sent.words', 'chase.disputed.why', 'no.why', 'undone.why'] },
   payment: { via: ['bill', 'order'], fields: ['note', 'why', 'papers'] },
   payee: { via: ['row:id'], fields: '*' },
 }

@@ -1,13 +1,14 @@
 // origin: siso build. A paper as words and figures, before anybody says where a page ends: an invoice, a quote, a page of writing. From
 // this one description come the file, the picture on the page and what the other side reads on their phone. Plain data, so it is kept as it
 // was sent and has one hash.
+import { vnBankName } from '@siso-blocks/bos'
 import type { House, Lang } from '../base/model.ts'
 import { inFours } from '../proof/payee.ts'
 
 export type PaperKind = 'invoice' | 'bill' | 'quote' | 'order' | 'delivery' | 'purchase' | 'receipt' | 'statement' | 'doc' | 'table' | 'payslip'
-export type Size = 'A4' | 'Letter' | 'A5'
-/** In points, 72 to an inch. */
-export const SIZES: Record<Size, [number, number]> = { A4: [595.28, 841.89], Letter: [612, 792], A5: [419.53, 595.28] }
+export type Size = 'A4' | 'Letter' | 'A5' | '80mm'
+/** In points, 72 to an inch. For 80mm till paper, height shrinks to fit the content when laid out. */
+export const SIZES: Record<Size, [number, number]> = { A4: [595.28, 841.89], Letter: [612, 792], A5: [419.53, 595.28], '80mm': [226.77, 841.89] }
 
 export interface Bit { text: string; bold?: boolean; slant?: boolean; strike?: boolean; code?: boolean; href?: string }
 /** `end`: figures, set to the right and never broken. `grow`: the words of the paper, which take what room is over. */
@@ -28,6 +29,8 @@ export type Block =
   | { is: 'hand'; name: string; drawn?: string }
   /** A line to sign on by hand, one for each. */
   | { is: 'sign'; who: string[] }
+  /** A bank transfer QR block drawn locally as crisp vector squares. */
+  | { is: 'qr'; payload: string; title?: string; lines?: string[] }
 
 /** What stands at the top of every paper of the business. */
 export interface Head { name: string; /** A picture by its address, and how wide it is for a height of one. */ logo?: { url: string; wide: number }; lines: string[] }
@@ -47,6 +50,7 @@ export function sheetWords(sheet: Sheet): string {
     else if (one.is === 'words') out.push(`${one.mark ? `${one.mark} ` : ''}${one.bits.map((bit) => bit.text).join('')}`)
     else if (one.is === 'hand') out.push(one.name)
     else if (one.is === 'sign') out.push(one.who.join(', '))
+    else if (one.is === 'qr') out.push(one.title ?? '', ...(one.lines ?? []))
   }
   return [...out, sheet.foot ?? ''].filter(Boolean).join('\n')
 }
@@ -62,4 +66,4 @@ export const fileOf = (sheet: Pick<Sheet, 'title'>, ending = 'pdf') => `${sheet.
 export const picturesOf = (sheet: Sheet): string[] => [...(sheet.head?.logo ? [sheet.head.logo.url] : []), ...sheet.blocks.flatMap((one) => (one.is === 'picture' ? [one.url] : []))]
 /** What stands under the name: the lines somebody wrote, and the tax number. An invoice that was sent keeps what stood on it then. */
 /** Our address, our tax number and the account they pay into, as they stand on every invoice. */
-export const oursOf = (house: Pick<House, 'head' | 'paper' | 'payto'>) => [house.head?.trim(), house.paper?.tax?.trim(), house.payto && house.payto !== 'cash' ? [house.payto.holder, house.payto.bank, inFours(house.payto.number)].filter(Boolean).join(' · ') : undefined].filter(Boolean).join('\n')
+export const oursOf = (house: Pick<House, 'head' | 'paper' | 'payto'>) => [house.head?.trim(), house.paper?.tax?.trim(), house.payto && house.payto !== 'cash' ? [house.payto.holder, vnBankName(house.payto.bank) ?? house.payto.bank, inFours(house.payto.number)].filter(Boolean).join(' · ') : undefined].filter(Boolean).join('\n')

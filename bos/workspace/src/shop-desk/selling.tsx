@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { Plus } from 'lucide-react'
 import { Button, StateNotice } from '@siso-blocks/bos/ui'
+import { vnBankBin } from '@siso-blocks/bos'
 import { useAll, useBox, useMe } from '../base/box.ts'
 import type { Table } from '../base/model.ts'
 import { isOwner } from '../base/line.ts'
@@ -21,7 +22,7 @@ const useGifts = words({ label: 'Receive company gift quotes and files in Inbox'
 export function Selling(tab: Tab) {
   const owner = isOwner(useMe()), gifts = useGifts()
   const { site, set, house, lang, t, goods } = tab
-  const box = useBox(), [cardOn, setCardOn] = useState(false), tables = useAll('table').filter(sells), shop = site.shop ?? {}, langs = shop.langs?.length ? shop.langs : [house.lang], ways = shop.ways ?? [], pays: Pay[] = shop.pays?.length ? shop.pays : ['delivery', ...(shop.pays ? [] : ['transfer' as const])], areas = shop.areas ?? []
+  const box = useBox(), [cardOn, setCardOn] = useState(false), [badBank, setBadBank] = useState<string | null>(null), tables = useAll('table').filter(sells), shop = site.shop ?? {}, langs = shop.langs?.length ? shop.langs : [house.lang], ways = shop.ways ?? [], pays: Pay[] = shop.pays?.length ? shop.pays : ['delivery', ...(shop.pays ? [] : ['transfer' as const])], areas = shop.areas ?? []
   useEffect(() => { let live = true; void box.source.services?.list().then(({ all }) => { if (live) setCardOn(!!all.find((one) => one.id === 'stripe')?.on) }).catch(() => {}); return () => { live = false } }, [box])
   const way = (one: Way, part: Partial<Way>) => set({ ways: patched(ways, one.id, part) }), pay = (id: Pay, on: boolean) => { const rest = pays.filter((one) => one !== id), next: Pay[] = on ? [...rest, id] : rest; set({ pays: next.length ? next : ['delivery'] }) }, scan = (part: Partial<NonNullable<Shopfront['scan']>>) => { const next = { bin: '', account: '', ...shop.scan, ...part }; set({ scan: next.bin || next.account || next.name ? next : undefined }) }
   const ticked = (table: Table, field: string | undefined) => { const { online: _was, ...rest } = table.sell!; box.patch('table', table.id, { sell: field ? { ...rest, online: field } : rest }) }
@@ -61,7 +62,18 @@ export function Selling(tab: Tab) {
         {pays.includes('transfer') ? <>
           <Typed label={t.bank} long value={shop.bank} or={t.bankHint} onKeep={(bank) => set({ bank })} />
           {!shop.bank?.trim() && !(box.pack?.transferQr && shop.scan) ? <p className="ws-shopd-warn" role="status">{t.noBank}</p> : null}
-          {box.pack?.transferQr ? <><Typed label={t.bin} kind="numeric" value={shop.scan?.bin} onKeep={(bin) => scan({ bin: bin?.replace(/\D/g, '').slice(0, 6) ?? '' })} /><Typed label={t.account} value={shop.scan?.account} onKeep={(account) => scan({ account: account ?? '' })} /><Typed label={t.owner} value={shop.scan?.name} onKeep={(name) => scan({ name })} /></> : null}
+          {box.pack?.transferQr ? <>
+            <Typed label={t.bin} value={badBank ?? shop.scan?.bin} onKeep={(raw) => {
+              const trimmed = raw?.trim() ?? ''
+              if (!trimmed) { setBadBank(null); scan({ bin: '' }); return }
+              const bin = vnBankBin(trimmed)
+              if (bin) { setBadBank(null); scan({ bin }) }
+              else { setBadBank(trimmed); scan({ bin: '' }) }
+            }} />
+            {badBank !== null || (shop.scan?.bin && !vnBankBin(shop.scan.bin)) ? <p className="ws-shopd-warn" role="status">{t.unknownBank}</p> : null}
+            <Typed label={t.account} value={shop.scan?.account} onKeep={(account) => scan({ account: account ?? '' })} />
+            <Typed label={t.owner} value={shop.scan?.name} onKeep={(name) => scan({ name })} />
+          </> : null}
         </> : null}
       </Part>
     </>}

@@ -15,6 +15,19 @@
 .ws-mk-tick { display: flex; align-items: center; gap: 12px; min-block-size: 56px; font-size: var(--sys-text-md); cursor: pointer; } .ws-mk-tick input { flex: none; inline-size: 16px; block-size: 16px; margin: 0; accent-color: var(--sys-action); } .ws-mk-tick > .gd-pic { flex: none; inline-size: 40px; border-radius: var(--sys-radius-control); } .ws-mk-tick > span:last-child { display: grid; min-inline-size: 0; overflow-wrap: anywhere; } .ws-mk-tick b { font-weight: var(--sys-weight-display); } .ws-mk-tick small { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
 .ws-mk-batch .ws-mk-rows summary { padding-block: 6px; } .ws-mk-batch .ws-mk-rows summary > span { flex: 0 1 auto; min-inline-size: 0; overflow-wrap: anywhere; } .ws-mk-batch .ws-mk-rows summary > small { flex: none; } .ws-mk-batch .ws-mk-text { padding-block: 6px 14px; }
 .ws-ch { display: grid; gap: 18px; padding-block-start: 10px; }
+.ws-ch-overview { display: grid; gap: 14px; padding: 14px; border: 1px solid var(--sys-line); border-radius: var(--sys-radius-panel); background: var(--sys-surface); }
+.ws-ch-counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+.ws-ch-stat { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--sys-line); border-radius: var(--sys-radius-control); background: var(--sys-surface-sunken); color: var(--sys-ink); font: inherit; text-align: start; cursor: pointer; }
+.ws-ch-stat[aria-pressed='true'] { border-color: var(--sys-action-mark); background: var(--sys-action-tint); }
+.ws-ch-stat-nums { display: flex; flex-wrap: wrap; gap: 6px; font-variant-numeric: tabular-nums; }
+.ws-ch-missing { display: grid; gap: 10px; }
+.ws-ch-miss-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.ws-ch-miss-list li > button { display: grid; gap: 2px; inline-size: 100%; min-block-size: 44px; padding: 8px 10px; border: 1px solid var(--sys-line); border-radius: var(--sys-radius-control); background: none; color: var(--sys-ink); font: inherit; text-align: start; cursor: pointer; }
+.ws-ch-miss-list li small { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+.ws-ch-bulk { display: grid; gap: 8px; padding-block-start: 12px; border-block-start: var(--hair); }
+.ws-ch-bulk label { display: grid; gap: 2px; }
+.ws-ch-bulk label small { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+.ws-ch-bulk-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .ws-ch-bar { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; }
 .ws-ch-pick { display: grid; gap: 4px; min-inline-size: 220px; flex: 1 1 260px; max-inline-size: 420px; font-size: var(--sys-text-sm); color: var(--sys-ink-muted); }
 .ws-ch-sources { display: grid; gap: 8px; padding: 12px 14px; border: 1px solid var(--sys-line); border-radius: var(--sys-radius-panel); background: var(--sys-surface-sunken); }

@@ -16,6 +16,6 @@ function Stroke({ op, urls }: { op: Op; urls: Shown['urls'] }) {
   }
 }
 export function Pages({ pages, urls, name }: { pages: Page[]; urls: Shown['urls']; name: string }) {
-  const t = useT()
-  return <div translate="no" className="ws-print-pages notranslate">{pages.map((page, n) => <svg key={n} viewBox={`0 0 ${page.wide} ${page.tall}`} role="img" aria-label={pages.length > 1 ? `${name}, ${t.page} ${n + 1} ${t.of} ${pages.length}` : name}>{page.ops.map((op, k) => <Stroke key={k} op={op} urls={urls} />)}</svg>)}</div>
+  const t = useT(), first = pages[0], roll = !!first && first.wide <= 260, compact = !!first && !roll && first.wide <= 440
+  return <div translate="no" className="ws-print-pages notranslate" data-size={roll ? '80mm' : compact ? 'A5' : undefined}>{pages.map((page, n) => <svg key={n} viewBox={`0 0 ${page.wide} ${page.tall}`} role="img" aria-label={pages.length > 1 ? `${name}, ${t.page} ${n + 1} ${t.of} ${pages.length}` : name}>{page.ops.map((op, k) => <Stroke key={k} op={op} urls={urls} />)}</svg>)}</div>
 }

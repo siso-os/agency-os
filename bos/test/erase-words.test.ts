@@ -13,7 +13,7 @@ const identifiers = new Set('id by row order bill thread day on from until numbe
 // `client` is decided kind by kind: in the six agency modules it is the id of the customer's row, in a booking it is a name somebody typed.
 const kept: Record<string, string> = {
   accord: 'signed.seal yes.seal',
-  bill: 'again channel due heap lines.buy lines.words of offset ours paid reason repeat run sent shareRun.month subSource turns undone.paid undone.reason',
+  bill: 'again channel due heap lines.buy lines.sku lines.words of offset ours paid reason repeat run sent shareRun.month subSource turns undone.paid undone.reason',
   booking: 'talent toClient toTalent',
   buyer: 'partner.level partner.levelBefore.level partner.levelDrop.to partner.own.goods partner.own.groups partner.person partner.route',
   care: 'did.doneOn rule',
@@ -44,7 +44,7 @@ const kept: Record<string, string> = {
   priceException: 'asked.words decidedBy forOrder items tier',
   query: 'due partner',
   reach: 'callDay chase finder handed.to quietFrom quietUntil source won.refId zone',
-  repeat: 'lines.buy lines.words next once.buy once.words',
+  repeat: 'lines.buy lines.sku lines.words next once.buy once.sku once.words',
   report: 'file lines.parcel mark reference',
   returnRequest: 'approveKey exchange.name lines.words settled.backIds settled.exchangeOrderId settled.paymentId',
   roomrule: 'client room',

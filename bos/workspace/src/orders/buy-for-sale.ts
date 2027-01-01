@@ -1,19 +1,25 @@
 // origin: siso build. Seller-run buy-for-one-sale: pick the supplier line per item, write the price agreed with the
 // customer, optionally propose a new product on the spot, and create linked supplier purchase drafts by hand from the
 // sale (never waiting for a night job). Non-owners never see or enter supplier buying costs and cannot sell below cost.
+import { vietQrPayload, vnBankBin } from '@siso-blocks/bos'
 import type { Box } from '../base/box.ts'
+import { fold, stripDiacritics } from '../base/fold.ts'
 import { rowName } from '../base/links.ts'
-import type { Buy, BuyLine, Change, Order, OrderLine, Pair, Person, Row, Table } from '../base/model.ts'
+import { same } from '../base/merge.ts'
+import type { Bill, Buy, BuyLine, Change, Field, House, Order, OrderLine, Pair, PayWay, Payment, Person, Row, Table } from '../base/model.ts'
 import { newId } from '../base/model.ts'
+import { typedCents } from '../base/money-say.ts'
 import { nextNumber as nextBuyNumber } from '../buying/acts.ts'
 import { peopleTables } from '../customers/door.ts'
 import { unitCostOf } from '../making/cost.ts'
-import { nextNumber as nextOrderNumber } from '../order-rules/api.ts'
+import { nextNumber as nextOrderNumber, sumOf } from '../order-rules/api.ts'
+import { billFor, potNow } from '../order-rules/door.ts'
+import { limitsOf } from '../roles/api.ts'
 import { offersIn, type TheirOffer } from '../supply/theirs.ts'
 import { pairId, standsAt } from '../supply/pairs.ts'
 import type { ProductProposal } from './kinds.ts'
 
-export type Here = Pick<Box, 'one' | 'all'> & Partial<Pick<Box, 'numbers'>>
+export type Here = Pick<Box, 'one' | 'all'> & Partial<Pick<Box, 'numbers' | 'begins'>>
 export type BuyForSaleStop =
   | 'customer'
   | 'lines'
@@ -31,10 +37,202 @@ export type BuyForSaleStop =
   | 'state'
   | 'gone'
   | 'table'
+  | 'denied'
+  | 'amount'
+  | 'pay_way'
+  | 'duplicate'
 
 const clean = (value: unknown) => (typeof value === 'string' ? value.normalize('NFC').trim() : '')
 const todayIso = (now: number) => new Date(now).toISOString().slice(0, 10)
 const isOwner = (me: Person) => me.access === 'owner' && !me.agent
+const PAY_WAYS: readonly PayWay[] = ['cash', 'card', 'transfer', 'other']
+const REQUEST_KEY = /^[A-Za-z0-9:_-]{6,100}$/
+const TAX_FIELD = /\b(tax|vat|mst|ma so thue)\b/
+const ADDRESS_FIELD = /\b(address|dia chi)\b/
+
+/** Same rights as the ordinary sale screen (`orders.add`, active non-agent staff). */
+export function mayBuyForSale(here: Pick<Box, 'one' | 'all'>, me: Person | undefined): boolean {
+  if (!me || me.left || me.agent || me.access === 'guest') return false
+  const limits = limitsOf(here, me)
+  return !limits.some((limit) => limit.withheld?.includes('orders.add') || !limit.roles.some((role) => role.parts.orders?.add))
+}
+
+export interface BuyForSalePaymentInput { way: PayWay; amount: number }
+export interface BuyForSalePayDraft { way: PayWay; amount: string }
+
+export function parseBuyForSaleDrafts(rows: readonly BuyForSalePayDraft[], currency: string): { payments: BuyForSalePaymentInput[]; sum: number; bad: boolean; transferSum: number } {
+  const payments: BuyForSalePaymentInput[] = []
+  let sum = 0
+  let transferSum = 0
+  let bad = false
+  for (const row of rows) {
+    if (!row.amount.trim()) continue
+    const cents = typedCents(row.amount, currency)
+    if (cents === undefined || cents <= 0 || !Number.isSafeInteger(cents)) { bad = true; continue }
+    payments.push({ way: row.way, amount: cents })
+    sum += cents
+    if (row.way === 'transfer') transferSum += cents
+  }
+  return { payments, sum, bad, transferSum }
+}
+
+export function formatPayDraftAmount(cents: number, currency: string): string {
+  if (currency === 'VND' || currency === 'JPY' || currency === 'KRW') return String(Math.round(cents))
+  return (cents / 100).toFixed(2)
+}
+
+export function transferQrPreview(here: Pick<Box, 'all'>, house: House, customer: string, amount: number, currency: string): { payload: string; holder: string } | null {
+  if (currency !== 'VND' || amount <= 0) return null
+  const payto = house.payto === 'cash' ? undefined : house.payto
+  const scan = here.all('site').find((s) => s.kind === 'shop' && s.on && s.shop?.scan)?.shop?.scan
+  const bankBin = vnBankBin(payto?.bank) ?? vnBankBin(scan?.bin)
+  const account = (payto?.number ?? scan?.account ?? '').replace(/\D/g, '')
+  if (!bankBin || !/^\d{1,19}$/.test(account)) return null
+  const holder = payto?.holder?.trim() || scan?.name?.trim() || house.name
+  const note = stripDiacritics(`MUA ${customer || 'DON'}`).replace(/[^A-Za-z0-9 ]+/g, ' ').trim().slice(0, 40)
+  const payload = vietQrPayload({ bankBin, account, amount, purpose: note })
+  return payload ? { payload, holder } : null
+}
+
+export function parseBuyForSalePayments(raw: unknown): { ok: true; payments: BuyForSalePaymentInput[] } | { ok: false; stop: BuyForSaleStop } {
+  if (raw === undefined || raw === null) return { ok: true, payments: [] }
+  if (!Array.isArray(raw) || raw.length > 3) return { ok: false, stop: 'amount' }
+  const out: BuyForSalePaymentInput[] = []
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') return { ok: false, stop: 'amount' }
+    const rec = item as { way?: unknown; amount?: unknown }
+    if (typeof rec.way !== 'string' || !PAY_WAYS.includes(rec.way as PayWay)) return { ok: false, stop: 'pay_way' }
+    if (typeof rec.amount !== 'number' || !Number.isSafeInteger(rec.amount) || rec.amount <= 0) return { ok: false, stop: 'amount' }
+    out.push({ way: rec.way as PayWay, amount: rec.amount })
+  }
+  return { ok: true, payments: out }
+}
+
+const cleanRequestKey = (raw: unknown): string | undefined => {
+  const s = clean(raw)
+  return s && REQUEST_KEY.test(s) ? s : undefined
+}
+
+const rowFieldValue = (here: Here, rowId: string | undefined, match: (field: Field) => boolean): string | undefined => {
+  if (!rowId) return undefined
+  const row = here.one('row', rowId), table = row && here.one('table', row.table), field = table?.fields.find(match)
+  const val = row && field ? row.values[field.id] : undefined
+  return typeof val === 'string' && val.trim() ? val.trim() : typeof val === 'number' ? String(val) : undefined
+}
+
+function billSnapshot(here: Here, me: Person, order: Order, now: number, requestKey?: string): Bill {
+  const reader = {
+    one: here.one.bind(here),
+    all: here.all.bind(here),
+    ...(here.begins ? { begins: here.begins.bind(here) } : {}),
+    me: me.id,
+  } as Box
+  const base = billFor(reader, order)
+  const firm = order.row ? here.one('buyer', order.row)?.firm : undefined
+  const phone = base.phone ?? order.to?.phone ?? order.placed?.phone ?? rowFieldValue(here, order.row, (f) => f.type === 'phone')
+  const address = base.address ?? order.place ?? firm?.place ?? rowFieldValue(here, order.row, (f) => (f.type === 'text' || f.type === 'long') && ADDRESS_FIELD.test(fold(f.name)))
+  const company = base.company ?? firm?.name
+  const taxCode = base.taxCode ?? firm?.tax ?? rowFieldValue(here, order.row, (f) => (f.type === 'text' || f.type === 'number') && TAX_FIELD.test(fold(f.name)))
+  const lines = base.lines.map((line, i) => {
+    const ol = order.lines.find((each) => each.id === line.id) ?? order.lines[i]
+    const row = ol?.stock ? here.one('row', ol.stock) : undefined
+    const table = row ? here.one('table', row.table) : undefined
+    const codeField = table?.sell?.code
+    const skuVal = codeField && row ? row.values[codeField] : undefined
+    const sku = line.sku ?? (typeof skuVal === 'string' && skuVal.trim() ? skuVal.trim() : undefined)
+    return { ...line, ...(ol?.stock ? { stock: ol.stock } : {}), ...(sku ? { sku } : {}) }
+  })
+  return {
+    ...base,
+    lines,
+    ...(phone ? { phone } : {}),
+    ...(address ? { address } : {}),
+    ...(company ? { company } : {}),
+    ...(taxCode ? { taxCode } : {}),
+    ...(requestKey ? { key: `${requestKey}:bill` } : {}),
+    at: now,
+  }
+}
+
+/** Find a previously committed buy-for-sale bill/payment set for an idempotency key. */
+export function findBuyForSaleByKey(here: Here, requestKey: string | undefined): { order?: Order; bill?: Bill; payments: Payment[] } | undefined {
+  if (!requestKey) return undefined
+  const bill = here.all('bill').find((one) => one.key === `${requestKey}:bill`)
+  const payments = here.all('payment').filter((one) => one.key?.startsWith(`${requestKey}:pay:`)).sort((a, b) => (a.key ?? '').localeCompare(b.key ?? ''))
+  if (!bill && !payments.length) return undefined
+  const orderId = bill?.order ?? payments[0]?.order
+  return { ...(orderId ? { order: here.one('order', orderId) } : {}), ...(bill ? { bill } : {}), payments }
+}
+
+/** Plan customer bill + deposit/full payment writes for a buy-for-sale order, enforcing idempotency via requestKey. */
+export function planSaleBillAndPayments(
+  here: Here,
+  me: Person,
+  order: Order,
+  opts: { makeBill?: boolean; payments?: readonly BuyForSalePaymentInput[]; requestKey?: string; orderIsNew?: boolean },
+  now = Date.now(),
+): { ok: true; bill?: Bill; payments: Payment[]; changes: Change[]; duplicate?: true } | { ok: false; stop: BuyForSaleStop } {
+  const key = cleanRequestKey(opts.requestKey)
+  if (opts.requestKey && !key) return { ok: false, stop: 'amount' }
+  const payParsed = parseBuyForSalePayments(opts.payments)
+  if (!payParsed.ok) return payParsed
+  const want = payParsed.payments
+  const makeBill = Boolean(opts.makeBill)
+  if (!makeBill && !want.length) return { ok: true, payments: [], changes: [] }
+
+  const prior = findBuyForSaleByKey(here, key)
+  if (prior) {
+    const sameOrder = !prior.order || prior.order.id === order.id
+    const sameBill = Boolean(prior.bill) === makeBill || (!makeBill && !prior.bill)
+    const samePays = prior.payments.length === want.length && prior.payments.every((p, i) => p.way === want[i]!.way && p.amount === want[i]!.amount)
+    if (!sameOrder || !sameBill || !samePays) return { ok: false, stop: 'duplicate' }
+    return { ok: true, ...(prior.bill ? { bill: prior.bill } : {}), payments: prior.payments, changes: [], duplicate: true }
+  }
+
+  const orderWorth = sumOf(order).all
+  const existingPot = opts.orderIsNew ? undefined : potNow(here, order)
+  const paidBefore = existingPot?.paid ?? 0
+  const owes = existingPot ? existingPot.owes : orderWorth
+  const paidTotal = want.reduce((s, p) => s + p.amount, 0)
+  if (!Number.isSafeInteger(paidTotal) || paidTotal > owes) return { ok: false, stop: 'amount' }
+
+  const existingBill = existingPot?.bills.find((one) => one.way === 'in' && one.state !== 'void')
+  const settled = paidBefore + paidTotal >= orderWorth && (orderWorth > 0 || want.length > 0)
+  const changes: Change[] = []
+  let bill = existingBill
+  if (makeBill && !existingBill) {
+    const draft = billSnapshot(here, me, order, now, key)
+    bill = { ...draft, state: settled ? 'paid' : 'sent', ...(settled ? { paid: todayIso(now) } : {}) }
+    changes.push({ id: newId(), of: 'bill', item: bill.id, was: null, now: bill, by: me.id, at: now })
+  } else if (existingBill && settled && existingBill.state !== 'paid') {
+    const nextBill: Bill = { ...existingBill, state: 'paid', paid: todayIso(now) }
+    bill = nextBill
+    changes.push({ id: newId(), of: 'bill', item: existingBill.id, was: existingBill, now: nextBill, by: me.id, at: now })
+  }
+
+  const made: Payment[] = []
+  let running = paidBefore
+  for (const [i, item] of want.entries()) {
+    running += item.amount
+    const purpose: Payment['for'] = running >= orderWorth ? 'rest' : (order.state !== 'over' ? 'deposit' : 'part')
+    const payment: Payment = {
+      id: newId(),
+      dir: 'in',
+      way: item.way,
+      for: purpose,
+      amount: item.amount,
+      currency: order.currency,
+      order: order.id,
+      ...(bill ? { bill: bill.id } : {}),
+      ...(key ? { key: `${key}:pay:${i}` } : {}),
+      by: me.id,
+      at: now,
+    }
+    made.push(payment)
+    changes.push({ id: newId(), of: 'payment', item: payment.id, was: null, now: payment, by: me.id, at: now })
+  }
+  return { ok: true, ...(bill ? { bill } : {}), payments: made, changes }
+}
 
 export interface PublicOffer {
   colour?: string
@@ -98,6 +296,9 @@ export interface BuyForSaleInput {
   subSource?: string
   seller?: string
   note?: string
+  makeBill?: boolean
+  payments?: BuyForSalePaymentInput[]
+  requestKey?: string
   lines: BuyForSaleLineInput[]
 }
 
@@ -132,9 +333,33 @@ export function planBuyForSale(
   order: Order
   buys: Buy[]
   proposals: ProductProposal[]
+  bill?: Bill
+  payments: Payment[]
+  duplicate?: true
   changes: Change[]
 } | { ok: false; stop: BuyForSaleStop } {
+  if (!selected && !mayBuyForSale(here, me)) return { ok: false, stop: 'denied' }
   const owner = isOwner(me)
+  const requestKey = cleanRequestKey(input.requestKey)
+  if (input.requestKey && !requestKey) return { ok: false, stop: 'amount' }
+  const payParsed = parseBuyForSalePayments(input.payments)
+  if (!payParsed.ok) return payParsed
+
+  // Idempotent double-tap replay: return the previously created order/bill/payments with zero new writes.
+  if (!selected && requestKey) {
+    const prior = findBuyForSaleByKey(here, requestKey)
+    if (prior?.order) {
+      const sameBill = !input.makeBill || Boolean(prior.bill)
+      const samePays = prior.payments.length === payParsed.payments.length && prior.payments.every((p, i) => p.way === payParsed.payments[i]!.way && p.amount === payParsed.payments[i]!.amount)
+      if (!sameBill || !samePays) return { ok: false, stop: 'duplicate' }
+      return { ok: true, order: prior.order, buys: [], proposals: [], ...(prior.bill ? { bill: prior.bill } : {}), payments: prior.payments, duplicate: true, changes: [] }
+    }
+    const existingById = input.newOrderId ? here.one('order', clean(input.newOrderId)) : undefined
+    if (existingById && existingById.by === me.id && !input.orderId && !input.makeBill && !payParsed.payments.length) {
+      return { ok: true, order: existingById, buys: [], proposals: [], payments: [], duplicate: true, changes: [] }
+    }
+  }
+
   if (!Array.isArray(input.lines) || !input.lines.length) return { ok: false, stop: 'lines' }
   if (!owner && input.lines.some((line) => line.costPrice !== undefined)) return { ok: false, stop: 'cost_owner' }
 
@@ -312,7 +537,22 @@ export function planBuyForSale(
     changes.push({ id: newId(), of: 'buy', item: buy.id, was: null, now: buy, by: me.id, at: now })
   }
 
-  return { ok: true, order, buys, proposals, changes }
+  const billPay = selected
+    ? { ok: true as const, payments: [] as Payment[], changes: [] as Change[] }
+    : planSaleBillAndPayments(here, me, order, { makeBill: input.makeBill, payments: payParsed.payments, requestKey, orderIsNew: !existingOrder }, now)
+  if (!billPay.ok) return billPay
+  if ('duplicate' in billPay && billPay.duplicate) {
+    return { ok: true, order, buys: [], proposals: [], ...(billPay.bill ? { bill: billPay.bill } : {}), payments: billPay.payments, duplicate: true, changes: [] }
+  }
+  return {
+    ok: true,
+    order,
+    buys,
+    proposals,
+    ...('bill' in billPay && billPay.bill ? { bill: billPay.bill } : {}),
+    payments: billPay.payments,
+    changes: [...changes, ...billPay.changes],
+  }
 }
 
 function findGoodsTable(here: Here): Table | undefined {

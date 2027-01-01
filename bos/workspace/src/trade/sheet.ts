@@ -1,6 +1,6 @@
 // origin: siso build. The page of a customer who buys all year, as HTML: the server sends it, and the workspace shows the same in a window. It draws what
 // `mine.ts` worked out and reads nothing else. No script on it at all: each button is a form. Everything a person wrote goes through `safe`.
-import { isWord, logoTag, minorDigits, vietQrPayload } from '@siso-blocks/bos'
+import { isWord, logoTag, minorDigits, vietQrPayload, vnBankBin } from '@siso-blocks/bos'
 import { safe } from '../docs/html.ts'
 import type { Balance } from './credit.ts'
 import type { BuyerRole, House, Lang, PlaceKind } from '../base/model.ts'
@@ -47,7 +47,7 @@ const orderRow = (on: On, one: OrderRow) => { const t = tr(on), needs = !!one.co
 
 /** So much, in one transfer: the code a phone reads, the account, and the words that say what it is for. */
 function payBox(on: On, pay: Pay): string {
-  const t = tr(on), v = cash(on, pay.cents, pay.currency), payload = pay.scan && vietQrPayload({ bankBin: pay.scan.bin, account: pay.scan.account, amount: pay.cents, purpose: pay.note }), dots = payload && grid(payload), wide = dots ? dots.length + 8 : 0
+  const t = tr(on), v = cash(on, pay.cents, pay.currency), bin = vnBankBin(pay.scan?.bin), payload = pay.scan && bin && vietQrPayload({ bankBin: bin, account: pay.scan.account, amount: pay.cents, purpose: pay.note }), dots = payload && grid(payload), wide = dots ? dots.length + 8 : 0
   if (!pay.bank && !pay.scan) return `<p class="ws-tp-hint">${t(`Write ${safe(pay.note)} on the transfer, so we know what it is for.`, `Ghi ${safe(pay.note)} vào nội dung chuyển khoản để chúng tôi nhận ra khoản này.`)}</p>`
   return `<div class="ws-tp-pay">${dots ? `<svg viewBox="0 0 ${wide} ${wide}" role="img" aria-label="${t('Code to pay', 'Mã thanh toán')} ${v}" shape-rendering="crispEdges"><rect width="${wide}" height="${wide}" fill="#fff"/><path d="${codePath(dots)}" fill="#000"/></svg>` : ''}${facts([[t('Amount', 'Số tiền'), `<b>${v}</b>`], [t('Write this on it', 'Nội dung chuyển khoản'), `<b class="ws-tp-code">${safe(pay.note)}</b>`], [t('Pay to', 'Chuyển tới'), `<span class="ws-tp-lines">${safe(pay.scan ? [pay.scan.name, pay.scan.account].filter(Boolean).join(', ') : pay.bank!)}</span>`]])}</div>`
 }

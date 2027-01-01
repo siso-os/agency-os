@@ -13,6 +13,8 @@ import {
   CHANNELS, approveChannelDraft, channelPasses, checkChannelDraft, createChannelDraft,
   proposeChannelDraft, publicRecordOf, rejectChannelDraft,
 } from './channels.ts'
+import { channelCoverageOf, type ReportArticleLinksSummary } from './article-links.ts'
+import { ArticleLinksPanel } from './article-links-panel.tsx'
 import { useCopyWords } from './said.ts'
 
 const TONE: Record<Copy['state'], 'quiet' | 'warn' | 'ok' | 'crit'> = { todo: 'quiet', asks: 'warn', yes: 'ok', no: 'crit' }
@@ -22,9 +24,11 @@ export function Channels({ goods, may }: { goods: Good[]; may: boolean }) {
   const copies = useAll('copy'), files = useAll('file'), rows = useAll('row')
   const second = Boolean(house.posts?.second)
   const [goodId, setGoodId] = useState(goods[0]?.id ?? '')
+  const [activeChannel, setActiveChannel] = useState<ChannelKind>('web_article')
   const [editing, setEditing] = useState<Partial<Record<ChannelKind, string>>>({})
   const [rejecting, setRejecting] = useState<Copy>()
 
+  const coverage = useMemo(() => channelCoverageOf(box, goods, copies), [box, goods, copies, files, rows])
   const activeId = goods.some((g) => g.id === goodId) ? goodId : (goods[0]?.id ?? '')
   const rec = useMemo(() => (activeId ? publicRecordOf(box, activeId) : undefined), [box, activeId, files, rows])
   const latest = useMemo(() => {
@@ -43,8 +47,29 @@ export function Channels({ goods, may }: { goods: Good[]; may: boolean }) {
     toast({ type: 'success', title: t.chGenerated })
   }
 
+  const submitBulk = async (text: string, channel: ChannelKind): Promise<ReportArticleLinksSummary | null> => {
+    const res = await box.source.reportArticleLinks?.({ text, channel })
+    if (!res?.ok) {
+      toast({ type: 'error', title: t.alBulkFailed })
+      return null
+    }
+    const body = (await res.json().catch(() => null)) as { summary?: ReportArticleLinksSummary } | null
+    if (!body?.summary) return null
+    toast({ type: 'success', title: t.alBulkDone })
+    return body.summary
+  }
+
   return (
     <div className="ws-ch">
+      <ArticleLinksPanel
+        coverage={coverage}
+        activeChannel={activeChannel}
+        onSelectChannel={setActiveChannel}
+        onPickGood={(id) => { setGoodId(id); setEditing({}) }}
+        may={may}
+        t={t}
+        onSubmitBulk={submitBulk}
+      />
       <div className="ws-ch-bar">
         <PickOne
           className="ws-ch-pick"
@@ -106,6 +131,11 @@ export function Channels({ goods, may }: { goods: Good[]; may: boolean }) {
                 </ul>
               ) : draft ? <p className="ws-mk-finds"><span data-good=""><Check aria-hidden="true" />{t.clean}</span></p> : null}
 
+              {draft?.publishedUrl ? (
+                <p className="ws-mk-small">
+                  <a href={draft.publishedUrl} target="_blank" rel="noreferrer">{t.alPublished} <ExternalLink aria-hidden="true" /></a>
+                </p>
+              ) : null}
               {stale ? <p className="ws-mk-small" data-wrong="">{t.chStale}</p> : null}
               {draft?.said?.no ? <p className="ws-mk-small" data-wrong="">{draft.said.no}</p> : null}
 

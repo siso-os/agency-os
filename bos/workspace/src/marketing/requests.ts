@@ -27,4 +27,24 @@ export const requests: ModuleRequest[] = [
       return { response: await advertCall(here, who, query, bytes ?? null, commit!) }
     },
   },
+  {
+    method: 'POST', path: '/modules/marketing/article-links', who: 'person', write: 'held',
+    async run({ here, who, body, commit }) {
+      const { reportArticleLinks } = await import('./copy/article-links.ts')
+      const me = here.one('person', who)
+      const res = reportArticleLinks(here, me, {
+        text: typeof body.text === 'string' ? body.text : undefined,
+        entries: Array.isArray(body.entries) ? (body.entries as never) : undefined,
+        channel: typeof body.channel === 'string' ? body.channel : undefined,
+      })
+      if (!res.ok) {
+        const status = res.stop === 'denied' ? 403 : 400
+        return { response: Response.json({ ok: false, why: res.stop }, { status }) }
+      }
+      if (res.changes.length && commit) {
+        if (!(await commit(res.changes))) return { response: Response.json({ ok: false, why: 'waiting' }, { status: 409 }) }
+      }
+      return { value: { ok: true, summary: res.summary, items: res.items } }
+    },
+  },
 ]

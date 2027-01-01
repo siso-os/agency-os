@@ -1,6 +1,7 @@
 // origin: siso build. Country-neutral extension port for regional packs.
 // A business's workspace plugs in a country pack via `source.countryPack` (local), `source.pack` (browser) and `serve({ countryPack })` (server)
 // without naming any country or bank inside Agency OS.
+import { vnBankBin, vnBankName } from '@siso-blocks/bos'
 import type { BankRegion } from '../bank/region.ts'
 import type { Adapter, Post } from '../deliver/carriers/adapter.ts'
 
@@ -309,14 +310,16 @@ export function prepareTransferQr(
 ): TransferQrPrepared {
   const payto = house.payto
   if (!payto || payto === 'cash' || !payto.number?.trim() || !payto.bank?.trim()) return { ready: false, reason: 'no_bank_account' }
+  const bin = vnBankBin(payto.bank)
+  if (!bin) return { ready: false, reason: 'unknown_bank' }
   if (owes <= 0) return { ready: false, reason: 'already_paid' }
   try {
     const built = qr.build({
-      bankBin: payto.bank.trim(), account: payto.number.trim(), amountMinor: BigInt(owes),
+      bankBin: bin, account: payto.number.trim(), amountMinor: BigInt(owes),
       currency, reference: docReference(kind, docCode), kind,
     })
     return {
-      ready: true, payload: built.payload, bankBin: built.bankBin, bankName: payto.bank.trim(),
+      ready: true, payload: built.payload, bankBin: built.bankBin, bankName: vnBankName(bin) ?? payto.bank.trim(),
       account: built.account, holder: payto.holder?.trim() || house.name, amountMinor: Number(built.amountMinor),
       currency: built.currency, reference: built.reference, kind: built.kind, proofOfPayment: false,
     }

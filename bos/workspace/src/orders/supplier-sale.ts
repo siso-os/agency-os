@@ -19,7 +19,7 @@ import { mayWrite, sees, signed } from '../server/sight.ts'
 import { LIST_FOR, offersIn, type SupplierLine } from '../supply/theirs.ts'
 import { isAhead, newest, taken, versionOf } from '../trade/versions.ts'
 import { change } from '../yes/gate.ts'
-import { planBuyForSale, type BuyForSaleLineInput } from './buy-for-sale.ts'
+import { findBuyForSaleByKey, parseBuyForSalePayments, planBuyForSale, planSaleBillAndPayments, type BuyForSaleLineInput } from './buy-for-sale.ts'
 import type { ProductProposal } from './kinds.ts'
 import { supplierWords, type OfferChoice, type SupplierTerms } from './supplier-words.ts'
 
@@ -135,12 +135,27 @@ export async function supplierSale(box: Box, keep: Keep, who: string, body: Modu
     if (!pick || typeof pick !== 'object' || typeof pick.choice !== 'string' || 'costPrice' in pick || 'supplierRow' in pick) return fail(400, t.missing)
   }
   // Preserve multiplicity and the target of each line without saving another copy of the customer's name.
-  const press = fingerprint([body.action, orderId, text(body.who), ...(customer ? [customer] : []), picks.map(pick => [pick.choice, pick.line, pick.count, pick.sellPrice, text(pick.name)])])
+  const requestKey = typeof body.requestKey === 'string' && body.requestKey.trim() ? body.requestKey.trim() : undefined
+  const makeBill = Boolean(body.makeBill)
+  const payParsed = parseBuyForSalePayments(body.payments)
+  if (!payParsed.ok) return fail(400, t.missing)
+  const press = fingerprint([body.action, orderId, text(body.who), ...(customer ? [customer] : []), makeBill, payParsed.payments, ...(requestKey ? [requestKey] : []), picks.map(pick => [pick.choice, pick.line, pick.count, pick.sellPrice, text(pick.name)])])
   const duplicate = (order: Order) => ({ response: Response.json({ why: t.duplicate, order: order.id }, { status: 409 }) })
+  const priorByKey = requestKey ? findBuyForSaleByKey(box, requestKey) : undefined
+  if (priorByKey?.order && sees(box, who, 'order', priorByKey.order)) {
+    const sameBill = !makeBill || Boolean(priorByKey.bill)
+    const samePays = priorByKey.payments.length === payParsed.payments.length && priorByKey.payments.every((p, i) => p.way === payParsed.payments[i]!.way && p.amount === payParsed.payments[i]!.amount)
+    if (!sameBill || !samePays) return duplicate(priorByKey.order)
+    return { value: { order: priorByKey.order.id, duplicate: true, ...(priorByKey.bill ? { bill: priorByKey.bill.id } : {}), ...(priorByKey.payments.length ? { payments: priorByKey.payments.map(p => p.id) } : {}) } }
+  }
   const made = await madeFrom(box, keep, who, new Set(picks.map(pick => pick.choice)), now)
   if (made) {
     const { order, picks: used } = made
-    if (used.some(pick => pick.press === press)) return { value: { order: order.id, ...(body.action === 'review' ? { pending: true } : {}) } }
+    if (used.some(pick => pick.press === press)) {
+      const existingBill = box.all('bill').find(b => b.order === order.id && b.way === 'in' && b.state !== 'void')
+      const existingPays = box.all('payment').filter(p => p.order === order.id && p.dir === 'in')
+      return { value: { order: order.id, duplicate: true, ...(existingBill ? { bill: existingBill.id } : {}), ...(existingPays.length ? { payments: existingPays.map(p => p.id) } : {}), ...(body.action === 'review' ? { pending: true } : {}) } }
+    }
     if (used.some(pick => !pick.review)) return duplicate(order)
     // The approved quote may proceed to placement with its original unexpired choices.
     if (orderId !== order.id) return toQuote(order, answerOn(order))
@@ -287,7 +302,12 @@ export async function supplierSale(box: Box, keep: Keep, who: string, body: Modu
       review: canReview && loss }, { status: 403 }) }
   }
   const linked = { ...order, supplierBuys: [...(order.supplierBuys ?? []), ...plan.buys.map(b => b.id)], supplierPicks: picksOf(order) }
-  const changes: Change[] = [change('order', old ?? null, linked, who, now), ...plan.changes.filter(c => c.of !== 'order'), ...reserve(box, selected, plan.buys, who, now)]
+  const billPay = body.action === 'check'
+    ? planSaleBillAndPayments(box, me, linked, { makeBill, payments: payParsed.payments, requestKey, orderIsNew: !old }, now)
+    : planSaleBillAndPayments(box, me, linked, { makeBill, payments: payParsed.payments, requestKey, orderIsNew: !old }, now)
+  if (!billPay.ok) return fail(billPay.stop === 'duplicate' ? 409 : 400, billPay.stop === 'duplicate' ? t.duplicate : t.missing)
+  if (billPay.changes.some((c) => mayWrite(box, who, { of: c.of, was: c.was, now: c.now }) !== true)) return fail(403, t.denied)
+  const changes: Change[] = [change('order', old ?? null, linked, who, now), ...plan.changes.filter(c => c.of !== 'order'), ...reserve(box, selected, plan.buys, who, now), ...billPay.changes]
   const problem = refused(book, changes, audit)
   if (problem) {
     await box.settled()
@@ -296,7 +316,7 @@ export async function supplierSale(box: Box, keep: Keep, who: string, body: Modu
   if (body.action === 'check') return { value: { allowed: true } }
   if (!await commit(changes)) return fail(409, t.waiting)
   for (const id of ids) cache.delete(id)
-  return { value: { order: order.id } }
+  return { value: { order: order.id, ...(billPay.bill ? { bill: billPay.bill.id } : {}), ...(billPay.payments.length ? { payments: billPay.payments.map(p => p.id) } : {}) } }
 }
 
 type Pending = Change & { had: Change['was']; whole: Change['now'] }

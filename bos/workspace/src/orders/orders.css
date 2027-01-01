@@ -60,6 +60,12 @@
 .ws-ord-bfs-field, .ws-ord-bfs-select { display: grid; gap: 6px; font-size: var(--sys-text-sm); }
 .ws-ord-bfs-select select { min-block-size: 44px; padding-inline: 10px; border: 1px solid var(--sys-line); border-radius: var(--sys-radius-control); background: var(--sys-surface); color: var(--sys-ink); }
 .ws-ord-bfs-nums { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.ws-ord-bfs-payrow { display: flex; gap: 6px; align-items: flex-end; min-inline-size: 0; }
+.ws-ord-bfs-payrow > :first-child { flex: 1; min-inline-size: 0; }
+.ws-ord-bfs-qr { display: grid; justify-items: start; gap: 6px; }
+.ws-ord-bfs-qr svg { border: 1px solid var(--sys-line); border-radius: var(--sys-radius-control); background: var(--sys-sheen); }
+.ws-ord-bfs-summary { display: grid; gap: 6px; padding-block-start: 8px; border-block-start: var(--hair); font-variant-numeric: tabular-nums; }
+.ws-ord-bfs-summary > div { display: flex; justify-content: space-between; gap: 12px; font-size: var(--sys-text-sm); }
 .ws-ord-bfs-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 @media (max-width: 620px) {
   .ws-ord-bfs-nums { grid-template-columns: 1fr; }
