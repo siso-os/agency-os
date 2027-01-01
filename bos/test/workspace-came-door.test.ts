@@ -85,7 +85,7 @@ describe('a short link at the door', () => {
   it('opens a chat with its code in the first words', async () => { const got = await ask('/r/hjkmnpq'), to = new URL(got.to!); expect(to.host).toBe('wa.me'); expect(to.searchParams.get('text')).toContain('(hjkmnpq)') })
   it('reads the words of an advert on a page of the shop, and never a number in them', async () => {
     await ask('/s/?utm_source=facebook&utm_campaign=Mugs&utm_content=0912345678'); await ask('/s/'); await ask('/r/abcdefg')
-    const { came } = await buy(); expect(came!.first).toMatchObject({ net: 'facebook', campaign: 'Mugs' }); expect(came!.last).toMatchObject({ route: 'r1' }); expect(JSON.stringify(came)).not.toContain('0912')
+    const { came } = await buy(); expect(came!.first).toMatchObject({ net: 'facebook', campaign: 'Mugs' }); expect(came!.last).toMatchObject({ route: 'r1' }); expect(JSON.stringify(came, (key, value: unknown) => (key === 'at' ? undefined : value))).not.toContain('0912')
   })
   it('takes no nonsense a browser brings', async () => { jar.set('came', 'AAAA'); expect((await buy()).came).toBeUndefined() })
   it('lets nobody but itself say what brought somebody, or how often a link was pressed', async () => {

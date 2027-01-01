@@ -225,7 +225,9 @@ export interface PhoneWants { asks: boolean; words: boolean; night: boolean }
 export interface Phone { id: string; where: string; at: number; /** This one. */ here?: boolean; wants: PhoneWants }
 /** Without a `by` it is the first link, printed by the server for its owner. */
 export interface Welcome { id: string; /** They asked to come in, and nobody has said yes yet. */ waits?: boolean; /** The address of the house for whoever wants to come in. */ asks?: boolean; name: string; role: string; photo?: string; /** Has no name of their own yet, so the door asks. */ nameless?: boolean; by?: { name: string; role: string; photo?: string } }
-export const newId = (): string => Date.now().toString(36).slice(-6) + Array.from(crypto.getRandomValues(new Uint32Array(6)), (one) => (one % 36).toString(36)).join('')
+let lastMade = 0
+/** Each one made here takes its own millisecond, so thousands made at once (a first start, a shop that moves in) never clash. */
+export const newId = (): string => (lastMade = Math.max(lastMade + 1, Date.now())).toString(36).slice(-6) + Array.from(crypto.getRandomValues(new Uint32Array(6)), (one) => (one % 36).toString(36)).join('')
 
 /** Browser methods owned by the modules in kinds.ts. */
 export interface Source extends SourceFields {}
