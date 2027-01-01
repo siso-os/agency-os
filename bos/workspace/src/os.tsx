@@ -36,7 +36,7 @@ import { pageName } from './base/title.ts'
 import { askWhat, useAskWhat } from './snags/open.ts'
 import { useShown } from './ways/pointed.ts'
 import { isOwner } from './base/line.ts'
-import { LearnDrawer, LearnHostContext, openLearn, recordLearnAct, recordLearnVisit, useLearnNotesHost, useTrainingRedirect } from './learn/door.tsx'
+import { LearnDrawer, LearnHostContext, openLearn, recordLearnAct, recordLearnVisit, trainingFolded, useLearnNotesHost, useTrainingRedirect } from './learn/door.tsx'
 import type { Asks } from './proof/again.tsx'
 import type { Waits } from './sync/kept.ts'
 import { tellOf, useFaults } from './snags/use-faults.ts'
@@ -191,7 +191,8 @@ function Shell({ pressed, stands: standsAt, outlined, modules, ownIds = OWN, as,
   const inFront = useMemo(() => row.filter((one) => !one.aside).map((one) => one.id), [row.map((one) => (one.aside ? '' : one.id)).join()])
   const besides = useMemo((): Beside[] => [{ id: 'helper', label: t.helper, icon: <AskSign />, run: (words) => setBeside('helper', words) }, ...(phone ? [] : [{ id: 'talk', label: t.talk, icon: <MessagesSquare />, run: () => setBeside('talk') }])], [t, phone, at, path])
   useAfter(as ? null : standsAt, 900, () => { noteBeen(box, standsAt); recordLearnVisit(box, standsAt) })
-  useTrainingRedirect(at, isOwner(me))
+  const folded = trainingFolded(at, ownIds)
+  useTrainingRedirect(folded, isOwner(me))
   // The page that stands is not drawn again for a press elsewhere, so the press answers at once. Whatever is edited draws it again, as ever.
   const sheet = useMemo(() => Page ? <PageAt value={standsAt}>{here!.bleed ? <Page key={here!.id} path={path} /> : <div key={here!.id} className="ws-sheet"><Page path={path} /></div>}{alone ? null : <Arrives key={`${here!.id} arrives`} within={main} />}</PageAt> : null, [Page, standsAt, box, box.beat, alone])
   const outline = here && { ...here, label: basePlaces.find((one) => one.id === lit(standsAt))?.label ?? here.label }
@@ -235,7 +236,7 @@ function Shell({ pressed, stands: standsAt, outlined, modules, ownIds = OWN, as,
           brand={phone && ownFrame !== true && ownFrame.brandOnPhone ? <>{houseMark}{said.brand.alone ? null : <b>{house.name}</b>}</> : null} /> : null}
         <div className="ws-main" ref={main}>
           <Catch at={standsAt.join('/')} notice={broken} onBroke={wrote(here?.label)}>
-            <Suspense fallback={<PageOutline module={outline} />}>{outlined && Page ? <PageOutline key={at} module={outline} delayMs={0} /> : at === 'training' ? null : as && !as.person && ownIds.has(at) ? <Stop scene="locked" title={t.asRole} line={t.asRoleLine}><Button onClick={() => go('home')}>{t.home}</Button></Stop> : Page && counts && counts !== house.currency ? <Stop scene="locked" title={t.counts.replace('{it}', counts).replace('{ours}', house.currency)} line={t.countsLine}><Button onClick={() => go('home')}>{t.home}</Button></Stop> : Page ? sheet : out ? <Stop scene="locked" title={t.isOut.replace('{it}', out.label)} line={me.access === 'owner' ? t.isOutLine : t.isOutAsk}>{me.access === 'owner' ? <Button onClick={() => putBack(out)}>{t.putBack}</Button> : <Button onClick={() => go('home')}>{t.home}</Button>}</Stop> : <Stop scene="page-not-found" title={t.gone} line={t.goneLine}><Button onClick={() => setFinding(true)}><Search aria-hidden="true" />{t.anything}</Button><Button variant="outline" onClick={() => go('home')}>{t.home}</Button></Stop>}</Suspense>
+            <Suspense fallback={<PageOutline module={outline} />}>{outlined && Page ? <PageOutline key={at} module={outline} delayMs={0} /> : folded ? null : as && !as.person && ownIds.has(at) ? <Stop scene="locked" title={t.asRole} line={t.asRoleLine}><Button onClick={() => go('home')}>{t.home}</Button></Stop> : Page && counts && counts !== house.currency ? <Stop scene="locked" title={t.counts.replace('{it}', counts).replace('{ours}', house.currency)} line={t.countsLine}><Button onClick={() => go('home')}>{t.home}</Button></Stop> : Page ? sheet : out ? <Stop scene="locked" title={t.isOut.replace('{it}', out.label)} line={me.access === 'owner' ? t.isOutLine : t.isOutAsk}>{me.access === 'owner' ? <Button onClick={() => putBack(out)}>{t.putBack}</Button> : <Button onClick={() => go('home')}>{t.home}</Button>}</Stop> : <Stop scene="page-not-found" title={t.gone} line={t.goneLine}><Button onClick={() => setFinding(true)}><Search aria-hidden="true" />{t.anything}</Button><Button variant="outline" onClick={() => go('home')}>{t.home}</Button></Stop>}</Suspense>
           </Catch>
         </div>
         {ran ? <Suspense fallback={null}><Stay modules={modules} here={runs ? block : undefined} onTitle={setNamed} /></Suspense> : null}

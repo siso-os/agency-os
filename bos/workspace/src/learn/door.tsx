@@ -13,6 +13,7 @@ export {
   useLearnHost,
   useLearnNotesHost,
   useLearnState,
+  trainingFolded,
   useTrainingRedirect,
 } from './state.ts'
 

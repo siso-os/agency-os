@@ -83,11 +83,14 @@ export function recordLearnAct(box: Box, act: 'undo' | 'agent_off' | 'agent_may'
   recordKey(box, `act:${act}`, now)
 }
 
-export function useTrainingRedirect(at: string, owner: boolean): void {
+/** The Training address is folded into this drawer, unless the app carries a training page of its own in `own/training`. */
+export const trainingFolded = (at: string, own: ReadonlySet<string>): boolean => at === 'training' && !own.has('training')
+
+export function useTrainingRedirect(folded: boolean, owner: boolean): void {
   useEffect(() => {
-    if (at !== 'training') return
+    if (!folded) return
     const tab: LearnTab = owner ? 'owner' : 'page'
     const id = setTimeout(() => { go('home'); openLearn(tab) }, 0)
     return () => clearTimeout(id)
-  }, [at, owner])
+  }, [folded, owner])
 }

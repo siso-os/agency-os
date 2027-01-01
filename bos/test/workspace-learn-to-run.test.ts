@@ -15,7 +15,7 @@ import {
 } from '../workspace/src/learn/first-week.ts'
 import { guideForPage, MAX_GUIDE_LINES } from '../workspace/src/learn/guides.ts'
 import { ownerLessons } from '../workspace/src/learn/owner-lessons.ts'
-import { recordLearnAct, recordLearnVisit } from '../workspace/src/learn/state.ts'
+import { recordLearnAct, recordLearnVisit, trainingFolded } from '../workspace/src/learn/state.ts'
 import guideVi from '../workspace/src/every-page/guide-vi.ts'
 import guideEn from '../workspace/src/every-page/guide-en.ts'
 import '../workspace/src/kinds.ts'
@@ -132,6 +132,12 @@ describe('learn: per-position first week and one-line stuck summary', () => {
     const laterLine = stuckLine(stuckPeople(box2, 'vi', now + STUCK_AFTER_MS + 1), 'vi')
     expect(laterLine).toBe('Đang vướng: 2 người — Lan ở “Lên hoặc mở một đơn hàng”, Tâm ở “Mở sản phẩm”.')
     expect(laterLine).not.toContain('\n')
+  })
+
+  it('folds the training address into help, unless the app carries a training page of its own', () => {
+    expect(trainingFolded('training', new Set())).toBe(true)
+    expect(trainingFolded('training', new Set(['training']))).toBe(false)
+    expect(trainingFolded('home', new Set())).toBe(false)
   })
 
   it('folds training page and pop-up tour overlays out of the app shell', () => {
