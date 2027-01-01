@@ -2,7 +2,7 @@
 // (schema.org), the list of every page, and the feed of goods. Nothing is made up here: no terms the shop did not write, no stars but those of people who bought it.
 import { knowHref, knownOf } from "./know.ts";
 import { minorDigits } from "@siso-blocks/bos";
-import type { Product, State, Variant } from "../goods.ts";
+import { photosOf, type Product, type State, type Variant } from "../goods.ts";
 import type { Heard } from "../../found/heard.ts";
 import { leafPath, saidIn, type Shown } from "../../found/leaf.ts";
 import { fold } from "../../base/fold.ts";
@@ -63,7 +63,7 @@ const kindOf = (p: Product): string | undefined => { const { groupBy } = shop().
 export function feed(at: string): string {
   const { goods, langs, house: { currency } } = shop(), lang = langs[0]!, tag = (name: string, value: string | undefined) => (value ? `<g:${name}>${esc(value)}</g:${name}>` : "");
   const items = goods.products.flatMap((p) => p.variants.flatMap((v) => {
-    const many = p.variants.length > 1, photos = [...(v.photoAt >= 0 ? [p.photos[v.photoAt]!] : []), ...p.photos.filter((_, i) => i !== v.photoAt)].flatMap((ref) => full(at, ref) ?? []), about = lineOf(p.words, 5000);
+    const many = p.variants.length > 1, own = photosOf(v), photos = (own.length ? own.map((i) => p.photos[i]!) : p.photos).flatMap((ref) => full(at, ref) ?? []), about = lineOf(p.words, 5000);
     if (v.supply?.askDays !== undefined || v.price === null || !photos.length || !about) return [];
     const price = `${plainPrice(v.was ?? v.price, currency)} ${currency}`;
     return [`<item>${tag("id", v.id)}${tag("title", cut([p.name, many && v.label].filter(Boolean).join(", "), 150))}${tag("description", about)}${tag("link", at + productHref(lang, p, many ? v.id : undefined))}${tag("image_link", photos[0])}${photos.slice(1, 11).map((one) => tag("additional_image_link", one)).join("")}${tag("availability", LISTED[v.state])}${tag("price", price)}${v.was !== null ? tag("sale_price", `${plainPrice(v.price, currency)} ${currency}`) : ""}${tag("condition", "new")}${tag("brand", p.brand ?? undefined)}${tag("gtin", gtinOf(v.code))}${p.brand && !gtinOf(v.code) && fold(p.brand) === fold(shopName()) ? tag("mpn", v.code) : ""}${many ? tag("item_group_id", p.id) : ""}${tag("product_type", kindOf(p))}</item>`];

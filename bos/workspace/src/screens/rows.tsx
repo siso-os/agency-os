@@ -89,7 +89,7 @@ function Tickets({ table, rows }: { table: Table; rows: Row[] }) {
 export function PickedPart({ table }: { table: Table }) {
   const box = useBox(), t = useT(), { at, from } = usePicks(), all = useAll('row'), first = useRows(from?.get(table.id) ?? ANY, from?.has(table.id) ? table : undefined)[0], row = all.find((one) => one.id === at[table.id] && !one.bin) ?? first
   if (!row) return <p className="ws-scr-empty"><MousePointer2 aria-hidden="true" />{t.pick}</p>
-  const state = stateOf(table)?.field, is = optionOf(state, state && row.values[state.id]), picture = table.fields.find((one) => one.type === 'picture'), cover = picture && String(row.values[picture.id] ?? '')
+  const state = stateOf(table)?.field, is = optionOf(state, state && row.values[state.id]), picture = table.fields.find((one) => one.type === 'picture'), cover = picture && list(row.values[picture.id])[0]
   return (
     <div className="ws-scr-one" key={row.id} style={(is ? TONE[is.tone] : undefined) as CSSProperties}>
       {cover && /^(https?:|data:|\/)/.test(cover) ? <img src={cover} alt="" /> : null}

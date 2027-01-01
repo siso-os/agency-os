@@ -368,8 +368,9 @@ export function patchFamilyRows(box: Box, table: Table, edits: readonly FamilyRo
       if (table.stock?.field && edit.stock !== undefined && Number.isFinite(edit.stock) && values[table.stock.field] !== edit.stock) {
         values[table.stock.field] = edit.stock; changed = true
       }
-      if (sell.picture && edit.picture !== undefined && values[sell.picture] !== edit.picture) {
-        values[sell.picture] = edit.picture; changed = true
+      const [front, ...further] = sell.picture ? [values[sell.picture] ?? []].flat() : []
+      if (sell.picture && edit.picture !== undefined && front !== edit.picture) {
+        values[sell.picture] = further.length ? [edit.picture, ...further] : edit.picture; changed = true
       }
       if (sell.online && edit.online !== undefined && !!values[sell.online] !== edit.online) {
         values[sell.online] = edit.online; changed = true

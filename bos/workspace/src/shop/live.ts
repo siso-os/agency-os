@@ -216,26 +216,32 @@ export function live(base: string): void {
   function pick(id: string) {
     const made = one<HTMLTemplateElement>(`template[data-option-parts="${CSS.escape(id)}"]`), field = one<HTMLInputElement>('#buy-qty'); if (!made) return
     const step_ = one<HTMLInputElement>('[name="in-room"]:checked')?.value; swap(made.content); const same = step_ && one<HTMLInputElement>(`[name="in-room"][value="${step_}"]`); if (same) same.checked = true
-    if (field) field.max = made.dataset.most ?? field.max; step(0); front(Number(made.dataset.photo))
+    if (field) field.max = made.dataset.most ?? field.max; step(0); front((made.dataset.photos ?? '').split(' ').filter(Boolean))
     const at = new URL(location.href); at.searchParams.set('v', id); history.replaceState(history.state, '', at); page_ = at.pathname + at.search
   }
   const smooth = (): ScrollBehavior => (calm() ? 'auto' : 'smooth')
   function slideTo(strip: HTMLElement, n: number) { const li = strip.children[n] as HTMLElement | undefined; if (!li) return; one('img', li)?.setAttribute('loading', 'eager'); strip.scrollTo({ left: li.offsetLeft - (strip.firstElementChild as HTMLElement).offsetLeft, behavior: smooth() }) }
-  const inView = (strip: HTMLElement) => { const item = strip.firstElementChild as HTMLElement | null; return item ? Math.min(strip.children.length - 1, Math.max(0, Math.round(strip.scrollLeft / Math.max(1, item.offsetWidth)))) : 0 }
+  /** The photos that belong to the one chosen. Those of another lie behind them and wait. */
+  const seen = (strip: HTMLElement) => ([...strip.children] as HTMLElement[]).filter((each) => !each.hidden)
+  const inView = (strip: HTMLElement) => { const item = strip.firstElementChild as HTMLElement | null; return item ? Math.min(seen(strip).length - 1, Math.max(0, Math.round(strip.scrollLeft / Math.max(1, item.offsetWidth)))) : 0 }
   function follow() {
     const strip = one('ul[data-gallery]'); if (!strip) return
     const n = inView(strip), prev = one('[data-gallery-prev]'), next = one('[data-gallery-next]'), at = one('[data-gallery-at]'), thumbs = one('[data-thumbs]'), i = (strip.children[n] as HTMLElement | undefined)?.dataset.i
-    if (prev) prev.hidden = n === 0; if (next) next.hidden = n >= strip.children.length - 1; if (at) at.textContent = String(n + 1)
+    if (prev) prev.hidden = n === 0; if (next) next.hidden = n >= seen(strip).length - 1; if (at) at.textContent = String(n + 1)
     if (thumbs) for (const each of all<HTMLAnchorElement>('a[data-thumb]', thumbs)) {
       if (each.dataset.thumb !== i) { each.removeAttribute('aria-current'); continue }
       each.setAttribute('aria-current', 'true'); const left = each.offsetLeft - thumbs.offsetLeft
       if (left < thumbs.scrollLeft || left + each.offsetWidth > thumbs.scrollLeft + thumbs.clientWidth) thumbs.scrollTo({ left: left - (thumbs.clientWidth - each.offsetWidth) / 2, behavior: smooth() })
     }
   }
-  function front(photo: number) {
-    const strip = one('ul[data-gallery]'); if (!strip || photo < 0) return
-    const items = [...strip.children] as HTMLElement[], first = items.find((each) => each.dataset.i === String(photo)); if (!first || strip.firstElementChild === first) return
-    strip.replaceChildren(first, ...items.filter((each) => each !== first).sort((a, z) => Number(a.dataset.i) - Number(z.dataset.i))); strip.scrollTo({ left: 0 }); one('img', first)?.setAttribute('loading', 'eager'); follow()
+  function front(mine: string[]) {
+    const strip = one('ul[data-gallery]'), thumbs = one('[data-thumbs]'); if (!strip || !mine.length || (strip.firstElementChild as HTMLElement | null)?.dataset.i === mine[0]) return
+    for (const list of [strip, thumbs]) if (list) {
+      const items = [...list.children] as HTMLElement[], at = (each: HTMLElement) => { const n = mine.indexOf(each.dataset.i!); return n >= 0 ? n : 100 * (each.hidden ? 2 : 1) + Number(each.dataset.i) }
+      for (const each of items) each.hidden = !mine.includes(each.dataset.i!) && !('lead' in each.dataset)
+      list.replaceChildren(...items.sort((a, z) => at(a) - at(z))); list.scrollTo({ left: 0 })
+    }
+    one('img', strip)?.setAttribute('loading', 'eager'); const of = one('[data-gallery-of]'); if (of) of.textContent = String(seen(strip).length); follow()
   }
   one('ul[data-gallery]')?.addEventListener('scroll', follow, { passive: true }); follow()
   const button = one('#buy-form [data-add-button]'), bar = one('[data-section="sticky-buy"]')
@@ -252,7 +258,7 @@ export function live(base: string): void {
     const tell = () => { const n = at(), many = row.children.length; count.textContent = many > 1 ? `${n + 1}/${many}` : ''; prev.hidden = n === 0; next.hidden = n >= many - 1; [...row.children].forEach((li, i) => { if (i !== n && li.hasAttribute('data-near')) size(li as HTMLElement, false) }); glass.setAttribute('aria-pressed', String(!!slide()?.hasAttribute('data-near'))) }
     const turn = (by: number) => row.scrollTo({ left: (at() + by) * row.clientWidth, behavior: calm() ? 'instant' : 'smooth' })
     const leave = async () => { if (frame.hasAttribute('data-going')) return; const n = at(), home = strip.children[n] as HTMLElement | undefined; frame.setAttribute('data-going', ''); if (home) strip.scrollTo({ left: home.offsetLeft - (strip.firstElementChild as HTMLElement).offsetLeft, behavior: 'instant' }); const img = photo(slide()), to = photo(home)?.getBoundingClientRect(); if (img && to && !calm()) { const now = img.getBoundingClientRect(); await img.animate([{ transformOrigin: '0 0', transform: 'none' }, { transformOrigin: '0 0', transform: `translate(${to.left - now.left}px, ${to.top - now.top}px) scale(${to.width / now.width})`, opacity: 0.6 }], { duration: 200, easing: 'ease-in' }).finished.catch(() => undefined) } frame.close(); frame.remove(); home?.querySelector('a')?.focus({ preventScroll: true }) }
-    const n = [...strip.children].indexOf(from.closest('li')!); row.replaceChildren(...[...strip.children].map((li, i) => { const made = doc.createElement('li'), seen = photo(li), img = new Image(); made.className = 'pc-slide'; if (!seen) return made; img.alt = seen.alt; img.draggable = false; img.loading = i === n ? 'eager' : 'lazy'; img.src = one<HTMLAnchorElement>('a', li)?.href || seen.src; img.addEventListener('load', () => size(made, made.hasAttribute('data-near'))); made.append(img); return made }))
+    const n = [...strip.children].indexOf(from.closest('li')!); row.replaceChildren(...seen(strip).map((li, i) => { const made = doc.createElement('li'), seen = photo(li), img = new Image(); made.className = 'pc-slide'; if (!seen) return made; img.alt = seen.alt; img.draggable = false; img.loading = i === n ? 'eager' : 'lazy'; img.src = one<HTMLAnchorElement>('a', li)?.href || seen.src; img.addEventListener('load', () => size(made, made.hasAttribute('data-near'))); made.append(img); return made }))
     doc.body.append(frame); const was = start.getBoundingClientRect(); frame.showModal(); for (const li of row.children) size(li as HTMLElement, false); row.scrollTo({ left: n * row.clientWidth, behavior: 'instant' }); tell(); const img = photo(row.children[n]); if (img) glide(img, was, 280); one('[data-closeup-close]', frame)?.focus()
     row.addEventListener('scroll', tell, { passive: true }); prev.addEventListener('click', () => turn(-1)); next.addEventListener('click', () => turn(1)); one('[data-closeup-close]', frame)!.addEventListener('click', () => void leave()); glass.addEventListener('click', () => zoom(slide(), innerWidth / 2, innerHeight / 2))
     row.addEventListener('click', (event) => { if (event.target === photo(slide())) zoom(slide(), event.clientX, event.clientY); else void leave() })
@@ -298,8 +304,27 @@ export function live(base: string): void {
   addEventListener('online', () => { for (const img of all<HTMLImageElement>('img[data-lost]')) { img.dataset.lost = '1'; again(img) } })
   for (const img of all<HTMLImageElement>('img')) if (img.complete && img.currentSrc && !img.naturalWidth) lost(img)
   /** Rows that slide have arrows on a wide screen, and only while there is more to see. */
+  // A thing in a room: its photo is brought when somebody points at the card, or asks for the whole list so. Pointing at one then shows it alone again.
+  const ROOMS = 'shop-rooms', inRooms = () => one('[data-rooms]')?.getAttribute('aria-pressed') === 'true'
+  let pointed: HTMLElement | null = null
+  function second(card: HTMLElement) {
+    const at = one('[data-second]', card); if (!at) return
+    const on = (!!card.closest('[data-grid]') && inRooms() && !at.dataset.near) !== (card === pointed)
+    at.toggleAttribute('data-seen', on); if (!on || one('.sh-second', at)) return
+    const img = new Image(), from = at.dataset.second!, main = one<HTMLImageElement>('img', at); img.className = 'sh-second'; img.alt = ''; img.decoding = 'async'; img.loading = card === pointed ? 'eager' : 'lazy'; img.draggable = false
+    img.addEventListener('load', () => img.setAttribute('data-come', '')); at.append(img); if (main?.sizes) img.sizes = main.sizes; if (from.includes(' ')) img.srcset = from; else img.src = from
+  }
+  function point(at: EventTarget | null) { const card = at instanceof Element ? at.closest<HTMLElement>('[data-card]') : null, was = pointed; if (card === was) return; pointed = card; if (was) second(was); if (card) second(card) }
+  doc.addEventListener('pointerover', (event) => { if (event.pointerType === 'mouse') point(event.target) }, { passive: true })
+  doc.addEventListener('focusin', (event) => { if (event.target instanceof Element && event.target.matches(':focus-visible')) point(event.target) })
+  const rooms = one('[data-rooms]'); if (rooms) {
+    try { if (localStorage.getItem(ROOMS)) rooms.setAttribute('aria-pressed', 'true') } catch { /* their browser keeps nothing: the list begins as it always does */ }
+    rooms.addEventListener('click', () => { const on = !inRooms(); rooms.setAttribute('aria-pressed', String(on)); try { if (on) localStorage.setItem(ROOMS, '1'); else localStorage.removeItem(ROOMS) } catch { /* as above */ } pointed = null; for (const card of all('[data-grid] [data-card]')) second(card) })
+  }
+
   function dress() {
-    for (const each of all('[data-share], [data-save], [data-game-open], [data-room-grow], [data-room-shrink]')) each.hidden = false
+    if (inRooms()) for (const card of all('[data-grid] [data-card]')) second(card)
+    for (const each of all('[data-share], [data-save], [data-rooms], [data-game-open], [data-room-grow], [data-room-shrink]')) each.hidden = false
     // What is chosen in a row that slides is in sight, also when the row is new.
     for (const each of all('[data-rail] [aria-current="true"], [data-keeps-place] [aria-current="true"]')) {
       const row = each.closest<HTMLElement>('[data-rail], [data-keeps-place]')!, a = each.getBoundingClientRect(), r = row.getBoundingClientRect()

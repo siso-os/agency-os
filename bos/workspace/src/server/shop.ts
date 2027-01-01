@@ -31,8 +31,9 @@ import { cartLive } from '../shop/cart-live.ts'
 import { cutLive, cutOut } from '../shop/cut-live.ts'
 import { gameLive } from '../shop/game-live.ts'
 import { fitMoneyRow, pictureFileName, pictureLive, placePieces, wrapLines } from '../shop/picture.ts'
-import { acceptShare, byCode, readShare, basketOf, mostShown, MOST_LINES, putIn, readCart, sealOf, writeCart } from '../shop/lib/cart.ts'
-import { money, stateText, t } from '../shop/lib/i18n.ts'
+import { byCode, readShare, basketOf, MOST_LINES, putIn, readCart, sealOf, writeCart } from '../shop/lib/cart.ts'
+import { ASIDE, changeIn, looksAt, takeIn } from '../shop/basket-acts.ts'
+import { t } from '../shop/lib/i18n.ts'
 import { productHref } from '../shop/lib/shell.ts'
 import { putDown } from '../goods/back.ts'
 import { addressOk, ask as askPerson, EMAIL, theirs } from '../booking/book.ts'
@@ -43,15 +44,13 @@ import { checkGiftFile, giftWords, MAX_GIFT_FILE } from '../shop/gift.ts'
 import { giftLive } from '../shop/gift-live.ts'
 import { receiveGift, saveGift } from './shop-gift.ts'
 import { live } from '../shop/live.ts'
-import { cartParts, checkoutSheet, clothesOf, gone, inner, isTurn, orderSheet, paper, putParts, sheetFor, soon } from '../shop/page.tsx'
+import { cartParts, checkoutSheet, clothesOf, gone, inner, isTurn, orderFor, paper, putParts, sheetFor, soon } from '../shop/page.tsx'
 import type { Sheet } from '../shop/page.tsx'
-import type { Told } from '../shop/ui/cart/cart-page.tsx'
 import { bringsOf, playJars, purseIn, frontIn, isGame, hasOrders, lastOf } from '../shop/perks.ts'
 import { MOST_AREAS, readShop, regionalShop } from '../shop/settings.ts'
 import { faceOf, mainShop } from '../shop/shops.ts'
 import sheetCss from '../shop/sheet.css?raw'
-import { dueNow, worthOf } from '../order-rules/api.ts'
-import { tillOf } from '../order-rules/pay.ts'
+import { worthOf } from '../order-rules/api.ts'
 import { codeOf, dueBy, FIELDS, place, readFilled, validCheckout, wrongIn } from '../shop/placing.ts'
 import { minor } from '../shop-rules/index.ts'
 import { applyPromo } from '../goods-prices/promos.ts'
@@ -75,7 +74,7 @@ import { bring } from '../order-rules/acts.ts'
 import { openThin } from './thin.ts'
 import { narrows, shotFrom, WIDTHS } from '../shop/shots.ts'
 
-const SEEN = 8, MINUTE = 60_000, HOUR = 60 * MINUTE, YEAR = 31_536_000, WORDS = 64 * 1024, /** Another shop sends all it knows about an order. */ THEIR_WORDS = 1024 * 1024, PICTURE = /^image\/(png|jpeg|gif|webp|avif)$/
+const MINUTE = 60_000, HOUR = 60 * MINUTE, YEAR = 31_536_000, WORDS = 64 * 1024, /** Another shop sends all it knows about an order. */ THEIR_WORDS = 1024 * 1024, PICTURE = /^image\/(png|jpeg|gif|webp|avif)$/
 /** A page of the shop loads its own two files, pictures and letters, and nothing from anywhere else. */
 const RULES = "default-src 'none'; img-src 'self' https: data: blob:; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'"
 const PAGE = { 'cache-control': 'private, no-cache', 'referrer-policy': 'strict-origin-when-cross-origin', 'x-content-type-options': 'nosniff', 'x-frame-options': 'SAMEORIGIN', 'content-security-policy': RULES }
@@ -201,7 +200,7 @@ export function openShop({ keep, box, inTurn, beside, body, ours, pictures = asy
       const answer = file({ ...one, bytes: plain(one.bytes, one.type) }); answer.headers.set('cache-control', KEPT['cache-control']); return answer
     }
     const langs: Lang[] = set.langs?.length ? set.langs : [house.lang], lang = langs.slice(1).find((one) => one === parts[0]) ?? langs[0]!, rest = lang === langs[0] ? parts : parts.slice(1)
-    const kept = readCart(cookie(request, 'later')), saw = (cookie(request, 'seen') ?? '').split('.').filter(Boolean).slice(0, SEEN)
+    const kept = readCart(cookie(request, 'later')), saw = (cookie(request, 'seen') ?? '').split('.').filter(Boolean).slice(0, ASIDE)
     // Whose rewards card it is, is told by the browser: a long name that stands on an order of theirs. Another name is none.
     const plan = frontIn(set)?.plan, named = cookie(request, 'card') ?? '', known = plan && ONCE.test(named) && hasOrders(box, named) ? named : undefined, purse = plan && known ? purseIn(box, plan, known, house.zone, Date.now()) : undefined, wants = { again: cookie(request, 'again') ?? '', gift: cookie(request, 'gift') ?? '' }, cardOn = (await stripe?.isOn()) ?? false
     const now = (cart: CartLine[], later = kept, { again, gift } = wants): Shop => ({ again: Number(again) || undefined, gift: gift || undefined, purse, ...(buyer ? { buyer, ...(lacks(box, buyer).length ? { firm: firmOf(box.one('buyer', buyer)?.firm ?? {}) } : {}) } : {}), house, site, set, regionalAddresses: pack?.addresses, goods, found, lang, langs, base, goes: goesWith, card: (of, id) => { const { goods: all } = standing(), name = all === shopNow().goods ? cardAt(of, id)?.name : inShop({ ...shopNow(), goods: all }, () => cardAt(of, id)?.name); return name && `${base}/share/${name}` }, old: Number(cookie(request, 'old')) || 0, path: rest.map(encodeURIComponent).join('/'), pic, shot: shotAt, cart, later, seen: saw, area: Math.min(MOST_AREAS - 1, Math.max(0, Math.floor(Number(cookie(request, 'area'))) || 0)), now: Date.now(), zone: house.zone, once: newKey(), cardOn, ...(house.promos?.some((one) => !one.offNow) ? { code: (code, lines, taxIn, customer, early) => applyPromo(box, code, { lines, taxIn, customer, early, today: dayIn(Date.now(), house.zone) }) } : {}) })
@@ -282,7 +281,7 @@ export function openShop({ keep, box, inTurn, beside, body, ours, pictures = asy
       if (order && stripe && cardOn) await stripe.checkPending('order', order.id, url.searchParams.get('session_id') ?? undefined)
       const freshOrder = order ? box.one('order', order.id) : undefined, key = freshOrder?.placed?.card, brings = freshOrder && plan && key ? bringsOf(box, plan, key, worthOf(freshOrder)) : 0
       const told = freshOrder && { last: lastOf(box, freshOrder), brings, ...(plan && key ? { purse: purseIn(box, plan, key, house.zone, Date.now()) } : {}) }
-      const answer = inShop({ ...now(had), told }, () => whole(freshOrder ? orderSheet(lang, freshOrder, tillOf(box).order(freshOrder), dueNow(box, tillOf(box).order(freshOrder), dayIn(Date.now(), house.zone))) : gone(lang)))
+      const answer = inShop({ ...now(had), told }, () => whole(freshOrder ? orderFor(lang, box, freshOrder, dayIn(Date.now(), house.zone)) : gone(lang)))
       // Whoever comes to their first order takes its card along. One that is already theirs stays.
       if (plan && key && !known) for (const each of keeping({ card: key }).getSetCookie()) answer.headers.append('set-cookie', each)
       answer.headers.set('referrer-policy', 'no-referrer'); return answer
@@ -292,7 +291,7 @@ export function openShop({ keep, box, inTurn, beside, body, ours, pictures = asy
       if (isTurn(got)) return bare(got.status, { location: got.to })
       const seen = rest[0] === 'products' && got.status === 200 ? goods.of.get(rest[2]!)?.id : undefined
       if (!got.whole && asksAge()) return bare(303, { location: href(lang) })
-      return page(small ? inner(lang, got) : paper(lang, got, { at, chat, ...files(got) }), got.status, seen && saw[0] !== seen ? { seen: [seen, ...saw.filter((one) => one !== seen)].slice(0, SEEN).join('.') } : {})
+      return page(small ? inner(lang, got) : paper(lang, got, { at, chat, ...files(got) }), got.status, seen && saw[0] !== seen ? { seen: [seen, ...saw.filter((one) => one !== seen)].slice(0, ASIDE).join('.') } : {})
     })
 
     function orderAt(key: string) { return key.length >= 16 ? box.all('order').find((one) => one.placed && one.web?.key === key) : undefined }
@@ -356,14 +355,9 @@ export function openShop({ keep, box, inTurn, beside, body, ours, pictures = asy
     }
     /** Something goes into the basket: from a product, from a card, or a whole room at once. */
     function take(form: URLSearchParams): Response {
-      const ids = [...new Set(form.getAll('add'))].slice(0, MOST_LINES), [id = ''] = ids, qty = Math.max(1, Math.floor(Number(form.get('qty') ?? 1)) || 1), many = ids.length > 1, went: string[] = []; let cart = had, note = ''
-      for (const each of ids.length ? ids : ['']) {
-        const put = putIn(cart, goods.of.get(each)?.variants.find((one) => one.id === each), each, many ? 1 : qty); cart = put.cart
-        if (!put.why || (many && put.why === 'max')) went.push(each); else note ||= inShop(now(cart), () => t(lang, put.why === 'max' ? 'noteMax' : put.why === 'full' ? 'noteFull' : 'noteGone', { n: put.most ?? 0 }))
-      }
-      const keeps = { cart: writeCart(cart) }, straight = form.get('go') === 'checkout' && !note, to = inShop(now(cart), () => href(lang, straight ? 'checkout' : 'cart'))
-      if (!small || straight) return turn(to, keeps, small ? 204 : 303)
-      return inShop(now(cart), () => page(putParts(lang, many ? went : [id], note), 200, keeps))
+      const { cart, went, note, straight } = inShop(now(had), () => takeIn(form)), keeps = { cart: writeCart(cart) }
+      if (!small || straight) return turn(inShop(now(cart), () => href(lang, straight ? 'checkout' : 'cart')), keeps, small ? 204 : 303)
+      return inShop(now(cart), () => page(putParts(lang, went, note), 200, keeps))
     }
     async function fromChannel(id: string): Promise<Response> {
       const own = fetched.get(request), raw = own ? new Uint8Array() : await body(request, other ? THEIR_WORDS : WORDS); if (!raw) return bare(413)
@@ -480,40 +474,9 @@ export function openShop({ keep, box, inTurn, beside, body, ours, pictures = asy
     }
     /** Something changes in the basket: more or fewer of a thing, out of it, aside for later, or back again. */
     function change(form: URLSearchParams): Response {
-      const what = form.get('do'), id = form.get('id') ?? '', product = goods.of.get(id), found = product?.variants.find((one) => one.id === id), was = had.find((one) => one.id === id), aside = kept.find((one) => one.id === id), without = (all: CartLine[]) => all.filter((one) => one.id !== id)
-      const name = product ? [product.name, found?.label].filter(Boolean).join(', ') : '', many = Math.floor(Number(form.get('qty'))) || 1; let cart = had, later = kept; const told: Told = {}, will = { ...wants }
-      const put = (n: number, exact = false) => { const got = putIn(had, found, id, n, exact); cart = got.cart; if (got.why) told.note = t(lang, got.why === 'max' ? 'noteMax' : got.why === 'full' ? 'noteFull' : 'noteGone', { n: got.most ?? 0 }); return !got.why || got.why === 'max' }
-      if (what === 'inspect') {
-        const codes = byCode()
-        return Response.json([...new Set(form.getAll('sku'))].slice(0, MOST_LINES).flatMap(sku => {
-          const v = codes.get(sku), product = v && goods.of.get(v.id)
-          if (!v || !product || readShare('#gio=' + sku)[0]?.sku !== sku) return []
-          const price = v.price === null ? t(lang, 'askPrice') : money(lang, v.price)
-          const state = v.supply?.askDays !== undefined ? t(lang, 'checkStock') : stateText(lang, v.state)
-          return [{ id: v.id, sku, label: [product.name, v.label, price, state].filter(Boolean).join(' · '), ok: canBuy(v), max: mostShown(v) }]
-        }), { headers: { 'cache-control': 'private, no-store' } })
-      }
-      if (what === 'merge' || what === 'replace' || what === 'restore') {
-        if (form.get('previous') !== writeCart(had)) told.note = t(lang, 'cartChanged')
-        else if (what === 'restore') cart = readCart(form.get('restore'))
-        else {
-          const got = acceptShare(form, had, what === 'replace')
-          if (got.why) told.note = t(lang, got.why === 'max' ? 'noteMax' : got.why === 'full' ? 'noteFull' : 'cannotShare', { n: got.most ?? 0 })
-          else { told.previous = writeCart(had); cart = got.cart }
-        }
-      }
-      else if (what === 'again') will.again = String(Number(form.get('weeks')) || '')
-      else if (what === 'gift') will.gift = /^[\w-]{1,64}$/.test(form.get('gift') ?? '') ? form.get('gift')! : ''
-      else if (what === 'less' && was && was.qty > 1) put(was.qty - 1, true)
-      else if (what === 'more' && was) put(1)
-      else if (what === 'most' && was && found) { cart = putIn(had, found, id, was.qty, true).cart }
-      else if ((what === 'drop' || what === 'less') && was) { cart = without(had); if (name) told.went = { ...was, name } }
-      else if (what === 'later' && was) { cart = without(had); later = [was, ...without(kept)].slice(0, SEEN); told.went = { ...was, name }; told.later = true }
-      else if (what === 'back' && aside) { if (put(aside.qty)) later = without(kept) }
-      else if (what === 'forget') later = without(kept)
-      else if (what === 'undo' && !was) { put(many, true); if (form.get('from') === 'later') later = without(kept) }
-      const keeps = { cart: writeCart(cart), later: writeCart(later), ...(what === 'again' || what === 'gift' ? { [what]: will[what] } : {}) }
-      return inShop(now(cart, later, will), () => (small ? page(cartParts(lang, told), 200, keeps) : turn(href(lang, 'cart'), keeps)))
+      if (form.get('do') === 'inspect') return Response.json(looksAt(form), { headers: { 'cache-control': 'private, no-store' } })
+      const { cart, later, told, will } = changeIn(form), keeps = { cart: writeCart(cart), later: writeCart(later), ...will }
+      return inShop(now(cart, later, { ...wants, ...will }), () => (small ? page(cartParts(lang, told), 200, keeps) : turn(href(lang, 'cart'), keeps)))
     }
   }
 }

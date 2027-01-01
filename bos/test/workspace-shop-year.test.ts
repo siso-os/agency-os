@@ -188,6 +188,6 @@ it('each product has a photo we know the source of, and words in both languages'
   for (const one of goods) { expect(one.name.every(Boolean) && one.say.every(Boolean) && one.name[0] !== one.name[1] && !!GROUPS[one.group] && !!LINES[one.line] && one.made.every((each) => !!MADE[each]) && one.colours.every((each) => !!COLOURS[each])).toBe(true) }
 })
 it('without an address for the pictures there are none, and with one each row has its own', async () => {
-  const pictures = async (at?: string) => (await shop({ now: new Date(2026, 8, 3, 14).getTime(), ...(at ? { pictures: at } : {}) })).row!.filter((one) => one.table === 'products').map((one) => one.values.picture)
+  const pictures = async (at?: string) => (await shop({ now: new Date(2026, 8, 3, 14).getTime(), ...(at ? { pictures: at } : {}) })).row!.filter((one) => one.table === 'products').map((one) => [one.values.picture].flat()[0])
   expect(new Set(await pictures())).toEqual(new Set([''])); const some = await pictures('https://pictures.example/shop'); expect(new Set(some).size).toBe(452); expect(some[0]).toMatch(/^https:\/\/pictures\.example\/shop\/[a-z0-9-]+-800\.webp$/)
 })

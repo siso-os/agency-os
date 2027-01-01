@@ -2,6 +2,7 @@
 import { minorDigits } from '@siso-blocks/bos'
 import type { Field, Lang, Row, Table } from '../../base/model.ts'
 import { KINDS, kindOf } from './kinds.ts'
+import views from './views.json'
 import { COLOURS, GROUPS, LINES, MADE, say, type Both } from './words.ts'
 
 /** One thing as `goods.json` holds it. Price in whole dollars, size in centimetres, weight in kilos. */
@@ -11,6 +12,10 @@ export interface Own { name: string; price: number; brand: string; say: string; 
 export interface Item { id: string; family: Family; own?: Own; colour: string; name: string; price: number; /** On the marketplace, a little less. */ market: number; was?: number; cost: number; code: string; pack: number; low: number; from: string }
 /** Where pictures lie: `<at>/<name>-<size>.webp`, in the sizes 320, 800 and 1400. */
 export const pictureOf = (at: string, id: string, size: 320 | 800 | 1400 = 800): string => (at ? `${at}/${id}-${size}.webp` : '')
+
+/** What further photos there are of a thing: in a room, another side of it, near. `views.json` has the first letters in the order they are shown, and whose they are. */
+const WHAT = { r: 'room', v: 'view', n: 'near' } as const, MORE = new Map(Object.entries(views).flatMap(([what, ids]) => ids.split(' ').map((id) => [id, what] as const)))
+export const viewsOf = (id: string): string[] => [...(MORE.get(id) ?? '')].map((one, at, all) => { const n = all.slice(0, at).filter((each) => each === one).length; return `${id}-${WHAT[one as keyof typeof WHAT]}${n ? `-${n + 1}` : ''}` })
 
 /** The tax on what is sold: it goes with the money, not with the words, so the shop comes to the same sums in every language. */
 export const taxOf = (currency: string): string => (currency === 'VND' ? '10' : '20')
@@ -68,7 +73,7 @@ export function tableOf(items: Item[], { lang, currency, pictures, by, start, pl
     const { family, own } = one, due = coming.get(one.id), made = list.format((own?.made ?? family.made).map((each) => say(lang, MADE[each]!)))
     return {
       id: one.id, table: TABLE, order: family.first ? (n + 1) / 1000 : n + 1, by, at: start, made: start, lots: { by: 'first', ...lots }, ...(due ? { coming: { ...due, by } } : {}),
-      values: { name: one.name, picture: pictureOf(pictures, one.id), group: family.group, kind: kindOf(family.id), price: shown(one.price, currency), ...(one.was ? { was: shown(one.was, currency) } : {}), market: shown(one.market, currency), cost: shown(one.cost, currency), here: { n: levels.get(one.id) ?? 0, on: lots.on, at: lots.at, by }, low: one.low, pack: one.pack, ...(own ? {} : { colour: one.colour }), made: made[0]!.toUpperCase() + made.slice(1), ...(family.cm ? { size: `${family.cm.join(' × ')} cm` } : {}), ...(family.kg ? { weight: `${number.format(family.kg)} kg` } : {}), brand: own?.brand ?? LINES[family.line]!, family: own ? one.id : family.id, code: codeFor(items, n), from: [one.from], place, about: own?.say ?? say(lang, family.say), online: family.first || !offline(n), listed: listed(n) },
+      values: { name: one.name, picture: pictures ? [one.id, ...viewsOf(one.id)].map((each) => pictureOf(pictures, each)) : '', group: family.group, kind: kindOf(family.id), price: shown(one.price, currency), ...(one.was ? { was: shown(one.was, currency) } : {}), market: shown(one.market, currency), cost: shown(one.cost, currency), here: { n: levels.get(one.id) ?? 0, on: lots.on, at: lots.at, by }, low: one.low, pack: one.pack, ...(own ? {} : { colour: one.colour }), made: made[0]!.toUpperCase() + made.slice(1), ...(family.cm ? { size: `${family.cm.join(' × ')} cm` } : {}), ...(family.kg ? { weight: `${number.format(family.kg)} kg` } : {}), brand: own?.brand ?? LINES[family.line]!, family: own ? one.id : family.id, code: codeFor(items, n), from: [one.from], place, about: own?.say ?? say(lang, family.say), online: family.first || !offline(n), listed: listed(n) },
     }
   })
   return { table, rows }

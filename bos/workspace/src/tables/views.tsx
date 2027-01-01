@@ -41,7 +41,7 @@ export function Board({ table, view, rows, small }: ViewProps) {
   if (!field) return <p className="ws-none">{t.noGroup}</p>
   const figure = table.fields.find((one) => one.type === 'money')
   const face = (row: Row) => { const who = personOf(table, row); return <>
-    {view.cover && !empty(row.values[view.cover]) ? <Ground cover={String(row.values[view.cover])} deep /> : null}
+    {view.cover && !empty(row.values[view.cover]) ? <Ground cover={list(row.values[view.cover])[0]} deep /> : null}
     <b>{rowName(box, row.id) || t.untitled}</b>{update(row)}
     <dl>{factsOf(box, table, view, row, small ? 2 : 4, who ? [who.field.id] : []).map((one) => <div key={one.id} data-type={one.type}><dt className="sr-only">{one.name}</dt><dd><Value table={table} row={row} field={one} plain /></dd></div>)}{who?.ids.length ? <div className="ws-who"><dt className="sr-only">{who.field.name}</dt><dd><Faces ids={who.ids} size={22} /></dd></div> : null}</dl></> }
   return (
@@ -65,7 +65,7 @@ export function Cards({ table, view, rows }: ViewProps) {
   const box = useBox(), t = useT(), cover = view.cover, mark = table.fields.find((one) => one.type === 'choice')
   return (
     <div className="ws-gallery">
-      {rows.map((row) => { const who = personOf(table, row), tone = optionOf(mark, mark && row.values[mark.id]); return <a key={row.id} href={href(table, row)} style={tone ? TONE[tone.tone] : undefined}><Ground cover={(cover && String(row.values[cover] ?? '')) || undefined} deep />
+      {rows.map((row) => { const who = personOf(table, row), tone = optionOf(mark, mark && row.values[mark.id]); return <a key={row.id} href={href(table, row)} style={tone ? TONE[tone.tone] : undefined}><Ground cover={(cover && list(row.values[cover])[0]) || undefined} deep />
         <b>{rowName(box, row.id) || t.untitled}</b>{update(row)}<dl>{factsOf(box, table, view, row, 4, [...(who ? [who.field.id] : []), ...(cover ? [cover] : [])]).map((one) => <div key={one.id} data-type={one.type}><dt>{one.name}</dt><dd><Value table={table} row={row} field={one} plain /></dd></div>)}</dl>{who ? <Faces ids={who.ids} size={24} /> : null}<Lit of="row" id={row.id} /></a> })}
       <button type="button" onClick={() => go('tables', table.id, 'row', makeRow(box, table, startOf(view)).id)}><Plus aria-hidden="true" />{t.add} {table.one.toLowerCase()}</button>
     </div>

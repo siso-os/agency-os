@@ -1,9 +1,10 @@
 // origin: siso build. One page of the shop as text: which page an address means, what stands on it, and the paper round it. The server calls
 // this for every visit, so what stands here is what the store says at that moment. Nothing is read from a file and nothing is fetched.
 import { minorDigits, wornTag } from "@siso-blocks/bos";
+import type { Box } from "../base/box.ts";
 import type { Order } from "../base/model.ts";
-import type { DueNow } from "../order-rules/api.ts";
-import type { Pot } from "../order-rules/pay.ts";
+import { dueNow, type DueNow } from "../order-rules/api.ts";
+import { tillOf, type Pot } from "../order-rules/pay.ts";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server.edge";
 import { countOf } from "./lib/cart.ts";
@@ -160,6 +161,11 @@ const brandCount = (lang: Lang) => { const front = frontOf(); return front && <C
 export const checkoutSheet = (lang: Lang, view: Omit<CheckoutView, "shell">): Sheet => ({ status: 200, title: t(lang, view.review ? "reviewTitle" : "checkoutTitle"), path: href(lang, "checkout"), hidden: true, bare: !shop().set.rings, main: (shell) => <CheckoutPage {...view} shell={shell} /> });
 /** An order, for whoever has its address. */
 export const orderSheet = (lang: Lang, order: Order, pot: Pot, card: DueNow = { now: pot.owes, all: pot.owes, is: "all" }): Sheet => ({ status: 200, title: t(lang, "orderTitle", { n: order.number }), path: href(lang, `orders/${order.web!.key}`), hidden: true, bare: true, main: (shell) => <OrderPage order={order} pot={pot} card={card} shell={shell} /> });
+/** An order in the books as its page: with what is still to pay on it today. */
+export function orderFor(lang: Lang, box: Box, order: Order, today: string): Sheet {
+  const pot = tillOf(box).order(order);
+  return orderSheet(lang, order, pot, dueNow(box, pot, today));
+}
 export const gone = (lang: Lang): Sheet => ({ status: 404, title: t(lang, "notFound"), path: href(lang), hidden: true, main: () => <Gone lang={lang} /> });
 function Gone({ lang }: { lang: Lang }) {
   return (

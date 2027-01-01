@@ -10,7 +10,7 @@ import { DAY, dayAfter, dayIn, wallOf } from '../calendar/times.ts'
 import { shown } from '../base/phones.ts'
 import { hoursOf } from '../inbox/threads.ts'
 import { minor } from '../money/sums.ts'
-import { empty, say } from '../fields/values.ts'
+import { empty, list, say } from '../fields/values.ts'
 import { isWord, logoTag, weekdayOf, wornTag } from '@siso-blocks/bos'
 import { DRAWINGS, ICON, drawing } from './art.ts'
 import { isOpenNow, nextOpen, offered, timesFor, type Slot } from '../booking/free.ts'
@@ -98,7 +98,7 @@ function part(on: Ctx, site: Site, id: Piece): { head: string; html: string } | 
       const table = tableOf(on, site), rows = goodsOf(on, site)
       if (!table || !rows.length) return null
       const may = table.fields.filter((one) => site.fields?.includes(one.id) && mayShow(one) && one.type !== 'person'), picture = may.find((one) => one.type === 'picture'), cost = may.find((one) => one.type === 'money'), rest = may.filter((one) => one !== picture && one !== cost && one !== table.fields[0]).slice(0, 2)
-      return { head: safe(table.name), html: `<div class="ws-o-goods">${rows.map((row, n) => go(on, `${site.key}/ask/${row.id}`, `<span class="ws-o-pic">${art(on, picture && String(row.values[picture.id] ?? ''), 50, DRAWINGS[n % DRAWINGS.length])}</span><b>${safe(say(box, table, row, table.fields[0]!))}</b>${rest.map((one) => { const words = say(box, table, row, one); return words ? `<small>${safe(words)}</small>` : '' }).join('')}${cost ? `<span class="ws-o-price">${safe(say(box, table, row, cost))}</span>` : ''}`)).join('')}</div>` }
+      return { head: safe(table.name), html: `<div class="ws-o-goods">${rows.map((row, n) => go(on, `${site.key}/ask/${row.id}`, `<span class="ws-o-pic">${art(on, picture && list(row.values[picture.id])[0], 50, DRAWINGS[n % DRAWINGS.length])}</span><b>${safe(say(box, table, row, table.fields[0]!))}</b>${rest.map((one) => { const words = say(box, table, row, one); return words ? `<small>${safe(words)}</small>` : '' }).join('')}${cost ? `<span class="ws-o-price">${safe(say(box, table, row, cost))}</span>` : ''}`)).join('')}</div>` }
     }
     case 'faces': { const all = (site.faces ?? []).flatMap((who) => { const one = box.one('person', who); return one && !one.left ? [one] : [] }); return all.length ? { head: t('Who you will meet', 'Người bạn sẽ gặp'), html: `<ul class="ws-o-faces">${all.map((one) => `<li>${face(on, one.id)}<b>${safe(one.name)}</b><small>${safe(one.role)}</small></li>`).join('')}</ul>` } : null }
     case 'when': {

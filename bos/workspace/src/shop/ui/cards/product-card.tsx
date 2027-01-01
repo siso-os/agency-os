@@ -1,6 +1,6 @@
 // origin: a partner's screen, taken over as code and set on the box.
 import { money, stateText, t } from "../../lib/i18n.ts";
-import { srcOf } from "../../lib/images.ts";
+import { shotOf, srcOf } from "../../lib/images.ts";
 import { foreign, type Lang } from "../../lib/now.ts";
 import type { CardProduct } from "../../lib/shell.ts";
 import type { CardLook as CardVariant } from "../../settings.ts";
@@ -11,10 +11,12 @@ import { cn } from "../kit/cn.ts";
 import * as L from "./card-look.ts";
 type Props = { lang: Lang; product: CardProduct; variant: CardVariant; eager?: boolean };
 const LIFT = "transition-[transform] duration-200 ease-out [@media(hover:hover)]:group-hover/card:scale-[1.04]";
+/** Where the photo of it in a room comes to lie. The script brings it when it is asked for (`dress`), so a list weighs no more for it. */
+const second = (p: CardProduct) => { const shot = shotOf(p.scene); return shot && { "data-second": shot.set ?? shot.src, "data-near": p.near }; };
 function Well({ lang, product: p, eager, className, small }: Omit<Props, "variant"> & { className?: string; small?: boolean }) {
   const hasPhoto = !!srcOf(p.photo);
   return (
-    <span className={cn("relative block overflow-hidden rounded-r bg-well", className)} data-monogram={!hasPhoto || undefined}>
+    <span className={cn("relative block overflow-hidden rounded-r bg-well", className)} data-monogram={!hasPhoto || undefined} {...(!small && second(p))}>
       <Photo photo={p.photo} of={p} alt="" eager={eager} className={cn(small ? "p-[8%]" : "p-[13%]", LIFT)} />
     </span>
   );
@@ -40,7 +42,7 @@ function Framed({ lang, product: p, eager }: Omit<Props, "variant">) {
   return (
     <a href={p.href} className={L.CARD} data-card="framed">
       {off >= 1 && <span data-off className={L.TAG}>{`-${off}%`}</span>}
-      <span className={L.PHOTO} data-photo data-monogram={!hasPhoto || undefined}>
+      <span className={L.PHOTO} data-photo data-monogram={!hasPhoto || undefined} {...second(p)}>
         <Photo photo={p.photo} of={p} alt="" eager={eager} className={cn("p-[13%]", LIFT)} />
       </span>
       <span className={L.BODY}>

@@ -35,9 +35,9 @@ export function webshopOf(held: Held, { now, lang, buyers }: { now: number; lang
 function shelves(held: Held, sold: readonly string[], { now, lang }: { now: number; lang: Lang }): { file: Kept[]; row: Row[] } {
   const some = new Set(sold.slice(0, 40)), file: Kept[] = [], word = lang === 'vi' ? { front: 'mặt trước', small: 'bản nhỏ' } : { front: 'front', small: 'small' }; let n = 0
   const row = (held.row ?? []).map((one): Row => {
-    const at = one.table === TABLE && some.has(one.id) ? String(one.values.picture ?? '') : ''; if (!at.endsWith('-800.webp')) return one
+    const at = one.table === TABLE && some.has(one.id) ? String([one.values.picture ?? ''].flat()[0] ?? '') : ''; if (!at.endsWith('-800.webp')) return one
     const k = n++, low = at.replace('-800.webp', '-320.webp'), pic = (id: string, url: string, wide: number, day: number, more: Partial<Kept> = {}): Kept => ({ id: `pic-${one.id}${id}`, name: `${String(one.values.name)}, ${wide < 800 ? word.small : word.front}.webp`, folder: null, type: 'image/webp', size: wide < 800 ? 9_200 : 41_000, by: k % 2 ? 'idris' : 'suki', at: now - (day + k) * DAY, url, wide, high: wide, shows: [one.id], ...more })
-    if (k % 13 === 4) { file.push(pic('-low', low, 320, 90), pic('', at, 800, 6)); return { ...one, values: { ...one.values, picture: low } } }
+    if (k % 13 === 4) { file.push(pic('-low', low, 320, 90), pic('', at, 800, 6)); return { ...one, values: { ...one.values, picture: [low, ...[one.values.picture ?? []].flat().slice(1)] } } }
     file.push(...(k % 13 === 1 ? [pic('-1', low, 320, 120, { version: { of: `pic-${one.id}-1`, n: 1, old: true } }), pic('', at, 800, 20, { version: { of: `pic-${one.id}-1`, n: 2 } })] : [pic('', at, 800, 30)])); return one
   })
   return { file, row }

@@ -1,6 +1,6 @@
 // origin: a partner's screen, taken over as code and set on the box. Every choice is an address, so all of it works without a script; with
 // one, only the parts that changed are put in place.
-import { ChevronDown, X } from "lucide-react";
+import { Armchair, ChevronDown, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { t } from "../../lib/i18n.ts";
 import { cn } from "../kit/cn.ts";
@@ -48,6 +48,9 @@ export function CategoryTools({ view, children }: { view: ListView; children?: R
         <div className={cn(any ? "rounded-b-card [clip-path:inset(0_-16px_-16px_-16px)]" : "rounded-card", "flex items-center gap-3 bg-card px-3 py-2 shadow-card md:px-4",
           "max-md:group-data-[stuck]/sort:-mx-[var(--pad)] max-md:group-data-[stuck]/sort:rounded-t-none max-md:group-data-[stuck]/sort:px-[var(--pad)]")}>
           <div className="flex min-w-0 flex-1" data-part="sort"><SortPills legend={t(lang, "sortBy")} lead={t(lang, "sortLead")} items={view.sorts} surface="panel" className="min-w-0 flex-1" /></div>
+          {view.cards.filter((one) => one.scene && !one.near).length * 3 >= view.cards.length * 2 && view.cards.length > 1 && (
+            <button type="button" hidden data-rooms aria-pressed="false" className={cn(pillClass({ surface: "panel" }), "-mr-[4px] gap-2 aria-pressed:bg-brand aria-pressed:text-on-brand")}><Armchair aria-hidden="true" className="size-4" />{t(lang, "inRooms")}</button>
+          )}
           {any && (
             <span className="hidden shrink-0 group-data-[stuck]/sort:flex">
               <button type="button" data-open-filters className={cn(pillClass({ surface: "panel" }), "-mr-[4px] gap-2 font-semibold")}>{t(lang, "filter")}<ChevronDown aria-hidden="true" className="size-4" /></button>

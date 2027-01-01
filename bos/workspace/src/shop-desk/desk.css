@@ -28,6 +28,8 @@
   .ws-shoph-day h2 { margin: 10px 0 2px; font-size: var(--sys-text-lg); font-weight: var(--sys-weight-display); } .ws-shoph-day ul { margin: 0; padding: 0; list-style: none; } .ws-shoph-day section .ws-quiet { justify-self: start; margin-block-start: 8px; }
   .ws-shoph-day li > button { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 14px; inline-size: 100%; min-block-size: 64px; padding: 10px 0; border: 0; border-block-end: var(--hair); background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; } .ws-shoph-day li:last-child > button { border-block-end: 0; } .ws-shoph-day li > button:hover { background: var(--sys-surface-hover); } .ws-shoph-day li > button:focus-visible { outline: 2px solid var(--sys-focus); outline-offset: -2px; border-radius: var(--sys-radius-control); }
   .ws-shoph-day li b { font-weight: var(--sys-weight-display); font-variant-numeric: tabular-nums; } .ws-shoph-day li b { grid-area: 1 / 2; } .ws-shoph-day li .ws-sale-things { display: none; } .ws-shoph-day li .ws-sale-words { grid-column: 1 / -1; max-inline-size: none; overflow: hidden; padding-inline-start: 52px; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); text-overflow: ellipsis; white-space: nowrap; }
+  /* One that came in while somebody looks. */
+  .ws-shoph-day li[data-fresh] { overflow: clip; animation: ws-shoph-fresh 2600ms var(--ease-out); } @media (prefers-reduced-motion: no-preference) { .ws-shoph-day li[data-fresh] { animation: ws-shoph-room 320ms var(--ease-out), ws-shoph-fresh 2600ms var(--ease-out); } }
   .ws-shoph-note { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 0; padding-block: 14px; border-block: var(--hair); font-size: var(--sys-text-md); } .ws-shoph-note + .ws-shoph-note { border-block-start: 0; } .ws-shoph-note > button { flex: none; }
   :is(.ws-shoph-shop, .ws-shopd-see) { display: grid; grid-template-rows: auto minmax(0, 1fr); min-block-size: 0; min-inline-size: 0; }
   .ws-shopd-pages { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 0 12px 10px 0; } .ws-shopd-pages svg { inline-size: 18px; block-size: 18px; }
@@ -107,3 +109,5 @@
   .ws-shopd-routes td { min-inline-size: 0; }
 }
 .ws-shopd-keeper { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px 16px; margin-block-start: 12px; } .ws-shopd-keeper > :is(strong, p) { grid-column: 1 / -1; margin: 0; } .ws-shopd-keeper > strong { margin-block-end: -8px; }
+@keyframes ws-shoph-room { from { max-block-size: 0; opacity: 0; } to { max-block-size: 96px; } }
+@keyframes ws-shoph-fresh { 0%, 40% { background: var(--sys-action-tint); } to { background: transparent; } }

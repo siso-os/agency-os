@@ -4,7 +4,7 @@ import type { World } from '../base/line.ts'
 import { goodsIn, type Goods } from '../shop/goods.ts'
 
 /** A picture by its address. `set`: the same one in other widths; `tall`: the one a phone gets where it fills the screen; `ground`: the colour behind a studio picture, so its edge never shows. */
-export interface Shot { src: string; w?: number; h?: number; set?: [src: string, wide: number][]; alt?: string; ground?: string; /** It was looked at and runs to its edge: a scene, with no plain ground round the thing. */ scene?: true; tall?: Shot; /** Somebody has it on, or it is in use. */ worn?: boolean }
+export interface Shot { src: string; w?: number; h?: number; set?: [src: string, wide: number][]; alt?: string; ground?: string; /** It was looked at and runs to its edge: a scene, with no plain ground round the thing. `near`: a part of it, no room. */ scene?: true | 'near'; tall?: Shot; /** Somebody has it on, or it is in use. */ worn?: boolean }
 export interface Choice { ask?: true; id: string; /** "M", "Blue / 40 cm": what makes it another one. */ name: string; /** The same, column by column. */ parts: string[]; price?: number; was?: number; gone?: boolean; shots: Shot[] }
 export interface Good { id: string; name: string; group: string; brand?: string; /** The first line under its name. */ line?: string; words?: string; facts: [string, string][]; price?: number; was?: number; shots: Shot[]
   /** A colour of its own: its card and its page wear it. */ tint?: string

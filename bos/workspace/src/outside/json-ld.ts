@@ -263,7 +263,7 @@ export function storefrontJsonLd(on: StorefrontLdContext, site: Site): JsonLdObj
         const title = readField(row, first)
         if (!title) continue
         const desc = textFields.map((f) => readField(row, f)).filter(Boolean).join(' · ')
-        const rawPic = picField ? on.pic(String(row.values[picField.id] ?? '')) : undefined
+        const rawPic = picField ? on.pic(String([row.values[picField.id] ?? ''].flat()[0] ?? '')) : undefined
         const rawMoney = priceField ? row.values[priceField.id] : undefined
         const priceMinor = typeof rawMoney === 'number' && Number.isFinite(rawMoney) && rawMoney >= 0 ? rawMoney : undefined
         const itemUrl = on.href(`${site.key}/ask/${row.id}`)

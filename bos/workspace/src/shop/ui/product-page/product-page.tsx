@@ -30,11 +30,11 @@ import { BarThing, StickyBuy } from "./sections/sticky-buy.tsx";
 import { Stock } from "./sections/stock.tsx";
 import { CodeLine, StateLine, Title } from "./sections/title.tsx";
 import { mostShown } from "../../lib/cart.ts";
-import { canBuy, MOST } from "../../goods.ts";
+import { canBuy, MOST, photosOf } from "../../goods.ts";
 import { t } from "../../lib/i18n.ts";
 
 export function ProductPage({ view }: { view: ProductView }) {
-  const { lang, product: p, firstBuy: chosen } = view, many = p.variants.length > 1, order = galleryOrder(p.photos.length, many ? chosenVariant(view, chosen)?.photoAt ?? -1 : -1);
+  const { lang, product: p, firstBuy: chosen } = view, many = p.variants.length > 1, order = galleryOrder(p, chosen);
   // What belongs in a room with a photo opens there, large: the photo fills the page behind it, and the rest of the page lies on top.
   const found = stagedIn([...scenesOf(), ...roomsOfLineups(shop().set.lineups)], p), pics = found && roomPicsFor(found.scene), staged = found && pics ? { ...found, pics } : null;
   return (
@@ -42,7 +42,7 @@ export function ProductPage({ view }: { view: ProductView }) {
       <Breadcrumbs lang={lang} crumbs={view.crumbs} />
       <div className="wrap grid grid-cols-1 gap-3 pt-2 min-[900px]:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] min-[900px]:items-start min-[900px]:gap-4 min-[900px]:pt-3" data-top>
         <div className="contents min-[900px]:sticky min-[900px]:top-[calc(var(--hd-h)+16px)] min-[900px]:grid min-[900px]:min-w-0 min-[900px]:gap-4" data-left>
-          <Gallery lang={lang} id={p.id} name={p.name} photos={p.photos} order={order} staged={staged} />
+          <Gallery lang={lang} id={p.id} name={p.name} photos={p.photos} {...order} staged={staged} />
           <InRoom lang={lang} product={p} row={chosenVariant(view, chosen)?.id} />
           {hasWriteUp(view.about) && <Description view={view} />}
         </div>
@@ -72,7 +72,7 @@ export function ProductPage({ view }: { view: ProductView }) {
       <Related view={view} />
       <StickyBuy view={view} chosen={chosen} />
       <AddedMoment lang={lang} added={null} />
-      {many && p.variants.filter(canBuy).map((v) => <template key={v.id} data-option-parts={v.id} data-photo={v.photoAt} data-most={mostShown(v)}><OptionParts view={view} id={v.id} /></template>)}
+      {many && p.variants.filter(canBuy).map((v) => <template key={v.id} data-option-parts={v.id} data-photos={photosOf(v).join(" ")} data-most={mostShown(v)}><OptionParts view={view} id={v.id} /></template>)}
     </div>
   );
 }

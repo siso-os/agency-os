@@ -1,5 +1,5 @@
 // origin: a partner's screen, taken over as code and set on the box. All that one product's page draws, worked out from the store.
-import { canBuy, type Product, type Variant } from "../../goods.ts";
+import { canBuy, photosOf, type Product, type Variant } from "../../goods.ts";
 import type { CardLook } from "../../settings.ts";
 import { t } from "../../lib/i18n.ts";
 import { arrival, waysHere } from "../../lib/delivery.ts";
@@ -50,4 +50,9 @@ export function splitText(text: string): { highlights: string[]; open: Block[]; 
   if (body.slice(cut).reduce((s, b) => s + size(b), 0) < 200) cut = body.length;
   return { highlights, open: body.slice(0, cut), more: body.slice(cut) };
 }
-export const galleryOrder = (n: number, first: number): number[] => { const all = Array.from({ length: n }, (_, i) => i); return first > 0 && first < n ? [first, ...all.filter((i) => i !== first)] : all; };
+/** The photos in the order they lie: those of the one chosen, then the first of every other option. The further ones of those come last and wait unseen (`shown`). */
+export function galleryOrder(p: Pick<Product, "photos" | "variants">, chosen: string | null): { order: number[]; shown: number; leads: ReadonlySet<number> } {
+  const at = p.variants.find((one) => one.id === chosen) ?? p.variants[0], all = p.photos.map((_, i) => i), leads = new Set(p.variants.flatMap((one) => (one.photoAt < 0 ? [] : [one.photoAt])));
+  const own = at ? photosOf(at) : [], others = own.length ? all.filter((i) => leads.has(i) && !own.includes(i)) : all, first = [...own, ...others];
+  return { order: [...first, ...all.filter((i) => !first.includes(i))], shown: first.length, leads };
+}

@@ -1,7 +1,8 @@
 // origin: siso build. The shop as it stands this moment, drawn here by the same code that draws it on the server, in a page of its own:
-// what is changed beside it shows at once, also while the shop is still shut. Links lead on inside it; nothing can be ordered in it.
+// what is changed beside it shows at once, also while the shop is still shut. It runs the shop's own scripts (`shop/alive.ts`), and the workspace answers
+// them (`shop/desk-door.ts`): links lead on inside it, a basket fills, and only an example takes the order at the end.
 /// <reference path="../base/raw.d.ts" />
-import { useDeferredValue, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import tokens from '@siso-blocks/ui/tokens/default.css?raw'
 import looks from '@siso-blocks/bos/looks.css?raw'
 import { useAll, useBox, useHouse } from '../base/box.ts'
@@ -9,21 +10,15 @@ import type { Lang, Site } from '../base/model.ts'
 import { ctxFor } from '../doors/use-window.ts'
 import { goodsIn, type Goods } from '../shop/goods.ts'
 import { useTurn } from '../goods/clock.ts'
-import { inShop, type Shop } from '../shop/lib/now.ts'
-import { basketOf } from '../shop/lib/cart.ts'
-import { cutLive, cutOut } from '../shop/cut-live.ts'
-import { checkoutSheet, clothesOf, isTurn, paper, sheetFor, type Sheet } from '../shop/page.tsx'
-import { readFilled } from '../shop/placing.ts'
 import { readShop, type Shopfront } from '../shop/settings.ts'
-import { faceOf } from '../shop/shops.ts'
-import { shotFrom } from '../shop/shots.ts'
 import sheet from '../shop/sheet.css?raw'
 import brandCss from '../shop-brand/brand.css?inline'
 import tellCss from '../shop-brand/tell.css?inline'
 import itemCss from '../shop-brand/item.css?inline'
+import script from '../shop/alive.ts?worker&url'
 import { fills } from './edit.ts'
+import { BASE, insideOf, nothingYet, pageOf, partsOf, sent, split, type Look } from '../shop/desk-door.ts'
 
-const BASE = '/s'
 /** What there is to sell, as the shop sees it. */
 export function useGoods({ ahead, only, availability }: Pick<Shopfront, 'ahead' | 'only' | 'availability'> = {}): Goods {
   const box = useBox(), tables = useAll('table'), rows = useAll('row'), batches = useAll('batch'), orders = useAll('order'), house = useHouse(), turn = useTurn(rows)
@@ -38,25 +33,28 @@ function letters(): string {
   for (const one of document.styleSheets) { let rules: CSSRuleList; try { rules = one.cssRules } catch { continue } for (const rule of rules) if (rule instanceof CSSFontFaceRule) out.push(rule.cssText.replace(/url\("([^"]+)"\)/g, (_, to: string) => `url("${new URL(to, one.href ?? location.href).href}")`)) }
   return (faces = out.join(''))
 }
-const split = (to: string) => { const [path = '', query = ''] = to.split('?'); return { parts: path.split('/').filter(Boolean).map((one) => { try { return decodeURIComponent(one) } catch { return one } }), q: new URLSearchParams(query) } }
-export interface View { site: Site; goods: Goods; lang: Lang; /** Without the language: "products/cup/r1?v=r2". */ to: string; /** A section to bring into sight. */ spot?: { id: string } | null; onTo: (to: string, lang: Lang) => void; /** Something was pressed that only the open shop can do. */ onBuy: () => void }
+export interface View { site: Site; goods: Goods; lang: Lang; /** Without the language: "products/cup/r1?v=r2". */ to: string; /** A section to bring into sight. */ spot?: { id: string } | null; onTo: (to: string, lang: Lang) => void; /** Something was pressed that only the open shop can do. */ onBuy: () => void; /** An order or a question of theirs arrived in this workspace. */ onCame?: (is: { order?: string; thread?: string }) => void }
+type Glass = Window & { shopStart?: () => void; fetch: typeof fetch }
+/** Which area they chose: the shop's script keeps it beside the address of the shop. */
+const areaIn = (doc: Document): number => { try { return Math.max(0, Math.floor(Number(/(?:^|;\s*)area=(\d+)/.exec(doc.cookie)?.[1]))) || 0 } catch { return 0 } }
+/** The page in the frame has the address it would have outside, so what its script works out from it is right. Not every place a page comes from allows it. */
+const standAt = (win: Window, to: string) => { try { (Object.getPrototypeOf(win.history) as History).replaceState.call(win.history, null, '', to) } catch { /* it stays where it is */ } }
 
 export function useView(frame: RefObject<HTMLIFrameElement | null>, view: View) {
-  const box = useBox(), house = useHouse(), [pictures, again] = useState(0), { site, goods, lang, to } = view, latest = useRef(view), last = useRef(''), wore = useRef(''), room_ = useRef(''), jump = useRef(''), awaited = useRef(''), later = useDeferredValue(useMemo(() => ({ site, goods, house, lang, to, pictures }), [site, goods, house, lang, to, pictures]))
-  useEffect(() => { latest.current = view })
+  const box = useBox(), house = useHouse(), [pictures, again] = useState(0), { site, goods, lang, to } = view, latest = useRef({ view, house }), last = useRef(''), wore = useRef(''), room_ = useRef(''), jump = useRef(''), awaited = useRef(''), kept = useRef(nothingYet()), /** What the script put there itself. */ stands = useRef(''), later = useDeferredValue(useMemo(() => ({ site, goods, house, lang, to, pictures }), [site, goods, house, lang, to, pictures])), drawn = useRef<typeof later | undefined>(undefined)
+  useEffect(() => { latest.current = { view, house } })
+  const lookOf = useCallback(({ site: here, goods: sold, house: ours, lang: tongue }: Pick<typeof later, 'site' | 'goods' | 'house' | 'lang'>): Look => { const set = readShop(here.shop), doc = frame.current?.contentDocument; return { box, house: ours, site: here, set, goods: sold, lang: tongue, langs: set.langs?.length ? set.langs : [ours.lang], pic: ctxFor(box, '', { still: true, again: () => again((n) => n + 1) }).pic, kept: kept.current, area: doc ? areaIn(doc) : 0, from: location.origin } }, [box, frame])
   useEffect(() => {
-    const doc = frame.current?.contentDocument; if (!doc) return
+    const doc = frame.current?.contentDocument, win = frame.current?.contentWindow as Glass | null | undefined; if (!doc || !win) return
     // An empty frame has no doctype, and heights are counted by old rules in it.
     if (doc.compatMode !== 'CSS1Compat') { doc.open(); doc.write('<!doctype html><html><head></head><body></body></html>'); doc.close() }
-    const { site: here, goods: sold, house: ours, lang: tongue, to: at } = later, set = readShop(here.shop), langs: Lang[] = set.langs?.length ? set.langs : [ours.lang], pic = ctxFor(box, '', { still: true, again: () => again((n) => n + 1) }).pic
-    // Somebody looks at the basket: something stands in it, as it would.
-    const some = sold.products.find((one) => one.state === 'in' && one.photos.length) ?? sold.products.find((one) => one.state !== 'out'); let clothes = ''
-    const sheetAt = (parts: string[], q: URLSearchParams): ReturnType<typeof sheetFor> | Sheet => (parts.length === 1 && parts[0] === 'checkout' ? checkoutSheet(tongue, { basket: basketOf(), filled: readFilled(new URLSearchParams()) }) : sheetFor(tongue, parts, q, location.origin))
-    const draw = (page: string): string => {
-      const { parts, q } = split(page), now: Shop = { house: faceOf(ours, set), site: here, set, goods: sold, lang: tongue, langs, base: BASE, path: parts.map(encodeURIComponent).join('/'), pic, shot: (ref) => shotFrom(pic(ref), ref.startsWith('kept:') ? box.one('file', ref.slice(5)) : undefined), cart: some && ['cart', 'checkout'].includes(parts[0] ?? '') ? [{ id: some.variants.find((one) => one.state !== 'out')?.id ?? some.id, qty: 2 }] : [], old: 999, later: [], seen: [], area: 0, now: Date.now(), zone: ours.zone, once: '' }
-      return inShop(now, () => { const got = sheetAt(parts, q); if (isTurn(got)) return draw(insideOf(got.to, langs)?.to ?? ''); clothes = clothesOf(got); return paper(tongue, got, { at: location.origin, css: [], js: '' }) })
-    }
-    const page = new DOMParser().parseFromString(draw(at), 'text/html'), root = doc.documentElement, moved_ = last.current !== `${tongue}/${at}`, top = doc.scrollingElement?.scrollTop ?? 0
+    const { lang: tongue, to: at } = later, mark_ = `${tongue}/${at}`, was = drawn.current, moved_ = last.current !== mark_, same = !!was && was.site === later.site && was.lang === tongue
+    // Its own script has put this list, or this option, where the one before stood.
+    if (moved_ && stands.current === mark_ && same && was.goods === later.goods && was.house === later.house && was.pictures === later.pictures) { last.current = mark_; stands.current = ''; drawn.current = later; return }
+    // Somebody reads a card that lies over the page: what changed behind it is shown once it is away.
+    if (!moved_ && same && doc.querySelector('dialog[open]')) { const shut = () => again((n) => n + 1); doc.addEventListener('close', shut, { capture: true, once: true }); return () => doc.removeEventListener('close', shut, { capture: true }) }
+    const look = lookOf(later), got = pageOf(look, at), { clothes } = got
+    const page = new DOMParser().parseFromString(got.text, 'text/html'), root = doc.documentElement, top = doc.scrollingElement?.scrollTop ?? 0
     for (const { name } of [...root.attributes]) root.removeAttribute(name)
     for (const { name, value } of page.documentElement.attributes) root.setAttribute(name, value)
     if (wore.current !== clothes || !doc.head.querySelector('style')) { const style = doc.createElement('style'); style.textContent = `${letters()}${clothes === 'brand' ? 'body{margin:0}' : `${tokens}${looks}${sheet}`}${clothes === 'shop' ? '' : `${brandCss}${tellCss}${itemCss}`}html{scrollbar-width:thin}`; doc.head.replaceChildren(style); wore.current = clothes }
@@ -66,36 +64,52 @@ export function useView(frame: RefObject<HTMLIFrameElement | null>, view: View) 
     room_.current = room ? mark : ''; doc.title = page.title
     if (room && (moved_ || first)) room.scrollIntoView({ block: 'center' }); else doc.scrollingElement?.scrollTo(0, moved_ ? 0 : top)
     const hash = jump.current || (awaited.current && doc.getElementById(awaited.current) ? awaited.current : ''); jump.current = ''; if (hash) awaited.current = ''; if (hash) doc.getElementById(hash)?.scrollIntoView({ block: 'start', behavior: 'instant' })
-    last.current = `${tongue}/${at}`
-  }, [box, frame, later])
+    last.current = mark_; stands.current = ''; drawn.current = later
+    standAt(win, `${BASE}/${[tongue === look.langs[0] ? '' : tongue, at].filter(Boolean).join('/')}`); win.shopStart?.()
+  }, [box, frame, later, lookOf])
   useEffect(() => {
-    const doc = frame.current?.contentDocument; if (!doc) return
-    const langsNow = (): Lang[] => { const { site: here } = latest.current; return here.shop?.langs?.length ? here.shop.langs : [box.one('house', 'house')!.lang] }
-    const follow = (address: string) => { const on = insideOf(address, langsNow()); if (on) latest.current.onTo(on.to, on.lang) }
+    const doc = frame.current?.contentDocument, win = frame.current?.contentWindow as Glass | null | undefined; if (!doc || !win) return
+    const langsNow = (): Lang[] => { const { view: { site: here }, house: ours } = latest.current; return here.shop?.langs?.length ? here.shop.langs : [ours.lang] }
+    const follow = (address: string) => { const [path = '', at = ''] = address.split('#'), on = insideOf(path, langsNow()); if (!on) return; jump.current = at; latest.current.view.onTo(on.to, on.lang) }
+    const lookAt = (tongue: Lang): Look => lookOf({ ...latest.current.view, house: latest.current.house, lang: tongue })
+    const post = (address: string, form: URLSearchParams): string => {
+      const on = insideOf(address, langsNow()); if (!on) return ''
+      const look = lookAt(on.lang), got = sent(look, on.to, form, (is) => latest.current.view.onCame?.(is)); if ('page' in got) return got.page
+      if ('to' in got) { follow(got.to); return '' }
+      latest.current.view.onBuy(); return split(on.to).parts[0] === 'ask' ? partsOf(look, `ask?${new URLSearchParams([...form].filter(([name]) => name === 'of' || name === 'q'))}`) : ''
+    }
+    // What its script asks of the shop is answered here. A reload of the desk begins a new look, so nothing of it goes into the way back of the browser.
+    const outside = win.fetch
+    win.fetch = async (asked, init) => {
+      const url = new URL(typeof asked === 'object' && 'url' in asked ? asked.url : String(asked), location.href), address = url.pathname + url.search, on = url.origin === location.origin ? insideOf(address, langsNow()) : null
+      return !on ? outside.call(win, asked, init) : new Response(init?.method === 'POST' ? post(address, new URLSearchParams(String(init.body))) : partsOf(lookAt(on.lang), on.to), { headers: { 'content-type': 'text/html; charset=utf-8' } })
+    }
+    win.history.pushState = win.history.replaceState = (_, __, to) => {
+      if (!to) return; const url = new URL(to, location.href), on = insideOf(url.pathname + url.search, langsNow()); standAt(win, url.pathname + url.search); if (!on || (on.to === latest.current.view.to && on.lang === latest.current.view.lang)) return
+      stands.current = `${on.lang}/${on.to}`; latest.current.view.onTo(on.to, on.lang)
+    }
     const press = (event: MouseEvent) => {
-      const link = (event.target as Element).closest?.('a[href]'); if (!link) return
+      const link = (event.target as Element).closest?.('a[href]'); if (!link || event.defaultPrevented) return
       const href = link.getAttribute('href')!; event.preventDefault()
-      if (href.startsWith('#')) doc.getElementById(href.slice(1))?.scrollIntoView(); else if (href.startsWith(BASE)) { const [path = '', at = ''] = href.split('#'); jump.current = at; follow(path); if (at && !path.includes('?')) doc.getElementById(at)?.scrollIntoView() }
+      if (href.startsWith('#')) doc.getElementById(href.slice(1))?.scrollIntoView(); else if (href.startsWith(BASE)) { follow(href); const [path = '', at = ''] = href.split('#'); if (at && !path.includes('?')) doc.getElementById(at)?.scrollIntoView() }
     }
     const send = (event: SubmitEvent) => {
-      event.preventDefault(); const form = event.target as HTMLFormElement
-      if (form.method === 'post') { latest.current.onBuy(); return }
-      const asked = new URLSearchParams([...new FormData(form, event.submitter)].filter((one): one is [string, string] => typeof one[1] === 'string' && one[1] !== '')); const [path = '', at = ''] = (form.getAttribute('action') ?? '').split('#'); jump.current = at; follow(`${path}?${asked}`)
+      if (event.defaultPrevented) return; event.preventDefault(); const form = event.target as HTMLFormElement, by = event.submitter as HTMLButtonElement | null, said = new URLSearchParams([...new FormData(form, by)].filter((one): one is [string, string] => typeof one[1] === 'string' && (form.method === 'post' || one[1] !== ''))), [path = '', at = ''] = (by?.getAttribute('formaction') ?? form.getAttribute('action') ?? '').split('#')
+      // Without its script the page comes whole: after something went into the basket, the basket.
+      if (form.method === 'post') { if (post(path, said)) follow(`${BASE}/cart`) } else follow(`${path}?${said}${at && `#${at}`}`)
     }
-    doc.addEventListener('click', press); doc.addEventListener('submit', send); const whole = cutLive(cutOut, doc)
-    return () => { whole(); doc.removeEventListener('click', press); doc.removeEventListener('submit', send) }
-  }, [box, frame])
+    // Whatever would still load a page from outside into the frame, as its script does when an answer fails, goes the way of a link.
+    const net = (event: Event & { destination?: { url: string; sameDocument: boolean }; formData?: FormData | null }) => { const on = event.destination; if (!on || on.sameDocument || !event.cancelable) return; event.preventDefault(); const url = new URL(on.url); if (!event.formData) follow(url.pathname + url.search + url.hash) }, ways = (win as { navigation?: EventTarget }).navigation
+    ways?.addEventListener('navigate', net)
+    // After the page's own script, which answers most of it itself.
+    win.addEventListener('click', press); win.addEventListener('submit', send)
+    const own = doc.createElement('script'); own.src = script; doc.head.append(own)
+    return () => { ways?.removeEventListener('navigate', net); own.remove(); win.fetch = outside; win.removeEventListener('click', press); win.removeEventListener('submit', send) }
+  }, [box, frame, lookOf])
   const spot = view.spot
   // A section that says nothing yet is not drawn: it comes into sight once it is.
   useEffect(() => { if (!spot) return; const at = frame.current?.contentDocument?.getElementById(spot.id); awaited.current = at ? '' : spot.id; at?.scrollIntoView({ block: 'start', behavior: 'smooth' }) }, [frame, spot])
 }
-/** An address of the shop, taken apart: which language, and what follows it. */
-export function insideOf(address: string, langs: Lang[]): { lang: Lang; to: string } | null {
-  if (address !== BASE && !address.startsWith(`${BASE}/`)) return null
-  const rest = address.slice(BASE.length + 1), first = /^([a-z]{2})(?=\/|\?|$)\/?/.exec(rest), lang = langs.slice(1).find((one) => one === first?.[1])
-  return lang ? { lang, to: rest.slice(first![0].length) } : { lang: langs[0]!, to: rest }
-}
-
 /** Which part of its photo a thing fills, and how wide that photo is for its height. Nothing when the photo cannot be read. */
 export function measure(src: string): Promise<{ cut: [number, number, number, number]; shape: number } | null> {
   return new Promise((done) => {

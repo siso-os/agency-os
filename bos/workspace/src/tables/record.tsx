@@ -54,7 +54,7 @@ function Record({ day, table, row }: { day?: Field; table: Table; row: Row }) {
   const canWriteRow = useCallback(() => !box.still && !!box.one('row', row.id), [box, row.id])
   const has = useHas()
   const model = modelAt(table, row.values)
-  const first = table.fields[0]!, stood = useStood(box, table, row, all), by = people.get(row.by), mark = table.fields.find((one) => one.type === 'choice'), choice = optionOf(mark, mark && row.values[mark.id]), picture = table.fields.find((one) => one.type === 'picture'), cover = picture ? String(row.values[picture.id] ?? '') : ''
+  const first = table.fields[0]!, stood = useStood(box, table, row, all), by = people.get(row.by), mark = table.fields.find((one) => one.type === 'choice'), choice = optionOf(mark, mark && row.values[mark.id]), picture = table.fields.find((one) => one.type === 'picture'), cover = picture ? list(row.values[picture.id])[0] ?? '' : ''
   const pointing = useAll('table').flatMap((other) => other.fields.filter((field) => field.type === 'link' && field.to === table.id).map((field) => ({ other, field, rows: all.filter((one) => one.table === other.id && !one.bin && list(one.values[field.id]).includes(row.id)) })))
   const arrows = useRef<HTMLSpanElement>(null), step = (id: string | undefined, by?: 'prev' | 'next') => { if (!id) return; pressed = by; swap(to('tables', table.id, 'row', id)) }
   const arrow = (id: string | undefined, by: 'prev' | 'next', name: string, key: string, icon: ReactNode) => <button type="button" data-step={by} aria-label={id ? `${name}: ${rowName(box, id) || t.untitled}` : name} title={id ? rowName(box, id) || t.untitled : undefined} aria-keyshortcuts={key} disabled={!id} onClick={() => step(id, by)}>{icon}</button>

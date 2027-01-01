@@ -246,6 +246,23 @@ The shopkeeper is four cut-out pictures in `shop.keeper`: `hello`, `think`, `her
 On the shelf behind stand up to six small things from the rooms of the shop (pictures alone, no wider than 34 cm, no higher than 46 cm), as big as they are for
 each other.
 
+## More than one photo of a thing
+
+The picture field of a row in the list of goods holds one picture or a list. Every photo after the first is a further one of **that** row:
+
+```ts
+picture: ['…/low-sofa-cream-800.webp', '…/low-sofa-cream-room-800.webp', '…/low-sofa-cream-near-800.webp']
+```
+
+- The page of a thing shows the photos of the colour or size somebody picked first, then one of each other. Picking another changes them (`galleryOrder`).
+- A photo that runs to its edges, a room or a part from near, fills its frame; one on white keeps the air around it. An uploaded picture is measured for it
+  (`goods/look.ts`). One kept elsewhere says it in its name: `-room` or `-near` at the end (`shop/shots.ts`).
+- The second face of a card is its first room photo, else its first photo from near: it comes when somebody points at the card or goes to it with the keyboard.
+- Where at least two thirds of a list have a room photo, the list gets a button **In a room**: those cards turn to it. The shop remembers it in that browser.
+- Something tall (a lamp, a mirror) keeps its whole photo on its page on a computer; the others fill the frame.
+- The further photos are fetched when they are wanted, so a list weighs the same as with one photo each.
+- Good order: in a room, another side, near. Two or three are enough. Show the thing itself: same colour, same model.
+
 ## Up close: one thing, seen nearer and nearer
 
 On the page of a thing its photo can stay in place while one scrolls: it goes to one part of it after another, and there a picture of that part opens like a

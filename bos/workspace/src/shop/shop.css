@@ -92,6 +92,14 @@
 :root[data-mode="dark"] [data-brand-tile]:has(img) { background: white; border-color: color-mix(in oklab, white 82%, var(--sys-line)); }
 .sh-hero-thing:has(img[data-scene]) { padding: 0; max-height: none; }
 img[data-scene] { padding: 0; object-fit: cover; mix-blend-mode: normal; }
+/* Something tall, a lamp or a mirror, keeps its whole photo; the room stands beside it. */
+@media (min-width: 900px) { [data-gallery][data-tall] img[data-scene] { inline-size: auto; max-inline-size: 100%; margin-inline: auto; border-radius: var(--radius-control); } }
+/* A photo that fills its small frame would lie over the ring: the ring is drawn once more on top. */
+[data-thumb] { position: relative; }
+[data-thumb]:has(img[data-scene])::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+[data-thumb][aria-current="true"]:has(img[data-scene])::after { box-shadow: inset 0 0 0 2px var(--color-brand), inset 0 0 0 4px var(--color-card); }
+.sh-second { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; opacity: 0; transition: opacity .35s ease-out; }
+[data-seen] > .sh-second[data-come] { opacity: 1; }
 img[data-ground="own"] { background: var(--ground); mix-blend-mode: normal; }
 :root[data-mode="dark"] img[data-ground] { background: var(--ground); }
 /* Where the shopper is: only what belongs there is shown. The server writes it, so nothing jumps. */

@@ -68,7 +68,7 @@ export function questsOf(held: Held, now: number, lang: Lang): Pick<Held, 'house
   // The owner has one of today's three left, so that one thank-you finishes the day.
   const early = at(0, 9, 10); if (dayIn(early, zone) === today) for (const [id, when] of [['shelf', early - 25 * MINUTE], ['ring', early]] as const) done(person('nora'), by(id), when, yes(person('nora'), when))
   // Three pictures wait for a yes: rooms out of the shop's own shelves.
-  const shots = (held.row ?? []).flatMap((one) => (typeof one.values.picture === 'string' && one.values.picture ? [one.values.picture] : [])), file: Kept[] = []
+  const shots = (held.row ?? []).flatMap((one) => [one.values.picture ?? []].flat().slice(0, 1).filter((each): each is string => typeof each === 'string' && !!each)), file: Kept[] = []
   const shows = (id: string, quest: string, when: number, pick: number) => {
     const who = person(id), one = by(quest), day = dayIn(when, zone), key = `${one.id} ${id} ${roundOf(one.per, day)}`, had = questdone.findIndex((each) => each.id === `sq-done ${key}`), url = shots[pick % Math.max(1, shots.length)]
     if (had >= 0) questdone.splice(had, 1)

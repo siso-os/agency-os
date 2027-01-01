@@ -20,7 +20,7 @@ import { Change, Value } from './fields.tsx'
 import { usePreview } from './preview.tsx'
 import { useFolds } from './folds.ts'
 import { drawTo, showRow, useCame, useDrawn, useHint } from './use-hand.ts'
-import { cash, empty, groupsOf, makeRow, num, read, say, setValue, startOf, tintOf } from '../fields/values.ts'
+import { cash, empty, groupsOf, list, makeRow, num, read, say, setValue, startOf, tintOf } from '../fields/values.ts'
 import type { ViewProps } from './views.tsx'
 import './hand.css'
 
@@ -100,7 +100,7 @@ function Line({ row, face, table, t, choosing, chosen, onTurn }: { row: Row; fac
   const box = useBox(), name = rowName(box, row.id), { end, state, picture, call } = face, tel = call && String(row.values[call.id] ?? ''), low = end && end.id === table.stock?.field && standOf(box, table, row).order
   const under = face.under.flatMap((one) => { const value = read(box, table, row, one); if (empty(value)) return []; return [{ one, said: one.type === 'date' ? <>{nameOf(one)}<Value table={table} row={row} field={one} plain /></> : one.type === 'check' ? one.name : one.type === 'number' ? `${one.name} ${say(box, table, row, one)}` : say(box, table, row, one) }] })
   const inside = <>
-    {choosing ? <i className="ws-hand-tick" data-on={chosen || undefined}><Check aria-hidden="true" /></i> : picture && !empty(row.values[picture.id]) ? <Ground cover={String(row.values[picture.id])} /> : null}
+    {choosing ? <i className="ws-hand-tick" data-on={chosen || undefined}><Check aria-hidden="true" /></i> : picture && !empty(row.values[picture.id]) ? <Ground cover={list(row.values[picture.id])[0]} /> : null}
     <span className="ws-hand-what"><b>{name || <i>{t.add} {table.one.toLowerCase()}</i>}</b>{under.length ? <small>{under.map(({ one, said }) => <span key={one.id}>{said}</span>)}</small> : null}</span>
     {end || state ? <span className="ws-hand-end">{end && !empty(read(box, table, row, end)) ? <b data-low={low || undefined}><Value table={table} row={row} field={end} plain /></b> : null}{state && row.values[state.id] ? <Value table={table} row={row} field={state} plain /> : null}</span> : null}
     <Lit of="row" id={row.id} />

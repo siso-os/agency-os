@@ -1,13 +1,20 @@
 // origin: siso build. The shop in a pane of its own, as wide as a desk or a phone, and which of its pages stands in it.
 import { useRef } from 'react'
 import { Monitor, Smartphone } from 'lucide-react'
+import { useToast } from '@siso-blocks/bos/ui'
+import { useBox } from '../base/box.ts'
+import { go } from '../base/words.ts'
 import { useScale } from '../doors/use-window.ts'
 import type { Goods } from '../shop/goods.ts'
 import type { ownPages } from '../shop/shops.ts'
-import { useSay } from './say.ts'
+import { put, useSay } from './say.ts'
 import { useView, type View } from './use-view.ts'
 
-export function Glass({ title, ...view }: View & { title: string }) { const frame = useRef<HTMLIFrameElement>(null), pane = useRef<HTMLDivElement>(null); useScale(pane, 1280); useView(frame, view); return <div ref={pane}><iframe ref={frame} title={title} /></div> }
+export function Glass({ title, ...view }: Omit<View, 'onCame'> & { title: string }) {
+  const frame = useRef<HTMLIFrameElement>(null), pane = useRef<HTMLDivElement>(null), t = useSay(), box = useBox(), { toast } = useToast()
+  useScale(pane, 1280); useView(frame, { ...view, onCame: ({ order, thread }) => { const one = box.one('order', order); toast({ type: 'success', title: one ? put(t.came, { n: one.number }) : t.asked, action: { label: t.seeIt, onClick: () => (one ? go('orders', one.id) : go('inbox', thread)) } }) } })
+  return <div ref={pane}><iframe ref={frame} title={title} /></div>
+}
 /** The house's own website in the same pane, as it is. */
 export function Website({ title, at }: { title: string; at: string }) { const pane = useRef<HTMLDivElement>(null); useScale(pane, 1280); return <div ref={pane}><iframe key={at} src={at} title={title} sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" /></div> }
 export const oneOf = (goods: Goods) => { const one = goods.products.find((each) => each.state === 'in' && each.photos.length) ?? goods.products[0]; return one && `products/${one.slug}/${encodeURIComponent(one.id)}` }
