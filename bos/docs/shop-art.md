@@ -8,7 +8,7 @@ A client's own photographs always come before drawn ones, and a thing that is re
 |---|---|---|
 | The room by day, in the evening, at night; the same camera three times | 1536 x 1024 | `scenes[].picture`, `pictureEvening`, `pictureNight`; `worktop: true` when things stand on a worktop |
 | Each thing alone, on nothing, and on white | 800 on nothing; 320, 800, 1400 on white | `scenes[].spots[].things[].alone`; the picture of the goods row |
-| One wide room for each category, empty, its floor or table level across the picture | 1600 x 900; 320, 800, 1400 wide | `lineups`, by shelf: `{ picture, shape, stand, places }`. In each place what may stand there, with how wide it is in centimetres; what is sold out makes way for the next. Two things or more, or the page opens as it did |
+| One wide room for each category, empty, its floor or table level across the picture | 1600 x 900; 320, 800, 1400 wide | `lineups`, by shelf: `{ picture, shape, stand, places }`. In each place what may stand there, with how wide it is in centimetres; what is sold out makes way for the next. Two things or more, or the page opens as it did. `more` names what else may stand there once somebody chose one kind of the category. A clock or a hanging lamp says `hung: 'wall'` or `'ceiling'` |
 | Silk for the sale and for the foot | 1536 x 400, 1920 x 1100 | `art.band`, `art.foot` |
 | Gifts, alone on nothing | 1400 wide | `art.gift`, and its width for its height in `art.giftShape` |
 | Tall stages, plain at the top | 1024 x 1536 | `stagePictures`, by shelf: `{ url, stand }`, `stand` is how far up things stand, in parts of a hundred |

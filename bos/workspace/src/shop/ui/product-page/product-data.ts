@@ -22,11 +22,11 @@ export interface ProductView extends BuyView {
 export const chosenVariant = (view: Pick<BuyView, "product">, chosen: string | null) => view.product.variants.find((x) => x.id === chosen) ?? null;
 
 export function productView(lang: Lang, product: Product, shell: ShellData, asked?: string | null, told?: string | null): ProductView {
-  const { goods, set, cart, now } = shop(), group = goods.groupBy.get(product.group), pick = product.variants.find((one) => one.id === asked && canBuy(one)) ?? product.variants.find(canBuy) ?? null;
+  const { goods, set, cart, now } = shop(), group = goods.groupBy.get(product.kind ?? product.group), pick = product.variants.find((one) => one.id === asked && canBuy(one)) ?? product.variants.find(canBuy) ?? null;
   const away = product.variants.filter((one) => one.state === "out").sort((a, z) => Number(z.id === asked) - Number(a.id === asked));
   const makers = product.brand ? brandsIn(goods.products).find((one) => one.name === product.brand) : undefined, way = waysHere().find((one) => one.days && !one.pickup), beside = inGroup(group).filter((one) => one.id !== product.id);
   const price = product.price, near = price === null ? [] : [...beside].filter((one) => one.state !== "out" && one.price !== null).sort((a, z) => Math.abs(a.price! - price) - Math.abs(z.price! - price));
-  const here = [...beside, ...goods.products.filter((one) => one.id !== product.id && !beside.includes(one))].filter((one) => one.state !== "out").slice(0, 8), parent = group?.parent ? goods.groupBy.get(group.parent) : undefined;
+  const parent = group?.parent ? goods.groupBy.get(group.parent) : undefined, here = [...new Set([...beside, ...inGroup(parent), ...goods.products])].filter((one) => one.id !== product.id && one.state !== "out").slice(0, 8);
   return {
     lang, product, shell, cart, cartHref: shell.cartHref, checkoutHref: shell.checkoutHref, firstBuy: pick?.id ?? null, card: shell.card,
     maker: makers ? { name: makers.name, count: makers.n, href: searchHref(lang, makers.name) } : null,

@@ -57,7 +57,7 @@ export function sitemap(at: string): string {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${all.slice(0, 20_000).map(url).join("")}</urlset>`;
 }
 /** Where it stands in the shop, from the outside in. */
-const kindOf = (p: Product): string | undefined => { const { groupBy } = shop().goods, group = groupBy.get(p.group), over = group?.parent ? groupBy.get(group.parent) : undefined; return group && [over?.name, group.name].filter(Boolean).join(" > "); };
+const kindOf = (p: Product): string | undefined => { const { groupBy } = shop().goods, group = groupBy.get(p.kind ?? p.group), over = group?.parent ? groupBy.get(group.parent) : undefined; return group && [over?.name, group.name].filter(Boolean).join(" > "); };
 /** The goods as shopping lists take them (Google's product feed): one entry for each option that has a price, a picture and words. */
 export function feed(at: string): string {
   const { goods, langs, house: { currency } } = shop(), lang = langs[0]!, tag = (name: string, value: string | undefined) => (value ? `<g:${name}>${esc(value)}</g:${name}>` : "");

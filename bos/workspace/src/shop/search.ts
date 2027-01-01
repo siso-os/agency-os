@@ -83,9 +83,10 @@ export function search(goods: Goods, q: string, lang: Lang = 'en', settings?: Sh
 function plain(goods: Goods, q: string, lang: Lang, settings: Shopfront['searchWords'], needs: Need[] | null): Found {
   const tokens = words(q), rules = settings?.[lang]
   if (!tokens.length) return { items: [], searchedAs: null }
+  const shelves = (one: Product) => [one.group, one.kind ?? ''].flatMap((id) => goods.groupBy.get(id)?.name ?? []).join(' ')
   const rows = goods.products.map(one => ({
     one, name: words(one.name), about: words(one.words),
-    more: words([one.brand, goods.groupBy.get(one.group)?.name, ...one.variants.flatMap(v => [v.label, v.code])].join(' ')),
+    more: words([one.brand, shelves(one), ...one.variants.flatMap(v => [v.label, v.code])].join(' ')),
     code: one.variants.some(v => v.code && fold(v.code) === fold(q)),
   }))
   function match(terms: string[]) {
@@ -104,7 +105,7 @@ function plain(goods: Goods, q: string, lang: Lang, settings: Shopfront['searchW
   /** By every name a part of it goes by, and by the shades of a colour. A shelf names more than one thing: it counts where no thing has the name. */
   function meant(all: Need[]) {
     const hits = rows.flatMap(({ one }) => {
-      const name = held(one.name), kind = held(goods.groupBy.get(one.group)?.name ?? ''), labels = held(one.variants.map((each) => each.label).join(' ')), brand = held(one.brand ?? '')
+      const name = held(one.name), kind = held(shelves(one)), labels = held(one.variants.map((each) => each.label).join(' ')), brand = held(one.brand ?? '')
       let score = 0, named = true
       for (const need of all) {
         const weight = has(name, need) ? (need.is === 'thing' && isA(one.name, need) ? 11 : 8) : need.is !== 'thing' && has(labels, need) ? 6 : need.is !== 'shade' && has(kind, need) ? 3 : !need.is && has(brand, need) ? 3 : 0

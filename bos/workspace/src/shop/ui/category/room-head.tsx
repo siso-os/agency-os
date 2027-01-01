@@ -11,6 +11,7 @@ import type { WideRoom } from "../../lib/scenery.ts";
 import { productHref } from "../../lib/shell.ts";
 import type { Lined } from "../../lineup.ts";
 import type { Piece } from "../../room.ts";
+import { cn } from "../kit/cn.ts";
 import { LampWash, LampShine } from "../lamp-light.tsx";
 import type { ListView } from "./list-data.ts";
 
@@ -20,7 +21,7 @@ const LOGO = "grid h-11 w-[104px] shrink-0 place-items-center rounded-control bg
 function Standing({ lang, piece, eager, evening }: { lang: ListView["lang"]; piece: Piece; eager: boolean; evening: boolean }) {
   const { stand, product, variant } = piece, src = srcOf(stand.alone)!, price = money(lang, variant.price!), called = [product.name, variant.label].filter(Boolean).join(", "), lit = evening ? stand.light : undefined;
   return (
-    <li className="hd-place" style={vars({ "--w": stand.wide!, "--shape": stand.shape!, "--alone": `url("${src}")` })}>
+    <li className="hd-place" data-hung={stand.hung} style={vars({ "--w": stand.wide!, "--shape": stand.shape!, "--alone": `url("${src}")` })}>
       <a href={productHref(lang, product, variant.id)} className="hd-thing" aria-label={`${called}, ${price}`}>
         {lit && <LampWash light={lit} />}
         <img src={src} srcSet={widthsOf(src)} sizes="(min-width: 1024px) 320px, 40vw" alt="" loading={eager ? "eager" : "lazy"} decoding="async" draggable={false} />
@@ -49,7 +50,8 @@ export function RoomHead({ view, all, title, own, lined, room, crumbs }: { view:
             <p className="m-0 text-sm lg:text-base" aria-live="polite" data-part="title-count">{t(lang, "items", { n: view.count })}</p>
           </div>
           {sale.length > 0 && (
-            <a href={`${view.here}?sale=1`} data-ask className="inline-flex min-h-11 max-w-full shrink-0 items-center gap-1 rounded-full bg-card pl-4 pr-3 text-sm font-semibold text-brand no-underline shadow-card hover:brightness-95 lg:mt-4">
+            // On a phone a long name needs the whole line; the same choice is the first one under the room.
+            <a href={`${view.here}?sale=1`} data-ask className={cn("inline-flex min-h-11 max-w-full shrink-0 items-center gap-1 rounded-full bg-card pl-4 pr-3 text-sm font-semibold text-brand no-underline shadow-card hover:brightness-95 lg:mt-4", title.length > 16 && "max-sm:hidden")}>
               {words}<ChevronRight aria-hidden="true" className="size-4" strokeWidth={2.5} />
             </a>
           )}

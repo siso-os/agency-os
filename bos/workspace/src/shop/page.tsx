@@ -111,7 +111,7 @@ function sheetOf(lang: Lang, parts: string[], q: URLSearchParams, at: string): S
       return { status: 200, title, about: [`${title}: ${t(lang, "items", { n: all.length })}`, brands].filter(Boolean).join(". "), path: here, current: over?.id ?? group?.id ?? null, at: "menu", cover: photoOf(all) ?? undefined, ld: [crumbsLd(at, crumbs), listLd(at, lang, title, here, all)],
         main: (shell) => {
           const trail = <Breadcrumbs lang={lang} crumbs={crumbs.map((one, i) => (i === crumbs.length - 1 ? { ...one, href: "" } : one))} />, set = shop().set, choose = chooseBy(lang, group);
-          const said = group && (set.lineups?.[group.id] ?? set.lineups?.[group.slug] ?? (over && (set.lineups?.[over.id] ?? set.lineups?.[over.slug]))), lined = group ? linedUp(goods, group, said, scenesOf()) : null;
+          const mine = group && (set.lineups?.[group.id] ?? set.lineups?.[group.slug]), said = mine ?? (over && (set.lineups?.[over.id] ?? set.lineups?.[over.slug])), lined = group ? linedUp(goods, group, said, scenesOf(), !mine && !!over) : null;
           return <>
             {lined ? <><RoomHead view={view} all={all} title={title} own lined={lined} room={wideRoomFor(title, said, lined.scene)} crumbs={trail} />{choose && <div className="wrap"><ChooseByPanel lang={lang} choose={choose} /></div>}</>
               : <>{trail}<CategoryHead view={view} all={all} title={title} own={!!group} choose={choose} shell={shell} stage={stageOf(group ?? { id: "", slug: "", name: title }, over, set.stagePictures)} /></>}

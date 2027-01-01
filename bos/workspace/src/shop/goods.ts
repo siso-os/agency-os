@@ -19,7 +19,7 @@ import type { World } from '../base/line.ts'
 /** `in`: it lies here. `order`: there is none, and more is coming and may be ordered ahead, or a supplier has it. `out`: neither. */
 export type State = 'in' | 'order' | 'out'
 export interface Variant { supply?: Decision; /** We have none, a supplier has it: it is sold and bought for the order (`supply/theirs.ts`). `n`: how many of it they have. */ theirs?: { n?: number }; id: string; label: string; code: string; price: number | null; was: number | null; state: State; /** How many can be had; nothing: nobody counts them. */ free?: number; /** There are some, and every one is kept for an order. */ kept?: true; photoAt: number; tax: string; /** The one word that is said of how many there are. */ word?: ShelfWord; /** One piece that is sold only as itself, and what it is of. */ piece?: string; stock?: string; note?: string; /** So long its own warranty runs, where it has one. */ months?: number }
-export interface Product { id: string; slug: string; name: string; brand: string | null; group: string; price: number | null; was: number | null; state: State; photos: string[]; variants: Variant[]; words: string; facts: { label: string; value: string }[]; /** The columns the options differ in, as they are called. */ choice: string; options: { name: string; values: string[] }[]; made: number; /** The option that was asked for by name, where one was. */ lead?: string }
+export interface Product { id: string; slug: string; name: string; brand: string | null; group: string; /** The shelf inside that one, where a category holds more than one kind. */ kind?: string; price: number | null; was: number | null; state: State; photos: string[]; variants: Variant[]; words: string; facts: { label: string; value: string }[]; /** The columns the options differ in, as they are called. */ choice: string; options: { name: string; values: string[] }[]; made: number; /** The option that was asked for by name, where one was. */ lead?: string }
 export interface Group { id: string; slug: string; name: string; parent: string | null; subs: string[]; products: string[] }
 export interface Goods { products: Product[]; byId: Map<string, Product>; /** Which product a row is an option of. */ of: Map<string, Product>; /** One that was written down twice, and the one it is part of now. */ led: Map<string, string>; groups: Group[]; groupBy: Map<string, Group> }
 
@@ -49,7 +49,14 @@ export function goodsIn(here: World, { ahead = false, only, availability: policy
     products.push(...own)
     const add = (id: string, name: string, parent: string | null, inside: Product[]) => { if (!inside.length) return; const one: Group = { id, slug: slugOf(name), name, parent, subs: [], products: inside.map((each) => each.id) }; groups.push(one); groupBy.set(id, one); if (parent) groupBy.get(parent)?.subs.push(id) }
     if (!field || deep) add(table.id, table.name, null, own)
-    for (const option of field?.options ?? []) add(`${table.id}.${option.id}`, option.label, deep ? table.id : null, own.filter((one) => one.group === `${table.id}.${option.id}`))
+    // The kinds inside a category: a shelf each, in the order the house wrote them in. One kind alone is no choice.
+    const column = table.fields.find((one) => one.id === table.sell!.specs?.kind && one.id !== field?.id), kinds: { id: string; label: string }[] = column?.type === 'choice' ? (column.options ?? []) : [], said = new Map<Product, string>()
+    for (const one of own) { const kind = one.kind; delete one.kind; if (!kind) continue; if (column?.type === 'text') { const id = slugOf(kind); said.set(one, id); if (!kinds.some((each) => each.id === id)) kinds.push({ id, label: kind }) } else said.set(one, kind) }
+    for (const option of field?.options ?? []) {
+      const id = `${table.id}.${option.id}`, inside = own.filter((one) => one.group === id), within = kinds.map((kind) => ({ id: `${id}.${kind.id}`, name: kind.label, has: inside.filter((one) => said.get(one) === kind.id) })).filter((one) => one.has.length)
+      add(id, option.label, deep ? table.id : null, inside)
+      if (within.length > 1) for (const { id: shelf, name, has } of within) { for (const one of has) one.kind = shelf; add(shelf, name, id, has) }
+    }
   }
   return { led: new Map(here.all('row').flatMap((one) => (one.bin && one.joined ? [[one.id, homeOf(here, one.id)] as const] : []))), products, groups, groupBy, byId: new Map(products.map((one) => [one.id, one])), of: new Map(products.flatMap((one) => one.variants.map((each) => [each.id, one] as const))) }
 }
@@ -63,7 +70,7 @@ export function alike(names: string[]): string {
 }
 const centsBefore = (value: unknown, currency: string) => (typeof value === 'number' ? Math.round(value * 10 ** minorDigits(currency)) : 0)
 function productsOf(here: World, house: House, table: Table, all: Row[], ahead: boolean, offers: ReadonlyMap<string, TheirOffer[]>, decide?: ReturnType<typeof availability>): Product[] {
-  const sell = table.sell!, field = (id: string | undefined) => (id ? table.fields.find((one) => one.id === id) : undefined), family = field(sell.family), options = (sell.options ?? []).flatMap((id) => field(id) ?? []), heaps = new Map<string, Row[]>()
+  const sell = table.sell!, field = (id: string | undefined) => (id ? table.fields.find((one) => one.id === id) : undefined), family = field(sell.family), kind = field(sell.specs?.kind), options = (sell.options ?? []).flatMap((id) => field(id) ?? []), heaps = new Map<string, Row[]>()
   for (const row of all) { const key = textOf(family, family && row.values[family.id]).trim(), at = key ? `f ${key}` : `r ${row.id}`, had = heaps.get(at); if (had) had.push(row); else heaps.set(at, [row]) }
   return [...heaps].flatMap(([key, some]): Product[] => {
     const photos: string[] = [], goods = some.flatMap((row) => { const good = goodOf(here, house, table, row); return good && !good.weighed && !good.foreign ? [{ row, good }] : [] })
@@ -79,7 +86,7 @@ function productsOf(here: World, house: House, table: Table, all: Row[], ahead: 
       return { id: row.id, label: shownOptions.map((one) => say(row, one)).filter(Boolean).join(' · ') || (goods.length > 1 ? good.name : ''), code: textOf(field(sell.code), sell.code && row.values[sell.code]), price, was: price !== null && most > price ? most : null, ...stand, photoAt: at, tax: good.tax }
     })
     const best = [...variants].filter(canBuy).sort((a, z) => a.price! - z.price!)[0] ?? variants[0]!, name = names.size > 1 ? alike([...names]) || key.slice(2) : goods[0]!.good.name, words = field(sell.words)
-    return [{ id: first.id, slug: slugOf(name), name, brand: textOf(field(sell.brand), sell.brand && first.values[sell.brand]) || null, group: group?.type === 'choice' ? `${table.id}.${String(first.values[group.id] ?? '')}` : table.id, price: best.price, was: best.was, state: lead(variants.map((one) => one.state)), photos, variants,
+    return [{ id: first.id, slug: slugOf(name), name, brand: textOf(field(sell.brand), sell.brand && first.values[sell.brand]) || null, group: group?.type === 'choice' ? `${table.id}.${String(first.values[group.id] ?? '')}` : table.id, ...(kind && first.values[kind.id] ? { kind: String(first.values[kind.id]).trim() } : {}), price: best.price, was: best.was, state: lead(variants.map((one) => one.state)), photos, variants,
       words: words && typeof first.values[words.id] === 'string' ? String(first.values[words.id]) : '', facts: facts.flatMap((one) => { const value = [...new Set(goods.map(({ row }) => say(row, one)).filter(Boolean))].join(', '); return value ? [{ label: one.name, value }] : [] }),
       choice: shownOptions.map((one) => one.name).join(' · '), options: shownOptions.map((one) => ({ name: one.name, values: [...new Set(goods.map(({ row }) => say(row, one)).filter(Boolean))] })), made: Math.max(...goods.map(({ row }) => row.made)) }]
   })

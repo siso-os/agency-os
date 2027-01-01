@@ -45,17 +45,17 @@ describe('what stands at the head of a category', () => {
   it('measures all of them, and the three a phone shows; rugs lie into each other', () => {
     const { goods, set } = shopOf(held)
     for (const [id, said] of Object.entries(set.lineups!)) {
-      const lined = linedUp(goods, groupOf(goods, id), said, [])!, wide = (n: number) => lined.things.slice(0, n).reduce((sum, one) => sum + one.stand.wide!, 0), tallest = Math.max(...lined.things.map((one) => one.stand.wide! / one.stand.shape!))
+      const lined = linedUp(goods, groupOf(goods, id), said, set.scenes!)!, wide = (n: number) => lined.things.slice(0, n).reduce((sum, one) => sum + one.stand.wide!, 0), tallest = Math.max(...lined.things.map((one) => one.stand.wide! / one.stand.shape!))
       expect(lined.side[1], id).toBeLessThanOrEqual(lined.side[0]); expect(lined.tall[1], id).toBeLessThanOrEqual(lined.tall[0])
       if (said.lies) { expect(lined.side[0]).toBeLessThan(wide(6)); expect(lined.tall[0]).toBeGreaterThan(tallest) }
       else { expect(lined.side[0], id).toBeGreaterThan(wide(6)); expect(lined.side[1], id).toBeGreaterThan(wide(3)); expect(lined.tall[0], id).toBeCloseTo(tallest, 0) }
     }
   })
   it('is taken from a room of the first page where nobody said: what stands on its feet there, never what hangs', () => {
-    const { goods, set } = shopOf(held), kitchen = goods.groups.find((one) => one.id.endsWith('.kitchen'))!; expect(set.lineups![kitchen.id]).toBeUndefined()
+    const { goods, set } = shopOf(held), kitchen = goods.groups.find((one) => one.id.endsWith('.kitchen'))!; expect(set.lineups![kitchen.id]!.places).toEqual([])
     const lined = linedUp(goods, kitchen, undefined, set.scenes!)!, hanging = set.scenes!.flatMap((scene) => scene.spots.filter((one) => one.hangs || one.wall).flatMap((one) => one.things.map((each) => each.row)))
     expect(lined.scene!.id).toBe('kitchen'); for (const one of lined.things) expect(hanging).not.toContain(one.variant.id)
-    expect(linedUp(goods, kitchen, undefined, [])).toBeNull()
+    expect(linedUp(goods, kitchen, set.lineups![kitchen.id], set.scenes!)!.things).toEqual(lined.things); expect(linedUp(goods, kitchen, undefined, [])).toBeNull()
   })
 })
 
@@ -82,10 +82,12 @@ describe('the page of a category', () => {
   it('is the same room for the other colours of a thing, and a shop without pictures alone says none', () => {
     expect(shopOf(plain).set.lineups).toBeUndefined()
     const { goods, set } = shopOf(held)
-    for (const [id, said] of Object.entries(set.lineups!)) for (const place of said.places) {
-      const sold = place.filter((one) => goods.of.has(one.row)); expect(sold.length, `${id}: ${place[0]!.row}`).toBeGreaterThan(0)
+    const unsold: string[] = []
+    for (const said of Object.values(set.lineups!)) for (const place of [...said.places, ...(said.more ?? [])]) {
+      const sold = place.filter((one) => goods.of.has(one.row)); if (!sold.length) unsold.push(place[0]!.row)
       for (const one of sold) { const wide = new Set(sold.filter((each) => goods.of.get(each.row) === goods.of.get(one.row)).map((each) => each.wide)); expect(wide.size, one.row).toBe(1); expect(one.shape, one.row).toBeGreaterThan(0.1) }
     }
+    expect(unsold).toEqual([])
   })
 })
 
@@ -94,7 +96,7 @@ describe('the page of a thing that stands there', () => {
     const { goods, set } = shopOf(held), rooms = roomsOfLineups(set.lineups)
     expect(rooms).toHaveLength(Object.keys(set.lineups!).length)
     for (const [id, said] of Object.entries(set.lineups!)) {
-      const row = linedUp(goods, groupOf(goods, id), said, [])!.things[0]!.variant.id, one = goods.of.get(row)!
+      const row = said.places.length ? linedUp(goods, groupOf(goods, id), said, [])!.things[0]!.variant.id : said.more![0]![0]!.row, one = goods.of.get(row)!
       expect(stagedIn(rooms, one)!.scene.id, row).toBe(id)
       if (!stagedIn(set.scenes!, one)) { const html = drawn(held, ['products', one.slug, row]); expect(html, row).toContain('data-staged'); expect(html, row).toContain(said.picture!) }
     }

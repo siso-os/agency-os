@@ -750,6 +750,9 @@ ul[data-gallery] > li:first-child > a > * { view-transition-name: thing; } ::vie
 .lamp-wash { --warm: moccasin; position: absolute; top: var(--shade-y); left: var(--shade-x); width: calc(var(--shade-w) * 3.2); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(closest-side, color-mix(in oklab, var(--warm) 34%, transparent), color-mix(in oklab, var(--warm) 12%, transparent) 40%, transparent); pointer-events: none; }
 @media (max-width: 899px) { .st-thing .lamp-wash { width: calc(var(--shade-w) * 1.9); } }
 .lamp-shine { position: absolute; inset: 0; background: radial-gradient(calc(var(--shade-w) * 0.66) calc(var(--shade-w) * 0.66 * var(--shape)) at var(--shade-x) var(--shade-y), cornsilk, moccasin 62%, transparent); mask: var(--alone) 50% 100% / 100% 100% no-repeat; mix-blend-mode: multiply; pointer-events: none; }
+.hd-place[data-hung] { align-self: center; translate: 0 0; } .hd-place[data-hung="ceiling"] { align-self: flex-start; } .hd-place[data-hung="ceiling"]:nth-child(even) { translate: 0 14px; }
+.hd-place[data-hung] .hd-thing::before { content: none; } .hd-place[data-hung="wall"] .hd-thing > img { filter: drop-shadow(0 7px 5px color-mix(in oklab, var(--sys-ink) 34%, transparent)); }
+.hd-place[data-hung="ceiling"] .hd-thing::before { content: ""; top: auto; right: auto; bottom: 99%; left: calc(50% - 1px); width: 2px; height: 50vh; background: color-mix(in oklab, var(--sys-ink) 70%, transparent); }
 .hd-tag { position: absolute; top: calc(100% + 9px); left: 50%; transform: translateX(-50%); white-space: nowrap; pointer-events: none; } .hd-place:nth-child(even) .hd-tag { top: calc(100% + 1px); }
 @media (hover: hover) { .hd-thing:hover { translate: 0 -6px; } }
 @media (min-width: 640px) { .hd-row > ul { --cm: min(calc(100cqh / var(--tall)), calc(100cqw / var(--side))); } .hd-place:nth-child(n + 4) { display: block; } }

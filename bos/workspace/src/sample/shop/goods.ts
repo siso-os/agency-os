@@ -1,6 +1,7 @@
 // origin: siso build. What the made-up shop sells, as rows of one table: each colour of a thing is a row of its own, and those of one family say so.
 import { minorDigits } from '@siso-blocks/bos'
 import type { Field, Lang, Row, Table } from '../../base/model.ts'
+import { KINDS, kindOf } from './kinds.ts'
 import { COLOURS, GROUPS, LINES, MADE, say, type Both } from './words.ts'
 
 /** One thing as `goods.json` holds it. Price in whole dollars, size in centimetres, weight in kilos. */
@@ -48,25 +49,26 @@ export function tableOf(items: Item[], { lang, currency, pictures, by, start, pl
     id: TABLE, name: t('Products', 'Sản phẩm'), one: t('Product', 'Sản phẩm'), icon: 'Package:action', order: 1, star: true, by, at: start,
     fields: [
       field('name', t('Product', 'Sản phẩm'), 'text'), field('picture', t('Picture', 'Hình'), 'picture'), field('group', t('Room', 'Nhóm'), 'choice', { options: Object.entries(GROUPS).map(([id, { say: both, tone }]) => ({ id, label: say(lang, both), tone })) }),
+      field('kind', t('Kind', 'Loại'), 'choice', { options: Object.entries(KINDS).flatMap(([group, kinds]) => Object.entries(kinds).map(([id, [both]]) => ({ id, label: say(lang, both), tone: GROUPS[group]!.tone }))) }),
       field('price', t('Price', 'Giá bán'), 'money', { currency }), field('was', t('Price before', 'Giá cũ'), 'money', { currency }), field('market', t('Marketplace price', 'Giá trên sàn'), 'money', { currency }), field('cost', t('Cost', 'Giá vốn'), 'money', { currency }), field('here', t('In stock', 'Tồn kho'), 'number'), field('low', t('Order at', 'Đặt khi còn'), 'number'), field('pack', t('In a box', 'Số trong thùng'), 'number'),
       field('colour', t('Colour', 'Màu'), 'choice', { options: [...new Set(items.map((one) => one.colour))].sort().map((id) => ({ id, label: say(lang, [COLOURS[id]![0], COLOURS[id]![1]]), tone: 'neutral' as const })) }), field('made', t('Made of', 'Chất liệu'), 'text'), field('size', t('Size', 'Kích thước'), 'text'), field('weight', t('Weight', 'Nặng'), 'text'),
       field('brand', t('Line', 'Dòng hàng'), 'text'), field('family', t('Family', 'Cùng loại'), 'text'), field('code', t('Barcode', 'Mã vạch'), 'text'), field('from', t('Supplier', 'Nhà cung cấp'), 'link', { to: 'suppliers' }), field('place', t('Lies at', 'Để ở'), 'text'), field('about', t('About it', 'Mô tả'), 'long'), field('online', t('In the shop online', 'Bán trên web'), 'check'), field('listed', t('In the marketplace', 'Bán trên sàn'), 'check'),
     ],
     views: [
-      { id: 'all', name: t('Everything', 'Tất cả'), kind: 'grid', tests: [], sort: [], hidden: ['picture', 'market', 'family', 'about', 'place', 'pack', 'size', 'weight', 'made', 'listed'], frozen: 1 },
-      { id: 'pictures', name: t('With pictures', 'Có hình'), kind: 'gallery', tests: [], sort: [], hidden: ['market', 'family', 'about', 'code', 'place', 'pack', 'low', 'cost', 'was', 'from', 'online', 'listed', 'size', 'weight', 'made', 'brand'], cover: 'picture' },
+      { id: 'all', name: t('Everything', 'Tất cả'), kind: 'grid', tests: [], sort: [], hidden: ['picture', 'kind', 'market', 'family', 'about', 'place', 'pack', 'size', 'weight', 'made', 'listed'], frozen: 1 },
+      { id: 'pictures', name: t('With pictures', 'Có hình'), kind: 'gallery', tests: [], sort: [], hidden: ['kind', 'market', 'family', 'about', 'code', 'place', 'pack', 'low', 'cost', 'was', 'from', 'online', 'listed', 'size', 'weight', 'made', 'brand'], cover: 'picture' },
       { id: 'order', name: t('To order', 'Cần đặt'), kind: 'shelf', tests: [{ field: 'here', is: 'short' }], sort: [], hidden: [] },
-      { id: 'sale', name: t('On sale', 'Đang giảm'), kind: 'grid', tests: [{ field: 'was', is: 'filled' }], sort: [], hidden: ['picture', 'market', 'family', 'about', 'place', 'pack', 'size', 'weight', 'made', 'code', 'listed'] },
+      { id: 'sale', name: t('On sale', 'Đang giảm'), kind: 'grid', tests: [{ field: 'was', is: 'filled' }], sort: [], hidden: ['picture', 'kind', 'market', 'family', 'about', 'place', 'pack', 'size', 'weight', 'made', 'code', 'listed'] },
     ],
     stock: { field: 'here', low: 'low', pack: 'pack', place: 'place', from: 'from', cost: 'cost', loads: { dovetail: { size: 'c20', every: 90 }, nightwell: { size: 'pallet', every: 30 } }, moves: [] },
-    sell: { ...CHANNELS(lang), price: 'price', was: 'was', group: 'group', picture: 'picture', code: 'code', brand: 'brand', words: 'about', facts: ['size', 'weight', 'made', 'colour'], family: 'family', options: ['colour', 'size'], online: 'online', needs: ['picture', 'words', ...(items.some((one) => one.family.cm) ? ['field:size' as const] : [])] },
+    sell: { ...CHANNELS(lang), price: 'price', was: 'was', group: 'group', specs: { kind: 'kind', rules: [] }, picture: 'picture', code: 'code', brand: 'brand', words: 'about', facts: ['size', 'weight', 'made', 'colour'], family: 'family', options: ['colour', 'size'], online: 'online', needs: ['picture', 'words', ...(items.some((one) => one.family.cm) ? ['field:size' as const] : [])] },
   }
   const list = new Intl.ListFormat(lang, { type: 'conjunction' }), number = new Intl.NumberFormat(lang)
   const rows = items.map((one, n): Row => {
     const { family, own } = one, due = coming.get(one.id), made = list.format((own?.made ?? family.made).map((each) => say(lang, MADE[each]!)))
     return {
       id: one.id, table: TABLE, order: family.first ? (n + 1) / 1000 : n + 1, by, at: start, made: start, lots: { by: 'first', ...lots }, ...(due ? { coming: { ...due, by } } : {}),
-      values: { name: one.name, picture: pictureOf(pictures, one.id), group: family.group, price: shown(one.price, currency), ...(one.was ? { was: shown(one.was, currency) } : {}), market: shown(one.market, currency), cost: shown(one.cost, currency), here: { n: levels.get(one.id) ?? 0, on: lots.on, at: lots.at, by }, low: one.low, pack: one.pack, ...(own ? {} : { colour: one.colour }), made: made[0]!.toUpperCase() + made.slice(1), ...(family.cm ? { size: `${family.cm.join(' × ')} cm` } : {}), ...(family.kg ? { weight: `${number.format(family.kg)} kg` } : {}), brand: own?.brand ?? LINES[family.line]!, family: own ? one.id : family.id, code: codeFor(items, n), from: [one.from], place, about: own?.say ?? say(lang, family.say), online: family.first || !offline(n), listed: listed(n) },
+      values: { name: one.name, picture: pictureOf(pictures, one.id), group: family.group, kind: kindOf(family.id), price: shown(one.price, currency), ...(one.was ? { was: shown(one.was, currency) } : {}), market: shown(one.market, currency), cost: shown(one.cost, currency), here: { n: levels.get(one.id) ?? 0, on: lots.on, at: lots.at, by }, low: one.low, pack: one.pack, ...(own ? {} : { colour: one.colour }), made: made[0]!.toUpperCase() + made.slice(1), ...(family.cm ? { size: `${family.cm.join(' × ')} cm` } : {}), ...(family.kg ? { weight: `${number.format(family.kg)} kg` } : {}), brand: own?.brand ?? LINES[family.line]!, family: own ? one.id : family.id, code: codeFor(items, n), from: [one.from], place, about: own?.say ?? say(lang, family.say), online: family.first || !offline(n), listed: listed(n) },
     }
   })
   return { table, rows }

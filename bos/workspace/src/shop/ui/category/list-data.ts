@@ -32,10 +32,10 @@ export function listView(lang: Lang, all: Product[], ask: Ask, here: string, { b
   };
 }
 export const chosenCount = (view: ListView) => chosenIn(view.ask);
-/** A category with others inside shows those; one of those shows its neighbours; everything shows the categories. */
+/** A category with others inside shows those, whatever it stands in itself; one without shows its neighbours; everything shows the categories. */
 export function chooseBy(lang: Lang, group: Group | undefined): ChooseBy | null {
   const { goods } = shop(), tile = (one: Group) => ({ label: one.name, href: groupHref(lang, one), photo: photoOf(inGroup(one)), n: one.products.length, current: one.id === group?.id });
   if (!group) { const top = goods.groups.filter((one) => !one.parent); return top.length > 1 ? { title: t(lang, "byGroup"), all: null, tiles: top.map(tile) } : null; }
-  const over = group.parent ? goods.groupBy.get(group.parent) : group, inside = over?.subs.flatMap((id) => goods.groupBy.get(id) ?? []) ?? [];
+  const over = group.parent && !group.subs.length ? goods.groupBy.get(group.parent) : group, inside = over?.subs.flatMap((id) => goods.groupBy.get(id) ?? []) ?? [];
   return over && inside.length > 1 ? { title: t(lang, "byType"), all: { label: t(lang, "viewAll"), href: groupHref(lang, over), current: over.id === group.id }, tiles: inside.map(tile) } : null;
 }

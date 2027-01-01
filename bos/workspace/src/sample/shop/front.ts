@@ -6,6 +6,7 @@ import type { Said } from '../../shop/settings.ts'
 import { coins, TABLE } from './goods.ts'
 import { lineupsAt } from './lineups.ts'
 import { kitchenAt, LIVING, livingAt } from './room.ts'
+import { KINDS } from './kinds.ts'
 import { GROUPS, STORES, type Both } from './words.ts'
 
 const both = ([en, vi]: Both): Said => ({ en, vi }), say = (en: string, vi: string): Said => ({ en, vi })
@@ -32,7 +33,7 @@ export const frontOf = ({ lang, currency, name, by, start, pictures, dressed = f
   id: 'shop', kind: 'shop', key: newKey(), on: true, by, at: start,
   shop: {
     tagline: say('Things for the home', 'Đồ dùng cho ngôi nhà'), title: say('A home you like to come back to', 'Ngôi nhà bạn muốn về'), line: say('Sofas, lamps, rugs and everything on the table, from two shops and one back store.', 'Sofa, đèn, thảm và mọi thứ trên bàn ăn, từ hai cửa hàng và một kho.'),
-    langs: lang === 'vi' ? ['vi', 'en'] : ['en', 'vi'], shelfNames: Object.fromEntries(Object.entries(GROUPS).map(([id, one]) => [`${TABLE}.${id}`, both(one.say)])), hours: '9:00–18:00', sizes: [320, 800, 1400],
+    langs: lang === 'vi' ? ['vi', 'en'] : ['en', 'vi'], shelfNames: Object.fromEntries(Object.entries(GROUPS).flatMap(([id, one]) => [[`${TABLE}.${id}`, both(one.say)], ...Object.entries(KINDS[id] ?? {}).map(([kind, [called]]) => [`${TABLE}.${id}.${kind}`, both(called)])])), hours: '9:00–18:00', sizes: [320, 800, 1400],
     areas: [{ id: 'mill', name: say('Wexmoor', 'Wexmoor'), phone: '+44 20 7946 0100', place: 'mill' }, { id: 'quay', name: say('Harbour side', 'Khu cảng'), phone: '+44 20 7946 0101', place: 'quay' }],
     places: [{ id: 'mill', name: both(STORES.shop), address: '4 Mill Lane, Wexmoor' }, { id: 'quay', name: both(STORES.second), address: '21 Quayside, Wexmoor' }, { id: 'back', name: both(STORES.back), address: '9 Foundry Yard, Wexmoor', store: true }],
     promises: [

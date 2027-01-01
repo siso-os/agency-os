@@ -25,14 +25,15 @@ function Tick() {
 export function ChooseByPanel({ lang, choose }: { lang: Lang; choose: ChooseBy }) {
   const groups = !choose.all;
   const tile = cn(TILE, groups ? "text-sm" : "text-xs lg:text-sm");
-  const n = choose.tiles.length + (choose.all ? 1 : 0), rows = Math.ceil(n / 6);
+  // On a phone four lie side by side. Where the fifth would be left alone under them, the way to all of them is a row of its own instead.
+  const n = choose.tiles.length + (choose.all ? 1 : 0), rows = Math.ceil(n / 6), alone = !!choose.all && n % 4 === 1;
   return (
     <section aria-labelledby="choose-by" className="mt-3 rounded-card bg-card p-3 shadow-card lg:p-4" data-choose>
       <h2 id="choose-by" className="m-0 text-base font-semibold text-ink lg:text-xl">{choose.title}</h2>
-      <div className={cn("mt-2 grid gap-2 lg:gap-3", groups ? "grid-cols-3" : "grid-cols-4", MD_COLS[Math.ceil(n / rows)])}>
+      <div className={cn("mt-2 grid gap-2 lg:gap-3", groups ? "grid-cols-3" : "grid-cols-4 max-[359px]:grid-cols-2", MD_COLS[Math.ceil(n / rows)])}>
         {choose.all && (
-          <a href={choose.all.href} aria-current={choose.all.current ? "page" : undefined} className={tile}>
-            <span className={cn(WELL, "text-brand")}><LayoutGrid aria-hidden="true" className="size-8 xl:size-7" strokeWidth={1.75} /></span>
+          <a href={choose.all.href} aria-current={choose.all.current ? "page" : undefined} className={cn(tile, alone && "max-md:col-span-full max-md:flex-row max-md:justify-center max-md:gap-2 max-md:py-0")}>
+            <span className={cn(WELL, "text-brand", alone && "max-md:size-6")}><LayoutGrid aria-hidden="true" className={cn("size-8 xl:size-7", alone && "max-md:size-5")} strokeWidth={1.75} /></span>
             <span className="min-w-0 text-pretty">{choose.all.label}</span>
             <Tick />
           </a>
