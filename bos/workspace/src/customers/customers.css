@@ -15,9 +15,9 @@
   button.ws-cust-stat:focus-visible, .ws-cust-stat-link:focus-visible { outline: 2px solid var(--sys-focus); outline-offset: -2px; border-radius: var(--sys-radius-control); }
   .ws-cust-stat-label { font-size: var(--sys-text-sm); font-weight: var(--sys-weight-strong); color: var(--sys-ink-muted); }
   .ws-cust-stat-value { font: var(--sys-weight-display) var(--sys-text-2xl)/1.15 var(--sys-font-display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--sys-ink); overflow-wrap: anywhere; }
-  .ws-cust-stat-sub { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: var(--sys-text-xs); color: var(--sys-ink-muted); font-variant-numeric: tabular-nums; }
+  .ws-cust-stat-sub { font-size: var(--sys-text-xs); color: var(--sys-ink-muted); font-variant-numeric: tabular-nums; }
   .ws-cust-stat-sub[data-late] { color: var(--sys-crit-ink); font-weight: var(--sys-weight-strong); }
-  .ws-cust-stat-dot { flex: none; inline-size: 6px; block-size: 6px; border-radius: 50%; background: var(--sys-crit); }
+  .ws-cust-stat-dot { display: inline-block; vertical-align: .12em; margin-inline-end: 6px; inline-size: 6px; block-size: 6px; border-radius: 50%; background: var(--sys-crit); }
   .ws-cust-stat-link { padding: 0; border: 0; background: none; color: var(--sys-action-ink); font: inherit; font-weight: var(--sys-weight-display); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
   .ws-cust h2 { margin: 0; font-size: var(--sys-text-lg); font-weight: var(--sys-weight-display); letter-spacing: -.01em; } .ws-cust h2 > small { margin-inline-start: 8px; color: var(--sys-ink-muted); font-size: var(--sys-text-md); font-weight: var(--sys-weight-body); font-variant-numeric: tabular-nums; }
   .ws-cust section > h2, .ws-cust-over { margin-block-end: 12px; } .ws-cust-over { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-block-size: 36px; } .ws-cust section > h2 { display: flex; align-items: center; min-block-size: 36px; }

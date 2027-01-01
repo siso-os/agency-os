@@ -1,0 +1,35 @@
+/* origin: siso build. Who needs somebody now: two jobs side by side where there is room, and what was written in the shape it came in. */
+@layer app {
+  .ws-cust-need-jobs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 24px 48px; align-items: start; }
+  .ws-cust-need-jobs > div { min-inline-size: 0; }
+  .ws-cust-need-jobs header { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-block-size: 36px; margin-block-end: 8px; }
+  .ws-cust-need-jobs h3 { margin: 0; font-size: var(--sys-text-md); font-weight: var(--sys-weight-strong); }
+  .ws-cust-need-jobs h3 > small { margin-inline-start: 6px; color: var(--sys-ink-muted); font-size: inherit; font-weight: var(--sys-weight-body); font-variant-numeric: tabular-nums; }
+  .ws-cust-need.ws-cust-need { padding-block: 12px; }
+  .ws-cust-need.ws-cust-need > button:first-child { align-items: flex-start; gap: 12px; min-block-size: 44px; }
+  .ws-cust-need-in { flex: 1; display: grid; gap: 5px; align-content: center; min-inline-size: 0; min-block-size: 44px; }
+  .ws-cust-need-top { display: flex; align-items: baseline; gap: 8px; min-inline-size: 0; }
+  .ws-cust-need-top > :is(b, i) { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ws-cust-need-top > b { flex: 0 1 auto; font-weight: var(--sys-weight-display); }
+  .ws-cust-need-top > i { flex: 0 2 auto; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); font-style: normal; }
+  .ws-cust-need-top > time { flex: none; margin-inline-start: auto; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); font-variant-numeric: tabular-nums; }
+  .ws-cust-need-top > time[data-wait='near'] { color: var(--sys-warn-ink); } .ws-cust-need-top > time[data-wait='long'] { color: var(--sys-crit-ink); font-weight: var(--sys-weight-strong); }
+  .ws-cust-need-why { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); line-height: 1.45; } .ws-cust-need-why > strong { color: var(--sys-ink); font-weight: var(--sys-weight-strong); }
+  .ws-cust-need q { justify-self: start; max-inline-size: 100%; padding: 7px 12px; border-radius: var(--sys-radius-panel); border-start-start-radius: var(--sys-radius-tick); background: var(--sys-surface-sunken); color: var(--sys-ink); line-height: 1.4; quotes: none; }
+  .ws-cust-need q > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+  .ws-cust-need.ws-cust-need > button:hover b { color: var(--sys-action-ink); }
+  .ws-cust-need-thing { flex: none; display: grid; place-items: center; inline-size: 52px; block-size: 44px; } .ws-cust-need-thing > * { max-inline-size: 100%; max-block-size: 100%; object-fit: contain; }
+  /* What they bought last, as it looks, between their name and the sum. */
+  .ws-cust-last { display: flex; align-items: center; gap: 10px; min-inline-size: 0; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+  .ws-cust-last > :first-child:not(:only-child) { flex: none; inline-size: 48px; block-size: 44px; object-fit: contain; }
+  .ws-cust-last > span:last-child { display: grid; gap: 1px; min-inline-size: 0; } .ws-cust-last b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--sys-ink); font-weight: var(--sys-weight-body); }
+  /* Whom to show and how to show them are one line of tools where both fit. */
+  .ws-cust-everybody { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; } .ws-cust-everybody > * { grid-column: 1 / -1; min-inline-size: 0; }
+  .ws-cust-everybody > .dk-tools[role='group'] { grid-column: 1; } .ws-cust-everybody > .dk-tools[role='group'] + .dk-tools { grid-column: 2; }
+  .ws-cust-everybody .kit-thing[data-size='row'] { grid-template-columns: 84px minmax(0, 1fr) minmax(0, 34%) minmax(118px, 15%) minmax(104px, 11%); }
+  .ws-cust-everybody .kit-thing:not([data-size='row']) .kit-thing-title { display: grid; justify-items: start; } .ws-cust-everybody .kit-thing:not([data-size='row']) .kit-thing-sum > :is(.ws-cust-amount, .ws-cust-owes) { justify-items: start; text-align: start; } .ws-cust-everybody .kit-thing:not([data-size='row']) .kit-thing-sum [data-owes] { align-items: flex-start; }
+  .ws-cust-everybody .kit-thing:not([data-size='row']) .kit-thing-art > .ws-thing-photo { flex: 0 1 auto; inline-size: 44%; block-size: 92%; }
+  @container (max-width: 720px) { .ws-cust-everybody .kit-thing[data-size='row'] { grid-template-columns: 46px minmax(0, 1fr) auto; } }
+  @media (max-width: 960px) { .ws-cust-everybody { display: block; } }
+  @media (max-width: 767.98px) { .ws-cust-need-thing, .ws-cust-need-top > i { display: none; } .ws-cust-need-jobs { gap: 20px; } .ws-cust-need.ws-cust-need { align-items: flex-start; gap: 10px; } .ws-cust-need.ws-cust-need > [data-slot='button'] { align-self: center; } }
+}

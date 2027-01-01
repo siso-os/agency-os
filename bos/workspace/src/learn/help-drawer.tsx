@@ -50,7 +50,7 @@ export default function HelpDrawer({ pageId, pageLabel }: { pageId: string; page
   const owner = isOwner(me)
   const { open, tab } = useLearnState()
   const activeTab = owner && tab === 'owner' ? 'owner' : 'page'
-  const help = guideForPage(pageId, lang)
+  const help = guideForPage(pageId, lang, box.demo ? null : undefined)
   const [failedSrc, setFailedSrc] = useState<string | null>(null)
   const videoFailed = Boolean(open && help.film?.src && failedSrc === help.film.src)
   const shown = pageId in (lang === 'vi' ? guideVi : guideEn), walks = !box.still && !me.agent && !me.left && me.access !== 'guest'
@@ -101,12 +101,13 @@ export default function HelpDrawer({ pageId, pageLabel }: { pageId: string; page
                     key={help.film.src}
                     controls
                     playsInline
-                    preload="metadata"
+                    preload={help.film.lang ? 'none' : 'metadata'}
+                    crossOrigin={help.film.lang ? 'anonymous' : undefined}
                     poster={help.film.poster}
                     onError={() => setFailedSrc(help.film?.src ?? null)}
                   >
                     <source src={help.film.src} type="video/mp4" onError={() => setFailedSrc(help.film?.src ?? null)} />
-                    <track kind="subtitles" srcLang="vi" label="Tiếng Việt" src={help.film.vtt} default />
+                    <track kind="subtitles" srcLang={help.film.lang ?? 'vi'} label={help.film.lang === 'en' ? 'English' : 'Tiếng Việt'} src={help.film.vtt} default />
                   </video>
                 )}
               </figure>

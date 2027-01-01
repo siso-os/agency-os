@@ -24,6 +24,8 @@ export interface ShopMoneyTile {
   under?: number[]
   /** The time it is measured against, as far as that had come by then. `percent` only where enough was sold then for it to mean something. */
   was?: { cents: number; at: number; percent?: number }
+  /** The last day that sold anything, and all of it: said while today has sold nothing and had not by now last week either. At seven in the morning a nought alone tells nobody anything. */
+  eve?: Stood & { /** How many days ago: 1 is yesterday. */ ago: number }
   /** Money that is late: how many papers, how long the oldest, and how much for how long. */
   late?: { papers: number; days: number; ages: { until?: number; cents: number }[] }
 }
@@ -71,8 +73,8 @@ export function shopMoneyOf(box: Pick<Box, 'all' | 'one' | 'me'>, now: number, o
   if (seesSales) {
     const sales = salesOf(box), day = salesIn(sales, currency, now, 'day').sold, month = salesIn(sales, currency, now, 'month'), { days, first } = daysOf(sales, currency, now)
     // The same day a week ago, by the same hour: a Tuesday morning is not measured against a whole Saturday.
-    const then = days.at(-8)?.byNow, monthBefore = new Date(now); monthBefore.setDate(1); monthBefore.setMonth(monthBefore.getMonth() - 1)
-    tiles.push({ id: 'today', cents: day.cents, many: day.many, href: to('orders'), line: drawn(days), ...(then && (then.cents || day.cents) ? { was: { cents: then.cents, at: days.at(-8)!.at, ...(day.cents && then.many >= ENOUGH ? { percent: changeOf(day.cents, then.cents) } : {}) } } : {}) })
+    const then = days.at(-8)?.byNow, last = day.cents || then?.cents ? -1 : days.findLastIndex((one) => one.cents > 0), eve = days[last], monthBefore = new Date(now); monthBefore.setDate(1); monthBefore.setMonth(monthBefore.getMonth() - 1)
+    tiles.push({ id: 'today', cents: day.cents, many: day.many, href: to('orders'), line: drawn(days), ...(then && (then.cents || day.cents) ? { was: { cents: then.cents, at: days.at(-8)!.at, ...(day.cents && then.many >= ENOUGH ? { percent: changeOf(day.cents, then.cents) } : {}) } } : {}), ...(eve ? { eve: { at: eve.at, cents: eve.cents, ago: days.length - 1 - last } } : {}) })
     const total = month.course.flatMap((one) => (one.now === undefined ? [] : [{ at: dayAt(one.at), cents: one.now }])), under = month.course.map((one) => one.before), had = !!under.at(-1)
     // A month they were only open for part of is no measure for a whole one.
     tiles.push({ id: 'month', cents: month.sold.cents, many: month.sold.many, href: to('orders'), ...(month.sold.many && (total.length > 1 || had) ? { line: total } : {}), ...(had ? { under } : {}), ...(first !== undefined && startOf(first) <= startOf(monthBefore.getTime()) && month.was.many ? { was: { cents: month.was.cents, at: monthBefore.getTime(), ...(month.sold.cents && month.was.many >= ENOUGH ? { percent: changeOf(month.sold.cents, month.was.cents) } : {}) } } : {}) })

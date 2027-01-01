@@ -2,7 +2,7 @@
 import type { Guides } from './guides.ts'
 
 export default {
-  home: ['Thẻ trên cùng là việc cần bạn nhất. Bấm nút trên thẻ để xử lý.', '“Xem tin chưa đọc” đưa bạn qua từng tin bạn chưa đọc.', 'Bấm vào con số bất kỳ để xem nó gồm những gì. “Tùy chỉnh” (hình cây bút ở trên cùng) đổi những gì hiện ở đây.'],
+  home: ['Thẻ trên cùng là việc cần bạn nhất. Bấm nút trên thẻ để xử lý.', '“Xem tin chưa đọc” đưa bạn qua từng tin bạn chưa đọc.', 'Bấm vào con số bất kỳ để xem nó gồm những gì. “Tùy chỉnh” (hình hai thanh trượt ở trên cùng) đổi những gì hiện ở đây.'],
   day: ['Viết việc cần làm vào ô “Thêm việc” rồi nhấn Enter.', 'Làm xong thì bấm vào vòng tròn. “Đổi ngày” dời việc sang hôm khác.', '“Người của tôi” cho thấy cả nhóm đang có việc gì.'],
   calendar: ['Bấm vào một ngày ở trên cùng để đến ngày đó. “Hôm nay” đưa bạn trở lại.', 'Bấm vào giờ còn trống, hoặc “Sự kiện mới” (dấu + ở trên cùng), để ghi lịch.', 'Bấm vào mục bất kỳ trên lịch để mở. Trên máy tính, “Tìm giờ trống” tìm giờ mọi người đều rảnh.'],
   flow: ['Mỗi dòng là một việc chuyển từ người này sang người kia: đang chờ ai và hạn khi nào.', '“Của bạn” là việc đang chờ bạn. “Trễ” là việc đã quá hạn.', 'Mở một hồ sơ để làm bước tiếp theo. “Mở hồ sơ” (dấu + ở trên cùng) bắt đầu hồ sơ mới.'],

@@ -11,7 +11,7 @@ import type { Change, Day, Deed, Doc, Gate, Held, House, Kind, Kinds, Message, R
 import { write } from '../../docs/write.ts'
 import { appsShop } from './apps.ts'
 import { aroundOf } from './around.ts'
-import { foundOf } from './found.ts'
+import { foundOf, thirdOf } from './found.ts'
 import { frontOf, logoAt, OWN } from './front.ts'
 import { helpOf } from './help.ts'
 import { hiringOf } from './hiring.ts'
@@ -154,7 +154,7 @@ The photos are from the Amazon Berkeley Objects dataset, licence CC BY 4.0. Cred
   const made = { ...lettered, ...makingOf(lettered as Held, { now, start: year.start, lang, currency }) }
   const crewed = withCrew({ ...made, ...greeted(made, now), tag: tagsIn(made.row ?? [], now, currency), steps: [...pricedOf(reckoned, year, currency), ...again(alive, now, lang)].sort((a, z) => a.at - z.at) }, now, { weeks: 51, room: 'office' })
   const played = questsOf(crewed, now, lang), coached = coachOf(crewed, now, lang)
-  return { ...crewed, ...played, ...coached, ...trainingShop(crewed, now, lang), ...departmentsShop(crewed, now, lang), file: [...(crewed.file ?? []), ...played.file!] }
+  return { ...crewed, ...played, ...coached, ...trainingShop(crewed, now, lang), ...departmentsShop(crewed, now, lang), ...thirdOf(crewed, { now, lang }), file: [...(crewed.file ?? []), ...played.file!] }
 }
 
 /** What the crew did by hand this week again and again: every new customer marked as a private one, and the same words in a room each morning. */

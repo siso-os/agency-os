@@ -11,6 +11,7 @@ import { shown } from '../base/phones.ts'
 import { useVoice } from './use-inbox.ts'
 import { laidOut, MailFrame } from './mail-frame.tsx'
 import { reason } from './failed.ts'
+import './inbox.css'
 
 const useT = words(
   { sending: 'On its way', sent: 'Sent', delivered: 'Arrived', read: 'Read', failed: 'Did not go out', play: 'Play', pause: 'Pause', voice: 'Voice note', jump: 'Where in the voice note', map: 'Open the map', coming: 'Still coming', quoted: 'Quoted message', showPics: 'Show outside pictures', mail: 'Their email', auto: 'Auto-reply', unsure: 'This may not really be from them' },

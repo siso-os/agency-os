@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { bare } from '../workspace/src/bare.ts'
 import { Box } from '../workspace/src/base/box.ts'
 import { memorySource } from '../workspace/src/base/browser.ts'
@@ -40,6 +40,17 @@ describe('learn: page-aware help and 5 films', () => {
         }
       }
     }
+  })
+
+  it('shows a demo only its own films, in the language it is read in, and a client its own host', () => {
+    const own = { id: 'home', lang: 'en', titleEn: 'Home', titleVi: 'Trang chủ', durationSec: 52, pages: ['home'], src: 'https://films.example/home.mp4', poster: 'https://films.example/home.jpg', vtt: 'https://films.example/home.vtt' }
+    expect(guideForPage('home', 'en', null).film).toBeUndefined()
+    vi.stubGlobal('__HELP_FILMS__', [own])
+    expect(guideForPage('home', 'en', null).film?.src).toBe(own.src)
+    expect(guideForPage('home', 'vi', null).film).toBeUndefined()
+    expect(guideForPage('stock', 'en', null).film).toBeUndefined()
+    expect(guideForPage('home', 'vi').film?.src).toBe('/help-video/dang-nhap.mp4')
+    vi.unstubAllGlobals()
   })
 
   it('maps the 5 tutorial films by page id with mp4, poster and vi.vtt tracks', () => {

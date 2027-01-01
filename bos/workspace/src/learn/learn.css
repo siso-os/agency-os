@@ -15,7 +15,7 @@
   .ln-film figcaption { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
   .ln-film b { color: var(--sys-ink); font-size: var(--sys-text-sm); font-weight: var(--sys-weight-strong); }
   .ln-film small { color: var(--sys-ink-muted); font-size: var(--sys-text-xs); font-variant-numeric: tabular-nums; }
-  .ln-film video { inline-size: 100%; border-radius: var(--sys-radius-control); background: var(--sys-canvas); aspect-ratio: 16 / 9; }
+  .ln-film video { inline-size: 100%; border-radius: var(--sys-radius-control); background: var(--sys-canvas); aspect-ratio: auto 16 / 9; }
   .ln-film-fallback { margin: 0; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); line-height: 1.45; }
 
   .ln-owner { display: grid; gap: 12px; }

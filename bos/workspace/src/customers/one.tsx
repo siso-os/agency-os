@@ -71,7 +71,7 @@ export function One({ one, at, today, compare }: { compare?: string; one: Custom
       <Head title={one.name}>{may.sell ? <Do icon={<Plus aria-hidden="true" />} label={t.newOrder} onClick={() => go('orders', box.put('order', newOrder(box, { who: one.name, row: one.id })).id)} /> : null}<span className="ws-cust-dots"><MoreMenu label={t.more} items={[{ id: 'edit', label: t.change, onSelect: () => go('customers', one.id, 'profile') }, box.source?.customerPortal && { id: 'portal-link', label: t.portalLink, onSelect: () => void copyPortalLink() }, may.write && mayLimit(one, isOwner(box.one('person', box.me))) && { id: 'limit', label: t.credit, onSelect: () => go('customers', one.id, 'limit') }, may.write && { id: 'accounts', label: a.accounts, onSelect: () => go('customers', one.id, 'accounts') }, may.join && { id: 'join', label: t.join, onSelect: () => go('customers', one.id, 'join') }, ...(may.join ? parts.filter(each => !each.joined?.customer?.final).map((each) => ({ id: each.id, label: fill(t.splitOff, { name: rowName(box, each.id) }), onSelect: () => { if (split(box, each)) toast({ type: 'success', title: fill(t.splitDone, { name: rowName(box, each.id) }) }) } })) : []), { id: 'table', label: t.table, onSelect: () => go('tables', one.table.id, 'row', one.id) }]} /></span></Head>
       {phone ? null : <a href={to('customers')} className="ws-cust-back"><ArrowLeft aria-hidden="true" />{t.back}</a>}
       <header className="ws-cust-face"><ContactFace name={one.name} size={56} /><div><span>{[stageName(one.stage, lang), one.kind, town].filter(Boolean).join(' · ')}</span><Reach row={one.id} phone={one.phone} /></div></header>
-      {due ? <section className="ws-cust-due"><p>{weighed(reason(due, lang))}</p>{due.why === 'waits' && due.thread ? <Button size="sm" variant="outline" onClick={() => go('inbox', due.thread!.id)}>{t.answer}</Button> : may.sell ? <Button size="sm" variant="outline" onClick={() => go('customers', one.id, due.why === 'unhappy' ? 'came' : 'care')}>{t.write}</Button> : null}</section> : null}
+      {due ? <section className="ws-cust-due"><p>{weighed(reason(due, lang))}</p>{due.why === 'waits' && due.thread ? <Button size="sm" variant="outline" onClick={() => go('inbox', due.thread!.id)}>{t.answer}</Button> : may.speak ? <Button size="sm" variant="outline" onClick={() => go('customers', one.id, due.why === 'unhappy' ? 'came' : 'care')}>{t.write}</Button> : null}</section> : null}
       {stale ? <section className="ws-cust-due"><p>{counted(t.unopened, { n: stale })}</p><Button size="sm" variant="outline" onClick={() => go('client-drive', one.id)}>{t.openDrive}</Button></section> : null}
       {twin ? <section className="ws-cust-due"><p>{fill(t.sameNumber, { name: twin.name })}</p><Button size="sm" variant="outline" onClick={() => go('customers', one.id, 'join')}>{t.joinIt}</Button></section> : null}
       {owes || known.times ? <section className="ws-cust-stats" aria-label={one.name}>
@@ -83,18 +83,18 @@ export function One({ one, at, today, compare }: { compare?: string; one: Custom
       {welcome ? <div className="ws-cust-moment" aria-hidden="true"><Moment name="new-customer" size={96} onRest={() => setWelcome(false)} /></div> : null}
       <div className="ws-cust-two">
         <div>
-          {empty ? <Nothing under scene="welcome" picture="orders" title={t.ordersNone} line={t.careNone}>{may.sell ? <Button size="sm" variant="outline" onClick={() => go('customers', one.id, 'care')}>{t.write}</Button> : null}</Nothing> : <>
-            <Owing one={one} sell={may.sell} today={today} />
+          {empty ? <Nothing under scene="welcome" picture="orders" title={t.ordersNone} line={t.careNone}>{may.speak ? <Button size="sm" variant="outline" onClick={() => go('customers', one.id, 'care')}>{t.write}</Button> : null}</Nothing> : <>
+            <Owing one={one} sell={may.take} today={today} />
             <Deals one={one} />
-            <Said one={one} write={may.sell} />
+            <Said one={one} write={may.speak} />
           </>}
         </div>
         <aside>{waits ? files : null}<TierCard id={one.id} /><PointsPart row={one.id} /><WhoPart row={one.id} /><TradePart row={one.id} write={may.write} /><ThreePart row={one.id} /><RepeatsOf row={one.id} /><AfterBuyer row={one.id} /><About one={one} may={may} />{waits ? null : files}</aside>
       </div>
       <ThreeSheet row={one.id} open={at === 'three'} write={may.write} closeLabel={t.close} />
-      <Drawer open={at === 'care' && may.sell} onClose={back} title={t.write} closeLabel={t.close}>{at === 'care' ? <CallForm one={one} onDone={back} /> : null}</Drawer>
-      <Drawer open={at === 'came' && may.sell && !!bad} onClose={back} title={t.what2} closeLabel={t.close}>{at === 'came' && bad ? <CallForm one={one} about={bad} onDone={() => go('customers', 'how')} /> : null}</Drawer>
-      <Drawer open={at === 'debts' && may.sell} onClose={back} title={fill(t.collectFrom, { name: one.name })} closeLabel={t.close}>{at === 'debts' ? <Collect row={one.id} name={one.name} onClose={back} /> : null}</Drawer>
+      <Drawer open={at === 'care' && may.speak} onClose={back} title={t.write} closeLabel={t.close}>{at === 'care' ? <CallForm one={one} onDone={back} /> : null}</Drawer>
+      <Drawer open={at === 'came' && may.speak && !!bad} onClose={back} title={t.what2} closeLabel={t.close}>{at === 'came' && bad ? <CallForm one={one} about={bad} onDone={() => go('customers', 'how')} /> : null}</Drawer>
+      <Drawer open={at === 'debts' && may.take} onClose={back} title={fill(t.collectFrom, { name: one.name })} closeLabel={t.close}>{at === 'debts' ? <Collect row={one.id} name={one.name} onClose={back} /> : null}</Drawer>
       <Sheet row={one.id} name={one.name} write={may.write} {...(isAt(at) ? { at } : {})} />
       <Drawer open={at === 'points'} onClose={back} title={t.points} closeLabel={t.close}>{at === 'points' ? <PointsBook row={one.id} name={one.name} /> : null}</Drawer>
       <Drawer open={at === 'limit' && may.write} onClose={back} title={t.credit} closeLabel={t.close}>{at === 'limit' ? <Limit one={one} onDone={back} /> : null}</Drawer>

@@ -68,4 +68,13 @@ describe.each(['en', 'vi'] as const)('finding who rings (%s)', (lang) => {
     expect(name!.textContent).toContain(one.name); await act(async () => { name!.click() }); expect(location.hash).toBe(`#/customers/${one.thread!.row}`)
     await act(async () => { answer!.click() }); expect(location.hash).toBe(`#/inbox/${one.thread!.id}`)
   })
+  it('tells who wrote by their own words, and whom to ring apart from them', async () => {
+    const { box, el } = await draw(lang), all = needToday(box, NOW, true, lang), wrote = all.filter((one) => one.why === 'waits'), jobs = [...el.querySelectorAll<HTMLElement>('.ws-cust-need-jobs > div')]
+    expect(jobs).toHaveLength(2); expect(jobs.map((job) => job.querySelector('small')!.textContent)).toEqual([String(wrote.length), String(all.length - wrote.length)])
+    for (const [n, row] of [...jobs[0]!.querySelectorAll<HTMLElement>('.ws-cust-rows > li')].entries()) {
+      const last = box.all('turn').filter((turn) => turn.thread === wrote[n]!.thread!.id && turn.way === 'in').sort((a, z) => a.at - z.at).at(-1)!
+      if (last.words) expect(row.querySelector('q')!.textContent).toBe(last.words); expect(row.querySelector('.ws-wire')!.getAttribute('data-wire')).toBe(wrote[n]!.thread!.wire)
+    }
+    expect(jobs[1]!.querySelector('.ws-wire')).toBeNull()
+  })
 })

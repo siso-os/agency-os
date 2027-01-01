@@ -61,7 +61,7 @@ describe('who a customer is', () => {
   })
   it('writes only what changed, and only for whoever may', () => {
     const box = start(), kay = box.one('row', 'kay')!; expect(changed(kay, { ...kay.values, email: '' })).toEqual([]); expect(changed(kay, { ...kay.values, phone: '2' })).toEqual(['phone'])
-    expect(mayWith(box, PEOPLE)).toEqual({ write: true, sell: true, join: true }); box.patch('person', 'ann', { access: 'guest' }); expect(mayWith(box, PEOPLE)).toEqual({ write: false, sell: false, join: false })
+    expect(mayWith(box, PEOPLE)).toEqual({ write: true, sell: true, take: true, speak: true, join: true }); box.patch('person', 'ann', { access: 'guest' }); expect(mayWith(box, PEOPLE)).toEqual({ write: false, sell: false, take: false, speak: false, join: false })
   })
 })
 describe('what somebody asked for', () => {

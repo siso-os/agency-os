@@ -2,7 +2,7 @@
 import type { Guides } from './guides.ts'
 
 export default {
-  home: ['The card at the top is what needs you most. Press its button to deal with it.', '“Catch up” takes you through what you have not read yet.', 'Press any number to see what it is made of. “Customize” (the pen at the top) changes what stands here.'],
+  home: ['The card at the top is what needs you most. Press its button to deal with it.', '“Catch up” takes you through what you have not read yet.', 'Press any number to see what it is made of. “Customize” (the two sliders at the top) changes what stands here.'],
   day: ['Write what you have to do in “Add a task” and press Enter.', 'Press the circle when it is done. “Another day” moves it.', '“My people” shows what your team has to do.'],
   calendar: ['Press a day at the top to go there. “Today” brings you back.', 'Press a free hour, or “New event” (the + at the top), to put something in.', 'Press anything on the calendar to open it. On a computer, “Find a time” looks for an hour that suits everybody.'],
   flow: ['Each row is one matter going from hand to hand, with who it waits for and by when.', '“Yours” is what waits for you. “Late” is past its time.', 'Open a case to do its next step. “Begin a case” (the + at the top) starts a new one.'],

@@ -3,6 +3,8 @@ import { useMemo } from 'react'
 import { useNow } from '@siso-blocks/bos'
 import { useAll, useBox, type Box } from '../base/box.ts'
 import type { Row, Table } from '../base/model.ts'
+import { mayOrder } from '../order-rules/door.ts'
+import { lotOf } from '../roles/api.ts'
 import { blind, limitsOf } from '../roles/rights.ts'
 import { tableLot } from '../roles/things.ts'
 import { dayKey } from '../fields/values.ts'
@@ -19,14 +21,16 @@ export function useCustomers(): { list: Customer[]; tables: Table[]; today: stri
   const list = useMemo(() => people.list.map((one): Customer => { const at = seen.get(one.id), had = known.get(one.id) ?? NOBODY; return { ...one, known: had, stage: stageOf(had, { told: told.get(one.id), talks: talks.has(one.id) }, now), ...(at ? { seen: at } : {}) } }).sort((a, z) => a.name.localeCompare(z.name)), [people, known, seen, told, talks, now])
   return { list, tables: people.tables, today }
 }
-export interface May { /** Changes who they are, and adds somebody. */ write: boolean; /** Takes money and writes orders. */ sell: boolean; /** Puts two together: only whoever sees everything of both, or some of it would stay behind. */ join: boolean }
+export interface May { /** Changes who they are, and adds somebody. */ write: boolean; /** Makes orders and quotes for them. */ sell: boolean; /** Takes in what they owe. */ take: boolean; /** Writes down what was said, and answers them. */ speak: boolean; /** Puts two together: only whoever sees everything of both, or some of it would stay behind. */ join: boolean }
 export function mayWith(box: Box, table: Table | undefined): May {
   const me = box.one('person', box.me), inside = !!me && me.access !== 'guest'
   const limits = limitsOf(box, me)
   const write = inside && !!table && limits.every(({ roles }) => roles.some(role => tableLot(role, table.id).change))
   const join = write && !!table && !blind(box, limits, table.id)?.size &&
     limits.every(({ roles }) => roles.some(role => role.parts.customers?.change && role.parts.customers.sees !== 'none'))
-  return { write, sell: inside, join }
+  // The server asks the same before it takes money in (`roles/rights.ts`, `takesOwed`). Who makes the orders takes what is paid on them.
+  const sell = mayOrder(box, box.me), take = sell || (inside && limits.every(({ roles }) => roles.some((role) => (['owed', 'bills'] as const).some((part) => { const lot = lotOf(role, part); return lot.sees === 'all' && lot.add }))))
+  return { write, sell, take, speak: inside, join }
 }
 export function useMay(table: Table | undefined): May { const box = useBox(), roles = useAll('role'), people = useAll('person'); return useMemo(() => mayWith(box, table), [box, table, roles, people]) }
 /** What changed between the row and the form, and nothing else. */

@@ -8,9 +8,7 @@ import { Dots, Two } from '../base/list.tsx'
 import { Nothing } from '../base/nothing.tsx'
 import { Records, LookTable, PreviewFields, usePreviewAccess, type LookContent } from '../base/records.tsx'
 import { ContactFace } from '../base/bust.tsx'
-import { usePictures } from '../orders/things.tsx'
 import { ThingPicture } from '../base/thing-picture.tsx'
-import { linesOf } from '../order-rules/sales.ts'
 import { go, to, words } from '../base/words.ts'
 import { parseEnum, readHashQuery, writeHashQuery } from '../base/url-state.ts'
 import { comingOf } from '../debts/owed.ts'
@@ -25,6 +23,7 @@ import { Owes, useSeesOwed } from './owes.tsx'
 import { factsOf, oldWords, owesWords } from '../order-rules/index.ts'
 import { beside, sums } from './parts.tsx'
 import { useT } from './said.ts'
+import { LastThing, shownOf, useBought } from './last-thing.tsx'
 import { keepersOf } from './who.ts'
 import { stageName, STAGES } from './stage.ts'
 import { useAccountWords, useIndex } from './accounts.tsx'
@@ -79,7 +78,7 @@ export function All({ list, sell, today, whose = '' }: { list: Customer[]; sell:
         <button type="button" className="ws-cust-stat" onClick={() => (waitingAsks && !dueCount ? go('customers', 'asks') : document.getElementById('ws-cust-needs')?.scrollIntoView({ behavior: 'smooth' }))}><span className="ws-cust-stat-label">{t.needYou}</span><strong className="ws-cust-stat-value">{numbered(dueCount)}</strong><span className="ws-cust-stat-sub">{waitingAsks ? fill(t.askingN, { n: numbered(waitingAsks) }) : dueCount ? t.cards : t.allClear}</span></button>
       </section>
       <Needs list={list} hidden={finding} />
-      <section aria-labelledby="ws-cust-all">
+      <section aria-labelledby="ws-cust-all" className="ws-cust-everybody">
         <h2 id="ws-cust-all" aria-live="polite">{finding ? <>{t.found}<small>{numbered(rows.length)}</small></> : t.everyone}</h2>
         {plan ? <div className="dk-tools" hidden={finding && !narrowed}>{plan.levels.map(item => <Button size="sm" key={item.id} variant={level === item.id ? undefined : 'outline'} aria-pressed={level === item.id} onClick={() => setLevel(level === item.id ? '' : item.id)}>{item.name} · {list.filter(one => levels.get(one.id) === item.id).length}</Button>)}</div> : null}
         {/* While somebody is looked for these step aside too, unless one of them is on and hides somebody. */}
@@ -102,7 +101,7 @@ const useCardWords = words({ last: 'Last bought', none: 'No purchases yet' }, { 
 const sideOf = (stands: Customer['known']['stands'], side: 'now' | 'ahead') => new Map([...stands].map(([currency, one]) => [currency, side === 'now' ? { ...one, ahead: 0 } : { ...one, now: 0, old: 0, late: 0 }]))
 function Rows({ rows, sell, now, q }: { rows: Customer[]; sell: boolean; now: number; q: string }) {
   const t = useT(), { currency, lang } = useHouse(), [taking, setTaking] = useState<Customer>(), [open, setOpen] = useState(false), none = <span className="ws-cust-soft">–</span>
-  const card = useCardWords(), sees = useSeesOwed(), photos = usePictures(), faces = useFaces()
+  const card = useCardWords(), sees = useSeesOwed(), things = useBought(), faces = useFaces()
   const allowed = usePreviewAccess()
   const look: LookContent<Customer> = {
     allowed: one => allowed(one.row),
@@ -147,18 +146,19 @@ function Rows({ rows, sell, now, q }: { rows: Customer[]; sell: boolean; now: nu
   const title = taking ? fill(t.collectFrom, { name: taking.name }) : ''
   return <>
     <Records rows={rows} label={t.title} look={look} table={<LookTable<Customer> look={look} label={t.title} columns={columns} rows={rows} rowKey={(one) => one.id} columnFilters={false} state="ready" />} content={(one, size) => {
-      const { known, name } = one, recent = known.deals[0], items = recent ? linesOf(recent).map(line => line.words) : []
+      const { known, name } = one, recent = known.deals[0], last = things(one), items = last.map(line => line.name)
       const due = sees && known.due.size > 0, seen = one.seen ? fill(t.ago, { n: since(one.seen, now, lang) }) : ''
-      const purchases = size === 'open' ? known.deals.slice(0, 3).flatMap(linesOf).slice(0, 3) : []
-      const visit = () => go('customers', one.id)
+      const purchases = size === 'open' ? things(one, 3).slice(0, 3) : []
+      const visit = () => go('customers', one.id), bought = shownOf(last)
       return {
-        name, accent: portraitGround(name, faces), picture: <ContactFace name={name} size={size === 'row' ? 40 : size === 'card' ? 100 : 160} />,
-        state: one.stage === 'again' ? null : <span>{stageName(one.stage, lang)}</span>, who: seen ? <span>{seen}</span> : null,
+        name, accent: portraitGround(name, faces), picture: <><ContactFace name={name} size={size === 'row' ? 40 : size === 'card' ? 100 : 160} />{size === 'card' && bought?.src ? <ThingPicture first={false} src={bought.src} name={bought.name} /> : null}</>,
+        // In a row what they bought last stands as it looks; a card says it under the name.
+        state: size === 'row' ? <LastThing thing={bought} none={stageName(one.stage, lang)} under={known.last ? fill(t.ago, { n: since(known.last, now, lang) }) : seen} /> : one.stage === 'again' ? null : <span>{stageName(one.stage, lang)}</span>, who: size !== 'row' && seen ? <span>{seen}</span> : null,
         sum: due ? <Owes stands={sideOf(known.stands, 'now')} at="end" /> : <span className="ws-cust-amount">{sees ? sums(known.spent) || none : none}<small>{t.boughtAll}</small></span>,
         compactLine: [contact && one[contact], due ? dueSays(known.stands) : one.stage === 'again' ? '' : stageName(one.stage, lang), items[0]?.split(',')[0] || (recent ? '' : card.none), seen].filter(Boolean).join(' · '),
-        line: contact && one[contact] ? one[contact] : size === 'open' ? one.phone || one.email : items.length ? card.last + ' · ' + items[0] : recent ? beside(one) : card.none,
+        line: contact && one[contact] ? one[contact] : size === 'open' ? one.phone || one.email : size === 'row' ? [one.kind, beside(one)].filter(Boolean).join(' · ') : items.length ? card.last + ' · ' + items[0] : recent ? beside(one) : card.none,
         facts: <>{purchases.length ? <div className="ws-cust-recent"><b>{card.last}</b>
-          {purchases.map((item, i) => <span key={i}><ThingPicture first={false} src={'stock' in item ? photos(item.stock) : undefined} name={item.words} />{item.words}</span>)}
+          {purchases.map((item, i) => <span key={i}><ThingPicture first={false} src={item.src || undefined} name={item.name} />{item.name}</span>)}
         </div> : null}
         {due ? <span>{t.boughtAll} · {sums(known.spent)}</span> : null}
         <Owes stands={due ? sideOf(known.stands, 'ahead') : known.stands} at="end" quiet /></>,

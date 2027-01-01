@@ -4,11 +4,11 @@ import { act, createElement as h } from 'react'
 import { createRoot } from 'react-dom/client'
 import { describe, expect, it } from 'vitest'
 import { KpiRow, KpiSpark, softPath } from '../src/analytics/index.ts'
-import { Box } from '../workspace/src/base/box.ts'
+import { Box, BoxContext } from '../workspace/src/base/box.ts'
 import { memorySource } from '../workspace/src/base/browser.ts'
 import type { Bill, Held, Order, Role } from '../workspace/src/base/model.ts'
 import { bookOf } from '../workspace/src/cash/book.ts'
-import { glance } from '../workspace/src/home/shop-says.tsx'
+import { glance, saysOf, useShopWords } from '../workspace/src/home/shop-says.tsx'
 import { daysOf, eveningsOf, shopMoneyOf } from '../workspace/src/home/today.ts'
 import { closedTo } from '../workspace/src/roles/sees.ts'
 import { salesOf } from '../workspace/src/today/sales.ts'
@@ -62,6 +62,22 @@ describe('how a figure compares', () => {
   it('never says −100% to a morning on which nothing is sold yet', () => {
     const was = tile(boxOf({ order: [order(1_000, on(10, 9)), ...[9, 10, 11].map((hour) => order(1_000, on(7, hour)))] }), 'today').was!
     expect(was.cents).toBe(3_000); expect(was.percent).toBeUndefined()
+  })
+  it('says what yesterday brought while nothing is sold yet, and nothing of it once something is', () => {
+    const before = [order(1_000, on(10, 9)), order(4_000, on(1, 15))]
+    expect(tile(boxOf({ order: before }), 'today')).toMatchObject({ cents: 0, eve: { cents: 4_000, at: on(1, 12), ago: 1 } })
+    expect(tile(boxOf({ order: [...before, order(500, on(0, 9))] }), 'today').eve).toBeUndefined()
+    // Last week had sold by this hour: then that is the measure.
+    expect(tile(boxOf({ order: [...before, order(500, on(7, 9))] }), 'today')).toMatchObject({ was: { cents: 500 } }); expect(tile(boxOf({ order: [...before, order(500, on(7, 9))] }), 'today').eve).toBeUndefined()
+    // Closed yesterday: the last day that sold, by its name.
+    const shut = tile(boxOf({ order: [order(1_000, on(10, 9)), order(4_000, on(3, 15))] }), 'today')
+    expect(shut.eve).toMatchObject({ at: on(3, 12), ago: 3 })
+    const said = (one: typeof shut) => {
+      const at = document.createElement('div'), root = createRoot(at), Says = () => h('p', null, saysOf(one, useShopWords(), 'VND').secondary as string)
+      act(() => root.render(h(BoxContext, { value: boxOf({}) }, h(Says)))); const words = at.textContent!; act(() => root.unmount()); return words
+    }
+    expect(said(tile(boxOf({ order: before }), 'today'))).toMatch(/Yesterday: |Hôm qua: /); expect(said(shut)).not.toMatch(/Yesterday|Hôm qua/)
+    expect(tile(boxOf({ order: [] }), 'today').eve).toBeUndefined()
   })
   it('measures no month against one they were open for only a part of', () => {
     const some = (from: number) => Array.from({ length: from }, (_, d) => order(1_000, on(d, 9)))

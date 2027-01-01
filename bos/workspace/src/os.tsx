@@ -39,7 +39,7 @@ import { useShown } from './ways/pointed.ts'
 import { isOwner } from './base/line.ts'
 import { useRound } from './every-page/ask.ts'
 import { useHow } from './every-page/how.ts'
-import { LearnDrawer, LearnHostContext, openLearn, recordLearnAct, recordLearnVisit, trainingFolded, useLearnNotesHost, useTrainingRedirect } from './learn/door.tsx'
+import { HowTo, LearnDrawer, LearnHostContext, openLearn, recordLearnAct, recordLearnVisit, trainingFolded, useLearnNotesHost, useTrainingRedirect } from './learn/door.tsx'
 import type { Asks } from './proof/again.tsx'
 import type { Waits } from './sync/kept.ts'
 import { tellOf, useFaults } from './snags/use-faults.ts'
@@ -261,14 +261,15 @@ function Shell({ pressed, stands: standsAt, outlined, modules, ownIds = OWN, as,
   // Whose eyes it is seen through, or that only a few see it yet, stands over all of it.
   const few = !as && here && house.trial?.[here.id] && me.access === 'owner' ? here : undefined, over = (frame: ReactNode) => <div className="ws-over ws-skied" data-horizon={horizon ? at : undefined} data-open-at={alone ? undefined : at}><span role="status" className="sr-only">{reply ? t.answered : null}</span>{horizon ? <Suspense fallback={null}><Sky place={at} /></Suspense> : null}{as || few ? <Suspense fallback={null}><AsBar as={as} page={few} /></Suspense> : null}{frame}{round ? <Suspense fallback={null}><RoundBar at={at} round={round} /></Suspense> : null}</div>
   if (held) return over(<HeldFrame back={back} end={waiting}>{inside}</HeldFrame>)
-  if (house.frame === 'side') return over(<LearnHostContext value={true}><Suspense fallback={null}><SideFrame {...said} deep={house.side === 'deep'} daily={menu.daily} alone={alone} account={account} onFind={() => setFinding(true)} onWrong={() => askWhat(true)} ask={{ reply, open: beside === 'helper', onToggle: turnAsk }} end={<div className="ws-end">{now}<News needs={waits.needs} /></div>}>{inside}</SideFrame></Suspense></LearnHostContext>)
+  if (house.frame === 'side') return over(<LearnHostContext value={true}><Suspense fallback={null}><SideFrame {...said} deep={house.side === 'deep'} daily={menu.daily} alone={alone} account={account} onFind={() => setFinding(true)} onWrong={() => askWhat(true)} ask={{ reply, open: beside === 'helper', onToggle: turnAsk }} end={<div className="ws-end">{now}<HowTo /><News needs={waits.needs} /></div>}>{inside}</SideFrame></Suspense></LearnHostContext>)
   return over(
     <NotchFrame className={alone ? 'ws ws-alone' : 'ws'} page={block?.alone ? 'div' : 'main'} bleed frame={house.frame} {...said} onFit={setFit}
-      phone={{ ...said.phone, drawn: horizon, heading, head: low ? <div className="ws-horizon-tools">{said.phone.head}<button type="button" className="ws-horizon-help" aria-label={t.howTo} title={t.howTo} onClick={() => openLearn('page')}><CircleHelp aria-hidden="true" /></button><a href={to('settings')}><Settings />{t.settings}</a></div> : said.phone.head }}
+      phone={{ ...said.phone, drawn: horizon, heading, head: low ? <div className="ws-horizon-tools">{said.phone.head}<HowTo className="ws-horizon-help" /><a href={to('settings')}><Settings />{t.settings}</a></div> : said.phone.head }}
       panels={phone ? [{ id: 'helper', label: t.helper, icon: <AskSign reply={reply} />, open: beside === 'helper', onToggle: turnAsk }] : undefined}
       end={<div className="ws-end">{now}
         {phone ? null : <button ref={askAt} type="button" className="ws-ask" aria-expanded={beside === 'helper'} aria-keyshortcuts="Meta+J Control+J" title={`${t.helper} (${keyed('J')})`} onClick={turnAsk}><AskSign full reply={reply} />{t.helper}</button>}
         <button type="button" className="ws-bell" aria-label={t.search} aria-keyshortcuts="Meta+K Control+K" title={`${t.search} (${keyed('K')})`} onClick={() => setFinding(true)}><Search aria-hidden="true" /></button>
+        {phone ? null : <HowTo />}
         <News needs={waits.needs} />
         <Suspense fallback={<button type="button" className="bos bos-me-open" data-person="" aria-busy="true" aria-label={me.name}><span className="bos-me-face"><Face name={me.name} src={me.photo} size={36} /></span></button>}><Me {...account} /></Suspense>
       </div>}><BarContext value={low ? bar : null}><PageBarProvider value={low ? desk : null}>{inside}</PageBarProvider></BarContext></NotchFrame>
@@ -280,6 +281,8 @@ function Stop({ scene, title, line, children }: { scene?: SceneryName; title: st
   return <NotHere scene={scene ?? 'page-not-found'} why={scene === 'locked' ? 'locked' : 'moved'} title={title} line={line}>{children}</NotHere>
 }
 /** Fetches the drawn pictures of the places the search opens on. */
+/** The help of the page that is open, one press away: whoever is new looks for a question mark before they look in a menu. */
+
 function Ahead() { useFamily('ceramic'); return null }
 /** The search. Its code comes quietly once the page stands, and at the latest while ⌘ is on its way to K. Should it still not be here, the field already is, and
  *  what is typed in it is not lost. Should it break, it says so in its own place, and the page behind it goes on. */

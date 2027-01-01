@@ -2,7 +2,7 @@
 // Videos stay outside the platform repo and are served from `/help-video` on the client host.
 
 export interface HelpFilm {
-  id: 'dang-nhap' | 'ton-kho' | 'ban-hang' | 'duyet' | 'doanh-thu-cong-no'
+  id: string
   titleVi: string
   titleEn: string
   durationSec: number
@@ -10,7 +10,12 @@ export interface HelpFilm {
   poster: string
   vtt: string
   pages: readonly string[]
+  /** Said by a film a demo was given; those of a client's own host are Vietnamese. */
+  lang?: 'en' | 'vi'
 }
+
+/** A demo has no films of a client's host. Whoever opens one puts the films here that are made of that very company; a demo without any shows none. */
+const shownFilms = (): readonly HelpFilm[] => { const all = (globalThis as { __HELP_FILMS__?: unknown }).__HELP_FILMS__; return Array.isArray(all) ? all as HelpFilm[] : [] }
 
 const DEFAULT_BASE = '/help-video'
 
@@ -73,8 +78,10 @@ export function allFilms(base = filmBase()): HelpFilm[] {
   }))
 }
 
-export function filmForPage(pageId: string, base = filmBase()): HelpFilm | undefined {
+/** `base` is null in a demo: `shownFilms`, and only one in the language the page is read in. */
+export function filmForPage(pageId: string, base: string | null = filmBase(), lang: 'en' | 'vi' = 'vi'): HelpFilm | undefined {
   const key = pageId.trim().toLowerCase()
+  if (base === null) return shownFilms().find((film) => film.lang === lang && film.pages.includes(key))
   const found = RAW_FILMS.find((film) => film.pages.includes(key))
   if (!found) return undefined
   return {

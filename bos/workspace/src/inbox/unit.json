@@ -2,8 +2,8 @@
   "id": "inbox",
   "name": "Inbox",
   "what": "Every customer who writes, by whichever way, in one place, with who they are beside the talk.",
-  "door": ["brief.ts", "door.ts", "draft-reply.ts", "inbox.css", "mail.ts", "night.tsx", "opening.ts", "owe.ts", "post.ts", "privacy.ts", "there-says.ts", "there.ts", "threads.ts", "turns.tsx", "use-frame-height.ts", "use-wires.ts", "voice-note.mp3", "who.tsx"],
-  "needs": ["agents", "base", "calendar", "calls", "came", "care", "chat", "chatorder", "cover", "customers", "docs", "doors", "evening", "fields", "files", "flow", "goods", "hands", "help", "home", "money", "order-rules", "outside", "own", "parts/forms", "parts/frame", "parts/hooks", "parts/loved", "parts/parts", "parts/ui", "people", "profit", "reach", "server", "tables", "talk", "till", "ui/format", "ui/i18n", "ways", "wires"],
+  "door": ["api.ts", "brief.ts", "door.ts", "draft-reply.ts", "inbox.css", "mail.ts", "night.tsx", "opening.ts", "owe.ts", "post.ts", "privacy.ts", "there-says.ts", "there.ts", "threads.ts", "turns.tsx", "use-frame-height.ts", "use-wires.ts", "voice-note.mp3", "who.tsx"],
+  "needs": ["agents", "base", "calendar", "calls", "came", "care", "chat", "chatorder", "cover", "customers", "docs", "doors", "evening", "fields", "files", "flow", "goods", "hands", "help", "home", "money", "order-rules", "orders", "outside", "own", "parts/forms", "parts/frame", "parts/hooks", "parts/loved", "parts/parts", "parts/ui", "people", "profit", "reach", "server", "tables", "talk", "till", "ui/format", "ui/i18n", "ways", "wires"],
   "versions": [
     {"n":1,"on":"2026-12-23","what":"All customer messages in one list, with the customer beside them","why":"So nobody has to look into five apps","at":"955cb42c338","seal":"1636404f4b7422c6"},
     {"n":2,"on":"2026-12-24","what":"Nothing is answered twice, and a stranger never reads what others said","why":"What goes to customers has to be right","at":"311ad885b35","seal":"af7aecc57ba67b50","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},

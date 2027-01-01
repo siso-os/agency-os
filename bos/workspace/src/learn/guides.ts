@@ -75,12 +75,12 @@ function fallbackLines(lang: Lang): string[] {
       ]
 }
 
-export function guideForPage(pageId: string, lang: Lang = 'vi', base = filmBase()): PageHelp {
+export function guideForPage(pageId: string, lang: Lang = 'vi', base: string | null = filmBase()): PageHelp {
   const key = (pageId || 'home').trim().toLowerCase()
   const extra = lang === 'vi' ? EXTRA_VI : EXTRA_EN
   const table: Record<string, readonly string[]> = lang === 'vi' ? guideVi : guideEn
   const raw = extra[key] ?? table[key] ?? fallbackLines(lang)
   const lines = raw.map((line) => line.trim()).filter(Boolean).slice(0, MAX_GUIDE_LINES)
-  const film = filmForPage(key, base)
+  const film = filmForPage(key, base, lang)
   return { pageId: key, lines, ...(film ? { film } : {}) }
 }

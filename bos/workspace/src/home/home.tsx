@@ -47,7 +47,7 @@ import { sellsHere, useToday } from '../today/is.ts'
 import { timesIn } from '../calendar/times.ts'
 import { daysOn } from '../time/hours.ts'
 import { DocCard } from '../docs/card.tsx'
-import { FirstWeek } from '../learn/door.tsx'
+import { FirstWeek, HowTo } from '../learn/door.tsx'
 import { live, makeDoc } from '../docs/pages.ts'
 import { YourPeople } from '../people/mine.tsx'
 import { ShopBest, ShopMoney } from './shop.tsx'
@@ -92,7 +92,7 @@ function Mine() {
   useTabOn(hero, !plain && /^(ground|drawn|clay|master):/.test(house.ground) ? side : undefined)
   const today = timesIn(box, dayStart(now), daysOn(dayStart(now), 1)).filter((one) => one.people.includes(me.id) && one.says?.[me.id] !== 'no'), booked = useMemo(() => bookedToday(tables, rows, now), [tables, rows, now]), mine = notices.filter((one) => one.to === me.id && noticeUnread(one, now)).sort(newsFirst).slice(0, 5)
   const moves = tables.flatMap((table) => { const percent = table.fields.find((one) => one.type === 'percent'), state = table.fields.find((one) => one.type === 'choice'), who = table.fields.find((one) => one.type === 'person'), date = table.fields.filter((one) => one.type === 'date').at(-1); return percent ? rows.filter((row) => row.table === table.id && !row.bin && !isDone(table, row) && num(row.values[percent.id]) > 0).map((row) => ({ table, row, part: num(row.values[percent.id]), state: optionOf(state, state && row.values[state.id]), who: who ? list(row.values[who.id]) : [], due: date ? row.values[date.id] : undefined })) : [] }).sort((a, z) => z.part - a.part).slice(0, 5)
-  const horizon = usePhone() && isBase(house)
+  const phone = usePhone(), horizon = phone && isBase(house)
   const scope = useMemo(() => ({ businessId: house.name || house.id, userId: me.id }), [house.name, house.id, me.id])
   const boardContext: HomeBoardContext = useMemo(() => ({ isShop: sells, hasCapability: has }), [sells, has])
   const { layout } = useHomeBoard(scope, boardContext, horizon)
@@ -158,6 +158,7 @@ function Mine() {
   const headTools = (control: ReactNode) => (
     <span className="ws-hb-head-actions">
       {safe || failed.length ? control : room ? createPortal(control, room) : null}
+      {phone ? <HowTo className="ws-hb-toggle" /> : null}
       <HomeBoardToggle open={open} onToggle={turnDress} />
     </span>
   )

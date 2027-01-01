@@ -22,6 +22,7 @@ import { Tag } from '../base/parts.tsx'
 import { EraseDialog, useEraseWords, useMayErase } from '../people/erase.tsx'
 import { contactIndex } from '../customers/who.ts'
 import { shown } from '../base/phones.ts'
+import { Bought } from './bought.tsx'
 import { linked } from './threads.ts'
 import { letBack } from './unwanted.ts'
 import { WireMark } from './turns.tsx'
@@ -45,6 +46,7 @@ export function WhoPane({ thread }: { thread: Thread }) {
       <a data-up="" className="ws-inbox-back" href={to('inbox', thread.id)}><ArrowLeft aria-hidden="true" />{t.back}</a>
       <header><span className="ws-on-wire"><ContactFace name={thread.who.name} src={thread.who.photo} size={52} /><WireMark wire={thread.wire} /></span><h2><Named thread={thread} /></h2>
         <Reach thread={thread} /></header>
+      <Bought thread={thread} />
       <WhoRest thread={thread} />
     </aside>
   )

@@ -147,7 +147,7 @@ describe('the top of Orders', () => {
     const due = new Set(owedOf(box, 'USD', TODAY, { till }).pieces.flatMap((one) => (one.pot.order ? [one.pot.order.id] : [])))
     const orderOf = (one: { order?: string; bill?: string }) => one.order ?? (one.bill ? box.one('bill', one.bill)?.order : undefined)
     const coming = onTheWay(box, TODAY, till).filter((one) => due.has(orderOf(one.transit) ?? '')).reduce((n, one) => n + one.left, 0)
-    expect({ owed, coming, whole }).toEqual({ owed: 39_906_855, coming: 14_748_310, whole: 54_655_165 })
+    expect({ owed, coming, whole }).toEqual({ owed: 15_350_905, coming: 3_021_035, whole: 18_371_940 })
     expect(owed + coming).toBe(whole)
   })
   it.each(['en', 'vi'] as const)('says what is owed now and what is ordered and not paid, each under its own words (%s)', async (lang) => {

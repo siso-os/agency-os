@@ -5,6 +5,7 @@ import { calendarOf, dayOf, midnight } from './availability.ts'
 import { coins, even, itemsOf, taxOf, type Family, type Item } from './goods.ts'
 import { MAKERS, buyers, makerOf, type Buyer, type Maker } from './people.ts'
 import type { Carry, Counting, Purchase } from './shapes.ts'
+import { STEADY, dailyOf } from './steady.ts'
 import { STORES, say, type Store } from './words.ts'
 
 export interface Asked { now: number; seed?: number; /** How many orders in the year. */ orders?: number; currency: string; lang: Lang; goods: Family[] }
@@ -26,10 +27,13 @@ interface Part { batch: string; n: number }
 const SHELF = [14, 8, 4, 2] as const, OLD = .3
 /** How many of one thing a hotel or somebody who fits out homes has made at once: enough of them for a job of this size. */
 const LOTS = [24, 36, 48, 72, 96, 144, 192, 240] as const, JOB = 20_000
+/** What the trade takes from what lies here stays below the first. Whoever takes more than the second pays on the day: only the small ones are ever late. */
+const SMALL = 900, LARGE = 1500
 export function yearOf({ now, seed = 7, orders = 900, currency, lang, goods }: Asked): Year {
   let roll = dice(seed); const random = () => roll(), one = <T,>(list: readonly T[]): T => list[Math.floor(random() * list.length)]!, whole = (from: number, to: number) => from + Math.floor(random() * (to - from + 1)), start = midnight(now, -DAYS), noon = midnight(now) + 12 * HOUR, crew = calendarOf(now), tax = taxOf(currency), name = (place: Store) => say(lang, STORES[place]), t = (en: string, vi: string) => say(lang, [en, vi])
-  const items = itemsOf(goods, { currency, lang, random }), people = buyers(random), trade = people.filter((each) => each.trade), home = people.filter((each) => !each.trade), dollars = (item: Item) => item.family.price
+  const items = itemsOf(goods, { currency, lang, random }), people = buyers(random), trade = people.filter((each) => each.trade), home = people.filter((each) => !each.trade), dollars = (item: Item) => item.own?.price ?? item.family.price
   for (const item of items) item.from = makerOf(item.family.group, item.family.line).id
+  const madeBy = (item: Item): Maker => MAKERS.find((each) => each.id === item.from)!
   const batch: Batch[] = [], trip: Trip[] = [], order: Order[] = [], payment: Payment[] = [], drawer: Drawer[] = [], bill: Bill[] = [], purchases: Purchase[] = [], carries: Carry[] = [], counts: Counting[] = [], ways = new Map<string, Way>()
   const cells = new Map<string, Cell[]>(items.map((item) => [item.id, []])), levels = new Map<string, number>(), due = new Map<string, number>(), later: { at: number; row: string; batch: string; place: Store; n: number }[] = []
   const taste = new Map(items.map((item) => [item.id, (.3 + random() ** 3 * 4) * (dollars(item) < 30 ? 3 : dollars(item) < 100 ? 2 : dollars(item) < 300 ? 1.1 : dollars(item) < 700 ? .6 : .35)]))
@@ -47,8 +51,9 @@ export function yearOf({ now, seed = 7, orders = 900, currency, lang, goods }: A
 
   // Which day and way each order comes in. Every one of them is drawn whatever the hour, so what lies behind today is the same all day; of today only the
   // hours that have passed are there to sell in, and before the doors open it goes to the last day they were.
-  interface Slot { at: number; way: Way; shop?: 0 | 1 }
-  const slots: Slot[] = [], tillOn = (at: number, shop: 0 | 1) => crew.tills(at)[shop ? 'quay' : 'mill'], trades = Math.round(orders * .11), markets = Math.round(orders * .15), tills = Math.round(orders * .4)
+  interface Slot { at: number; way: Way; shop?: 0 | 1; /** One of the steady orders of the trade: what goes out, and when. */ goes?: Goes }
+  interface Goes { item: Item; buyer: Buyer; count: number; over: number }
+  const slots: Slot[] = [], tillOn = (at: number, shop: 0 | 1) => crew.tills(at)[shop ? 'quay' : 'mill'], trades = Math.round(orders * .19), few = Math.round(trades * .14), recent = midnight(now, -STEADY - 40), markets = Math.round(orders * .13), tills = Math.round(orders * .4)
   const year = Array.from({ length: DAYS }, (_, n) => { const on = new Date(midnight(now, n - DAYS + 1)); return SEASON[on.getMonth()]! * [1.25, 1.05, .95, .9, .95, 1, 1.2][on.getDay()]! * (.75 + (n / DAYS) * .5) }), total = year.reduce((n, each) => n + each, 0)
   const drawn = (count: number, way: Way, from: number, until: number, open: (at: number, shop: 0 | 1) => boolean) => {
     for (let made = 0; made < count;) {
@@ -59,37 +64,49 @@ export function yearOf({ now, seed = 7, orders = 900, currency, lang, goods }: A
     }
   }
   drawn(orders - tills - trades - markets, 'web', 8 * 60 + 5, 22 * 60, () => true); drawn(markets, 'market', 8 * 60 + 5, 22 * 60, () => true)
-  drawn(trades, 'trade', 9 * 60, 16 * 60, (at) => !!(new Date(at).getDay() % 6)); drawn(tills, 'shop', 9 * 60 + 20, 17 * 60 + 40, (at, shop) => !!tillOn(at, shop))
+  // The steady ones are bought in time for the day they go out, so each was ordered as long before as its maker needs.
+  const among = (lead: number, least: number, most: number) => { const all = items.filter((item) => madeBy(item).lead <= lead && dollars(item) <= most), some = all.filter((item) => dollars(item) >= least); return some.length ? some : all.length ? all : items }
+  const quick = among(20, 40, 600), heavy = among(28, 90, 700), minutes = Math.floor((now - midnight(now)) / MINUTE) - 3
+  const steady = dailyOf(now, random).flatMap(({ over, dollars: worth }): Slot[] => {
+    const item = one(quick), buyer = one(trade), day = midnight(over, -madeBy(item).lead - whole(3, 4)), part = random(), until = day < midnight(now) || minutes < 9 * 60 + 15 ? 16 * 60 : Math.min(16 * 60, minutes)
+    // What is ordered today came in the hours that have passed, and before nine it was the day before: what lies behind today is the same all day.
+    return day > now ? [] : [{ at: midnight(day, day === midnight(now) && minutes < 9 * 60 + 15 ? -1 : 0) + Math.floor(9 * 60 + part * (until - 9 * 60 + 1)) * MINUTE, way: 'trade', goes: { item, buyer, over, count: Math.max(1, Math.round(worth / dollars(item) / (1 - buyer.off / 100))) } }]
+  }).slice(0, Math.round(trades * .65))
+  const weekday = (at: number) => !!(new Date(at).getDay() % 6); slots.push(...steady)
+  drawn(few, 'trade', 9 * 60, 16 * 60, (at) => weekday(at) && at >= recent); drawn(trades - few - steady.length, 'trade', 9 * 60, 16 * 60, (at) => weekday(at) && at < recent); drawn(tills, 'shop', 9 * 60 + 20, 17 * 60 + 40, (at, shop) => !!tillOn(at, shop))
   slots.sort((a, z) => a.at - z.at || (a.way < z.way ? -1 : 1))
 
   const wish = (way: Way, place: Store, month: number, had: Set<string>): Item | undefined => {
     const all = items.map((item) => (had.has(item.family.id) || !free(item.id, place) || (way === 'shop' && dollars(item) > 700) || (way === 'market' && dollars(item) > 400) ? 0 : taste.get(item.id)! * (WANTED[item.family.group]?.[month] ?? 1) * (way === 'trade' && ['light', 'dining', 'bedroom', 'table'].includes(item.family.group) ? 3 : 1))), sum = all.reduce((n, each) => n + each, 0)
     let left = random() * sum; return sum ? items.find((_, n) => (left -= all[n]!) < 0) : undefined
   }
-  let sale = 0, paper = 1000, jobs = 0
+  let sale = 0, paper = 1000, jobs = 0, brought = 0, shelved = 0
+  const goesOn = new Map<string, number>()
   const pay = (part: Omit<Payment, 'id' | 'currency'>) => { payment.push({ id: `p${payment.length + 1}`, currency, ...part }) }
   /** A trade customer wants more than lies here, so it is bought for them, and their order waits for it. */
-  function forOrder(at: number): void {
-    const could = items.filter((item) => { const maker = MAKERS.find((each) => each.id === item.from)!; return maker.lead <= 28 && dollars(item) >= 90 && dollars(item) <= 700 }), item = one(could), maker = MAKERS.find((each) => each.id === item.from)!, buyer = one(trade), count = LOTS.find((n) => n * dollars(item) >= JOB) ?? LOTS.at(-1)!, by = crew.sells(at), id = `o${order.length + 1}`, made = Math.min(now, at + 2 * HOUR)
-    order.push({ id, number: `T${++paper}`, who: buyer.name, row: buyer.id, lines: [{ id: 'l1', words: item.name, count, price: item.price, tax, stock: item.id }], ...(buyer.off ? { off: { percent: String(buyer.off) } } : {}), taxIn: true, currency, state: 'confirmed', steps: [{ id: `${id}-0`, to: 'confirmed', by, at }], day: dayOf(crew.workday(midnight(at, maker.lead + 5))), by, at }); ways.set(id, 'trade')
+  function forOrder(at: number, goes?: Goes): void {
+    const job = (item: Item): Goes => ({ item, buyer: one(trade), count: LOTS.find((n) => n * dollars(item) >= JOB) ?? LOTS.at(-1)!, over: 0 })
+    // At the weekend nobody is there who sells to them: they order by themselves, on the web.
+    const { item, buyer, count, over } = goes ?? job(one(heavy)), maker = madeBy(item), by = new Date(at).getDay() % 6 ? crew.sells(at) : 'pip', id = `o${order.length + 1}`, made = Math.min(now, at + 2 * HOUR)
+    order.push({ id, number: `T${++paper}`, who: buyer.name, row: buyer.id, lines: [{ id: 'l1', words: item.name, count, price: item.price, tax, stock: item.id }], ...(buyer.off ? { off: { percent: String(buyer.off) } } : {}), taxIn: true, currency, state: 'confirmed', steps: [{ id: `${id}-0`, to: 'confirmed', by, at }], day: dayOf(over || crew.workday(midnight(at, maker.lead + 5))), by, at }); ways.set(id, 'trade'); if (over) goesOn.set(id, over)
     buy(maker, made, [{ item, count }], id)
   }
   /** The goods for it came: they go out again the day after. */
   function handOn(what: Purchase, batchId: string, at: number): void {
-    const mine = order.find((each) => each.id === what.order)!, line = mine.lines[0]!, buyer = people.find((each) => each.id === mine.row)!, ready = at + 5 * HOUR, over = crew.workday(midnight(at, 1)) + 15 * HOUR, packer = crew.packs(ready)[0]!, driver = crew.van(over), cell = cells.get(line.stock!)!.find((each) => each.batch === batchId)!, more = { place: name('back'), order: mine.id, who: mine.who }
+    const mine = order.find((each) => each.id === what.order)!, line = mine.lines[0]!, buyer = people.find((each) => each.id === mine.row)!, ready = at + 5 * HOUR, over = goesOn.get(mine.id) ?? crew.workday(midnight(at, 1)) + 15 * HOUR, packer = crew.packs(ready)[0]!, driver = !goesOn.has(mine.id) ? crew.van(over) : new Date(over).getDay() % 6 ? crew.gets(over) : crew.tills(over).mill ?? 'nora', cell = cells.get(line.stock!)!.find((each) => each.batch === batchId)!, more = { place: name('back'), order: mine.id, who: mine.who }
     cell.left -= line.count
     for (const [to, by, when] of [['ready', packer, ready], ['over', driver, over]] as const) if (when <= now) { mine.steps.push({ id: `${mine.id}-${mine.steps.length}`, to, by, at: when }); mine.state = to }
     if (mine.state !== 'over') { went(line.stock!, batchId, 'keep', line.count, at, crew.gets(at), more); return }
     went(line.stock!, batchId, 'out', line.count, over, driver, more); invoice(mine, buyer, sumLines(mine.lines, buyer.off), over)
   }
-  function sell({ at, way, shop = 0 }: { at: number; way: Way; shop?: 0 | 1 }): void {
-    if (way === 'trade' && at > start + 7 * DAY && jobs++ % 5 < 4) { forOrder(at); return }
+  function sell({ at, way, shop = 0, goes }: Slot): void {
+    if (goes || (way === 'trade' && at > start + 7 * DAY && at < recent && jobs++ % 5 < 4)) { forOrder(at, goes); return }
     const place: Store = way === 'shop' ? (shop ? 'second' : 'shop') : 'back', month = new Date(at).getMonth(), had = new Set<string>(), lines: { line: OrderLine; parts: Part[] }[] = [], many = way === 'trade' ? whole(2, 5) : one([1, 1, 1, 2, 2, 3])
     const dropped = way === 'web' && random() < .03 && at < midnight(now, -1)
     while (lines.length < many) {
       const item = wish(way, place, month, had); if (!item) break
       had.add(item.family.id)
-      const want = way === 'trade' ? whole(2, dollars(item) < 100 ? 12 : 4) : dollars(item) < 30 ? one([1, 1, 2, 2, 4]) : dollars(item) < 100 ? one([1, 1, 1, 2]) : 1, n = Math.min(want, free(item.id, place))
+      const want = way === 'trade' ? Math.max(1, Math.min(whole(2, dollars(item) < 100 ? 12 : 4), Math.floor(SMALL / many / dollars(item)))) : dollars(item) < 30 ? one([1, 1, 2, 2, 4]) : dollars(item) < 100 ? one([1, 1, 1, 2]) : 1, n = Math.min(want, free(item.id, place))
       lines.push({ line: { id: `l${lines.length + 1}`, words: item.name, count: n, price: way === 'market' ? item.market : item.price, tax, stock: item.id }, parts: dropped ? [] : take(item.id, place, n) })
     }
     if (!lines.length) return
@@ -107,17 +124,18 @@ export function yearOf({ now, seed = 7, orders = 900, currency, lang, goods }: A
       pay({ order: id, dir: 'in', way: cash ? 'cash' : way === 'market' ? 'other' : 'card', for: 'rest', amount: all, by, at, ...(way === 'shop' ? { drawer: made.drawer! } : {}), ...(cash ? { given: Math.ceil(all / step) * step } : {}) })
       if (dropped) pay({ order: id, dir: 'back', way: 'card', for: 'rest', amount: all, by: sorry, at: at + 5 * HOUR + MINUTE })
     }
-    // Some of it comes back.
-    if (state !== 'over' || percent || way === 'trade' || random() > (way === 'shop' ? .03 : .07)) return
+    // Some of it comes back, and two things at least in the last days: whoever looks at their day sees how that stands there.
+    const lately = brought < 2 && way === 'shop' && at >= midnight(now, -6) && at < midnight(now, -1); if (state !== 'over' || percent || way === 'trade' || (random() > (way === 'shop' ? .03 : .07) && !lately)) return
     const line = lines.find((each) => each.parts.length === 1), when = way === 'shop' ? Math.min(at + whole(15, 90) * MINUTE, midnight(at) + 17.9 * HOUR) : crew.workday(midnight(over, whole(3, 12))) + whole(10 * 60, 15 * 60 + 45) * MINUTE
     if (!line || when > now || when <= at) return
     const why = one([t('Too big for the room', 'To quá so với phòng'), t('The colour is not what I thought', 'Màu không như mong đợi'), t('It came with a scratch', 'Hàng bị trầy'), t('I ordered two by mistake', 'Đặt nhầm hai cái')]), whom = way === 'shop' ? by : one(crew.packs(when))
     made.back = [{ id: `${id}-back`, by: whom, at: when, why, lines: [{ line: line.line.id, count: line.line.count }] }]
     went(line.line.stock!, line.parts[0]!.batch, 'in', line.line.count, when, whom, { place: name(place), order: id, undoes: out.get(line.line.id)![0]!, why }); later.push({ at: when, row: line.line.stock!, batch: line.parts[0]!.batch, place, n: line.line.count })
+    if (lately) brought += 1
     const first = payment.at(-1)!; pay({ order: id, dir: 'back', way: first.way, for: 'part', amount: line.line.price * line.line.count, by: whom, at: when + MINUTE, ...(made.drawer ? { drawer: made.drawer } : {}) })
   }
   function invoice(from: Order, buyer: Buyer, all: number, sent: number): void {
-    const last = midnight(sent, buyer.days), chance = random() * (noon - last > 75 * DAY ? .76 : 1), paid = chance < .76 ? midnight(sent, Math.max(2, buyer.days + whole(-4, 12))) + 11 * HOUR : Infinity, part = chance > .95, some = part ? Math.round(all * .4) : all, id = `i${from.number}`
+    const last = midnight(sent, buyer.days), large = all >= coins(LARGE, currency), chance = random() * (large || noon - last > 75 * DAY ? .6 : 1), paid = chance < .6 ? midnight(sent, Math.max(2, buyer.days + whole(-4, large ? 0 : 12))) + 11 * HOUR : Infinity, part = chance > .95, some = part ? Math.round(all * .4) : all, id = `i${from.number}`
     bill.push({ id, way: 'in', number: `INV-${from.number.slice(1)}`, who: buyer.name, row: buyer.id, email: `${buyer.name.toLowerCase().replace(/[^a-z]+/g, '.')}@post.example`, lines: from.lines.map(({ id: line, words, count, price }) => ({ id: line, words, count, price })), tax, taxIn: true, ...(from.off ? { off: from.off } : {}), order: from.id, currency, sent: dayOf(sent), due: dayOf(last), state: paid <= now ? 'paid' : 'sent', ...(paid <= now ? { paid: dayOf(paid) } : {}), by: 'owen', at: sent + HOUR > now ? sent : sent + HOUR })
     const when = part ? midnight(last, -3) + 10 * HOUR : paid; if (when <= now) pay({ order: from.id, bill: id, dir: 'in', way: 'transfer', for: part ? 'part' : 'rest', amount: some, by: 'owen', at: when })
   }
@@ -135,10 +153,10 @@ export function yearOf({ now, seed = 7, orders = 900, currency, lang, goods }: A
   function buy(maker: Maker, at: number, wants: { item: Item; count: number }[], order?: string): Purchase {
     const dear = 1 + (random() - .35) * .08, what: Purchase = { id: `buy-${purchases.length + 1}`, number: `P${String(purchases.length + 1).padStart(6, '0')}`, supplier: maker.id, by: 'petra', made: at, due: dayOf(crew.workday(midnight(at, maker.lead))), state: 'open', ...(order ? { order } : {}), lines: wants.map(({ item, count }) => ({ product: item.id, code: codeOf(maker.mark, items.indexOf(item)), count, cents: even(item.cost * dear, currency) })) }
     purchases.push(what)
-    // Now and then it never comes.
-    if (!order && noon - at > 45 * DAY && purchases.length % 24 === 17) { what.state = 'off'; what.landed = midnight(at, 3) + 11 * HOUR; return what }
+    // Now and then what was bought for the shelves never comes.
+    if (!order && noon - at > 45 * DAY && ++shelved % 20 === 7) { what.state = 'off'; what.landed = midnight(at, 3) + 11 * HOUR; return what }
     for (const line of what.lines) due.set(line.product, (due.get(line.product) ?? 0) + line.count)
-    arriving.push({ what, at: crew.workday(midnight(at, maker.lead + (random() < .3 ? whole(0, maker.slip) : 0))) + 7 * HOUR }); return what
+    arriving.push({ what, at: crew.workday(midnight(at, maker.lead + (random() < .3 && !goesOn.has(order ?? '') ? whole(0, maker.slip) : 0))) + 7 * HOUR }); return what
   }
   function restock(at: number, fortnight: number): void {
     MAKERS.forEach((maker, n) => {

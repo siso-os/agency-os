@@ -54,7 +54,7 @@ export const owes: Answers = {
       return { is: 'figure', label: w('Owed to you', 'Khách đang nợ bạn'), value: sum(when.late + when.week + when.later + when.undated, currency), split, href: to('debts') }
     })
     const lines = currencies.map((currency) => {
-      const mine = all.filter((one) => one.currency === currency), whole = mine.reduce((n, one) => n + one.owes, 0), over = mine.reduce((n, one) => n + one.over, 0), worst = mine.filter((one) => one.late).sort((a, z) => z.late - a.late)[0], who = count(mine.length, w('customer|customers', 'khách hàng'), lang)
+      const mine = all.filter((one) => one.currency === currency), whole = mine.reduce((n, one) => n + one.owes, 0), over = mine.reduce((n, one) => n + one.over, 0), worst = mine.filter((one) => one.late).sort((a, z) => z.late - a.late || z.over - a.over || a.id.localeCompare(z.id))[0], who = count(mine.length, w('customer|customers', 'khách hàng'), lang)
       const first = w(`**${who}** ${mine.length === 1 ? 'owes' : 'owe'} you **${sum(whole, currency)}**.`, `**${who}** đang nợ bạn **${sum(whole, currency)}**.`)
       const second = over && worst ? w(`${over === whole ? 'All of it' : `${sum(over, currency)} of it`} is late, the longest from ${worst.name}: ${count(worst.late, 'day|days', lang)}.`, `${over === whole ? 'Tất cả' : sum(over, currency)} đã quá hạn, lâu nhất là ${worst.name}: ${worst.late} ngày.`) : w('None of it is late.', 'Chưa khoản nào quá hạn.')
       const coming = mine.reduce((n, one) => n + one.coming, 0), third = coming ? w(`Another ${sum(coming, currency)} is on its way to you, and is not counted here.`, `Thêm ${sum(coming, currency)} đang chuyển tới, chưa tính ở đây.`) : ''
