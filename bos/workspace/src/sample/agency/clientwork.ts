@@ -60,6 +60,11 @@ export const clientworkOf = ({ t, at, on, now }: Agency): Held => {
 // Sale claims: sales people made outside the app, each with a photo of its slip. Laid before the pay, which counts the agreed ones into the first month
 // agreed after them: a claim is written down once, here, and whether it is paid is read off that month.
 
+/** The bank's word that something was paid, as a small picture that lies with the payment. */
+export const slipOf = (id: string, of: string, name: string, lines: string[], by: string, at: number): Kept => {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="220" viewBox="0 0 320 220"><rect width="320" height="220" fill="#faf8f5"/><rect x="16" y="16" width="288" height="188" fill="none" stroke="#d8d2c7" stroke-width="1.5"/>${lines.map((line, n) => `<text x="32" y="${58 + n * 38}" font-family="sans-serif" font-size="${n % 3 ? 14 : 19}" font-weight="${n % 3 ? 400 : 700}" fill="#2b2f36">${line}</text>`).join('')}</svg>`
+  return { id, name: `${name}.svg`, folder: null, type: 'image/svg+xml', size: new TextEncoder().encode(svg).length, by, at, of, url: `data:image/svg+xml,${encodeURIComponent(svg)}` }
+}
 // The example's own files: small pictures, films and papers that lie beside this file. The app fetches one when somebody looks at it, never with its
 // first page.
 // Each address is written out as `new URL(file, import.meta.url).href`: only so does a server's build give the one a browser opens (vite.mjs, `addressed`).
@@ -160,8 +165,7 @@ export const shareOf = ({ t, at, on, now, currency, held }: Agency): Held => {
     if (paid === undefined) { bill.push(its); return }
     // What came for it, so Money has it among what came in and not only as a bill that is called paid, and the bank's word for it on both.
     const got = ago(paid), papers = [{ id: `${id}-paper`, how: 'file' as const, by: 'bruno', at: got }], lines = [who, `${t('Paid in', 'Đã nhận')} ${on(-paid)}`, its.number, minor(one.share, currency, true, true)]
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="220" viewBox="0 0 320 220"><rect width="320" height="220" fill="#faf8f5"/><rect x="16" y="16" width="288" height="188" fill="none" stroke="#d8d2c7" stroke-width="1.5"/>${lines.map((line, n) => `<text x="32" y="${58 + n * 38}" font-family="sans-serif" font-size="${n % 3 ? 14 : 19}" font-weight="${n % 3 ? 400 : 700}" fill="#2b2f36">${line}</text>`).join('')}</svg>`
-    file.push({ id: `${id}-paper`, name: `${who}, ${on(-paid)}.svg`, folder: null, type: 'image/svg+xml', size: new TextEncoder().encode(svg).length, by: 'bruno', at: got, of: `payment/${id}-paid`, url: `data:image/svg+xml,${encodeURIComponent(svg)}` })
+    file.push(slipOf(`${id}-paper`, `payment/${id}-paid`, `${who}, ${on(-paid)}`, lines, 'bruno', got))
     bill.push({ ...its, state: 'paid', paid: on(-paid), papers })
     payment.push({ id: `${id}-paid`, dir: 'in', way: 'transfer', for: 'rest', amount: one.share, currency, bill: its.id, papers, by: 'bruno', at: got })
   }

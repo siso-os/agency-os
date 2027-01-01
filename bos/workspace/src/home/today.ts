@@ -1,14 +1,14 @@
 // origin: siso build. What is booked today in the business's own tables: every table that is looked at as a diary or a calendar, its
 // rows of this day in the order of the clock, each with whom it is for. The calendar is not the only place a day is kept.
 import type { Box } from '../base/box.ts'
-import type { Field, Order, Row, Table, Tone } from '../base/model.ts'
+import type { Field, Row, Table, Tone } from '../base/model.ts'
 import { to } from '../base/words.ts'
 import { bookOf, both, type Book } from '../cash/book.ts'
 import { dayAt, dayKey, doneOf, isDone, list, momentAt, timeIn } from '../fields/api.ts'
 import { closedTo } from '../roles/sees.ts'
 import { debtors, dueWhen } from '../debts/owed.ts'
-import { worthOf } from '../order-rules/api.ts'
-import { changeOf, ownMoney, soldAt, takingsOf } from '../today/board.ts'
+import { changeOf, ownMoney } from '../today/board.ts'
+import { salesIn, salesOf, type Sale } from '../today/api.ts'
 
 /** One moment on the line of a figure: when it was, and what it stood at. */
 export interface Stood { at: number; cents: number }
@@ -34,21 +34,19 @@ const ENOUGH = 3
 const back = (at: number, days: number) => { const day = new Date(at); day.setDate(day.getDate() - days); return day.getTime() }
 const startOf = (at: number) => { const day = new Date(at); day.setHours(0, 0, 0, 0); return day.getTime() }
 
-/** What was sold on each of the last fourteen days, and how much of it by this hour. Days from before the first sale are not there: a business that opened on
+/** What was sold (today/sales.ts) on each of the last fourteen days, and how much of it by this hour. Days from before the first sale are not there: a business that opened on
  *  Monday has no empty week behind it. */
 export interface Sold { at: number; cents: number; many: number; byNow: { cents: number; many: number } }
-export function daysOf(orders: readonly Order[], currency: string, now: number): { days: Sold[]; first?: number } {
+export function daysOf(sales: readonly Sale[], currency: string, now: number): { days: Sold[]; first?: number } {
   const days = Array.from({ length: DAYS }, (_, n) => { const at = back(now, DAYS - 1 - n), from = startOf(at); return { at, from, until: startOf(back(from, -1)), cents: 0, many: 0, byNow: { cents: 0, many: 0 } } })
   let first: number | undefined
-  for (const order of orders) {
-    const at = soldAt(order)
-    if (at === undefined || at > now || order.currency !== currency) continue
+  for (const { at, currency: money, cents } of sales) {
+    if (at > now || money !== currency) continue
     if (first === undefined || at < first) first = at
     const day = at < days[0]!.from ? undefined : days.find((one) => at >= one.from && at < one.until)
     if (!day) continue
-    const worth = worthOf(order)
-    day.cents += worth; day.many += 1
-    if (at <= day.at) { day.byNow.cents += worth; day.byNow.many += 1 }
+    day.cents += cents; day.many += 1
+    if (at <= day.at) { day.byNow.cents += cents; day.byNow.many += 1 }
   }
   const since = first ?? Infinity
   return { days: days.filter((one) => one.until > since).map(({ at, cents, many, byNow }) => ({ at, cents, many, byNow })), first }
@@ -64,13 +62,14 @@ export const spanOf = (id: ShopMoneyTile['id'], now: number) => (id === 'today' 
 /** Shop owner money strip figures from existing ledger/order records. Returns nothing when unreadable or restricted; omits cash when opening balance is unknown. */
 export function shopMoneyOf(box: Pick<Box, 'all' | 'one' | 'me'>, now: number, opts: { readable?: boolean } = {}): ShopMoneyTile[] {
   if (opts.readable === false) return []
-  const seesOrders = !closedTo(box, box.me, ['order'], 'money')
+  // Sales are orders and invoices in one sum: whoever may not read both whole is told neither.
+  const seesSales = !closedTo(box, box.me, ['order', 'bill'], 'money')
   const seesMoney = !closedTo(box, box.me, ['bill', 'order', 'payment'], true)
-  if (!seesOrders && !seesMoney) return []
+  if (!seesSales && !seesMoney) return []
   const currency = ownMoney(box)
   const tiles: ShopMoneyTile[] = []
-  if (seesOrders) {
-    const orders = box.all('order'), day = takingsOf(orders, currency, now, 'day').sold, month = takingsOf(orders, currency, now, 'month'), { days, first } = daysOf(orders, currency, now)
+  if (seesSales) {
+    const sales = salesOf(box), day = salesIn(sales, currency, now, 'day').sold, month = salesIn(sales, currency, now, 'month'), { days, first } = daysOf(sales, currency, now)
     // The same day a week ago, by the same hour: a Tuesday morning is not measured against a whole Saturday.
     const then = days.at(-8)?.byNow, monthBefore = new Date(now); monthBefore.setDate(1); monthBefore.setMonth(monthBefore.getMonth() - 1)
     tiles.push({ id: 'today', cents: day.cents, many: day.many, href: to('orders'), line: drawn(days), ...(then && (then.cents || day.cents) ? { was: { cents: then.cents, at: days.at(-8)!.at, ...(day.cents && then.many >= ENOUGH ? { percent: changeOf(day.cents, then.cents) } : {}) } } : {}) })

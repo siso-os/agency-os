@@ -9,6 +9,7 @@ import { freeIn } from '../../stock/lots.ts'
 import { TABLE, taxOf } from './goods.ts'
 import type { Buyer } from './people.ts'
 import { say, STORES } from './words.ts'
+import { calendarOf } from './availability.ts'
 import { dayOf, midnight, type Way } from './year.ts'
 
 const HOUR = 3_600_000, STREETS = ['Lantern Street', 'Orchard Row', 'Tern Lane', 'Mason Yard', 'Willow Bank', 'Chapel Hill', 'Saltmarsh Road', 'Fennel Close']
@@ -16,15 +17,15 @@ const SWIFT: Carrier = { id: 'swift', name: 'Swift Parcel', by: 'hand', days: 7,
 interface About { now: number; lang: Lang; currency: string; ways: ReadonlyMap<string, Way>; buyers: readonly Buyer[]; coins: (dollars: number) => number }
 
 export function deliverOf(held: Held, { now, lang, currency, ways, buyers, coins }: About): Pick<Held, 'parcel' | 'transit' | 'order' | 'trip' | 'house'> {
-  const t = (en: string, vi: string) => say(lang, [en, vi]), all = held.order ?? [], towns = new Map(buyers.map((one) => [one.id, one.town])), at = (days: number, hour: number) => Math.min(now, midnight(now, days) + hour * HOUR)
+  const crew = calendarOf(now), t = (en: string, vi: string) => say(lang, [en, vi]), all = held.order ?? [], towns = new Map(buyers.map((one) => [one.id, one.town])), at = (days: number, hour: number) => Math.min(now, midnight(now, days) + hour * HOUR)
   const placeOf = (order: Order) => { const n = Number(/\d+$/.exec(order.id)![0]); return `${(n * 7) % 90 + 1} ${STREETS[n % STREETS.length]}, ${towns.get(order.row ?? '') ?? 'Wexmoor'}` }, phoneOf = (order: Order) => `+44 20 7946 0${String(Number(/\d+$/.exec(order.id)![0]) % 900 + 100)}`
   const parcel: Parcel[] = [], transit: Transit[] = [], used = new Set<string>()
   const sent = (order: Order | undefined, carrier: Carrier | 'own', code: string, road: [to: ParcelState, at: number, why?: string][], more: Partial<Parcel> = {}) => {
     if (!order) return
     const id = `pc-${parcel.length + 1}`; used.add(order.id)
-    parcel.push({ id, order: order.id, number: `${order.number}-1`, carrier: carrier === 'own' ? 'own' : carrier.id, ...(code ? { code } : {}), ...(carrier === 'own' ? { driver: 'kofi' } : { fee: coins(carrier.price! / 100) }), state: road.at(-1)![0], steps: road.map(([to, when, why], n) => ({ id: `${id}-${n}`, to, on: dayOf(when), from: 'hand', by: n ? 'kofi' : 'mai', at: when, ...(why ? { why } : {}) })), to: { name: order.who, phone: phoneOf(order), place: placeOf(order) }, cod: 0, currency, by: 'mai', at: road[0]![1], ...more })
+    parcel.push({ id, order: order.id, number: `${order.number}-1`, carrier: carrier === 'own' ? 'own' : carrier.id, ...(code ? { code } : {}), ...(carrier === 'own' ? { driver: crew.van(now) } : { fee: coins(carrier.price! / 100) }), state: road.at(-1)![0], steps: road.map(([to, when, why], n) => ({ id: `${id}-${n}`, to, on: dayOf(when), from: 'hand', by: crew.stands(n ? 'kofi' : 'mai', when), at: when, ...(why ? { why } : {}) })), to: { name: order.who, phone: phoneOf(order), place: placeOf(order) }, cod: 0, currency, by: crew.stands('mai', road[0]![1]), at: road[0]![1], ...more })
   }
-  const packed = (order: Order | undefined, when: number): Partial<Parcel> => ({ picked: order?.lines.map((one) => one.id) ?? [], packed: { by: 'finn', at: when } }), over = (order: Order) => order.steps.findLast((one) => one.to === 'over')?.at ?? 0
+  const packed = (order: Order | undefined, when: number): Partial<Parcel> => ({ picked: order?.lines.map((one) => one.id) ?? [], packed: { by: crew.stands('finn', when), at: when } }), over = (order: Order) => order.steps.findLast((one) => one.to === 'over')?.at ?? 0
   // Orders of last evening, to be paid at the door: one is packed for the van, two wait to be packed, one of them half picked, and two have no parcel yet.
   const world = { all: (of: string) => held[of as 'trip'] ?? [], one: (of: string, id: string) => (held[of as 'trip'] ?? []).find((one) => one.id === id) } as unknown as World, homes = buyers.filter((one) => !one.trade), table = (held.table ?? []).find((one) => one.id === TABLE), back = say(lang, STORES.back), trip: Trip[] = [], fresh: Order[] = []
   // What nobody bought for three months stays so: a task and a yes speak of it.
@@ -32,7 +33,7 @@ export function deliverOf(held: Held, { now, lang, currency, ways, buyers, coins
   const lies = (held.row ?? []).filter((one) => one.table === table?.id && !one.bin && one.lots && lately.has(one.id)).flatMap((row) => { const cell = lotsOf(world, table, row, dayOf(now))?.cells.find((each) => each.place === back && freeIn(each) >= 6); return cell ? [{ row, batch: cell.batch.id }] : [] }), paper = Math.max(1000, ...all.map((one) => Number(/^[A-Z](\d+)$/.exec(one.number)?.[1] ?? 0)))
   for (const [n, many, day] of [[1, 2, 0], [2, 1, 0], [3, 3, 0], [4, 1, 1], [5, 2, 1]] as const) {
     const who = homes[(n * 17) % homes.length], took = Array.from({ length: many }, (_, k) => lies[(n * 23 + k * 41) % lies.length]!), id = `od-${n}`, when = at(-1, 17 + n / 2); if (!who || !lies.length) break
-    fresh.push({ id, number: `W${paper + n}`, who: who.name, row: who.id, lines: took.map(({ row }, k) => ({ id: `l${k + 1}`, words: String(row.values.name ?? ''), count: 1, price: cents(String(row.values.price ?? 0), currency), tax: taxOf(currency), stock: row.id })), taxIn: true, currency, state: n === 1 ? 'ready' : 'confirmed', steps: [{ id: `${id}-0`, to: 'confirmed', by: 'pip', at: when }, ...(n === 1 ? [{ id: `${id}-1`, to: 'ready' as const, by: 'finn', at: at(0, 8) }] : [])], day: dayOf(midnight(now, day)), from: 'web', by: 'pip', at: when })
+    fresh.push({ id, number: `W${paper + n}`, who: who.name, row: who.id, lines: took.map(({ row }, k) => ({ id: `l${k + 1}`, words: String(row.values.name ?? ''), count: 1, price: cents(String(row.values.price ?? 0), currency), tax: taxOf(currency), stock: row.id })), taxIn: true, currency, state: n === 1 ? 'ready' : 'confirmed', steps: [{ id: `${id}-0`, to: 'confirmed', by: 'pip', at: when }, ...(n === 1 ? [{ id: `${id}-1`, to: 'ready' as const, by: crew.stands('finn', at(0, 8)), at: at(0, 8) }] : [])], day: dayOf(midnight(now, day)), from: 'web', by: 'pip', at: when })
     for (const [k, { row, batch }] of took.entries()) trip.push({ id: `td-${n}-${k}`, row: row.id, batch, do: 'keep', n: 1, on: dayOf(when), at: when, by: 'pip', place: back, order: id, who: who.name })
   }
   const owes = (order: Order | undefined) => order?.lines.reduce((n, one) => n + one.count * one.price, 0) ?? 0

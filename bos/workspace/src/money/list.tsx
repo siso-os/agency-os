@@ -20,8 +20,9 @@ import { parseIsoDate, parseEnum, readHashQuery, writeHashQuery } from '../base/
 import { backsBy } from '../buying/back.ts'
 import { asksBy, owedOn } from '../buying/owed.ts'
 import { onBill, viewTill, type Till } from '../order-rules/pay.ts'
-import { dayKey, dayWords, money } from '../fields/values.ts'
-import { add, billKnown, hiddenAmount, knownSays, readable, unpriced, type Known } from '../proof/known.ts'
+import { dayAt, dayKey, dayWords } from '../fields/api.ts'
+import { money } from '../fields/values.ts'
+import { add, billKnown, hiddenAmount, knownSays, unpriced, type Known } from '../proof/known.ts'
 import { askedFrom, settledOf, shownIn } from '../proof/papers.ts'
 import { reasonSays } from '../proof/reasons.ts'
 import { useT as useProof } from '../proof/say.ts'
@@ -32,8 +33,8 @@ import { usePicture } from '../files/use-kept.ts'
 import { usePictures } from '../orders/things.tsx'
 import { DUE_PARTS, receivable } from './receivable.ts'
 import { useT } from './say.ts'
-import { daysLate, minor, months, open } from './sums.ts'
-import { insteadIn } from './moved.ts'
+import { cashMonthsFor } from './cash-months.ts'
+import { daysLate, minor, open } from './sums.ts'
 
 /** What was struck out stands under its own name, and is not among all of them. */
 const SHOWS = { open, paid: (one: Bill) => one.state === 'paid', all: (one: Bill) => one.state !== 'void', void: (one: Bill) => one.state === 'void' } as const
@@ -42,7 +43,7 @@ const HEAPS = ['late', 'soon', 'later', 'draft'] as const
 type Heap = (typeof HEAPS)[number]
 type Proof = 'missing' | 'back'
 
-const figures = new WeakMap<Till, { known: (one: Bill) => Known; covered: (one: Bill) => boolean; chart?: { month: string; currency: string; rows: ReturnType<typeof months> } }>()
+const figures = new WeakMap<Till, { known: (one: Bill) => Known; covered: (one: Bill) => boolean }>()
 function figuresFor(till: Till) {
   const previous = figures.get(till)
   if (previous) return previous
@@ -71,7 +72,7 @@ export function Bills() {
 }
 
 function OpenBills() {
-  const box = useBox(), t = useT(), proof = (useAll('odd'), useAll('entry'), useProof()), house = useHouse(), bills = useAll('bill'), orders = useAll('order'), entries = useAll('payment'), olds = useAll('openingDebt'), ways = useAll('transit'), buys = useAll('buy'), now = useNow(60_000), today = dayKey(now), week = weekEnds(today), lang = intlLocale(getLocale())
+  const box = useBox(), t = useT(), proof = (useAll('odd'), useProof()), written = useAll('entry'), house = useHouse(), bills = useAll('bill'), orders = useAll('order'), entries = useAll('payment'), olds = useAll('openingDebt'), ways = useAll('transit'), buys = useAll('buy'), drawers = useAll('drawer'), moved = useAll('transfer'), now = useNow(60_000), today = dayKey(now), week = weekEnds(today), lang = intlLocale(getLocale())
   const hidden = bills.some(one => one.amountHidden)
   const urlInit = useMemo(() => readHashQuery(), [])
   const [asked, setAsked] = useState(() => urlInit.get('q') ?? '')
@@ -82,9 +83,8 @@ function OpenBills() {
   const filters = useMemo(() => ({ q: asked.trim(), show: wants ?? '', way, heap, paper }), [asked, wants, way, heap, paper])
   // What is still missing of an invoice: a deposit that came in is not on its way any more.
   const till = viewTill(box), figures = figuresFor(till), month = today.slice(0, 7)
-  if (figures.chart?.month !== month || figures.chart.currency !== house.currency) {
-    figures.chart = { month, currency: house.currency, rows: months(bills.filter(one => !one.amountHidden).map(readable), house.currency, 6, now, entries, insteadIn(box)) }
-  }
+  // The very months of the Cash page, and as soon as anything in its book changes.
+  const cash = useMemo(() => cashMonthsFor(box, box.me, house.currency, dayAt(`${month}-01`)), [box, house, bills, orders, entries, written, buys, olds, drawers, moved, month])
   const { known, covered } = figures, waits = (one: Bill) => open(one) && !covered(one), isLate = (one: Bill) => waits(one) && one.due < today, shows: Record<Show, (one: Bill) => boolean> = { ...SHOWS, open: waits, paid: (one) => SHOWS.paid(one) || covered(one) }, missing = (one: Bill) => known(one).cents, all = (list: Bill[]) => add(list.map(known)), sum = (list: Bill[]) => all(list).cents, said = (cents: number, currency = house.currency) => minor(cents, currency, currency === house.currency, true), says = (what: Known, currency = house.currency) => { const base = knownSays(what, currency, house.lang, currency === house.currency), exact = said(what.cents, currency); return { ...base, text: what.missing ? (what.cents > 0 ? `${house.lang === 'vi' ? 'ít nhất' : 'at least'} ${exact}` : base.text) : exact } }
   const coming = bills.filter((one) => one.way === 'in' && waits(one)), own = coming.filter((one) => one.currency === house.currency), owed = bills.filter((one) => one.way === 'out' && open(one) && one.currency === house.currency).sort((a, z) => a.due.localeCompare(z.due)), others = [...gather(coming.filter((one) => one.currency !== house.currency), (one) => one.currency)]
   // Goods that came in are owed for before anybody asks for the money, so Buying and this page say the same.
@@ -113,7 +113,7 @@ function OpenBills() {
   const facts = toPay || lost ? <>{toPay ? <><b title={says({ cents: 0, missing: blank }).why}>{says({ cents: toPay, missing: blank }).text}</b> {t.pay}</> : null}
           {owed[0] ? <a className="ws-money-fact" data-fact="due" href={to('money', owed[0].id)}><span>{isLate(owed[0]) ? t.oldest : t.next}</span> · {owed[0].who || t.nobody} · <span className="ws-money-due">{owed[0].due === today ? t.today : dayWords(owed[0].due)}</span></a> : null}
           {lost ? <button type="button" className="ws-money-fact" data-fact="receipts" onClick={() => { setAsked(''); setWay(''); onProof('missing') }}><span>{proof.lacks}</span> · <b>{said(lost)}</b></button> : null}</> : undefined
-  const cashFlow = hidden ? <p className="ws-none">{house.lang === 'vi' ? 'Tổng không bao gồm các khoản được ẩn.' : 'Totals exclude hidden amounts.'}</p> : <BarsPlot label={t.chart} rows={figures.chart.rows} x="month" height={150} scale={(value) => (value === 0 ? money(0, house.currency, true) : numberFormat(lang, { style: 'currency', currency: house.currency, currencyDisplay: 'narrowSymbol', notation: 'compact', maximumFractionDigits: 1 }).format(value))} series={[{ key: 'in', label: t.came }, { key: 'out', label: t.went, colour: 'var(--sys-ink-faint)' }]} sayX={(month) => dateFormat(lang, { month: 'short' }).format(new Date(`${month}-15T12:00`))} format={(value) => money(value, house.currency, true, true)} short={(value) => numberFormat(lang, { notation: 'compact' }).format(value)} />
+  const cashFlow = hidden ? <p className="ws-none">{house.lang === 'vi' ? 'Tổng không bao gồm các khoản được ẩn.' : 'Totals exclude hidden amounts.'}</p> : <BarsPlot label={t.chart} rows={cash ?? []} x="month" height={150} scale={(value) => (value === 0 ? money(0, house.currency, true) : numberFormat(lang, { style: 'currency', currency: house.currency, currencyDisplay: 'narrowSymbol', notation: 'compact', maximumFractionDigits: 1 }).format(value))} series={[{ key: 'in', label: t.came }, { key: 'out', label: t.went, colour: 'var(--sys-ink-faint)' }]} sayX={(month) => dateFormat(lang, { month: 'short' }).format(new Date(`${month}-15T12:00`))} format={(value) => money(value, house.currency, true, true)} short={(value) => numberFormat(lang, { notation: 'compact' }).format(value)} />
   return (
     <section className="ws-money-view">
       <h1 className="sr-only">{t.money}</h1>

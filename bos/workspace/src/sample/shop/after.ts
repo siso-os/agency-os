@@ -10,6 +10,7 @@ import { lotsOf } from '../../stock/stock.ts'
 import { listed } from '../../till/cuts.ts'
 import { even, TABLE } from './goods.ts'
 import { say, STORES } from './words.ts'
+import { calendarOf } from './availability.ts'
 import { dayOf, midnight } from './year.ts'
 
 const HOUR = 3_600_000, DAY = 24 * HOUR
@@ -25,12 +26,12 @@ export function afterOf(held: Held, { now, lang, currency }: { now: number; lang
     return undefined
   }
 
-  const claim: Claim[] = [], errand: Errand[] = [], day: Day[] = [], batch: Batch[] = [], trip: Trip[] = [], piece: Serial[] = []
+  const crew = calendarOf(now), claim: Claim[] = [], errand: Errand[] = [], day: Day[] = [], batch: Batch[] = [], trip: Trip[] = [], piece: Serial[] = []
   const broken = sale(['wood-drawers', 'five-drawers', 'drawer-side-table', 'desk-one-drawer', 'tall-bookcase', 'shoe-cabinet'], 40, 330) ?? sale(['wood-drawers', 'five-drawers', 'drawer-', 'desk', 'nightstand', 'bedside', 'sideboard', 'shoe-', 'tall-', 'low-', 'wall-'], 10, 360)
   if (broken) {
     const { order, line } = broken, row = { ...broken.row, after: { ...broken.row.after, months: 24 } }, about = { good: row.id, order: order.id, line: line.id }; change.set(row.id, row)
     claim.push({ id: 'cl-1', number: '1001', who: order.who, ...(order.row ? { row: order.row } : {}), ...phoneOf(order.row), what: nameOf(row), ...about, words: t('The drawer sticks, and one runner has come loose.', 'Ngăn kéo bị kẹt, một thanh trượt bị lỏng.'), state: 'parts', cover: coverOf(world({ row: goods.map((one) => (one.id === row.id ? row : one)) }), about, dayOf(at(-4, 11))),
-      steps: [{ id: 'cl-1-0', to: 'in', by: 'mai', at: at(-4, 11) }, { id: 'cl-1-1', to: 'seen', by: 'finn', at: at(-3, 10) }, { id: 'cl-1-2', to: 'parts', by: 'finn', at: at(-3, 10.2), why: t('A new runner is on its way', 'Đang chờ thanh trượt mới về') }], day: dayOf(midnight(now, 5)), whose: 'finn', lies: t('Workbench', 'Bàn sửa'), key: 'sample-claim-one-of-the-shop', by: 'mai', at: at(-4, 11) })
+      steps: [{ id: 'cl-1-0', to: 'in', by: crew.stands('mai', at(-4, 11)), at: at(-4, 11) }, { id: 'cl-1-1', to: 'seen', by: crew.stands('finn', at(-3, 10)), at: at(-3, 10) }, { id: 'cl-1-2', to: 'parts', by: crew.stands('finn', at(-3, 10.2)), at: at(-3, 10.2), why: t('A new runner is on its way', 'Đang chờ thanh trượt mới về') }], day: dayOf(midnight(now, 5)), whose: 'finn', lies: t('Workbench', 'Bàn sửa'), key: 'sample-claim-one-of-the-shop', by: crew.stands('mai', at(-4, 11)), at: at(-4, 11) })
   }
   // The rest of a week at the bench: one just asked, one looked at, one that waits for their yes to a price, one ready to be fetched, two gone home again.
   const more: { of: string[]; least: number; months: number; words: string; web?: true; way: [to: Claim['state'], ago: number, by: string, end?: 'mended' | 'no'][]; lies?: string; due?: number; /** Their own doing, so it is not on us. */ own?: string; price?: [words: string, price: number] }[] = [
@@ -44,29 +45,29 @@ export function afterOf(held: Held, { now, lang, currency }: { now: number; lang
     const sold = sale(one.of, one.least, 330, (other) => claim.some((had) => had.who === other.who)), id = `cl-${n + 2}`; if (!sold) continue
     const { order, line } = sold, held = change.get(sold.row.id) ?? sold.row, row = { ...held, after: { ...held.after, months: held.after?.months ?? one.months } }, about = { good: row.id, order: order.id, line: line.id }, first = one.way[0]!, last = one.way.at(-1)!, came = at(first[1], 9.4 + n / 4); change.set(row.id, row)
     claim.push({ id, number: String(1002 + n), who: order.who, ...(order.row ? { row: order.row } : {}), ...phoneOf(order.row), what: nameOf(row), ...about, words: one.words, state: last[0], cover: coverOf(world({ row: goods.map((good) => change.get(good.id) ?? good) }), about, dayOf(came)),
-      steps: one.way.map(([to, ago, by, end], step) => ({ id: `${id}-${step}`, to, by, at: at(ago, 9.4 + n / 4 + step), ...(end ? { end } : {}) })), ...(last[3] ? { end: last[3] } : {}), ...(one.lies ? { lies: one.lies } : {}), ...(one.due ? { day: dayOf(midnight(now, one.due)) } : {}), ...(one.way.length > 1 ? { whose: 'finn' } : {}),
-      ...(one.own ? { fault: { why: one.own, by: 'finn', at: at(last[1], 14) } } : {}), ...(one.price ? { quote: { lines: [{ id: `${id}-q`, words: one.price[0], count: 1, price: even(one.price[1] * 100, currency) }], currency, by: 'finn', at: at(last[1], 15) } } : {}), ...(one.web ? { web: true as const } : {}), key: `sample-claim-of-the-shop-${n + 2}`, by: first[2], at: came })
+      steps: one.way.map(([to, ago, by, end], step) => ({ id: `${id}-${step}`, to, by: crew.stands(by, at(ago, 9.4 + n / 4 + step)), at: at(ago, 9.4 + n / 4 + step), ...(end ? { end } : {}) })), ...(last[3] ? { end: last[3] } : {}), ...(one.lies ? { lies: one.lies } : {}), ...(one.due ? { day: dayOf(midnight(now, one.due)) } : {}), ...(one.way.length > 1 ? { whose: 'finn' } : {}),
+      ...(one.own ? { fault: { why: one.own, by: crew.stands('finn', at(last[1], 14)), at: at(last[1], 14) } } : {}), ...(one.price ? { quote: { lines: [{ id: `${id}-q`, words: one.price[0], count: 1, price: even(one.price[1] * 100, currency) }], currency, by: crew.stands('finn', at(last[1], 15)), at: at(last[1], 15) } } : {}), ...(one.web ? { web: true as const } : {}), key: `sample-claim-of-the-shop-${n + 2}`, by: crew.stands(first[2], came), at: came })
   }
   const fitted = sale(['tall-bookcase', 'stud-bed', 'tufted-bed', 'corner-sofa', 'oak-dining-table', 'wall-shelves', 'cube-shelves'], 1, 60, (one) => one.id === broken?.order.id) ?? sale(['tall-', 'stud-', 'tufted-', 'corner-', 'oak-', 'wall-', 'cube-', 'low-', 'wood-', 'five-'], 1, 180, (one) => one.id === broken?.order.id)
   if (fitted) {
     const { order, row } = fitted, about = nameOf(row), vi = lang === 'vi', next = midnight(now, new Date(midnight(now, 2)).getDay() === 0 ? 3 : 2), place = order.place ?? `14 ${t('Orchard Row, Wexmoor', 'Orchard Row, Wexmoor')}`
     day.push({ id: 'e-visit', title: titleFor(vi, 'fit', about, order.who), start: next + 10 * HOUR, end: next + 11.5 * HOUR, people: ['kofi', 'finn'], place, tone: 'info', by: 'mai' })
-    errand.push({ id: 'er-1', number: '1001', what: 'fit', about, who: order.who, ...(order.row ? { row: order.row } : {}), ...phoneOf(order.row), place, day: 'e-visit', order: order.id, good: row.id, note: t('Second floor, no lift. Ring twice.', 'Tầng hai, không có thang máy. Bấm chuông hai lần.'), steps: usualSteps('fit', vi).map((one) => ({ ...one })), answers: {}, state: 'open', trail: [{ id: 'er-1-0', to: 'open', by: 'mai', at: at(-1, 15) }], key: 'sample-visit-one-of-the-shop', by: 'mai', at: at(-1, 15) })
+    errand.push({ id: 'er-1', number: '1001', what: 'fit', about, who: order.who, ...(order.row ? { row: order.row } : {}), ...phoneOf(order.row), place, day: 'e-visit', order: order.id, good: row.id, note: t('Second floor, no lift. Ring twice.', 'Tầng hai, không có thang máy. Bấm chuông hai lần.'), steps: usualSteps('fit', vi).map((one) => ({ ...one })), answers: {}, state: 'open', trail: [{ id: 'er-1-0', to: 'open', by: crew.stands('mai', at(-1, 15)), at: at(-1, 15) }], key: 'sample-visit-one-of-the-shop', by: crew.stands('mai', at(-1, 15)), at: at(-1, 15) })
   }
 
   // One armchair stood in the window: it lies in a batch of its own, bought for what the others were, so the shelf is worth what it was.
   const front = say(lang, STORES.shop), shown = table && ['frame-armchair', 'tub-armchair', 'round-armchair', 'swivel-armchair', 'leather-club-chair', 'low-sofa', 'daybed'].flatMap((id) => goods.filter((one) => one.id.startsWith(id) && one.lots)).flatMap((row) => { const lots = lotsOf(world(), table, row, today), cell = lots?.cells.find((one) => one.place === front && freeIn(one) >= 1), price = listed(world(), row.id); return lots && cell && price ? [{ row, lots, cell, price }] : [] })[0]
   if (shown) {
-    const { row, lots, cell, price } = shown, { cents: _cents, id: _id, first: _first, ...was } = cell.batch, when = Math.max(lots.last + 1, at(-2, 10)), lot = lots.lots.find((one) => one.batch === cell.batch), put = (n: number, part: Pick<Trip, 'batch' | 'do' | 'n'> & Partial<Trip>) => trip.push({ id: `ts-${n}`, row: row.id, on: dayOf(when), at: when + n, by: 'mai', ...part })
-    batch.push({ ...was, id: 'bs-1', code: 'S-1', by: 'mai', at: when, ...(lot?.cents === undefined ? {} : { cents: lot.cents }) })
-    piece.push({ id: 'ps-1', row: row.id, batch: 'bs-1', code: 'S-1', by: 'mai', at: when, own: { is: 'shown', fault: t('Stood in the window. The left arm is a little faded.', 'Đã đặt ở cửa kính. Tay ghế trái hơi phai màu.'), cents: even(Math.round((price * .65) / 1000) * 1000, currency), months: 6, by: 'mai', at: when } })
+    const { row, lots, cell, price } = shown, { cents: _cents, id: _id, first: _first, ...was } = cell.batch, when = Math.max(lots.last + 1, at(-2, 10)), lot = lots.lots.find((one) => one.batch === cell.batch), moved = crew.gets(when), put = (n: number, part: Pick<Trip, 'batch' | 'do' | 'n'> & Partial<Trip>) => trip.push({ id: `ts-${n}`, row: row.id, on: dayOf(when), at: when + n, by: moved, ...part })
+    batch.push({ ...was, id: 'bs-1', code: 'S-1', by: moved, at: when, ...(lot?.cents === undefined ? {} : { cents: lot.cents }) })
+    piece.push({ id: 'ps-1', row: row.id, batch: 'bs-1', code: 'S-1', by: moved, at: when, own: { is: 'shown', fault: t('Stood in the window. The left arm is a little faded.', 'Đã đặt ở cửa kính. Tay ghế trái hơi phai màu.'), cents: even(Math.round((price * .65) / 1000) * 1000, currency), months: 6, by: moved, at: when } })
     put(0, { batch: cell.batch.id, do: 'in', n: -1, place: cell.place }); put(1, { batch: 'bs-1', do: 'in', n: 1, place: cell.place, pieces: ['ps-1'] }); put(2, { batch: 'bs-1', do: 'stop', n: 0, why: t('Sold only as itself', 'Chỉ bán riêng chiếc này') })
   }
 
   // Care that comes back, on just so many things that three of their customers have it due.
   const sheets = goods.find((one) => one.id.startsWith('cotton-sheets')), cover = goods.find((one) => one.id.startsWith('matelasse-cover')), rules: [string[], Again][] = [
     [['tufted-bed', 'stud-bed'], { id: 'sheets', words: t('A fresh set of sheets', 'Thay bộ ga mới'), months: 6, ...(sheets ? { good: sheets.id } : {}) }], [['daybed', 'bed-bench', 'pine-headboard', 'curved-headboard', 'trellis-headboard'], { id: 'cover', words: t('A new cover', 'Thay khăn phủ mới'), months: 6, ...(cover ? { good: cover.id } : {}) }],
-    [['oak-dining-table', 'glass-coffee-table', 'block-coffee-table', 'long-coffee-table', 'wood-drawers', 'tall-bookcase'], { id: 'oil', words: t('Oil the wood', 'Dưỡng dầu cho gỗ'), months: 6, visit: true }],
+    [['oak-dining-table', 'glass-coffee-table', 'block-coffee-table', 'long-coffee-table', 'wood-drawers', 'tall-bookcase', 'pine-coffee-table', 'kitchen-table', 'shelf-desk', 'five-drawers', 'hall-bench', 'cube-shelves', 'zigzag-bookcase', 'lift-coffee-table', 'drawer-side-table'], { id: 'oil', words: t('Oil the wood', 'Dưỡng dầu cho gỗ'), months: 6, visit: true }],
     [['tall-kettle', 'lever-espresso'], { id: 'scale', words: t('Take the scale out', 'Tẩy cặn vôi'), months: 6 }]]
   const could = rules.flatMap(([ids, rule]) => goods.filter((one) => ids.some((id) => one.id.startsWith(id))).flatMap((was) => {
     const mine = orders.filter((one) => one.state === 'over' && one.lines.some((line) => line.stock === was.id || (line.stock && line.stock === rule.good)))

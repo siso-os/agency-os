@@ -1,10 +1,11 @@
 // What a talent agency plays: a few quests, eight weeks of what came of them, something to look at, and a shelf of small rewards.
-import { addDays, weekday, weekStart } from '@siso-blocks/bos'
-import type { Held, Kept, Leave, Quest, QuestDone, Row, Thanks, Treat } from '../../base/model.ts'
+import { weekday, weekStart } from '@siso-blocks/bos'
+import type { Held, Kept, Quest, QuestDone, Row, Thanks, Treat } from '../../base/model.ts'
 import { dayIn, zoneOf } from '../../calendar/clock.ts'
 import { proofOf, roundOf, worthOf } from '../../quests/quests.ts'
 import { nameFor, takesFor } from '../../quests/sentence.ts'
 import type { Agency } from './open.ts'
+import { staffOf } from './staff.ts'
 
 const HOUR = 3_600_000
 /** A drawn page out of a notebook: tomorrow's list, three of it ticked. */
@@ -15,6 +16,7 @@ const SMALL: [en: string, vi: string][] = [['Call back about the van', 'Gọi l�
 /** Whose tasks of this week stand in the list too. */
 const BUSY = ['tariq', 'june', 'amina']
 export function questsOf({ now, house, people, at, on, t, held }: Agency): Held {
+  const staff = staffOf({ people, now })
   const zone = zoneOf({ one: () => house } as never) || 'UTC', today = dayIn(now, zone), since = weekStart(today), from = on(-70), lang = house.lang, base = { by: 'iris', at: at(-70), from }
   const own = (id: string, per: Quest['per'], need: number, what: 'task' | 'check' | 'answer' | 'thanks' | 'cover' | 'clean' | 'show' | 'reach', to: Quest['for'] = {}, within?: number): Quest => { const counts = { by: 'app' as const, what, ...(within ? { within } : {}) }; return { ...base, id: `ag-quest-${id}`, name: nameFor(counts, need, lang), for: to, per, need, counts, minutes: takesFor(counts, need) } }
   const show = (id: string, per: Quest['per'], name: string, about: string, minutes: number, to: Quest['for'] = {}): Quest => ({ ...base, id: `ag-quest-${id}`, name, about, for: to, per, need: 1, counts: { by: 'eye' }, minutes })
@@ -26,30 +28,34 @@ export function questsOf({ now, house, people, at, on, t, held }: Agency): Held 
   ]
   const by = (id: string) => quest.find((one) => one.id === `ag-quest-${id}`)!, questdone: QuestDone[] = []
   const done = (who: string, one: Quest, when: number, part: Partial<QuestDone> = {}) => { const day = dayIn(when, zone), round = roundOf(one.per, day), team = people.find((each) => each.id === who)?.team; if (questdone.some((each) => each.quest === one.id && each.who === who && each.round === round)) return; questdone.push({ id: `ag-done-${questdone.length + 1}`, quest: one.id, name: one.name, who, ...(team ? { team } : {}), round, on: day, at: when, ...worthOf(one), state: one.counts.by === 'eye' ? 'yes' : 'counted', ...(one.counts.by === 'eye' ? { seen: { by: people.find((each) => each.id === who)?.boss ?? 'iris', at: when + HOUR } } : {}), ...part }) }
+  // What waits to be looked at: a clip or a list, sent the last time each of them was in.
+  const link = (path: string) => [{ id: 'one', link: `https://papermoon.example/${path}` }], shows = (who: string, id: string, when: number, proof: QuestDone['proof']) => done(who, by(id), staff.lately(who, when), { state: 'shown', proof, seen: undefined })
+  shows('hugo', 'clip', Math.min(now - HOUR, at(0, 10)), link('friday-cut')); shows('sami', 'tomorrow', at(-1, 23, 20), [{ id: 'one', file: 'ag-quest-shot' }]); shows('leila', 'clip', Math.min(now - 2 * HOUR, at(0, 15)), link('behind-the-scenes'))
   OFTEN.forEach(([who, often], n) => {
-    const first = who === 'sami' ? -12 : -55
-    for (let back = first; back < 0; back += 1) {
+    for (let back = -55; back < 0; back += 1) {
+      const hours = staff.on(who, at(back, 12)); if (!hours) continue
+      /** At that hour, or as near to it as they were in. */
+      const then = (hour: number, minute: number) => Math.min(now - 60_000, Math.max(hours.from + (10 + n) * 60_000, Math.min(at(back, hour, minute), hours.until - (10 + n) * 60_000)))
       const day = on(back), mix = (back * back * 7 + n * 13 + back * 3 + 9000) % 10, week = Math.round((Date.parse(since) - Date.parse(weekStart(day))) / 604_800_000)
-      if (weekday(day) > 5 || day >= today || (who === 'iris' && (week === 5 || (week === 3 && weekday(day) !== 2)))) continue
-      if (mix < often) done(who, by('thanks'), at(back, 11 + (n % 5), 10))
-      if (mix < often - 3 && (week || BUSY.includes(who))) done(who, by('tasks'), at(back, 15 + (n % 3), 40))
-      if (mix < often - 2 && ['rosa', 'tariq', 'mina', 'lucas', 'petra', 'sami'].includes(who)) done(who, by('answers'), at(back, 12, 5 + n))
-      if (weekday(day) === 4 && mix < often + 1) done(who, by('clean'), at(back, 17, n)); if (weekday(day) === 3 && mix < often - 3) done(who, by('clip'), at(back, 14, n)); if (week === 1 && weekday(day) === 5 && n % 4 === 1) done(who, by('cover'), at(back, 18)); if (week === 1 && weekday(day) === 4 && who === 'sami') done(who, by('nights'), at(back, 23)); if (weekday(day) === 5 && ['june', 'kofi', 'elsa'].includes(who) && mix < 8) done(who, by('shows'), at(back, 22)); if (weekday(day) === 4 && ['nils', 'amina', 'dara'].includes(who) && mix < 8) done(who, by('reach'), at(back, 16))
+      if (day >= today || (who === 'iris' && week === 3 && weekday(day) !== 2)) continue
+      if (mix < often) done(who, by('thanks'), then(11 + (n % 5), 10))
+      if (mix < often - 3 && (week || BUSY.includes(who))) done(who, by('tasks'), then(15 + (n % 3), 40))
+      if (mix < often - 2 && ['rosa', 'tariq', 'mina', 'lucas', 'petra', 'sami'].includes(who)) done(who, by('answers'), then(12, 5 + n))
+      if (weekday(day) === 4 && mix < often + 1) done(who, by('clean'), then(17, n)); if (weekday(day) === 3 && mix < often - 3) done(who, by('clip'), then(14, n)); if (week === 1 && weekday(day) === 5 && n % 4 === 1) done(who, by('cover'), then(18, 0)); if (week === 1 && weekday(day) === 3 && who === 'sami') done(who, by('nights'), then(23, 0)); if (weekday(day) === 5 && ['june', 'kofi', 'elsa'].includes(who) && mix < 8) done(who, by('shows'), then(22, 0)); if (weekday(day) === 4 && ['nils', 'amina', 'dara'].includes(who) && mix < 8) done(who, by('reach'), then(16, 0))
     }
   })
   // This morning.
-  const early = Math.min(now - 20 * 60_000, at(0, 9, 10)); if (dayIn(early, zone) === today) for (const who of ['tariq', 'mina', 'amina', 'june']) done(who, by('thanks'), early - 60_000 * who.length)
+  const early = Math.min(now - 20 * 60_000, at(0, 9, 10)); if (dayIn(early, zone) === today) for (const who of ['mina', 'tariq', 'kofi', 'petra', 'sami', 'hugo', 'rosa'].filter((each) => staff.isIn(each, early - 8 * 60_000)).slice(0, 4)) done(who, by('thanks'), early - 60_000 * who.length)
   // The owner has one of today's three left, so that one thank-you finishes the day.
   const mine = Math.min(now - 30 * 60_000, at(0, 9, 30)); if (dayIn(mine, zone) === today) { done('iris', by('check'), mine - HOUR / 4); done('iris', by('tasks'), mine) }
-  const link = (path: string) => [{ id: 'one', link: `https://papermoon.example/${path}` }]
-  done('hugo', by('clip'), Math.min(now - HOUR, at(0, 10)), { state: 'shown', proof: link('friday-cut'), seen: undefined }); done('sami', by('tomorrow'), at(-1, 19, 20), { state: 'shown', proof: [{ id: 'one', file: 'ag-quest-shot' }], seen: undefined }); done('leila', by('clip'), Math.min(now - 2 * HOUR, at(0, 9)), { state: 'shown', proof: link('behind-the-scenes'), seen: undefined })
   const shown = questdone.find((one) => one.proof?.some((each) => each.file)), file: Kept[] = shown ? [{ id: 'ag-quest-shot', name: 'tomorrow.webp', folder: null, type: 'image/webp', size: 4_792, wide: 480, high: 308, by: shown.who, at: shown.at, of: proofOf(shown.id), url: LIST }] : []
   const tasks = held.table![0]!, state = tasks.fields.find((one) => one.type === 'choice')!.id, who = tasks.fields.find((one) => one.type === 'person')?.id ?? 'who', finished: [string, string][] = [['Room for Friday agreed', 'Chốt phòng cho thứ Sáu'], ['Two contracts read', 'Đọc hai hợp đồng'], ['Studio rent checked', 'Kiểm tra tiền thuê phòng quay'], ['Guest list sent', 'Gửi danh sách khách']]
   const row = finished.map(([en, vi], n): Row => { const when = n < 2 ? Math.min(now - 30 * 60_000, at(0, 9, 30)) - n * HOUR / 4 : at(1 - n, 15); return { id: `ag-quest-task-${n + 1}`, table: tasks.id, order: 40 + n, by: 'iris', at: when, made: at(-6), done: when, values: { name: t(en, vi), [state]: 'done', [who]: ['iris'] } } as Row })
   const theirs = questdone.filter((one) => one.quest === by('tasks').id && one.on >= since).flatMap((one, n) => [0, 1].map((half): Row => { const [en, vi] = SMALL[(n * 2 + half) % SMALL.length]!; return { id: `ag-quest-small-${n}-${half}`, table: tasks.id, order: 60 + n * 2 + half, by: one.who, at: one.at - half * HOUR, made: at(-7), done: one.at - half * HOUR, values: { name: t(en, vi), [state]: 'done', [who]: [one.who] } } as Row }))
-  const off = addDays(since, -35), leave: Leave[] = [{ id: 'ag-quest-leave', who: 'iris', from: off, until: addDays(off, 6), kind: 'holiday', state: 'yes', at: at(-60), by: 'iris' }]
-  const thanks: Thanks[] = [{ id: 'ag-quest-thanks-1', by: 'iris', to: ['elsa'], at: at(-1, 16), words: t('The second light works again. You saved Friday.', 'Đèn thứ hai chạy lại rồi. Bạn đã cứu thứ Sáu.'), mark: 'heart' }]
+  // Said and bought on days they were in, all of them.
+  const elsa = staff.together(['elsa'], -1), asked = staff.together(['mina', 'rosa'], -8), played = [1, 2, 3].map((n) => asked + n).find((day) => staff.on('mina', at(day, 12)))!
+  const thanks: Thanks[] = [{ id: 'ag-quest-thanks-1', by: 'iris', to: ['elsa'], at: at(elsa, 16), words: t('The second light works again. You saved Friday.', 'Đèn thứ hai chạy lại rồi. Bạn đã cứu thứ Sáu.'), mark: 'heart' }]
   const shelf = [{ id: 'early', icon: 'Clock', name: t('Leave an hour early', 'Về sớm một tiếng'), points: 120 }, { id: 'music', icon: 'Music', name: t('Pick the music for a day', 'Chọn nhạc cho cả ngày'), points: 40 }, { id: 'lunch', icon: 'Utensils', name: t('Lunch on the house', 'Bữa trưa công ty mời'), points: 180 }, { id: 'desk', icon: 'Armchair', name: t('The desk by the window, for a week', 'Bàn cạnh cửa sổ, một tuần'), points: 90, left: 1 }]
-  const treat: Treat[] = [{ id: 'ag-treat-1', who: 'tariq', of: 'early', name: shelf[0]!.name, points: 120, at: at(-1, 18) }, { id: 'ag-treat-2', who: 'mina', of: 'music', name: shelf[1]!.name, points: 40, at: at(-8, 10), answer: { by: 'rosa', at: at(-8, 11), yes: true }, used: at(-7, 9) }, { id: 'ag-treat-3', who: 'iris', of: 'music', name: shelf[1]!.name, points: 40, at: at(-2, 10), answer: { by: 'iris', at: at(-2, 11), yes: true } }]
-  return { house: [{ ...house, game: { by: 'points', shop: true, shelf } }], quest, questdone, row: [...row, ...theirs], leave, thanks, treat, file }
+  const treat: Treat[] = [{ id: 'ag-treat-1', who: 'tariq', of: 'early', name: shelf[0]!.name, points: 120, at: staff.lately('tariq', at(-1, 23)) }, { id: 'ag-treat-2', who: 'mina', of: 'music', name: shelf[1]!.name, points: 40, at: at(asked, 10), answer: { by: 'rosa', at: at(asked, 11), yes: true }, used: at(played, 9) }, { id: 'ag-treat-3', who: 'iris', of: 'music', name: shelf[1]!.name, points: 40, at: at(-2, 10), answer: { by: 'iris', at: at(-2, 11), yes: true } }]
+  return { house: [{ ...house, game: { by: 'points', shop: true, shelf } }], quest, questdone, row: [...row, ...theirs], thanks, treat, file }
 }

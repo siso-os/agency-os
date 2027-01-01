@@ -1,9 +1,10 @@
 // origin: siso build. Only accept the projected snapshot, never the server's unrestricted Box.
 import { Box } from '../base/box.ts'
 import { KINDS, type Held } from '../base/model.ts'
-import { dayKey } from '../fields/values.ts'
-import { roleSees } from '../roles/sees.ts'
-import { cameIn, eyesOf, owedLate, ownMoney, shelfOf, takingsOf, type Overview, type Span } from '../today/board.ts'
+import { dayKey } from '../fields/api.ts'
+import { closedTo, roleSees } from '../roles/sees.ts'
+import { cameIn, eyesOf, owedLate, ownMoney, shelfOf, sinceOf, type Overview, type Span } from '../today/board.ts'
+import { salesIn, salesOf } from '../today/api.ts'
 import { insteadIn } from '../money/moved.ts'
 
 type Daily = Pick<Overview, 'owed' | 'shelf' | 'badges'>
@@ -41,11 +42,12 @@ export function overview(held: Held, now: number, cached?: Daily): Overview | un
   if (!(orders.length || here.all('bill').length || here.all('payment').length)) return
   if (!(orders.length || here.all('row').length || here.all('drawer').length || here.all('table').length > 1)) return
   const currency = ownMoney(here), today = dayKey(now), yesterday = new Date(now).setHours(0, 0, 0, 0) - 1
+  // Orders and invoices in one sum, for whoever may read both whole.
+  const all = closedTo(here, here.me, ['order', 'bill'], 'money') ? [] : salesOf(here), since = sinceOf(now), sells = all.some((one) => one.at >= since && one.at <= now)
   const zeroSale = () => ({ sold: { cents: 0, many: 0 }, was: { cents: 0, many: 0 }, course: [], others: 0 })
   const sales = (at: number, span: Span = 'day') => {
-    if (!orders.length) return zeroSale()
-    const { sold, was, course, others } = takingsOf(orders, currency, at, span)
-    return { sold, was, course, others }
+    if (!orders.length && !sells) return zeroSale()
+    return salesIn(all, currency, at, span)
   }
   // Cutoffs in the course and cash figures move even without a write.
   const { cents, bills, who } = cached?.owed ?? owedLate(here, currency, today)

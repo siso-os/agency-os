@@ -147,7 +147,8 @@ describe('tabs that would only say so', () => {
   })
   it('does not tell somebody that there are no bank lines and no exceptions, when they are not given any', async () => {
     whole.quietly(() => { whole.patch('person', STAFF, { roles: [] }) }); const box = seat(STAFF), why = 'You only see your own bank lines.'
-    expect(whole.all('entry').length).toBeGreaterThan(100); expect(whole.all('odd').length).toBeGreaterThan(0); expect(box.all('entry')).toHaveLength(0)
+    // The bank begins on the first of last month, so how many lines there are goes with the day of the month: fewest in its first week.
+    expect(whole.all('entry').length).toBeGreaterThan(50); expect(whole.all('odd').length).toBeGreaterThan(0); expect(box.all('entry')).toHaveLength(0)
     await open(box, 'bank'); expect(says()).toBe(why); expect(tabs()).toEqual(['Bank statement'])
     await open(box, 'bank', ['odd']); expect(says()).toBe(why); expect(el!.textContent).not.toContain('No exceptions')
   })

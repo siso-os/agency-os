@@ -35,9 +35,9 @@ function baseHeld(extra: Partial<Held> = {}): Held {
 }
 
 const order = (id: string, price: number, at: number): Order => ({
-  id, number: id, state: 'confirmed', currency: 'VND', who: 'Khách', by: 'owner', at,
+  id, number: id, state: 'over', currency: 'VND', who: 'Khách', by: 'owner', at,
   lines: [{ id: 'l1', words: 'Ghế', count: 1, price, tax: '0' }],
-  steps: [{ id: 's1', to: 'confirmed', by: 'owner', at }],
+  steps: [{ id: 's1', to: 'over', by: 'owner', at }],
 })
 
 const lateBill = (id: string, price: number): Bill => ({
@@ -57,9 +57,10 @@ describe('shopMoneyOf', () => {
     const tiles = shopMoneyOf(box, NOW)
     expect(tiles.map((one) => one.id)).toEqual(['today', 'month', 'cash', 'owed'])
     expect(tiles.find((one) => one.id === 'today')).toMatchObject({ cents: 5_000_000, href: '#/orders' })
-    expect(tiles.find((one) => one.id === 'month')).toMatchObject({ cents: 17_000_000, href: '#/orders' })
+    expect(tiles.find((one) => one.id === 'month')).toMatchObject({ cents: 20_000_000, href: '#/orders' }) // 17 of orders, and the invoice of the first, which nobody made from an order
     expect(tiles.find((one) => one.id === 'cash')).toMatchObject({ cents: 50_000_000, href: '#/cash' })
-    expect(tiles.find((one) => one.id === 'owed')).toMatchObject({ cents: 3_000_000, href: '#/debts' })
+    // That invoice, and the order that was handed over at the start of the month and never paid.
+    expect(tiles.find((one) => one.id === 'owed')).toMatchObject({ cents: 15_000_000, href: '#/debts' })
   })
 
   it('omits cash and bank rather than showing 0 when opening balance is missing', () => {
@@ -94,13 +95,14 @@ describe('shopMoneyOf', () => {
     expect(tiles).toEqual([])
   })
 
-  it('tells what the shop takes to whoever sells or keeps the books, not to whoever only makes orders ready', () => {
+  it('tells what the business sold to whoever reads its orders and its invoices, and to nobody who has only one of the two', () => {
     const none = { all: () => [] } as unknown as Pick<Box, 'all'>, job = (id: 'warehouse' | 'desk' | 'accounts'): Role => ({ ...draftOf(none, id, true), id, order: 1, by: 'owner', at: NOW })
     const held = baseHeld({ order: [order('o1', 5_000_00, NOW)] }), says = (id: 'warehouse' | 'desk' | 'accounts', sellers?: 'own') => {
       const box = new Box(memorySource(), { ...held, house: held.house!.map((one) => ({ ...one, sellers })), role: [job(id)], person: held.person!.map((one) => (one.id === 'clerk' ? { ...one, roles: [id] } : one)) }); box.me = 'clerk'
       return { tiles: shopMoneyOf(box, NOW).map((one) => one.id), order: closedTo(box, 'clerk', ['order']), many: closedTo(box, 'clerk', ['order'], true), takings: closedTo(box, 'clerk', ['order'], 'money') }
     }
-    expect(says('desk')).toMatchObject({ tiles: ['today', 'month'], order: null, many: null, takings: null })
+    // The counter reads every order and no invoice: a sum of both would tell what the invoices come to.
+    expect(says('desk')).toMatchObject({ tiles: [], order: null, many: null, takings: null })
     expect(says('accounts').tiles).toEqual(expect.arrayContaining(['today', 'month']))
     // The storekeeper packs every order, so each of them stays open to him, and so does how many wait. What they are worth together is asked of the owner.
     expect(says('warehouse')).toMatchObject({ tiles: [], order: null, many: null, takings: { is: 'closed', with: 'Đức' } })

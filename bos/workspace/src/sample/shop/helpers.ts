@@ -9,6 +9,7 @@ import type { Shelves } from './life.ts'
 import { MAKERS } from './people.ts'
 import { lateOf } from './talk.ts'
 import { say } from './words.ts'
+import { cameOn } from './availability.ts'
 import { dayOf, midnight, type Year } from './year.ts'
 
 const MINUTE = 60_000, HOUR = 60 * MINUTE
@@ -45,8 +46,7 @@ export function helpers(year: Year, held: Held, { lang, currency, tasks, shelves
     ['lena', ['suki'], at(-12, 10.7), 4, t('Photos with a person in them. People see at once how big a thing is.', 'Chụp ảnh có người đứng cạnh. Khách nhìn là biết món đồ to cỡ nào.'), ['nora', 'bram']], ['tomas', ['nora'], at(-15, 13.3), 0, t('You stood at the till so I could see my son’s play.', 'Bạn đứng quầy thay để tôi đi xem con diễn kịch.'), ['idris', 'ayla', 'duc']], ['nora', ['petra'], at(-19, 11), 3, t('Got the rug people to pay for the way back, and they still like us.', 'Thuyết phục được bên thảm chịu phí gửi trả mà họ vẫn quý mình.'), ['owen', 'mai']],
   ] as const).map(([by, to, when, mark, words, glad], n) => ({ id: `tx-${n + 1}`, by, to: [...to], at: when - (n === 0 ? 0 : MINUTE), words, mark: MARKS[mark]!.mark, glad: Object.fromEntries(glad.map((who) => [who, true])) }))
 
-  const months: Record<string, [months: number, days: number]> = { nora: [96, 40], idris: [61, 9], mai: [48, 120], petra: [36, 20], owen: [36, -6], suki: [24, 75], bram: [29, 3], lena: [12, 11], tomas: [24, 160], ayla: [5, 24], duc: [3, 6], finn: [14, 50], rosa: [6, 13], kofi: [12, 200] }, since = (who: string) => { const [back, inDays] = months[who]!, day = new Date(midnight(now, inDays)); day.setMonth(day.getMonth() - back); return dayOf(day.getTime()) }
-  const person = (held.person ?? []).map((one): Person => (one.agent ? { ...one, budget: coins((one.budget ?? 0) / 100, currency) } : months[one.id] ? { ...one, since: since(one.id) } : one))
+  const person = (held.person ?? []).map((one): Person => (one.agent ? { ...one, budget: coins((one.budget ?? 0) / 100, currency) } : cameOn(one.id, now) ? { ...one, since: cameOn(one.id, now)! } : one))
   const road: Rung[] = [{ id: 'w2', days: 14, gives: t('Lunch with Nora', 'Ăn trưa cùng Nora') }, { id: 'm3', months: 3, gives: t('A lamp for your home', 'Một chiếc đèn cho nhà bạn') }, { id: 'm6', months: 6, gives: t('An extra day off', 'Thêm một ngày nghỉ') }, { id: 'y1', months: 12, gives: t('An armchair, you choose', 'Một chiếc ghế bành tự chọn') }, { id: 'y2', months: 24, gives: t('Two nights by the sea', 'Hai đêm ở biển') }, { id: 'y3', months: 36, gives: t('Three weeks off, paid', 'Nghỉ ba tuần có lương') }, { id: 'y5', months: 60, gives: t('A share of the year', 'Một phần lợi nhuận năm') }]
 
   // What came in from invoices this quarter so far, and a round figure a good step above it.

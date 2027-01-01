@@ -2,8 +2,8 @@
   "id": "today",
   "name": "Today",
   "what": "The first page of a business that sells: sales so far against before, four figures, and what waits for the owner.",
-  "door": ["board.ts", "course.tsx", "is.ts", "say.ts", "today.css", "today.tsx"],
-  "needs": ["base", "calendar", "docs", "fields", "goods", "mine", "money", "numbers", "order-rules", "parts/hooks", "parts/money", "roles", "rules", "snags", "stock", "tables", "time", "ui/button", "ui/format", "ui/i18n", "ui/toast", "yes"],
+  "door": ["api.ts", "board.ts", "course.tsx", "is.ts", "say.ts", "today.css", "today.tsx"],
+  "needs": ["base", "calendar", "debts", "docs", "dress", "fields", "goods", "mine", "money", "numbers", "order-rules", "parts/hooks", "parts/money", "parts/ui", "proof", "roles", "rules", "snags", "stock", "tables", "time", "ui/format", "ui/i18n", "yes"],
   "versions": [
     {"n":1,"on":"2026-12-24","what":"One figure and its line, then what waits","why":"An owner looks for one number first","at":"c320dd3ff8e","seal":"7c5c0738db7e3160","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
     {"n":2,"on":"2026-12-25","what":"Only what waits for this owner, with why; yesterday until the first sale","why":"A morning full of zeros helps nobody","at":"311ad885b35","seal":"2def8a74d2a45c96","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},

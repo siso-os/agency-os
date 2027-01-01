@@ -8,10 +8,10 @@ export const careOf = (a: Agency): Held => {
   const { t, now } = a
   const list = (id: string, all: [sort: SealedSort, text: string][], days = 40): Guard => ({ id, things: all.map(([sort, text], n): Guarded => ({ id: `ca-${id}-${n}`, sort, text, by: id === 'house' ? 'iris' : id, at: now - days * DAY })), by: id === 'house' ? 'iris' : id, at: now - days * DAY })
   const guard = [
-    list('iris', [['street', t('14 Elmwood Row', '27 ngõ Hoàng Liễu')], ['school', t('Kingsley Primary', 'Tiểu học Vĩnh Sơn')], ['car', 'KX21 VPD'], ['number', '+1-555-0117'], ['family', 'Marlowe']]),
-    list('mina', [['street', t('8 Tannery Walk', '8 hẻm Thợ Nhuộm')], ['account', '@mina.offstage'], ['number', '+1-555-0133']], 26),
+    list('iris', [['street', t('14 Elmwood Row', '27 ngõ Hoàng Liễu')], ['school', t('Kingsley Primary', 'Tiểu học Vĩnh Sơn')], ['car', 'KX21 VPD'], ['number', '+44 20 7946 0117'], ['family', 'Marlowe']]),
+    list('mina', [['street', t('8 Tannery Walk', '8 hẻm Thợ Nhuộm')], ['account', '@mina.offstage'], ['number', '+44 20 7946 0133']], 26),
     list('lucas', [['street', t('Flat 5, Quarry Bank', '5 chung cư Mỏ Đá')], ['account', '@lucas_by_night']], 12),
-    list('house', [['street', t('3 Lantern Yard', '3 sân Đèn Lồng')], ['other', 'Hotel Merivale']], 60),
+    list('house', [['street', t('12 Lantern Yard', '12 sân Đèn Lồng')], ['other', 'Hotel Merivale']], 60),
   ]
   const step = (id: string, at: number, by: string, did: CareDid, words?: string, until?: number): CareStep => ({ id, at, by, did, ...(words ? { words } : {}), ...(until ? { until } : {}) })
   const thread: Thread[] = [{ id: 'ca-dex', wire: 'web', who: { name: 'Dex' }, desk: 'nova', whose: 'lucas', state: 'waiting', read: { lucas: now, iris: now }, at: now - 7 * MINUTE, made: now - 3 * DAY, heard: now - 7 * MINUTE }]
@@ -28,6 +28,6 @@ export const careOf = (a: Agency): Held => {
     press('ca-4', 'kofi', 33, 'grace', 3, 9, ['Felt faint after the late show. Rested, and Grace stayed.', 'Choáng sau buổi diễn khuya. Đã nghỉ, Grace ở lại cùng.']),
   ]
   // whoever comes has to be reachable
-  const person = [['oscar', '+1-555-0112'], ['grace', '+1-555-0138']].filter(([id]) => a.people.some((one) => one.id === id)).map(([id, phone]) => ({ id, phone })) as unknown as Person[]
+  const person = [['oscar', '+44 20 7946 0122'], ['grace', '+44 20 7946 0138']].filter(([id]) => a.people.some((one) => one.id === id)).map(([id, phone]) => ({ id, phone })) as unknown as Person[]
   return { person, house: [{ id: 'house', guard: { on: true, leads: ['iris', 'oscar', 'grace'], keeper: 'iris' } } as unknown as House], guard, incident, thread, turn }
 }

@@ -4,10 +4,14 @@ import type { Answer, Checklist, Held, Round } from '../../base/model.ts'
 import { dayIn, fromWall, wallOf, zoneOf } from '../../calendar/times.ts'
 import { roundId } from '../../checks/rounds.ts'
 import type { Agency } from './open.ts'
+import { staffOf } from './staff.ts'
 
 const MINUTE = 60_000, HOUR = 60 * MINUTE
 
-export function checksOf({ at, on, now, t, house }: Agency): Held {
+export function checksOf(a: Agency): Held {
+  const { at, on, now, t, house } = a, staff = staffOf(a)
+  /** Who ticks at that moment: the first of them who is in, else one who works that day, else whoever is at the desk. */
+  const whoAt = (names: string[], when: number) => names.find((who) => staff.isIn(who, when)) ?? names.find((who) => staff.on(who, when)) ?? staff.desk(when)[0] ?? names[0]!
   const zone = zoneOf({ one: () => house } as never) || 'UTC'
   const today = dayIn(now, zone)
   const todayWeekday = weekday(today)
@@ -122,8 +126,8 @@ export function checksOf({ at, on, now, t, house }: Agency): Held {
     const day = on(-back)
     // Opening a studio (skip one quiet day 9 days ago so history feels real)
     if (back !== 9) {
-      const who = back % 2 === 0 ? 'elsa' : 'kofi'
       const doneAt = Math.min(now - MINUTE, at(-back, 9, 18 + (back % 9)))
+      const who = whoAt(back % 2 === 0 ? ['elsa', 'kofi', 'june'] : ['kofi', 'elsa', 'june'], doneAt)
       const studio = list[0]!
       round.push({
         id: roundId(studio.id, day),
@@ -144,8 +148,8 @@ export function checksOf({ at, on, now, t, house }: Agency): Held {
     }
     // Before a show
     if (back !== 6) {
-      const who = back % 2 === 0 ? 'mateo' : 'june'
       const doneAt = Math.min(now - MINUTE, at(-back, 18, 12 + (back % 14)))
+      const who = whoAt(back % 2 === 0 ? ['mateo', 'june', 'elsa'] : ['june', 'mateo', 'elsa'], doneAt)
       const show = list[1]!
       round.push({
         id: roundId(show.id, day),
@@ -153,10 +157,10 @@ export function checksOf({ at, on, now, t, house }: Agency): Held {
         day,
         steps: show.steps,
         answers: {
-          cam: answer('elsa', doneAt - 14 * MINUTE, true),
+          cam: answer(whoAt(['elsa', 'june', 'kofi'], doneAt - 14 * MINUTE), doneAt - 14 * MINUTE, true),
           levels: answer(who, doneAt - 10 * MINUTE, true),
           sheet: answer(who, doneAt - 7 * MINUTE, true),
-          links: answer('kofi', doneAt - 4 * MINUTE, true),
+          links: answer(whoAt(['kofi', 'mateo', 'june', 'elsa'], doneAt - 4 * MINUTE), doneAt - 4 * MINUTE, true),
           quiet: answer(who, doneAt, true),
         },
         at: doneAt,
@@ -164,10 +168,10 @@ export function checksOf({ at, on, now, t, house }: Agency): Held {
         by: who,
       })
     }
-    // End of the night desk
-    if (back !== 11) {
-      const who = back <= 10 && back % 3 === 0 ? 'sami' : 'tariq'
+    // End of the night desk: not on the nights nobody had yet, before sami came
+    if (back !== 11 && staff.desk(at(-back, 5, 48)).length) {
       const doneAt = Math.min(now - MINUTE, at(-back, 5, 48 + (back % 10)))
+      const who = whoAt(back % 3 === 0 ? ['sami', 'tariq'] : ['tariq', 'sami'], doneAt)
       const night = list[3]!
       round.push({
         id: roundId(night.id, day),
@@ -191,8 +195,8 @@ export function checksOf({ at, on, now, t, house }: Agency): Held {
   for (const weeksBack of [3, 2, 1]) {
     const back = weeksBack * 7
     const day = on(-back)
-    const who = weeksBack % 2 === 0 ? 'grace' : 'oscar'
     const doneAt = Math.min(now - MINUTE, at(-back, 16, 20))
+    const who = whoAt(weeksBack % 2 === 0 ? ['grace', 'oscar'] : ['oscar', 'grace'], doneAt)
     const care = list[2]!
     round.push({
       id: roundId(care.id, day),
@@ -216,6 +220,7 @@ export function checksOf({ at, on, now, t, house }: Agency): Held {
   const t2 = todayMoment(9, 15, 0.5)
   const t3 = todayMoment(10, 10, 0.65)
   const t4 = todayMoment(5, 52, 0.4)
+  const STUDIO = ['kofi', 'elsa', 'june'], CARE = ['oscar', 'grace']
 
   // Opening a studio: 3 of 5 ticked
   round.push({
@@ -224,9 +229,9 @@ export function checksOf({ at, on, now, t, house }: Agency): Held {
     day: today,
     steps: list[0]!.steps,
     answers: {
-      lights: answer('elsa', t1, true),
-      noise: answer('elsa', t2, 29),
-      mic: answer('elsa', t3, true),
+      lights: answer(whoAt(STUDIO, t1), t1, true),
+      noise: answer(whoAt(STUDIO, t2), t2, 29),
+      mic: answer(whoAt(STUDIO, t3), t3, true),
     },
     at: t3,
   })
@@ -237,8 +242,8 @@ export function checksOf({ at, on, now, t, house }: Agency): Held {
     day: today,
     steps: list[1]!.steps,
     answers: {
-      cam: answer('elsa', t2, true),
-      sheet: answer('kofi', t3, true),
+      cam: answer(whoAt(STUDIO, t2), t2, true),
+      sheet: answer(whoAt(STUDIO, t3), t3, true),
     },
     at: t3,
   })
@@ -249,14 +254,14 @@ export function checksOf({ at, on, now, t, house }: Agency): Held {
     day: today,
     steps: list[2]!.steps,
     answers: {
-      voice: answer('oscar', t2, true),
-      load: answer('oscar', t3, true),
+      voice: answer(whoAt(CARE, t2), t2, true),
+      load: answer(whoAt(CARE, t3), t3, true),
     },
     at: t3,
   })
   // End of the night desk: finished once past 06:00, otherwise 2 of 4 ticked
   const nightDone = now >= at(0, 6, 0)
-  const nightAt = nightDone ? Math.min(now - MINUTE, at(0, 5, 55)) : t4
+  const nightAt = nightDone ? Math.min(now - MINUTE, at(0, 5, 55)) : t4, night = whoAt(['tariq', 'sami'], nightAt)
   round.push({
     id: roundId(list[3]!.id, today),
     list: list[3]!.id,
@@ -264,17 +269,17 @@ export function checksOf({ at, on, now, t, house }: Agency): Held {
     steps: list[3]!.steps,
     answers: nightDone
       ? {
-          vip: answer('tariq', Math.max(beganToday, nightAt - 9 * MINUTE), true),
-          money: answer('tariq', Math.max(beganToday, nightAt - 6 * MINUTE), true),
-          queue: answer('tariq', Math.max(beganToday, nightAt - 3 * MINUTE), 1),
-          clock: answer('tariq', nightAt, true),
+          vip: answer(night, Math.max(beganToday, nightAt - 9 * MINUTE), true),
+          money: answer(night, Math.max(beganToday, nightAt - 6 * MINUTE), true),
+          queue: answer(night, Math.max(beganToday, nightAt - 3 * MINUTE), 1),
+          clock: answer(night, nightAt, true),
         }
       : {
-          vip: answer('tariq', Math.max(beganToday, nightAt - 4 * MINUTE), true),
-          money: answer('tariq', nightAt, true),
+          vip: answer(night, Math.max(beganToday, nightAt - 4 * MINUTE), true),
+          money: answer(night, nightAt, true),
         },
     at: nightAt,
-    ...(nightDone ? { done: nightAt, by: 'tariq' } : {}),
+    ...(nightDone ? { done: nightAt, by: night } : {}),
   })
 
   return { list, round }

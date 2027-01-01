@@ -791,6 +791,7 @@ describe.skipIf(!chromePath())('Vietnamese retail shop capability matrix in real
           })
           expect(await ownerPage.locator('html').getAttribute('lang')).toBe('vi')
           await ownerPage.getByText('Tiền vào hôm nay', { exact: true }).waitFor()
+          // Before tax: 8,200,000 handed over and the invoice of 250,000 sent today on its own. The order of 250,000 that is only agreed is no sale yet.
           expect(await ownerPage.locator('body').innerText()).toMatch(/8\.450\.000\s*₫/)
           const hello = await (await ownerPage.request.get(vnStack.url + 'api/hello')).json()
           expect(hello.who).toBe('linh')

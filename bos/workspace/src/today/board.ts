@@ -53,25 +53,38 @@ function spanOf(span: Span, now: number) {
   const from = monthOf(now), was = monthOf(now, -1), long = (one: number, next: number) => Math.round((next - one) / (24 * HOUR))
   return { from, was, til: monthBack(now), end: from, slots: daysFrom(from, long(from, monthOf(now, 1))), under: daysFrom(was, long(was, from)), slot: dayKey }
 }
-export function takingsOf(orders: Order[], currency: string, now: number, span: Span = 'day'): Takings {
-  const { from, was, til, end, slots, under, slot } = spanOf(span, now), sold: Sold = { cents: 0, many: 0 }, had: Sold = { cents: 0, many: 0 }, mine = slots.map(() => 0), theirs = slots.map(() => 0), best = new Map<string, Best>(), last = slots.length - 1
+/** The first moment any of the four looks back to at `now`: sales before it are in no figure here. */
+export const sinceOf = (now: number): number => Math.min(spanOf('day', startOf(now) - 1).was, spanOf('week', now).was, spanOf('month', now).was)
+/** What some sales come to in a time, beside the time before, and the way they came there. What a sale is, and when, is said by whoever hands them in. */
+export function courseOf(sales: Iterable<{ at: number; currency: string; cents: number }>, currency: string, now: number, span: Span = 'day'): Omit<Takings, 'best'> {
+  const { from, was, til, end, slots, under, slot } = spanOf(span, now), sold: Sold = { cents: 0, many: 0 }, had: Sold = { cents: 0, many: 0 }, mine = slots.map(() => 0), theirs = slots.map(() => 0), last = slots.length - 1
   let others = 0
-  for (const order of orders) {
-    const at = soldAt(order)
-    if (at === undefined || at > now || at < was) continue
-    if (order.currency !== currency) { if (at >= from) others += 1; continue }
-    const worth = worthOf(order)
-    if (at < end) { theirs[Math.min(last, under.indexOf(slot(at)))]! += worth; if (at <= til) { had.cents += worth; had.many += 1 } }
+  for (const { at, currency: money, cents } of sales) {
+    if (!(at <= now && at >= was)) continue
+    if (money !== currency) { if (at >= from) others += 1; continue }
+    if (at < end) { theirs[Math.min(last, under.indexOf(slot(at)))]! += cents; if (at <= til) { had.cents += cents; had.many += 1 } }
     if (at < from) continue
-    sold.cents += worth; sold.many += 1; mine[slots.indexOf(slot(at))]! += worth
-    const sums = sumOf(order).lines
-    order.lines.forEach((line, n) => { const left = leftOf(order, line); if (!line.stock || left <= 0) return; const one = best.get(line.stock) ?? { id: line.stock, many: 0, cents: 0 }; one.many += left; one.cents += Math.round((sums[n]!.all * left) / line.count); best.set(line.stock, one) })
+    sold.cents += cents; sold.many += 1; mine[slots.indexOf(slot(at))]! += cents
   }
   const here = slots.indexOf(slot(now)); let a = 0, z = 0
   const whole = slots.map((at, n): Point => { a += mine[n]!; z += theirs[n]!; return n <= here ? { at, now: a, before: z } : { at, before: z } })
   // A day is drawn from the hour before the first sale until the shop has gone quiet, not from midnight.
   const first = whole.findIndex((one) => one.now || one.before), quiet = Math.max(here, whole.findIndex((one) => one.before === z))
-  return { sold, was: had, others, best: [...best.values()].sort((one, two) => two.cents - one.cents || two.many - one.many), course: span === 'day' && first >= 0 ? whole.slice(Math.max(0, first - 1), Math.min(last, quiet + 1) + 1) : whole }
+  return { sold, was: had, others, course: span === 'day' && first >= 0 ? whole.slice(Math.max(0, first - 1), Math.min(last, quiet + 1) + 1) : whole }
+}
+/** What was ordered, on the day somebody said yes, with tax and less what came back: how the orders come in, and what goes out most. What the business sold is
+ *  another sum, and one for every page (./sales.ts). */
+export function takingsOf(orders: Order[], currency: string, now: number, span: Span = 'day'): Takings {
+  const { from } = spanOf(span, now), best = new Map<string, Best>(), came: { at: number; currency: string; cents: number }[] = []
+  for (const order of orders) {
+    const at = soldAt(order)
+    if (at === undefined) continue
+    came.push({ at, currency: order.currency, cents: order.currency === currency ? worthOf(order) : 0 })
+    if (at > now || at < from || order.currency !== currency) continue
+    const sums = sumOf(order).lines
+    order.lines.forEach((line, n) => { const left = leftOf(order, line); if (!line.stock || left <= 0) return; const one = best.get(line.stock) ?? { id: line.stock, many: 0, cents: 0 }; one.many += left; one.cents += Math.round((sums[n]!.all * left) / line.count); best.set(line.stock, one) })
+  }
+  return { ...courseOf(came, currency, now, span), best: [...best.values()].sort((one, two) => two.cents - one.cents || two.many - one.many) }
 }
 /** How much more or less than before, in whole percent. Nothing before: there is nothing to say. */
 export const changeOf = (now: number, before: number): number | undefined => (before > 0 ? Math.round(((now - before) / before) * 100) : undefined)

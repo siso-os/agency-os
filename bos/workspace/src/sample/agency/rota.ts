@@ -1,36 +1,21 @@
 // origin: siso build. Three weeks of the made-up agency's rota: what each team does, how many that takes, who comes when, and the clock of whoever has come.
-// The desk stands round the clock and is laid slot by slot, so nobody is on twice or past five days; one evening still needs somebody.
+// The hours each team keeps are in staff.ts. One evening still needs somebody.
 import type { Duty, Held, Need, Post, Shift } from '../../base/model.ts'
 import { partNow } from '../../cover/shifts.ts'
 import { mondayOn } from '../../rota/plan.ts'
-import { dayKey } from '../../fields/values.ts'
+import { dayKey } from '../../fields/api.ts'
 import type { Agency } from './open.ts'
+import { USUAL, staffOf, type Team } from './staff.ts'
 
 const MINUTE = 60_000, HOUR = 60 * MINUTE, ALL = [1, 2, 3, 4, 5, 6, 7]
-type Usual = [who: string, from: number, until: number, days: number[]]
-/** The teams that keep the same hours every week. 1 is Monday. */
-const USUAL: Record<'shows' | 'outreach' | 'content' | 'house', Usual[]> = {
-  shows: [['kofi', 9, 17, [1, 2, 3, 4, 5]], ['elsa', 10, 18, [2, 3, 4, 5, 6]], ['mateo', 13, 21, [1, 2, 3, 4, 5]], ['june', 16, 24, [1, 3, 5, 6, 7]]],
-  outreach: [['dara', 8.5, 16.5, [1, 2, 3, 4, 5]], ['viktor', 9, 17, [1, 2, 3, 4]], ['amina', 10, 18, [1, 2, 4, 5, 6]], ['nils', 12, 20, [2, 3, 4, 5, 6]]],
-  content: [['hugo', 9, 17, [1, 2, 3, 4, 5]], ['clara', 9.5, 17.5, [1, 2, 3, 4, 5]], ['leila', 13, 21, [2, 3, 4, 5, 6]]],
-  house: [['yara', 9, 17, [1, 2, 3, 4, 5]], ['oscar', 9, 17.5, [1, 2, 3, 4, 5]], ['bruno', 10, 18, [1, 2, 3, 4, 5]]],
-}
-type Slot = [from: number, until: number, /** Who can, the first choice first. */ pool: string[], /** The one who stands there on the days around this one. */ near: string]
-const DESK: Slot[] = [[6, 14, ['mina', 'rosa'], 'mina'], [8, 16, [], 'rosa'], [10, 18, ['grace'], 'grace'], [16, 24, ['lucas', 'petra'], 'lucas'], [16, 24, [], 'petra'], [22, 30, ['tariq', 'sami'], 'tariq'], [22, 30, [], 'sami']]
 
 export const rotaOf = (a: Agency): Held => {
   const { t, at, on, now, held } = a, duty: Duty[] = [], need = (id: string, days: number[], from: string, until: string, many: number): Need => ({ id, days, from, until, many })
-  const post = (id: string, name: string, tone: Post['tone'], order: number, who: string[], needs: Need[], dates?: Post['dates']): Post => ({ id, name, tone, order, who, needs, ...(dates ? { dates } : {}), by: 'iris', at: at(-120) }), names = (of: keyof typeof USUAL) => USUAL[of].map(([who]) => who)
-  const put = (who: string, day: number, from: number, until: number, of: string, more: Partial<Duty> = {}) => { const start = at(day, Math.floor(from), Math.round((from % 1) * 60)), end = at(day, Math.floor(until), Math.round((until % 1) * 60)), said = { who, start, end, post: of }; duty.push({ id: `ag-duty-${who}-${on(day)}`, ...said, by: 'iris', at: at(-12), told: { ...said, at: at(-12) }, ...more }) }
+  const post = (id: string, name: string, tone: Post['tone'], order: number, who: string[], needs: Need[], dates?: Post['dates']): Post => ({ id, name, tone, order, who, needs, ...(dates ? { dates } : {}), by: 'iris', at: at(-120) }), staff = staffOf(a), names = (of: Team) => USUAL[of].map(([who]) => who)
   const first = Math.round((new Date(`${mondayOn(on(0))}T12:00`).getTime() - at(0, 12)) / (24 * HOUR))
-  for (let week = -1; week <= 1; week++) {
-    const many = new Map<string, number>(), days = Array.from({ length: 7 }, (_, n) => first + week * 7 + n), near = (day: number) => Math.abs(day) <= 1, stand = (who: string, day: number, slot: Slot) => { many.set(who, (many.get(who) ?? 0) + 1); put(who, day, slot[0], slot[1], 'ag-desk') }
-    for (const day of days.filter(near)) for (const slot of DESK) stand(slot[3], day, slot)
-    for (const [n, day] of days.entries()) if (!near(day)) for (const slot of DESK) {
-      const free = slot[2].filter((who) => (many.get(who) ?? 0) < 5 && !(slot[0] === 10 && n > 4)).sort((x, z) => (many.get(x) ?? 0) - (many.get(z) ?? 0) || (n % 2 ? -1 : 1) * (slot[2].indexOf(x) - slot[2].indexOf(z)))
-      if (free[0]) stand(free[0], day, slot)
-    }
-    for (const of of Object.keys(USUAL) as (keyof typeof USUAL)[]) for (const [who, from, until, on_] of USUAL[of]) for (const n of on_) put(who, days[n - 1]!, from, until, `ag-${of}`)
+  for (let day = first - 7; day < first + 14; day++) for (const of of Object.keys(USUAL) as Team[]) for (const who of new Set(names(of))) {
+    const one = staff.on(who, at(day)); if (!one) continue
+    const said = { who, start: one.from, end: one.until, post: `ag-${of}` }; duty.push({ id: `ag-duty-${who}-${on(day)}`, ...said, by: 'iris', at: at(-12), told: { ...said, at: at(-12) } })
   }
   // June cannot on one of the evenings to come, and somebody who is free would: whoever plans has the last word.
   const free = (day: string) => names('shows').find((who) => !duty.some((one) => one.who === who && dayKey(one.start) === day)), evening = duty.find((one) => one.who === 'june' && one.start > now && free(dayKey(one.start)))
@@ -55,5 +40,5 @@ export const rotaOf = (a: Agency): Held => {
     const end = one.end + endOff * MINUTE
     return { id: `ag-clock-${one.id}`, who: one.who!, start: Math.min(now - MINUTE, one.start + startOff * MINUTE), ...(end < now ? { end, rest } : {}) }
   })
-  return { post: posts, duty, shift }
+  return { post: posts, duty, shift, leave: staff.leave }
 }

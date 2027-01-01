@@ -6,26 +6,29 @@ import { describe, expect, it } from 'vitest'
 import { KpiRow, KpiSpark, softPath } from '../src/analytics/index.ts'
 import { Box } from '../workspace/src/base/box.ts'
 import { memorySource } from '../workspace/src/base/browser.ts'
-import type { Bill, Held, Order } from '../workspace/src/base/model.ts'
+import type { Bill, Held, Order, Role } from '../workspace/src/base/model.ts'
 import { bookOf } from '../workspace/src/cash/book.ts'
 import { glance } from '../workspace/src/home/shop-says.tsx'
 import { daysOf, eveningsOf, shopMoneyOf } from '../workspace/src/home/today.ts'
+import { closedTo } from '../workspace/src/roles/sees.ts'
+import { salesOf } from '../workspace/src/today/sales.ts'
 
 const DAY = 86_400_000, NOW = new Date(2026, 11, 29, 12, 0).getTime()
 /** So many days before, at that hour. */
 const on = (days: number, hour: number) => new Date(2026, 11, 29 - days, hour, 0).getTime()
 let n = 0
-const order = (price: number, at: number, more: Partial<Order> = {}): Order => { const id = `o${++n}`; return { id, number: id, state: 'confirmed', currency: 'VND', who: 'Khách', by: 'owner', at, lines: [{ id: 'l1', words: 'Ghế', count: 1, price, tax: '0' }], steps: [{ id: `s${id}`, to: 'confirmed', by: 'owner', at }], ...more } }
+const order = (price: number, at: number, more: Partial<Order> = {}): Order => { const id = `o${++n}`; return { id, number: id, state: 'over', currency: 'VND', who: 'Khách', by: 'owner', at, lines: [{ id: 'l1', words: 'Ghế', count: 1, price, tax: '0' }], steps: [{ id: `s${id}`, to: 'over', by: 'owner', at }], ...more } }
 const bill = (price: number, due: string): Bill => { const id = `b${++n}`; return { id, way: 'in', number: id, who: id, currency: 'VND', sent: '2026-10-01', due, state: 'sent', by: 'owner', at: NOW - 60 * DAY, tax: '0', lines: [{ id: 'l1', words: 'Hàng', count: 1, price }] } }
 const boxOf = (held: Partial<Held>, book?: { on: string; cash: number; bank: number }) => new Box(memorySource(), {
   house: [{ id: 'house', name: 'Tiệm', mark: 'Store', look: 'moss', mode: 'light', currency: 'VND', zone: 'UTC', lang: 'vi', ground: '', places: [], me: 'owner', ...(book ? { book } : {}) }],
   person: [{ id: 'owner', name: 'Trần Minh Đức', role: 'Chủ', team: '', email: '', access: 'owner', presence: 'here' }], ...held })
+const soldOn = (order: Order[]) => daysOf(salesOf(boxOf({ order })), 'VND', NOW)
 const tile = (box: Box, id: string) => shopMoneyOf(box, NOW).find((one) => one.id === id)!
 
 describe('what stands behind a figure', () => {
   it('draws whole days, keeps beside them what was there by this hour, and ends on the figure itself', () => {
     const orders = [...Array.from({ length: 20 }, (_, d) => order(1_000, on(d, 9))), order(9_000, on(7, 18)), order(500, on(0, 11)), order(700, on(0, 15))]
-    const { days } = daysOf(orders, 'VND', NOW)
+    const { days } = soldOn(orders)
     expect(days).toHaveLength(14)
     expect(days.at(-1)).toMatchObject({ cents: 1_500, many: 2 })
     expect(days.at(-8)).toMatchObject({ cents: 10_000, many: 2, byNow: { cents: 1_000, many: 1 } })
@@ -34,11 +37,11 @@ describe('what stands behind a figure', () => {
     expect(today.was!.cents).toBe(1_000)
   })
   it('begins on the day of the first sale', () => {
-    expect(daysOf([order(1_000, on(5, 18)), order(1_000, on(3, 9))], 'VND', NOW).days).toHaveLength(6)
-    expect(daysOf([], 'VND', NOW)).toMatchObject({ days: [], first: undefined })
+    expect(soldOn([order(1_000, on(5, 18)), order(1_000, on(3, 9))]).days).toHaveLength(6)
+    expect(soldOn([])).toMatchObject({ days: [], first: undefined })
   })
   it('leaves out other money, what was cancelled and what is still to come', () => {
-    const { days } = daysOf([order(1_000, on(13, 9)), order(5_000, on(0, 9), { currency: 'USD' }), order(5_000, on(0, 9), { state: 'cancelled' }), order(5_000, NOW + DAY)], 'VND', NOW)
+    const { days } = soldOn([order(1_000, on(13, 9)), order(5_000, on(0, 9), { currency: 'USD' }), order(5_000, on(0, 9), { state: 'cancelled' }), order(5_000, NOW + DAY)])
     expect(days.at(-1)).toMatchObject({ cents: 0, many: 0 })
   })
   it('lets the month grow day by day to its figure, over the whole of the one before', () => {
@@ -103,4 +106,25 @@ it('is one link to the page behind each figure, and says the whole sum to whoeve
   act(() => root.render(h(KpiRow, { label: 'Money', children: [] })))
   expect(host.innerHTML).toBe('')
   act(() => root.unmount())
+})
+
+// A sale is an order or an invoice, so a role that reads only one of the two is told no sum of sales. Before, reading the orders was enough.
+describe('who is told the sales tiles', () => {
+  const all = { sees: 'all', add: true, change: false } as const
+  const seatOf = (parts: Role['parts']) => {
+    const box = boxOf({ order: [order(300_000, on(0, 9))], role: [{ id: 'r', name: 'R', icon: 'Users', order: 1, opens: [], parts, tables: {}, by: 'owner', at: NOW }] })
+    box.put('person', { ...box.one('person', 'owner')!, id: 'staff', access: 'member', roles: ['r'] })
+    return new Box(memorySource(), Object.assign(Object.fromEntries(['house', 'person', 'order', 'role'].map((kind) => [kind, box.all(kind as 'house')])), { house: [{ ...box.one('house', 'house')!, me: 'staff' }] }) as Partial<Held>)
+  }
+  const sales = (box: Box) => shopMoneyOf(box, NOW).map((one) => one.id).filter((id) => id === 'today' || id === 'month')
+  it('a role that reads orders and invoices has both tiles', () => {
+    const box = seatOf({ orders: all, bills: all })
+    expect(closedTo(box, 'staff', ['order'], 'money')).toBeNull()
+    expect(sales(box)).toEqual(['today', 'month'])
+  })
+  it('a role that reads orders only read the orders whole, and has neither', () => {
+    const box = seatOf({ orders: all })
+    expect(closedTo(box, 'staff', ['order'], 'money')).toBeNull()
+    expect(sales(box)).toEqual([])
+  })
 })

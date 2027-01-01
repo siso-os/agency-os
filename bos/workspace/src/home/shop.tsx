@@ -21,11 +21,13 @@ export function ShopMoney() {
   const currency = ownMoney(box)
   const tiles = useMemo(() => {
     const all = shopMoneyOf(box, now, { readable: since === null })
-    return all.filter((one) => (one.id === 'today' || one.id === 'month' ? has('orders') : one.id === 'cash' ? has('cash') : has('debts') || has('money'))).map((one) => (one.id === 'owed' && !has('debts') ? { ...one, href: to('money') } : one))
+    return all.filter((one) => (one.id === 'today' || one.id === 'month' ? has('profit') || has('orders') || has('money') : one.id === 'cash' ? has('cash') : has('debts') || has('money')))
+      // Sales are orders and invoices together: Profit has them in one list, and whoever is not given that page has the orders, or the invoices.
+      .map((one) => (one.id === 'today' || one.id === 'month' ? { ...one, href: has('profit') ? to('profit') : has('orders') ? to('orders') : to('money') } : one.id === 'owed' && !has('debts') ? { ...one, href: to('money') } : one))
   }, [box, house.book, house.currency, orders, bills, payments, buys, drawers, transfers, entries, ways, openings, now, since, has])
   if (!tiles.length) return null
-  return <KpiRow className="ws-sc-money" label={t.money}>{tiles.map((one) => <KpiSpark key={one.id} label={t[one.id]} value={one.cents} href={one.href} loud={one.id === 'owed' && one.cents > 0} goodWhen={one.id === 'owed' ? 'down' : 'up'}
-    shown={<Rolled id={`money ${one.id} ${spanOf(one.id, now)}`} value={one.cents} say={(cents) => glance(cents, currency)} />} {...saysOf(one, t, currency)} />)}</KpiRow>
+  return <><KpiRow className="ws-sc-money" label={t.money}>{tiles.map((one) => <KpiSpark key={one.id} label={t[one.id]} value={one.cents} href={one.href} loud={one.id === 'owed' && one.cents > 0} goodWhen={one.id === 'owed' ? 'down' : 'up'}
+    shown={<Rolled id={`money ${one.id} ${spanOf(one.id, now)}`} value={one.cents} say={(cents) => glance(cents, currency)} />} {...saysOf(one, t, currency)} />)}</KpiRow>{tiles.some((one) => one.id === 'month') ? <p className="ws-sc-basis">{t.basis}</p> : null}</>
 }
 /** What sold best in seven days, large enough to know it by its picture. */
 export function ShopBest() {

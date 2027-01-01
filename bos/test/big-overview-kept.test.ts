@@ -64,7 +64,7 @@ async function world(seed: number, many: number) {
     row: (id) => { const table = pick(['goods', 'goods', 'more', 'people', 'people']); return { id, table, by: 'olga', at: at(), made: 1, body: [], values: { name: `n${id}`, ...(table === 'people' ? {} : { left: pick([0, 1, 5, 9]), low: maybe(0.6, () => pick([1, 5])) }) } } },
     order: (id) => {
       const state = pick(['draft', 'confirmed', 'ready', 'over', 'over', 'over', 'cancelled']), when = at()
-      return { id, number: id, who: who(), lines: [line(), ...(roll() < 0.4 ? [{ ...line(), id: 'm' }] : [])], currency: currency(), state, steps: state === 'draft' ? [] : [{ id: 's', to: 'confirmed', by: 'olga', at: when }], by: pick(['olga', 'seller']), at: when, day: maybe(0.5, () => day()), row: maybe(0.7, () => pick(ids.row)), tax: '0',
+      return { id, number: id, who: who(), lines: [line(), ...(roll() < 0.4 ? [{ ...line(), id: 'm' }] : [])], currency: currency(), state, steps: state === 'draft' ? [] : [{ id: 's', to: 'confirmed', by: 'olga', at: when }, ...(state === 'over' ? [{ id: 'o', to: 'over', by: 'olga', at: Math.floor((when + Date.now()) / 2) }] : [])], by: pick(['olga', 'seller']), at: when, day: maybe(0.5, () => day()), row: maybe(0.7, () => pick(ids.row)), tax: '0',
         quote: state === 'draft' ? maybe(0.2, () => ({ state: 'draft' })) : undefined, parts: maybe(0.1, () => [{ on: day(-30, -5), cents: 1000 }, { on: day(5, 30), cents: 1000 }]), back: state === 'over' ? maybe(0.1, () => [{ id: 'b', by: 'olga', at: when, lines: [{ line: 'l', count: 1 }], credit: maybe(0.5, () => 1000) }]) : undefined }
     },
     bill: (id) => { const way = pick(['in', 'in', 'out']); return { id, way, number: id, who: who(), lines: [line()], tax: '0', currency: currency(), sent: day(-30, 0), due: day(), state: pick(['draft', 'sent', 'sent', 'paid', 'void']), by: pick(['olga', 'seller']), at: at(), row: maybe(0.3, () => pick(ids.row)), order: way === 'in' ? maybe(0.75, () => pick(ids.order)) : undefined } },
@@ -225,6 +225,21 @@ describe('the kept figures say what counting everything says', () => {
       const at = Date.now()
       expect(w.kept(me, as, at)?.owed, `${name}, a second page`).toEqual(w.sure(me, as, at)?.owed)
     }
+    await w.close()
+  }, 60_000)
+
+  it('an order written long ago and done today is sold today, and an invoice sells by itself only while no order stands behind it', async () => {
+    const w = await world(21, 20), now = Date.now(), base = { who: 'Slow', lines: [{ id: 'l', words: 'x', count: 1, price: 7_000 }], currency: 'VND', tax: '0', by: 'olga' }, month = () => { const { me, as } = w.lookers()[0]!, said = w.kept(me, as, Date.now()); compare(w, 'slow ones'); return said!.sales.month.sold.cents }
+    const first = month()
+    await w.save(['order', 'slow', clean({ ...base, id: 'slow', number: 'S1', state: 'over', at: now - 200 * DAY, steps: [{ id: 'a', to: 'confirmed', by: 'olga', at: now - 200 * DAY }, { id: 'b', to: 'over', by: 'olga', at: now - 1000 }] })])
+    expect(month() - first).toBe(7_000)
+    // The same after a start, when only what is recent is read.
+    await w.again(); expect(month() - first).toBe(7_000)
+    await w.save(['bill', 'by-itself', clean({ ...base, id: 'by-itself', way: 'in', number: 'B1', sent: dayOf(now), due: dayOf(now), state: 'sent', at: now - 200 * DAY, order: 'to-come' })])
+    expect(month() - first).toBe(14_000); await w.fresher(); expect(month() - first).toBe(14_000)
+    await w.save(['order', 'to-come', clean({ ...base, id: 'to-come', number: 'S2', state: 'confirmed', at: now, steps: [{ id: 'a', to: 'confirmed', by: 'olga', at: now }] })])
+    expect(month() - first).toBe(7_000)
+    await w.save(['order', 'to-come', null]); expect(month() - first).toBe(14_000)
     await w.close()
   }, 60_000)
 

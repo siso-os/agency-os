@@ -23,7 +23,7 @@ export function team(lang: Lang, face: (name: string) => string | undefined): Pe
     ...AGENTS.map(([id, name, role, icon, boss, budget]): Person => ({ id, name, role: t(role), team: lang === 'vi' ? 'Trợ lý AI' : 'Agents', email: '', access: 'member', presence: 'here', agent: true, icon, boss, budget })),
   ]
 }
-export const TILLS = ['lena', 'tomas', 'ayla', 'duc'], PACKERS = ['finn', 'rosa', 'mai']
+export { PACKERS, TILLS } from './availability.ts'
 
 const HOUSES = ['Alder', 'Bramble', 'Cinder', 'Dune', 'Ember', 'Fable', 'Gannet', 'Heron', 'Ivy', 'Juniper', 'Kestrel', 'Larch', 'Meadow', 'Nettle', 'Osprey', 'Pebble', 'Quince', 'Rowan', 'Saffron', 'Thistle']
 const TRADES: [Both, tone: string][] = [[['Hotel', 'Khách sạn'], 'hotel'], [['Interiors', 'Nội thất'], 'interiors'], [['Lets', 'Cho thuê nhà'], 'lets']], TOWNS = ['Wexmoor', 'Harrowby', 'Saltmere', 'Eastwold', 'Pinbury', 'Marlow End', 'Dunwich Hythe', 'Oakhollow']

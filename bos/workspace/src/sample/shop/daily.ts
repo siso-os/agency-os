@@ -24,9 +24,9 @@ const TRADE: Lines = [[['The hotel wants to see twelve more lamps.', 'Kh√°ch s·∫
 const OF: Record<string, Lines> = { lena: TILL, tomas: TILL, ayla: TILL, duc: TILL, idris: TILL, finn: STORE, rosa: STORE, kofi: STORE, mai: STORE, petra: BUYS, owen: BOOKS, suki: WEB, bram: TRADE }
 
 export function dailyOf(held: Held, { now, lang }: { now: number; lang: Lang }): Daily[] {
-  // Only the days it is about: what a year holds is not looked through for each of them. The orders stay whole: what was sold is worked out once for
-  // everybody, and an invoice whose order is not here would count as a sale of its own.
-  const since = midnight(now, -DAYS - 2), lately: Partial<Held> = { ...held, shift: held.shift?.filter((one) => one.start >= since) ?? [], turn: held.turn?.filter((one) => one.at >= since) ?? [], call: held.call?.filter((one) => one.at >= since) ?? [], row: held.row?.filter((one) => (one.done ?? 0) >= since) ?? [] }
+  // Only the days it is about: what a year holds is not looked through for each of them. The orders and the rows stay whole: what was sold is worked out once
+  // for everybody, an invoice whose order is not here would count as a sale of its own, and a share of what hotels buy needs the customer to be one.
+  const since = midnight(now, -DAYS - 2), lately: Partial<Held> = { ...held, shift: held.shift?.filter((one) => one.start >= since) ?? [], turn: held.turn?.filter((one) => one.at >= since) ?? [], call: held.call?.filter((one) => one.at >= since) ?? [] }
   const byId = new Map<Kind, Map<string, unknown>>(), index = (of: Kind) => { let all = byId.get(of); if (!all) byId.set(of, all = new Map((lately[of] as { id: string }[] | undefined ?? []).map((one) => [one.id, one]))); return all }
   const empty: never[] = [], here: Pick<World, 'all' | 'one'> = { all: (of: Kind) => (lately[of] ?? empty) as never, one: (of: Kind, id: string | null | undefined) => index(of).get(id ?? '') as never }
   return Object.entries(OF).flatMap(([who, lines], k) => Array.from({ length: DAYS }, (_, n) => n + 1).flatMap((back): Daily[] => {

@@ -10,17 +10,18 @@ import { monthOn } from '../../profit/period.ts'
 import { mondayOn } from '../../rota/plan.ts'
 import { billSum, minor } from '../../money/sums.ts'
 import type { Agency } from './open.ts'
+import { staffOf } from './staff.ts'
 
 const MINUTE = 60_000, HOUR = 60 * MINUTE
-type DeskLine = [who: string, cents: number, vnd: number, from: number, until: number, offDays: number[]]
+type DeskLine = [who: string, cents: number, vnd: number]
 
-/** Booking desk paid by the hour, matching rota.ts slots. */
+/** Booking desk paid by the hour. When they work is the rota's to say. */
 const HOURLY: DeskLine[] = [
-  ['tariq', 2250, 72_000, 22, 30, [2, 3]],
-  ['mina', 1850, 58_000, 6, 14, [6, 7]],
-  ['lucas', 1900, 60_000, 16, 24, [1, 2]],
-  ['petra', 1900, 60_000, 16, 24, [3, 4]],
-  ['sami', 1750, 55_000, 22, 30, [4, 5]],
+  ['tariq', 2250, 72_000],
+  ['mina', 1850, 58_000],
+  ['lucas', 1900, 60_000],
+  ['petra', 1900, 60_000],
+  ['sami', 1750, 55_000],
 ]
 
 /** Producers, leads, office, content, talent care, and outreach base pay by the month. */
@@ -234,17 +235,15 @@ export function payOf({ at, now, t, house, currency, people, held }: Agency): He
   }
   const historyEnd = dayAfter(lastMonday, -1)
   const extraShifts: Shift[] = []
-  for (const [who, , , fromHour, untilHour, offDays] of HOURLY) {
-    const person = byName.get(who)
-    const since = person?.since?.slice(0, 10) ?? '0000-01-01'
+  const staff = staffOf({ people, now })
+  for (const [who] of HOURLY) {
     const rotaFloor = earliestRota.get(who) ?? Infinity
     for (let day = `${firstFull}-01`; day <= historyEnd; day = dayAfter(day, 1)) {
-      if (day < since || clocked.has(`${who} ${day}`)) continue
-      const wd = new Date(wallOf(day)).getUTCDay() || 7
-      if (offDays.includes(wd)) continue
+      const hours = staff.on(who, new Date(`${day}T12:00`).getTime())
+      if (!hours || clocked.has(`${who} ${day}`)) continue
       const jitter = ((who.charCodeAt(0) * 13 + Number(day.slice(8, 10)) * 7) % 9) - 4
-      const start = moment(day, fromHour, jitter)
-      const end = moment(day, untilHour, jitter + 2)
+      const start = hours.from + jitter * MINUTE
+      const end = hours.until + (jitter + 2) * MINUTE
       if (end > now - MINUTE || end + 10 * HOUR > rotaFloor) continue
       extraShifts.push({ id: `ag-hist-${who}-${day}`, who, start, end, rest: 30 })
     }
@@ -505,7 +504,7 @@ export function payOf({ at, now, t, house, currency, people, held }: Agency): He
   const smallCap = money(100_000, 10_000_000)
   const unprovedIds = new Set(
     everyPaid
-      .filter((one) => billSum(one).all > 0 && billSum(one).all <= smallCap)
+      .filter((one) => one.way === 'out' && billSum(one).all > 0 && billSum(one).all <= smallCap)
       .sort((a, z) => ((z.paid ?? z.sent).localeCompare(a.paid ?? a.sent)) || billSum(a).all - billSum(z).all)
       .slice(0, 3)
       .map((one) => one.id),

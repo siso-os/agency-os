@@ -2,7 +2,7 @@
   "id": "pay",
   "name": "Pay",
   "what": "What people are paid: the month, overtime, shares of sales, payslips, each step with a yes.",
-  "door": ["abroad.ts", "index.ts", "kinds.ts", "of.tsx", "run.ts", "say.ts", "seen.ts", "slip.ts", "sold.ts", "use.ts", "week-acts.ts", "week-say.ts", "week.ts", "week.tsx"],
+  "door": ["abroad.ts", "api.ts", "index.ts", "kinds.ts", "of.tsx", "run.ts", "say.ts", "seen.ts", "slip.ts", "sold.ts", "use.ts", "week-acts.ts", "week-say.ts", "week.ts", "week.tsx"],
   "needs": ["agents", "base", "buying", "calendar", "customers", "debts", "fields", "goods", "logins", "money", "order-rules", "parts/desk", "parts/money", "parts/ui", "print", "profit", "roles", "rota", "time", "ui/format", "ui/i18n"],
   "versions": [
     {"n":1,"on":"2026-12-24","what":"A month proposed, agreed and fixed, and everybody's own payslip","why":"So what was agreed is what is paid","at":"311ad885b35","seal":"65f06f538c831b97","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},

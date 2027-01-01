@@ -108,8 +108,8 @@ describe('a month of wages, one of its weeks paid already', () => {
     // The large figure is that same number, and under it the whole month and what the week took of it. Paid, it is the whole month and the day, and no nought.
     const top = () => { const all = host.querySelector('.ws-top')!; return [all.querySelector('strong')!.textContent, all.querySelector('strong + span')!.textContent] }, press = async (label: RegExp) => { await act(async () => { [...host.querySelectorAll('button')].find((one) => label.test(one.getAttribute('aria-label') || one.textContent!))!.click() }) }
     const name = new Date(`${month}-15T12:00:00Z`).toLocaleDateString('en-GB', { month: 'long', timeZone: 'UTC' })
-    expect(top()[0]).toBe('€2,000.00'); expect(top()[1]).toMatch(new RegExp(`^to pay one person for ${name} \\d{4}€3,000\\.00 for ${name}, €1,000\\.00 paid$`))
-    await press(/Approve/); expect(box.all('payrun')[0]!.state).toBe('yes'); expect(top()[0]).toBe('€2,000.00'); expect(top()[1]).toContain('€1,000.00 paid')
+    expect(top()[0]).toBe('€2,000.00'); expect(top()[1]).toMatch(new RegExp(`^to pay one person for ${name} \\d{4}€3,000\\.00 gross for ${name} · €1,000\\.00 already paid · €2,000\\.00 still to pay$`))
+    await press(/Approve/); expect(box.all('payrun')[0]!.state).toBe('yes'); expect(top()[0]).toBe('€2,000.00'); expect(top()[1]).toContain('€1,000.00 already paid')
     await press(/Mark as paid/); expect(top()[0]).toBe('€3,000.00'); expect(top()[1]).toMatch(/^paid on .*\d.*, to one person$/)
     await act(async () => { root.unmount() }); host.remove(); vi.unstubAllGlobals()
   })

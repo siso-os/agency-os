@@ -1,10 +1,10 @@
 // origin: siso build. The lists that come round in the made-up home shop, with three weeks and more of them behind it, and what runs by itself. What the drawer
 // held is what the drawer says, and whoever ticked it stood at that till that day.
-import type { Answer, Checklist, Did, Held, Lang, Ran, Round, Rule } from '../../base/model.ts'
+import type { Answer, Checklist, Did, Held, Lang, Order, Ran, Round, Rule } from '../../base/model.ts'
 import { stepsOf } from '../../checks/ready.ts'
 import { daysOf, roundId } from '../../checks/rounds.ts'
 import { shown } from './goods.ts'
-import { TILLS } from './people.ts'
+import { TILLS, calendarOf } from './availability.ts'
 import { STORES, say } from './words.ts'
 import { dayOf, dice, midnight, type Year } from './year.ts'
 
@@ -33,7 +33,7 @@ Ca sáng cần biết gì không? [ghi] ~
 Bật báo động`]
 
 export function rounds(year: Year, held: Held, { lang, currency, table }: { lang: Lang; currency: string; table: string }): Required<Pick<Held, 'list' | 'round' | 'rule' | 'ran'>> {
-  const { now } = year, t = (en: string, vi: string) => say(lang, [en, vi]), begun = dayOf(midnight(now, -((new Date(now).getDay() + 6) % 7) - 7 * WEEKS)), today = dayOf(now), shops = [say(lang, STORES.shop), say(lang, STORES.second)], drawers = new Map(year.held.drawer.map((one) => [`${one.till} ${dayOf(one.at)}`, one])), float = year.held.drawer[0]!.float
+  const { now } = year, crew = calendarOf(now), t = (en: string, vi: string) => say(lang, [en, vi]), begun = dayOf(midnight(now, -((new Date(now).getDay() + 6) % 7) - 7 * WEEKS)), today = dayOf(now), shops = [say(lang, STORES.shop), say(lang, STORES.second)], drawers = new Map(year.held.drawer.map((one) => [`${one.till} ${dayOf(one.at)}`, one])), float = year.held.drawer[0]!.float
   const list = (id: string, order: number, name: string, icon: string, days: number[], time: string, who: string[], steps: string): Checklist => ({ id, name, icon, order, steps: stepsOf(steps), repeat: { every: 'week', days }, start: begun, time, who, by: 'idris', at: midnight(now, -90) })
   const mill = [1, 2, 3, 4, 5, 6], quay = [2, 3, 4, 5, 6], lists = [
     list('l-open-1', 1, t('Opening Mill Lane', 'Mở cửa Mill Lane'), 'Sun:warn', mill, '09:15', TILLS, say(lang, OPEN)), list('l-open-2', 2, t('Opening Quayside', 'Mở cửa Quayside'), 'Sun:info', quay, '09:15', TILLS, say(lang, OPEN)),
@@ -44,15 +44,15 @@ export function rounds(year: Year, held: Held, { lang, currency, table }: { lang
     list('l-safe', 8, t('Weekly safety walk', 'Kiểm tra an toàn hằng tuần'), 'ShieldCheck:ok', [1], '11:00', ['mai'], t('Ways out are clear in all three houses\nFire extinguishers in the green\nLadder and trolley in good order\nFirst aid box full', 'Lối thoát ở cả ba nơi đều thông\nBình chữa cháy còn trong vạch xanh\nThang và xe đẩy còn tốt\nHộp sơ cứu đủ đồ')),
   ]
   /** When a round begins, and who does it. */
-  const hand = (one: Checklist, day: string): [begin: number, who: string] => {
-    const shop = one.id.endsWith('2') ? 1 : 0, drawer = drawers.get(`${shops[shop]} ${day}`), luck = dice(at0(day) / HOUR + one.order), till = drawer?.by ?? TILLS[(shop * 2 + Math.floor((at0(day) + 12 * HOUR) / 86_400_000)) % 4]!, minute = Math.floor(luck() * 7) * MINUTE
-    return one.id.startsWith('l-open') ? [at0(day) + 9 * HOUR + minute, till] : one.id.startsWith('l-close') ? [at0(day) + 18 * HOUR + minute / 2, till] : one.id === 'l-van' ? [at0(day) + 7.8 * HOUR + minute, 'kofi'] : one.id === 'l-back' ? [at0(day) + 15.5 * HOUR + minute, ['mai', 'finn', 'rosa'][Math.floor(luck() * 3)]!] : one.id === 'l-week' ? [at0(day) + 15.75 * HOUR + minute, 'nora'] : [at0(day) + 10 * HOUR + minute, 'mai']
+  const hand = (one: Checklist, day: string): [begin: number, who: string | undefined] => {
+    const shop = one.id.endsWith('2') ? 1 : 0, drawer = drawers.get(`${shops[shop]} ${day}`), luck = dice(at0(day) / HOUR + one.order), { mill, quay: second } = crew.tills(at0(day)), till = drawer?.by ?? (shop ? second : mill), stays = crew.packs(at0(day)), minute = Math.floor(luck() * 7) * MINUTE
+    return one.id.startsWith('l-open') ? [at0(day) + 9 * HOUR + minute, till] : one.id.startsWith('l-close') ? [at0(day) + 18 * HOUR + minute / 2, till] : one.id === 'l-van' ? [at0(day) + 7.8 * HOUR + minute, crew.van(at0(day))] : one.id === 'l-back' ? [at0(day) + 15.5 * HOUR + minute, stays[Math.floor(luck() * stays.length)]] : one.id === 'l-week' ? [at0(day) + 15.75 * HOUR + minute, 'nora'] : [at0(day) + 10 * HOUR + minute, 'mai']
   }
-  const falls = lists.flatMap((one) => daysOf(one, begun, today).map((day) => ({ one, day }))).filter(({ one, day }) => hand(one, day)[0] < now)
+  const falls = lists.flatMap((one) => daysOf(one, begun, today).map((day) => ({ one, day }))).flatMap(({ one, day }) => { const [begin, by] = hand(one, day); return by && begin < now ? [{ one, day, begin, by }] : [] })
   // The one that was left undone: the last evening before today, and of two that fell on it the one that is further away.
   const missed = falls.filter(({ one, day }) => day < today && (one.id.startsWith('l-close') || one.id === 'l-back')).sort((a, z) => (a.day === z.day ? z.one.id.localeCompare(a.one.id) : a.day < z.day ? 1 : -1))[0]!
-  const round = falls.filter((one) => one !== missed && (one.day === today || one.one.id !== 'l-back' || dice(at0(one.day) / HOUR)() > .07)).map(({ one, day }): Round => {
-    const [begin, by] = hand(one, day), shop = one.id.endsWith('2') ? 1 : 0, drawer = drawers.get(`${shops[shop]} ${day}`), luck = dice(at0(day) / MINUTE + one.order), closing = one.id.startsWith('l-close')
+  const round = falls.filter((one) => one !== missed && (one.day === today || one.one.id !== 'l-back' || dice(at0(one.day) / HOUR)() > .07)).map(({ one, day, begin, by }): Round => {
+    const shop = one.id.endsWith('2') ? 1 : 0, drawer = drawers.get(`${shops[shop]} ${day}`), luck = dice(at0(day) / MINUTE + one.order), closing = one.id.startsWith('l-close')
     // The end of today at the back is still being done, however late somebody looks.
     const half = day === today && (one.id === 'l-back' || begin + one.steps.length * 2 * MINUTE > now), some = half ? one.steps.slice(0, Math.min(3, Math.max(1, Math.ceil((now - begin) / (2 * MINUTE))))) : one.steps
     const answers = Object.fromEntries(some.map((step, n): [string, Answer] => {
@@ -171,19 +171,22 @@ export function rounds(year: Year, held: Held, { lang, currency, table }: { lang
       updated: at + 2 * HOUR,
     })
   }
-  for (const order of (held.order ?? []).filter((one) => one.asked?.score !== undefined).slice(-4)) {
+  // It runs when the answer comes, not when it was asked for.
+  const heard = (one: Order) => one.asked?.got ?? one.asked?.at ?? one.at
+  for (const order of (held.order ?? []).filter((one) => one.asked?.score !== undefined).sort((a, z) => heard(a) - heard(z)).slice(-4)) {
+    const got = heard(order)
     const low = (order.asked?.score ?? 5) < 3
     ran.push({
       id: `r-asked.${order.id}`,
       rule: 'r-asked',
-      at: Math.min(now - HOUR, order.asked?.at ?? order.at),
+      at: Math.min(now - HOUR, got),
       on: { of: 'order', id: order.id },
       state: 'done',
       did: [
-        { id: 'c', do: 'if', path: '0', at: order.asked?.at ?? order.at, state: 'done', outcome: low ? 'yes' : 'no' },
+        { id: 'c', do: 'if', path: '0', at: got, state: 'done', outcome: low ? 'yes' : 'no' },
         ...(low
-          ? [{ id: 'y1', do: 'tell' as const, path: '0.yes.0', at: order.asked?.at ?? order.at, state: 'done' as const, who: ['nora'] }, { id: 'y2', do: 'add' as const, path: '0.yes.1', at: order.asked?.at ?? order.at, state: 'done' as const }]
-          : [{ id: 'n1', do: 'say' as const, path: '0.no.0', at: order.asked?.at ?? order.at, state: 'done' as const }]),
+          ? [{ id: 'y1', do: 'tell' as const, path: '0.yes.0', at: got, state: 'done' as const, who: ['nora'] }, { id: 'y2', do: 'add' as const, path: '0.yes.1', at: got, state: 'done' as const }]
+          : [{ id: 'n1', do: 'say' as const, path: '0.no.0', at: got, state: 'done' as const }]),
       ],
     })
   }

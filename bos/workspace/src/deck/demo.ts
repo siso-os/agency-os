@@ -36,5 +36,7 @@ export function withCrew<T extends Held>(held: T, now: number, { weeks = 3, room
     rules[n] = { ...rules[n]!, at, since: at }
     deck.push({ id: day, title: helper(id, lang)!.name, by, at, rule: of, helper: id })
   }
-  return { ...held, rule: rules, ran, message, deck }
+  // What a rule did before the day it was hired here is left out: it was not there yet.
+  const hired = new Map(deck.map((one) => [one.rule, one.at]))
+  return { ...held, rule: rules, ran: ran.filter((one) => one.at >= (hired.get(one.rule) ?? 0)), message, deck }
 }

@@ -10,21 +10,16 @@ import { usualSteps } from '../../people/ways-in.ts'
 import { withCourses } from '../../ways/course.ts'
 import { say } from './words.ts'
 import { COURSE } from './ways.ts'
-import { dayOf, midnight } from './year.ts'
+import { cameOn, comingDays, dayOf, midnight } from './availability.ts'
 
 const HOUR = 3_600_000, MINUTE = 60_000, DAY = 24 * HOUR
-/** The next Monday that is still to come, and the 18th of the month before this one. */
-export function comingDays(now: number): { first: string; left: string } {
-  const day = new Date(now), ahead = ((8 - day.getDay()) % 7) || 7, before = new Date(day.getFullYear(), day.getMonth() - 1, 18, 12)
-  return { first: dayOf(midnight(now, ahead)), left: dayOf(before.getTime()) }
-}
 export const lastMoment = (day: string) => new Date(`${day}T23:59:59`).getTime()
 /** The two of them. They stand behind everybody else, so nobody's number changes. */
 export function comers(lang: Lang, now: number): Person[] {
   const t = (en: string, vi: string) => say(lang, [en, vi]), { first, left } = comingDays(now), one = { team: t('Shops', 'Cửa hàng'), access: 'member' as const, presence: 'away' as const, boss: 'idris' }
   return [
     { ...one, id: 'nell', name: 'Nell Hadley', role: t('Shop assistant', 'Nhân viên bán hàng'), email: 'nell@hearthandloam.example', phone: '+44 20 7946 0131', since: first, roles: ['r-counter'] },
-    { ...one, id: 'jory', name: 'Jory Pell', role: t('At the till', 'Thu ngân'), email: 'jory@hearthandloam.example', since: `${new Date(now).getFullYear() - 1}-02-10`, left: lastMoment(left) },
+    { ...one, id: 'jory', name: 'Jory Pell', role: t('At the till', 'Thu ngân'), email: 'jory@hearthandloam.example', since: cameOn('jory', now)!, left: lastMoment(left) },
   ]
 }
 export function comingsOf(start: Held, { now, lang }: { now: number; lang: Lang }): Required<Pick<Held, 'stay' | 'role' | 'house' | 'doc' | 'letter'>> {

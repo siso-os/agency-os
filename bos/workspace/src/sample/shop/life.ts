@@ -16,8 +16,8 @@ import { dayOf, midnight, type Year } from './year.ts'
 
 /** What the shelves say: what has to be ordered, the most pressing first, and what lies there and nobody has bought for three months. */
 export interface Shelves { low: { item: Item; left: number }[]; still: Item[] }
-function shelvesOf(held: Held, { now, items, held: { order }, levels }: Year): Shelves {
-  const box = new Box(memorySource(), held), table = box.one('table', 'products')!, by = new Map(items.map((one) => [one.id, one])), sold = new Set(order.filter((one) => one.at > midnight(now, -90)).flatMap((one) => one.lines.map((line) => line.stock!)))
+function shelvesOf(held: Held, { now, items, levels }: Year): Shelves {
+  const box = new Box(memorySource(), held), table = box.one('table', 'products')!, by = new Map(items.map((one) => [one.id, one])), sold = new Set((held.order ?? []).filter((one) => one.state !== 'draft' && one.at > midnight(now, -90)).flatMap((one) => one.lines.map((line) => line.stock!)))
   return { low: byNeed(itemsOf(box, table, undefined, dayOf(now)).filter((one) => one.order)).map((one) => ({ item: by.get(one.row.id)!, left: levels.get(one.row.id) ?? 0 })), still: items.filter((one) => !sold.has(one.id) && (levels.get(one.id) ?? 0) > 0).sort((a, z) => z.price - a.price) }
 }
 

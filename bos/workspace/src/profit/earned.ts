@@ -9,7 +9,8 @@ import type { World } from '../base/line.ts'
 import { limitsOf, noSupplierPrices } from '../roles/rights.ts'
 import { isOver, round3, shelfOf, type Went } from '../stock/lots.ts'
 import { goodsOf, homeOf, lotsOf, stockOf } from '../stock/stock.ts'
-import { dayKey } from '../fields/values.ts'
+import { isSale } from '../today/api.ts'
+import { dayKey } from '../fields/api.ts'
 
 export type Here = Pick<World, 'all' | 'one'>
 /** One line that was sold, or some of it that came back: then every sum is less than nothing. `cost` is not there when nobody can say it, or when it is not for this person. */
@@ -98,8 +99,8 @@ function billFacts(bill: Bill, costs: boolean): Fact[] {
   return bill.lines.map((line, n): Fact => { const own = parts ? parts.lines[n]!.net : lineSum(line); net += own; const upTo = parts ? given + parts.lines[n]!.tax : part(sum.tax, 0, net, sum.net), tax = upTo - given; given = upTo
     return { of: 'bill', id: bill.id, key: `${bill.id}/${line.id}`, line: line.id, day: bill.sent, words: line.words, n: line.count, net: own, tax, ...(costs ? { cost: 0, work: true as const } : {}), channel: 'direct', seller: bill.by, number: bill.number, who: bill.who } })
 }
-/** Money somebody wrote down as having come in, with no sale behind it. */
-export const isSale = (here: Here, bill: Bill) => bill.way === 'in' && (bill.state === 'sent' || bill.state === 'paid') && !bill.heap && !(bill.order && here.one('order', bill.order))
+/** Which bill is a sale of its own is said in one place, for this page and the first one. */
+export { isSale }
 
 export function earnedOf(here: Here, { costs = true }: { costs?: boolean } = {}): Earned {
   const currency = here.one('house', 'house')?.currency, wentBy = new Map<string, Went[]>(), losses: Loss[] = [], arrivals: Arrival[] = [], runs = new Map(here.all('make').map((one) => [one.id, one])), turned = new Map<string, number>(), sold = new Set(here.all('order').flatMap((one) => (one.state === 'over' ? [one.id] : [])))

@@ -1,6 +1,7 @@
 // origin: siso build. The workshop behind the made-up shop: a shelf of materials, two lamps made of them, two things sold as a set, one of them for less than it costs, and a rug in colours and sizes.
 import type { Batch, Held, Lang, Row, Table, Trip } from '../../base/model.ts'
 import type { Make, MakePartRun } from '../../making/kinds.ts'
+import { calendarOf } from './availability.ts'
 import { coins, shown } from './goods.ts'
 import { STORES, say, type Both } from './words.ts'
 import { dayOf, midnight } from './year.ts'
@@ -44,18 +45,19 @@ export function makingOf(held: Held, { now, start, lang, currency }: { now: numb
   const cost = (id: string) => coins(MATERIALS.find((one) => one.id === id)!.cost, currency), need = (of: string, n: number) => RECIPES[of]!.parts.map((one) => ({ row: one.row, n: Math.round(n * one.n * (100 + (one.loss ?? 0)) * 10) / 1000 }))
   const run = (id: number, of: string, n: number, who: string, due: number, steps: Make['steps'], more: Partial<Make> = {}): Make => ({ id: `mk-${id}`, number: `M00000${id}`, row: of, n, state: steps.at(-1)!.to, due: dayOf(midnight(now, due)), who, minutes: RECIPES[of]!.minutes! * n, parts: need(of, n), steps, by: 'nora', at: steps[0]!.at, ...more })
 
+  const crew = calendarOf(now), opened = crew.gets(start), /** The last day they were in, so many days ago or longer. */ last = (who: string, ago: number): number => { let day = ago; while (day > ago - 14 && !crew.here(who, midnight(now, day))) day--; return day }
   // Six lamps are finished: what went into them left the shelf of the workshop, and they came onto the other at what they cost to the cent.
-  const over = at(-3, 16), parts: MakePartRun[] = need(LAMP, 6).map((one) => ({ ...one, used: one.n, cents: Math.round(one.n * cost(one.row)) })), minutes = 155, labour = Math.round((wage * minutes) / 60), total = parts.reduce((n, one) => n + one.cents!, 0) + labour, made = `${t('Made', 'Sản xuất')} M000001`
+  const done = last('mai', -3), begun = last('mai', done - 1), over = at(done, 16), parts: MakePartRun[] = need(LAMP, 6).map((one) => ({ ...one, used: one.n, cents: Math.round(one.n * cost(one.row)) })), minutes = 155, labour = Math.round((wage * minutes) / 60), total = parts.reduce((n, one) => n + one.cents!, 0) + labour, made = `${t('Made', 'Sản xuất')} M000001`
   const bench = shelf(lang, currency, start), back = say(lang, STORES.back)
   for (const one of MATERIALS) {
-    const gone = parts.find((each) => each.row === one.id)?.used, slot = { row: one.id, batch: `b-${one.id}`, place: back, by: 'mai' }
-    batch.push({ id: slot.batch, row: one.id, code: '', came: dayOf(start), cents: cost(one.id), first: true, by: 'mai', at: start }); trip.push({ ...slot, id: `t-${one.id}`, do: 'in', n: Math.round((one.has + (gone ?? 0)) * 1000) / 1000, on: dayOf(start), at: start })
-    if (gone) trip.push({ ...slot, id: `t-mk-1-${one.id}`, do: 'out', n: gone, on: dayOf(over), at: over, why: made, order: 'mk-1' })
+    const gone = parts.find((each) => each.row === one.id)?.used, slot = { row: one.id, batch: `b-${one.id}`, place: back }
+    batch.push({ id: slot.batch, row: one.id, code: '', came: dayOf(start), cents: cost(one.id), first: true, by: opened, at: start }); trip.push({ ...slot, by: opened, id: `t-${one.id}`, do: 'in', n: Math.round((one.has + (gone ?? 0)) * 1000) / 1000, on: dayOf(start), at: start })
+    if (gone) trip.push({ ...slot, by: 'mai', id: `t-mk-1-${one.id}`, do: 'out', n: gone, on: dayOf(over), at: over, why: made, order: 'mk-1' })
   }
   if (held.row!.some((one) => one.id === LAMP)) { batch.push({ id: 'b-mk-1', row: LAMP, code: 'M000001', came: dayOf(over), cents: Math.round(total / 6), total, by: 'mai', at: over }); trip.push({ id: 't-mk-1', row: LAMP, batch: 'b-mk-1', do: 'in', n: 6, place: back, on: dayOf(over), at: over, by: 'mai', why: made, order: 'mk-1' }) }
   const make: Make[] = [
-    run(1, LAMP, 6, 'mai', -3, [{ to: 'wait', by: 'nora', at: at(-6, 10) }, { to: 'on', by: 'mai', at: at(-4, 9) }, { to: 'done', by: 'mai', at: over }], { done: 6, parts, minutes, labour, cost: total, batch: 'b-mk-1' }),
-    run(2, FIVE, 2, 'finn', 1, [{ to: 'wait', by: 'nora', at: at(-2, 11) }, { to: 'on', by: 'finn', at: at(-1, 9) }]),
+    run(1, LAMP, 6, 'mai', done, [{ to: 'wait', by: 'nora', at: at(begun - 2, 10) }, { to: 'on', by: 'mai', at: at(begun, 9) }, { to: 'done', by: 'mai', at: over }], { done: 6, parts, minutes, labour, cost: total, batch: 'b-mk-1' }),
+    run(2, FIVE, 2, 'finn', 1, [{ to: 'wait', by: 'nora', at: at(last('finn', -1) - 1, 11) }, { to: 'on', by: 'finn', at: at(last('finn', -1), 9) }]),
     run(3, LAMP, 12, 'mai', 5, [{ to: 'wait', by: 'nora', at: at(-1, 15) }], { note: t('Two cafés asked for them', 'Hai quán cà phê đã hỏi mua') }),
   ].filter((one) => held.row!.some((each) => each.id === one.row))
 
@@ -66,8 +68,8 @@ export function makingOf(held: Held, { now, start, lang, currency }: { now: numb
       const has = rug.has[colour]; if (has === undefined) continue
       const id = `${one.id}-${rug.is}`, price = Math.round(Number(one.values.price) * rug.times), first = { n: 0, on: dayOf(start), at: start, by: 'mai' }, { market: _market, was: _was, low: _low, ...values } = one.values, cents = Math.round(coins(78, currency) * rug.times)
       row.push({ ...one, id, order: one.order + (n + 1) / 10, values: { ...values, size: rug.size, price, cost: shown(cents, currency), code: `952110000${colour === 'sage' ? 7 : 6}${n}`, here: first, online: true }, ...(has ? {} : { coming: { n: 4, at: midnight(now, 9), by: 'nora' } }) })
-      batch.push({ id: `b-${id}`, row: id, code: '', came: dayOf(start), cents, first: true, by: 'mai', at: start })
-      if (has) trip.push({ id: `t-${id}`, row: id, batch: `b-${id}`, do: 'in', n: has, place: back, on: dayOf(start), at: start, by: 'mai' })
+      batch.push({ id: `b-${id}`, row: id, code: '', came: dayOf(start), cents, first: true, by: opened, at: start })
+      if (has) trip.push({ id: `t-${id}`, row: id, batch: `b-${id}`, do: 'in', n: has, place: back, on: dayOf(start), at: start, by: opened })
     }
   }
   return { house: held.house!.map((one) => ({ ...one, making: { wage } })), table: [...held.table!, bench.table], row: [...row, ...bench.rows], batch, trip, make }

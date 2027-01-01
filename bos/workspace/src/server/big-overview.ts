@@ -2,16 +2,16 @@
 // opening a workspace and serving /api/boot never loads orders, bills, payments or rows into RAM.
 import { Box } from '../base/box.ts'
 import { KINDS, PAGED, type Bill, type Drawer, type Held, type Kind, type Kinds, type Order, type Payment, type PayWay, type Person, type Row, type Snag, type Table, type Transit } from '../base/model.ts'
-import { dayKey } from '../fields/values.ts'
+import { dayKey } from '../fields/api.ts'
 import { agreed } from '../money/agree.ts'
 import { dueTotal } from '../proof/known.ts'
 import { insteadIn } from '../money/moved.ts'
 import { inDays, isLate as lateBill } from '../money/sums.ts'
 import { WAYS } from '../order-rules/book.ts'
-import { worthOf } from '../order-rules/order.ts'
+import { sumOf, worthOf } from '../order-rules/api.ts'
 import { customerKeyOf, orderThread, owedOf, tillOf } from '../order-rules/pay.ts'
 import { billKnown } from '../proof/known.ts'
-import { roleSees } from '../roles/sees.ts'
+import { closedTo, roleSees } from '../roles/sees.ts'
 import { causes } from '../snags/cause.ts'
 import { isOpen } from '../snags/snags.ts'
 import { soonOver } from '../stock/goods.ts'
@@ -19,7 +19,8 @@ import { itemOf } from '../stock/shelf.ts'
 import { stockOf } from '../stock/stock.ts'
 import { awayOf, lateOld } from '../debts/owed.ts'
 import { onTheWay } from '../debts/way.ts'
-import { lateOf, ownMoney, shelfSteps, soldAt, type CameIn, type Overview, type Point, type Shelf, type Sold, type Span } from '../today/board.ts'
+import { lateOf, ownMoney, shelfSteps, type CameIn, type Overview, type Point, type Shelf, type Sold, type Span } from '../today/board.ts'
+import { doneAt, saleOfBill } from '../today/api.ts'
 import { bigVisibility, inBites, latestOf, makeReady, seenList, someoneWaits } from './big-query.ts'
 import { BIG_KINDS, type BigKind, type BigTables } from './big-tables.ts'
 import { ERASED } from './chain.ts'
@@ -51,6 +52,18 @@ function fastWorth(order: Order): number {
     if (!Number.isInteger(line.count) || line.count < 0 || !Number.isInteger(line.price) || line.price < 0) return worthOf(order)
     total += line.price * line.count
     if (!Number.isSafeInteger(total)) return worthOf(order)
+  }
+  return total
+}
+
+/** What an order was sold for, without tax and before anything came back: `sumOf(order).net`, without its sums where a line is only a price and a count. */
+function fastNet(order: Order): number {
+  if (order.off) return sumOf(order).net
+  let total = 0
+  for (const line of order.lines) {
+    if (line.off || (line.tax && line.tax !== '0') || !Number.isInteger(line.count) || line.count < 0 || !Number.isInteger(line.price) || line.price < 0) return sumOf(order).net
+    total += line.price * line.count
+    if (!Number.isSafeInteger(total)) return sumOf(order).net
   }
   return total
 }
@@ -184,6 +197,8 @@ interface SalesStream {
   day: SpanAccum
   week: SpanAccum
   month: SpanAccum
+  /** Something was sold in the time it looks back over. */
+  any: boolean
   nextAt: number
 }
 
@@ -193,7 +208,7 @@ function makeSalesStream(currency: string, now: number, yesterday: number): Sale
   const week = makeSpanAccum('week', now)
   const month = makeSpanAccum('month', now)
   const minStart = Math.min(last.was, day.was, week.was, month.was)
-  return { currency, now, yesterday, minStart, last, day, week, month, nextAt: nextHour(now) }
+  return { currency, now, yesterday, minStart, last, day, week, month, any: false, nextAt: nextHour(now) }
 }
 
 function feedSale(s: SalesStream, at: number, currency: string, amount: number | (() => number)) {
@@ -202,6 +217,7 @@ function feedSale(s: SalesStream, at: number, currency: string, amount: number |
     return
   }
   if (at < s.minStart) return
+  s.any = true
   // Track exact future cutoff when `til` crosses this past order.
   if (at > s.day.til && at < s.day.end) { const t = at + s.day.delta; if (t > s.now && t < s.nextAt) s.nextAt = t }
   if (at > s.week.til && at < s.week.end) { const t = at + s.week.delta; if (t > s.now && t < s.nextAt) s.nextAt = t }
@@ -323,7 +339,8 @@ const looked = (small: Small, of: Kind, id: string) => { const had = small.get(o
 interface Paper { key: string; /** Waits to be handed over, by this day. */ by?: string; waits?: true; confirm?: true; /** Too much was paid. */ spare?: number; /** Something is missing or too much, in another money. */ other?: true; /** In our own money. */ ours: boolean
   /** Something is missing on it, or there is too much: then it counts in what its customer owes. */ open?: { order?: Order; bills: Bill[]; pays: Payment[] } }
 interface Owes { papers: Set<string>; says?: { total: number; pieces: number; late: number; latePieces: number } }
-interface Sale { at: number; sold: number; currency: string; worth: number }
+/** One sale of the last weeks, by the paper it is (`order/<id>`, `bill/<id>`). */
+interface Sale { sold: number; currency: string; worth: number }
 interface Book {
   pos: number; saved: number; today: string; currency: string
   papers: Map<string, Paper>; owes: Map<string, Owes>; out: Map<string, Bill>; sales: Map<string, Sale>; salesFrom: number; small: Small
@@ -341,7 +358,13 @@ function apart(a: readonly string[], z: readonly string[]): string[] {
 }
 type World = Pick<Box, 'all' | 'one'>
 
-const saleOf = (order: Order): Sale | undefined => { const sold = soldAt(order); return sold === undefined ? undefined : { at: order.at ?? 0, sold, currency: order.currency, worth: fastWorth(order) } }
+/** What `today/sales.ts` says was sold, kept by the paper it was. */
+function keepSale(book: Book, box: World, of: 'order' | 'bill', id: string, one: Order | Bill | undefined) {
+  let sale: Sale | undefined
+  if (one && of === 'order') { const order = one as Order, sold = doneAt(order); if (sold !== undefined && Number.isFinite(sold)) sale = { sold, currency: order.currency, worth: fastNet(order) } }
+  else if (one && inBook(book, 'bill', id)) { const said = saleOfBill(box, one as Bill); if (said) sale = { sold: said.at, currency: said.currency, worth: said.cents } }
+  if (sale && sale.sold >= book.salesFrom) book.sales.set(`${of}/${id}`, sale); else book.sales.delete(`${of}/${id}`)
+}
 
 function setPaper(book: Book, id: string, paper: Paper | undefined) {
   const had = book.papers.get(id)
@@ -430,6 +453,7 @@ function* keepBook(big: BigTables, box: Box, had: Book | undefined, currency: st
           if (had.bill !== mine.bill) for (const id of apart(had.bill, mine.bill)) {
             const bill = box.one('bill', id)
             if (bill?.way === 'out' && bill.state === 'sent' && holds(mine.bill, id)) book.out.set(id, bill); else book.out.delete(id)
+            keepSale(book, box, 'bill', id, bill)
             again.add(`bill/${id}`); if (bill?.order) again.add(`order/${bill.order}`)
           }
           if (had.payment !== mine.payment) for (const id of apart(had.payment, mine.payment)) { const pay = box.one('payment', id); if (pay?.order) again.add(`order/${pay.order}`); if (pay?.bill) again.add(`bill/${pay.bill}`) }
@@ -438,10 +462,12 @@ function* keepBook(big: BigTables, box: Box, had: Book | undefined, currency: st
           const of = kind as Kind, wasAt = (field: string) => (typeof was?.[field] === 'string' ? (was[field] as string) : undefined)
           if (of === 'order') {
             again.add(`order/${item}`)
-            const order = box.one('order', item), sale = order && saleOf(order)
-            if (sale) book.sales.set(item, sale); else book.sales.delete(item)
+            keepSale(book, box, 'order', item, box.one('order', item))
+            // An invoice is a sale of its own only while no order stands behind it.
+            for (const bill of big.allBy('bill', 'order', item)) keepSale(book, box, 'bill', bill.id, bill)
           } else if (of === 'bill') {
             const bill = box.one('bill', item)
+            keepSale(book, box, 'bill', item, bill)
             if (bill?.way === 'out' && bill.state === 'sent' && inBook(book, 'bill', item)) book.out.set(item, bill); else book.out.delete(item)
             for (const order of [bill?.order, wasAt('order')]) if (order) again.add(`order/${order}`)
             again.add(`bill/${item}`)
@@ -491,13 +517,21 @@ function* fillBook(big: BigTables, box: Box, book: Book, papers: readonly string
     for (const id of some) weighPaper(book, big, box, id, batch)
     yield
   }
-  let at: number | undefined, after: string | undefined
-  for (;;) {
-    const some = big.pageByAt('order', AT_ONCE, at, after)
-    for (const one of some) { const sale = (one.at ?? 0) >= book.salesFrom ? saleOf(one) : undefined; if (sale) book.sales.set(one.id, sale) }
-    const last = some.at(-1)
-    if (!last || some.length < AT_ONCE || (last.at ?? 0) < book.salesFrom) return book
-    at = last.at ?? 0; after = last.id
+  // When it was sold is not when it was written: an order of last spring can be done today. The last step, or the day on the invoice, says which to read.
+  yield* fillSales(big, box, book, 'order', "json_extract(value, '$.state') = 'over' AND MAX(COALESCE(json_extract(value, '$.steps[#-1].at'), 0), COALESCE(json_extract(value, '$.at'), 0)) >= ?", book.salesFrom)
+  yield* fillSales(big, box, book, 'bill', "json_extract(value, '$.way') = 'in' AND json_extract(value, '$.sent') >= ?", dayKey(book.salesFrom))
+  return book
+}
+/** Looked through this many at a time: only the few that are read whole cost anything. */
+const LOOKED = 500
+function* fillSales(big: BigTables, box: Box, book: Book, of: 'order' | 'bill', where: string, from: string | number): Generator<void, void> {
+  for (let after = ''; ;) {
+    let many = 0
+    for (const row of [...big.stream(`SELECT id, CASE WHEN ${where} THEN value END AS value FROM items WHERE kind = '${of}' AND id > ? ORDER BY id LIMIT ${LOOKED}`, from, after)]) {
+      many += 1; after = String(row.id)
+      if (row.value) keepSale(book, box, of, after, JSON.parse(String(row.value)) as Order | Bill)
+    }
+    if (many < LOOKED) return
     yield
   }
 }
@@ -918,10 +952,11 @@ export function createBigOverview(big: BigTables, little: () => boolean = () => 
     }
     book ??= drain(bookNow(viewer, now))
     if (!book) return undefined
-    for (const one of book.sales.values()) if (one.at >= salesStream.minStart) feedSale(salesStream, one.sold, one.currency, one.worth)
+    // Orders and invoices in one sum, for whoever may read both whole.
+    if (!closedTo(here, target.id, ['order', 'bill'], 'money')) for (const one of book.sales.values()) feedSale(salesStream, one.sold, one.currency, one.worth)
 
     const zeroSale = () => ({ sold: { cents: 0, many: 0 }, was: { cents: 0, many: 0 }, course: [], others: 0 })
-    const sales: Overview['sales'] = !hasOrder
+    const sales: Overview['sales'] = !hasOrder && !salesStream.any
       ? { last: zeroSale(), day: zeroSale(), week: zeroSale(), month: zeroSale() }
       : {
           last: finishSpan(salesStream.last),

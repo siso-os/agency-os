@@ -79,7 +79,7 @@ describe('the places at the side', () => {
 })
 
 it('reuses daily figures only within the same projected day and still advances the sales cutoff', () => {
-  const view = overviewReader(), held = { ...bare({ currency: 'GBP' }), order: [order('later', now + 1000, 200)] }
+  const view = overviewReader(), held = { ...bare({ currency: 'GBP' }), order: [order('later', now + 1000, 200, { state: 'over', steps: [{ id: 'l', to: 'over', by: 'me', at: now + 1000 }] })] }
   const first = view.read(held, now)!
   expect(first.sales.day.sold.cents).toBe(0)
   const next = view.read(held, now + 2000)!

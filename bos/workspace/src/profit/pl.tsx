@@ -12,6 +12,7 @@ import { Big, CourseY, Pick } from './parts.tsx'
 import { asMuchOf, courseOf, yearBefore } from './period.ts'
 import { daySays, fill, monthShort, periodIn, periodSays, useSum, useT, type T } from './say.ts'
 import { bridgeOf, rowsOf, statementOf, type Line, type Piece } from './statement.ts'
+import { UnpaidPay } from './unpaid-pay.tsx'
 import { useGoods, usePeriod, usePieces } from './use.ts'
 
 const hrefTo = (box: Box, one: Piece) => (one.of === 'order' ? to('orders', one.id) : one.of === 'bill' ? to('money', one.id) : one.of === 'drawer' ? to('till', 'drawer', one.id) : one.of === 'asset' ? to('profit', 'books', 'things') : one.of === 'prepaid' ? to('profit', 'books', 'prepaid') : one.of === 'row' ? hrefOf(box, { of: 'row', id: one.id }) : to('cash'))
@@ -29,10 +30,11 @@ export function Statement({ path }: { path: string[] }) {
   const row = (line: Line) => (found(line) ? <Row key={line.id} href={to('profit', 'profit', ...line.id.split(' '))} name={nameOf(t, line, costs.name)} all={seen([line.cents, line.was, line.ago])} /> : null)
   return <>
     <Pick when={when}><Views at="profit" /></Pick>
-    {!all.any[0] ? <Nothing under scene="reading-room" title={t.emptyProfit} line={when.running ? t.emptyWhy : undefined} /> : <>
+    {!all.any[0] ? <Nothing under scene="reading-room" title={t.emptyProfit} line={when.running ? t.emptyWhy : undefined}><UnpaidPay one={one} today={when.today} /></Nothing> : <>
       <Big name={now.profit < 0 ? t.loss : t.profit} quiet={now.profit >= 0} cents={now.profit} was={was.profit} when={when} line={all.any[2] ? fill(t.atThis, { p: periodSays(yearBefore(one)), v: sum(ago.profit) }) : undefined}>
         <CourseY key={one.id} points={points} label={t.line} names={{ now: periodIn(one, one), before: periodIn(before, one) }} format={sum} sayAt={(day) => (one.is === 'year' ? monthShort(day) : daySays(day))} ticks={(day, n) => (one.is === 'year' ? (n % 2 ? undefined : monthShort(day)) : one.is === 'quarter' ? (day.endsWith('-01') ? monthShort(day) : undefined) : n % 7 ? undefined : daySays(day))} />
       </Big>
+      <UnpaidPay one={one} today={when.today} />
       <section className="ws-profit-lines" aria-label={t.title}>
         <Heads names={[t.what1, periodSays(one), ...headsOf(t, when)]} />
         <ul>

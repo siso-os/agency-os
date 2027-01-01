@@ -95,7 +95,8 @@ it.each(sizes)('Vietnamese working day at $width × $height', async viewport => 
       expect(hello.who).toBe('linh')
       if (vn) {
         await page.getByText('Tiền vào hôm nay', { exact: true }).waitFor()
-        expect(await page.locator('body').innerText()).toMatch(/8\.450\.000\s*₫/)
+        // What was handed over, before tax. The third order of the day is agreed and still to be made: that is no sale yet.
+        expect(await page.locator('body').innerText()).toMatch(/8\.200\.000\s*₫/)
         expect(hello.pack).toMatchObject({ id: 'pack-vn-sea', currency: 'VND', transferQr: true, addresses: true, taxLookup: true })
       } else expect(hello.pack).toBeUndefined()
       expect(await page.evaluate(async () => {

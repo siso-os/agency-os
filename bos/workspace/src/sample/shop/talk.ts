@@ -6,6 +6,7 @@ import type { Bill, Deed, Held, Lang, Letter, Order, Row, Saying, Start, Thread,
 import { isNight, wall } from '../../calendar/times.ts'
 import { opened, send, signLetter } from '../../print/letters.ts'
 import { STORES, say } from './words.ts'
+import { calendarOf } from './availability.ts'
 import { dayOf, midnight, type Year } from './year.ts'
 
 const MINUTE = 60_000, HOUR = 60 * MINUTE
@@ -20,10 +21,10 @@ export const lateOf = ({ now, held }: Year): Bill[] => { const paid = new Set(he
 
 export function talked(year: Year, rows: Row[], half: string | undefined, lang: Lang): Required<Pick<Held, 'thread' | 'turn' | 'saying' | 'deed'>> {
   const { now, held, ways } = year, t = (en: string, vi: string) => say(lang, [en, vi]), thread: Thread[] = [], turn: Turn[] = [], deed: Deed[] = [], phone = (row: string) => String(rows.find((one) => one.id === row)?.values.phone ?? '').replace(/\D/g, ''), first = (name: string) => name.split(' ')[0]!
-  const talk = (id: string, wire: Wire, who: { name: string; row?: string }, part: Partial<Thread>, said: Said[]) => {
+  const crew = calendarOf(now), talk = (id: string, wire: Wire, who: { name: string; row?: string }, part: Partial<Thread>, said: Said[]) => {
     if (who.row && thread.some((one) => one.row === who.row)) return
     // Nothing is said after now, and no answer before what it answers.
-    let last = 0; const all = said.map(([when, by, words], n): Turn => { const at = last = Math.max(last + MINUTE, Math.min(when, now - (said.length - n) * 2 * MINUTE)); return { id: `${id}-${n + 1}`, thread: id, way: by === '' ? 'in' : by.startsWith('+') ? 'note' : 'out', by: by.replace('+', ''), at, words, ...(by && !by.startsWith('+') ? { state: 'read' } : {}), from: `${id}.${n + 1}` } }), heard = all.findLast((one) => one.way === 'in'), ours = all.findLast((one) => one.way === 'out')?.at ?? 0, since = all.find((one) => one.way === 'in' && one.at > ours)?.at, state = part.state ?? (since ? 'open' : 'waiting')
+    let last = 0; const all = said.map(([when, by, words], n): Turn => { const at = last = Math.max(last + MINUTE, Math.min(when, now - (said.length - n) * 2 * MINUTE)); return { id: `${id}-${n + 1}`, thread: id, way: by === '' ? 'in' : by.startsWith('+') ? 'note' : 'out', by: crew.stands(by.replace('+', ''), at), at, words, ...(by && !by.startsWith('+') ? { state: 'read' } : {}), from: `${id}.${n + 1}` } }), heard = all.findLast((one) => one.way === 'in'), ours = all.findLast((one) => one.way === 'out')?.at ?? 0, since = all.find((one) => one.way === 'in' && one.at > ours)?.at, state = part.state ?? (since ? 'open' : 'waiting')
     turn.push(...all); thread.push({ id, wire, who: { name: who.name, ...(who.row ? { phone: phone(who.row) } : {}) }, ...(who.row ? { row: who.row } : {}), read: state === 'open' ? {} : { nora: now }, at: all.at(-1)!.at, made: all[0]!.at, ...(heard ? { heard: heard.at } : {}), ...(state === 'open' && since ? { since } : {}), ...part, state })
   }
   /** What an agent would answer, waiting for a yes. */

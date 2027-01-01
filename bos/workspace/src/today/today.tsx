@@ -42,8 +42,9 @@ import { AskFace } from '../yes/face.tsx'
 import { onlyYou } from '../yes/only.ts'
 import { useYes } from '../yes/use-yes.ts'
 import { SHOWN, agoOf, apart, cameIn, changeOf, daysUntil, eyesOf, ordersNow, owedLate, ownMoney, shelfOf, takingsOf, type Eye, type Overview, type Shown, type Takings } from './board.ts'
+import { salesIn, salesOf } from './sales.ts'
 import { Course } from './course.tsx'
-import { sellsHere } from './is.ts'
+import { takesOrders } from './is.ts'
 import { OwnerMorningCard } from '../shop-jobs/door.tsx'
 import { WAYS, dayMonth, full, hourWords, longDay, short, shortDay, useT, weekday, type Words } from './say.ts'
 import '../goods/goods.css'
@@ -75,11 +76,11 @@ export function OpeningToday({ summary, orders, children }: { summary: Overview 
 }
 /** The figures are still being worked out. No number stands here until it is the right one. */
 function OpeningSoon({ orders, children }: { orders: number; children: ReactNode }) {
-  const t = useT(), has = useHas(), soon = { value: '…', line: t.soon }
+  const t = useT(), has = useHas(), sells = useSells(), soon = { value: '…', line: t.soon }
   return <div className="ws-sheet ws-today">
     <Head title={t.title} line={longDay(Date.now())} />
     <div className="ws-today-figures" aria-busy="true">
-      {orders && (has('orders') || has('till')) ? <Figure name={t.sold} {...soon} href={has('till') ? to('till', 'sales') : to('orders')} /> : null}
+      {orders && sells ? <Figure name={t.sold} {...soon} href={has('profit') ? to('profit') : has('till') ? to('till', 'sales') : to('orders')} /> : null}
       {has('till') || has('money') ? <Figure name={t.came} {...soon} href={has('till') ? to('till', 'sales') : to('money')} /> : null}
       {has('money') ? <Figure name={t.owed} {...soon} href={has('debts') ? to('debts') : to('money')} /> : null}
     </div>
@@ -87,13 +88,13 @@ function OpeningSoon({ orders, children }: { orders: number; children: ReactNode
   </div>
 }
 function OpeningFigures({ summary, orders, children }: { summary: Overview; orders: number; children: ReactNode }) {
-  const t = useT(), has = useHas(), { sales, now, currency, owed, shelf } = summary
+  const t = useT(), has = useHas(), sells = useSells(), { sales, now, currency, owed, shelf } = summary, sold = orders > 0 || SHOWN.some((one) => sales[one].sold.many > 0 || sales[one].was.many > 0)
   const quiet = !sales.day.sold.many && sales.last.sold.many > 0
   const [span, setSpan] = useState<Shown>(quiet ? 'last' : 'day')
   const badges = summary.badges.filter(one => has(one.page))
   return <div className="ws-sheet ws-today">
     <Head title={t.title} line={longDay(now)} />
-    {orders && (has('orders') || has('till')) ? <Sold takings={sales[span]} currency={currency} span={span} onSpan={setSpan} now={now} quiet={quiet} /> : null}
+    {sold && sells ? <Sold takings={sales[span]} currency={currency} span={span} onSpan={setSpan} now={now} quiet={quiet} /> : null}
     <div className="ws-today-figures"><Figures span={span} came={span === 'last' ? summary.last : summary.came} {...{ owed, shelf, currency }} /></div>
     {children}
     {badges.length ? <Part id="eye" title={t.eye}><ul className="ws-today-eyes">
@@ -104,14 +105,16 @@ function OpeningFigures({ summary, orders, children }: { summary: Overview; orde
 
 export default function Today({ first }: { /** The one thing to do now, over everything else (home/first.tsx). */ first?: ReactNode }) {
   const box = useBox(), t = useT(), now = useNow(60_000), today = dayKey(now), currency = ownMoney(box), has = useHas(), [picked, setPicked] = useState<Shown>()
-  const orders = useAll('order'), payments = useAll('payment'), bills = useAll('bill'), old = useAll('openingDebt'), ways = useAll('transit'), rows = useAll('row'), tables = useAll('table'), drawers = useAll('drawer'), snags = useAll('snag'), docs = useAll('doc'), sells = has('orders') || has('till')
+  const orders = useAll('order'), payments = useAll('payment'), bills = useAll('bill'), old = useAll('openingDebt'), ways = useAll('transit'), rows = useAll('row'), tables = useAll('table'), drawers = useAll('drawer'), snags = useAll('snag'), docs = useAll('doc'), sells = useSells()
   const money = orders.length + payments.length + bills.length > 0, own = useMemo(() => (money ? [] : foremost(tables, rows, 4)), [money, tables, rows]), pages = useMemo(() => (money ? [] : live(docs).sort((a, z) => Number(!!z.star) - Number(!!a.star) || z.at - a.at).slice(0, 3)), [money, docs])
   // A day that has sold nothing yet opens on the whole day before it: a nought tells nobody how the shop does.
-  const day = useMemo(() => takingsOf(orders, currency, now), [orders, currency, now])
+  const sales = useMemo(() => salesOf(box), [box, orders, bills]), day = useMemo(() => salesIn(sales, currency, now), [sales, currency, now])
   const previous = dayStart(now) - 1
-  const last = useMemo(() => !day.sold.many || picked === 'last' ? takingsOf(orders, currency, previous) : undefined, [day, picked, orders, currency, previous])
+  const last = useMemo(() => !day.sold.many || picked === 'last' ? salesIn(sales, currency, previous) : undefined, [day, picked, sales, currency, previous])
   const quiet = !day.sold.many && !!last?.sold.many, span = picked ?? (quiet ? 'last' : 'day'), till = span === 'last' ? previous : now
-  const takings = useMemo(() => span === 'day' ? day : span === 'last' ? last! : takingsOf(orders, currency, till, span), [day, last, orders, currency, till, span]), came = useMemo(() => cameIn(payments, currency, till, insteadIn(box)), [box, payments, currency, till])
+  const takings = useMemo(() => span === 'day' ? day : span === 'last' ? last! : salesIn(sales, currency, till, span), [day, last, sales, currency, till, span]), came = useMemo(() => cameIn(payments, currency, till, insteadIn(box)), [box, payments, currency, till])
+  // What goes out most is asked of the orders: an invoice names no thing on a shelf.
+  const best = useMemo(() => takingsOf(orders, currency, till, span === 'last' ? 'day' : span).best, [orders, currency, till, span])
   const owed = useMemo(() => owedLate(box, currency, today), [box, bills, orders, payments, old, ways, currency, today]), shelf = useMemo(() => shelfOf(box, today), [box, rows, tables, today])
   const eyes = useMemo(() => eyesOf(box, now, shelf), [box, orders, payments, bills, rows, tables, drawers, snags, now, shelf]).filter((one) => has(one.page))
   // What waits without a yes to press (a page to read, somebody in the inbox) stands here too, unless it is said on this page already.
@@ -123,15 +126,15 @@ export default function Today({ first }: { /** The one thing to do now, over eve
       <OwnerMorningCard />
       {first}
       <FirstWeek />
-      {sells && orders.length ? <Sold takings={takings} currency={currency} span={span} onSpan={setPicked} now={now} quiet={quiet} /> : null}
+      {sells && sales.length ? <Sold takings={takings} currency={currency} span={span} onSpan={setPicked} now={now} quiet={quiet} /> : null}
       <div className="ws-today-figures" data-own={own.length ? '' : undefined}>
         {own.length ? own.map((one) => <Own key={one.id} table={one} rows={rows.filter((row) => row.table === one.id && !row.bin)} />) : <>
         <Figures {...{ span, came, owed, shelf, currency }} /></>}
       </div>
       <div className="ws-today-board">
-        <div>{own.length && !asks.length ? null : <Decide now={now} />}{sellsHere(box) ? <Orders today={today} /> : null}<Tasks now={now} /></div>
+        <div>{own.length && !asks.length ? null : <Decide now={now} />}{takesOrders(box) ? <Orders today={today} /> : null}<Tasks now={now} /></div>
         <div>
-          {takings.best.length ? <Best takings={takings} currency={currency} /> : null}
+          {best.length ? <Best best={best} currency={currency} /> : null}
           {own.length && !eyes.length && !told.length ? null : <Part id="eye" title={t.eye}>
             {eyes.length || told.length ? <ul className="ws-today-eyes">
               {eyes.map((one) => { const end = endOf(one, t, currency); return <li key={one.id}><a href={one.href}><i aria-hidden="true" style={TONE[one.tone ?? 'neutral']}>{ICON[one.id]}</i><b>{count(one.many, t[`e_${one.id}`])}</b>{end ? <span data-tone={one.tone}>{end}</span> : null}<ChevronRight aria-hidden="true" /></a></li> })}
@@ -153,6 +156,8 @@ const endOf = (one: Eye, t: Words, currency: string) => (one.since ? [one.name, 
 export function ChangedMoney({ cents, currency, plain }: { cents: number; currency: string; plain: string }) {
   return <Rolling value={cents / 10 ** minorDigits(currency)} format="currency" locale={intlLocale(getLocale())} currency={currency} plain={plain} />
 }
+/** What was sold is orders and invoices in one sum: for whoever may read both whole, where one of the pages behind it is on. */
+function useSells() { const has = useHas(), closed = useClosed(['order', 'bill'], 'money'); return !closed && (has('orders') || has('till') || has('money') || has('profit')) }
 /** The one thing to see first: what was sold, how that stands beside the time before, and the way it came there. */
 function Sold({ takings: { sold, was, course, others }, currency, span, onSpan, now, quiet }: { takings: Omit<Takings, 'best'>; currency: string; span: Shown; onSpan: (span: Shown) => void; now: number; /** Nothing sold yet today. */ quiet: boolean }) {
   const t = useT(), has = useHas(), change = changeOf(sold.cents, was.cents), hour = new Date(now).getHours(), figure = full(sold.cents, currency)
@@ -163,8 +168,8 @@ function Sold({ takings: { sold, was, course, others }, currency, span, onSpan, 
     <header>
       <div className="ws-layers" role="group" aria-label={t.sold}>{SHOWN.map((one) => <button key={one} type="button" aria-pressed={span === one} onClick={() => onSpan(one)}>{t[`s_${one}`]}</button>)}</div>
       <h2 className="sr-only">{t.sold}</h2>
-      {has('orders') ? <a href={to('orders')} title={figure} style={{ '--n': figure.length } as Record<string, number>}><ChangedMoney cents={sold.cents} currency={currency} plain={figure} /></a> : <strong title={figure} style={{ '--n': figure.length } as Record<string, number>}><ChangedMoney cents={sold.cents} currency={currency} plain={figure} /></strong>}
-      <p>{change === undefined ? null : <span data-down={change < 0 || undefined}>{change < 0 ? <ArrowDownRight aria-hidden="true" /> : <ArrowUpRight aria-hidden="true" />}{change ? t[`${change < 0 ? 'down' : 'up'}_${span}`].replace('{n}', String(Math.abs(change))) : t.same}</span>}<small>{[sold.many ? count(sold.many, t.orders) : t.noSale, !sold.many && course.at(-1)?.before ? `${t[`b_${span}`]} ${full(course.at(-1)!.before, currency)}` : '', span === 'last' && quiet ? t.noneToday : '', others ? `${count(others, t.orders)} ${t.others}` : ''].filter(Boolean).join(' · ')}</small></p>
+      {has('profit') || has('orders') ? <a href={has('profit') ? to('profit') : to('orders')} title={`${figure}, ${t.basis}`} style={{ '--n': figure.length } as Record<string, number>}><ChangedMoney cents={sold.cents} currency={currency} plain={figure} /></a> : <strong title={figure} style={{ '--n': figure.length } as Record<string, number>}><ChangedMoney cents={sold.cents} currency={currency} plain={figure} /></strong>}
+      <p>{change === undefined ? null : <span data-down={change < 0 || undefined}>{change < 0 ? <ArrowDownRight aria-hidden="true" /> : <ArrowUpRight aria-hidden="true" />}{change ? t[`${change < 0 ? 'down' : 'up'}_${span}`].replace('{n}', String(Math.abs(change))) : t.same}</span>}<small>{[sold.many ? count(sold.many, t.sales) : t.noSale, !sold.many && course.at(-1)?.before ? `${t[`b_${span}`]} ${full(course.at(-1)!.before, currency)}` : '', span === 'last' && quiet ? t.noneToday : '', others ? `${count(others, t.sales)} ${t.others}` : '', t.basis].filter(Boolean).join(' · ')}</small></p>
     </header>
     <Course key={`${span}${span === 'day' ? hour : ''}`} points={course} label={t.line} names={{ now: t[`s_${span}`], before: t[`b_${span}`] }} format={(cents) => full(cents, currency)} sayAt={sayAt} ticks={ticks} />
   </section>
@@ -184,7 +189,7 @@ function Part({ id, title, many, out, children }: { id: string; title: string; m
   return <section className="ws-today-part" aria-labelledby={`ws-today-${id}`}><header><h2 id={`ws-today-${id}`}>{title}</h2>{many ? <span>{many}</span> : null}{out}</header>{children}</section>
 }
 
-function Best({ takings: { best }, currency }: { takings: Takings; currency: string }) {
+function Best({ best, currency }: { best: Takings['best']; currency: string }) {
   const t = useT(), things = useThings(), of = useMemo(() => new Map(things.map((one) => [one.id, one])), [things]), list = best.flatMap((one) => { const thing = of.get(one.id); return thing ? [{ ...one, thing }] : [] }).slice(0, FEW), top = list[0]?.cents || 1
   return list.length ? <Part id="best" title={t.best}><ol className="ws-today-best">{list.map(({ id, many, cents, thing }, n) => <li key={id}><a href={to('tables', thing.table.id, 'row', id)}><Picture src={thing.pictures[0]} soon={n < 5} /><b>{thing.name}</b><small>{many} {t.pieces}</small><strong>{short(cents, currency)}</strong><i aria-hidden="true"><i style={{ inlineSize: `${Math.max(3, (cents / top) * 100)}%` }} /></i></a></li>)}</ol></Part> : null
 }

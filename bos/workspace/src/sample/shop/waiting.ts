@@ -20,7 +20,7 @@ const ASKED: [step: Quote['step'], ago: number, buyer: number, by: string, title
 const ASKS: Partial<Quote>[] = [{ heat: 'warm', advert: 'run-5' }, { heat: 'later' }, {}, { heat: 'warm', advert: 'run-4' }, { heat: 'cold' }]
 /** The newest delivery nobody asked the money for yet came without a price at one thing, so what lies on the shelf of it has no cost either. */
 export function unpricedIn({ buy, bill, batch }: { buy: Buy[]; bill: Bill[]; batch: Batch[] }): { buy: Buy[]; batch: Batch[] } {
-  const asked = new Set(bill.flatMap((one) => one.lines.map((line) => line.buy))), last = buy.filter((one) => one.state === 'in' && one.lines.length > 1 && !one.paid && !asked.has(one.id)).sort((a, z) => z.at - a.at)[0], unsaid = last?.lines.at(-1)
+  const asked = new Set(bill.flatMap((one) => one.lines.map((line) => line.buy))), open = buy.filter((one) => one.state === 'in' && !one.order && !one.paid && !asked.has(one.id)).sort((a, z) => z.at - a.at), last = open.find((one) => one.lines.length > 1) ?? open[0], unsaid = last?.lines.at(-1)
   return {
     buy: buy.map((one) => (one === last ? { ...one, lines: one.lines.map((line) => { const { price: _, ...rest } = line; return line === unsaid ? rest : line }) } : one)),
     batch: batch.map((one) => { const { cents: _, ...rest } = one; return unsaid?.batch && one.id === unsaid.batch ? rest : one }),
