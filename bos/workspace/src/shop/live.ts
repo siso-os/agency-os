@@ -18,13 +18,13 @@ export function live(base: string): void {
 
   // The whole window is the room. It grows into it from where it stands, and goes back there with its button or Esc.
   const roomy = matchMedia('(min-width: 1280px) and (min-aspect-ratio: 13 / 10)'), whole = () => one('.rm-lit[data-whole]'); let quiet: HTMLElement[] = []
-  /** Its pictures are fetched as large as they stand there now: what they say of themselves is for a room of 800. */
-  const sharp = (room: ParentNode, across: number) => { for (const img of all<HTMLImageElement>('.rm-scene img', room)) img.sizes = img.sizes.replace(/\) (\d+)px/, (_, px) => `) ${Math.ceil((Number(px) * across) / 800)}px`) }
+  /** Its pictures are fetched as large as they stand in `whole` now: what they say of themselves is for a room of 800, or of 1200 where it goes from edge to edge. */
+  const sharp = (room: ParentNode, large: HTMLElement) => { const more = one('.rm-scene', large)!.clientWidth / (large.dataset.wide === undefined ? 800 : 1200); for (const img of all<HTMLImageElement>('.rm-scene img', room)) img.sizes = (img.dataset.own ??= img.sizes).replace(/\) (\d+)px/, (_, px) => `) ${Math.ceil(Number(px) * more)}px`) }
   function grow(room: HTMLElement, on: boolean) {
     const turn = () => {
       room.toggleAttribute('data-whole', on); for (const each of quiet.splice(0)) each.inert = false
       // Nothing behind it can be reached; what the shop says on top of it still can.
-      if (on) { for (let at: HTMLElement = room; at.parentElement && at !== doc.body; at = at.parentElement) for (const each of at.parentElement.children) if (each instanceof HTMLElement && each !== at && !each.inert && !each.matches('dialog, [aria-live], [data-room], script, style')) { each.inert = true; quiet.push(each) } sharp(room, one('.rm-scene', room)!.clientWidth) }
+      if (on) { for (let at: HTMLElement = room; at.parentElement && at !== doc.body; at = at.parentElement) for (const each of at.parentElement.children) if (each instanceof HTMLElement && each !== at && !each.inert && !each.matches('dialog, [aria-live], [data-room], script, style')) { each.inert = true; quiet.push(each) } sharp(room, room) }
       one(on ? '[data-room-shrink]' : '[data-room-grow]', room)?.focus({ preventScroll: true })
     }
     if (!doc.startViewTransition || calm()) { turn(); return }
@@ -43,7 +43,7 @@ export function live(base: string): void {
         const at = doc.activeElement, held = at instanceof HTMLElement && old.contains(at) ? { id: at.id, name: at.getAttribute('name'), value: (at as HTMLInputElement).value, again: at.dataset.again, end: at instanceof HTMLInputElement && at.type === 'text' ? at.selectionStart : null } : null
         const next = part.cloneNode(true) as HTMLElement, place = one('[data-keeps-place]', old), there = place && one(`[data-keeps-place="${CSS.escape(place.dataset.keepsPlace!)}"]`, next), at_ = place && [place.scrollLeft, place.scrollTop] as const
         all('[data-stands]', next).filter((each) => !one(`[data-stands="${CSS.escape(each.dataset.stands!)}"]`, old)).forEach((each, i) => { each.dataset.land = ''; each.style.setProperty('--step', String(i)); come.push(each) })
-        const large = old.closest('[data-whole]'); if (large) sharp(next, one('.rm-scene', large)!.clientWidth)
+        const large = old.closest<HTMLElement>('[data-whole]'); if (large) sharp(next, large)
         // The light of a room goes from how it was to how it is.
         const glides = next.dataset.glides?.split(' ') ?? [], goes = glides.map((name) => next.style.getPropertyValue(name)); for (const name of glides) next.style.setProperty(name, old.style.getPropertyValue(name) || '0')
         old.replaceWith(next); if (glides.length) { void next.offsetWidth; glides.forEach((name, i) => next.style.setProperty(name, goes[i]!)) } if (there && at_) there.scrollTo({ left: at_[0], top: at_[1], behavior: 'instant' })
@@ -153,6 +153,9 @@ export function live(base: string): void {
     const share = at.closest<HTMLElement>('[data-share]'); if (share) { void send(share); return }
     const slide = at.closest<HTMLAnchorElement>('a[data-closeup]'); if (slide && plain) { event.preventDefault(); closer(slide); return }
     const thumb = at.closest<HTMLAnchorElement>('a[data-thumb]'), strip = one('ul[data-gallery]')
+    // To the page of a thing: its picture here is the one that grows there. Only one at a time may have that name.
+    const goes = at.closest<HTMLAnchorElement>('a[href*="/products/"]'), stood = goes && (one('img', goes) ?? one('.rm-spot[data-at] .rm-shape', goes.closest('.rm-lit') ?? goes) ?? one('img', goes.closest('[data-card], li') ?? goes))
+    if (stood) { for (const each of all('[data-walks], ul[data-gallery] > li:first-child > a > *')) each.style.setProperty('view-transition-name', 'none'); stood.dataset.walks = ''; stood.style.setProperty('view-transition-name', 'thing') }
     if (thumb && strip) { const li = one(`[data-i="${thumb.dataset.thumb}"]`, strip); if (li) { event.preventDefault(); slideTo(strip, [...strip.children].indexOf(li)) } return }
     if (strip && at.closest('[data-gallery-prev]')) slideTo(strip, inView(strip) - 1)
     if (strip && at.closest('[data-gallery-next]')) slideTo(strip, inView(strip) + 1)
@@ -255,6 +258,13 @@ export function live(base: string): void {
     function walk(event: KeyboardEvent) { if (event.key === 'Escape') { event.preventDefault(); show(false); field!.focus(); show(false); return } const by = event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0; if (!by || found!.hidden) return; const to = links(), n = to.indexOf(doc.activeElement as HTMLElement); event.preventDefault(); to[(n + by + to.length) % to.length]?.focus() }
     const out = (event: Event) => { if (!(event.target as Element).closest?.('[data-hd-search]')) show(false) }; doc.addEventListener('pointerdown', out); doc.addEventListener('focusin', out)
   }
+  /** A picture that got lost on the way, as when a phone goes from one network to another, is asked for twice more, and again when the phone is back online. */
+  const again = (img: HTMLImageElement) => { const { srcset, src } = img; if (srcset) { img.srcset = ''; img.srcset = srcset } else img.src = src }
+  const lost = (img: HTMLImageElement) => { const times = Number(img.dataset.lost ?? 0); img.dataset.lost = String(times + 1); if (times < 2) setTimeout(() => again(img), times ? 4000 : 800) }
+  // On the page and not on the window: what a picture says when it has come does not reach the window.
+  doc.addEventListener('error', ({ target }) => { if (target instanceof HTMLImageElement) lost(target) }, true); doc.addEventListener('load', ({ target }) => { if (target instanceof HTMLImageElement) delete target.dataset.lost }, true)
+  addEventListener('online', () => { for (const img of all<HTMLImageElement>('img[data-lost]')) { img.dataset.lost = '1'; again(img) } })
+  for (const img of all<HTMLImageElement>('img')) if (img.complete && img.currentSrc && !img.naturalWidth) lost(img)
   /** Rows that slide have arrows on a wide screen, and only while there is more to see. */
   function dress() {
     for (const each of all('[data-share], [data-save], [data-game-open], [data-room-grow], [data-room-shrink]')) each.hidden = false

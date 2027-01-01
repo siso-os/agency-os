@@ -1,17 +1,32 @@
 // origin: a partner's screen, taken over as code and set on the box.
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { srcOf } from "../../../lib/images.ts";
+import type { CSSProperties } from "react";
+import { srcOf, widthsOf } from "../../../lib/images.ts";
+import type { roomPicsFor } from "../../../lib/scenery.ts";
+import type { Staged } from "../../../room.ts";
+import type { Stand } from "../../../settings.ts";
+import { Walls } from "../../home/room.tsx";
 import type { Lang } from "../../../lib/now.ts";
 import { t } from "../../../lib/i18n.ts";
 import { Photo } from "../../product/photo.tsx";
 import { cn } from "../../kit/cn.ts";
 import { Closeup } from "./closeup.tsx";
-type Props = { lang: Lang; id: string; name: string; photos: string[]; order: number[] };
+type Stage = Staged & { pics: NonNullable<ReturnType<typeof roomPicsFor>> };
+type Props = { lang: Lang; id: string; name: string; photos: string[]; order: number[]; /** The room it opens in, if it belongs in one. */ staged?: Stage | null };
 const CARD = "relative flex min-w-0 flex-col gap-3 rounded-card bg-card p-3 shadow-card md:p-4";
 const ARROW = "absolute top-1/2 z-10 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-card text-ink shadow-card hover:text-brand max-[899px]:hidden";
 const FADE_PHONE = "max-[899px]:pr-10 max-[899px]:[mask-image:linear-gradient(to_right,var(--color-ink)_calc(100%-40px),transparent)]";
 const FADE_LAPTOP = "min-[900px]:pr-10 min-[900px]:[mask-image:linear-gradient(to_right,var(--color-ink)_calc(100%-40px),transparent)]";
-export function Gallery({ lang, id, name, photos, order }: Props) {
+/** The thing itself in its room: on the worktop or the floor, on the wall, or from the ceiling. */
+function Standing({ spot, scene, stand, alt, eager }: Pick<Stage, "spot" | "scene"> & { stand: Stand; alt: string; eager: boolean }) {
+  const src = srcOf(stand.alone)!, lies = spot.wall && (spot.y ?? 100) <= 2, how = spot.hangs ? "hangs" : lies ? "lies" : spot.wall ? "wall" : scene.worktop ? "worktop" : "floor";
+  return (
+    <span className="st-thing" data-how={how} style={{ "--shape": stand.shape, "--alone": `url("${src}")` } as CSSProperties}>
+      <img src={src} srcSet={widthsOf(src)} sizes="(min-width: 900px) 620px, 90vw" alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" />
+    </span>
+  );
+}
+export function Gallery({ lang, id, name, photos, order, staged }: Props) {
   if (!photos.length) {
     return (
       <div className={CARD} data-section="gallery">
@@ -22,13 +37,16 @@ export function Gallery({ lang, id, name, photos, order }: Props) {
   const many = order.length > 1;
   return (
     <div className={CARD} data-section="gallery">
+      {staged && <div aria-hidden="true" className="st-ground"><div><Walls pics={{ day: staged.pics.day, own: staged.pics.own }} wide /></div></div>}
       <div className="relative">
         <ul data-gallery aria-label={t(lang, "photos")}
           className="m-0 grid list-none snap-x snap-mandatory auto-cols-[100%] grid-flow-col overflow-x-auto rounded-control p-0 [scrollbar-width:none]">
           {order.map((i, n) => (
             <li key={i} id={`photo-${i + 1}`} className="aspect-[4/3] max-h-[280px] snap-center overflow-hidden min-[900px]:aspect-[7/6] min-[900px]:max-h-none" data-i={i}>
               <a href={srcOf(photos[i])} data-closeup className="block size-full cursor-zoom-in">
-                <Photo photo={photos[i]} sizes="(min-width: 1024px) 560px, 100vw" alt={t(lang, "photoOf", { n: i + 1, name })} eager={n === 0} className="p-[6%]" />
+                {staged?.of.has(i)
+                  ? <Standing spot={staged.spot} scene={staged.scene} stand={staged.of.get(i)!} alt={t(lang, "photoOf", { n: i + 1, name })} eager={n === 0} />
+                  : <Photo photo={photos[i]} sizes="(min-width: 1024px) 560px, 100vw" alt={t(lang, "photoOf", { n: i + 1, name })} eager={n === 0} className="p-[6%]" />}
               </a>
             </li>
           ))}

@@ -13,7 +13,7 @@ import { goodsIn } from '../workspace/src/shop/goods.ts'
 import { inShop } from '../workspace/src/shop/lib/now.ts'
 import { stageOf } from '../workspace/src/shop/lib/scenery.ts'
 import { orderSheet, paper, sheetFor } from '../workspace/src/shop/page.tsx'
-import { lightOf, roomOf, roomWith } from '../workspace/src/shop/room.ts'
+import { lightOf, roomOf, roomWith, stagedIn } from '../workspace/src/shop/room.ts'
 
 const AT = 'https://pictures.example/shop', read = (name: string) => JSON.parse(readFileSync(new URL(`../workspace/src/sample/shop/${name}`, import.meta.url), 'utf8')), GOODS = read('goods.json') as Family[], DRAWN = read('drawn.json') as string[]
 let held: Held, plain: Held
@@ -39,6 +39,9 @@ describe('a thing in the room it fits', () => {
     expect(there.room.scene.id).toBe('kitchen'); expect(there.spot.id).toBe('kettle')
     const curtain = goods.products.find((one) => one.group.endsWith('.textile') && !set.scenes!.some((scene) => scene.spots.some((spot) => spot.things.some((thing) => one.variants.some((each) => each.id === thing.row)))))!
     expect(roomWith(goods, set.scenes!, curtain)).toBeNull()
+    // Its own page opens there too, each colour where the photo of that colour was; what belongs in no room opens as it did.
+    const staged = stagedIn(set.scenes!, kettle)!; expect(staged.scene.id).toBe('kitchen'); expect(staged.of.size).toBeGreaterThan(0); expect(stagedIn(set.scenes!, curtain)).toBeNull()
+    for (const [at, one] of staged.of) { expect(at).toBeLessThan(kettle.photos.length); expect(one.alone).toContain('/alone/'); expect(kettle.variants.find((each) => each.id === one.row)?.photoAt).toBe(at) }
   })
   it('is framed so that all of it is seen: by its own height where it stands, and from the top where it hangs', () => {
     const { goods } = shopOf(held), frame = (row: string) => /<div class="rm rm-near"[^>]*>/.exec(drawn(held, ['products', goods.of.get(row)!.slug, row]))![0], tall = (row: string) => Number(/--tall:(\d+)/.exec(frame(row))![1])

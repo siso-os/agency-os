@@ -51,3 +51,12 @@ export function roomWith(goods: Goods, scenes: readonly Scene[], product: Pick<P
   }
   return null
 }
+/** A thing that opens its own page in the room it belongs in, large and alone: the room, its place there, and for each of its photos the same thing cut out. */
+export interface Staged { scene: Scene; spot: Spot; of: Map<number, Stand> }
+export function stagedIn(scenes: readonly Scene[], product: Pick<Product, 'variants'>): Staged | null {
+  for (const scene of scenes) for (const spot of scene.spots) {
+    const of = new Map(spot.things.flatMap((one): [number, Stand][] => { const mine = one.alone && one.shape ? product.variants.find((each) => each.id === one.row) : undefined; return mine ? [[Math.max(0, mine.photoAt), one]] : [] }))
+    if (of.size) return { scene, spot, of }
+  }
+  return null
+}

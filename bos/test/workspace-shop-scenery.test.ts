@@ -4,7 +4,7 @@ import { createElement } from 'react'
 import { describe, expect, it } from 'vitest'
 import { Box } from '../workspace/src/base/box.ts'
 import { memorySource } from '../workspace/src/base/browser.ts'
-import { goodsIn } from '../workspace/src/shop/goods.ts'
+import { canBuy, goodsIn } from '../workspace/src/shop/goods.ts'
 import { inShop } from '../workspace/src/shop/lib/now.ts'
 import { roomKindFor, roomPicsFor, stageKindFor, stagePicFor, whyBannersFor, whyKindsFor } from '../workspace/src/shop/lib/scenery.ts'
 import { paper, sheetFor } from '../workspace/src/shop/page.tsx'
@@ -188,6 +188,11 @@ describe('shop scenery contrast, glaze filter, and icons', () => {
     }
     const html = inShop(one, () => paper('en', sheetFor('en', [], new URLSearchParams(), 'http://localhost') as any, { at: 'http://localhost', css: [], js: '' }))
     expect(html).toContain('id="bos-glaze"')
+    // With a photo the first room goes from edge to edge; a room of drawn walls stands in the page, beside the list of groups.
+    const sold = goods.products.flatMap((each) => each.variants).find((each) => canBuy(each))!.id, opens = (id: string, title: string) => inShop({ ...one, set: { ...one.set, scenes: [{ id, title: { en: title }, across: 400, spots: [{ id: 's1', name: { en: 'Lamp' }, x: 50, y: 10, things: [{ row: sold }] }] }] } }, () => paper('en', sheetFor('en', [], new URLSearchParams(), 'http://localhost') as any, { at: 'http://localhost', css: [], js: '' }))
+    const photographed = opens('living', 'Your living room'), drawn = opens('shed', 'Your shed')
+    expect(photographed).toMatch(/data-section="top" data-wide/); expect(photographed).toMatch(/class="rm-lit"[^>]* data-wide/)
+    expect(drawn).toContain('rm-wall'); expect(drawn).not.toContain('data-wide')
     expect(html).toContain('id="rm-cut"')
     expect(html).toContain('footer-silk')
     expect(html).toContain('why-made')

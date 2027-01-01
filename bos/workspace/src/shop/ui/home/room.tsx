@@ -20,33 +20,37 @@ import type { Product } from "../../goods.ts";
 import { scenesOf, type RoomAsk } from "./home-data.ts";
 const photoOn = ({ product, variant }: Piece) => product.photos[Math.max(0, variant.photoAt)] ?? null;
 const nameOn = ({ product, variant }: Piece) => [product.name, variant.label].filter(Boolean).join(", ");
+/** The same in two: what it is called, and how large it is, which is never cut off half way through a number. */
+const calledOn = ({ product, variant }: Piece) => { const said = variant.label.split(" · "), size = said.filter((one) => /\d\s*×\s*\d/.test(one)); return { called: [product.name, said.filter((one) => one && !size.includes(one)).join(" · ")].filter(Boolean).join(", "), size: size.join(" · ") }; };
 const vars = (all: Record<`--${string}`, string | number>) => all as CSSProperties;
 const ROUND = "grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-tint text-brand no-underline hover:brightness-95";
 
+/** How many pixels of a large window the shelf of a room is wide: on the page, and where the room fills the window from edge to edge (`data-wide`). `live.ts` counts on both. */
+const ON_PAGE = 800, EDGE_TO_EDGE = 1200;
 /** The part of a photo the thing fills, standing as wide as the thing is. White falls away in the browser (`#rm-cut`). */
-function Shape({ piece, across, ghost }: { piece: Piece; across: number; ghost?: boolean }) {
+function Shape({ piece, across, room, ghost }: { piece: Piece; across: number; /** How many pixels the room is wide on a large window. */ room: number; ghost?: boolean }) {
   const { wide = 0, cut = [0, 0, 100, 100], shape = 1, alone } = piece.stand, [left, top, w, h] = cut, src = srcOf(photoOn(piece)), itself = srcOf(alone);
   if (itself) {
     return (
       <span className="rm-shape rm-alone" style={{ ...vars({ "--w": wide, "--alone": `url("${itself}")` }), aspectRatio: shape }} data-ghost={ghost || undefined}>
-        {!ghost && <img src={itself} srcSet={widthsOf(itself)} sizes={`(min-width: 1280px) ${Math.round((wide * 800) / across)}px, ${Math.round((wide * 125) / across)}vw`} alt="" decoding="async" />}
+        {!ghost && <img src={itself} srcSet={widthsOf(itself)} sizes={`(min-width: 1280px) ${Math.round((wide * room) / across)}px, ${Math.round((wide * 125) / across)}vw`} alt="" decoding="async" />}
       </span>
     );
   }
   return (
     <span className="rm-shape" style={{ ...vars({ "--w": wide }), aspectRatio: `${w * shape} / ${h}` }} data-ghost={ghost || undefined}>
-      <img src={src} srcSet={widthsOf(src)} sizes={`(min-width: 1280px) ${Math.round((wide * 80000) / across / w)}px, ${Math.round((wide * 10000) / across / w)}vw`} alt="" decoding="async" style={{ width: `${10000 / w}%`, left: `${(-100 * left) / w}%`, top: `${(-100 * top) / h}%` }} />
+      <img src={src} srcSet={widthsOf(src)} sizes={`(min-width: 1280px) ${Math.round((wide * room * 100) / across / w)}px, ${Math.round((wide * 10000) / across / w)}vw`} alt="" decoding="async" style={{ width: `${10000 / w}%`, left: `${(-100 * left) / w}%`, top: `${(-100 * top) / h}%` }} />
     </span>
   );
 }
 /** `plain`: a link to another page, not a choice in this room. */
-function Thing({ lang, room, stood, to, plain }: { lang: Lang; room: Stands; stood: Stood; to: string; plain?: boolean }) {
+function Thing({ lang, room, stood, to, plain, wide }: { lang: Lang; room: Stands; stood: Stood; to: string; plain?: boolean; wide?: boolean }) {
   const { spot, on, could } = stood, piece = on ?? could[0]!, drawn = piece.stand.wide !== undefined, name = own(spot.name, lang);
   return (
     <li className="rm-spot" data-spot={spot.id} data-stands={on ? `${spot.id}~${on.variant.id}` : undefined} data-on={on ? "" : undefined} data-hangs={spot.hangs || undefined} data-wall={spot.wall || spot.hangs || undefined} data-lies={(spot.wall && (spot.y ?? 100) <= 2) || undefined} data-glows={spot.glows || undefined} data-at={room.at === stood || undefined}
       style={vars({ "--x": spot.x, "--xs": spot.xSmall ?? spot.x, "--y": spot.y ?? 0 })}>
       <a href={to} {...(plain ? {} : { "data-ask": "still", "data-again": `spot ${room.scene.id} ${spot.id}`, rel: "nofollow" })} aria-current={room.at === stood ? "true" : undefined} className="rm-thing" aria-label={on ? `${name}: ${nameOn(on)}, ${money(lang, on.variant.price!)}` : `${name}: ${t(lang, "roomEmpty")}`}>
-        {drawn && <Shape piece={piece} across={room.scene.across} ghost={!on} />}
+        {drawn && <Shape piece={piece} across={room.scene.across} room={wide ? EDGE_TO_EDGE : ON_PAGE} ghost={!on} />}
         {on && spot.steams && <span aria-hidden="true" className="rm-steam"><i /><i /><i /></span>}
         {(!on || !drawn) && <span className="rm-plus rounded-full"><Plus aria-hidden="true" strokeWidth={2.5} className="size-4" /></span>}
       </a>
@@ -54,23 +58,24 @@ function Thing({ lang, room, stood, to, plain }: { lang: Lang; room: Stands; sto
   );
 }
 /** What stands behind the things: the photos of the room in each light, or a wall and a floor in the colours of the house. `late`: only once it comes near. */
-function Walls({ pics, late }: { pics: ReturnType<typeof roomPicsFor>; late?: boolean }) {
+export function Walls({ pics, late, wide }: { pics: ReturnType<typeof roomPicsFor>; late?: boolean; wide?: boolean }) {
   if (!pics) return <><span className="rm-wall" /><span className="rm-floor" /></>;
+  const sizes = `${wide ? "(min-width: 1280px) 100vw, " : ""}(min-width: 1024px) 760px, 100vw`;
   return (
     <>
       <span className="rm-photo rm-photo-day">
         {typeof pics.day === "string"
-          ? <Photo photo={pics.day} fit="cover" alt="" eager={!late} sizes="(min-width: 1024px) 760px, 100vw" />
-          : <img src={pics.day.src} srcSet={pics.day.srcSet} sizes="(min-width: 1024px) 760px, 100vw" width={pics.day.width} height={pics.day.height} alt="" {...(late ? { loading: "lazy", decoding: "async" } : { loading: "eager", decoding: "sync", fetchPriority: "high" })} className="size-full object-cover" />}
+          ? <Photo photo={pics.day} fit="cover" alt="" eager={!late} sizes={sizes} />
+          : <img src={pics.day.src} srcSet={pics.day.srcSet} sizes={sizes} width={pics.day.width} height={pics.day.height} alt="" {...(late ? { loading: "lazy", decoding: "async" } : { loading: "eager", decoding: "sync", fetchPriority: "high" })} className="size-full object-cover" />}
       </span>
       {pics.evening && (
         <span className="rm-photo rm-photo-evening">
           {typeof pics.evening === "string"
-            ? <Photo photo={pics.evening} fit="cover" alt="" sizes="(min-width: 1024px) 760px, 100vw" />
-            : <img src={pics.evening.src} srcSet={pics.evening.srcSet} sizes="(min-width: 1024px) 760px, 100vw" width={pics.evening.width} height={pics.evening.height} alt="" loading="lazy" decoding="async" className="size-full object-cover" />}
+            ? <Photo photo={pics.evening} fit="cover" alt="" sizes={sizes} />
+            : <img src={pics.evening.src} srcSet={pics.evening.srcSet} sizes={sizes} width={pics.evening.width} height={pics.evening.height} alt="" loading="lazy" decoding="async" className="size-full object-cover" />}
         </span>
       )}
-      {pics.night && <span className="rm-photo rm-photo-night"><Photo photo={pics.night} fit="cover" alt="" sizes="(min-width: 1024px) 760px, 100vw" /></span>}
+      {pics.night && <span className="rm-photo rm-photo-night"><Photo photo={pics.night} fit="cover" alt="" sizes={sizes} /></span>}
     </>
   );
 }
@@ -94,7 +99,8 @@ export const Cut = () => (
   </svg>
 );
 
-export function Room({ lang, scene, ask, title: H = "h2" }: { lang: Lang; scene: Scene; ask: RoomAsk; title?: "h1" | "h2" }) {
+/** `wide`: on a large window it fills the page from edge to edge, with its list as a card on top of it. Only a room with a photo can. */
+export function Room({ lang, scene, ask, wide, title: H = "h2" }: { lang: Lang; scene: Scene; ask: RoomAsk; wide?: boolean; title?: "h1" | "h2" }) {
   const ctx = shop(), room = roomOf(ctx.goods, scene, ask.room === scene.id ? ask : {}); if (!room) return null;
   const { spots, at, n, total } = room, of = spots.length, next = nextEmpty(room), vi = foreign(lang), id = `rm-${scene.id}`;
   const link = (on: Record<string, string>, spot = at.spot.id) => `${href(lang)}?room=${scene.id}&stand=${writeStand(on)}&at=${spot}`, now = standing(room);
@@ -170,9 +176,10 @@ export function Room({ lang, scene, ask, title: H = "h2" }: { lang: Lang; scene:
     wall: pics ? { day: picSrc(pics.day), evening: picSrc(pics.evening), night: picSrc(pics.night) } : undefined,
   };
   return (
-    <div className="rm-lit" data-room data-follows={light ? "" : undefined} data-photo={pics ? "" : undefined} data-has-evening={hasEvening || undefined}>
+    <div className="rm-lit" data-room data-wide={(wide && pics) ? "" : undefined} data-follows={light ? "" : undefined} data-photo={pics ? "" : undefined} data-has-evening={hasEvening || undefined}>
       <input type="checkbox" id={`${id}-dusk`} className="sr-only" aria-label={t(lang, "roomLight")} />
       <section aria-labelledby={id} data-part={id} className="rm rounded-block bg-card shadow-card" {...(light ? { "data-glides": "--evening --night", "data-late": light.night >= 0.5 ? "" : undefined, style: vars({ "--evening": light.evening, "--night": light.night }) } : {})}>
+        {wide && <span aria-hidden="true" className="rm-ground rounded-card bg-card shadow-pop" />}
         <div className="rm-head flex min-h-14 items-center justify-between gap-3 py-2 pl-4 pr-3">
           <div className="min-w-0">
             <H id={id} className="m-0 font-display text-base font-semibold leading-tight text-ink lg:text-xl">{own(scene.title, lang)}</H>
@@ -189,10 +196,10 @@ export function Room({ lang, scene, ask, title: H = "h2" }: { lang: Lang; scene:
           </div>
         </div>
         <div className="rm-scene" style={vars({ "--across": scene.across, "--across-s": scene.acrossSmall ?? scene.across })}>
-          <Walls pics={pics} />
+          <Walls pics={pics} wide={wide} />
           <span className="rm-dusk" />
           <ul className="rm-spots" aria-label={own(scene.title, lang)} data-worktop={scene.worktop} data-full={n === of ? "" : undefined}>
-            {spots.map((one) => <Thing key={one.spot.id} lang={lang} room={room} stood={one} to={link(now, one.spot.id)} />)}
+            {spots.map((one) => <Thing key={one.spot.id} lang={lang} room={room} stood={one} to={link(now, one.spot.id)} wide={wide} />)}
           </ul>
           <button type="button" hidden data-room-grow className="rm-set rm-grow rounded-full text-[length:var(--text-xs-px)] font-semibold shadow-card"><Maximize2 aria-hidden="true" className="size-4" />{t(lang, "roomWhole")}</button>
           <div className="rm-top absolute inset-x-0 top-0 z-30 flex items-center pl-3 pt-2.5">
@@ -210,7 +217,7 @@ export function Room({ lang, scene, ask, title: H = "h2" }: { lang: Lang; scene:
           {at.on ? (
             <a href={productHref(lang, at.on.product, at.on.variant.id)} className="flex min-h-11 min-w-0 flex-1 flex-col justify-center no-underline">
               <span className="block text-[length:var(--text-sm-px)] font-semibold leading-tight text-ink">{own(at.spot.name, lang)}</span>
-              <span className="block truncate text-[length:var(--text-xs-px)] leading-snug text-brand underline underline-offset-2">{t(lang, "roomSee", { name: nameOn(at.on) })}</span>
+              <span className="block truncate text-[length:var(--text-xs-px)] leading-snug text-brand underline underline-offset-2">{t(lang, "roomSee", { name: calledOn(at.on).called })}</span>
             </a>
           ) : (
             <span className="flex min-h-11 min-w-0 flex-1 flex-col justify-center">
@@ -231,7 +238,8 @@ export function Room({ lang, scene, ask, title: H = "h2" }: { lang: Lang; scene:
                     <span className="rm-shot"><Photo photo={photoOn(one)} sizes="64px" alt="" />{on && <span className="rm-tick rounded-full"><Check aria-hidden="true" strokeWidth={3} className="size-3.5" /></span>}</span>
                     <span className="flex min-w-0 flex-col gap-0.5">
                       {one.product.brand && <span className="truncate text-[length:var(--text-xs-px)] text-mute">{one.product.brand}</span>}
-                      <span className="rm-name text-[length:var(--text-xs-px)]" lang={vi}>{nameOn(one)}</span>
+                      <span className="rm-name text-[length:var(--text-xs-px)]" lang={vi}>{calledOn(one).called}</span>
+                      {calledOn(one).size && <span className="rm-size whitespace-nowrap text-[length:var(--text-xs-px)] leading-snug text-mute">{calledOn(one).size}</span>}
                       <span className="text-[length:var(--text-sm-px)] font-bold tabular-nums text-ink">{money(lang, one.variant.price!)}</span>
                     </span>
                   </a>

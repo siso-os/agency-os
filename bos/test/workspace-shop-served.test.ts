@@ -46,6 +46,60 @@ describe('the web shop a visitor opens', () => {
     const html = await (await fetch(`${at}/s/`)).text(), sheet = /<link[^>]+rel="stylesheet"[^>]+href="([^"]+)"/.exec(html)![1]!, css = await (await fetch(new URL(sheet, `${at}/s/`))).text()
     expect(css).toContain('.rm-scene'); expect(css.length).toBeGreaterThan(50_000)
   })
+  it.skipIf(!chromePath())('opens with its first room from edge to edge on a large window, its list in line with the page, and as it was on a smaller one', async () => {
+    const browser = await launch()
+    try {
+      for (const [width, height] of [[1280, 720], [1440, 900], [1920, 1000], [2560, 1300]] as const) {
+        const page = await (await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' })).newPage(); page.setDefaultTimeout(8000)
+        await page.route('https://pictures.example/**', (route) => route.abort()); await page.goto(`${at}/s/`, { waitUntil: 'domcontentloaded' })
+        const stands = () => page.evaluate(() => {
+          const box = (at: string) => document.querySelector(at)!.getBoundingClientRect(), room = box('.rm-lit'), wrap = document.querySelector('[data-section="tiles"]')!, end = wrap.getBoundingClientRect().right - parseFloat(getComputedStyle(wrap).paddingRight), list = box('.rm-lit .rm-head')
+          const things = [...document.querySelectorAll('.rm-lit')].slice(0, 1).flatMap((one) => [...one.querySelectorAll('.rm-spot .rm-thing')]).map((one) => one.getBoundingClientRect())
+          return { edges: [room.left, innerWidth - room.right], sideways: document.documentElement.scrollWidth - innerWidth, line: Math.abs(list.right - end) < 1.5, next: room.bottom < innerHeight, out: things.filter((one) => one.left < 0 || one.right > list.left || one.bottom > room.bottom).length, menu: document.querySelector('[data-home-menu]')!.getBoundingClientRect().width }
+        })
+        const wanted = { edges: [0, 0], sideways: 0, line: true, next: true, out: 0, menu: 0 }; expect(await stands(), `${width} × ${height}`).toEqual(wanted)
+        if (width !== 1440) { await page.close(); continue }
+        // Another thing put there, and the whole window and back: it stays from edge to edge.
+        const first = page.locator('.rm-lit').first(), set = first.locator('[data-rail] a:not([aria-current])').first(), name = await set.textContent(); await set.click(); await first.locator('[data-rail] a[aria-current="true"]', { hasText: name! }).waitFor(); expect(await stands()).toEqual(wanted)
+        await first.locator('[data-room-grow]').click(); await page.locator('.rm-lit[data-whole]').waitFor(); await page.keyboard.press('Escape'); await page.locator('.rm-lit[data-whole]').waitFor({ state: 'detached' }); expect(await stands()).toEqual(wanted)
+        // The second room stands in the page, and so does the first one where there is no space for the list on top of it.
+        expect(await page.locator('.rm-lit').nth(1).evaluate((one) => one.hasAttribute('data-wide') || one.getBoundingClientRect().left < 24)).toBe(false)
+        await page.setViewportSize({ width: 1200, height: 800 }); expect((await stands()).menu).toBeGreaterThan(200); expect((await stands()).edges[0]).toBeGreaterThan(200); await page.close()
+      }
+    } finally { await browser.close() }
+  }, 60_000)
+  it.skipIf(!chromePath())('asks again for a picture that got lost on the way, and never shows a torn one', async () => {
+    const browser = await launch()
+    try {
+      const page = await (await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })).newPage(), times = new Map<string, number>(); page.setDefaultTimeout(8000)
+      // The first time nothing arrives. After that all do but the espresso machine.
+      await page.route('https://pictures.example/**', (route) => { const url = route.request().url(), n = (times.get(url) ?? 0) + 1; times.set(url, n); return n < 2 || url.includes('lever-espresso') ? route.abort() : route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800"/>' }) })
+      await page.goto(`${at}/s/`, { waitUntil: 'domcontentloaded' })
+      const first = page.locator('.rm-lit').first(), one = (name: string) => first.locator(`.rm-spot img[src*="${name}"]`).first(), stands = (name: string) => one(name).evaluate((img) => ({ there: (img as HTMLImageElement).naturalWidth > 0, seen: getComputedStyle(img).visibility }))
+      await expect.poll(() => stands('tall-kettle'), { timeout: 8000 }).toEqual({ there: true, seen: 'visible' })
+      await expect.poll(() => one('lever-espresso').getAttribute('data-lost'), { timeout: 9000 }).toBe('3'); expect(await stands('lever-espresso')).toEqual({ there: false, seen: 'hidden' })
+      // The room goes from edge to edge here too, and nothing slides sideways.
+      expect(await page.evaluate(() => { const { left, right } = document.querySelector('.rm-lit')!.getBoundingClientRect(); return [left, innerWidth - right, document.documentElement.scrollWidth - innerWidth] })).toEqual([0, 0, 0])
+      expect(Math.max(...times.values())).toBeLessThan(9)
+    } finally { await browser.close() }
+  }, 60_000)
+  it.skipIf(!chromePath())('opens the page of a thing in the room it belongs in, and the thing grows there from where it was pressed', async () => {
+    const browser = await launch()
+    try {
+      for (const [width, height] of [[390, 844], [1440, 900]] as const) {
+        const page = await (await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' })).newPage(), wrong: string[] = []; page.setDefaultTimeout(8000); page.on('pageerror', (one) => wrong.push(one.message))
+        await page.route('https://pictures.example/**', (route) => route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800"/>' })); await page.goto(`${at}/s/`, { waitUntil: 'load' })
+        const first = page.locator('.rm-lit').first(); await first.locator('.rm-spot[data-on] .rm-thing').first().click(); const to = first.locator('.rm-line a[href*="/products/"]'); await to.waitFor()
+        // Only what is pressed has the name both pages know.
+        await to.evaluate((link) => link.addEventListener('click', (event) => event.preventDefault(), { once: true })); await to.click()
+        expect(await page.evaluate(() => [...document.querySelectorAll('*')].filter((one) => getComputedStyle(one).getPropertyValue('view-transition-name') === 'thing').map((one) => one.closest('.rm-spot')?.hasAttribute('data-at')))).toEqual([true])
+        await to.click(); await page.waitForURL('**/products/**'); const gallery = page.locator('[data-staged] ul[data-gallery]'); await gallery.waitFor()
+        const stands = () => page.evaluate(() => { const box = (at: string) => document.querySelector(at)!.getBoundingClientRect(), thing = box('[data-gallery] > li:first-child .st-thing'), ground = box('.st-ground'), strip = box('ul[data-gallery]')
+          return { ground: [ground.left, innerWidth - ground.right], inside: thing.left >= strip.left - 1 && thing.right <= strip.right + 1 && thing.top >= ground.top && thing.bottom <= ground.bottom, sideways: document.documentElement.scrollWidth - innerWidth, named: [...document.querySelectorAll('*')].filter((one) => getComputedStyle(one).getPropertyValue('view-transition-name') === 'thing').length } })
+        expect(await stands()).toEqual({ ground: [0, 0], inside: true, sideways: 0, named: 1 }); expect(wrong).toEqual([]); await page.close()
+      }
+    } finally { await browser.close() }
+  }, 60_000)
   it.skipIf(!chromePath())('has a room that fills the whole window, is changed there, and goes back where it stood', async () => {
     const browser = await launch()
     try {

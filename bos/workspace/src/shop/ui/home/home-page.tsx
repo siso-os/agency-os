@@ -2,6 +2,7 @@
 import { Fragment } from "react";
 import { t } from "../../lib/i18n.ts";
 import { own, shop, shopName } from "../../lib/now.ts";
+import { roomPicsFor } from "../../lib/scenery.ts";
 import type { ShellData } from "../../lib/shell.ts";
 import { roomOf } from "../../room.ts";
 import type { HomePart, Scene } from "../../settings.ts";
@@ -13,8 +14,11 @@ import { brandTiles, dealsView, featuredProducts, heroOf, pairsView, panelsOf, p
 import { Room } from "./room.tsx";
 import { Brands, DealBanner, Deals, Featured, Hero, Pair, Panels, Promises, Seen } from "./sections.tsx";
 const BESIDE = 6;
+const roomsOf = () => scenesOf().filter((one) => roomOf(shop().goods, one));
+/** On a large window the first room opens the page from edge to edge, if it has a photo to fill it with. */
+const opensWide = (scene: Scene | undefined) => !!scene && !!roomPicsFor(scene) && partsOf().includes("top") && roomsOf()[0]?.id === scene.id;
 export function HomePage({ shell, ask }: { shell: ShellData; ask: RoomAsk }) {
-  const { lang } = shell, parts = partsOf(), scenes = scenesOf().filter((one) => roomOf(shop().goods, one)), [first, ...rest] = scenes, deals = dealsView(lang), pairs = pairsView(lang), rooms = parts.includes("top") ? rest : scenes;
+  const { lang } = shell, parts = partsOf(), scenes = roomsOf(), [first, ...rest] = scenes, wide = opensWide(first), deals = dealsView(lang), pairs = pairsView(lang), rooms = parts.includes("top") ? rest : scenes;
   const hero = heroOf(lang), hasHeroArt = !!(hero.cover || hero.thing), hasMenu = shell.menu.length > 1, panels = panelsOf(lang, shell.promises);
   const hasBands = !!(deals && deals.tabs.length > 0) || rooms.length > 0 || pairs.length > 0;
   // Without a picture the words on top are short: beside the shelves there is room for goods, so something to buy is seen at once.
@@ -23,10 +27,10 @@ export function HomePage({ shell, ask }: { shell: ShellData; ask: RoomAsk }) {
   const showPromises = parts.includes("top") && shell.promises.length > 0;
   const draw: Record<HomePart, () => React.ReactNode> = {
     top: () => (
-      <section aria-label={first ? own(first.title, lang) : shopName()} className={cn("wrap pt-3 lg:grid lg:gap-4 lg:pt-4", first || hasHeroArt ? "lg:items-stretch" : "sh-top-plain", hasMenu && "lg:grid-cols-[232px_minmax(0,1fr)]")} data-section="top">
+      <section aria-label={first ? own(first.title, lang) : shopName()} className={cn("wrap pt-3 lg:grid lg:gap-4 lg:pt-4", first || hasHeroArt ? "lg:items-stretch" : "sh-top-plain", hasMenu && "lg:grid-cols-[232px_minmax(0,1fr)]")} data-section="top" data-wide={wide ? "" : undefined}>
         {hasMenu && <HomeMenu data={shell} most={BESIDE} />}
         <div className={cn("min-w-0", showDeskInline && "sh-top-stack")}>
-          {first ? <><h1 className="sr-only">{hero.title}</h1><Room lang={lang} scene={first} ask={ask} /></> : <Hero lang={lang} hero={hero} />}
+          {first ? <><h1 className="sr-only">{hero.title}</h1><Room lang={lang} scene={first} ask={ask} wide={wide} /></> : <Hero lang={lang} hero={hero} />}
           {showDeskInline && (
             <>
               {hasMenu && <CategoryTiles lang={lang} label={t(lang, "byGroup")} tiles={launcherTiles(lang)} className="min-w-0" section="tiles" />}
@@ -68,4 +72,4 @@ export function HomePage({ shell, ask }: { shell: ShellData; ask: RoomAsk }) {
   );
 }
 /** Only the room somebody changes something in. */
-export function OneRoom({ shell, ask }: { shell: ShellData; ask: RoomAsk }) { const scene = scenesOf().find((one) => one.id === ask.room); return scene ? <Room lang={shell.lang} scene={scene} ask={ask} /> : null; }
+export function OneRoom({ shell, ask }: { shell: ShellData; ask: RoomAsk }) { const scene = scenesOf().find((one) => one.id === ask.room); return scene ? <Room lang={shell.lang} scene={scene} ask={ask} wide={opensWide(scene)} /> : null; }
