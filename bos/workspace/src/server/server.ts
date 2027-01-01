@@ -37,6 +37,8 @@ import { Asked, Taken, Twice, KINDS, PAGED, newId, type Change, type Deed, type 
 import { defaultGate, retryRun, stopRun, type SendGate, type Sends } from '../rules/run.ts'
 import { OFTEN, runRules } from '../rules/turns.ts'
 import { dueOn, sayMorning } from '../daily/morning.ts'
+import { SHOP_JOB_HANDLERS } from '../shop-jobs/handlers.ts'
+import { runShopJobs } from '../shop-jobs/runner.ts'
 import { mailFor } from '../numbers/send.ts'
 import { longMarks, papersRound, reportsRound } from './one-by-one.ts'
 import { writeBooks } from '../books/nightly.ts'
@@ -555,6 +557,14 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
     await sendMorning(box, send, { ...said, day, now, address })
     return 1
   }
+  const shopJobs = async () => {
+    const res = await inTurn(async () => {
+      const out = await runShopJobs(box, SHOP_JOB_HANDLERS, { now: Date.now(), ai: { hasKey: hasVaultModel } })
+      await box.settled()
+      return out
+    })
+    return res.cardsSent + res.proposals + res.autoDeeds
+  }
   /** The business as somebody gets it in a paper or a mail: with the past of pages left out, and nothing of a connector's. The long lists are looked up. */
   const viewBox = (who: string): Box | null => {
     const one = box.one('person', who)
@@ -721,7 +731,7 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
         const now = Date.now(), some = await bigLists?.sift('row', () => { const moves = moveIn(box, now); return (row) => !!moves(row) }, signal)
         // Looked at in bites: only what comes to another step is written, and only that waits for its turn.
         return some ? (some.length && !signal?.aborted ? inTurn(async () => { const n = markWay(box, now, some); await box.settled(); return n }) : 0) : step('way', () => markWay(box))(signal)
-      }], ['back', async () => { const n = step('back', () => markTurns(box))(); await n; return (await send.talk({ by: '', alone: true, answers: false })) === 'go' ? step('back-2', () => sayBack(box, Date.now(), pageIn(box, address)))() : n }], ['visits', step('visits', () => passOn(box).length)], ['remind', async () => ((await send.talk({ by: '', alone: true, answers: false })) === 'go' ? step('remind', () => tellDue(box, Date.now(), outLink))() : 0)], ['ask', step('ask', () => askDue(box, Date.now(), outLink))], ['paper', papers], ['morning', morning], ['reports', reportJob], ['stays', async () => { await inTurn(() => logins.sweep()); await inTurn(() => sweepOutsideCloseouts(box)); return step('stays', () => { forgetAsks(box); return leaveDue(box) + lookNew(box) })() }], ['budgets', step('budgets', () => { watchBudgets(box); return tellSpent(box) })], ['books', step('books', () => writeBooks(box, ownerOf(box)?.id ?? '', Date.now()))], ['held', step('held', () => freeQuiet(box) + stepBacks(box))], ['desk', step('desk', () => wake(box).length)], ['phones', () => { phones?.look(); chats?.look() }]] as const).map(([id, run]) => ({ id, every: OFTEN_ENOUGH, most: SOON, run })),
+      }], ['back', async () => { const n = step('back', () => markTurns(box))(); await n; return (await send.talk({ by: '', alone: true, answers: false })) === 'go' ? step('back-2', () => sayBack(box, Date.now(), pageIn(box, address)))() : n }], ['visits', step('visits', () => passOn(box).length)], ['remind', async () => ((await send.talk({ by: '', alone: true, answers: false })) === 'go' ? step('remind', () => tellDue(box, Date.now(), outLink))() : 0)], ['ask', step('ask', () => askDue(box, Date.now(), outLink))], ['paper', papers], ['morning', morning], ['shop-jobs', shopJobs], ['reports', reportJob], ['stays', async () => { await inTurn(() => logins.sweep()); await inTurn(() => sweepOutsideCloseouts(box)); return step('stays', () => { forgetAsks(box); return leaveDue(box) + lookNew(box) })() }], ['budgets', step('budgets', () => { watchBudgets(box); return tellSpent(box) })], ['books', step('books', () => writeBooks(box, ownerOf(box)?.id ?? '', Date.now()))], ['held', step('held', () => freeQuiet(box) + stepBacks(box))], ['desk', step('desk', () => wake(box).length)], ['phones', () => { phones?.look(); chats?.look() }]] as const).map(([id, run]) => ({ id, every: OFTEN_ENOUGH, most: SOON, run })),
       { id: 'customer-tiers', every: OFTEN_ENOUGH, most: SOON, run: step('customer-tiers', () => reviewTiers(box)) },
       { id: 'watch', every: OFTEN_ENOUGH, most: SOON, run: () => watch.round() },
       ...(hands ? [{ id: 'atwork', every: OFTEN_ENOUGH, most: LONG, run: (signal: AbortSignal) => atwork?.look(signal) ?? 0 }] : []),

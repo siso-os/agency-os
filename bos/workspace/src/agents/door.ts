@@ -3,6 +3,7 @@
 import type { AppFor, Linked } from '../apps/names.ts'
 import type { AgentKey, Source } from '../base/model.ts'
 
+export { monthAt, purseOf } from './purse.ts'
 export interface Way { id: string; is: 'agent' | 'app' | 'key'; /** Whoever it works as: an agent, or the person it belongs to. */ who: string; name: string; for?: AppFor; /** It changes nothing. */ reads: boolean; at: number; used?: number; until?: number; end?: string }
 /** Not used for so long: a door nobody needs. */
 export const IDLE = 30 * 86_400_000

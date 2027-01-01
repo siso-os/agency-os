@@ -61,6 +61,7 @@ export interface Deed { id: string; by: string; at: number; tool: string; state:
   /** Who answered it or took it back, and when. */
   said?: { by: string; at: number; words?: string; /** An app of theirs took it back, by itself. */ app?: string }
   /** Only an owner says yes to it. */ to?: 'owner'
+  /** Optional role ids whose active human holders may also answer this proposal (e.g. exact supplier matches). */ approveBy?: string[]
   /** Whom an erasing was asked about, with the talks and pages that were theirs then (`fingerprint` in `server/forget.ts`). */ whom?: string
   /** It asks to take these back: they were a person's to say, or had money or stock in them. */ undoes?: string[]
   /** Taken back, but for these: somebody had changed them since. `kind/id`, and of a row the column. */ left?: string[]
@@ -250,6 +251,8 @@ export interface House {
   /** Whether we ask how they found us: at the counter, and in a chat (`came/`). Left out: we do. */ found?: { till?: boolean; chat?: boolean }
   /** Each morning, so many minutes after midnight, the sums of the day before: to a room of ours, a mail address, the owners' Telegram. `last`: the day it went for last. */
   morning?: { on: boolean; at: number; room?: string; email?: string; telegram?: boolean; by: string; last?: string }
+  /** Declarative daily shop jobs, owner overrides, silence ledger, and run status (`shop-jobs/`). Owner only. */
+  shopJobs?: import('../shop-jobs/spec.ts').ShopJobsConfig
   /** The way of a new product to a finished page (`goods/way.ts`): days at a step before it is red, and how many words make a page. Left out: 3 days, and a sentence. */ way?: { days?: Partial<Record<'price' | 'picture' | 'details' | 'words' | 'shop', number>>; words?: number }
   /** The word on the shelf (`stock/word.ts`): so few are "only n left", and so many days it is new. Left out: 3, and 14 days. */ shelf?: { few?: number; fresh?: number }
   /** Customers who said yes hear by themselves of care that is due, plus optional category care rules, repair quote controls, and authenticity clone threshold (`after/`). */

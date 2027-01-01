@@ -43,6 +43,7 @@ import { useYes } from '../yes/use-yes.ts'
 import { SHOWN, agoOf, apart, cameIn, changeOf, daysUntil, eyesOf, ordersNow, owedLate, ownMoney, shelfOf, takingsOf, type Eye, type Overview, type Shown, type Takings } from './board.ts'
 import { Course } from './course.tsx'
 import { sellsHere } from './is.ts'
+import { OwnerMorningCard } from '../shop-jobs/door.tsx'
 import { WAYS, dayMonth, full, hourWords, longDay, short, shortDay, useT, weekday, type Words } from './say.ts'
 import '../goods/goods.css'
 import './today.css'
@@ -118,6 +119,7 @@ export default function Today({ first }: { /** The one thing to do now, over eve
   return (
     <div className="ws-sheet ws-today">
       <Head title={t.title} line={longDay(now)} act={<CustomizeMark />} />
+      <OwnerMorningCard />
       {first}
       {sells && orders.length ? <Sold takings={takings} currency={currency} span={span} onSpan={setPicked} now={now} quiet={quiet} /> : null}
       <div className="ws-today-figures" data-own={own.length ? '' : undefined}>

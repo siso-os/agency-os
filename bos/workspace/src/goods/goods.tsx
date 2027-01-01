@@ -29,6 +29,9 @@ import { useT } from './words.ts'
 import { canSetFacts } from './specs.ts'
 import { useSpecT } from './spec-words.ts'
 import { canApprovePrices } from './price-wait.ts'
+import { seesCosts } from '../profit/door.ts'
+import { lastCost } from '../buying/api.ts'
+import { costOf } from '../stock/door.ts'
 import { words } from '../base/words.ts'
 import './goods.css'
 
@@ -54,6 +57,7 @@ function Now({ all }: { all: Thing[] }) {
 function All() {
   const batch = useBatchWords(), approveLabel = useApproveLabel(), box = useBox(), t = useT(), h = useThingT(), phone = usePhone(), spec = useSpecT(), me = useMe(), house = useHouse(), { toast } = useToast(), may = useMayChange(), tables = shopTables(box), all = useThings(), { words, view, picks, sort, ticked } = useLeft(), down = useDown('goods')
   const [open, setOpen] = useState<'filter' | 'columns' | 'new' | 'gather' | 'deal'>(), [choosing, setChoosing] = useState(false), setTicked = (next: ReadonlySet<string>) => setLeft({ ticked: next }), [as = 'list', keepAs] = useKeep<'list' | 'pictures'>('as')
+  const [check, setCheck] = useState<'no_cost' | 'under_cost' | ''>('')
   const columns = columnsOf(tables, (one) => t[one as 'name'])
   const { columns: kept, setColumns: keep } = useSavedColumns('goods', { required: ['name'], allowed: columns.map((c) => c.id) })
   const saved = useSavedFilters('goods', { allowed: ['view', 'group', 'brand', 'table', 'state', 'miss', 'from', 'to'] })
@@ -62,7 +66,9 @@ function All() {
     if (hydrated.current === box.me) return
     hydrated.current = box.me
     const uq = readHashQuery()
-    const hasUrl = ['q', 'view', 'group', 'brand', 'table', 'state', 'miss', 'from', 'to'].some((k) => uq.has(k))
+    const uCheck = uq.get('check')
+    if (uCheck === 'no_cost' || uCheck === 'under_cost') setCheck(uCheck)
+    const hasUrl = ['q', 'view', 'group', 'brand', 'table', 'state', 'miss', 'from', 'to', 'check'].some((k) => uq.has(k))
     if (hasUrl) {
       readySave.current = false
       const nextPicks: Picks = {}
@@ -104,9 +110,11 @@ function All() {
     }
     const nextSort = sort ? { by: sort.by, ...(sort.down ? { down: true } : {}) } : null
     saved.update(next, nextSort)
-    writeHashQuery({ q: words.trim() || undefined, ...next })
-  }, [words, view, picks, sort])
-  const on = (kept ?? usual(columns)).filter((one) => columns.some((each) => each.id === one)), things = inOrder(sift(all, view, words, picks), sort), adds = tables.filter((one) => may(one))
+    writeHashQuery({ q: words.trim() || undefined, ...next, ...(check ? { check } : {}) })
+  }, [words, view, picks, sort, check])
+  const on = (kept ?? usual(columns)).filter((one) => columns.some((each) => each.id === one)), maySeeCost = seesCosts(box, box.me), baseThings = inOrder(sift(all, view, words, picks), sort)
+  const things = !check ? baseThings : !maySeeCost ? [] : baseThings.filter((one) => { if (!costOf(one.table)) return false; const cost = lastCost(box, one.table, one.row); return check === 'no_cost' ? cost === undefined : one.price !== undefined && cost !== undefined && cost > 0 && one.price < cost })
+  const adds = tables.filter((one) => may(one))
   // Whoever only sells sees them in the order a customer asks; so does everybody who set the columns up for that.
   const forSale = columns.filter((one) => SALE.includes(one.id)), selling = kept ? kept.length === forSale.length && forSale.every((one) => kept.includes(one.id)) : !adds.length, shown = selling ? SALE.flatMap((id) => forSale.filter((one) => one.id === id)) : columns.filter((one) => on.includes(one.id) && (kept || one.id !== 'full' || view === 'missing' || !!picks.miss?.length))
   const see = (thing: string, what?: Need) => go('goods', thing, what), chosen = all.filter((one) => ticked.has(one.id))
@@ -124,9 +132,10 @@ function All() {
       {selling ? null : <Now all={all} />}
       {selling && phone ? <SaleTools onFilter={() => setOpen('filter')} /> : <Tools all={all} onFilter={() => setOpen('filter')} onColumns={phone || as === 'pictures' ? undefined : () => setOpen('columns')} as={as} onAs={(next) => keepAs(next === 'list' ? undefined : next)} />}
       {selling && phone ? <Button variant="ghost" size="sm" onClick={() => keepAs(as === 'list' ? 'pictures' : undefined)}>{as === 'list' ? t.asPictures : t.asList}</Button> : <Chosen />}
+      {check ? <div className="gd-check-chip"><Button size="sm" variant="outline" onClick={() => setCheck('')}>{house.lang === 'vi' ? (check === 'under_cost' ? 'Giá bán thấp hơn giá vốn ×' : 'Thiếu giá vốn ×') : (check === 'under_cost' ? 'Priced below cost ×' : 'Missing cost ×')}</Button></div> : null}
       {things.length ? as === 'pictures' ? <Tiles things={things} onOpen={see} ticked={ticked} onTick={phone && !choosing && !ticked.size ? undefined : setTicked} /> : phone ? <Rows things={things} onOpen={see} ticked={choosing || ticked.size ? ticked : undefined} onTick={setTicked} /> : <Goods things={things} columns={shown} fixed={!!kept} sort={sort} onSort={(next) => setLeft({ sort: next })} onOpen={see} ticked={ticked} onTick={setTicked} />
         : words.trim() ? <StateNotice kind="no-results" title={`${t.noMatch} “${words.trim()}”`} action={<Button variant="outline" onClick={() => setLeft({ words: '' })}>{t.clearSearch}</Button>} />
-          : all.length ? <StateNotice kind="no-results" title={picked(picks) ? t.noPicks : `${t.noMatch} “${t[view]}”`} action={<Button variant="outline" onClick={() => setLeft({ view: 'all', picks: {} })}>{t.clear}</Button>} /> : <Nothing under scene="market-stall" title={t.none}>{adds.length ? <Button size="sm" onClick={() => setOpen('new')}><Plus aria-hidden="true" />{t.add}</Button> : undefined}</Nothing>}
+          : all.length ? <StateNotice kind="no-results" title={picked(picks) ? t.noPicks : `${t.noMatch} “${t[view]}”`} action={<Button variant="outline" onClick={() => { setCheck(''); setLeft({ view: 'all', picks: {} }) }}>{t.clear}</Button>} /> : <Nothing under scene="market-stall" title={t.none}>{adds.length ? <Button size="sm" onClick={() => setOpen('new')}><Plus aria-hidden="true" />{t.add}</Button> : undefined}</Nothing>}
       {things.length === all.length ? null : <p className="gd-total">{count(things.length, t.products)}</p>}
       <PickBar className="gd-group-actions" count={chosen.length} says={`${chosen.length} ${t.chosen}`} total={things.length} onAll={() => setTicked(new Set(things.map((one) => one.id)))} onNone={() => { setTicked(new Set()); setChoosing(false) }}>
         {adds.length ? <BatchLink /> : null}<SetFloors some={chosen} />

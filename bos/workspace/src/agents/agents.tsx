@@ -27,6 +27,7 @@ import { giveJob, jobMood, moodOf, stop } from './jobs.ts'
 import { PROOFS, type Proof } from './proof.ts'
 import { costIn, hasUnknownCost, monthAt, purseOf, usesIn } from './purse.ts'
 import { Money } from './purse.tsx'
+import { ShopJobsPanel } from '../shop-jobs/door.tsx'
 import { useTerms } from './terms.ts'
 import './agents.css'
 
@@ -49,7 +50,7 @@ export default function Agents({ path: [id, ...rest] }: { path: string[] }) {
 const RANK: Record<string, number> = { stuck: 0, asking: 1, working: 2, thinking: 3 }
 function Desk({ agents }: { agents: Person[] }) {
   const box = useBox(), t = useT(), jobs = useAll('job'), house = useHouse(), owner = isOwner(useMe()), now = useNow(30_000), [all, setAll] = useState({ busy: false, team: false }), own = new Set(agents.map((one) => one.id)), deeds = useAll('deed').filter((one) => own.has(one.by)).sort((a, z) => z.at - a.at), wait = deeds.filter((one) => one.state === 'asks' && mayAnswer(box, box.me, one)), did = deeds.filter((one) => one.state !== 'asks'), sorted = (state: Job['state']) => jobs.filter((one) => one.state === state).sort((a, z) => z.at - a.at), asks = sorted('asks').filter((one) => mayAnswerJob(box, box.me, one)), busy = [...sorted('running'), ...sorted('asks').filter((one) => !asks.includes(one)), ...sorted('waiting')], done = [...sorted('done'), ...sorted('stopped')].sort((a, z) => z.at - a.at).slice(0, 12)
-  if (!agents.length) return <div className="ws-sheet"><Nothing card="owl-docks-helper" scene="night-desk" title={t.none} line={t.noneWhy}><AddAgent main /></Nothing>{owner ? <Hidden /> : null}</div>
+  if (!agents.length) return <div className="ws-sheet">{owner ? <ShopJobsPanel /> : null}<Nothing card="owl-docks-helper" scene="night-desk" title={t.none} line={t.noneWhy}><AddAgent main /></Nothing>{owner ? <Hidden /> : null}</div>
   const moods = new Map(agents.map((one) => [one.id, moodOf(box, one, jobs, house.still)])), team = agents.length > LINES ? [...agents].sort((a, z) => (RANK[moods.get(a.id)!] ?? 4) - (RANK[moods.get(z.id)!] ?? 4)) : agents
   const rest = (which: 'busy' | 'team', n: number) => (n > LINES ? <button type="button" className="ws-quiet ws-agents-rest" aria-expanded={all[which]} onClick={() => setAll({ ...all, [which]: !all[which] })}>{all[which] ? t.fewer : t.every.replace('{n}', String(n))}</button> : null)
   return (
@@ -65,6 +66,7 @@ function Desk({ agents }: { agents: Person[] }) {
       {owner ? <p className="ws-agents-ways"><a className="ws-do ws-costs-link" data-quiet="" href={to('agents', 'costs')}>{t.costs}</a><a className="ws-do" data-quiet="" href={to('agents', 'may')}><ShieldCheck aria-hidden="true" />{t.may}</a><a className="ws-do" data-quiet="" href={to('agents', 'doors')}><KeyRound aria-hidden="true" />{t.doors}</a></p> : null}
       <section className="ws-block"><h2>{t.done}</h2>{done.length ? <ul className="ws-rows ws-done">{done.map((job) => <li key={job.id}><a href={to('agents', job.id)}><AgentFace person={box.one('person', job.agent)} size={36} state={jobMood(job.state)} /><span><b>{job.title}</b><small>{job.lines.findLast((one) => one.by === job.agent)?.words.split('\n')[0]?.replace(/[*_`#]/g, '') ?? box.one('person', job.agent)?.name}</small></span>{job.state === 'stopped' ? <span className="ws-tag">{t.stopped}</span> : <Stood job={job} />}<small>{job.costUnknown ? (job.cost ? `${minor(job.cost, house.currency, true)} + ${t.costUnknown}` : t.costUnknown) : minor(job.cost, house.currency, true)}</small><time>{when(job.at)}</time></a></li>)}</ul> : <p className="ws-none">{t.quiet}</p>}</section>
       {did.length ? <section className="ws-block"><h2>{t.did}</h2><Deeds deeds={did.slice(0, 200)} face most={6} /></section> : null}
+      {owner ? <ShopJobsPanel /> : null}
       {owner ? <Hidden /> : null}
     </div>
   )

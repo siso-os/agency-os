@@ -2,8 +2,8 @@
   "id": "marketing",
   "name": "Marketing",
   "what": "What to push today, adverts, words about products, posts, and the team's week against its target.",
-  "door": ["acts.ts", "adverts/adverts.tsx", "adverts/said.ts", "adverts/stats.ts", "adverts/today.ts", "adverts/use-work.ts", "copy/acts.ts", "copy/batch.ts", "copy/check.ts", "copy/page.tsx", "dates.ts", "mark.tsx", "may.ts", "post.ts", "posts.tsx", "price.ts", "push.ts", "shown.tsx", "use.ts"],
-  "needs": ["agents", "bank", "base", "came", "fields", "files", "goods", "money", "order-rules", "parts/charts", "parts/desk", "parts/grounds", "parts/hooks", "parts/money", "profit", "roles", "sheets-in", "stock", "till", "today", "ui/button", "ui/field", "ui/format", "ui/i18n", "ui/input", "ui/segmented-control", "ui/state-notice", "ui/status-badge", "ui/switch", "ui/textarea", "ui/toast", "ui/toolbar"],
+  "door": ["acts.ts", "adverts/adverts.tsx", "adverts/said.ts", "adverts/stats.ts", "adverts/today.ts", "adverts/use-work.ts", "copy/acts.ts", "copy/batch.ts", "copy/check.ts", "copy/page.tsx", "dates.ts", "door.ts", "mark.tsx", "may.ts", "post.ts", "posts.tsx", "price.ts", "push.ts", "shown.tsx", "use.ts"],
+  "needs": ["agents", "bank", "base", "came", "fields", "files", "goods", "money", "order-rules", "parts/charts", "parts/desk", "parts/grounds", "parts/hooks", "parts/money", "parts/ui", "profit", "roles", "sheets-in", "stock", "till", "today", "ui/format", "ui/i18n"],
   "versions": [
     {"n":1,"on":"2026-12-24","what":"One thing to push today; adverts, posts and product words beside it","why":"A small team does one thing well","at":"2ef10e95dea","seal":"3465937c4c0150f7","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
     {"n":2,"on":"2026-12-25","what":"A post waits for a second yes, and its price is checked again when it goes out","why":"What is said in public has to be true","at":"d8ae0227af1","seal":"949c0450fbab811f","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},

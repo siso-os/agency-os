@@ -33,6 +33,7 @@ import {
 } from '../home-board/index.ts'
 import { Asks } from './asks.tsx'
 import { First } from './first.tsx'
+import { OwnerMorningCard } from '../shop-jobs/door.tsx'
 import { Hello } from './hello.tsx'
 import { Now } from './now.tsx'
 import { Empty, Readable } from '../base/reading.tsx'
@@ -106,7 +107,7 @@ function Mine() {
   const renderWidget = (id: HomeWidgetId, span: HomeWidgetSpan, inGrid: boolean): ReactNode => {
     if (id === 'needs') {
       // Default phones lead the sheet with the first request above the figures.
-      const content = <Readable name={t.first}>{horizon && defaultLayout ? null : <First />}<Asks /></Readable>
+      const content = <Readable name={t.first}><OwnerMorningCard />{horizon && defaultLayout ? null : <First />}<Asks /></Readable>
       return inGrid ? wrapSlot(id, span, content) : content
     }
     if (id === 'cards') return inGrid ? wrapSlot(id, span, cards) : cards
@@ -135,7 +136,7 @@ function Mine() {
     }
     if (id === 'news') {
       return <section key={id} aria-labelledby="ws-news" data-home-widget={id} data-home-span={span} data-wide={span === 'full' ? '' : undefined}><h2 id="ws-news"><AtSign aria-hidden="true" />{t.news}</h2>
-        {mine.length ? <ul className="ws-for">{mine.map((one) => { const by = people.get(one.by), href = hrefOf(box, one.on), body = <>{one.via ? <i className="ws-via" aria-hidden="true">{one.on?.of === 'paper' ? <Newspaper /> : <Zap />}</i> : <Who person={by} size={34} />}<span>{one.via || one.by === me.id ? null : <b>{by?.name} </b>}{one.words}</span><time>{when(one.at)}</time></>; return <li key={one.id}>{hrefOn(box, href, me) ? <a href={href} onClick={() => box.quietly(() => box.patch('notice', one.id, { read: true, remindAt: undefined }))}>{body}</a> : <div onClick={() => box.quietly(() => box.patch('notice', one.id, { read: true, remindAt: undefined }))}>{body}</div>}</li> })}</ul> : <Empty>{t.quiet}</Empty>}</section>
+        {mine.length ? <ul className="ws-for">{mine.map((one) => { const by = people.get(one.by), href = one.href || hrefOf(box, one.on), body = <>{one.via ? <i className="ws-via" aria-hidden="true">{one.on?.of === 'paper' ? <Newspaper /> : <Zap />}</i> : <Who person={by} size={34} />}<span>{one.via || one.by === me.id ? null : <b>{by?.name} </b>}{one.words}</span><time>{when(one.at)}</time></>; return <li key={one.id}>{hrefOn(box, href, me) ? <a href={href} onClick={() => box.quietly(() => box.patch('notice', one.id, { read: true, remindAt: undefined }))}>{body}</a> : <div onClick={() => box.quietly(() => box.patch('notice', one.id, { read: true, remindAt: undefined }))}>{body}</div>}</li> })}</ul> : <Empty>{t.quiet}</Empty>}</section>
     }
     if (id === 'goals') {
       const content = has('numbers') && goals.some((one) => !one.won) ? <Readable><Suspense fallback={null}><GoalsHere /></Suspense></Readable> : null
@@ -184,7 +185,7 @@ function Mine() {
         <PersonalHome
           hero={(control) => <><Opening control={headTools(control)} /></>}
           sheet="ws-horizon-agenda"
-          needs={defaultLayout ? <Readable name={t.first}><First /></Readable> : null}
+          needs={defaultLayout ? <Readable name={t.first}><OwnerMorningCard /><First /></Readable> : null}
           day={day}
           pages={defaultLayout ? cards : undefined}
         />
@@ -193,6 +194,7 @@ function Mine() {
   }
   const desktopNeeds = led.includes('needs') ? (
     <Readable name={t.first}>
+      <OwnerMorningCard />
       <First />
       {defaultLayout && sells ? <Readable><ShopMoney /></Readable> : null}
       <Asks />

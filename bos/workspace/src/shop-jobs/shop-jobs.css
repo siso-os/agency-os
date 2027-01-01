@@ -1,0 +1,193 @@
+/* origin: siso build. 390px-first styles for shop daily jobs and the owner morning brief. */
+@layer app {
+  .sj-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    min-inline-size: 0;
+  }
+  .sj-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .sj-head h2 {
+    margin: 0;
+    font-size: var(--sys-text-lg);
+    font-weight: var(--sys-weight-display);
+  }
+  .sj-status {
+    margin: 0;
+    font-size: var(--sys-text-sm);
+    color: var(--sys-ink-muted);
+  }
+  .sj-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    min-inline-size: 0;
+  }
+  .sj-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 12px 14px;
+    border: 1px solid var(--sys-line);
+    border-radius: var(--sys-radius-surface);
+    background: var(--sys-surface);
+    min-inline-size: 0;
+  }
+  .sj-card[data-off] {
+    opacity: 0.72;
+  }
+  .sj-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .sj-card-top b {
+    display: block;
+    font-size: var(--sys-text-md);
+    font-weight: var(--sys-weight-display);
+  }
+  .sj-card-top p {
+    margin: 2px 0 0;
+    font-size: var(--sys-text-sm);
+    color: var(--sys-ink-muted);
+    line-height: 1.4;
+  }
+  .sj-meta {
+    display: grid;
+    gap: 4px;
+    font-size: var(--sys-text-xs);
+    color: var(--sys-ink-muted);
+  }
+  .sj-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .sj-controls label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--sys-text-xs);
+    color: var(--sys-ink-muted);
+  }
+  .sj-controls :is(select, input).ws-box {
+    min-block-size: 36px;
+    padding-inline: 8px;
+    border-radius: var(--sys-radius-field);
+    font-size: var(--sys-text-sm);
+  }
+  .sj-note {
+    margin: 0;
+    font-size: var(--sys-text-xs);
+    color: var(--sys-warn-ink);
+  }
+
+  /* Owner's phone morning brief — compact, at most 5 lines, renders nothing when empty. */
+  .sj-brief {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 12px 14px;
+    border: 1px solid var(--sys-line);
+    border-radius: var(--sys-radius-surface);
+    background: var(--sys-surface);
+    margin-block-end: 12px;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+  .sj-brief h2 {
+    margin: 0;
+    font-size: var(--sys-text-sm);
+    font-weight: var(--sys-weight-display);
+    color: var(--sys-ink-muted);
+  }
+  .sj-brief-lines {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    min-inline-size: 0;
+  }
+  .sj-brief-lines li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-inline-size: 0;
+    font-size: var(--sys-text-sm);
+    line-height: 1.35;
+  }
+  .sj-brief-lines a {
+    color: var(--sys-ink);
+    text-decoration: none;
+    min-inline-size: 0;
+    flex: 1 1 0;
+    overflow-wrap: anywhere;
+  }
+  .sj-brief-lines a:hover {
+    color: var(--sys-action-ink);
+  }
+  .sj-brief-lines li[data-tone='crit'] a {
+    color: var(--sys-crit-ink);
+    font-weight: var(--sys-weight-display);
+  }
+  .sj-brief-lines li[data-tone='warn'] a {
+    color: var(--sys-warn-ink);
+  }
+  .sj-brief-auto {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    padding-block-start: 8px;
+    border-block-start: var(--hair);
+    min-inline-size: 0;
+  }
+  .sj-brief-auto-head {
+    font-size: var(--sys-text-xs);
+    color: var(--sys-ink-muted);
+  }
+  .sj-brief-auto li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-inline-size: 0;
+    font-size: var(--sys-text-xs);
+  }
+  .sj-brief-auto li span {
+    flex: 1 1 0;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .sj-brief-auto li button {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 620px) {
+    .sj-controls :is(select, input).ws-box {
+      min-block-size: 44px;
+      font-size: 16px;
+    }
+    .sj-brief {
+      padding: 12px;
+    }
+  }
+}

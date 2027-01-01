@@ -2,8 +2,8 @@
   "id": "calendar",
   "name": "Calendar",
   "what": "Everybody's days in one place: a month, a week, a day, people side by side, and every dated thing from the tables.",
-  "door": ["answer.tsx", "api.ts", "calendar.css", "change.ts", "clock.ts", "clocks.ts", "clocks.tsx", "dated.ts", "days.tsx", "free.ts", "hands.ts", "hours.tsx", "moments.ts", "parts.tsx", "resources.ts", "say.ts", "sources.ts", "times.ts"],
-  "needs": ["agents", "base", "docs", "doors", "fields", "mine", "outside", "parts/hooks", "parts/loved", "parts/ui", "profit", "roles", "tables", "time", "ui/format", "ui/i18n"],
+  "door": ["answer.tsx", "api.ts", "calendar.css", "change.ts", "clock.ts", "clocks.ts", "clocks.tsx", "dated.ts", "days.tsx", "door.ts", "free.ts", "hands.ts", "hours.tsx", "moments.ts", "parts.tsx", "resources.ts", "say.ts", "sources.ts", "times.ts"],
+  "needs": ["agents", "base", "docs", "doors", "fields", "mine", "outside", "parts/hooks", "parts/loved", "parts/ops", "parts/parts", "parts/ui", "profit", "roles", "tables", "time", "ui/format", "ui/i18n"],
   "versions": [
     {"n":1,"on":"2026-12-23","what":"A month of dates out of the tables","why":"To see at once what falls on which day","at":"461a9dea366","seal":"f22139d3d75133b4","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
     {"n":2,"on":"2026-12-23","what":"A real calendar: weeks, days, people beside each other, drag to move, invitations","why":"A whole company has to plan in it","at":"2ef10e95dea","seal":"f9e8a6b9b1960423","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},

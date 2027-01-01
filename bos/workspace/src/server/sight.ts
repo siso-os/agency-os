@@ -323,6 +323,7 @@ function plainly<T>(here: Here, who: string, of: Kind, item: Kinds[Kind], some: 
   }
   if (of === 'login') { const { trail } = some as Partial<Kinds['login']>; return trail ? { ...some, trail: trailFor(item as Kinds['login'], me, trail) } : some }
   if (of === 'house' && !(me && isOwner(me)) && (some as Partial<House>).morning) { const { morning: _morning, ...left } = some as Partial<House>; some = left as typeof some }
+  if (of === 'house' && !(me && isOwner(me)) && (some as Partial<House>).shopJobs) { const { shopJobs: _shopJobs, ...left } = some as Partial<House>; some = left as typeof some }
   // What AI costs and what an hour of ours is worth is for the owners.
   if (of === 'house' && !(me && isOwner(me)) && (some as Partial<House>).ai) { const { ai: _ai, ...left } = some as Partial<House>; some = left as typeof some }
   if (of === 'house' && !(me && isOwner(me)) && (some as Partial<House>).making) { const { making: _making, ...left } = some as Partial<House>; some = left as typeof some }
@@ -695,8 +696,8 @@ const writes = (): { [K in Kind]: (asked: Asked<K>) => true | Why } => ({
     // What a person said yes to, or has money or stock in it, is taken back by a person.
     if ((app || me.agent) && was?.state === 'done' && now.state === 'back' && forPeople(here, was)) return 'agent'
     if (now.said && !same(was?.said, now.said) && now.said.app !== app) return 'server'
-    // What holds it, and who has said yes, stays with it.
-    if (!same(was?.gates, now.gates) || was?.needs !== now.needs) return 'server'
+    // What holds it, who may answer it, and who has said yes, stays with it.
+    if (!same(was?.gates, now.gates) || !same(was?.approveBy, now.approveBy) || was?.needs !== now.needs) return 'server'
     if (was?.gates && was.state === 'asks') {
       if (now.state === 'back') return (was.by === me.id && now.said?.by === me.id && only(was, now, ['state', 'said'])) || 'fixed'
       if (now.state === 'asks') return was.by === me.id ? only(was, now, ['why']) || 'fixed' : (only(was, now, ['yes']) && left(was) > 1 && maySayTo(here, me.id, was) && same(now.yes, [...(was.yes ?? []), now.yes?.at(-1)]) && now.yes?.at(-1)?.by === me.id) || 'own'
@@ -790,7 +791,11 @@ export function mayWrite(here: Here, who: string, edit: Edit): true | string {
       if (!validChoices(next, before, !!here.one('house', 'house')?.keeps)) return whyWords(here, 'fixed')
     }
   }
-  if (edit.of === 'house' && edit.was && edit.now) { const held = heldLook(edit.was as House, edit.now as House); if (held) return held }
+  if (edit.of === 'house' && edit.was && edit.now) {
+    const held = heldLook(edit.was as House, edit.now as House)
+    if (held) return held
+    if (!same((edit.was as House).shopJobs, (edit.now as House).shopJobs) && !isOwner(here.one('person', who))) return whyWords(here, 'owner')
+  }
   const said = judge(here, who, edit), me = here.one('person', who)
   if (!edit.was && edit.of === 'row' && edit.now && !edit.back) {
     const row = edit.now as Row, table = here.one('table', row.table), rule = table?.assignment

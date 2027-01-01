@@ -2,8 +2,8 @@
   "id": "profit",
   "name": "Profit",
   "what": "What sold and what it earned, costs, budgets, closing a month, and the weeks ahead.",
-  "door": ["closed.ts", "closing.ts", "costs.ts", "earned.ts", "gate.ts", "parts.tsx", "period.ts", "pl.tsx", "reads.ts", "say.ts", "sellers.tsx", "statement.ts", "tell.ts", "use.ts"],
-  "needs": ["agents", "bank", "base", "books", "buying", "came", "cash", "debts", "fields", "goods", "logins", "money", "order-rules", "parts/art", "parts/desk", "parts/hooks", "parts/money", "proof", "roles", "rota", "stock", "till", "today", "ui/button", "ui/date", "ui/field", "ui/format", "ui/i18n", "ui/input", "ui/switch", "ui/toast"],
+  "door": ["closed.ts", "closing.ts", "costs.ts", "door.ts", "earned.ts", "gate.ts", "parts.tsx", "period.ts", "pl.tsx", "reads.ts", "say.ts", "sellers.tsx", "statement.ts", "tell.ts", "use.ts"],
+  "needs": ["agents", "bank", "base", "books", "buying", "came", "cash", "debts", "fields", "goods", "logins", "money", "order-rules", "parts/art", "parts/desk", "parts/hooks", "parts/money", "parts/ui", "proof", "roles", "rota", "stock", "till", "today", "ui/format", "ui/i18n"],
   "versions": [
     {"n":1,"on":"2026-12-24","what":"What each sale earned, costs and budgets, and thirteen weeks ahead","why":"A full till is not yet a profit","at":"c320dd3ff8e","seal":"b5b37e3d8c697618","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
     {"n":2,"on":"2026-12-25","what":"What lies on the shelves is counted in, and costs are spread over the months they last","why":"So the profit agrees with the books","at":"311ad885b35","seal":"68e2ac03a2bb237e","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},

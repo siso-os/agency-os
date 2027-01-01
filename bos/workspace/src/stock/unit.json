@@ -2,8 +2,8 @@
   "id": "stock",
   "name": "Stock rules",
   "what": "The arithmetic of stock: batches, boxes and pieces, what is kept for whom, when to order again.",
-  "door": ["bins.ts", "count-check.ts", "count-sheet.ts", "count-sheet.tsx", "count-review.tsx", "correct.tsx", "ahead.tsx", "box-say.ts", "boxes.ts", "goods.ts", "load.ts", "lots.ts", "need.ts", "own.ts", "pieces.ts", "plan.ts", "set-up.tsx", "shelf.ts", "shelf.tsx", "stock-words.ts", "stock.ts", "supply.tsx", "tally.tsx", "trail.tsx", "word.ts"],
-  "needs": ["bank", "base", "buying", "calendar", "deliver", "fields", "home", "making", "money", "orders", "parts/hooks", "parts/money", "proof", "remind", "roles", "sheets-in", "store", "tables", "ui/button", "ui/format", "ui/i18n", "ui/input", "ui/state-notice", "ui/switch", "ui/toast"],
+  "door": ["ahead.tsx", "bins.ts", "box-say.ts", "boxes.ts", "correct.tsx", "count-check.ts", "count-review.tsx", "count-sheet.ts", "count-sheet.tsx", "door.ts", "goods.ts", "load.ts", "lots.ts", "need.ts", "own.ts", "pieces.ts", "plan.ts", "set-up.tsx", "shelf.ts", "shelf.tsx", "stock-words.ts", "stock.ts", "supply.tsx", "tally.tsx", "trail.tsx", "word.ts"],
+  "needs": ["bank", "base", "buying", "calendar", "deliver", "fields", "home", "making", "money", "orders", "parts/hooks", "parts/money", "parts/ui", "proof", "remind", "roles", "sheets-in", "store", "tables", "ui/format", "ui/i18n"],
   "versions": [
     {"n":1,"on":"2026-12-24","what":"Sold goes down, delivered goes up, low writes its own order","why":"So the number on the page is the number on the shelf","at":"a3c0d6fda58","seal":"b29db08e29a8f6ad"},
     {"n":2,"on":"2026-12-24","what":"Goods by batch, with a last day","why":"So what goes off first is sold first","at":"62f2d88d219","seal":"4b2ad13267d488e3"},

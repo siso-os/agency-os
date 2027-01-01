@@ -1,7 +1,7 @@
 // origin: siso build. The web shop as a visitor of a made business gets it: built twice, once for the browser and once for the server, and opened from the server.
 // npx vitest run --project blocks --maxWorkers=1 bos/test/workspace-shop-served.test.ts
 import { execFile, spawn } from 'node:child_process'
-import { mkdtempSync, rmSync, symlinkSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -17,6 +17,8 @@ let business: ReturnType<typeof spawn> | undefined, at = ''
 beforeAll(async () => {
   newOs(root, { name: 'Pear and Pine', shop: true, frame: 'side', lang: 'en', currency: 'USD', pictures: 'https://pictures.example/shop', noLibrary: true })
   symlinkSync(join(KIT, 'node_modules'), join(root, 'node_modules'), 'dir')
+  // This house has only photos of what stands in its living room, as most shops do: those are cut out in the browser.
+  const front = join(root, 'src/sample/shop/front.ts'), kept = readFileSync(front, 'utf8'), photos = kept.replace('livingAt(pictures)', 'LIVING').replace(', livingAt }', ' }'); expect(photos).not.toBe(kept); writeFileSync(front, photos)
   const build = (...more: string[]) => run(process.execPath, [join(KIT, 'node_modules/vite/bin/vite.js'), 'build', ...more, '--minify', 'false', '--logLevel', 'error'], { cwd: root, env: { ...process.env, NODE_ENV: 'production', RAYON_NUM_THREADS: '1' } })
   await build(); await build('--ssr')
   business = spawn(process.execPath, ['dist-server/start.js'], { cwd: root, env: { PATH: process.env.PATH, PORT: '0', HOST: '127.0.0.1' }, stdio: ['ignore', 'pipe', 'inherit'] })

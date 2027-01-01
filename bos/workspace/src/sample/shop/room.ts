@@ -1,5 +1,5 @@
-// origin: siso build. Two rooms for the made-up home shop: what may stand on each of their spots, as wide as it is. The kitchen's things stand there as pictures
-// of themselves alone; those of the living room are cut out of their photos, and say which part they fill.
+// origin: siso build. Two rooms for the made-up home shop: what may stand on each of their spots, as wide as it is. Both stand there as pictures
+// of the things alone. Without a picture address the living room's are cut out of their photos in the browser, and say which part they fill.
 import type { Scene, Stand } from '../../shop/settings.ts'
 import type { Both } from './words.ts'
 
@@ -25,22 +25,33 @@ export const LIVING: Scene = {
   ],
 }
 
+/** How wide each of its things is for its height, on a picture of the thing alone. */
+const SHAPES: Record<string, number> = {
+  'diamond-rug-taupe': 1.98, 'persian-rug-teal': 2.112, 'jute-rug-natural': 1.817, 'trellis-rug-sand': 1.84, 'arch-mirror-whitewash': 0.721, 'half-moon-mirror-brass': 0.998,
+  'compass-mirror-natural': 1.003, 'woven-pendant-natural': 1.001, 'five-globe-light-brass': 1.027, 'drum-chandelier-brass': 0.915, 'bamboo-pendant-natural': 0.504, 'ladder-shelf-white': 0.29,
+  'zigzag-bookcase-oak': 0.532, 'globe-floor-lamp-terrazzo': 0.133, 'globe-floor-lamp-black-marble': 0.134, 'globe-floor-lamp-white-marble': 0.133, 'tufted-sofa-emerald': 2.103,
+  'low-sofa-cream': 2.187, 'tufted-sofa-mustard': 2.103, 'chesterfield-sofa-warm-grey': 2.516, 'leather-club-chair-cognac': 1.274, 'round-armchair-dark-brown': 1.046,
+  'frame-armchair-sky': 0.919, 'tub-armchair-marine': 0.983, 'block-coffee-table-oak': 1.83, 'lift-coffee-table-oak': 1.469, 'storage-ottoman-green': 1.812, 'cube-pouf-mustard': 1.237,
+}
+/** The living room where there are pictures of its things alone: clean edges, and nothing left to cut in the browser. */
+export const livingAt = (at: string): Scene => ({ ...LIVING, spots: LIVING.spots.map((spot) => ({ ...spot, things: spot.things.map((one) => ({ ...one, shape: SHAPES[one.row], alone: `${at}/alone/${one.row}-800.webp` })) })) })
+
 /** A thing on the worktop: how wide it is, and how wide its picture alone is for its height. */
-const alone = (at: string) => (row: string, wide: number, shape: number): Stand => ({ row, wide, shape, alone: `${at}/${row}-alone-800.webp` })
+const alone = (at: string) => (row: string, wide: number, shape: number): Stand => ({ row, wide, shape, alone: `${at}/alone/${row}-800.webp` })
 /** The kitchen it opens with. The three that stand there first are the morning; with all eight it is evening. `at`: where the pictures lie. */
 export function kitchenAt(at: string): Scene {
   const thing = alone(at), back = 36.5, front = 13.5
   return {
     id: 'kitchen', title: say('Your kitchen', 'Căn bếp của bạn'), picture: `${at}/art/kitchen-day-1400.webp`, pictureEvening: `${at}/art/kitchen-evening-1400.webp`, pictureNight: `${at}/art/kitchen-night-1400.webp`, worktop: true, across: 172, acrossSmall: 136, game: { spots: ['coffee', 'blender', 'jars'] },
     spots: [
-      { id: 'coffee', name: say('Coffee', 'Cà phê'), x: 15, y: back, steams: true, things: [thing('lever-espresso-steel', 31, 0.708), thing('lever-espresso-black', 31, 0.709), thing('coffee-grinder-cream', 17, 0.456), thing('coffee-grinder-black', 15.3, 0.41)] },
-      { id: 'blender', name: say('Mixing', 'Xay và trộn'), x: 38, xSmall: 40, y: back, things: [thing('jug-blender-black', 19, 0.491), thing('slow-juicer-steel', 18, 0.44), thing('stand-mixer-evergreen', 24, 0.6), thing('stand-mixer-cream', 24, 0.6), thing('stand-mixer-red', 24, 0.6)] },
-      { id: 'fryer', name: say('Air fryer', 'Nồi chiên'), x: 61, y: back, things: [thing('air-fryer-black', 28, 0.745), thing('rice-cooker-white', 29, 0.986)] },
-      { id: 'pot', name: say('Pots', 'Nồi'), x: 84, xSmall: 82, y: back, steams: true, things: [thing('five-pot-set-steel', 46, 1.692), thing('round-casserole-red', 34, 1.599), thing('round-casserole-evergreen', 34, 1.603), thing('round-casserole-cream', 34, 1.596), thing('three-pan-set-copper', 44, 1.746)] },
-      { id: 'kettle', name: say('Kettle', 'Ấm nước'), x: 24, xSmall: 15, y: front, steams: true, things: [thing('tall-kettle-evergreen', 22, 0.748), thing('tall-kettle-cream', 22, 0.747), thing('tall-kettle-black', 22, 0.748)] },
-      { id: 'toaster', name: say('Toaster', 'Máy nướng bánh'), x: 46, xSmall: 41, y: front, things: [thing('two-slot-toaster-cream', 30, 1.298), thing('two-slot-toaster-evergreen', 30, 1.298), thing('two-slot-toaster-steel', 30, 1.297)] },
-      { id: 'jars', name: say('On the table', 'Trên bàn'), x: 67, xSmall: 65, y: front, things: [thing('mill-pair-oak', 14, 0.663), thing('three-jar-set-clear', 34, 1.26)] },
-      { id: 'board', name: say('Boards and knives', 'Thớt và dao'), x: 88, xSmall: 87, y: front, things: [thing('three-board-set-oak', 29, 1.119), thing('knife-block-oak', 16, 0.671)] },
+      { id: 'coffee', name: say('Coffee', 'Cà phê'), x: 15, y: back, steams: true, things: [thing('lever-espresso-steel', 31, 0.711), thing('lever-espresso-black', 31, 0.711), thing('coffee-grinder-cream', 17, 0.416), thing('coffee-grinder-black', 15.3, 0.415)] },
+      { id: 'blender', name: say('Mixing', 'Xay và trộn'), x: 38, xSmall: 40, y: back, things: [thing('jug-blender-black', 19, 0.499), thing('slow-juicer-steel', 18, 0.441), thing('stand-mixer-evergreen', 24, 0.606), thing('stand-mixer-cream', 24, 0.606), thing('stand-mixer-red', 24, 0.606)] },
+      { id: 'fryer', name: say('Air fryer', 'Nồi chiên'), x: 61, y: back, things: [thing('air-fryer-black', 28, 0.751), thing('rice-cooker-white', 29, 1.007)] },
+      { id: 'pot', name: say('Pots', 'Nồi'), x: 84, xSmall: 82, y: back, steams: true, things: [thing('five-pot-set-steel', 46, 1.693), thing('round-casserole-red', 34, 1.618), thing('round-casserole-evergreen', 34, 1.618), thing('round-casserole-cream', 34, 1.62), thing('three-pan-set-copper', 44, 1.754)] },
+      { id: 'kettle', name: say('Kettle', 'Ấm nước'), x: 24, xSmall: 15, y: front, steams: true, things: [thing('tall-kettle-evergreen', 22, 0.749), thing('tall-kettle-cream', 22, 0.751), thing('tall-kettle-black', 22, 0.747)] },
+      { id: 'toaster', name: say('Toaster', 'Máy nướng bánh'), x: 46, xSmall: 41, y: front, things: [thing('two-slot-toaster-cream', 30, 1.321), thing('two-slot-toaster-evergreen', 30, 1.321), thing('two-slot-toaster-steel', 30, 1.321)] },
+      { id: 'jars', name: say('On the table', 'Trên bàn'), x: 67, xSmall: 65, y: front, things: [thing('mill-pair-oak', 14, 0.664), thing('three-jar-set-clear', 34, 1.244)] },
+      { id: 'board', name: say('Boards and knives', 'Thớt và dao'), x: 88, xSmall: 87, y: front, things: [thing('three-board-set-oak', 29, 1.085), thing('knife-block-oak', 16, 0.673)] },
     ],
     sets: [
       { id: 'morning', name: say('A good breakfast', 'Bữa sáng ngon'), with: { coffee: 'lever-espresso-steel', toaster: 'two-slot-toaster-cream', kettle: 'tall-kettle-evergreen' } },

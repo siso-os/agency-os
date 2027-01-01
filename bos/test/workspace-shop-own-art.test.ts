@@ -20,9 +20,9 @@ let held: Held, plain: Held
 beforeAll(async () => { const now = Date.UTC(2026, 9, 14, 9); [held, plain] = await Promise.all([sample({ now, pictures: AT, house: { lang: 'en' } }), sample({ now, house: { lang: 'en' } })]) as [Held, Held] }, 60_000)
 
 const shopOf = (from: Held) => { const box = new Box(memorySource(), from), house = box.one('house', 'house')!, site = box.one('site', 'shop')!, set = site.shop!; return { house, site, set, goods: goodsIn(box, set) } }
-const drawn = (from: Held, path: string[], lang: Lang = 'en') => {
+const drawn = (from: Held, path: string[], lang: Lang = 'en', cart: { id: string; qty: number }[] = []) => {
   const { house, site, set, goods } = shopOf(from)
-  return inShop({ base: '/s', lang, langs: set.langs, area: 0, path: path.join('/'), house, site, set, goods, seen: [], cart: [], later: [], now: Date.UTC(2026, 9, 14, 9), zone: 'UTC', once: 'test', pic: (ref: string) => ref || undefined } as never, () => paper(lang, sheetFor(lang, path, new URLSearchParams(), 'https://shop.example') as never, { at: 'https://shop.example', css: [], js: '' }))
+  return inShop({ base: '/s', lang, langs: set.langs, area: 0, path: path.join('/'), house, site, set, goods, seen: [], cart, later: [], now: Date.UTC(2026, 9, 14, 9), zone: 'UTC', once: 'test', pic: (ref: string) => ref || undefined } as never, () => paper(lang, sheetFor(lang, path, new URLSearchParams(), 'https://shop.example') as never, { at: 'https://shop.example', css: [], js: '' }))
 }
 
 describe('the light of a room', () => {
@@ -55,13 +55,21 @@ describe('the example shop', () => {
   it('opens on its kitchen with every place filled by something it sells', () => {
     const { goods, set } = shopOf(held), room = roomOf(goods, set.scenes![0]!)!
     expect(set.scenes!.map((one) => one.id)).toEqual(['kitchen', 'living']); expect(room.spots).toHaveLength(8)
+    // Each thing of both rooms is a picture of the thing alone, as wide for its height as that picture is.
+    for (const one of set.scenes!.flatMap((scene) => scene.spots.flatMap((spot) => spot.things))) { expect(one.alone, one.row).toBe(`${AT}/alone/${one.row}-800.webp`); expect(one.shape, one.row).toBeGreaterThan(0.1) }
     for (const spot of set.scenes![0]!.spots) for (const one of spot.things) expect(goods.of.has(one.row), one.row).toBe(true)
     for (const one of set.scenes![0]!.sets!) for (const [spot, row] of Object.entries(one.with)) expect(set.scenes![0]!.spots.find((each) => each.id === spot)!.things.some((each) => each.row === row), `${one.id} ${spot}`).toBe(true)
   })
   it('wears its own art, with its logo in its own colours on the bar and its emblem on a phone', () => {
     const html = drawn(held, [])
     for (const one of ['band', 'gifts', 'foot', 'kitchen-day', 'kitchen-evening', 'kitchen-night', 'stage-cook', 'why-made', 'logo-night', 'emblem']) expect(html, one).toContain(`${AT}/art/${one}`)
-    expect(html).toContain('data-worktop'); expect(html).toMatch(/lever-espresso-steel-alone-800/); expect(html).not.toMatch(/undefined|NaN|\[object/)
+    expect(html).toContain('data-worktop'); expect(html).toMatch(/alone\/lever-espresso-steel-800/); expect(html).not.toMatch(/undefined|NaN|\[object/)
+  })
+  it('says what it promises once on a page: beside a filled basket, or above the foot', () => {
+    const { goods, set } = shopOf(held), filled = drawn(held, ['cart'], 'en', [{ id: goods.products.find((one) => one.price)!.variants[0]!.id, qty: 1 }]), empty = drawn(held, ['cart'])
+    expect(set.promises!.length).toBeGreaterThan(0)
+    expect(filled).toContain('data-section="says"'); expect(filled).not.toContain('data-promise-card')
+    expect(empty).not.toContain('data-section="says"'); expect(empty).toContain('data-promise-card')
   })
   it('has its new things in front on their shelf, the first six at less than before', () => {
     const { goods, set } = shopOf(held), shelf = goods.products.filter((one) => one.group.endsWith('.kitchen'))

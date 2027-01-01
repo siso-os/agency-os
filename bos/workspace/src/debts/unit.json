@@ -2,8 +2,8 @@
   "id": "debts",
   "name": "Who owes",
   "what": "Who owes money and for how long, promises to pay, credit limits, and money that is on its way.",
-  "door": ["acts.ts", "chase.ts", "kinds.ts", "limit-say.ts", "limit.ts", "owed.ts", "say.ts", "way.ts"],
-  "needs": ["base", "buying", "calls", "cash", "fields", "masks", "money", "order-rules", "parts/desk", "parts/hooks", "parts/ui", "print", "roles", "till", "time", "trade", "ui/i18n"],
+  "door": ["acts.ts", "chase.ts", "door.ts", "kinds.ts", "limit-say.ts", "limit.ts", "owed.ts", "say.ts", "way.ts"],
+  "needs": ["base", "buying", "calls", "cash", "fields", "money", "order-rules", "parts/desk", "parts/hooks", "parts/parts", "parts/ui", "print", "roles", "till", "time", "trade"],
   "versions": [
     {"n":1,"on":"2026-12-24","what":"Debt by customer and by age, and money still with the carriers","why":"To see old debt beside new sales","at":"fb9294c4838","seal":"f5000fd70832af83"},
     {"n":2,"on":"2026-12-25","what":"A limit for each customer; a sale over it waits for a yes","why":"So credit is something somebody decided","at":"567b4ae4ae3","seal":"aef9b01cb498f2c4","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},

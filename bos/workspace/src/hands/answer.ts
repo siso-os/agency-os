@@ -88,12 +88,21 @@ const weightOf = (deed: Deed): What => deed.changes.flatMap(({ of, now }) => (of
 const giver = (box: World, id: string | undefined) => { const by = box.one('person', id); return by && works(by) ? standsFor(box, by) : undefined }
 /** Owners who are here now; all of them when none is. */
 const owners = (box: World) => { const all = box.all('person').filter((one) => isOwner(one)), here = all.filter((one) => !awayNow(box, one)); return (here.length ? here : all).map((one) => one.id) }
+/** Active human holders of any role listed in `deed.approveBy` (ignoring removed roles, agents, guests, and departed staff). */
+const approversOf = (box: World, deed: Deed): string[] => {
+  if (!deed.approveBy?.length) return []
+  return box.all('person')
+    .filter((one) => !one.agent && !one.left && one.access !== 'guest' && deed.approveBy!.some((role) => (role === 'owner' ? isOwner(one) : !!one.roles?.includes(role) && !!box.one('role', role))))
+    .map((one) => one.id)
+}
 /** Whoever gave the job it is part of; without one, whoever the agent works for, and up from there. */
 export function deedWaits(box: World, deed: Deed): string[] {
   if (deed.gates) return putTo(box, deed)
   // What somebody's own app wants to do in their name is theirs to answer.
   if (deed.app) return box.one('person', deed.by) ? [deed.by] : []
   if (deed.to === 'owner') return owners(box)
+  const approved = approversOf(box, deed)
+  if (approved.length) return [...new Set([...approved, ...owners(box)])]
   const what = weightOf(deed), by = giver(box, box.one('job', deed.job)?.by)
   return by && (what === 'deed' || isOwner(box.one('person', by))) ? [by] : answers(box, deed.by, what)
 }

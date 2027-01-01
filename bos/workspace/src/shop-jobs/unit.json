@@ -1,0 +1,10 @@
+{
+  "id": "shop-jobs",
+  "name": "Shop jobs",
+  "what": "Daily automated shop jobs with rules-first silence and morning brief",
+  "door": ["door.tsx", "handlers.ts", "runner.ts", "spec.ts"],
+  "needs": ["agents", "bank", "base", "buying", "calendar", "debts", "goods", "goods-way", "hands", "marketing", "money", "order-rules", "parts/hooks", "parts/ui", "profit", "roles", "stock", "supply"],
+  "versions": [
+
+  ]
+}

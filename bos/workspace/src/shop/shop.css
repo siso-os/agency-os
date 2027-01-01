@@ -464,7 +464,7 @@ body:has([data-cart-empty]) [data-legal] { margin-top: 0; border-top: 0; }
 .rm-shape { position: relative; display: block; width: calc(var(--w) * var(--cm)); margin-inline: auto; overflow: hidden; }
 /* The white of a photo falls away by its colour, until the page has cut the thing out properly (`cut-live.ts`). */
 .rm-shape img, .sh-cutout img { --cut: url(#rm-cut); }
-.rm-shape img[data-cut="yes"], .sh-cutout img[data-cut="yes"] { --cut: opacity(1); }
+.rm-shape img[data-cut="yes"], .sh-cutout img[data-cut="yes"], .rm-shape.rm-alone img { --cut: opacity(1); }
 .rm-shape img { position: absolute; max-width: none; height: auto; filter: var(--cut); transition: filter 500ms var(--ease-snap); }
 .rm-shape[data-ghost] { opacity: 0.55; }
 .rm-shape[data-ghost] img { filter: var(--cut) brightness(0) invert(1); }

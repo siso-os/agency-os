@@ -2,8 +2,8 @@
   "id": "agents",
   "name": "Agents",
   "what": "Every AI agent of the business: give it work, answer what needs a yes, watch its steps, see what it costs.",
-  "door": ["agents.tsx", "api.ts", "deed.tsx", "enroll.ts", "face.tsx", "figures.ts", "hold.ts", "jobs.ts", "proof.ts", "purse.ts", "setup.tsx", "trust.ts", "who-did.tsx", "worth.ts"],
-  "needs": ["ai-billing", "apps", "bank", "base", "calendar", "fields", "hands", "keys", "live", "masks", "money", "numbers", "order-rules", "outside", "own", "parts/art", "parts/crew", "parts/frame", "parts/hooks", "parts/profile", "parts/ui", "pay", "people", "print", "ready", "roles", "rules", "screens", "settings", "tables", "talk", "ui/toast", "yes"],
+  "door": ["agents.tsx", "api.ts", "deed.tsx", "door.ts", "enroll.ts", "face.tsx", "figures.ts", "hold.ts", "jobs.ts", "proof.ts", "purse.ts", "setup.tsx", "trust.ts", "who-did.tsx", "worth.ts"],
+  "needs": ["ai-billing", "apps", "bank", "base", "calendar", "fields", "hands", "keys", "live", "masks", "money", "numbers", "order-rules", "outside", "own", "parts/art", "parts/crew", "parts/frame", "parts/hooks", "parts/profile", "parts/ui", "pay", "people", "print", "ready", "roles", "rules", "screens", "settings", "shop-jobs", "tables", "talk", "ui/toast", "yes"],
   "versions": [
     {"n":1,"on":"2026-12-23","what":"The agents on one page, with what each is doing","why":"People should see who works beside them, also when it is not a person","at":"f02d93a1444","seal":"002a7ba1b753a2fd"},
     {"n":2,"on":"2026-12-23","what":"Each agent has a leash: what it may do alone, what it asks first","why":"An owner lets an agent in only when its limits are plain","at":"c320dd3ff8e","seal":"6a65654b0d690505","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
