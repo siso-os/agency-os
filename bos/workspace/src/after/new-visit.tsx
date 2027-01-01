@@ -6,6 +6,7 @@ import { useAll, useBox, useHouse } from '../base/box.ts'
 import type { Box } from '../base/box.ts'
 import type { Day, Errand, ErrandKind } from '../base/model.ts'
 import { rowName } from '../base/links.ts'
+import { called } from '../base/called.ts'
 import { clashes } from '../calendar/free.ts'
 import { dayAfter, dayIn, fromWall, HOUR, MINUTE, wall, wallOf, zoneOf } from '../calendar/times.ts'
 import { live } from '../checks/rounds.ts'
@@ -26,7 +27,7 @@ const slotOf = (box: Box, day: Day | undefined): Slot => { const zone = zoneOf(b
 /** The day, the hours and who goes, with a word about whoever cannot. */
 function Times({ slot, onChange, not }: { slot: Slot; onChange: (part: Partial<Slot>) => void; not?: string }) {
   const box = useBox(), t = useT(), people = useAll('person').filter((one) => works(one) && !one.agent), days = useAll('day'), away = useAll('leave'), zone = zoneOf(box)
-  const found = useMemo(() => { const { start, end } = spanOf(slot, zone); return end > start ? clashes(box, { id: not ?? 'new', title: '', start, end, people: slot.people, tone: 'info', by: box.me }).filter((one) => one.who) : [] }, [box, slot, not, zone, days, away]), name = (id: string) => people.find((one) => one.id === id)?.name.split(' ')[0] ?? ''
+  const found = useMemo(() => { const { start, end } = spanOf(slot, zone); return end > start ? clashes(box, { id: not ?? 'new', title: '', start, end, people: slot.people, tone: 'info', by: box.me }).filter((one) => one.who) : [] }, [box, slot, not, zone, days, away]), name = (id: string) => called(people.find((one) => one.id === id), box.one('house', 'house')?.lang)
   return <>
     <div className="ws-aft-times"><DateField label={t.day} value={new Date(dayAt(slot.day) + 43_200_000)} onChange={(date) => { if (date) onChange({ day: toDateKey(date) }) }} /><Field label={t.from}>{(props) => <TimeBox {...props} value={slot.from} onChange={(event) => { const from = event.target.value; if (from) { const long = Math.max(15 * MINUTE, minutes(slot.until) - minutes(slot.from)), end = Math.min(23 * HOUR + 59 * MINUTE, minutes(from) + long); onChange({ from, until: new Date(end).toISOString().slice(11, 16) }) } }} />}</Field><Field label={t.until}>{(props) => <TimeBox {...props} from={slot.from} value={slot.until} onChange={(event) => { if (event.target.value) onChange({ until: event.target.value }) }} />}</Field></div>
     <Chips label={t.people} multi value={slot.people} onValueChange={(next: readonly string[]) => onChange({ people: [...next] })} options={people.map((one) => ({ value: one.id, label: one.name }))} />

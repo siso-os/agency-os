@@ -1,6 +1,7 @@
 // origin: siso build. What is said when somebody would have more on credit than they may: how much, how much it may be, and who has to say yes. The sum here
 // has orders in it that nobody has handed over yet, so it is never called what they owe: that is `Owed now` (`order-rules/stands.ts`), and it is less.
 import type { Box } from '../base/box.ts'
+import { called } from '../base/called.ts'
 import { nameOf } from '../base/links.ts'
 import type { Change } from '../base/model.ts'
 import { isOwner, works } from '../base/line.ts'
@@ -25,6 +26,6 @@ export function creditSays(box: Box, changes: Change[], lang: Lang): string {
 /** For whoever is about to do it: nothing when they may say yes by themselves. */
 export function askSays(box: Box, lang: Lang): string | undefined {
   if (isOwner(box.one('person', box.me))) return
-  const t = SAY[lang], names = box.all('person').filter((one) => isOwner(one) && works(one)).slice(0, 3).map((one) => one.name.split(' ')[0]!)
+  const t = SAY[lang], names = box.all('person').filter((one) => isOwner(one) && works(one)).slice(0, 3).map((one) => called(one, lang))
   return `${fill(t.yes, { who: names.join(t.or) || t.owner })} ${t.wait}`
 }

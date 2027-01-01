@@ -23,6 +23,7 @@ import { act, fill, finish, sayAnswer, take } from './acts.ts'
 import { byWhen, inWhen } from './flow.tsx'
 import { formOf, isLate, mayFill, missing, peopleFor, stagesOf, standOf, waitsFor, whoseMove, type Turn, type Wrong } from './run.ts'
 import { longSays, useT, whoSays, type Said } from './say.ts'
+import { called } from '../base/called.ts'
 
 const wrongSays = (t: Said, wrong: Wrong) => (wrong === 'theirs' || wrong === 'agent' ? t.theirs : wrong === 'taken' || wrong === 'gone' || wrong === 'over' ? t.taken : wrong === 'own' ? t.ownYes : t.wrong)
 /** What was answered, on one line. */
@@ -47,21 +48,21 @@ export default function CasePage({ id }: { id: string }) {
             const turn = stand.open.find((each) => each.step.id === step.id), given = stand.given[step.id], last = one.trail.findLast((deed) => deed.step === step.id && (deed.did === 'done' || deed.did === 'yes')), was = !turn && (n < stand.stage || stand.state === 'done' || (n === stand.stage && !!last))
             return <li key={step.id} data-is={turn ? (isLate(turn, now) ? 'late' : 'now') : was ? 'done' : undefined} aria-current={turn ? 'step' : undefined}>
               <i aria-hidden="true">{was ? <Check /> : n + 1}</i>
-              <div><header><h2>{step.words}</h2>{was && last ? <span className="fl-by"><Who person={people.get(last.by)} size={24} />{people.get(last.by)?.name.split(' ')[0]}, {inWhen(last.at)}</span> : turn ? null : <span className="fl-by">{whoSays(box, t, step.who)}{step.hours ? ` · ${longSays(step.hours, box.one('house', 'house')!.lang)}` : ''}</span>}</header>
+              <div><header><h2>{step.words}</h2>{was && last ? <span className="fl-by"><Who person={people.get(last.by)} size={24} />{called(people.get(last.by), box.one('house', 'house')?.lang)}, {inWhen(last.at)}</span> : turn ? null : <span className="fl-by">{whoSays(box, t, step.who)}{step.hours ? ` · ${longSays(step.hours, box.one('house', 'house')!.lang)}` : ''}</span>}</header>
                 {step.help && turn ? <p>{step.help}</p> : null}
                 {turn ? <Open one={one} turn={turn} now={now} tell={tell} /> : was && given ? <Given fill={step.fill} answers={given.answers} /> : null}</div>
             </li>
           }))}
           {ended ? <li data-is={stand.state} className="fl-end"><i aria-hidden="true">{stand.state === 'done' ? <Check /> : <CircleX />}</i><div><header><h2>{stand.state === 'done' ? t.doneAll : t.offAll}</h2><span className="fl-by">{byWhen(ended.at)}</span></header>{ended.why ? <p>{ended.why}</p> : null}</div></li> : null}
         </ol>
-        <aside><h2>{t.happened}</h2><ul className="fl-trail">{[...one.trail].reverse().map((deed) => <Deed key={deed.id} one={one} deed={deed} />)}<li><Who person={people.get(one.by)} size={26} /><span><b>{people.get(one.by)?.name.split(' ')[0]}</b> {t.began}<time dateTime={new Date(one.made).toISOString()}>{when(one.made)}</time></span></li></ul><Hatches on={{ of: 'case', id }} name={one.name} {...(one.on?.of === 'row' && box.one('row', one.on.id) ? { who: rowName(box, one.on.id) } : {})} /></aside>
+        <aside><h2>{t.happened}</h2><ul className="fl-trail">{[...one.trail].reverse().map((deed) => <Deed key={deed.id} one={one} deed={deed} />)}<li><Who person={people.get(one.by)} size={26} /><span><b>{called(people.get(one.by), box.one('house', 'house')?.lang)}</b> {t.began}<time dateTime={new Date(one.made).toISOString()}>{when(one.made)}</time></span></li></ul><Hatches on={{ of: 'case', id }} name={one.name} {...(one.on?.of === 'row' && box.one('row', one.on.id) ? { who: rowName(box, one.on.id) } : {})} /></aside>
       </div>
     </div>
   )
 }
 function Deed({ one, deed }: { one: Case; deed: CaseDeed }) {
-  const t = useT(), people = usePeople(), step = one.steps.find((each) => each.id === deed.step)?.words, from = people.get(deed.from ?? '')?.name.split(' ')[0], first = people.get(deed.by)?.name.split(' ')[0]
-  const says = { late: deed.to ? fillIn(t.passed, { who:people.get(deed.to)?.name ?? '…' }) : t.reminder, take: t.took, over: from ? `${t.tookOver} ${from}:` : t.took, free: t.gave, hand: fillIn(t.passed, { who: people.get(deed.to ?? '')?.name.split(' ')[0] ?? '…' }), done: t.did, yes: t.saidYes, no: t.saidNo, stop: t.stopped }[deed.did]
+  const box = useBox(), t = useT(), people = usePeople(), step = one.steps.find((each) => each.id === deed.step)?.words, from = called(people.get(deed.from ?? ''), box.one('house', 'house')?.lang), first = called(people.get(deed.by), box.one('house', 'house')?.lang)
+  const says = { late: deed.to ? fillIn(t.passed, { who:people.get(deed.to)?.name ?? '…' }) : t.reminder, take: t.took, over: from ? `${t.tookOver} ${from}:` : t.took, free: t.gave, hand: fillIn(t.passed, { who: called(people.get(deed.to ?? ''), box.one('house', 'house')?.lang) ?? '…' }), done: t.did, yes: t.saidYes, no: t.saidNo, stop: t.stopped }[deed.did]
   return <li data-did={deed.did}><Who person={people.get(deed.by)} size={26} /><span><b>{deed.did === 'late' ? t.automatic : first}</b> {says}{step ? <> <em>{step}</em></> : null}{deed.why ? <q>{deed.why}</q> : null}<time dateTime={new Date(deed.at).toISOString()}>{when(deed.at)}{/:/.test(when(deed.at)) ? '' : ` ${clock(deed.at)}`}</time></span></li>
 }
 function Given({ fill, answers }: { fill: Step[]; answers: Record<string, Answer> }) {
@@ -78,7 +79,7 @@ function Open({ one, turn, now, tell }: { one: Case; turn: Turn; now: number; te
   return (
     <div className="fl-open">
       <p className="fl-who">{waits.length < 5 ? <Faces ids={waits} size={26} names={waits.length === 1} /> : <span>{t.anyone}</span>}{turn.holds ? <span>{t.holds}</span> : move ? <span>{fillIn(t.move, { who: move === me.id ? me.name : people.get(move)?.name ?? '…' })}, {t.waitsTake}</span> : null}{due}</p>
-      {back ? <blockquote><b>{people.get(back.by)?.name.split(' ')[0]} {t.sentBack}</b>{back.why}</blockquote> : null}
+      {back ? <blockquote><b>{called(people.get(back.by), box.one('house', 'house')?.lang)} {t.sentBack}</b>{back.why}</blockquote> : null}
       {turn.step.yes ? <>
         {one.by === me.id || turn.asked === me.id || !mine && !(isOwner(me) && turn.asked !== me.id) ? (turn.asked === me.id ? <p className="fl-quiet">{t.ownYes}</p> : null)
           : saying ? <WhyForm words={t.noWhy} yes={t.sendNo} icon={<X aria-hidden="true" />} onBack={() => setSaying(false)} onSay={(why) => { if (!window.confirm(t.confirmDecision)) return; setSaying(false); tell(act(box, one.id, { did: 'no', attempt:turn.n, stage:turn.stage, step: turn.step.id, why }, t.wasStopped)) }} />

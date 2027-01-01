@@ -19,6 +19,7 @@ import { comeBack } from './now.ts'
 import type { Then } from './then.ts'
 import { useFrame, useRewind, useTried } from './use-bar.ts'
 import './then.css'
+import { called } from '../base/called.ts'
 
 const useT = words(
   { changed: 'Changed that day', order: 'Orders', bill: 'Bills', payment: 'Payments', row: 'Rows', blocked: 'A parent is missing or a record must be reversed in its own book.', bar: 'The past', hour: 'The hour', play: 'Play', stop: 'Pause', along: 'Go where it happens', stay: 'Stay on this page', speed: 'Speed', before: 'The day before', after: 'The day after', today: 'Today', yesterday: 'Yesterday', next: 'The next thing', nothing: 'Nothing had happened yet', quiet: 'A quiet day', tried: 'This is how it was. Go back to now to change it.', bring: 'Bring it back', brings: 'Bring back', other: 'is not here any more', others: 'other than now', was: 'Then and now', done: 'Brought back', undo: 'Undo', things: 'thing|things', now: 'Back to now' },
@@ -99,7 +100,8 @@ function Day({ then }: { then: Then }) {
 }
 
 function Told({ one, person }: { one: Beat; person?: Person }) {
-  return <><Who person={person ?? ({ name: one.name ?? '?' } as Person)} size={24} /><span><b>{person ? person.name.split(' ')[0] : one.name}</b> {one.says.map((piece, n) => { const words = n ? piece.words : piece.words.replace(/^./, (first) => first.toLowerCase()); return piece.name ? <b key={n}>{words}</b> : <span key={n}>{words}</span> })}{one.quote ? <q>{one.quote}</q> : null}</span>{one.changes?.length ? <Bits changes={one.changes} /> : null}</>
+  const { lang } = useHouse()
+  return <><Who person={person ?? ({ name: one.name ?? '?' } as Person)} size={24} /><span><b>{person ? called(person, lang) : one.name}</b> {one.says.map((piece, n) => { const words = n ? piece.words : piece.words.replace(/^./, (first) => first.toLowerCase()); return piece.name ? <b key={n}>{words}</b> : <span key={n}>{words}</span> })}{one.quote ? <q>{one.quote}</q> : null}</span>{one.changes?.length ? <Bits changes={one.changes} /> : null}</>
 }
 
 /** How much happened, by the quarter of an hour or so: people up, agents down. What is still to come is faint. */

@@ -490,7 +490,7 @@ function reply(box: Box, given: Given): string {
     if (old) throw new Wrong(`An answer of yours to ${thread.who.name} still waits for a yes (deed/${old.id}).`)
     const ready = given.ready ? pick(box.all('saying').filter(goesOut), (one) => one.name, given.ready, 'ready message', 'saying') : undefined, blanks = all(given.blanks).map(String), many = ready ? blanksOf(ready.words).length : 0
     if (ready && (blanks.length !== many || blanks.some((one) => !one.trim()))) throw new Wrong(`“${ready.name}” has ${many} blanks: ${ready.words}`)
-    answer(box, thread, { words: ready ? fillBlanks(ready.words, blanks) : meant(body, thread, box.one('person', box.me)), ...(ready ? { ready: { id: ready.id, blanks } } : {}) })
+    answer(box, thread, { words: ready ? fillBlanks(ready.words, blanks) : meant(body, thread, box.one('person', box.me), box.one('house', 'house')?.lang), ...(ready ? { ready: { id: ready.id, blanks } } : {}) })
     out.push(`Answered ${thread.who.name} (thread/${thread.id})`)
   }
   if (text(given.note)) { note(box, thread, linked(box, box.all('person').filter((one) => one.name).sort((a, z) => z.name.length - a.name.length).reduce((line, one) => line.replaceAll(`@${one.name}`, `@[person:${one.id}]`), text(given.note)))); out.push(`Left a note on ${thread.who.name}`) }

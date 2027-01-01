@@ -19,12 +19,13 @@ import { roomName } from './rooms.ts'
 import { Files } from './files.tsx'
 import { Words } from './said.tsx'
 import './later.css'
+import { called } from '../base/called.ts'
 
 const useT = words(
   { hour: 'In an hour', evening: 'This evening', tomorrow: 'Tomorrow', monday: 'Monday', back: 'When {who} is back', starts: 'When {who} starts work', own: 'Another time', set: 'Set', today: 'today', next: 'tomorrow', goes: 'Goes out', again: 'You see it again', now: 'Send now', change: 'Change', out: 'Take away', waiting: 'Waiting', none: 'Nothing waits. The clock beside Send keeps a message until its moment.', said: 'To be sent', seen: 'To see again', off: 'is off, back', then: 'Send it then' },
   { hour: 'Một giờ nữa', evening: 'Tối nay', tomorrow: 'Ngày mai', monday: 'Thứ hai', back: 'Khi {who} đi làm lại', starts: 'Khi {who} vào làm', own: 'Lúc khác', set: 'Đặt', today: 'hôm nay', next: 'ngày mai', goes: 'Gửi', again: 'Nhắc bạn', now: 'Gửi ngay', change: 'Sửa', out: 'Bỏ', waiting: 'Đang chờ', none: 'Không có gì đang chờ. Bấm đồng hồ cạnh nút gửi để hẹn giờ.', said: 'Sẽ gửi', seen: 'Xem lại', off: 'nghỉ, đi làm lại', then: 'Gửi lúc đó' },
 )
-const first = (one: Person | undefined) => one?.name.split(' ')[0] ?? ''
+const first = (one: Person | undefined, lang?: 'en' | 'vi') => called(one, lang)
 /** "tomorrow 09:00", and further off with its day. */
 function useMoment() { const t = useT(); return (at: number) => { const far = daysTo(at); return `${far === 0 ? t.today : far === 1 ? t.next : say(at, { weekday: 'short', day: 'numeric', month: 'short' })} ${clock(at)}` } }
 /** People this would reach at a bad moment: away, or not at work where they are. */
@@ -34,10 +35,10 @@ export function useAwayNow(ids: string[]): { one: Person; off: boolean; from: nu
 }
 /** The moments, as a list to press. */
 export function Moments({ who = [], onPick }: { /** Who it is for: when they work again comes first. */ who?: string[]; onPick: (due: number, back?: string) => void }) {
-  const t = useT(), now = useNow(60_000), away = useAwayNow(who), moment = useMoment(), [own, setOwn] = useState(false), local = (at: number) => new Date(at - new Date(at).getTimezoneOffset() * 60_000).toISOString().slice(0, 16)
+  const box = useBox(), t = useT(), now = useNow(60_000), away = useAwayNow(who), moment = useMoment(), [own, setOwn] = useState(false), local = (at: number) => new Date(at - new Date(at).getTimezoneOffset() * 60_000).toISOString().slice(0, 16)
   if (own) return <form className="ws-when-own" onSubmit={(event) => { event.preventDefault(); const at = new Date(String(new FormData(event.currentTarget).get('at'))).getTime(); if (at > Date.now()) onPick(at) }}><WhenBox autoFocus required name="at" className="ws-box" aria-label={t.own} min={local(now)} defaultValue={local(moments(now).find(([id]) => id === 'tomorrow')![1])} /><Button type="submit" size="sm">{t.set}</Button></form>
   return <>
-    {away.map(({ one, off, from }) => <button key={one.id} type="button" className="ws-when-back" onClick={() => onPick(from, one.id)}><Who person={one} size={24} /><span>{(off ? t.back : t.starts).replace('{who}', first(one))}</span><small>{moment(from)}</small></button>)}
+    {away.map(({ one, off, from }) => <button key={one.id} type="button" className="ws-when-back" onClick={() => onPick(from, one.id)}><Who person={one} size={24} /><span>{(off ? t.back : t.starts).replace('{who}', first(one, box.one('house', 'house')?.lang))}</span><small>{moment(from)}</small></button>)}
     {moments(now).map(([id, at]) => <button key={id} type="button" onClick={() => onPick(at)}><span>{t[id]}</span><small>{clock(at)}</small></button>)}
     <button type="button" onClick={() => setOwn(true)}><span>{t.own}</span></button>
   </>
@@ -46,7 +47,7 @@ export function Moments({ who = [], onPick }: { /** Who it is for: when they wor
 function Due({ one }: { one: Later }) {
   const box = useBox(), t = useT(), moment = useMoment(), now = useNow(60_000); useAll('leave')
   const who = one.back ? box.one('person', one.back) : undefined, due = dueOf(box, one, now)
-  return <span className="ws-goes">{one.of ? <AlarmClock aria-hidden="true" /> : <Clock aria-hidden="true" />}{one.of ? t.again : t.goes} {moment(Math.max(due, now))}{who ? <em>{t.back.replace('{who}', first(who)).replace(/^./, (one) => one.toLocaleLowerCase())}</em> : null}</span>
+  return <span className="ws-goes">{one.of ? <AlarmClock aria-hidden="true" /> : <Clock aria-hidden="true" />}{one.of ? t.again : t.goes} {moment(Math.max(due, now))}{who ? <em>{t.back.replace('{who}', first(who, box.one('house', 'house')?.lang)).replace(/^./, (one) => one.toLocaleLowerCase())}</em> : null}</span>
 }
 function Doing({ one, room }: { one: Later; room: Room }) {
   const box = useBox(), t = useT()
@@ -68,8 +69,8 @@ export function Again({ message }: { message: Message }) {
 export const Remind = ({ message, onDone }: { message: Message; onDone: () => void }) => { const box = useBox(); return <Moments who={[message.by]} onPick={(due, back) => { remind(box, message, due, back); onDone() }} /> }
 /** Who is not there now, and one press to have it wait for them. */
 export function NotNow({ who, ready, onLater }: { who: string[]; ready: boolean; onLater: (due: number, back: string) => void }) {
-  const t = useT(), moment = useMoment(), off = useAwayNow(who).filter((each) => each.off), last = [...off].sort((a, z) => z.from - a.from)[0]
-  return last ? <p className="ws-write-off" role="status"><CalendarOff aria-hidden="true" /><span>{off.map(({ one, from }) => `${first(one)} ${t.off} ${moment(from)}`).join(', ')}</span>{ready ? <button type="button" onClick={() => onLater(last.from, last.one.id)}><Clock aria-hidden="true" />{t.then}</button> : null}</p> : null
+  const box = useBox(), t = useT(), moment = useMoment(), off = useAwayNow(who).filter((each) => each.off), last = [...off].sort((a, z) => z.from - a.from)[0]
+  return last ? <p className="ws-write-off" role="status"><CalendarOff aria-hidden="true" /><span>{off.map(({ one, from }) => `${first(one, box.one('house', 'house')?.lang)} ${t.off} ${moment(from)}`).join(', ')}</span>{ready ? <button type="button" onClick={() => onLater(last.from, last.one.id)}><Clock aria-hidden="true" />{t.then}</button> : null}</p> : null
 }
 /** Everything that waits, whichever room it is for. */
 export default function LaterPage({ menu }: { menu?: ReactNode }) {

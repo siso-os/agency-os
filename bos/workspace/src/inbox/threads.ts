@@ -3,7 +3,7 @@
 import { called, calledBy } from '../base/called.ts'
 export { calledBy, firstName } from '../base/called.ts'
 import type { Box } from '../base/box.ts'
-import { newId, type Brief, type Person, type Row, type Saying, type Thread, type Turn } from '../base/model.ts'
+import { newId, type Brief, type Lang, type Person, type Row, type Saying, type Thread, type Turn } from '../base/model.ts'
 import { awayNow } from '../base/line.ts'
 import { hoursOf, openFor, type Doors } from './opening.ts'
 import { hasPhone } from '../base/phones.ts'
@@ -40,7 +40,7 @@ export function blanksOf(words: string): string[] {
 }
 export const fillBlanks = (words: string, blanks: string[]) => { const names = blanksOf(words); return words.replace(BLANK, (whole, name: string) => blanks[names.indexOf(name)]?.trim() || whole) }
 /** "{Name}" and "{Me}" in words that were kept, for this customer and from this person. */
-export const meant = (words: string, thread: Thread, me: Person | undefined) => words.replace(/\{(name|tên|me|tôi)\}/gi, (_, said: string) => (/^(name|tên)$/i.test(said) ? calledBy(thread.who.name) : called(me)))
+export const meant = (words: string, thread: Thread, me: Person | undefined, lang?: Lang) => words.replace(/\{(name|tên|me|tôi)\}/gi, (_, said: string) => (/^(name|tên)$/i.test(said) ? calledBy(thread.who.name, lang) : called(me, lang)))
 
 export interface Say { /** A rule names what it writes, so two pages that both run it send one. */ id?: string; words: string; files?: string[]; ready?: Turn['ready']; to?: string; via?: string; took?: Turn['took']; /** The kept line it was made from. */ saying?: string }
 /** An answer on its way. Every file goes by itself, the words with the first: that is how the other side gets them. */

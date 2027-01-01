@@ -43,6 +43,7 @@ import { useFirmT } from '../trade/firm-say.ts'
 import { lacksFor, named, onPaper } from '../trade/terms.ts'
 import { billParts, billSum, cents, isLate, lineSum, major, minor, newBill, rate } from './sums.ts'
 import { Today } from '../where/today.tsx'
+import { called } from '../base/called.ts'
 
 const useT = words(
   { take: 'Take payment', repeat: 'Send it every month', order: 'Order', off: 'Discount', still: 'Still to pay', back: 'All money', more: 'More', invoice: 'Invoice', bill: 'Bill', to: 'For', from: 'From', number: 'Number', sent: 'Date', due: 'Due', what: 'What', count: 'How many', price: 'Each', sum: 'Amount', add: 'Add a line', net: 'Before tax', tax: 'Tax', all: 'To pay', whole: 'Total', note: 'A last line: how to pay, and thank you', who: 'Who is it for?', whoFrom: 'Who is it from?', ours: 'Your address, phone and tax number. Written once, it stands on every invoice.', where: 'Their address', draft: 'Draft', state_sent: 'Sent', got: 'To pay', late: 'Late', paid: 'Paid', void: 'Cancelled', send: 'Mark as sent', owe: 'It is right', pay: 'It is paid', agree: 'Approve {sum}', agreed: 'agreed', agreeWords: 'agreed your bill', unpaid: 'Not paid after all', print: 'Print', give: 'Print or send', mail: 'Email', copy: 'Copy', cancel: 'Cancel', bin: 'Delete', bold: 'Paid', missing: 'It needs a name and an amount.', pick: 'Choose from', line: 'Take this line out', mailWords: 'Hello,\n\nhere is invoice {n} for {sum}, due {due}.\n\nThank you',
@@ -86,7 +87,7 @@ export function Paper({ bill: kept }: { bill: Bill }) {
     draft && { id: 'bin', label: t.bin, icon: <Trash2 aria-hidden="true" />, separated: true, onSelect: () => { box.drop('bill', bill.id); go('money') } },
   ]
   const unpaid = bill.state === 'paid' && !came ? <Unpaid label={t.unpaid} onDone={(why) => { setJustPaid(false); notPaid(box, bill.id, why) }} /> : null
-  const stateLine = <><span className="ws-tag" data-dot="" style={TONE[covered || bill.state === 'paid' ? 'ok' : late ? 'crit' : bill.state === 'sent' ? 'info' : 'neutral']}>{late ? t.late : covered ? t.paid : bill.state === 'sent' ? (out ? t.got : t.state_sent) : t[bill.state]}</span>{waits && !mine ? <WaitsFor who={answers(box, bill.by, payOf(bill, box))} /> : yes ? <span className="ws-waits-for"><ContactFace name={yes.name} src={yes.photo} size={22} /><span>{yes.name.split(' ')[0]} {t.agreed}</span></span> : null}<OneOf id={bill.repeat} /><Held of="bill" id={bill.id} /></>
+  const stateLine = <><span className="ws-tag" data-dot="" style={TONE[covered || bill.state === 'paid' ? 'ok' : late ? 'crit' : bill.state === 'sent' ? 'info' : 'neutral']}>{late ? t.late : covered ? t.paid : bill.state === 'sent' ? (out ? t.got : t.state_sent) : t[bill.state]}</span>{waits && !mine ? <WaitsFor who={answers(box, bill.by, payOf(bill, box))} /> : yes ? <span className="ws-waits-for"><ContactFace name={yes.name} src={yes.photo} size={22} /><span>{called(yes, box.one('house', 'house')?.lang)} {t.agreed}</span></span> : null}<OneOf id={bill.repeat} /><Held of="bill" id={bill.id} /></>
   return (
     <div className="ws-desk">
       {bar ? <>

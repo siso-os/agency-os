@@ -63,8 +63,8 @@ const useT = words(
 )
 /** "Good morning, Lan", by the clock of the business and the name they are called. */
 function useGreeting(): [says: string, name: string] {
-  const t = useT(), me = useMe(), hour = useHourHere()
-  return [hour < 5 ? t.night : hour < 12 ? t.morning : hour < 18 ? t.noon : t.evening, /^(You|Bạn)$/.test(me.name.trim()) ? '' : called(me)]
+  const t = useT(), me = useMe(), { lang } = useHouse(), hour = useHourHere()
+  return [hour < 5 ? t.night : hour < 12 ? t.morning : hour < 18 ? t.noon : t.evening, /^(You|Bạn)$/.test(me.name.trim()) ? '' : called(me, lang)]
 }
 /** The usual one, or the one a block of their own brings (`home` in modules.tsx). */
 export default function Home() {

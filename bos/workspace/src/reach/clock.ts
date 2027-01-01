@@ -4,6 +4,7 @@ import { DAY, HOUR, MINUTE, fromWall, keyOf, wall, wallOf } from '../calendar/ti
 import { isOpen } from '../inbox/opening.ts'
 import { clocksOf } from '../inbox/there.ts'
 import { digits } from '../base/phones.ts'
+import { calledBy } from '../base/called.ts'
 
 export const DEFAULT_QUIET = { from: '21:00', until: '09:00' }
 
@@ -140,7 +141,7 @@ export function confirmCallMessage(
   const theirs = formatWhen(start, theirZone || ourZone, lang)
   const ours = formatWhen(start, ourZone, lang)
   const city = theirZone ? cityName(theirZone) : ''
-  const who = name ? ` ${name.trim().split(/\s+/)[0]}` : ''
+  const who = name ? ` ${calledBy(name, lang)}` : ''
   if (lang === 'vi') {
     return `Chào${who}, mình hẹn gọi vào ${theirs}${city ? ` (giờ ${city})` : ''} được không? (Bên mình là ${ours}.)`
   }

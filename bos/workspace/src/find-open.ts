@@ -99,7 +99,7 @@ export function useOpening(modules: Module[], front: readonly string[], on: bool
     if (!on) return { items: [] as Row[], groups: {} as Record<string, CommandGroup> }
     const open = kept(box, modules, me)
     const mine = needs.yours.slice(0, NEEDS).map((one): Row => {
-      const by = one.by && one.by !== box.me ? people.get(one.by) : undefined, who = by && !by.agent ? calledBy(by.name) : undefined, since = one.rank === 'late' && one.until !== undefined ? one.until : one.at, ms = since > 0 ? now - since : 0
+      const lang = box.one('house', 'house')?.lang, by = one.by && one.by !== box.me ? people.get(one.by) : undefined, who = by && !by.agent ? calledBy(by.name, lang) : undefined, since = one.rank === 'late' && one.until !== undefined ? one.until : one.at, ms = since > 0 ? now - since : 0
       // What has to be read first, or is answered on its own page, is opened. All else is answered here.
       const bills = billsIn(one), { words: title, line, sum } = lineOf(box, one), name = who && !title.includes(who) ? `${who}: ${title}` : title
       return { id: `need ${one.id}`, group: t.needs, label: name, sum, description: line, note: ms > MINUTE && !(one.task && one.rank === 'rest') ? ago(ms) : undefined, late: one.rank === 'late', icon: askDrawn(one),
@@ -108,7 +108,7 @@ export function useOpening(modules: Module[], front: readonly string[], on: bool
     const was = backTo(box, modules, me, at).map((one): Row => ({ id: `back ${one.href}`, group: t.back, label: one.title, description: one.line, icon: one.icon, run: () => { location.hash = one.href } }))
     const first = was.length ? [] : [...new Set([...front, ...modules.map((one) => one.id)])].flatMap((id) => (id === 'home' ? [] : open(id) ?? [])).slice(0, PLACES).map((one): Row => ({ id: `place ${one.id}`, group: t.places, label: one.short ?? one.label, icon: placeDrawn(one.id, one.icon, 48), run: () => { location.hash = to(one.id) } }))
     const where = new Map(spots.map((one) => [one.who, open(one.path.split('/')[0])?.label]))
-    const faces = open('people') || open('talk') ? whoFirst(box, spots.map((one) => one.who)).map((one): Row => ({ id: `who ${one.id}`, group: t.people, label: calledBy(one.name), description: where.has(one.id) ? (where.get(one.id) ? t.at.replace('{it}', where.get(one.id)!) : t.here) : awaySaid(box, one, now, t), icon: faceDrawn(one, where.has(one.id)), run: () => { location.hash = open('people') ? to('people', one.id) : to('talk') } })) : []
+    const faces = open('people') || open('talk') ? whoFirst(box, spots.map((one) => one.who)).map((one): Row => ({ id: `who ${one.id}`, group: t.people, label: calledBy(one.name, box.one('house', 'house')?.lang), description: where.has(one.id) ? (where.get(one.id) ? t.at.replace('{it}', where.get(one.id)!) : t.here) : awaySaid(box, one, now, t), icon: faceDrawn(one, where.has(one.id)), run: () => { location.hash = open('people') ? to('people', one.id) : to('talk') } })) : []
     return { items: [...mine, ...was, ...first, ...faces], groups: { [t.needs]: { look: 'tall', count: needs.yours.length }, [t.people]: { look: 'faces' }, [t.places]: { look: 'pictures' } } as Record<string, CommandGroup> }
   }, [on, box, box.beat, modules, me, needs, people, now, at, spots, front, t])
   const starts = useMemo(() => startsHere(box, modules, front), [box, modules, front, t])

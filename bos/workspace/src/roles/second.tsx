@@ -10,6 +10,7 @@ import { fill, moneySays, useW } from './really-say.ts'
 import { useLately } from './use-lately.ts'
 import { joined } from './say.ts'
 import './may.css'
+import { called } from '../base/called.ts'
 
 export default function Second() {
   const box = useBox(), w = useW(), { lang } = useHouse(), people = useAll('person'), roles = useAll('role'), tables = useAll('table'), lately = useLately(), [now] = useState(() => Date.now()), role = (id: string) => roles.find((one) => one.id === id)?.name ?? ''
@@ -18,6 +19,6 @@ export default function Second() {
   if (!all.length && !loose.length) return null
   return <section className="rm-second"><h3>{w.twice}</h3><p>{w.twiceLine}</p><ul>
     {all.map(({ person, looks }) => <li key={person.id}><a href={to('people', person.id, 'may')}><Who person={person} size={40} /><span><b>{person.name}</b>{looks.map((one) => <small key={one.why + ('role' in one ? one.role : '')}>{says(one)}</small>)}</span><ChevronRight aria-hidden="true" /></a></li>)}
-    {loose.length ? <li><a href={to('settings', 'people')}><i>{loose.length}</i><span><b>{fill(w.loose, { n: loose.length })}</b><small>{joined(loose.map((one) => one.name.split(' ')[0]!), lang === 'vi')}</small></span><ChevronRight aria-hidden="true" /></a></li> : null}
+    {loose.length ? <li><a href={to('settings', 'people')}><i>{loose.length}</i><span><b>{fill(w.loose, { n: loose.length })}</b><small>{joined(loose.map((one) => called(one, box.one('house', 'house')?.lang)), lang === 'vi')}</small></span><ChevronRight aria-hidden="true" /></a></li> : null}
   </ul></section>
 }

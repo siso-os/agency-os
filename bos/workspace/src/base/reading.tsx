@@ -25,15 +25,14 @@ export function Figured<T>({ of, say, children }: { of: Reading<T>; say: (value:
 }
 /** What is missing, in the words of whoever keeps the books. */
 const useMissing = words(
-  { some: 'You see part of the {what}, so a total here would be wrong.', none: 'You do not see the {what}, so a total here would be wrong.', any: 'You do not see all of this, so a total here would be wrong.', who: '{who} sees all of it.', order: 'orders', bill: 'invoices', payment: 'payments', openingDebt: 'debts from before', entry: 'bank lines', wage: 'wages', payrun: 'payroll', duty: 'shifts', call: 'calls', invoice: 'supplier invoices' },
-  { some: 'Bạn chỉ xem được một phần {what}, nên tổng ở đây sẽ sai.', none: 'Bạn chưa được xem {what}, nên tổng ở đây sẽ sai.', any: 'Bạn chưa xem được đầy đủ, nên tổng ở đây sẽ sai.', who: '{who} xem được toàn bộ.', order: 'đơn hàng', bill: 'hoá đơn', payment: 'các khoản thanh toán', openingDebt: 'công nợ đầu kỳ', entry: 'sao kê ngân hàng', wage: 'tiền lương', payrun: 'bảng lương', duty: 'ca làm', call: 'cuộc gọi', invoice: 'hoá đơn nhà cung cấp' },
+  { some: 'You only see your own {what}.', none: 'You do not see {what}.', any: 'You only see your own.', who: '{who} sees all of it.', order: 'orders', bill: 'invoices', payment: 'payments', openingDebt: 'debts from before', entry: 'bank lines', wage: 'wages', payrun: 'payroll', duty: 'shifts', call: 'calls', invoice: 'supplier invoices' },
+  { some: 'Bạn chỉ thấy phần {what} của mình.', none: 'Bạn chưa xem được {what}.', any: 'Bạn chỉ thấy phần của mình.', who: '{who} xem được toàn bộ.', order: 'đơn hàng', bill: 'hoá đơn', payment: 'thanh toán', openingDebt: 'công nợ đầu kỳ', entry: 'sao kê ngân hàng', wage: 'tiền lương', payrun: 'bảng lương', duty: 'ca làm', call: 'cuộc gọi', invoice: 'hoá đơn nhà cung cấp' },
 )
-/** Where a sum would stand, for whoever is given a part of what it adds up: why there is none, who has all of it, and one press that asks for it. `says`: what
- *  the sum would have been, for whoever does not see where it stands. */
+/** Where a sum would stand, for whoever is given a part of what it adds up: a calm note without a wrong total, and one press to ask for all of it. */
 export function ClosedTop({ says, of }: { says: string; of: Closed }) {
   const t = useMissing(), { lacks } = of, what = lacks && (t as Partial<Record<Kind, string>>)[lacks.of]
   return <section className="ws-top ws-closed" data-closed="" aria-label={says}><div>
-    <p>{(what ? (lacks.some ? t.some : t.none).replace('{what}', what) : t.any)}{of.with ? ` ${t.who.replace('{who}', of.with)}` : ''}</p>
+    <p>{what ? (lacks.some ? t.some : t.none).replace('{what}', what) : t.any}</p>
     <Suspense fallback={null}><AskToOpen of={of} /></Suspense>
   </div></section>
 }

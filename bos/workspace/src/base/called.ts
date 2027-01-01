@@ -1,5 +1,6 @@
 // origin: siso build. What a person is called, in one place: the name they chose for themselves, else the part of their full name people use.
 // In a Vietnamese name that is the last word: Nguyễn Thị Lan is Lan, and "Good morning, Nguyễn" greets her family.
+import type { Lang } from './kind.ts'
 import type { Person } from './model-people.ts'
 
 export const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? ''
@@ -15,22 +16,24 @@ const FAMILY = /^(nguyen|tran|pham|phan|hoang|huynh|truong|trinh|bui|duong|dinh|
 const FAMILY_LAST = /^(nguyễn|trần|phạm|phan|huỳnh|trương|trịnh|lê|lý|bùi|đỗ|đặng|đoàn|võ|ngô)$/i
 /** The same without its marks. Only where there are two words: Hoang Nguyen is Hoang, and Kevin Michael Nguyen stays Kevin. */
 const PLAIN_LAST = /^(nguyen|tran|pham)$/i
-/** From a full name alone. Whoever is written down as Mrs Hale is called that, and so is a Vietnamese name with no family name in it: Thu Hà, Chị Lan, Thủ kho. */
-export function calledBy(name: string): string {
+/** From a full name alone, by the shop's language. In Vietnamese a name with no family name in it stays whole: Thu Hà, Anh Minh, Chị Lan, Thủ kho. */
+export function calledBy(name: string, lang?: Lang): string {
   const said = name.trim(), title = TITLE.exec(said)?.[0].trim()
   if (title) return `${title} ${lastName(said)}`
   if (WHOLE.test(said)) return said
   const words = said.split(/\s+/), first = words[0]!.normalize('NFC'), last = words.at(-1)!, turned = words.length > 1 && (FAMILY_LAST.test(last.normalize('NFC')) || (words.length === 2 && PLAIN_LAST.test(last) && !PLAIN_LAST.test(first)))
   if (words.length > 1 && FAMILY.test(first) && !(turned && !FAMILY_LAST.test(first))) return last
-  return turned ? words.slice(0, -1).join(' ') : VIET.test(said.normalize('NFC')) || (words.length > 1 && FAMILY.test(last.normalize('NFC')) && /[^\x00-\x7f]/.test(last)) ? said : words[0]!
+  if (turned) return words.slice(0, -1).join(' ')
+  if (lang === 'vi' || VIET.test(said.normalize('NFC')) || (words.length > 1 && FAMILY.test(last.normalize('NFC')) && /[^\x00-\x7f]/.test(last))) return said
+  return words[0]!
 }
-/** Somebody in the workspace: as they asked to be called, else from their name. An agent: by all of its name. Nobody: nothing. */
-export const called = (who: Pick<Person, 'name' | 'called' | 'agent'> | undefined): string => who?.called?.trim() || (who?.agent ? who.name.trim() : calledBy(who?.name ?? ''))
-/** Whether a line names them already: by what they are called, or by the first word of their name. */
-export function namesThem(line: string, who: Pick<Person, 'name' | 'called' | 'agent'>): boolean {
-  const name = called(who)
+/** Somebody in the workspace: as they asked to be called, else from their name in the shop's language. An agent: by all of its name. Nobody: nothing. */
+export const called = (who: Pick<Person, 'name' | 'called' | 'agent'> | undefined, lang?: Lang): string => who?.called?.trim() || (who?.agent ? who.name.trim() : calledBy(who?.name ?? '', lang))
+/** Whether a line names them already: by what they are called, or by the first word of their name when they are called by a single word. */
+export function namesThem(line: string, who: Pick<Person, 'name' | 'called' | 'agent'>, lang?: Lang): boolean {
+  const name = called(who, lang)
   if (name && line.includes(name)) return true
   if (who.agent || !who.name.trim()) return false
-  const said = calledBy(who.name)
+  const said = calledBy(who.name, lang)
   return line.includes(said) || (!/\s/.test(said) && line.includes(firstName(who.name)))
 }

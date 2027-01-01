@@ -74,5 +74,5 @@ export function With({ modules }: { modules: Module[] }) {
 }
 function Along({ who, modules }: { who: string; modules: Module[] }) {
   const box = useBox(), live = useLive(), t = useT(), hues = useHues(), spot = useSpots().find((one) => one.who === who), person = box.one('person', who), place = spot && placeOf(box, modules, spot)
-  return <div className="ws-with" data-along="" style={hue(hues, who)} role="status"><i aria-hidden="true" /><p><span className="ws-heres"><span data-near="" data-does={spot?.does}><Who person={person} size={26} /></span></span><b>{t.with} {person?.name.split(' ')[0]}</b>{place ? <><ArrowRight aria-hidden="true" /><span key={place.name}>{place.name}</span></> : null}<button type="button" onClick={() => live.follow(null)} aria-label={t.stop}><X aria-hidden="true" /></button></p></div>
+  return <div className="ws-with" data-along="" style={hue(hues, who)} role="status"><i aria-hidden="true" /><p><span className="ws-heres"><span data-near="" data-does={spot?.does}><Who person={person} size={26} /></span></span><b>{t.with} {called(person, box.one('house', 'house')?.lang)}</b>{place ? <><ArrowRight aria-hidden="true" /><span key={place.name}>{place.name}</span></> : null}<button type="button" onClick={() => live.follow(null)} aria-label={t.stop}><X aria-hidden="true" /></button></p></div>
 }

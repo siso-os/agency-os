@@ -3,7 +3,7 @@
 import { Plus } from 'lucide-react'
 import { Bits, Says } from '../agents/deed.tsx'
 import { Who } from '../agents/face.tsx'
-import { useAll, useBox, useMe, usePeople } from '../base/box.ts'
+import { useAll, useBox, useHouse, useMe, usePeople } from '../base/box.ts'
 import { called } from '../base/called.ts'
 import { Do } from '../base/do.tsx'
 import { Nothing } from '../base/nothing.tsx'
@@ -35,7 +35,7 @@ export default function Yes({ path: [at] }: { path: string[] }) {
 }
 
 function Said() {
-  const t = useT(), box = useBox(), people = usePeople(), all = useAll('deed').filter((one) => one.state !== 'asks' && !!one.gates).sort((a, z) => (z.said?.at ?? z.at) - (a.said?.at ?? a.at)).slice(0, 80), first = (id?: string) => called(people.get(id ?? ''))
+  const t = useT(), box = useBox(), { lang } = useHouse(), people = usePeople(), all = useAll('deed').filter((one) => one.state !== 'asks' && !!one.gates).sort((a, z) => (z.said?.at ?? z.at) - (a.said?.at ?? a.at)).slice(0, 80), first = (id?: string) => called(people.get(id ?? ''), lang)
   if (!all.length) return <Nothing scene="road-map" title={t.never} under />
   return <ul className="ws-yes-over">{all.map((one) => { const who = [...(one.yes ?? []).map((each) => each.by), ...(one.said ? [one.said.by] : [])].filter((id, n, all) => all.indexOf(id) === n); return (
     <li key={one.id} data-state={one.state}><a href={to('yes', one.id)}><Who person={people.get(one.by)} size={30} /><span><b><Says changes={one.changes} called={one.called} todo={one.state === 'no'} /></b><span className="ws-yes-bits"><Bits changes={one.changes} named /></span></span>

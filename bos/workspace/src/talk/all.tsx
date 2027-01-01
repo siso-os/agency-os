@@ -18,6 +18,7 @@ import { useWaiting } from './later.tsx'
 import { directRoom, insideOf, isQuiet, roomName, unreadIn } from './rooms.ts'
 import { NewRoom } from './talk.tsx'
 import './all.css'
+import { called } from '../base/called.ts'
 
 const useT = words(
   { muted: 'Muted', write: 'Write', someone: 'Write to someone', room: 'New room', you: 'You', later: 'Waiting', others: 'Rooms you are not in', half: 'Not sent yet', file: 'A file', nothing: 'Nothing said yet', new: 'new' },
@@ -28,7 +29,7 @@ const useHere = () => { const inside = useSpots(), here = useLive().on; return (
 
 function Line({ room, last }: { room: Room; last?: Message }) {
   const box = useBox(), t = useT(), people = usePeople(), at = useHere(), other = room.kind === 'direct' ? people.get(room.people.find((id) => id !== box.me) ?? '') : undefined, quiet = isQuiet(room, box.me)
-  const inside = insideOf(box, room).includes(box.me), fresh = inside ? unreadIn(box, room) : 0, half = useHasDraft(draftAt(box.me, room.id)), by = last && !other ? (last.by === box.me ? t.you : people.get(last.by)?.name.split(' ')[0]) : last?.by === box.me ? t.you : undefined
+  const inside = insideOf(box, room).includes(box.me), fresh = inside ? unreadIn(box, room) : 0, half = useHasDraft(draftAt(box.me, room.id)), by = last && !other ? (last.by === box.me ? t.you : called(people.get(last.by), box.one('house', 'house')?.lang)) : last?.by === box.me ? t.you : undefined
   const said = last ? namesOut(last.words, nameOf(box)).words || (last.files?.length ? box.one('file', last.files[0]!)?.name ?? t.file : last.carries ? nameOf(box)(last.carries.of, last.carries.id) : '') : room.about ?? t.nothing
   const link = <a href={to('talk', room.id)}>
       {other ? <span className="ws-here" data-now={at(other.id, other.presence)}><Who person={other} size={50} /></span> : <span className="ws-all-room" style={TONE[TONES[1 + [...room.id].reduce((n, one) => n + one.charCodeAt(0), 0) % (TONES.length - 1)]!]}>{room.closed ? <LockKeyhole aria-hidden="true" /> : <Hash aria-hidden="true" />}</span>}
@@ -52,7 +53,7 @@ export default function AllTalks() {
   return (
     <div className="ws-all">
       <header><CatchButton/><Pop label={t.write} align="end" className="ws-all-new" trigger={<button type="button" className="ws-do" aria-label={t.write}><SquarePen aria-hidden="true" /><span>{t.write}</span></button>}>{(close) => <><PickPerson label={t.someone} chosen={[]} onPick={(id) => { close(); go('talk', directRoom(box, id).id) }} /><h3>{t.room}</h3><NewRoom onDone={close} /></>}</Pop></header>
-      <ul className="ws-all-faces" aria-label={t.someone}>{faces.map((one) => <li key={one.id}><button type="button" onClick={() => go('talk', directRoom(box, one.id).id)}><span className="ws-here" data-now={at(one.id, one.presence)}><Who person={one} size={58} /></span>{one.name.split(' ')[0]}</button></li>)}
+      <ul className="ws-all-faces" aria-label={t.someone}>{faces.map((one) => <li key={one.id}><button type="button" onClick={() => go('talk', directRoom(box, one.id).id)}><span className="ws-here" data-now={at(one.id, one.presence)}><Who person={one} size={58} /></span>{called(one, box.one('house', 'house')?.lang)}</button></li>)}
         {box.source.invite ? <li><a href={to('people')}><span className="ws-all-more"><UserPlus aria-hidden="true" /></span></a></li> : null}</ul>
       <ul className="ws-all-list">{waits ? <li><a href={to('talk', 'later')}><span className="ws-all-room" style={TONE.neutral}><Clock aria-hidden="true" /></span><b>{t.later}</b><i data-quiet="">{waits}</i></a></li> : null}{mine.map((one) => <Line key={one.id} room={one} last={last.get(one.id)} />)}</ul>
       {others.length ? <><h2>{t.others}</h2><ul className="ws-all-list">{others.map((one) => <Line key={one.id} room={one} last={last.get(one.id)} />)}</ul></> : null}

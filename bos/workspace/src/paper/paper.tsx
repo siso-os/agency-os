@@ -22,6 +22,7 @@ import { aloud, editionOf, type Edition, type Story } from './edition.ts'
 import { useAloud } from './aloud.ts'
 import { Story as Outside } from '../briefingnews/story.tsx'
 import './paper.css'
+import { called } from '../base/called.ts'
 
 const useT = words(
   { paper: 'Morning paper', others: 'More', listen: 'Read it to me', stop: 'Stop reading', print: 'Print', before: 'The day before', now: 'Today’s paper', number: 'No.', for: 'For', money: 'Money', customers: 'Customers', work: 'Work', today: 'Today', in: 'came in', owed: 'open with customers', late: 'late', pay: 'to pay this week', wrote: 'wrote', answered: 'got an answer', waiting: 'still wait', min: 'min until the first answer', done: 'finished', past: 'past their day', best: 'Most of it', free: 'Nothing in the calendar.', away: 'Away', agents: 'done by agents', call: 'Ring first', all: 'All calls', by: 'from', weeks: 'What came in, week by week', more: 'more', every: 'Bring it to me every working day at', set: 'Set up the phone', allDay: 'all day', hours: 'h until the first answer', outside: 'Outside', open: 'Take a look', week: 'This week' },
@@ -39,7 +40,7 @@ export default function Paper() {
         <header>
           <p><time dateTime={dayKey(one.until)}>{date}</time><small>{t.number} {one.number}</small></p>
           <h1>{house.logo && isWord(house.logo) ? <LogoMark of={house.logo} name={house.name} size={40} /> : house.name}</h1>
-          <p>{then ? <button type="button" onClick={comeBack}>{t.now}</button> : `${t.for} ${me.name.split(' ')[0]}`}</p>
+          <p>{then ? <button type="button" onClick={comeBack}>{t.now}</button> : `${t.for} ${called(me, box.one('house', 'house')?.lang)}`}</p>
         </header>
         <Lead one={one} said={voice.at === 0} t={t} />
         {one.more.length ? <ul className="ws-press-more" data-many={one.more.length + (shot ? 1 : 0)}>{one.more.map((each, n) => <li key={each.id} data-said={voice.at === n + 1 || undefined} style={{ '--n': n } as CSSProperties}><Brief one={each} /></li>)}{shot ? <li style={{ '--n': one.more.length } as CSSProperties}><Shot one={one} by={t.by} /></li> : null}</ul> : null}
@@ -75,8 +76,8 @@ function Lead({ one, said, t }: { one: Edition; said: boolean; t: T }) {
 }
 /** A picture of the day, where the row has room for it. */
 function Shot({ one, by }: { one: Edition; by: string }) {
-  const url = useKept(one.photo), who = usePeople().get(one.photo?.by ?? '')
-  return url && one.photo ? <figure className="ws-press-shot"><img src={url} alt={one.photo.name} /><figcaption>{one.photo.name.replace(/\.\w+$/, '')}{who ? `, ${by} ${who.name.split(' ')[0]}` : ''}</figcaption></figure> : null
+  const { lang } = useHouse(), url = useKept(one.photo), who = usePeople().get(one.photo?.by ?? '')
+  return url && one.photo ? <figure className="ws-press-shot"><img src={url} alt={one.photo.name} /><figcaption>{one.photo.name.replace(/\.\w+$/, '')}{who ? `, ${by} ${called(who, lang)}` : ''}</figcaption></figure> : null
 }
 function Portrait({ id }: { id: string }) { const person = usePeople().get(id); return person?.photo ? <img src={person.photo} alt={person.name} /> : <span><Who person={person} size={160} /></span> }
 function Brief({ one }: { one: Story }) {
@@ -102,7 +103,7 @@ function Figures({ one, t }: { one: Edition; t: T }) {
     <div className="ws-press-figures">
       {money ? <Figure name={t.money} href={has('money') ? to('money') : undefined} all={[{ n: cash(money.in), says: t.in, none: !money.in }, { n: cash(money.owed), says: t.owed, none: !money.owed }, !!money.late && { n: cash(money.late), says: t.late, bad: true }, !!money.toPay && { n: cash(money.toPay), says: t.pay }]} /> : null}
       {customers ? <Figure name={t.customers} href={has('inbox') ? to('inbox') : undefined} all={[{ n: customers.wrote, says: t.wrote, none: !customers.wrote }, { n: customers.answered, says: t.answered, none: !customers.answered }, !!customers.waiting && { n: customers.waiting, says: t.waiting, bad: true }, wait !== undefined && { n: wait < 90 ? wait : Math.round(wait / 60), says: wait < 90 ? t.min : t.hours }]} /> : null}
-      <Figure name={t.work} href={has('tables') ? to('tables') : undefined} all={[{ n: work.done, says: t.done, none: !work.done }, !!work.late && { n: work.late, says: t.past, bad: true }, !!best && { n: best.name.split(' ')[0], says: t.best, none: true }, !!one.agents.did && { n: one.agents.did, says: t.agents }]} />
+      <Figure name={t.work} href={has('tables') ? to('tables') : undefined} all={[{ n: work.done, says: t.done, none: !work.done }, !!work.late && { n: work.late, says: t.past, bad: true }, !!best && { n: called(best, house.lang), says: t.best, none: true }, !!one.agents.did && { n: one.agents.did, says: t.agents }]} />
     </div>
   )
 }
@@ -113,7 +114,7 @@ function Rest({ one, t }: { one: Edition; t: T }) {
     <div className="ws-press-rest">
       <section><h3>{cal ? <a href={to('calendar')}>{t.today}</a> : t.today}</h3>
         {one.today.length ? <ol>{one.today.slice(0, 5).map((each) => { const body = <><time>{each.all ? t.allDay : clock(each.at)}</time><b>{each.title}</b></>; return <li key={each.id}>{each.href && cal ? <a href={each.href}>{body}</a> : <div>{body}</div>}<Faces ids={each.who} size={26} most={4} /></li> })}{one.today.length > 5 ? <li>{cal ? <a href={to('calendar')}><time /><b>{one.today.length - 5} {t.more}</b></a> : <div><time /><b>{one.today.length - 5} {t.more}</b></div>}</li> : null}</ol> : <p>{t.free}</p>}
-        {one.away.length ? <p className="ws-press-who"><b>{t.away}</b>{one.away.map((each) => <span key={each.who}><Who person={people.get(each.who)} size={26} />{people.get(each.who)?.name.split(' ')[0]} <small>{until(each.until)}</small></span>)}</p> : null}
+        {one.away.length ? <p className="ws-press-who"><b>{t.away}</b>{one.away.map((each) => <span key={each.who}><Who person={people.get(each.who)} size={26} />{called(people.get(each.who), house.lang)} <small>{until(each.until)}</small></span>)}</p> : null}
       </section>
       {one.call && has('calls') ? <a className="ws-press-call" href={to('calls')}><span><Phone aria-hidden="true" />{t.call}</span><strong>{one.call.name}</strong><p>{weighed(reason(one.call, house.lang, today.now()))}</p><em>{one.calls > 1 ? `${one.calls - 1} ${t.more}` : t.all}<ArrowRight aria-hidden="true" /></em></a> : null}
     </div>

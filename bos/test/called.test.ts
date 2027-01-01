@@ -11,6 +11,16 @@ describe('what a person is called', () => {
     ['Thu Hà', 'Thu Hà'], ['Chị Lan', 'Chị Lan'], ['Giám đốc', 'Giám đốc'], ['Khách sạn Mây Trắng', 'Khách sạn Mây Trắng'],
     ['  Owen   Park ', 'Owen'], ['Lan', 'Lan'], ['', ''],
   ])('%s is %s', (name, says) => { expect(calledBy(name)).toBe(says) })
+  it('follows the shop language for names with no family name in them', () => {
+    expect(calledBy('Trần Anh Minh', 'vi')).toBe('Minh')
+    expect(calledBy('Anh Minh', 'vi')).toBe('Anh Minh')
+    expect(calledBy('Trần Anh Minh', 'en')).toBe('Minh')
+    expect(calledBy('Anh Minh', 'en')).toBe('Anh')
+    expect(calledBy('Nora Ellis', 'en')).toBe('Nora')
+    expect(calledBy('Nora Ellis', 'vi')).toBe('Nora Ellis')
+    expect(namesThem('Anh đang chờ bạn duyệt', { name: 'Anh Minh' }, 'vi')).toBe(false)
+    expect(namesThem('Anh Minh đang chờ bạn duyệt', { name: 'Anh Minh' }, 'vi')).toBe(true)
+  })
   it('is what they asked for, when they asked', () => {
     expect(called({ name: 'Nguyễn Thị Lan', called: 'Chị Lan' })).toBe('Chị Lan'); expect(called({ name: 'Elizabeth Hart', called: ' Liz ' })).toBe('Liz')
     expect(called({ name: 'Elizabeth Hart', called: '  ' })).toBe('Elizabeth'); expect(called({ name: 'Elizabeth Hart' })).toBe('Elizabeth'); expect(called(undefined)).toBe('')

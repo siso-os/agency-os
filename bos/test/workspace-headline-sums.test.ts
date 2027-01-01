@@ -38,7 +38,7 @@ const OTHER: Record<string, { why: string; is: (mine: Head[], his: Head[], role:
   'flow/': { why: 'the same cases and the same late ones, but whom each waits for is told from where they stand', is: (mine, his) => all(mine).split(' late')[0] === all(his).split(' late')[0] },
   'pay/': { why: 'their own payslip, never what the business pays', is: (mine, his) => !(all(his).match(/\$[\d,.]+/g) ?? []).some((sum) => all(mine).includes(sum)) },
   // Its head is closed as it should be; the line and the chart under it go with `t3/figures-no-reminder-for-what-is-paid`. Take this line out when that is in.
-  'buying/papers': { why: 'whoever takes the goods in has all of them, not the owner alone', is: (mine) => mine.length === 1 && whole.all('person').some((one) => isSaid(mine[0]!, called(one)) && given(one.id, 'invoice').length === given(OWNER, 'invoice').length) },
+  'buying/papers': { why: 'whoever takes the goods in has all of them, not the owner alone', is: (mine) => mine.length === 1 && isSaid(mine[0]!) && whole.all('person').some((one) => given(one.id, 'invoice').length === given(OWNER, 'invoice').length) },
   'debts/ages': { why: 'whoever may not know which customers owe reads the suppliers\' side, which they have all of', is: (mine) => mine.length === 1 && mine[0]!.join(' ').startsWith(`${pages.find((one) => one.name === 'cash/pay')!.heads[0]![0]} owed to suppliers`) },
   'ways/': { why: 'which guides they have read themselves', is: (mine) => all(mine).includes('guides you have read') },
 }
@@ -52,11 +52,11 @@ const OWN: Record<string, string> = {
 const isPartOf = (some: Head, his: Head) => { let at = 0; for (const one of his) if (one === some[at]) at++; return at === some.length }
 /** The same figure in the same words, with a line or two left out: it says less, and nothing else. */
 const isLess = (mine: Head, his: Head) => mine.length > 1 && mine[0] === his[0] && mine[1] === his[1] && isPartOf(mine, his)
-/** Where the sum of a page would stand: why there is none, who has all of it, and one press that asks an owner for it. Nothing more, and no figure. */
-const SAYS = /^You (?:see part of|do not see) the [a-z ]+, so a total here would be wrong\. (.+?) sees all of it\. Ask (.+?) to open it for me$/
-const isSaid = (mine: Head, who: string) => { const [, has, asked] = SAYS.exec(mine.join(' ')) ?? []; return has === who && asked === ownerName }
+/** Where the sum of a page would stand: a calm note without a wrong total, and one press to ask for all of it. Nothing more, and no figure. */
+const SAYS = /^(?:You only see your own(?: [a-z ]+)?|You do not see [a-z ]+)\. Ask to see all$/
+const isSaid = (mine: Head) => SAYS.test(mine.join(' '))
 /** The sentence, or beside other figures a dash for the figure, what it is and who has it, and after that nothing the owner does not read there too. */
-const isClosed = (mine: Head, his: Head[], owner: string) => { if (isSaid(mine, owner)) return true; const at = mine.findIndex((one) => one.includes(owner)); return mine[0] === '—' && at > 0 && at < 4 && his.some((each) => isPartOf(mine.slice(at + 1), each)) }
+const isClosed = (mine: Head, his: Head[], owner: string) => { if (isSaid(mine)) return true; const at = mine.findIndex((one) => one.includes(owner)); return mine[0] === '—' && at > 0 && at < 4 && his.some((each) => isPartOf(mine.slice(at + 1), each)) }
 const isFine = (mine: Head[], his: Head[], owner: string) => mine.every((one) => his.some((each) => each.join('|') === one.join('|') || isLess(one, each)) || isClosed(one, his, owner))
 
 let whole: Box, modules: Module[], ownerName = ''
@@ -223,7 +223,7 @@ describe('the closed tills', () => {
     asRole(role); const page = modules.find((one) => one.id === 'cash')!.page as unknown as Page['page'], his = shut(OWNER).sort((a, z) => z.closed!.at - a.closed!.at || (a.id < z.id ? -1 : 1)).slice(0, 30)
     const sum = (cents: number) => `$${(cents / 100).toLocaleString('en-US', { minimumFractionDigits: 2 })}`, { heads, broke } = await read(seat(STAFF), page, ['tills'], false, role === 'none' ? '.ws-opened .ws-top' : '.ws-cash-tills > li')
     expect(broke).toBe('')
-    if (role === 'none') { expect(heads.map((one) => isSaid(one, ownerName))).toEqual([true]); return }
+    if (role === 'none') { expect(heads.map((one) => isSaid(one))).toEqual([true]); return }
     const day = (at: number) => dayWords(dayKey(at)), off = (cents: number) => (cents ? `${cents < 0 ? '−' : '+'}${sum(Math.abs(cents))}` : 'It is right')
     expect(heads.map((one) => [one[0], one[1]!.split(' · ')[0], one.find((each) => each.startsWith('$')), one.at(-1)])).toEqual(his.map(({ till, closed: end }) => [till, day(end!.at), sum(end!.count), off(end!.count - end!.expected)]))
   })

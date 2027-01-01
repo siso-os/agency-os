@@ -60,7 +60,7 @@ describe('whom a row is for', () => {
     expect(sureOf(pound, '020 7946 0102')).toBe('442079460102'); expect(sureOf(dong, '090 555 0178')).toBe('84905550178'); expect(sureOf(dollar, '(415) 555-0132')).toBe('14155550132'); expect(sureOf(pound, '12')).toBeUndefined()
   })
   it('is spoken to as they are written down', () => {
-    expect(['Ada Cole', 'Mrs Jane Hale', 'Dr. Finch', 'Anna & Tom Reed', 'Nguyễn Văn Nam', 'The Corner Deli', 'Cher', 'Inês Carvalho', 'Zoë Brontë', 'Lê Minh', 'Kevin Nguyen'].map(calledBy)).toEqual(['Ada', 'Mrs Hale', 'Dr. Finch', 'Anna & Tom Reed', 'Nam', 'The Corner Deli', 'Cher', 'Inês', 'Zoë', 'Minh', 'Kevin'])
+    expect(['Ada Cole', 'Mrs Jane Hale', 'Dr. Finch', 'Anna & Tom Reed', 'Nguyễn Văn Nam', 'The Corner Deli', 'Cher', 'Inês Carvalho', 'Zoë Brontë', 'Lê Minh', 'Kevin Nguyen'].map((name) => calledBy(name))).toEqual(['Ada', 'Mrs Hale', 'Dr. Finch', 'Anna & Tom Reed', 'Nam', 'The Corner Deli', 'Cher', 'Inês', 'Zoë', 'Minh', 'Kevin'])
   })
 })
 

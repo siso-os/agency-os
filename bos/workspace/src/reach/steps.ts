@@ -3,6 +3,7 @@ import type { Box } from '../base/box.ts'
 import { newId, type Chase, type ChaseStep, type Lang, type ReachLead, type ReachChannel } from '../base/model.ts'
 import { DAY, dayIn } from '../calendar/times.ts'
 import { isQuietThere, nextAwakeAt } from './clock.ts'
+import { calledBy } from '../base/called.ts'
 
 type Here = Pick<Box, 'one' | 'all'>
 
@@ -115,12 +116,12 @@ export function readyChases(lang: Lang, by = 'system', at = Date.now()): Chase[]
 }
 
 /** Replace {{name}}, {{source}}, {{sender}} blanks cleanly. */
-export function renderTemplate(template: string, vars: { name?: string; source?: string; sender?: string }): string {
-  const first = vars.name?.trim().split(/\s+/)[0] || ''
+export function renderTemplate(template: string, vars: { name?: string; source?: string; sender?: string }, lang?: Lang): string {
+  const first = vars.name ? calledBy(vars.name, lang) : ''
   return template
     .replaceAll('{{name}}', first || vars.name?.trim() || '')
     .replaceAll('{{source}}', vars.source?.trim() || 'your profile')
-    .replaceAll('{{sender}}', vars.sender?.trim().split(/\s+/)[0] || '')
+    .replaceAll('{{sender}}', vars.sender ? calledBy(vars.sender, lang) : '')
     .replace(/\s{2,}/g, ' ')
     .trim()
 }
@@ -190,16 +191,16 @@ export function draftForLead(
   input: { name: string; source?: string; note?: string; step?: ChaseStep; senderName: string },
   lang: Lang,
 ): string {
-  const first = input.name.trim().split(/\s+/)[0] || input.name
+  const first = calledBy(input.name, lang) || input.name
   const src = input.source?.trim() || (lang === 'vi' ? 'giới thiệu' : 'our research')
   if (input.step?.body) {
-    return renderTemplate(input.step.body, { name: input.name, source: src, sender: input.senderName })
+    return renderTemplate(input.step.body, { name: input.name, source: src, sender: input.senderName }, lang)
   }
   const extra = input.note?.trim()
   if (lang === 'vi') {
-    return `Chào ${first}, mình là ${input.senderName.split(/\s+/)[0]}. Mình thấy bạn qua ${src}${extra ? ` (${extra.slice(0, 70)})` : ''}. Bạn có muốn nói chuyện ngắn 10 phút tuần này không?`
+    return `Chào ${first}, mình là ${calledBy(input.senderName, lang)}. Mình thấy bạn qua ${src}${extra ? ` (${extra.slice(0, 70)})` : ''}. Bạn có muốn nói chuyện ngắn 10 phút tuần này không?`
   }
-  return `Hi ${first}, ${input.senderName.split(/\s+/)[0]} here. I came across your name via ${src}${extra ? ` (${extra.slice(0, 70)})` : ''}. Would you be open to a quick 10-minute chat this week?`
+  return `Hi ${first}, ${calledBy(input.senderName, lang)} here. I came across your name via ${src}${extra ? ` (${extra.slice(0, 70)})` : ''}. Would you be open to a quick 10-minute chat this week?`
 }
 
 export const TEMPLATE_TOKENS = ['name', 'source', 'sender'] as const

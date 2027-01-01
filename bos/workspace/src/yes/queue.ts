@@ -96,7 +96,7 @@ const DOES: Record<string, [en: string, vi: string]> = {
 }
 /** One sentence for what a yes does. Nothing when that is plain from the button. */
 export function ifYes(box: Box, item: Item, lang: Lang): string | undefined {
-  const { deed } = item, say = (key: string) => DOES[key]![lang === 'vi' ? 1 : 0].replace('{who}', called(box.one('person', item.by)) || (lang === 'vi' ? 'họ' : 'whoever asked'))
+  const { deed } = item, say = (key: string) => DOES[key]![lang === 'vi' ? 1 : 0].replace('{who}', called(box.one('person', item.by), lang) || (lang === 'vi' ? 'họ' : 'whoever asked'))
   if (deed) { const more = (deed.needs ?? 1) - (deed.yes?.length ?? 0) - 1; return more > 0 ? (lang === 'vi' ? `Còn cần thêm ${more} người duyệt nữa thì mới làm.` : `It is done once ${more} more ${more === 1 ? 'person has' : 'people have'} said yes.`) : say(isSent({ ...deed, state: 'done' }) ? 'sent' : 'deed') }
   if (lowOrder(box, item.id)) return say('price')
   if (item.id.startsWith('three ')) return say('three')

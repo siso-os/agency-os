@@ -2,7 +2,7 @@
 import { ArrowLeftRight, ChevronDown, UserRound } from 'lucide-react'
 import { useToast } from '@siso-blocks/bos/ui'
 import { Face } from '@siso-blocks/bos'
-import { useAll, useBox, usePeople } from '../base/box.ts'
+import { useAll, useBox, useHouse, usePeople } from '../base/box.ts'
 import { called } from '../base/called.ts'
 import type { Person } from '../base/model.ts'
 import { PickList, Pop } from '../base/pop.tsx'
@@ -21,19 +21,19 @@ export function CoverPick({ who, value, onPick }: { who: string; value: string |
   return <Pop label={t.cover} trigger={<button type="button" className="ws-boss-line">{one ? <Face name={one.name} src={one.photo} size={26} /> : <UserRound aria-hidden="true" />}<span>{one ? <>{t.covered} <b>{one.name}</b></> : t.cover}</span><ChevronDown aria-hidden="true" /></button>}>{(close) => <PickPerson label={t.cover} chosen={value ? [value] : []} only={(person) => works(person) && person.id !== who} onPick={(id) => { onPick(id === value ? undefined : id); close() }} />}</Pop>
 }
 /** What they are called: as they asked, else out of their name (`base/called.ts`). */
-export const firstName = (one: Person | undefined) => called(one) || '?'
+export const firstName = (one: Person | undefined, lang?: Parameters<typeof called>[1]) => called(one, lang) || '?'
 export function WaitsFor({ who, size = 22 }: { who: string[]; size?: number }) {
-  const t = useT(), people = usePeople(), found = who.map((id) => people.get(id)).filter((one) => !!one).slice(0, 3)
-  return <span className="ws-waits-for">{found.map((one) => <Face key={one.id} name={one.name} src={one.photo} size={size} />)}<span>{t.waits} {found.map(firstName).join(` ${t.or} `)}</span></span>
+  const t = useT(), { lang } = useHouse(), people = usePeople(), found = who.map((id) => people.get(id)).filter((one) => !!one).slice(0, 3)
+  return <span className="ws-waits-for">{found.map((one) => <Face key={one.id} name={one.name} src={one.photo} size={size} />)}<span>{t.waits} {found.map((one) => firstName(one, lang)).join(` ${t.or} `)}</span></span>
 }
 /** Puts somebody under somebody else, and says so with a way back. */
 export function useSetBoss() {
-  const box = useBox(), t = useT(), { toast } = useToast()
+  const box = useBox(), t = useT(), { lang } = useHouse(), { toast } = useToast()
   return (who: string, boss: string | undefined) => {
     if (box.one('person', who)?.boss === boss) return
     box.patch('person', who, { boss })
     const one = box.one('person', who), to = box.one('person', boss)
-    toast({ type: 'success', title: to ? `${firstName(one)} ${t.now} ${firstName(to)}` : `${firstName(one)} ${t.free}`, action: { label: t.undo, onClick: () => { box.undo() } } })
+    toast({ type: 'success', title: to ? `${firstName(one, lang)} ${t.now} ${firstName(to, lang)}` : `${firstName(one, lang)} ${t.free}`, action: { label: t.undo, onClick: () => { box.undo() } } })
   }
 }
 /** Everybody this one may be put under by whoever is looking. */

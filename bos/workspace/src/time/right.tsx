@@ -9,6 +9,7 @@ import { dayName, fill } from '../pay/week-say.ts'
 import { hoursFrom, nobody, putRight, type Hours, type WrongDay } from './right.ts'
 import { useRight } from './right-say.ts'
 import './right.css'
+import { called } from '../base/called.ts'
 
 const hhmm = (at: number | undefined) => (at === undefined ? '' : `${String(new Date(at).getHours()).padStart(2, '0')}:${String(new Date(at).getMinutes()).padStart(2, '0')}`)
 const spanSays = (one: Hours) => `${clock(one.start)} – ${one.end === undefined ? '…' : clock(one.end)}`
@@ -20,7 +21,7 @@ export function Before({ shift }: { shift: Shift }) {
   return <>{shift.fixes.map((one) => <small key={one.id} className="tr-before"><s aria-label={`${w.was}: ${one.was ? spanSays(one.was) : w.none}`}>{one.was ? spanSays(one.was) : w.none}</s> <span>{people.get(one.by)?.name ?? '…'}: {one.why}</span></small>)}</>
 }
 export function RightDay({ person, day, week, shifts, onClose }: { person: Person; day: string; /** Its address, for whoever is told. */ week: string; shifts: Shift[]; onClose: () => void }) {
-  const box = useBox(), w = useRight(), { toast } = useToast(), first = person.name.split(' ')[0]!, [picked, setPicked] = useState(shifts[0]?.id ?? ''), shift = shifts.find((one) => one.id === picked), empty = !!shift && nobody(shift)
+  const box = useBox(), w = useRight(), { toast } = useToast(), first = called(person, box.one('house', 'house')?.lang), [picked, setPicked] = useState(shifts[0]?.id ?? ''), shift = shifts.find((one) => one.id === picked), empty = !!shift && nobody(shift)
   const [from, setFrom] = useState(empty ? '' : hhmm(shift?.start)), [until, setUntil] = useState(empty ? '' : hhmm(shift?.end)), [rest, setRest] = useState(shift?.rest !== undefined ? String(shift.rest) : ''), [gone, setGone] = useState(false), [why, setWhy] = useState(''), [bad, setBad] = useState('')
   const pick = (id: string) => { const one = shifts.find((each) => each.id === id), none = !one || nobody(one); setPicked(id); setFrom(none ? '' : hhmm(one.start)); setUntil(none ? '' : hhmm(one.end)); setRest(one?.rest !== undefined ? String(one.rest) : ''); setGone(false); setBad('') }
   const says = (wrong: WrongDay) => (typeof wrong === 'object' ? fill(w.w_clash, { h: spanSays(wrong.clash) }) : w[`w_${wrong}`])

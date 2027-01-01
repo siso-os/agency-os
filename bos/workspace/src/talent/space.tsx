@@ -26,6 +26,7 @@ import { earnedIn, isOf, isSent, mayStep, sayBps, splitOn, sumsOf } from './shar
 import { Strip } from './strip.tsx'
 import { useRefused, useSeen } from './use-own.ts'
 import './talent.css'
+import { called } from '../base/called.ts'
 
 const TABS = ['home', 'dates', 'add', 'money', 'papers'] as const
 type Tab = (typeof TABS)[number]
@@ -45,7 +46,7 @@ export default function Space({ as }: { as?: As | null }) {
     </div>
   )
 }
-const useKeeper = (one: Talent) => { const house = useHouse(), keeper = useOne('person', one.keeper); return { name: keeper?.name.split(' ')[0] ?? house.name, keeper } }
+const useKeeper = (one: Talent) => { const house = useHouse(), keeper = useOne('person', one.keeper); return { name: called(keeper, house.lang) || house.name, keeper } }
 const Sec = ({ title, children }: { title: string; children: ReactNode }) => <section className="tal-sec"><header><h2>{title}</h2></header>{children}</section>
 const hourIn = (now: number, zone: string) => Number(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: zone }).format(now))
 

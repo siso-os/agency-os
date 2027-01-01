@@ -17,7 +17,7 @@ const SAYS: Record<Lang, Record<'pay' | 'boss' | 'gave' | 'owner' | 'agent' | 'c
 const OWNERS = new Set(['pay', 'people', 'budgets', 'costs', 'profit', 'screens'])
 /** Whose yes it takes, as far as that can be said, and in one line why. */
 function whose(box: Box, ask: Ask & { of: string }, lang: Lang): { who: string[]; why: string } | undefined {
-  const t = SAYS[lang], name = called, deed = box.one('deed', ask.id), bill = box.one('bill', ask.id), leave = box.one('leave', ask.id), week = box.one('week', ask.id), job = box.one('job', ask.id)
+  const t = SAYS[lang], name = (who: Parameters<typeof called>[0]) => called(who, lang), deed = box.one('deed', ask.id), bill = box.one('bill', ask.id), leave = box.one('leave', ask.id), week = box.one('week', ask.id), job = box.one('job', ask.id)
   if (deed) { const gate = deed.gates?.flatMap((id) => box.one('gate', id) ?? [])[0]; return { who: deedWaits(box, deed), why: deed.gates?.includes(CREDIT) ? t.credit : deed.gates?.includes(CARE) ? t.care : deed.gates?.includes(REVERSAL) ? t.back : deed.gates?.includes(COST) ? t.cost : gate ? gateSays(box, gate, lang) : deed.gates?.includes(JOINS) ? t.owner : t.agent.replace('{who}', name(box.one('person', deed.by))) } }
   if (bill) { const what = payOf(bill, box), who = answers(box, bill.by, what); return { who, why: answers(box, bill.by, 'deed').some((one) => who.includes(one)) ? t.boss.replace('{who}', name(box.one('person', bill.by))) : t.pay } }
   if (leave || week) { const by = (leave ?? week)!.who; return { who: answers(box, by, leave ? 'off' : 'week'), why: t.boss.replace('{who}', name(box.one('person', by))) } }

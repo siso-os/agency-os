@@ -15,11 +15,12 @@ import { canSay, rightsOf, turned, type Right, type Turn } from './really.ts'
 import { fill, nameOf, rightSays, turnSays, useW } from './really-say.ts'
 import { joined } from './say.ts'
 import './may.css'
+import { called } from '../base/called.ts'
 
 /** What opens money stands first: that is what somebody comes here to look for. */
 const FIRST = ['part bills', 'also bank', 'part wages', 'also costs'], rank = (one: Right) => { const at = FIRST.indexOf(one.id); return at < 0 ? (one.of === 'also' ? FIRST.length + 1 : FIRST.length) : at }
 export default function May({ person }: { person: Person }) {
-  const box = useBox(), w = useW(), me = useMe(), { lang } = useHouse(), name = useNames(), roles = useAll('role'), tables = useAll('table'), mine = me.id === person.id, first = person.name.split(' ')[0]!, [open, setOpen] = useState(false), boss = isOwner(me), vi = lang === 'vi'
+  const box = useBox(), w = useW(), me = useMe(), { lang } = useHouse(), name = useNames(), roles = useAll('role'), tables = useAll('table'), mine = me.id === person.id, first = called(person, box.one('house', 'house')?.lang), [open, setOpen] = useState(false), boss = isOwner(me), vi = lang === 'vi'
   useAll('person')
   const rights = useMemo(() => (canSay(box, me.id, person) ? rightsOf(box, person) : []), [box, me.id, person, roles, tables]), pages = new Map(rights.flatMap((one) => (one.of === 'page' && name(one.page) ? [[one.page, name(one.page)] as const] : [])))
   const has = roles.filter((one) => person.roles?.includes(one.id)), named = (ids: string[]) => joined(roles.filter((one) => ids.includes(one.id)).map((one) => one.name), vi)

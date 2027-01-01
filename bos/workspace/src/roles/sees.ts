@@ -56,6 +56,6 @@ export function closedTo(here: World, me: string, kinds: readonly Kind[], sum: S
   if (sees !== 'none' && !(sum && sees !== 'all') && !(sum === 'money' && !readsTakings(here, who))) return null
   // Money first, then what they have a part of, then what is shut to them: the one word that says why there is no sum.
   const less = kinds.map((of) => ({ of, sees: given(sum)(here, who, [of]) })).filter((one) => one.sees !== 'all'), lacks = less.find((one) => one.of === 'payment' && one.sees === 'own') ?? less.find((one) => one.sees === 'own') ?? less[0]
-  return { is: 'closed', with: called(keeperOf(here, me, kinds, sum)) || undefined, of: kinds, ...(lacks ? { lacks: { of: lacks.of, some: lacks.sees === 'own' } } : {}) }
+  return { is: 'closed', with: called(keeperOf(here, me, kinds, sum), here.one('house', 'house')?.lang) || undefined, of: kinds, ...(lacks ? { lacks: { of: lacks.of, some: lacks.sees === 'own' } } : {}) }
 }
 export function useClosed(kinds: readonly Kind[], sum: Sum = false) { const box = useBox(); return closedTo(box, box.me, kinds, sum) }

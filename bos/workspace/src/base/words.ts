@@ -91,6 +91,12 @@ export const gather = <T,>(list: T[], key: (one: T) => string) => { const heaps 
 const hear = new Set<() => void>(), tell = () => { look(); for (const one of hear) one() }
 let read = '', parts: string[] = []
 export const partsOf = (hash: string) => hash.split('?')[0]!.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent)
+const ROUTE_ALIASES: Record<string, readonly string[]> = { today: ['home'], evening: ['orders', 'live'], reports: ['numbers'] }
+/** Legacy or guessed short hashes redirected to their real destination, preserving any subpath. */
+export function resolveRouteAlias(parts: readonly string[]): string[] | null {
+  const target = parts[0] ? ROUTE_ALIASES[parts[0]] : undefined
+  return target ? [...target, ...parts.slice(1)] : null
+}
 const look = () => { const now = typeof location === 'undefined' ? '' : location.hash.split('?')[0]!; if (now !== read) { read = now; parts = partsOf(now) } return parts }
 const path = () => (turning.by && read ? parts : look())
 /** How the page turns to another address. A phone slides it (base/turn.ts), and until it does the old address stands. */

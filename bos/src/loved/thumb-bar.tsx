@@ -1,6 +1,6 @@
 // uihub: siso:bos-thumb-bar
 // The selected place expands in a single floating row. The last tile opens every permitted place.
-import { Fragment, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { Fragment, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { LayoutGrid, X } from '../icons/index.ts'
 import { placeIcon } from './place-icon.tsx'
 import { movePlace } from './move-place.ts'
@@ -33,6 +33,13 @@ export function ThumbBar({ compact, places, current, first, panels = [], head, o
   const shut = () => { sheet.current?.setAttribute('data-leaving', ''); setOpen(false) }
   const held = useMemo(() => { const pull = pulledDown(() => setOpen(false)); return (at: HTMLDialogElement | null) => { sheet.current = at; return pull(at) } }, [])
   useDialog(sheet, open)
+  useEffect(() => {
+    if (!open) return
+    const close = () => shut()
+    window.addEventListener('hashchange', close)
+    window.addEventListener('popstate', close)
+    return () => { window.removeEventListener('hashchange', close); window.removeEventListener('popstate', close) }
+  }, [open])
   const ask = compact ? panels[0] : undefined, others = ask ? panels.slice(1) : panels
   const list = places.filter((one) => !one.aside), own = first?.flatMap((name) => list.find((one) => one.id === name) ?? []), row = (own?.length ? own : list.filter((one) => !one.hidden)).slice(0, ask ? 3 : 4), rest = list.filter((one) => !row.includes(one)), more = compact || rest.length > 0 || others.length > 0
   const many = row.length + Number(!!ask) + Number(more), at = row.findIndex((one) => one.id === current), stand = ask?.open ? row.length : at >= 0 ? at : more ? many - 1 : -1

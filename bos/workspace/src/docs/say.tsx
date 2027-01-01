@@ -36,6 +36,6 @@ export function Say({ label, ...saying }: Saying & { label: string }) {
 function Told({ to }: { to: Person[] }) {
   const t = useT(), { lang } = useHouse(), many = to.length > 3
   if (!to.length) return t.none
-  const names = to.slice(0, many ? 2 : 3).map(called)
+  const names = to.slice(0, many ? 2 : 3).map((one) => called(one, lang))
   return <><span aria-hidden="true"><Faces ids={to.map((one) => one.id)} size={18} most={3} /></span><span>{t.hear.replace('{names}', many ? t.and.replace('{names}', names.join(', ')).replace('{n}', String(to.length - 2)) : new Intl.ListFormat(lang === 'vi' ? 'vi' : 'en-GB').format(names))}</span></>
 }

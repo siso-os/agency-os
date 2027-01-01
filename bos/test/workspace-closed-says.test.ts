@@ -25,7 +25,7 @@ import { settle } from '../workspace/src/snags/snags.ts'
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 const OWNER = 'nora', STAFF = 'kofi'
-const EN = 'You see part of the payments, so a total here would be wrong. Nora sees all of it.', VI = 'Bạn chỉ xem được một phần các khoản thanh toán, nên tổng ở đây sẽ sai. Nora xem được toàn bộ.'
+const EN = 'You only see your own payments.', VI = 'Bạn chỉ thấy phần thanh toán của mình.'
 let whole: Box, modules: Module[], root: Root | undefined, el: HTMLElement | undefined
 
 const wait = (ms = 5) => act(async () => { await vi.dynamicImportSettled(); await new Promise((go) => setTimeout(go, ms)) })
@@ -61,7 +61,7 @@ afterAll(() => { vi.unstubAllGlobals() })
 
 describe('where a sum would stand', () => {
   it('says why there is none and who has it, in both languages, on who owes and on the cash book', async () => {
-    for (const [lang, words, ask] of [['en', EN, 'Ask Nora to open it for me'], ['vi', VI, 'Nhờ Nora mở cho tôi']] as const) for (const [id, rows] of [['debts', false], ['cash', true]] as const) {
+    for (const [lang, words, ask] of [['en', EN, 'Ask to see all'], ['vi', VI, 'Xin xem toàn bộ']] as const) for (const [id, rows] of [['debts', false], ['cash', true]] as const) {
       speak(lang); await open(seat(STAFF), id)
       expect(says()).toBe(words); expect(button()?.textContent).toBe(ask); expect(status()).toBeNull()
       expect(head().textContent).not.toContain('—'); expect(head().getAttribute('aria-label')).toBeTruthy()
@@ -87,12 +87,12 @@ describe('asking for it', () => {
     const box = seat(STAFF); await open(box, 'debts'); await press()
     const [one, ...more] = asked(box); expect(more).toEqual([])
     expect(one).toMatchObject({ by: STAFF, how: 'said', state: 'new', page: '#/debts', title: 'Who owes', words: 'Could I have permission to see everything under orders? Without it this page has no total for me.' })
-    expect(status()).toMatch(/^You asked Nora, \d\d:\d\d( [AP]M)?\. See what you asked$/); expect(button()).toBeNull(); expect(head().querySelector('a')?.getAttribute('href')).toBe(`#/problems/${one!.id}`)
+    expect(status()).toMatch(/^Requested, \d\d:\d\d( [AP]M)?\. See request$/); expect(button()).toBeNull(); expect(head().querySelector('a')?.getAttribute('href')).toBe(`#/problems/${one!.id}`)
     expect(mayWrite(whole, STAFF, { id: 'c', of: 'snag', item: one!.id, was: null, now: one!, by: STAFF, at: one!.at } as Change)).toBe(true)
     const nora = seat(OWNER); nora.quietly(() => { nora.put('snag', one!) })
     const waits = needsOf(nora, modules).yours.find((each) => each.id.includes(one!.id)); expect(waits).toMatchObject({ title: one!.words, line: 'Asks to see more: Who owes' }); expect(queueOf(one!)).toBe('waiting_owner')
     // The same is missing on the cash book: it was asked already.
-    await open(box, 'cash'); expect(button()).toBeNull(); expect(status()).toContain('You asked Nora')
+    await open(box, 'cash'); expect(button()).toBeNull(); expect(status()).toContain('Requested,')
   })
   it('claims nothing while somebody only looks through their eyes', async () => {
     const box = seat(STAFF); let tries = 0; box.still = () => { tries++ }
@@ -102,8 +102,8 @@ describe('asking for it', () => {
   it('says that it has not left while there is no line, and that it was asked once it has', async () => {
     let away = true; const box = seat(STAFF, { ...memorySource(), write: async () => { if (away) throw new Away('no line') } })
     await open(box, 'debts'); await press()
-    expect(asked(box)).toHaveLength(1); expect(status()).toContain('has not left yet'); expect(status()).not.toContain('You asked')
-    away = false; await act(async () => { box.retry() }); await wait(20); expect(status()).toMatch(/^You asked Nora/)
+    expect(asked(box)).toHaveLength(1); expect(status()).toContain('not sent yet'); expect(status()).not.toContain('Requested,')
+    away = false; await act(async () => { box.retry() }); await wait(20); expect(status()).toMatch(/^Requested,/)
   })
   it('takes it back when the server says no', async () => {
     const box = seat(STAFF, { ...memorySource(), write: async () => { throw new Error('no') } })
@@ -115,8 +115,8 @@ describe('asking for it', () => {
     const nora = seat(OWNER), one = asked(box)[0]!; nora.put('snag', one); settle(nora, nora.one('snag', one.id)!, 'done')
     const told = nora.all('notice').at(-1)!; expect(told.to).toBe(STAFF); expect(told.words).toMatch(/^Opened for you: /)
     await act(async () => { box.patch('snag', one.id, nora.one('snag', one.id) as Partial<Snag>) })
-    expect(status()).toMatch(/^Nora answered, /); expect(button()?.textContent).toBe('Ask Nora to open it for me')
-    await press(); expect(asked(box)).toHaveLength(2); expect(status()).toMatch(/^You asked Nora/)
+    expect(status()).toMatch(/^Answered, /); expect(button()?.textContent).toBe('Ask to see all')
+    await press(); expect(asked(box)).toHaveLength(2); expect(status()).toMatch(/^Requested,/)
   })
   it('is not offered to a guest, nor where there is no owner to ask, nor to somebody the desk is kept from', async () => {
     const shut = seat(STAFF); shut.quietly(() => { shut.patch('person', STAFF, { exception: { screens: ['problems'] } }) }); await open(shut, 'debts'); expect(says()).toBe(EN); expect(button()).toBeNull()
@@ -146,7 +146,7 @@ describe('tabs that would only say so', () => {
     await open(box, 'debts', ['ages']); expect(el!.textContent).not.toContain('Customers owe us'); expect(el!.querySelector('thead')?.textContent).toContain('Supplier'); expect(el!.querySelectorAll('tbody tr').length).toBeGreaterThan(0)
   })
   it('does not tell somebody that there are no bank lines and no exceptions, when they are not given any', async () => {
-    whole.quietly(() => { whole.patch('person', STAFF, { roles: [] }) }); const box = seat(STAFF), why = 'You see part of the bank lines, so a total here would be wrong. Nora sees all of it.'
+    whole.quietly(() => { whole.patch('person', STAFF, { roles: [] }) }); const box = seat(STAFF), why = 'You only see your own bank lines.'
     expect(whole.all('entry').length).toBeGreaterThan(100); expect(whole.all('odd').length).toBeGreaterThan(0); expect(box.all('entry')).toHaveLength(0)
     await open(box, 'bank'); expect(says()).toBe(why); expect(tabs()).toEqual(['Bank statement'])
     await open(box, 'bank', ['odd']); expect(says()).toBe(why); expect(el!.textContent).not.toContain('No exceptions')
@@ -154,7 +154,7 @@ describe('tabs that would only say so', () => {
   it('opens the books on the first part that can be read, and says why when an account itself is asked for', async () => {
     asRole('manager'); const box = seat(STAFF), ways = () => [...el!.querySelectorAll('.ws-books-ways a')].map((one) => one.textContent)
     await open(box, 'profit', ['books']); expect(ways()).toEqual(['Tax', 'Things you own', 'Paid ahead']); expect(el!.querySelector('[data-closed]')).toBeNull()
-    await open(box, 'profit', ['books', 'accounts']); expect(says()).toBe('You see part of the payroll, so a total here would be wrong. Nora sees all of it.')
+    await open(box, 'profit', ['books', 'accounts']); expect(says()).toBe('You only see your own payroll.')
   })
   it('opens the weeks ahead on the plan for whoever may not know the wages: the owner\'s own plan', async () => {
     const plan = () => [...el!.querySelectorAll('.ws-profit-big, .ws-profit-lines')].map((one) => one.textContent)

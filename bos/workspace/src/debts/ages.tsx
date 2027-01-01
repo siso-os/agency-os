@@ -1,6 +1,6 @@
 // Historical source recorded in partner.jsonl.
 import { useState } from 'react'
-import { Button, SegmentedControl } from '@siso-blocks/bos/ui'
+import { Button, SegmentedControl, formatNumber } from '@siso-blocks/bos/ui'
 import { DataTable, type DeskColumn } from '@siso-blocks/bos/desk'
 import { useAll, useBox, useHouse } from '../base/box.ts'
 import { Top, Two } from '../base/list.tsx'
@@ -44,7 +44,7 @@ export function Ages({ today, all, open, onOpen }: Props) {
     const sum = rows.reduce((n, row) => n + row.amounts[id], 0)
     return { id, sum, shown: money(sum), says: t[id], tone: tones[id], go: () => filter(bucket === id ? undefined : id) }
   })
-  const group = selling ? t.byAll : t.oneSide
+  const group = selling ? (rows.length === 1 ? t.owedBy1 : fill(t.owedBy, { n: formatNumber(rows.length) })) : t.oneSide
   const sides = [{ value: 'us', label: t.customersOwe }, { value: 'them', label: t.weOwe }]
   function identity({ name, many, amounts }: Account) {
     const age = bucket ?? AGES.findLast(key => amounts[key] > 0)

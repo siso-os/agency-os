@@ -32,6 +32,7 @@ import { countWeek, idOfWeek, movedIn, seesWorth, typedShare, weekBalance, weekL
 import { correctWeekPayment, countsAll, handIn, notPaid, payWeek, payWeekPart, sayYes, sendBack, setWeek } from './week-acts.ts'
 import { dayName, fill, movedSays, useW, weekSpan, wrongSays } from './week-say.ts'
 import './pay.css'
+import { called } from '../base/called.ts'
 
 export default function WeekPage({ who, monday }: { who: string; monday: string }) {
   const box = useBox(), w = useW(), people = usePeople(), person = people.get(who), mine = who === box.me, close = () => go('time', mine ? undefined : 'everyone')
@@ -41,7 +42,7 @@ export default function WeekPage({ who, monday }: { who: string; monday: string 
 function OneWeek({ person, monday, mine, w, onClose }: { person: Person; monday: string; mine: boolean; w: ReturnType<typeof useW>; onClose: () => void }) {
   const box = useBox(), t = useT(), money = useMoney(), { currency, lang } = useHouse(), { toast } = useToast(), { held } = useSure(), { kind } = useScopes(), moves = useMoves(), duties = useAll('duty'), people = usePeople(), who = person.id, id = idOfWeek(who, monday), week = useOne('week', id), all = useAll('week'), pays = usePays(), me = people.get(box.me)
   const now = useMemo(() => countWeek(box, who, monday), [box, who, monday, ...moves]), days = useMemo(() => weekDays(box, { who, monday }, known(box)), [box, who, monday, duties, ...moves])
-  const sees = seesWorth(box, me, who) && !held, stands = week && week.state !== 'back' ? week : undefined, worth = sees ? (stands ? stands.pay : now.pay) : undefined, minutes = stands ? stands.minutes : now.minutes, can = !mine && mayAnswerFor(box, box.me, who, 'week'), first = person.name.split(' ')[0]!, name = (one: string | undefined) => people.get(one ?? '')?.name ?? '…'
+  const sees = seesWorth(box, me, who) && !held, stands = week && week.state !== 'back' ? week : undefined, worth = sees ? (stands ? stands.pay : now.pay) : undefined, minutes = stands ? stands.minutes : now.minutes, can = !mine && mayAnswerFor(box, box.me, who, 'week'), first = called(person, box.one('house', 'house')?.lang), name = (one: string | undefined) => people.get(one ?? '')?.name ?? '…'
   const changed: Moved[] = stands ? movedIn(countsAll(box) && !held ? stands : (withoutWorth(stands) as Week), now) : [], waits = week?.state === 'sent' && can, next = waits || week?.state === 'yes' ? all.find((one) => one.state === 'sent' && one.id !== id && one.who !== box.me && mayAnswerFor(box, box.me, one.who, 'week')) : undefined
   const said = (wrong: Parameters<typeof wrongSays>[1] | undefined, done: string) => toast(wrong ? { type: 'warning', title: wrongSays(w, wrong) } : { type: 'success', title: done })
   const bal = week ? weekBalance(box, week) : undefined, partPaid = !!bal && bal.paidSum > 0 && bal.left > 0
@@ -61,7 +62,7 @@ function OneWeek({ person, monday, mine, w, onClose }: { person: Person; monday:
         <Top figure={worth && !worth.wants ? money(worth.sum) : hm(minutes)} says={worth && !worth.wants ? fill(w.of, { h: hm(minutes), d: weekSpan(monday) }) : fill(w.hoursOf, { d: weekSpan(monday) })}
           line={worth?.wants === 'terms' ? <>{mine ? w.worthNoneYou : fill(w.worthNone, { who: first })}{pays ? <> <a href={to('pay', 'people', who)}>{w.writeIt}</a></> : null}</> : worth?.wants === 'rate' ? <>{fill(w.worthRate, { c: termsOf(box, who).findLast((one) => one.from <= dayAfter(monday, 6))?.in ?? '' })}{pays ? <> <a href={to('pay', 'people', who)}>{w.writeIt}</a></> : null}</> : undefined} />
         {seesWorth(box, me, who) ? <LeftOut says={w.left} /> : null}
-        <Stands week={week} moved={changed.length > 0} w={w} name={name} money={money} waits={waits} onBack={(why) => { said(sendBack(box, id, why, w.noticeBack), w.back) }} next={next ? { href: to('time', 'week', ...next.id.split(' ')), who: name(next.who).split(' ')[0]! } : undefined} />
+        <Stands week={week} moved={changed.length > 0} w={w} name={name} money={money} waits={waits} onBack={(why) => { said(sendBack(box, id, why, w.noticeBack), w.back) }} next={next ? { href: to('time', 'week', ...next.id.split(' ')), who: called(box.one('person', next.who), box.one('house', 'house')?.lang) } : undefined} />
         {worth && week?.state === 'yes' && sees && bal && (!!week.payments?.length || (pays && (!!week.paid || !wrongPay(box, week)))) ? (
           <PayParts
             total={bal.openSum || worth.sum}
@@ -76,7 +77,7 @@ function OneWeek({ person, monday, mine, w, onClose }: { person: Person; monday:
           />
         ) : null}
         {changed.length ? <section><h2>{w.changed}</h2><ul className="py-rows py-moves">{changed.map((one) => { const says = movedSays(w, money, { monday }, one, currency, lang); return <li key={`${one.is} ${one.is === 'day' ? one.n : ''}`}><b>{says.what}</b><span><s>{says.was}</s><ArrowRight aria-hidden="true" /><strong>{says.now}</strong></span></li> })}</ul>{waits ? <p className="py-quiet">{w.movedLine}</p> : null}</section> : null}
-        <section><h2>{w.days}</h2>{leads ? <p className="py-quiet">{r.press}</p> : null}<ol className="py-days" data-press={leads ? '' : undefined}>{days.map((one) => <DayRow key={one.day} one={one} w={w} money={money} name={(other) => name(other).split(' ')[0]!} sales={days.some((each) => each.sold)} {...(leads && one.day <= today ? { press: fill(r.open, { d: dayName(one.day) }), onPress: () => setRight(one.day) } : {})} />)}</ol></section>
+        <section><h2>{w.days}</h2>{leads ? <p className="py-quiet">{r.press}</p> : null}<ol className="py-days" data-press={leads ? '' : undefined}>{days.map((one) => <DayRow key={one.day} one={one} w={w} money={money} name={(other) => called(box.one('person', other), box.one('house', 'house')?.lang)} sales={days.some((each) => each.sold)} {...(leads && one.day <= today ? { press: fill(r.open, { d: dayName(one.day) }), onPress: () => setRight(one.day) } : {})} />)}</ol></section>
         {worth ? <section><h2>{w.how}</h2>
           <Slip line={{ who, parts: worth.parts, sum: worth.sum, before: 0, due: worth.sum, ...(worth.in ? { in: worth.in } : {}) }} yours={mine} />
           {worth.terms.length || worth.shares ? <p className="py-terms"><b>{mine ? w.yourHow : w.paidHow}</b> {[...worth.terms.flatMap((one) => termsWhole(money, { ...one, ...(worth.in ? { in: worth.in.currency } : {}) }, lang)), ...(worth.shares ?? []).filter(one => !mine || !one.earned).map((one) => shareWhole(t, one, kind, lang, mine))].join(', ')}.</p> : null}

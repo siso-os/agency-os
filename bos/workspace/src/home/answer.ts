@@ -55,7 +55,7 @@ export function useAnswer(): Answers {
   return useCallback((some, say, panel) => {
     const ones = (Array.isArray(some) ? some : [some]) as readonly Need[], one = ones[0], now = performance.now()
     if (!one || now < quiet || ones.some((each) => !mayPress(box, each) || !each[say] || goingOf(box).has(each.id))) return false
-    const ids = ones.map((each) => each.id), label = verb(one, say, 'done'), who = people.get(one.by ?? ''), name = who && who.id !== box.me && !namesThem(one.title, who) ? `${called(who)}: ` : ''
+    const ids = ones.map((each) => each.id), label = verb(one, say, 'done'), who = people.get(one.by ?? ''), lang = box.one('house', 'house')?.lang, name = who && who.id !== box.me && !namesThem(one.title, who, lang) ? `${called(who, lang)}: ` : ''
     const title = ones.length > 1 ? t.several.replace('{n}', String(ones.length)).replace('{what}', one.title) : `${name}${one.title}`, look = { label: t.look, onClick: () => { location.hash = one.href } }
     const direct = (panel && say === 'yes' && sends(one)) || ones.every(each => each[say]!.now)
     if (panel && !direct) {

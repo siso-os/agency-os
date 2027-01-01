@@ -1,6 +1,7 @@
 // origin: siso build. The morning paper: what the last working day came to, read off what is kept anyway. Whatever would be told first over
 // coffee is the headline; a good day and a bad one are told the same way. Everybody's own copy holds what they may see and nothing else.
 import type { Box } from '../base/box.ts'
+import { called } from '../base/called.ts'
 import { hrefOf, rowName } from '../base/links.ts'
 import type { Bill, Kept, Lang, Person } from '../base/model.ts'
 import { dayStart } from '../base/words.ts'
@@ -43,7 +44,7 @@ export function stretchOf(box: Pick<Box, 'one'>, now = Date.now()): { from: numb
   return { from, until }
 }
 const middle = (all: number[]) => [...all].sort((a, z) => a - z)[Math.floor((all.length - 1) / 2)]
-const first = (one: Person | undefined) => one?.name.split(' ')[0] ?? '…'
+const first = (one: Person | undefined, lang?: Lang) => called(one, lang) || '…'
 
 export function editionOf(box: Box, now = Date.now()): Edition {
   const house = box.one('house', 'house')!, lang: Lang = house.lang, t = (en: string, vi: string) => (lang === 'vi' ? vi : en), { from, until } = stretchOf(box, now), inside = (at: number | undefined): at is number => at !== undefined && at >= from && at < until
@@ -82,9 +83,9 @@ export function editionOf(box: Box, now = Date.now()): Edition {
   const best = [...by].filter(([who]) => human.some((one) => one.id === who)).sort((a, z) => z[1] - a[1])[0]
   for (const row of done) {
     const table = tables.get(row.table)!, price = table.fields.find((one) => one.type === 'money'), worth = price ? num(row.values[price.id]) : 0, cover = table.fields.find((one) => one.type === 'picture'), who = table.fields.filter((one) => one.type === 'person').flatMap((one) => [row.values[one.id]].flat()).filter((one): one is string => typeof one === 'string')
-    if (worth || cover) add({ id: row.id, sort: 'work', worth: 40 + Math.min(20, Math.log10(1 + worth) * 4), head: t(`${rowName(box, row.id)} is done`, `${rowName(box, row.id)} đã xong`), body: t(`${worth ? `Worth ${money(Math.round(worth), price?.currency ?? house.currency, true)}. ` : ''}${who.length ? `${names(who.map((id) => first(box.one('person', id))))} saw it through.` : ''}`, `${worth ? `Trị giá ${money(Math.round(worth), price?.currency ?? house.currency, true)}. ` : ''}${who.length ? `${names(who.map((id) => first(box.one('person', id))))} đã hoàn thành.` : ''}`), who, href: hrefOf(box, { of: 'row', id: row.id }), picture: cover ? String(row.values[cover.id] ?? '') || undefined : undefined })
+    if (worth || cover) add({ id: row.id, sort: 'work', worth: 40 + Math.min(20, Math.log10(1 + worth) * 4), head: t(`${rowName(box, row.id)} is done`, `${rowName(box, row.id)} đã xong`), body: t(`${worth ? `Worth ${money(Math.round(worth), price?.currency ?? house.currency, true)}. ` : ''}${who.length ? `${names(who.map((id) => first(box.one('person', id))))} saw it through.` : ''}`, `${worth ? `Trị giá ${money(Math.round(worth), price?.currency ?? house.currency, true)}. ` : ''}${who.length ? `${names(who.map((id) => first(box.one('person', id), lang)))} đã hoàn thành.` : ''}`), who, href: hrefOf(box, { of: 'row', id: row.id }), picture: cover ? String(row.values[cover.id] ?? '') || undefined : undefined })
   }
-  if (done.length > 2 && !stories.some((one) => one.sort === 'work')) add({ id: 'work', sort: 'work', worth: 34 + Math.min(10, done.length), head: t(`${done.length} things got finished`, `${done.length} việc đã xong`), body: best ? t(`${first(box.one('person', best[0]))} did ${best[1]} of them.`, `${first(box.one('person', best[0]))} làm ${best[1]} việc trong số đó.`) : '', who: best ? [best[0]] : [], href: '#/tables' })
+  if (done.length > 2 && !stories.some((one) => one.sort === 'work')) add({ id: 'work', sort: 'work', worth: 34 + Math.min(10, done.length), head: t(`${done.length} things got finished`, `${done.length} việc đã xong`), body: best ? t(`${first(box.one('person', best[0]))} did ${best[1]} of them.`, `${first(box.one('person', best[0]), lang)} làm ${best[1]} việc trong số đó.`) : '', who: best ? [best[0]] : [], href: '#/tables' })
 
   // Customers: who wrote, how fast somebody answered, who booked and who called off.
   const guest = me?.access === 'guest', threads = guest ? [] : box.all('thread'), turns = guest ? [] : box.all('turn').filter((one) => inside(one.at)), waiting = threads.filter((one) => tooLong(one, house, now)), waits = threads.flatMap((one) => { const heard = turns.find((turn) => turn.thread === one.id && turn.way === 'in'), said = heard && box.all('turn').find((turn) => turn.thread === one.id && turn.way === 'out' && turn.at > heard.at); return heard && said ? [(said.at - heard.at) / 60_000] : [] })
@@ -95,14 +96,14 @@ export function editionOf(box: Box, now = Date.now()): Edition {
   if (booked.length) add({ id: 'booked', sort: 'customer', worth: 36 + Math.min(16, booked.length * 4), head: booked.length === 1 ? t(`${booked[0]!.name} booked a time`, `${booked[0]!.name} đã đặt lịch`) : t(`${booked.length} people booked a time`, `${booked.length} người đã đặt lịch`), body: names(booked.map((one) => box.one('offer', one.offer)?.name ?? '').filter(Boolean)), href: '#/outside' })
 
   // People: whoever begins, whoever has been here so long today, whoever is back.
-  for (const one of human) if (one.since === today && one.id !== box.me) add({ id: `new ${one.id}`, sort: 'people', worth: 74, head: t(`${first(one)} starts today`, `Hôm nay ${first(one)} bắt đầu`), body: one.role ? t(`${one.role}. Say hello.`, `${one.role}. Hãy chào một câu.`) : t('Say hello.', 'Hãy chào một câu.'), who: [one.id], href: hrefOf(box, { of: 'person', id: one.id }), face: one.id })
-  for (const { person, step } of comingOn(box, 0, 0, now)) add({ id: `road ${person.id}`, sort: 'people', worth: 52, head: t(`${first(person)} has been here for ${step.name}`, `${first(person)} đã gắn bó ${step.name}`), body: t('Today is a good day to say thank you.', 'Hôm nay là dịp tốt để nói lời cảm ơn.'), who: [person.id], href: '#/wins/road', face: person.id })
+  for (const one of human) if (one.since === today && one.id !== box.me) add({ id: `new ${one.id}`, sort: 'people', worth: 74, head: t(`${first(one)} starts today`, `Hôm nay ${first(one, lang)} bắt đầu`), body: one.role ? t(`${one.role}. Say hello.`, `${one.role}. Hãy chào một câu.`) : t('Say hello.', 'Hãy chào một câu.'), who: [one.id], href: hrefOf(box, { of: 'person', id: one.id }), face: one.id })
+  for (const { person, step } of comingOn(box, 0, 0, now)) add({ id: `road ${person.id}`, sort: 'people', worth: 52, head: t(`${first(person)} has been here for ${step.name}`, `${first(person, lang)} đã gắn bó ${step.name}`), body: t('Today is a good day to say thank you.', 'Hôm nay là dịp tốt để nói lời cảm ơn.'), who: [person.id], href: '#/wins/road', face: person.id })
   const gone = lists(box).filter((one) => !!one.time && fallsOn(one, dayKey(from)) && dayOf(box, one, dayKey(from)).some((round) => !round.done))
   if (gone.length) add({ id: 'undone', sort: 'day', worth: 41, head: gone.length === 1 ? t(`${gone[0]!.name} was not finished`, `${gone[0]!.name} chưa làm xong`) : t(`${gone.length} checklists were not finished`, `${gone.length} danh sách chưa làm xong`), body: gone.length === 1 ? t('Ask what got in the way.', 'Hãy hỏi xem có gì vướng.') : names(gone.map((one) => one.name)), href: '#/checks' })
   const loud = box.all('message').filter((one) => inside(one.at) && Object.values(one.marks).flat().length > 2).sort((a, z) => Object.values(z.marks).flat().length - Object.values(a.marks).flat().length)[0], room = loud && box.one('room', loud.room)
   if (loud && room?.kind === 'room') {
     const said = loud.words.replace(/@\[(\w+):([^\]]+)\]/g, (_, of: string, id: string) => (of === 'person' ? first(box.one('person', id)) : of === 'row' ? rowName(box, id) : '')).replace(/[*`_~#]/g, '').replace(/\s+/g, ' ').trim(), [quote = said] = said.match(/^.{12,90}?[.!?](?=\s|$)/) ?? [], where = roomName(room, box.me, new Map(people.map((one) => [one.id, one]))), many = new Set(Object.values(loud.marks).flat()).size
-    add({ id: loud.id, sort: 'people', worth: 26 + Math.min(16, many * 2), head: t(`“${quote.slice(0, 90)}”`, `“${quote.slice(0, 90)}”`), body: t(`${first(box.one('person', loud.by))} in ${where}, and ${many} people had something to say to it.`, `${first(box.one('person', loud.by))} trong ${where}, và ${many} người đã hưởng ứng.`), face: loud.by, href: hrefOf(box, { of: 'room', id: room.id, at: loud.id }) })
+    add({ id: loud.id, sort: 'people', worth: 26 + Math.min(16, many * 2), head: t(`“${quote.slice(0, 90)}”`, `“${quote.slice(0, 90)}”`), body: t(`${first(box.one('person', loud.by))} in ${where}, and ${many} people had something to say to it.`, `${first(box.one('person', loud.by), lang)} trong ${where}, và ${many} người đã hưởng ứng.`), face: loud.by, href: hrefOf(box, { of: 'room', id: room.id, at: loud.id }) })
   }
 
   stories.sort((a, z) => z.worth - a.worth || a.id.localeCompare(z.id))
@@ -124,7 +125,7 @@ export function editionOf(box: Box, now = Date.now()): Edition {
 }
 /** What the phone says at breakfast: the headline, and the two figures one wants to know. */
 export function inShort(box: Box, one: Edition): string {
-  const vi = box.one('house', 'house')?.lang === 'vi', t = (en: string, viet: string) => (vi ? viet : en), away = one.away.map(({ who }) => first(box.one('person', who)))
+  const lang = box.one('house', 'house')?.lang, vi = lang === 'vi', t = (en: string, viet: string) => (vi ? viet : en), away = one.away.map(({ who }) => first(box.one('person', who), lang))
   return [`${one.lead.head}.`, one.customers?.waiting && one.lead.id !== 'waits' ? t(`${one.customers.waiting} ${one.customers.waiting === 1 ? 'customer waits' : 'customers wait'}.`, `${one.customers.waiting} khách đang chờ.`) : '', one.today.length ? t(`${one.today.length} in the calendar.`, `${one.today.length} việc trong lịch.`) : '', away.length ? t(`Away: ${away.join(', ')}.`, `Vắng: ${away.join(', ')}.`) : ''].filter(Boolean).join(' ')
 }
 /** All of it as one would read it out. */

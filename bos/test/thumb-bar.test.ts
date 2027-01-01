@@ -67,6 +67,13 @@ describe('the bar', () => {
     const toggle = vi.fn(); draw(h(ThumbBar, { places: places(2), current: 'p0', panels: [{ id: 'ask', label: 'Ask', icon: null, open: false, onToggle: toggle }] })); expect(bar()).toHaveLength(3)
     press(box.querySelector('nav li:last-child button')); press(box.querySelector('.bos-thumb-panels button')); expect(toggle).toHaveBeenCalledOnce(); expect(sheet().open).toBe(false)
   })
+  it('closes the sheet on any hashchange or popstate navigation', () => {
+    draw(h(ThumbBar, { compact: true, places: places(6), current: 'p0' }))
+    press(box.querySelector('nav li:last-child button')); expect(sheet().open).toBe(true)
+    act(() => { window.dispatchEvent(new Event('hashchange')) }); expect(sheet().open).toBe(false)
+    press(box.querySelector('nav li:last-child button')); expect(sheet().open).toBe(true)
+    act(() => { window.dispatchEvent(new Event('popstate')) }); expect(sheet().open).toBe(false)
+  })
   it('gives what its own head opens a home outside the sheet, every time', () => {
     const homes: unknown[] = [], Opened = () => { const [home] = useState(() => hostDialog()); homes.push(home); return null }
     const App = () => { const [found, find] = useState(0); return h('div', null, h(ThumbBar, { places: places(6), current: 'p0', head: h('button', { type: 'button', id: 'find', onClick: () => find(found + 1) }, 'Find anything') }), found ? h(Opened, { key: found }) : null) }

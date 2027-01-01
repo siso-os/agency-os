@@ -1,6 +1,7 @@
 // origin: siso build. "Who is on today?", "Who covers for Petra?": the shifts as people were told them, and who is away. A plan nobody was told of yet is nobody's shift.
 import { awayOn } from '../../time/hours.ts'
 import { works } from '../../base/line.ts'
+import { calledBy } from '../../base/called.ts'
 import { count, to } from '../../base/words.ts'
 import { zoneOf } from '../../calendar/times.ts'
 import { dayWords } from '../from.ts'
@@ -25,7 +26,7 @@ export const shift: Answers = {
     const is = (n: number) => (when.startsWith('on ') ? (past ? 'had a shift' : n === 1 ? 'has a shift' : 'have a shift') : past ? (n === 1 ? 'was on' : 'were on') : n === 1 ? 'is on' : 'are on')
     const people = box.all('person').filter(works), leaves = box.all('leave'), duties = dutiesOn(asked, day), away = people.flatMap((person) => { const leave = awayOn(leaves, person.id, day); return leave ? [{ person, leave }] : [] }), asks = people.find((one) => one.id === asked.named?.id)
     const read = [{ what: w('shift|shifts', 'ca làm'), n: box.all('duty').length }].filter((one) => one.n), from = [{ id: 'rota', title: w('Rota', 'Lịch làm'), href: to('rota') }]
-    const shown = asks ? duties.filter((one) => one.who === asks.id) : duties, gone = asks && awayOn(leaves, asks.id, day), first = (name: string) => name.split(' ')[0]!
+    const shown = asks ? duties.filter((one) => one.who === asks.id) : duties, gone = asks && awayOn(leaves, asks.id, day), first = (name: string) => calledBy(name, lang)
     const row = (one: (typeof duties)[number]): RowsPart['rows'] => { const person = box.one('person', one.who); return person ? [{ id: one.id, title: person.name, line: [box.one('post', one.post)?.name, now >= one.start && now < one.end ? w('on now', 'đang làm') : ''].filter(Boolean).join(' · '), value: sayTimes(one, zone), face: { name: person.name, is: 'person' as const, ...(person.photo ? { photo: person.photo } : {}) }, href: to('rota', 'at', one.id) }] : [] }
     if (asks) {
       const you = asks.id === me.id, name = you ? w('You', 'Bạn') : asks.name

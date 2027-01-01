@@ -7,7 +7,7 @@
 @media (max-width: 700px) { .ws-unread button { min-block-size: 44px; } }
 /* Words where a sum would stand: they are read, so they are as large as reading and not as large as a sum. The button keeps its room while it comes.
    Named by its mark too: `.ws-top > div` has no gap on a phone, and which of the two sheets comes last changes with the build. */
-.ws-closed[data-closed] > div { align-content: start; justify-items: start; gap: 14px; min-block-size: calc(3lh + 14px); }
-.ws-closed > div > p:first-child { max-inline-size: 44ch; margin: 0; color: var(--sys-ink); font: var(--sys-weight-body) var(--sys-text-lg)/1.5 var(--sys-font-body); text-wrap: pretty; }
+.ws-closed[data-closed] > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; row-gap: 4px; min-block-size: 0; }
+.ws-closed > div > p:first-child { max-inline-size: 44ch; margin: 0; color: var(--sys-ink-muted); font: var(--sys-weight-body) var(--sys-text-sm)/1.4 var(--sys-font-body); text-wrap: pretty; }
 .ws-closed p[role=status] { margin: 0; line-height: 20px; } .ws-closed p[role=status] a { color: var(--sys-action-ink); text-decoration: underline; text-underline-offset: 3px; }
 }

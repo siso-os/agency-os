@@ -10,6 +10,7 @@ import { ChannelMenu, CH_ICON, useChannelWord } from './parts.tsx'
 import type { DeskItem } from './queue.ts'
 import { TEMPLATE_TOKENS, addStep, commitChase, moveStep, readyChases, removeStep, renderTemplate, serializeTemplate, splitTemplate, stepCountsOf, updateStep, type TemplatePart } from './steps.ts'
 import { useReachT } from './words.ts'
+import { calledBy } from '../base/called.ts'
 
 function useTokenWord() {
   const t = useReachT()
@@ -307,7 +308,7 @@ function ChaseBlock({
                       <p className="rc-stop-text"><TemplateChips text={step.body} /></p>
                       {preview ? (
                         <p className="rc-stop-preview">
-                          <small>{t.stepsTryOn} {previewLead!.name.split(' ')[0]}:</small> {preview}
+                          <small>{t.stepsTryOn} {calledBy(previewLead!.name, house.lang)}:</small> {preview}
                         </p>
                       ) : null}
                       {warnings.map((w) => (

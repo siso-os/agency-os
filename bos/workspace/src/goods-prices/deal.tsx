@@ -19,6 +19,7 @@ import { Picture } from '../base/picture.tsx'
 import { useT } from '../goods/words.ts'
 import { useMayChange } from '../goods/use.ts'
 import './deal.css'
+import { called } from '../base/called.ts'
 
 const dayOf = (at: number) => new Intl.DateTimeFormat(intlLocale(getLocale()), { weekday: 'short', day: 'numeric', month: 'short' }).format(at), lastOf = (one: Deal) => dayOf(one.until - 1), FEW = 6
 const useSays = (one: Thing | undefined) => { const house = useHouse(), currency = one?.currency ?? house.currency; return (cents: number) => minor(cents, currency, currency === house.currency, true) }
@@ -32,7 +33,7 @@ export function Deals({ one }: { one: Thing }) {
   const box = useBox(), d = useDealT(), says = useSays(one), may = useMayChange(), [ending, setEnding] = useState<Deal>(), [old, setOld] = useState(false), now = Date.now(), all = [...(one.row.deals ?? [])].sort((a, z) => a.from - z.from), live = all.filter((each) => !isOver(each, now)), past = all.filter((each) => isOver(each, now)).reverse()
   const line = (each: Deal) => { const price = one.prices.find((some) => some.field === each.field), on = runs(each, now), over = isOver(each, now); return (
     <li key={each.id} data-over={over || undefined}>
-      <div><b>{says(each.cents)}{one.prices.length > 1 && price ? <span>{price.name}</span> : null}</b><small>{on ? <em>{d.now}</em> : over ? null : <em data-soon="">{d.soon}</em>}{on ? fill(d.to, { d: lastOf(each) }) : fill(d.from, { a: dayOf(each.from), b: lastOf(each) })}</small><small>{each.off ? fill(d.off, { d: dayOf(each.off.at), w: each.off.why }) : fill(d.by, { n: box.one('person', each.by)?.name.split(' ')[0] ?? '', w: each.why })}</small></div>
+      <div><b>{says(each.cents)}{one.prices.length > 1 && price ? <span>{price.name}</span> : null}</b><small>{on ? <em>{d.now}</em> : over ? null : <em data-soon="">{d.soon}</em>}{on ? fill(d.to, { d: lastOf(each) }) : fill(d.from, { a: dayOf(each.from), b: lastOf(each) })}</small><small>{each.off ? fill(d.off, { d: dayOf(each.off.at), w: each.off.why }) : fill(d.by, { n: called(box.one('person', each.by), box.one('house', 'house')?.lang), w: each.why })}</small></div>
       {over || !may(one.table, one.row, each.field) ? null : <Button size="sm" variant="outline" onClick={() => setEnding(each)}>{on ? d.end : d.drop}</Button>}
     </li>
   ) }

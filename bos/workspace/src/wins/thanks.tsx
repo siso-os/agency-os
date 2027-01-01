@@ -16,7 +16,7 @@ import './wins.css'
 
 export const useThanksWords = words({ and: 'and', glad: 'Glad with them', drop: 'Take it off the wall', more: 'More', about: 'About' }, { and: 'và', glad: 'Vui cùng', drop: 'Gỡ khỏi tường', more: 'Thêm', about: 'Về' })
 /** "Linh", "Linh and Marcus", "Linh, Marcus and Hana". */
-export function useNames() { const people = usePeople(), t = useThanksWords(); return (ids: string[]) => { const names = ids.map((id) => people.get(id)).filter((one) => !!one).map(firstName); return names.length > 1 ? `${names.slice(0, -1).join(', ')} ${t.and} ${names.at(-1)}` : names[0] ?? '' } }
+export function useNames() { const people = usePeople(), { lang } = useHouse(), t = useThanksWords(); return (ids: string[]) => { const names = ids.map((id) => people.get(id)).filter((one) => !!one).map((one) => firstName(one, lang)); return names.length > 1 ? `${names.slice(0, -1).join(', ')} ${t.and} ${names.at(-1)}` : names[0] ?? '' } }
 /** The same card while it is written: `words` is then the field. */
 export function Sheet({ one, words: field, foot, large }: { one: Pick<Thanks, 'by' | 'to' | 'words' | 'mark'>; words?: ReactNode; foot?: ReactNode; large?: boolean }) {
   const people = usePeople(), names = useNames(), { lang } = useHouse(), long = one.words.length

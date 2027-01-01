@@ -25,6 +25,7 @@ import { Clocks } from './clocks.tsx'
 import { say, sayRepeat, upFirst } from './say.ts'
 import type { eventLine } from './event-line.ts'
 import { fromWall, wallOf, DAY, MINUTE, dayIn, lastMoment, repeats, turned, zoneOf, type Time } from './times.ts'
+import { called } from '../base/called.ts'
 
 const useT = words(
   { add: 'New event', event:'Event', task:'Task', calendar:'Calendar for', name: 'What is it?', all: 'All day', place: 'Where', people: 'Who comes', about: 'About', save: 'Save', bin: 'Take it out', from: 'From', until: 'Until', colour: 'Colour', date: 'Day', last: 'Last day', nobody: 'Nobody yet', once: 'Does not repeat', own: 'Another rule', again: 'How often', hidden: 'Private', takes: 'Room or car', has: 'has', away: 'is off that day', taken: 'is taken:', find: 'Find a time', one: 'This one', after: 'This and after', every: 'All of them', move: 'Move which?', change: 'Change which?', out: 'Take out which?', busy: 'Busy', off: 'Leave out' },
@@ -53,7 +54,7 @@ const bookable = (box: Box): Row[] => box.all('row').filter((row) => !row.bin &&
 /** What stands in the way, a face and a line each. */
 export function Clashes({ found, children }: { found: Clash[]; children?: ReactNode }) {
   const box = useBox(), t = useT(), people = usePeople(), title = (one: Time) => (openDay(one, box.me) ? one.title : t.busy)
-  return found.length ? <div className="ws-clash" role="alert"><ul>{found.map((one) => <li key={one.who ?? one.book}>{one.who ? <Who person={people.get(one.who)} size={22} /> : <CircleAlert aria-hidden="true" />}<span>{one.who ? `${people.get(one.who)?.name.split(' ')[0]} ${one.off ? t.away : `${t.has} ${title(one.with!)}`}` : `${rowName(box, one.book!)} ${t.taken} ${title(one.with!)}`}{one.with ? <time> {clockSpan(one.with.start, one.with.end)}</time> : null}</span></li>)}</ul>{children}</div> : null
+  return found.length ? <div className="ws-clash" role="alert"><ul>{found.map((one) => <li key={one.who ?? one.book}>{one.who ? <Who person={people.get(one.who)} size={22} /> : <CircleAlert aria-hidden="true" />}<span>{one.who ? `${called(people.get(one.who), box.one('house', 'house')?.lang)} ${one.off ? t.away : `${t.has} ${title(one.with!)}`}` : `${rowName(box, one.book!)} ${t.taken} ${title(one.with!)}`}{one.with ? <time> {clockSpan(one.with.start, one.with.end)}</time> : null}</span></li>)}</ul>{children}</div> : null
 }
 /** How often: the usual ones in words, then any other. */
 export function RulePop({ rule, first, trigger, onPick }: { rule?: Repeat; first: string; trigger: ReactElement; onPick: (rule: Repeat | undefined) => void }) {

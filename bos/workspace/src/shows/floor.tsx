@@ -40,6 +40,7 @@ import { ShowTalk } from './talk.tsx'
 import { useShowClock } from './use-clock.ts'
 import { useT } from './words.ts'
 import { Select, WhenBox } from '@siso-blocks/bos/ui'
+import { called } from '../base/called.ts'
 
 function Sparkline({ points }: { points: { at: number; value: number | null }[] }) {
   const valid = points.filter((one) => one.value !== null) as { at: number; value: number }[]
@@ -99,7 +100,7 @@ function StudioStage({ show, now }: { show: Show; now: number }) {
   const quiet = quietMinutes(show, now)
   const ageMin = figureAgeMinutes(show, now)
   const problem = worstProblem(show, now)
-  const hosts = show.on.map((id) => people.get(id)?.name.split(' ')[0] ?? id).join(', ')
+  const hosts = show.on.map((id) => called(people.get(id), lang) || id).join(', ')
   const health = show.health ? (now - show.health.at > 30_000 ? classifyPictureHealth({ at: show.health.at }, now) : show.health) : classifyPictureHealth(undefined, now)
   const badHealth = isPictureBad(show.health, now)
   const problemHref = problem?.go === 'checks' ? to('shows', show.id, 'checks') : problem?.go === 'log' ? to('shows', show.id, 'log') : to('shows', show.id)
@@ -209,7 +210,7 @@ function LiveTile({ show, now, dense }: { show: Show; now: number; dense?: boole
   const ageMin = figureAgeMinutes(show, now)
   const problem = worstProblem(show, now)
   const health = show.health ? (now - show.health.at > 30_000 ? classifyPictureHealth({ at: show.health.at }, now) : show.health) : classifyPictureHealth(undefined, now)
-  const hosts = show.on.map((id) => people.get(id)?.name.split(' ')[0] ?? id).join(', ')
+  const hosts = show.on.map((id) => called(people.get(id), lang) || id).join(', ')
   const problemHref = problem?.go === 'checks' ? to('shows', show.id, 'checks') : problem?.go === 'log' ? to('shows', show.id, 'log') : to('shows', show.id)
 
   return (
@@ -307,7 +308,7 @@ function Timeline24({ shows, now, zone }: { shows: Show[]; now: number; zone: st
           </span>
           {tl.blocks.map((block, idx) => {
             const live = isLiveShow(block.occ.show)
-            const hostNames = block.occ.show.on.map((id) => people.get(id)?.name.split(' ')[0] ?? id).join(', ')
+            const hostNames = block.occ.show.on.map((id) => called(people.get(id), lang) || id).join(', ')
             const widePct = Math.max(block.widthPct, 18)
             const safeLeft = Math.min(block.leftPct, 100 - widePct)
             return (

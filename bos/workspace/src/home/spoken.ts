@@ -51,6 +51,6 @@ export function useSpoken(one: Need, { large, narrow, over }: { large?: boolean;
   return {
     lang, said, is, left: is === 'goes' && hasLeft(box, one.id), press: mayPress(box, one), undo: t.undo, back: t.back.replace('{what}', one.title), verb: (say) => verb(one, say, say === said ? is : undefined),
     way: one.yes && isMoney(box, one) ? review : one.unseen ? t.look : one.yes?.opens ? one.yes.label : t.open,
-    full: (label) => `${label}: ${[one.title, by && by.id !== box.me && !namesThem(one.title, by) ? called(by) : '', one.line].filter(Boolean).join(', ')}`,
+    full: (label) => `${label}: ${[one.title, by && by.id !== box.me && !namesThem(one.title, by, lang) ? called(by, lang) : '', one.line].filter(Boolean).join(', ')}`,
   }
 }

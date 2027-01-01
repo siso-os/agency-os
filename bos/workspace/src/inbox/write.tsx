@@ -61,7 +61,7 @@ function Line({ onSend, at, draft, thread, turns, edit, under, answers, onEdit, 
   // "/" at the start of a word is a kept answer; "@" in a note is one of us.
   const slash = !shut && !isNote ? /(?:^|\s)\/([^\n/]{0,32})$/.exec(draft.words.slice(0, caret)) : null, name = !shut && isNote ? asked(draft.words, caret, Object.keys(draft.names)) : null
   const lines = useMemo(() => (slash ? linesFor(answers, thread, box.me, didOf(box)) : []), [!slash, answers, thread, box]), had = slash ? boughtHere(box.all('order'), thread)[0]?.lines[0]?.words : undefined, c = useCover()
-  const offers: { id: string; label: string; line?: string; mark?: ReactNode; words?: string }[] = slash ? nearest(lines.map((one) => { const words = withItem(one.words, had); return { id: one.id, label: one.name, line: meant(words, thread, me), words } }), slash[1]!) : name ? nearest([...people.values()].filter((one) => !one.agent && !one.left && one.id !== box.me).map((one) => ({ id: one.id, label: one.name, line: one.role, mark: <Who person={one} size={26} /> })), name.query) : []
+  const offers: { id: string; label: string; line?: string; mark?: ReactNode; words?: string }[] = slash ? nearest(lines.map((one) => { const words = withItem(one.words, had); return { id: one.id, label: one.name, line: meant(words, thread, me, box.one('house', 'house')?.lang), words } }), slash[1]!) : name ? nearest([...people.values()].filter((one) => !one.agent && !one.left && one.id !== box.me).map((one) => ({ id: one.id, label: one.name, line: one.role, mark: <Who person={one} size={26} /> })), name.query) : []
   // What an account never says does not go out, and neither does a line with an empty place in it.
   const no = isNote ? undefined : breaksIn(box, thread.desk, draft.words), hole = !isNote && draft.saying ? holeIn(draft.words) : undefined, wrong = no ? putIn(c.never, { account: box.one('desk', thread.desk)?.name ?? '', word: no }) : hole && !offers.length ? c.hole : ''
   // Something private, however it is written. Whoever may not read the list is told by the server, and has their words back.
@@ -69,7 +69,7 @@ function Line({ onSend, at, draft, thread, turns, edit, under, answers, onEdit, 
   const other = crossed(turns, box.me, draft.begun), stands = !!other && met !== other.id && !isNote && !!draft.words.trim(), ready = !!draft.words.trim() || files.length > 0
   const set = (part: Partial<Draft>) => keepDraft(at, { ...draft, ...part }), focus = (to?: number) => caretTo(input.current, to ?? input.current?.value.length ?? 0)
   const pick = (one: (typeof offers)[number]) => {
-    const from = slash ? caret - slash[1]!.length - 1 : name!.from, put = slash ? meant(one.words!, thread, me) : `@${one.label} `, before = draft.words.slice(0, from) + put
+    const from = slash ? caret - slash[1]!.length - 1 : name!.from, put = slash ? meant(one.words!, thread, me, box.one('house', 'house')?.lang) : `@${one.label} `, before = draft.words.slice(0, from) + put
     set({ words: before + draft.words.slice(caret), ...(slash ? { saying: one.id } : { names: { ...draft.names, [one.label]: `person:${one.id}` } }) }); setOn(0)
     // The first empty place is taken hold of, so the next key fills it.
     const empty = slash ? holeIn(before, from) : undefined; setCaret(empty?.[1] ?? before.length); if (empty) caretTo(input.current, ...empty); else focus(before.length)

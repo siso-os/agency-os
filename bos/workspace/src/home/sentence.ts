@@ -11,7 +11,7 @@ import { lineOf } from './heaps.ts'
 type Lang = 'en' | 'vi'
 const MINUTE = 60_000, HOUR = 60 * MINUTE, DAY = 24 * HOUR
 const stop = (words: string) => (/[.?!…]$/.test(words.trim()) ? words.trim() : `${words.trim()}.`)
-const first = (box: Box, id: string | undefined) => (id && id !== box.me ? called(box.one('person', id)) || undefined : undefined)
+const first = (box: Box, id: string | undefined, lang: Lang) => (id && id !== box.me ? called(box.one('person', id), lang) || undefined : undefined)
 /** "3 days", "2 hours": how long something has waited, in the largest whole unit. */
 export function long(ms: number, lang: Lang): string {
   const [n, one, many, vi] = ms >= DAY ? [ms / DAY, 'day', 'days', 'ngày'] as const : ms >= HOUR ? [ms / HOUR, 'hour', 'hours', 'giờ'] as const : [Math.max(1, ms / MINUTE), 'minute', 'minutes', 'phút'] as const, whole = Math.floor(n)
@@ -19,7 +19,7 @@ export function long(ms: number, lang: Lang): string {
 }
 /** What it says. A module that needs another turn of words gets its line here. */
 export function sentenceOf(box: Box, one: Need, lang: Lang): string {
-  const t = (en: string, vi: string) => (lang === 'vi' ? vi : en), by = one.by && one.by !== box.me ? box.one('person', one.by) : undefined, who = called(by) || undefined
+  const t = (en: string, vi: string) => (lang === 'vi' ? vi : en), by = one.by && one.by !== box.me ? box.one('person', one.by) : undefined, who = called(by, lang) || undefined
   // Home already sets the amount below this sentence. Use the same split as the compact row.
   const { words: title, line } = lineOf(box, one)
   if (one.task) return one.rank === 'late' ? t(`“${title}” is not done yet.`, `“${title}” vẫn chưa xong.`) : t(`“${title}” is for today.`, `“${title}” cần làm hôm nay.`)
@@ -28,7 +28,7 @@ export function sentenceOf(box: Box, one: Need, lang: Lang): string {
   if (one.of === 'posts') return one.id.startsWith('held ') ? t(`“${title}” does not go out: its price has changed.`, `“${title}” chưa được đăng vì giá đã đổi.`) : t(`${who ?? 'Somebody'} wants to post “${title}”.`, `${who ?? 'Có người'} muốn đăng “${title}”.`)
   if (one.of === 'words') return t(`The words for ${title} wait for your yes.`, `Mô tả của ${title} chờ bạn duyệt.`)
   // Their name stands in it already, or nobody asks.
-  if (!by || !who || namesThem(title, by)) return stop(title)
+  if (!by || !who || namesThem(title, by, lang)) return stop(title)
   if (one.of === 'time') return box.one('leave', one.id) ? t(`${who} asks for days off${line ? `: ${stop(line)}` : '.'}`, `${who} xin nghỉ${line ? `: ${stop(line)}` : '.'}`) : t(`${who} has sent you a week of work.`, `${who} đã gửi một tuần làm việc.`)
   if (one.of === 'calendar') return t(`${who} invited you to “${title}”${line ? `. ${stop(line)}` : '.'}`, `${who} đã mời bạn tham gia “${title}”${line ? `. ${stop(line)}` : '.'}`)
   if (one.of === 'snags') return t(`${who} says something is not right: “${title}”.`, `${who} báo có chỗ chưa đúng: “${title}”.`)
@@ -38,7 +38,7 @@ export function sentenceOf(box: Box, one: Need, lang: Lang): string {
 }
 /** Why it stands first, from what is known of it and of the one after it. Nothing, where all that could be said would be a guess. */
 export function whyFirst(box: Box, one: Need, next: Need | undefined, lang: Lang, now = Date.now()): string {
-  const t = (en: string, vi: string) => (lang === 'vi' ? vi : en), who = first(box, one.by), waited = Number.isFinite(one.at) && one.at > 0 ? now - one.at : NaN, known = waited >= MINUTE
+  const t = (en: string, vi: string) => (lang === 'vi' ? vi : en), who = first(box, one.by, lang), waited = Number.isFinite(one.at) && one.at > 0 ? now - one.at : NaN, known = waited >= MINUTE
   if (one.rank === 'harm') return t('It is about a person, so it comes before everything else.', 'Việc này liên quan đến một người, nên đứng trước mọi việc khác.')
   if (one.rank === 'loss') return stop(one.line ?? t('All of it can be lost.', 'Có thể mất hết.'))
   if (one.unless || (one.rank === 'money' && one.unless === '')) return one.unless

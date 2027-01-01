@@ -40,7 +40,7 @@ export function HeapOf({ shown: { heap, lines, more }, open, now, onSay, onOpen,
 }
 /** All the heaps that do not fit, in one line: whose they are and how many, and never a list of their own. */
 export function Rest({ rest, onOpen }: { rest: Heap[]; onOpen: () => void }) {
-  const t = useT(), people = usePeople(), names = useNames(), { n, own, who: ids, places } = toldOf(rest), who = [...ids.map((id) => called(people.get(id)) || '?'), ...places.map(names)]
+  const t = useT(), { lang } = useHouse(), people = usePeople(), names = useNames(), { n, own, who: ids, places } = toldOf(rest), who = [...ids.map((id) => called(people.get(id), lang) || '?'), ...places.map(names)]
   const from = who.length > 4 ? put(t.restMany, { who: who.slice(0, 3).join(', '), n: who.length - 3 }) : who.length > 1 ? `${who.slice(0, -1).join(', ')} ${t.and} ${who.at(-1)}` : who[0]
   return <button type="button" className="ws-heap-rest" aria-expanded={false} onClick={onOpen}>
     <span className="ws-heap-face" aria-hidden="true" data-many={Math.min(3, ids.length) || undefined}>{ids.slice(0, 3).map((id) => <Who key={id} person={people.get(id)} size={26} />)}</span>

@@ -36,6 +36,7 @@ import { useKeys } from '../base/keys.ts'
 import { Beside } from '../cover/beside.tsx'
 import { WhoPane, peopleTables } from './who.tsx'
 import { newCustomer } from '../wires/pretend.ts'
+import { called } from '../base/called.ts'
 
 const useT = words(
   { inbox: 'Customers', gone: 'This talk is not here', ring: 'to ring today', open: 'Waiting for us', unread: '{n} unread for you', wait: 'wait for an answer', waitsOne: 'waits for an answer', over: '{n} past the reply time ({p})', overOne: 'Longer than we promised ({p})', within: 'All within what we promised ({p})', more: 'and {n} more', waiting: 'Waiting for them', later: 'Later', done: 'Done', away: 'Not for us', find: 'Find words', clear: 'Clear', none: 'Nobody waits', nothing: 'Nothing with that in it', write: 'Write to a customer', number: 'With the country, +84 90 555 0100', name: 'Name', start: 'Begin', settings: 'Wires, answers and hours', draft: 'Not sent yet', picture: 'A picture', voice: 'A voice note', film: 'A film', file: 'A file', place: 'A place', card: 'A contact', you: 'You', wrong: 'That number needs its country, such as +84', someone: 'Somebody else', closed: 'Closed now', first: 'Every customer who writes, in one place', firstLine: 'WhatsApp, web chat and calls land here with who they are beside the talk.', try: 'Try it on a phone', connect: 'Connect WhatsApp', newname: 'New customer', min: 'min', h: 'h', d: 'd', asks: 'An agent has an answer' },
@@ -70,7 +71,7 @@ function Line({ thread, share, on, now, asked, draft, finish }: { finish?: () =>
       <span className="ws-on-wire"><ContactFace name={thread.who.name} src={thread.who.photo} size={44} /><WireMark wire={thread.wire} /></span>
       <span className="ws-line-in">
         <span><b>{thread.who.name}</b><time data-wait={heap === 'open' ? waitTone(share) : undefined}>{heap === 'open' && thread.since ? sinceSays(thread.since, now, t) : heap === 'later' ? formatDate(thread.until!, house.lang, { timeZone: house.zone || undefined, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : when(thread.at)}</time></span>
-        <span><small>{half ? <><em>{t.draft}: </em>{half}</> : last?.way === 'out' ? last.by === box.me ? `${t.you}: ` : by ? `${by.name.split(' ')[0]}: ` : '' : ''}{half ? null : hit ? near(said, asked) : said}</small>{last?.state === 'failed' ? <Ticks state="failed" /> : null}{busy.length ? <Who person={people.get(busy[0]!)} size={20} className="ws-busy" /> : draft ? <i className="ws-has-draft" title={t.asks} aria-label={t.asks} role="img" /> : null}{thread.whose ? <Who person={people.get(thread.whose)} size={20} /> : null}</span>
+        <span><small>{half ? <><em>{t.draft}: </em>{half}</> : last?.way === 'out' ? last.by === box.me ? `${t.you}: ` : by ? `${called(by, box.one('house', 'house')?.lang)}: ` : '' : ''}{half ? null : hit ? near(said, asked) : said}</small>{last?.state === 'failed' ? <Ticks state="failed" /> : null}{busy.length ? <Who person={people.get(busy[0]!)} size={20} className="ws-busy" /> : draft ? <i className="ws-has-draft" title={t.asks} aria-label={t.asks} role="img" /> : null}{thread.whose ? <Who person={people.get(thread.whose)} size={20} /> : null}</span>
         {aside || back ? <small className="ws-resumed">{aside || back}</small> : null}
         {heap === 'open' && thread.since ? <WaitLine share={share} /> : null}
       </span>
