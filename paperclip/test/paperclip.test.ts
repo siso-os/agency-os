@@ -5,7 +5,7 @@ import type { BlockHost, BlockUser } from "@siso-blocks/host";
 import { Hono } from "hono";
 import { describe, expect, it } from "vitest";
 import { Paperclip, cookieHeader, passwordFor, tokenOf } from "../src/api.ts";
-import { BRIDGE_BILLER, parseT3, priceTranscript, runBridge, t3Argv, transcriptDir, type T3Runner } from "../src/bridge.ts";
+import { BRIDGE_BILLER, formatCents4, parseT3, priceTranscript, priceTranscriptScaled, runBridge, t3Argv, transcriptDir, type T3Runner } from "../src/bridge.ts";
 import { dayRange, lastDays, minorOf, usageDays, type AgentModelRow } from "../src/costs.ts";
 import { plan, emailOf, bridgeAdapterConfig, PeopleSync, SYNC_USERNAME, type HostPerson, type Member, type Agent } from "../src/people.ts";
 import { createPaperclipBlock, BRIDGE_PATH, ENTER_PATH } from "../src/server.ts";
@@ -212,6 +212,28 @@ describe("pricing a run from its transcript", () => {
 
   it("finds the transcript folder Claude names after the project's path", () => {
     expect(transcriptDir("/seat/projects", "/srv/x/My_Workspace/_data/box/bridge")).toBe("/seat/projects/-srv-x-My-Workspace--data-box-bridge");
+  });
+
+  it("formats exact scaled integer micro-cents to 4 decimal places without float toFixed drift", () => {
+    const halfUp = priceTranscriptScaled([line("m1", { input_tokens: 5 }, "claude-haiku-5-5")]);
+    expect(halfUp.centsScaled).toBe(1n);
+    expect(formatCents4(halfUp.centsScaled)).toBe("0.0001");
+    expect(halfUp.cost.cents).toBe(0.0001);
+
+    const exact = priceTranscriptScaled([line("m2", { input_tokens: 1_000_000, output_tokens: 1_000_000, cache_read_input_tokens: 1_000_000, cache_creation_input_tokens: 2_000_000, cache_creation: { ephemeral_1h_input_tokens: 1_000_000 } }, "claude-haiku-5-5")]);
+    expect(exact.centsScaled).toBe(935_000n);
+    expect(formatCents4(exact.centsScaled)).toBe("93.5000");
+
+    // 1005 * $0.0001/token edge: 3 input + 1 output on haiku-5 = 300 + 500 = 800 milli -> 1 scaled unit
+    const combo = priceTranscriptScaled([line("m3", { input_tokens: 3, output_tokens: 1 }, "claude-haiku-5-5")]);
+    expect(formatCents4(combo.centsScaled)).toBe("0.0001");
+    expect(formatCents4(0n)).toBe("0.0000");
+    expect(formatCents4(123456n)).toBe("12.3456");
+
+    // Unpriced model stays exactly zero
+    const unknown = priceTranscriptScaled([line("m4", { input_tokens: 10 }, "mystery-1")]);
+    expect(unknown.centsScaled).toBe(0n);
+    expect(formatCents4(unknown.centsScaled)).toBe("0.0000");
   });
 });
 

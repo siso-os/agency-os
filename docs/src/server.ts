@@ -386,6 +386,7 @@ export function createDocsBlock(options: DocsBlockOptions = {}): DocsBlock {
           throw e;
         }
       });
+      // security-os: public-route — RFC 6749 OIDC token exchange authenticates via client_secret/PKCE + authorization code, not browser session
       app.post("/oidc/docs/token", async (c: Ctx) => {
         if (!cfg) return notConfigured(c);
         try {

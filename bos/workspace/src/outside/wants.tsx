@@ -1,9 +1,10 @@
 // origin: siso build. What a firm may want of a booking beyond an hour and a name. Each stands off until it is pressed, and says what it does.
 import { useState, type ReactNode } from 'react'
 import { Plus, X } from 'lucide-react'
-import { minorDigits } from '@siso-blocks/bos'
+import { minorDigits, mulRate, parseDecimal, roundHalfUpDiv } from '@siso-blocks/bos'
 import { useAll, useBox, useHouse } from '../base/box.ts'
 import { newId, type Asking, type Offer, type Otherwise } from '../base/model.ts'
+import { MoneyBox, typedOf } from '../base/money-box.tsx'
 import { readNumber } from '../base/number.ts'
 import { words } from '../base/words.ts'
 import { dayKey } from '../fields/values.ts'
@@ -46,15 +47,34 @@ function Questions({ t, all, onKeep }: { t: Words; all: Asking[]; onKeep: (all: 
   )
 }
 function Fresh({ label, onKeep }: { label: string; onKeep: (said: string) => void }) { const [said, setSaid] = useState(''), keep = () => { if (said.trim()) onKeep(said.trim().slice(0, 60)); setSaid('') }; return <label data-own=""><input value={said} placeholder={label} aria-label={label} onChange={(event) => setSaid(event.target.value)} onBlur={keep} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); keep() } }} /></label> }
+/** Convert typed major-unit money text to exact integer minor units without binary float drift. */
+export function parseCostMinor(typed: string, decimals: number, lang?: string): number | undefined {
+  if (!typed.trim()) return undefined
+  const n = readNumber(typed, lang)
+  if (!Number.isFinite(n) || n <= 0) return undefined
+  const parsed = parseDecimal(n, { maxDecimals: 20, allowNegative: false, name: 'deposit' })
+  const scaled = roundHalfUpDiv(parsed.value * 10n ** BigInt(decimals), parsed.scale)
+  return scaled > 0n && scaled <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(scaled) : undefined
+}
+/** Preset deposit amounts (20%, 50%, 100%) in exact integer minor units. */
+export function depositParts(price: number): number[] {
+  return [mulRate(price, '0.2'), mulRate(price, '0.5'), price]
+}
 /** Money typed as people type it, kept in the smallest coin. */
-function Cost({ value, label, unit, digits, onKeep }: { value?: number; label: string; unit: string; digits: number; onKeep: (n: number | undefined) => void }) {
-  const [typed, setTyped] = useState<string | null>(null), keep = () => { if (typed !== null) { const n = readNumber(typed); onKeep(typed.trim() && Number.isFinite(n) && n > 0 ? Math.round(n * digits) : undefined) } setTyped(null) }
-  return <label data-own={!!value || undefined}><input inputMode="decimal" aria-label={label} value={typed ?? (value ? String(value / digits) : '')} placeholder="…" onChange={(event) => setTyped(event.target.value)} onBlur={keep} onKeyDown={(event) => { if (event.key === 'Enter') event.currentTarget.blur() }} />{unit}</label>
+function Cost({ value, label, currency, decimals, onKeep }: { value?: number; label: string; currency: string; decimals: number; onKeep: (n: number | undefined) => void }) {
+  const [typed, setTyped] = useState<string | null>(null)
+  const shown = value ? typedOf(value, currency) : ''
+  const keep = () => { if (typed !== null) onKeep(parseCostMinor(typed, decimals)); setTyped(null) }
+  return (
+    <span data-own={!!value || undefined} onBlur={keep} onKeyDown={(event) => { if (event.key === 'Enter' && event.target instanceof HTMLElement) event.target.blur() }}>
+      <MoneyBox label={label} hideLabel currency={currency} value={typed ?? shown} placeholder="…" onValueChange={(next) => { if (typed !== null || next !== shown) setTyped(next) }} />
+    </span>
+  )
 }
 export function Wants({ one, set }: { one: Offer; set: (part: Partial<Offer>) => void }): ReactNode {
-  const t = useT(), box = useBox(), house = useHouse(), digits = 10 ** minorDigits(house.currency); useAll('offer')
+  const t = useT(), box = useBox(), house = useHouse(), decimals = minorDigits(house.currency); useAll('offer')
   const others = addable(box, { ...one, with: box.all('offer').map((each) => each.id) }), most = (part: Partial<NonNullable<Offer['most']>>) => { const next = { ...one.most, ...part }; set({ most: next.day || next.week ? { ...(next.day ? { day: next.day } : {}), ...(next.week ? { week: next.week } : {}) } : undefined }) }
-  const parts = one.price ? [Math.round(one.price * .2), Math.round(one.price * .5), one.price] : []
+  const parts = one.price ? depositParts(one.price) : []
   return (
     <section className="ws-out-wants">
       <h2>{t.more}</h2>
@@ -63,7 +83,7 @@ export function Wants({ one, set }: { one: Offer; set: (part: Partial<Offer>) =>
         <Line label={t.again}><Usual label={t.again} value={one.again ?? 0} all={[0, 1, 2, 4]} say={(n) => (n ? (n === 1 ? t.every1 : t.every.replace('{n}', String(n))) : t.never)} unit={t.weeks} most={52} onPick={(n) => set({ again: n || undefined })} /></Line>
         <Line label={t.waits}><OnOff name={t.waits} on={!!one.waits} onChange={(on) => set({ waits: on || undefined })} /></Line>
         <Line label={t.remind}><Usual label={t.remind} value={one.remind ?? 0} all={[0, 2, 24, 48]} say={(n) => (n ? `${n} ${t.before}` : t.never)} unit={t.before} most={336} onPick={(n) => set({ remind: n || undefined })} /></Line>
-        <Line label={t.deposit}>{one.price ? <div className="ws-out-usual"><button type="button" aria-pressed={!one.deposit} onClick={() => set({ deposit: undefined })}>{t.off}</button>{parts.map((sum, n) => <button key={n} type="button" aria-pressed={one.deposit === sum} onClick={() => set({ deposit: sum })}>{['20%', '50%', '100%'][n]}</button>)}<Cost label={t.deposit} unit={house.currency} digits={digits} value={one.deposit && !parts.includes(one.deposit) ? one.deposit : undefined} onKeep={(deposit) => set({ deposit: deposit && Math.min(deposit, one.price!) })} /></div> : <span className="ws-out-hush">{t.priceFirst}</span>}</Line>
+        <Line label={t.deposit}>{one.price ? <div className="ws-out-usual"><button type="button" aria-pressed={!one.deposit} onClick={() => set({ deposit: undefined })}>{t.off}</button>{parts.map((sum, n) => <button key={n} type="button" aria-pressed={one.deposit === sum} onClick={() => set({ deposit: sum })}>{['20%', '50%', '100%'][n]}</button>)}<Cost label={t.deposit} currency={house.currency} decimals={decimals} value={one.deposit && !parts.includes(one.deposit) ? one.deposit : undefined} onKeep={(deposit) => set({ deposit: deposit && Math.min(deposit, one.price!) })} /></div> : <span className="ws-out-hush">{t.priceFirst}</span>}</Line>
         {one.deposit && one.price ? <Line label={t.pays}><Typed long label={t.pays} or={t.paysOr} value={one.pays} onKeep={(pays) => set({ pays: pays || undefined })} /></Line> : null}
         <Line label={t.asks}><Questions t={t} all={one.questions ?? []} onKeep={(all) => set({ questions: all.length ? all : undefined })} /></Line>
         <Line label={t.ready}><Usual label={t.ready} value={one.ready ?? 0} all={[0, 5, 10, 15]} say={(n) => (n ? `${n} ${t.min}` : t.none)} unit={t.min} most={600} onPick={(n) => set({ ready: n || undefined })} /></Line>

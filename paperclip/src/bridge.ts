@@ -90,24 +90,37 @@ export function promptFor(issue: { identifier?: string | null; title?: string; d
   ].join("\n");
 }
 
-// Claude list prices, USD per 1M tokens: input, cache write (5 min), cache write (1 h), cache read, output. The same
-// table token-ledger prices plan-seat tokens with (agents/harness/scripts/token-where.py RATES, read 15 Nov 2026).
+// Claude list prices, milli-USD per 1M tokens (rate USD * 1000): input, cache write (5 min), cache write (1 h), cache read, output.
+// Because 1 USD = 100 cents = 10^6 ten-thousandths of a cent (cents * 1e4), tokens * rateUsd equals cents * 1e4 directly.
+// Scaling rates by 1000 keeps every table value an exact BigInt (smallest rate step is $0.001 / 1M tokens).
+// The same table token-ledger prices plan-seat tokens with (agents/harness/scripts/token-where.py RATES, read 15 Nov 2026).
 // What the run was worth, never money spent: the bridge's runs are plan runs.
-const RATES: Array<[string, [number, number, number, number, number]]> = [
-  ["fable-5-2", [8, 10, 16, 0.2, 40]],
-  ["fable", [10, 12.5, 20, 0.25, 50]],
-  ["opus-5", [4, 5, 8, 0.2, 20]],
-  ["opus", [5, 6.25, 10, 0.5, 25]],
-  ["sonnet-5", [2, 2.5, 4, 0.1, 10]],
-  ["sonnet", [3, 3.75, 6, 0.3, 15]],
-  ["haiku-5", [0.1, 0.125, 0.2, 0.01, 0.5]],
-  ["haiku", [1, 1.25, 2, 0.1, 5]],
+const RATE_SCALE = 1000n;
+const CENTS_SCALE = 10_000n;
+const RATES_MILLI_USD: Array<[string, [bigint, bigint, bigint, bigint, bigint]]> = [
+  ["fable-5-2", [8000n, 10000n, 16000n, 200n, 40000n]],
+  ["fable", [10000n, 12500n, 20000n, 250n, 50000n]],
+  ["opus-5", [4000n, 5000n, 8000n, 200n, 20000n]],
+  ["opus", [5000n, 6250n, 10000n, 500n, 25000n]],
+  ["sonnet-5", [2000n, 2500n, 4000n, 100n, 10000n]],
+  ["sonnet", [3000n, 3750n, 6000n, 300n, 15000n]],
+  ["haiku-5", [100n, 125n, 200n, 10n, 500n]],
+  ["haiku", [1000n, 1250n, 2000n, 100n, 5000n]],
 ];
+
+/** Formats integer ten-thousandths of a cent (cents * 10_000) as a fixed 4-decimal string without float toFixed(). */
+export function formatCents4(scaled: bigint): string {
+  const neg = scaled < 0n;
+  const abs = neg ? -scaled : scaled;
+  const whole = abs / CENTS_SCALE;
+  const frac = (abs % CENTS_SCALE).toString().padStart(4, "0");
+  return `${neg ? "-" : ""}${whole}.${frac}`;
+}
 
 export type RunCost = { model: string; input: number; cacheRead: number; cacheWrite: number; output: number; cents: number; priced: boolean };
 
-/** Sums one Claude transcript's usage (each message once) at list price. */
-export function priceTranscript(lines: string[]): RunCost {
+/** Sums one Claude transcript's usage (each message once) at list price, returning exact integer micro-cents (cents * 10_000). */
+export function priceTranscriptScaled(lines: string[]): { cost: RunCost; centsScaled: bigint } {
   const seen = new Set<string>();
   const t = { model: "", input: 0, cacheRead: 0, w5: 0, w1: 0, output: 0 };
   for (const line of lines) {
@@ -132,9 +145,27 @@ export function priceTranscript(lines: string[]): RunCost {
     t.w5 += Math.max(0, w - w1);
     t.output += u.output_tokens ?? 0;
   }
-  const rate = RATES.find(([k]) => t.model.toLowerCase().includes(k))?.[1];
-  const usd = rate ? (t.input * rate[0] + t.w5 * rate[1] + t.w1 * rate[2] + t.cacheRead * rate[3] + t.output * rate[4]) / 1e6 : 0;
-  return { model: t.model, input: t.input, cacheRead: t.cacheRead, cacheWrite: t.w5 + t.w1, output: t.output, cents: Math.round(usd * 100 * 1e4) / 1e4, priced: !!rate && seen.size > 0 };
+  const rate = RATES_MILLI_USD.find(([k]) => t.model.toLowerCase().includes(k))?.[1];
+  const raw = rate
+    ? BigInt(t.input) * rate[0] + BigInt(t.w5) * rate[1] + BigInt(t.w1) * rate[2] + BigInt(t.cacheRead) * rate[3] + BigInt(t.output) * rate[4]
+    : 0n;
+  // Half-up rounding from milli-(1e-4 cent) to integer ten-thousandths of a cent.
+  const centsScaled = (raw + RATE_SCALE / 2n) / RATE_SCALE;
+  const cost: RunCost = {
+    model: t.model,
+    input: t.input,
+    cacheRead: t.cacheRead,
+    cacheWrite: t.w5 + t.w1,
+    output: t.output,
+    cents: Number(centsScaled) / 1e4,
+    priced: !!rate && seen.size > 0,
+  };
+  return { cost, centsScaled };
+}
+
+/** Sums one Claude transcript's usage (each message once) at list price. */
+export function priceTranscript(lines: string[]): RunCost {
+  return priceTranscriptScaled(lines).cost;
 }
 
 /** Claude names a project's transcript folder after its path, every character that is not a letter or digit as "-". */
@@ -246,12 +277,13 @@ export async function runBridge(
     log({ event: "paperclip.bridge.run", agentId: agent.id, runId, issueId, issue: issue.identifier ?? null, login: who?.login ?? null });
     const out = await t3(t3Argv(b, `Paperclip ${issue.identifier ?? ""} ${issue.title ?? ""}`.replace(/\s+/g, " ").trim(), project), promptFor({ ...issue, description: withoutStamp(issue.description) }, runId, who?.login), b.timeoutS);
     const result = parseT3(out.stdout);
-    const cost = (() => {
+    const priced = (() => {
       if (!b.transcripts) return null;
       const lines = findTranscript(transcriptDir(b.transcripts, project), runId, started);
-      return lines ? priceTranscript(lines) : null;
+      return lines ? priceTranscriptScaled(lines) : null;
     })();
-    if (cost) {
+    const cost = priced?.cost ?? null;
+    if (cost && priced) {
       await pc.call("POST", `/api/companies/${agent.companyId}/cost-events`, {
         as,
         runId,
@@ -268,7 +300,7 @@ export async function runBridge(
           inputTokens: cost.input,
           cachedInputTokens: cost.cacheRead,
           outputTokens: cost.output,
-          costCents: cost.cents.toFixed(4),
+          costCents: formatCents4(priced.centsScaled),
           occurredAt: new Date(now()).toISOString(),
           idempotencyKey: `${BRIDGE_BILLER}:${runId || issueId}`,
         },
