@@ -4,15 +4,15 @@ import { useState, type ReactNode } from 'react'
 import { Columns3, LayoutGrid, List, ListFilter, X } from 'lucide-react'
 import { Button, Drawer, DrawerSection, Input, SearchInput, SegmentedControl, formatNumber } from '@siso-blocks/bos/ui'
 import { PickOne, Sheet, usePhone } from '@siso-blocks/bos/desk'
-import { useHouse } from '../base/box.ts'
+import { useBox, useHouse } from '../base/box.ts'
 import { count, words } from '../base/words.ts'
 import { Views } from '../base/views.tsx'
 import { major, minor } from '../money/sums.ts'
 import { readNumber } from '../base/number.ts'
 import { minorDigits } from '@siso-blocks/bos'
-import { VIEWS, countViews, heapsOf, picked, usual, type Column, type Need, type Picks, type Sort, type State, type Thing, type View } from './list.ts'
+import { VIEWS, batchOptionsOf, countViews, filterChipsOf, heapsOf, picked, supplierOptionsOf, togglePickList, usual, type AvailabilityFilter, type Column, type Need, type Picks, type Sort, type State, type Thing, type View } from './list.ts'
 import { SALE } from './sale.tsx'
-import { setLeft, useLeft } from './use.ts'
+import { setLeft, useFilterRights, useLeft } from './use.ts'
 import { useT } from './words.ts'
 
 const useOrderNote = words({ first: 'Sold-out products are listed first' }, { first: 'Sản phẩm hết hàng được xếp trước' })
@@ -36,22 +36,34 @@ export function Tools({ all, onFilter, onColumns, as, onAs }: { all: Thing[]; on
 
 const STATES: State[] = ['fine', 'low', 'out', 'blank'], NEEDS: Need[] = ['price', 'picture', 'group', 'brand', 'code', 'words']
 /** What is on, each with a way to take it off. */
-export function Chosen() {
-  const t = useT(), house = useHouse(), { picks, sort } = useLeft(), off = (key: keyof Picks) => { const { [key]: _, ...rest } = picks; setLeft({ picks: rest }) }
-  const chips: [keyof Picks, string][] = [
-    ...(picks.group?.length ? [['group', `${t.group}: ${picks.group.join(', ')}`] as [keyof Picks, string]] : []), ...(picks.brand?.length ? [['brand', `${t.brand}: ${picks.brand.join(', ')}`] as [keyof Picks, string]] : []), ...(picks.table?.length ? [['table', `${t.table}: ${picks.table.length}`] as [keyof Picks, string]] : []),
-    ...(picks.state?.length ? [['state', `${t.state}: ${picks.state.map((one) => t[one === 'fine' ? 'fineOnly' : one]).join(', ')}`] as [keyof Picks, string]] : []), ...(picks.miss?.length ? [['miss', `${t.missing}: ${picks.miss.map((one) => t[one]).join(', ')}`] as [keyof Picks, string]] : []),
-    ...(picks.from === undefined ? [] : [['from', `${t.from} ${minor(picks.from, house.currency, true, true)}`] as [keyof Picks, string]]), ...(picks.to === undefined ? [] : [['to', `${t.to} ${minor(picks.to, house.currency, true, true)}`] as [keyof Picks, string]]),
-  ]
+export function Chosen({ all = [] }: { all?: Thing[] }) {
+  const box = useBox(), t = useT(), house = useHouse(), rights = useFilterRights(), { picks, sort } = useLeft(), off = (key: keyof Picks) => { const { [key]: _, ...rest } = picks; setLeft({ picks: rest }) }
+  const supplierNames = new Map(supplierOptionsOf(all, box, rights.hideSuppliers).map((o) => [o.value, o.label]))
+  const batchNames = new Map(batchOptionsOf(all, box, rights.hideSuppliers, { file: t.batchFile, lot: t.batchLot, list: t.batchList }).map((o) => [o.value, o.label]))
+  const chips = filterChipsOf(picks, rights, {
+    group: t.group, brand: t.brand, table: t.table, state: t.state, missing: t.missing, from: t.from, to: t.to,
+    supplier: t.supplier, batch: t.batch, source: t.source, sourceOurs: t.sourceOurs, sourceTheirs: t.sourceTheirs, sourceNone: t.sourceNone,
+    noCost: t.noCost, unmatched: t.unmatched,
+    stateLabel: (one) => t[one === 'fine' ? 'fineOnly' : one], needLabel: (one) => t[one],
+    money: (cents) => minor(cents, house.currency, true, true),
+    supplierName: (id) => supplierNames.get(id) ?? id,
+    batchName: (id) => batchNames.get(id) ?? id,
+  })
   if (!chips.length && !sort) return null
-  return <div className="gd-chips" role="group" aria-label={t.filters}>{chips.map(([key, says]) => <button key={key} type="button" className="gd-chip" onClick={() => off(key)}><span>{says}</span><X aria-hidden="true" /></button>)}<Button variant="outline" className="gd-clear" onClick={() => setLeft({ picks: {}, sort: null })}>{chips.length ? t.clear : t.asIs}</Button></div>
+  return <div className="gd-chips" role="group" aria-label={t.filters}>{chips.map(({ key, label }) => <button key={key} type="button" className="gd-chip" onClick={() => off(key)}><span>{label}</span><X aria-hidden="true" /></button>)}<Button variant="outline" className="gd-clear" onClick={() => setLeft({ picks: {}, sort: null })}>{chips.length ? t.clear : t.asIs}</Button></div>
 }
 
 export function Filters({ open, onClose, all, shown, columns }: { open: boolean; onClose: () => void; all: Thing[]; shown: number; columns: Column[] }) {
-  const t = useT(), phone = usePhone(), house = useHouse(), { picks, sort, view } = useLeft(), groups = heapsOf(all, 'group'), brands = heapsOf(all, 'brand'), tables = [...new Map(all.map((one) => [one.table.id, one.table])).values()]
-  const set = (key: 'group' | 'brand' | 'state' | 'miss' | 'table', value: string) => { const { [key]: _, ...rest } = picks; setLeft({ picks: value ? { ...rest, [key]: [value] } : rest }) }
+  const box = useBox(), t = useT(), phone = usePhone(), house = useHouse(), rights = useFilterRights(), { picks, sort, view } = useLeft()
+  const groups = heapsOf(all, 'group'), brands = heapsOf(all, 'brand'), tables = [...new Map(all.map((one) => [one.table.id, one.table])).values()]
+  const suppliers = supplierOptionsOf(all, box, rights.hideSuppliers)
+  const batches = batchOptionsOf(all, box, rights.hideSuppliers, { file: t.batchFile, lot: t.batchLot, list: t.batchList })
+  const set = (key: 'group' | 'brand' | 'state' | 'table' | 'supplier' | 'batch', value: string) => { const { [key]: _, ...rest } = picks; setLeft({ picks: value ? { ...rest, [key]: [value] } : rest }) }
+  const setSource = (value: string) => { const { source: _, ...rest } = picks; setLeft({ picks: value ? { ...rest, source: value as AvailabilityFilter } : rest }) }
+  const flipMiss = (need: Need) => { const next = togglePickList(picks.miss, need); const { miss: _, ...rest } = picks; setLeft({ picks: next ? { ...rest, miss: next } : rest }) }
+  const flipFlag = (key: 'noCost' | 'unmatched') => { const { [key]: was, ...rest } = picks; setLeft({ picks: was ? rest : { ...rest, [key]: true } }) }
   const amount = (key: 'from' | 'to', typed: string) => { const { [key]: _, ...rest } = picks, n = readNumber(typed); setLeft({ picks: typed.trim() && Number.isFinite(n) && n >= 0 ? { ...rest, [key]: Math.round(n * 10 ** minorDigits(house.currency)) } : rest }) }
-  const one = (key: 'group' | 'brand' | 'state' | 'miss' | 'table', label: string, options: { value: string; label: string; meta?: ReactNode }[]) => (options.length ? <PickOne label={label} showLabel options={options} value={picks[key]?.[0] ?? ''} empty={t.every} onChange={(value) => set(key, value)} /> : null)
+  const one = (key: 'group' | 'brand' | 'state' | 'table' | 'supplier' | 'batch', label: string, options: { value: string; label: string; meta?: ReactNode }[]) => (options.length ? <PickOne label={label} showLabel options={options} value={picks[key]?.[0] ?? ''} empty={t.every} onChange={(value) => set(key, value)} /> : null)
   return (
     <Drawer open={open} onClose={onClose} title={t.filters} description={t.filtersLine} closeLabel={t.close}>
       <div className="gd-filters">
@@ -59,8 +71,17 @@ export function Filters({ open, onClose, all, shown, columns }: { open: boolean;
         <DrawerSection title={t.which}><PickOne label={t.which} plain options={VIEWS.filter((each) => each !== 'all').map((each) => ({ value: each, label: t[each], meta: formatNumber(countViews(all)[each]) }))} value={view === 'all' ? '' : view} empty={t.all} onChange={(next) => setLeft({ view: (next || 'all') as View })} /></DrawerSection>
         <DrawerSection title={t.aboutIt}><div>{one('group', t.group, groups.map((each) => ({ value: each.name, label: each.name, meta: formatNumber(each.many) })))}{one('brand', t.brand, brands.map((each) => ({ value: each.name, label: each.name, meta: formatNumber(each.many) })))}{tables.length > 1 ? one('table', t.table, tables.map((each) => ({ value: each.id, label: each.name }))) : null}
           <label className="gd-field"><span>{t.from}</span><Input inputMode="decimal" key={`from ${picks.from}`} defaultValue={picks.from === undefined ? '' : major(picks.from, house.currency)} onBlur={(event) => amount('from', event.target.value)} /></label><label className="gd-field"><span>{t.to}</span><Input inputMode="decimal" key={`to ${picks.to}`} defaultValue={picks.to === undefined ? '' : major(picks.to, house.currency)} onBlur={(event) => amount('to', event.target.value)} /></label></div></DrawerSection>
-        <DrawerSection title={t.aboutShelf}><div>{one('state', t.state, STATES.map((each) => ({ value: each, label: t[each === 'fine' ? 'fineOnly' : each] })))}</div></DrawerSection>
-        <DrawerSection title={t.aboutPage}><div>{one('miss', t.missing, NEEDS.map((each) => ({ value: each, label: t[each] })))}</div></DrawerSection>
+        <DrawerSection title={t.aboutShelf}><div>
+          {one('state', t.state, STATES.map((each) => ({ value: each, label: t[each === 'fine' ? 'fineOnly' : each] })))}
+          <PickOne label={t.source} showLabel plain options={[{ value: 'ours', label: t.sourceOurs }, { value: 'theirs', label: t.sourceTheirs }, { value: 'none', label: t.sourceNone }]} value={picks.source ?? ''} empty={t.every} onChange={setSource} />
+          {!rights.hideSuppliers ? one('supplier', t.supplier, suppliers.map((each) => ({ value: each.value, label: each.label, meta: formatNumber(each.many) }))) : null}
+          {one('batch', t.batch, batches.map((each) => ({ value: each.value, label: each.label, meta: formatNumber(each.many) })))}
+        </div></DrawerSection>
+        <DrawerSection title={t.aboutPage}><div className="gd-miss-grid">
+          {NEEDS.map((each) => <button key={each} type="button" className="gd-pill gd-miss-pill" aria-pressed={!!picks.miss?.includes(each)} onClick={() => flipMiss(each)}>{t[each]}</button>)}
+          {!rights.hideCost ? <button type="button" className="gd-pill gd-miss-pill" aria-pressed={!!picks.noCost} onClick={() => flipFlag('noCost')}>{t.noCost}</button> : null}
+          {!rights.hideSuppliers ? <button type="button" className="gd-pill gd-miss-pill" aria-pressed={!!picks.unmatched} onClick={() => flipFlag('unmatched')}>{t.unmatched}</button> : null}
+        </div></DrawerSection>
         <footer>{picked(picks) ? <Button variant="outline" onClick={() => setLeft({ picks: {} })}>{t.clear}</Button> : null}<Button onClick={onClose}>{t.show} {count(shown, t.products)}</Button></footer>
       </div>
     </Drawer>

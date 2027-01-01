@@ -16,9 +16,9 @@ import { fill } from '../store/words.ts'
 import { Bar } from '../base/page-bar.tsx'
 import { asCsv, asFile, backOf, linesIn, readFile, mayGoBack, runFile, stepOf, steps, takeBack, type Bad, type Line, type Read } from './file.ts'
 import { useFileT, type FileSaid } from './file-words.ts'
-import { shopTables, type Thing } from './list.ts'
+import { inOrder, shopTables, sift, type Thing } from './list.ts'
 import { Picture } from '../base/picture.tsx'
-import { free, useMayChange, useMayShape, useThings } from './use.ts'
+import { free, useGoodsUrlFilters, useLeft, useMayChange, useMayShape, useThings } from './use.ts'
 import { useT } from './words.ts'
 import { canSetFacts } from './specs.ts'
 import { type Approved, newLabels, withLabels, gapBook, gapSheet, gapTable, nearChoice, openGzip } from './gaps.ts'
@@ -27,15 +27,17 @@ import './file.css'
 const SHOWN = 100, FEW = 5
 export default function FromFile() {
   const box = useBox(), t = useT(), f = useFileT(), all = useThings(), tables = shopTables(box).filter((one) => one.sell!.code), may = useMayChange(), [cells, setCells] = useState<{ name: string; cells: string[][] }>(), [wrong, setWrong] = useState(''), [over, setOver] = useState(false)
-  const {lang} = useHouse(), [picked, setPicked] = useState('')
+  const {lang} = useHouse(), [picked, setPicked] = useState(''), rights = useGoodsUrlFilters(), leftState = useLeft()
+  const filtered = useMemo(() => inOrder(sift(all, leftState.view, leftState.words, leftState.picks, rights), leftState.sort), [all, leftState.view, leftState.words, leftState.picks, leftState.sort, rights])
   const marker = cells && gapTable(cells.cells)
   // A missing-only file identifies the original table even when names change.
   const table = marker ? tables.find(t=>t.id===marker) ?? tables[0] : cells ? [...tables].sort((a, z) => score(z, cells.cells) - score(a, cells.cells))[0] : tables.find(t=>t.id===picked) ?? tables[0]
-  const plan = useMemo(()=>table && !cells ? gapSheet(all,table,lang,may) : undefined,[all,table,lang,may,cells])
+  const seesField = (field: { id: string }) => !!table && (field.id === table.stock?.cost ? !rights.hideCost : field.id === table.stock?.from ? !rights.hideSuppliers : true) && may(table, undefined, field.id)
+  const plan = useMemo(()=>table && !cells ? gapSheet(filtered,table,lang,(_t,_r,id)=>seesField({id})) : undefined,[filtered,table,lang,may,cells,rights.hideCost])
   const download = (kind:'xlsx'|'csv') => {
     if (!table || !plan) return
     const link = document.createElement('a')
-    const file = kind === 'xlsx' ? new Blob([gapBook(all,table,lang,plan)], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})
+    const file = kind === 'xlsx' ? new Blob([gapBook(filtered,table,lang,plan)], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})
       : new Blob(['\ufeff',asCsv(plan.cells.map(row=>row.map(value=>/^\s*[=+@-]/.test(value) ? "'"+value : value)))],{type:'text/csv'})
     link.href = URL.createObjectURL(file)
     link.download = table.name+' - '+f.gaps+'.'+kind
@@ -44,10 +46,10 @@ export default function FromFile() {
   }
   const open = async (file?: File) => { if (!file) return; try { const first = await firstSheet(await openGzip(file)); if (first?.length) { setWrong(''); setCells({ name: file.name, cells: first }) } else setWrong(f.empty) } catch { setWrong(f.broken) } }
   const paste = (event: ClipboardEvent) => { if (cells || (event.target as HTMLElement).closest('input, textarea')) return; const file = event.clipboardData.files[0], got = pastedCells(event.clipboardData); event.preventDefault(); if (got?.length) setCells({ name: f.title, cells: got }); else void open(file) }
-  const save = () => { if (!table) return; const link = document.createElement('a'); link.href = URL.createObjectURL(new Blob(['\ufeff', asCsv(asFile(all, table, (field) => may(table, undefined, field.id)))], { type: 'text/csv' })); link.download = `${table.name}.csv`; link.click(); free(link.href) }
+  const save = () => { if (!table) return; const link = document.createElement('a'); link.href = URL.createObjectURL(new Blob(['\ufeff', asCsv(asFile(filtered, table, seesField))], { type: 'text/csv' })); link.download = `${table.name}.csv`; link.click(); free(link.href) }
   return (
     <div className="ws-sheet gd-page gf-page" onPaste={paste} tabIndex={-1}>
-      <Bar title={f.title} say={t.more} back={{ at: ['goods'], label: t.title }}>{table && !cells ? <Button variant="outline" onClick={save}>{f.get}</Button> : null}</Bar>
+      <Bar title={f.title} say={t.more} back={{ at: ['goods'], label: t.title }}>{table && !cells ? <Button variant="outline" onClick={save}>{filtered.length < all.length ? fill(t.exportFiltered, { n: formatNumber(filtered.length), total: formatNumber(all.length) }) : f.get}</Button> : null}</Bar>
       {cells && table ? <Look key={cells.name} cells={cells.cells} name={cells.name} table={table} all={all} f={f} onOther={() => setCells(undefined)} />
         : table ? <>
           <div className="gf-tools">

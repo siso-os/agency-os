@@ -16,25 +16,26 @@ import { Bar } from '../base/page-bar.tsx'
 import { columnsOf, picked, shopTables, sift, type Thing } from '../goods/list.ts'
 import { usePriceT, type PriceSaid } from './price-words.ts'
 import { askEach, costIn, leftOf, planOf, priceAt, putPrices, readPaste, type Left, type Line, type Plan } from './reprice.ts'
-import { Stand, plainCodeOf } from '../goods/table.tsx'
+import { Stand, TheirsCell, plainCodeOf } from '../goods/table.tsx'
 import { DealUntil } from './deal.tsx'
 import { Picture } from '../base/picture.tsx'
 import { PriceLines } from './price-lines.tsx'
 import { Promos } from './promos.tsx'
 import { Chosen, Filters } from '../goods/tools.tsx'
-import { setLeft, useLeft, useMayChange, useThings } from '../goods/use.ts'
+import { setLeft, useGoodsUrlFilters, useLeft, useMayChange, useThings } from '../goods/use.ts'
 import { useT } from '../goods/words.ts'
 import './prices.css'
 
 type Kind = 'unset' | 'under' | 'noCost'
 export default function PriceList({ id }: { id?: string }) {
   const box = useBox(), t = useT(), p = usePriceT(), phone = usePhone(), may = useMayChange(), all = useThings(), { words, picks, sort } = useLeft(), [tab, setTab] = useState('list'), [kind, setKind] = useState<Kind | 'all'>('all'), [open, setOpen] = useState<'filter' | 'paste' | 'many'>()
-  const things = sift(all, 'all', words, picks), tables = shopTables(box), places = placesOf(all, t.price), costs = all.some((one) => one.table.fields.some((each) => each.id === one.table.stock?.cost)), change = all.some((one) => one.prices.some((each) => each.field && may(one.table, one.row, each.field))), shown = useDrawerItem(id ?? null), one = all.find((each) => each.id === shown), see = (to: Thing) => go('goods', 'prices', to.id)
+  const rights = useGoodsUrlFilters()
+  const things = sift(all, 'all', words, picks, rights), tables = shopTables(box), places = placesOf(all, t.price), costs = !rights.hideCost && all.some((one) => one.table.fields.some((each) => each.id === one.table.stock?.cost)), change = all.some((one) => one.prices.some((each) => each.field && may(one.table, one.row, each.field))), shown = useDrawerItem(id ?? null), one = all.find((each) => each.id === shown), see = (to: Thing) => go('goods', 'prices', to.id)
   const find = <SearchInput className="gd-search" label={p.find} placeholder={p.search} value={words} onValueChange={(next) => setLeft({ words: next })} />
   const list = (
     <div className="gp-view">
       <div className="dk-tools gd-tools gp-tools">{find}<span className="dk-tools-gap" /><Button variant="outline" className="gd-filter" onClick={() => setOpen('filter')}><ListFilter aria-hidden="true" />{t.filter}{picked(picks) ? <span className="gd-n">{picked(picks)}</span> : null}</Button></div>
-      <Chosen />
+      <Chosen all={all} />
       <DataTable label={p.list} rows={things} columns={columnsFor(places, p)} rowKey={(each) => each.id} maxHeight="none" pageSize={50} columnFilters={false} onOpen={see} activeKey={id}
         onClearFilters={() => setLeft({ words: '', picks: {} })} empty={words.trim() || picked(picks) ? { title: `${t.noMatch} “${words.trim() || t.filter}”`, action: <Button size="sm" variant="outline" onClick={() => setLeft({ words: '', picks: {} })}>{t.clear}</Button> } : { title: p.none }} />
     </div>
@@ -46,11 +47,11 @@ export default function PriceList({ id }: { id?: string }) {
       <Stays all={all} costs={costs} p={p} onKind={(next) => { setTab('margin'); setKind(next) }} />
       <Tabs label={p.views} value={tab} onValueChange={setTab} items={[{ value: 'list', label: p.list }, ...(costs ? [{ value: 'margin', label: p.margin }] : []), { value: 'codes', label: p.codes }]}>
         <TabPanel value="list">{list}</TabPanel>
-        {costs ? <TabPanel value="margin">{tab === 'margin' ? <Margin all={all} find={find} words={words} kind={kind} setKind={setKind} p={p} onOpen={see} /> : null}</TabPanel> : null}
+        {costs ? <TabPanel value="margin">{tab === 'margin' ? <Margin all={things} find={find} words={words} kind={kind} setKind={setKind} p={p} onOpen={see} /> : null}</TabPanel> : null}
         <TabPanel value="codes">{tab === 'codes' ? <Promos goods={all} /> : null}</TabPanel>
       </Tabs>
       <Filters open={open === 'filter'} onClose={() => setOpen(undefined)} all={all} shown={things.length} columns={columnsOf(tables, (each) => t[each as 'name'])} />
-      <Opened open={!!id} onClose={() => go('goods', 'prices')} title={one?.name ?? ''} description={one ? `${plainCodeOf(one)}${plainCodeOf(one) ? ' · ' : ''}${p.edit}` : undefined} aside={one ? <Stand one={one} t={t} /> : undefined}>{one ? <div className="gd-one gp-one"><Picture src={one.pictures[0]} soon /><PriceLines one={one} /></div> : null}</Opened>
+      <Opened open={!!id} onClose={() => go('goods', 'prices')} title={one?.name ?? ''} description={one ? `${plainCodeOf(one)}${plainCodeOf(one) ? ' · ' : ''}${p.edit}` : undefined} aside={one ? <span className="gp-aside"><Stand one={one} t={t} /><TheirsCell one={one} /></span> : undefined}>{one ? <div className="gd-one gp-one"><Picture src={one.pictures[0]} soon /><PriceLines one={one} /></div> : null}</Opened>
       <Drawer open={open === 'paste'} onClose={() => setOpen(undefined)} title={p.paste} description={p.pasteLine} closeLabel={t.close}><Change key={open} all={all} places={places} p={p} paste onDone={() => setOpen(undefined)} /></Drawer>
       <Drawer open={open === 'many'} onClose={() => setOpen(undefined)} title={p.manyTitle} description={`${formatNumber(things.length)} · ${p.manyLine}`} closeLabel={t.close}><Change key={`${open} ${sort?.by}`} all={things} places={places} p={p} onDone={() => setOpen(undefined)} /></Drawer>
     </div>
@@ -71,6 +72,7 @@ const placesOf = (all: Thing[], first: string) => [...new Map(all.flatMap((one) 
 function columnsFor(places: { id: string; name: string }[], p: PriceSaid): DeskColumn<Thing>[] {
   return [
     { id: 'name', header: p.product, sortable: true, value: (one) => one.name, cell: (one) => <Who one={one} /> },
+    { id: 'theirs', header: p.theirs, numeric: true, sortable: true, priority: 2, value: (one) => (!one.theirs ? null : one.theirs.hidden ? (one.theirs.orderable ? 1 : one.theirs.stale ? 0 : null) : one.theirs.qty !== undefined ? 10 + one.theirs.qty : one.theirs.hasUnknownQty ? 9 : one.theirs.staleOnly ? 0.5 : one.theirs.orderable ? 0.1 : null), cell: (one) => <TheirsCell one={one} /> },
     ...places.map((place, n): DeskColumn<Thing> => ({ id: place.id, header: place.name, numeric: true, sortable: true, ...(n ? { priority: 2 as const } : { phone: 'end' as const }), value: (one) => priceAt(one, place.id)?.cents ?? null, cell: (one) => <Cell one={one} place={place.id} p={p} /> })),
     // A card has no room for a column each: the other prices go under the product there, two to a line, each with its name.
     ...(places.length > 1 ? [{ id: 'more', header: <span className="gp-more-h">{p.more}</span>, phone: 'sub' as const, sortable: false, filter: false as const, cell: (one: Thing) => <span className="gp-more">{places.slice(1).flatMap((place) => { const each = priceAt(one, place.id); return each ? [<span key={place.id} data-own={each.own || undefined}><i>{place.name}</i><Amount one={one} cents={each.cents} /></span>] : [] })}</span> }] : []),

@@ -11,6 +11,10 @@ export const requests: ModuleRequest[] = [
     run: ({ here }) => ({ value: lacksOf(here, Date.now()).map(({ order, row, n }) => ({ order: order.id, row, n })) }),
   },
   {
+    method: 'GET', path: '/modules/supply/availability', who: 'person',
+    run: ({ supplierAvailability }) => ({ value: supplierAvailability ? supplierAvailability(Date.now()) : { hidden: true, now: Date.now(), rows: {} } }),
+  },
+  {
     method: 'POST', path: '/modules/supply/files', who: 'person', fresh: true, files: 'supplier/', own: 'supply', write: 'direct',
     async run({ here, who, body, files, own, commit }) {
       return { response: await supplierFilesCall(pending, here, who, files!, id => own!('supply', id), body, commit!) }

@@ -6,13 +6,14 @@ import { RemoveVariant, useVariantRows } from './group-row.tsx'
 import { kindSays } from './kinds.ts'
 import type { ReactNode } from 'react'
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react'
-import { minorDigits } from '@siso-blocks/bos'
+import { minorDigits, useNow } from '@siso-blocks/bos'
 import { StatusBadge, formatNumber, getLocale, onRowItself } from '@siso-blocks/bos/ui'
 import { useBox, useHouse } from '../base/box.ts'
 import { Make } from '../base/make.tsx'
 import { day } from '../deliver/say.ts'
 import { sayShelf } from '../stock/word.ts'
 import { money as formatMoney, say } from '../fields/values.ts'
+import { supplierSummaryOf } from './list.ts'
 import { canSell, fitting, mayStand, nextSort, type Column, type Need, type Sort, type Thing } from './list.ts'
 import { Picture } from '../base/picture.tsx'
 import { downTo, useMore, useRoom } from './use.ts'
@@ -22,6 +23,12 @@ export function Stand({ one, t }: { one: Pick<Thing, 'state'>; t: Said }) { retu
 export const plainCodeOf = (one: Pick<Thing, 'code'>) => one.code.split(/[,;]/)[0]!.trim()
 /** How many are left, and under it the one thing to know about it. */
 export function Level({ one, t }: { one: Pick<Thing, 'level' | 'state' | 'word'>; t: Said }) { return one.level === undefined ? NONE : <span className="gd-level" data-state={one.state}><b>{formatNumber(one.level)}</b>{one.state === 'out' ? <small>{one.word?.is === 'coming' ? sayShelf(one.word, getLocale() === 'vi', day) : t.isOut}</small> : one.state === 'low' ? <small>{t.runsLow}</small> : one.word && one.word.is !== 'here' && one.word.is !== 'out' ? <small>{sayShelf(one.word, getLocale() === 'vi', day)}</small> : null}</span> }
+/** Supplier stock reading ("NCC còn"): fresh count + age, stale warning (never certain), or orderable-only when supplier names are hidden. */
+export function TheirsCell({ one, now }: { one: Pick<Thing, 'theirs'>; now?: number }) {
+  const clock = useNow(600_000), summary = supplierSummaryOf(one.theirs, now ?? clock, getLocale() === 'vi', formatNumber)
+  if (summary.kind === 'none') return NONE
+  return <span className="gd-theirs" data-kind={summary.kind} data-stale={summary.stale || undefined}>{summary.stale ? <StatusBadge tone="warn">{summary.label}</StatusBadge> : <b>{summary.label}</b>}{summary.detail ? <small>{summary.detail}</small> : null}</span>
+}
 const NONE = <span className="gd-quiet">—</span>
 
 export function Goods({ things, columns: asked, fixed, sort, onSort, onOpen, ticked, onTick }: {
@@ -42,6 +49,7 @@ export function Goods({ things, columns: asked, fixed, sort, onSort, onOpen, tic
       case 'code': return plainCodeOf(one) ? <button type="button" translate="no" className="gd-code notranslate" onClick={() => onOpen(one.id)}>{plainCodeOf(one)}</button> : NONE
       case 'state': return <Stand one={one} t={t} />
       case 'level': return <Level one={one} t={t} />
+      case 'theirs': return <TheirsCell one={one} />
       case 'brand': return one.brand ? <Make name={one.brand} /> : NONE
       case 'group': return one.group ? <span className="gd-line" title={one.group}>{one.group}</span> : NONE
       case 'price': return money(one, one.price)

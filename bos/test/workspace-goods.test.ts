@@ -75,7 +75,7 @@ describe('the list', () => {
   it('narrows by view, words and price together', () => { const all = four().all(); expect(sift(all, 'sell', '', {}).map((one) => one.name)).toEqual(['Nồi inox 24', 'Lid']); expect(sift(all, 'all', '', { from: 400, to: 500 }).map((one) => one.name)).toEqual(['Nồi inox 24', 'Lid']); expect(sift(all, 'missing', 'pan', { miss: ['price'] }).map((one) => one.name)).toEqual(['Pan 10']) })
   it('offers a column only where a table has it', () => {
     const ids = (one: Table) => columnsOf([one], (id) => id).map((each) => each.id)
-    expect(ids(table)).toEqual(['picture', 'name', 'code', 'brand', 'group', 'state', 'level', 'price', 'channel:web', 'full', 'online', 'pace', 'field:low', 'field:cost', 'field:stuff'])
+    expect(ids(table)).toEqual(['picture', 'name', 'code', 'brand', 'group', 'state', 'level', 'theirs', 'price', 'channel:web', 'full', 'online', 'pace', 'field:low', 'field:cost', 'field:stuff'])
     const { stock: _, ...still } = table; expect(ids({ ...still, sell: { price: 'price' } })).not.toContain('level'); expect(usual(columnsOf([table], (id) => id))).toContain('channel:web')
   })
 })

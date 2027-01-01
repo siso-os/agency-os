@@ -37,10 +37,25 @@ export interface PairStep { id: string; to: 'held' | 'kept' | 'refused' | 'off';
 export interface NightItem { code: string; /** It looks like one of ours; the match looks wrong since; nothing of ours is like it, and it is new. */ what: 'match' | 'doubt' | 'new'; row?: string; at: number }
 export interface Night { id: string; seller: string; by: string; at: number; items: NightItem[]; /** Put aside, by code: who and when. */ later?: Record<string, { by: string; at: number }>; /** Proven matches taken by itself, where the house has said so. */ took?: { batch: string; n: number; at: number } }
 
+export interface SupplierOfferSummary {
+  seller: string; who: string; code: string; colour?: string
+  left?: number; cents?: number; currency: string
+  list: string; listName: string; readAt?: number; stale: boolean
+}
+export type SupplierAvailabilityEntry =
+  | { hidden: true; orderable: boolean; stale?: true; readAt?: number }
+  | {
+      hidden: false; orderable: boolean; qty?: number; hasUnknownQty: boolean; readAt?: number
+      staleOnly: boolean; staleQty?: number; staleHasUnknownQty: boolean; staleReadAt?: number
+      sellers: string[]; lists: string[]; offers: SupplierOfferSummary[]
+    }
+export interface SupplierAvailability { hidden: boolean; now: number; rows: Record<string, SupplierAvailabilityEntry> }
+
 export const supply = defineModuleKinds({
   id: 'supply',
   source: ({ get, raw }) => ({
     supplierShortage: () => get('/modules/supply/shortage'),
+    supplierAvailability: () => get('/modules/supply/availability'),
     supplierFiles: (body) => raw('/modules/supply/files', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
     supplierMatches: (body) => raw('/modules/supply/matches', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
   }),
@@ -64,6 +79,7 @@ declare module '../base/kind.ts' {
   }
   interface SourceFields {
     supplierShortage?(): Promise<{ order: string; row: string; n: number }[]>
+    supplierAvailability?(): Promise<SupplierAvailability>
     supplierFiles?(body: object): Promise<Response>
     supplierMatches?(body: object): Promise<Response>
   }

@@ -113,7 +113,8 @@ import { supplierNotices, supplierSale } from '../orders/supplier-sale.ts'
 import { underCost } from '../orders/buy-for-sale.ts'
 import { assignee } from '../roles/assignment.ts'
 import { arrive, knowing } from '../roles/came.ts'
-import { hiddenSupplier, limitsOf, noSupplierPrices } from '../roles/rights.ts'
+import { hiddenSupplier, limitsOf, noSupplierListPrices, noSupplierPrices } from '../roles/rights.ts'
+import { buildSupplierAvailability } from '../supply/theirs.ts'
 import { dress } from '../settings/style.ts'
 import { closedTo, pagesOf } from '../roles/pages.ts'
 import { postRoom } from '../inbox/post.ts'
@@ -1765,6 +1766,17 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
             ...(route.own ? { own: ownRecord(box, me.id, route.own) } : {}),
             ...(save ? { commit: save } : {}),
             underCost: (line) => underCost(box, line),
+            supplierAvailability: (now) => {
+              const caller = box.one('person', me.id), callerLimits = limitsOf(box, caller)
+              return buildSupplierAvailability(
+                box,
+                now,
+                hiddenSupplier(callerLimits),
+                noSupplierListPrices(box, callerLimits),
+                (row) => sees(box, me.id, 'row', row),
+                (list) => sees(box, me.id, 'supply', list),
+              )
+            },
           })
         })
         allowed()

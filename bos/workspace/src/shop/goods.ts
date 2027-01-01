@@ -4,7 +4,7 @@ import type { Field, House, Row, Table } from '../base/model.ts'
 import { availability, type Decision, type Policy } from './availability.ts'
 import { fold } from '../base/fold.ts'
 import { homeOf, standOf, stockOf } from '../stock/stock.ts'
-import { fromThem, offersIn, type TheirOffer } from '../supply/theirs.ts'
+import { fromThem, supplierStockIndex, type TakenMap, type TheirOffer } from '../supply/theirs.ts'
 import type { Box } from '../base/box.ts'
 import { listed } from '../till/cuts.ts'
 import { dealOn } from '../goods-prices/deals.ts'
@@ -42,10 +42,10 @@ export function goodsIn(here: World, { ahead = false, only, availability: policy
   const rows = new Map<string, Row[]>()
   for (const row of here.all('row')) { const all = rows.get(row.table); if (all) all.push(row); else rows.set(row.table, [row]) }
   const shown = tables.map((table) => ({ table, all: (rows.get(table.id) ?? []).filter((row) => stands(table, row) && !heldBack(table, row, house)).sort((a, z) => a.order - z.order) })).filter((one) => one.all.length)
-  const now = Date.now(), apart = ownForSale(here), offers = house.sellsTheirs ? offersIn(here, now) : new Map<string, TheirOffer[]>()
+  const now = Date.now(), apart = ownForSale(here), stockIndex = house.sellsTheirs ? supplierStockIndex(here, now) : undefined, offers = stockIndex?.offers ?? new Map<string, TheirOffer[]>()
   const decide = policy && availability(here, offers, policy, now)
   for (const { table, all } of shown) {
-    const own = [...productsOf(here, house, table, all, ahead, offers, decide), ...ownOf(here, house, table, all, apart)].filter((one) => !only || only.includes(table.id) || only.includes(one.group)), field = table.fields.find((one) => one.id === table.sell!.group && one.type === 'choice'), deep = shown.length > 1 && !!field
+    const own = [...productsOf(here, house, table, all, ahead, offers, decide, stockIndex?.taken), ...ownOf(here, house, table, all, apart)].filter((one) => !only || only.includes(table.id) || only.includes(one.group)), field = table.fields.find((one) => one.id === table.sell!.group && one.type === 'choice'), deep = shown.length > 1 && !!field
     products.push(...own)
     const add = (id: string, name: string, parent: string | null, inside: Product[]) => { if (!inside.length) return; const one: Group = { id, slug: slugOf(name), name, parent, subs: [], products: inside.map((each) => each.id) }; groups.push(one); groupBy.set(id, one); if (parent) groupBy.get(parent)?.subs.push(id) }
     if (!field || deep) add(table.id, table.name, null, own)
@@ -69,7 +69,7 @@ export function alike(names: string[]): string {
   return said.length > 2 ? said : ''
 }
 const centsBefore = (value: unknown, currency: string) => (typeof value === 'number' ? Math.round(value * 10 ** minorDigits(currency)) : 0)
-function productsOf(here: World, house: House, table: Table, all: Row[], ahead: boolean, offers: ReadonlyMap<string, TheirOffer[]>, decide?: ReturnType<typeof availability>): Product[] {
+function productsOf(here: World, house: House, table: Table, all: Row[], ahead: boolean, offers: ReadonlyMap<string, TheirOffer[]>, decide?: ReturnType<typeof availability>, takenMap?: TakenMap): Product[] {
   const sell = table.sell!, field = (id: string | undefined) => (id ? table.fields.find((one) => one.id === id) : undefined), family = field(sell.family), kind = field(sell.specs?.kind), options = (sell.options ?? []).flatMap((id) => field(id) ?? []), heaps = new Map<string, Row[]>()
   for (const row of all) { const key = textOf(family, family && row.values[family.id]).trim(), at = key ? `f ${key}` : `r ${row.id}`, had = heaps.get(at); if (had) had.push(row); else heaps.set(at, [row]) }
   return [...heaps].flatMap(([key, some]): Product[] => {
@@ -82,7 +82,7 @@ function productsOf(here: World, house: House, table: Table, all: Row[], ahead: 
     const variants = goods.map(({ row, good }): Variant => {
       const refs = sell.picture ? [row.values[sell.picture]].flat().filter((one): one is string => typeof one === 'string' && !!one) : [], at = refs[0] ? (photos.includes(refs[0]) ? photos.indexOf(refs[0]) : photos.length) : -1
       for (const ref of refs) if (!photos.includes(ref)) photos.push(ref)
-      const before = wasField && typeof row.values[wasField.id] === 'number' ? Math.round((row.values[wasField.id] as number) * 10 ** minorDigits(wasField.currency ?? house.currency)) : 0, price = good.price ?? null, usual = price !== null && dealOn(row, sell.price) ? centsBefore(row.values[sell.price], field(sell.price)?.currency ?? house.currency) : 0, most = Math.max(before, usual), stand = standing(here, table, row, ahead, offers, decide, textOf(field(sell.brand), sell.brand && row.values[sell.brand]))
+      const before = wasField && typeof row.values[wasField.id] === 'number' ? Math.round((row.values[wasField.id] as number) * 10 ** minorDigits(wasField.currency ?? house.currency)) : 0, price = good.price ?? null, usual = price !== null && dealOn(row, sell.price) ? centsBefore(row.values[sell.price], field(sell.price)?.currency ?? house.currency) : 0, most = Math.max(before, usual), stand = standing(here, table, row, ahead, offers, decide, textOf(field(sell.brand), sell.brand && row.values[sell.brand]), takenMap)
       return { id: row.id, label: shownOptions.map((one) => say(row, one)).filter(Boolean).join(' · ') || (goods.length > 1 ? good.name : ''), code: textOf(field(sell.code), sell.code && row.values[sell.code]), price, was: price !== null && most > price ? most : null, ...stand, photoAt: at, tax: good.tax }
     })
     const best = [...variants].filter(canBuy).sort((a, z) => a.price! - z.price!)[0] ?? variants[0]!, name = names.size > 1 ? alike([...names]) || key.slice(2) : goods[0]!.good.name, words = field(sell.words)
@@ -107,7 +107,7 @@ export function saidOf({ variants }: Pick<Product, 'variants'>): Pick<Variant, '
   const is = first?.word?.is; return is && is !== 'few' && variants.every((one) => one.word?.is === is) ? { word: { is } } : {}
 }
 /** What is kept for an order is not for sale again, though it still lies there. */
-function standing(here: World, table: Table, row: Row, ahead: boolean, offers: ReadonlyMap<string, TheirOffer[]>, decide: ReturnType<typeof availability> | undefined, brand: string): Pick<Variant, 'supply' | 'state' | 'free' | 'kept' | 'word' | 'theirs'> {
+function standing(here: World, table: Table, row: Row, ahead: boolean, offers: ReadonlyMap<string, TheirOffer[]>, decide: ReturnType<typeof availability> | undefined, brand: string, takenMap?: TakenMap): Pick<Variant, 'supply' | 'state' | 'free' | 'kept' | 'word' | 'theirs'> {
   if (row.make?.as === 'set') {
     const free = setFree(here, row); if (free === undefined) return { state: 'in' }
     const word = shelfWord(here, table, row)
@@ -122,7 +122,7 @@ function standing(here: World, table: Table, row: Row, ahead: boolean, offers: R
       ...(supply.source === 'own' && word ? { word } : {}),
       ...(supply.source === 'supplier' ? { theirs: { n: supply.qty } } : {}) }
   }
-  const them = free < 1 ? fromThem(here, here.one('house', 'house'), row, offers) : undefined; if (them) return { free, ...(word && word.is !== 'out' ? { word } : {}), theirs: them, state: 'order' }
+  const them = free < 1 ? fromThem(here, here.one('house', 'house'), row, offers, takenMap) : undefined; if (them) return { free, ...(word && word.is !== 'out' ? { word } : {}), theirs: them, state: 'order' }
   return { free, ...(word ? { word } : {}), ...(free < 1 && level >= 1 ? { kept: true as const } : {}), state: free >= 1 ? 'in' : ahead && coming > 0 ? 'order' : 'out' }
 }
 /** What one costs in the shop right now, by the same rule as the counter. */

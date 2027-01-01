@@ -11,6 +11,9 @@ import { itemOf, type Item } from '../stock/shelf.ts'
 import { stockOf } from '../stock/stock.ts'
 import { setFree } from '../making/recipe.ts'
 import { dealOn } from '../goods-prices/deals.ts'
+import { hiddenSupplier, limitsOf, noSupplierListPrices, noSupplierPrices, seesCell } from '../roles/api.ts'
+import { supplierEntryOf, supplierStockIndex, supplierSummaryOf, type SupplierAvailability, type SupplierAvailabilityEntry } from '../supply/api.ts'
+export { supplierSummaryOf }
 import { haltsOf, type Halt } from './ready.ts'
 import { goodOf, sells, type Good } from '../till/goods.ts'
 
@@ -25,6 +28,10 @@ export interface Thing extends Good {
   state: State; item?: Item; level?: number; /** Here and not promised to anybody. */ free?: number
   /** The price before, when it was more. */ was?: number
   prices: Price[]; missing: Need[]; online: boolean; /** What keeps it out of the shop on the web. */ halts: Halt[]
+  /** Supplier stock summary (anonymized when hiddenSupplier; prices stripped per #2311). */ theirs?: SupplierAvailabilityEntry
+  /** True/false when cost field is visible to caller; undefined when hidden (prevents filter oracle). */ hasCost?: boolean
+  /** Opaque source tags: `haul:<id>`, `batch:<id>`, and (when supplier names are visible) `list:<id>`. */ sources?: string[]
+  /** Supplier row ids from `stock.from` or matched supply lists (omitted when hiddenSupplier). */ sellers?: string[]
 }
 
 const fieldOf = (table: Table, id: string | undefined): Field | undefined => (id ? table.fields.find((one) => one.id === id) : undefined)
@@ -68,9 +75,62 @@ export function thingOf(box: Box, house: House, table: Table, row: Row, today?: 
   }
 }
 export const shopTables = (box: Here): Table[] => box.all('table').filter(sells).sort((a, z) => a.order - z.order)
-export function thingsOf(box: Box, today?: string): Thing[] {
+export interface FilterRights { hideSuppliers?: boolean; hideCost?: boolean }
+export const filterRightsOf = (box: Box): FilterRights => {
+  const me = box.one('person', box.me), limits = limitsOf(box, me)
+  return { hideSuppliers: hiddenSupplier(limits), hideCost: noSupplierPrices(box, limits) }
+}
+export interface ThingsOptions { now?: number; availability?: SupplierAvailability }
+export function thingsOf(box: Box, today?: string, opts?: ThingsOptions): Thing[] {
   const house = box.one('house', 'house')!, tables = shopTables(box), at = new Map(tables.map((one, n) => [one.id, n]))
-  return box.all('row').filter((one) => !one.bin && at.has(one.table)).sort((a, z) => at.get(a.table)! - at.get(z.table)! || a.order - z.order).flatMap((row) => { const one = thingOf(box, house, tables[at.get(row.table)!]!, row, today); return one ? [one] : [] })
+  const me = box.one('person', box.me), limits = limitsOf(box, me), hideNames = hiddenSupplier(limits), hidePrices = noSupplierListPrices(box, limits)
+  const stockIndex = hideNames ? undefined : supplierStockIndex(box, opts?.now ?? Date.now())
+  // Pre-index import files (haul) and stock batches once per call (O(H + B), zero per-row scans).
+  const haulsByRow = new Map<string, string[]>()
+  for (const haul of box.all('haul')) {
+    if (haul.back) continue
+    const tag = `haul:${haul.id}`, seen = new Set<string>()
+    for (const line of haul.lines) if (!seen.has(line.row)) { seen.add(line.row); const arr = haulsByRow.get(line.row); if (arr) arr.push(tag); else haulsByRow.set(line.row, [tag]) }
+  }
+  const batchesByRow = new Map<string, string[]>()
+  for (const batch of box.all('batch')) {
+    const tag = `batch:${batch.id}`, arr = batchesByRow.get(batch.row)
+    if (arr) arr.push(tag); else batchesByRow.set(batch.row, [tag])
+  }
+  const costVisible = new Map<string, boolean>()
+  const seesCostIn = (table: Table, row: Row) => {
+    const costId = table.stock?.cost; if (!costId || !table.fields.some((f) => f.id === costId)) return false
+    if (!limits.length) return true
+    const key = `${table.id}\0${row.id}`
+    if (!costVisible.has(key)) costVisible.set(key, seesCell(box, limits, table.id, costId, row))
+    return costVisible.get(key)!
+  }
+  return box.all('row').filter((one) => !one.bin && at.has(one.table)).sort((a, z) => at.get(a.table)! - at.get(z.table)! || a.order - z.order).flatMap((row) => {
+    const table = tables[at.get(row.table)!]!, one = thingOf(box, house, table, row, today); if (!one) return []
+    const theirs = hideNames
+      ? opts?.availability?.rows[row.id] ?? (row.theirs === 'always' ? { hidden: true as const, orderable: true } : undefined)
+      : supplierEntryOf(stockIndex!.stocks.get(row.id), row, false, hidePrices)
+    const canCost = seesCostIn(table, row), costId = table.stock?.cost
+    const hasCost = canCost && costId ? centsIn(row.values[costId], one.currency) !== undefined : undefined
+    const hTags = haulsByRow.get(row.id) ?? [], bTags = batchesByRow.get(row.id) ?? []
+    const lTags = !hideNames && theirs && !theirs.hidden ? theirs.lists.map((id) => `list:${id}`) : []
+    const sources = hTags.length || bTags.length || lTags.length ? [...hTags, ...bTags, ...lTags] : undefined
+    let sellers: string[] | undefined
+    if (!hideNames) {
+      const fromVal = table.stock?.from ? row.values[table.stock.from] : undefined
+      const fromId = typeof fromVal === 'string' && fromVal ? fromVal : Array.isArray(fromVal) && typeof fromVal[0] === 'string' ? fromVal[0] : undefined
+      const set = new Set<string>(theirs && !theirs.hidden ? theirs.sellers : [])
+      if (fromId) set.add(fromId)
+      if (set.size) sellers = [...set]
+    }
+    return [{
+      ...one,
+      ...(theirs ? { theirs } : {}),
+      ...(hasCost !== undefined ? { hasCost } : {}),
+      ...(sources ? { sources } : {}),
+      ...(sellers ? { sellers } : {}),
+    }]
+  })
 }
 
 // ---- the quick views, one at a time, and the filters beside them
@@ -82,8 +142,83 @@ export const canSell = (one: Thing) => one.price !== undefined && one.state !== 
 export const inView = (one: Thing, view: View): boolean => view === 'all' || (view === 'sell' ? canSell(one) : view === 'ask' ? !canSell(one) : view === 'here' ? (one.level ?? 0) > 0 : view === 'missing' ? one.missing.length > 0 : view === 'online' ? one.online && mayStand(one) : !(one.online && mayStand(one)))
 export const countViews = (all: Thing[]): Record<View, number> => Object.fromEntries((['all', 'sell', 'ask', 'here', 'missing', 'online', 'off'] as View[]).map((view) => [view, all.reduce((n, one) => (inView(one, view) ? n + 1 : n), 0)])) as Record<View, number>
 
-export interface Picks { group?: string[]; brand?: string[]; state?: State[]; miss?: Need[]; from?: number; to?: number; table?: string[] }
+export type AvailabilityFilter = 'ours' | 'theirs' | 'none'
+export interface Picks {
+  group?: string[]; brand?: string[]; state?: State[]; miss?: Need[]; from?: number; to?: number; table?: string[]
+  /** Supplier row ids (`stock.from` or matched supply lists). Ignored when `hideSuppliers` is true. */ supplier?: string[]
+  /** Import file (`haul:<id>`), stock batch (`batch:<id>`), or supplier list (`list:<id>`). `list:` ignored when `hideSuppliers` is true. */ batch?: string[]
+  /** Only ours / only suppliers (fresh only) / nobody has it. */ source?: AvailabilityFilter
+  /** Missing cost value. Ignored when `hideCost` is true. */ noCost?: true
+  /** No matched supplier code. Ignored when `hideSuppliers` is true. */ unmatched?: true
+}
+export const GOODS_FILTER_KEYS = ['view', 'group', 'brand', 'table', 'state', 'miss', 'from', 'to', 'supplier', 'batch', 'source', 'noCost', 'unmatched'] as const
+export const GOODS_URL_KEYS = ['q', ...GOODS_FILTER_KEYS] as const
+const SOURCES: readonly AvailabilityFilter[] = ['ours', 'theirs', 'none']
 export const picked = (picks: Picks): number => Object.values(picks).filter((one) => (Array.isArray(one) ? one.length : one !== undefined)).length
+export const togglePickList = <T extends string>(current: readonly T[] | undefined, item: T): T[] | undefined => {
+  const next = new Set(current ?? [])
+  if (!next.delete(item)) next.add(item)
+  return next.size ? [...next] : undefined
+}
+/** Parse URL hash query params into filter state, dropping forbidden params so callers cannot probe hidden fields. */
+export function parseGoodsQuery(uq: URLSearchParams, rights?: FilterRights): { words: string; view: View; picks: Picks } {
+  const picks: Picks = {}, listOf = (k: string) => uq.getAll(k).filter(Boolean)
+  if (listOf('group').length) picks.group = listOf('group')
+  if (listOf('brand').length) picks.brand = listOf('brand')
+  if (listOf('table').length) picks.table = listOf('table')
+  if (listOf('state').length) picks.state = listOf('state') as State[]
+  if (listOf('miss').length) picks.miss = [...new Set(listOf('miss'))] as Need[]
+  const uFrom = uq.get('from'), uTo = uq.get('to')
+  if (uFrom && /^\d+$/.test(uFrom)) picks.from = Number(uFrom)
+  if (uTo && /^\d+$/.test(uTo)) picks.to = Number(uTo)
+  if (!rights?.hideSuppliers && listOf('supplier').length) picks.supplier = listOf('supplier')
+  const batches = listOf('batch').filter((id) => !rights?.hideSuppliers || !id.startsWith('list:'))
+  if (batches.length) picks.batch = batches
+  const src = uq.get('source')
+  if (src && (SOURCES as readonly string[]).includes(src)) picks.source = src as AvailabilityFilter
+  if (!rights?.hideCost && (uq.get('noCost') === '1' || uq.get('noCost') === 'true')) picks.noCost = true
+  if (!rights?.hideSuppliers && (uq.get('unmatched') === '1' || uq.get('unmatched') === 'true')) picks.unmatched = true
+  return { words: uq.get('q') ?? '', view: (uq.get('view') || 'all') as View, picks }
+}
+export function serializeGoodsPicks(words: string, view: View, picks: Picks, rights?: FilterRights): Record<string, string | string[] | undefined> {
+  const batches = rights?.hideSuppliers ? picks.batch?.filter((id) => !id.startsWith('list:')) : picks.batch
+  return {
+    q: words.trim() || undefined,
+    view: view === 'all' ? undefined : view,
+    group: picks.group,
+    brand: picks.brand,
+    table: picks.table,
+    state: picks.state,
+    miss: picks.miss,
+    from: picks.from === undefined ? undefined : String(picks.from),
+    to: picks.to === undefined ? undefined : String(picks.to),
+    supplier: rights?.hideSuppliers ? undefined : picks.supplier,
+    batch: batches?.length ? batches : undefined,
+    source: picks.source,
+    noCost: !rights?.hideCost && picks.noCost ? '1' : undefined,
+    unmatched: !rights?.hideSuppliers && picks.unmatched ? '1' : undefined,
+  }
+}
+export const sanitizeSavedPicks = (f: Record<string, string | string[]>, rights?: FilterRights): Picks => {
+  const next: Picks = {}
+  if (Array.isArray(f.group)) next.group = f.group
+  if (Array.isArray(f.brand)) next.brand = f.brand
+  if (Array.isArray(f.table)) next.table = f.table
+  if (Array.isArray(f.state)) next.state = f.state as State[]
+  if (Array.isArray(f.miss)) next.miss = f.miss as Need[]
+  if (typeof f.from === 'string' && /^\d+$/.test(f.from)) next.from = Number(f.from)
+  if (typeof f.to === 'string' && /^\d+$/.test(f.to)) next.to = Number(f.to)
+  if (!rights?.hideSuppliers && Array.isArray(f.supplier)) next.supplier = f.supplier
+  if (Array.isArray(f.batch)) {
+    const allowed = rights?.hideSuppliers ? f.batch.filter((id) => !id.startsWith('list:')) : f.batch
+    if (allowed.length) next.batch = allowed
+  }
+  if (typeof f.source === 'string' && (SOURCES as readonly string[]).includes(f.source)) next.source = f.source as AvailabilityFilter
+  if (!rights?.hideCost && (f.noCost === '1' || f.noCost === 'true')) next.noCost = true
+  if (!rights?.hideSuppliers && (f.unmatched === '1' || f.unmatched === 'true')) next.unmatched = true
+  return next
+}
+const hasFreshTheirs = (one: Thing): boolean => !one.theirs ? false : one.theirs.hidden ? one.theirs.orderable : (one.theirs.qty !== undefined && one.theirs.qty > 0) || one.theirs.hasUnknownQty
 /** Every word somewhere in it, without its accents: "noi 24" finds "Nồi inox 24 cm". A code may be typed with or without its dashes. */
 export function says(one: Pick<Thing, 'name' | 'code' | 'brand' | 'group' | 'codes'>, words: string): boolean {
   const text = fold(`${one.name} ${one.code} ${one.brand} ${one.group}`), bare = fold(one.codes.join(' ')).replace(/[-.\s]/g, '')
@@ -91,9 +226,86 @@ export function says(one: Pick<Thing, 'name' | 'code' | 'brand' | 'group' | 'cod
   const whole = words.length > 6 && plainCode(words); if (whole && one.codes.some((code) => plainCode(code) === whole)) return true
   return fold(words).split(/\s+/).filter(Boolean).every((word) => text.includes(word) || (word.length > 2 && bare.includes(word.replace(/[-.]/g, ''))))
 }
-export const sift = (all: Thing[], view: View, words: string, picks: Picks): Thing[] => all.filter((one) =>
-  inView(one, view) && says(one, words) && (!picks.group?.length || picks.group.includes(one.group)) && (!picks.brand?.length || picks.brand.includes(one.brand)) && (!picks.table?.length || picks.table.includes(one.table.id)) &&
-  (!picks.state?.length || picks.state.includes(one.state)) && (!picks.miss?.length || picks.miss.some((need) => one.missing.includes(need))) && (picks.from === undefined || (one.price ?? -1) >= picks.from) && (picks.to === undefined || (one.price ?? Infinity) <= picks.to))
+export const sift = (all: Thing[], view: View, words: string, picks: Picks, rights?: FilterRights): Thing[] => {
+  const activeBatches = rights?.hideSuppliers ? picks.batch?.filter((id) => !id.startsWith('list:')) : picks.batch
+  return all.filter((one) => {
+    if (!inView(one, view) || !says(one, words)) return false
+    if (picks.group?.length && !picks.group.includes(one.group)) return false
+    if (picks.brand?.length && !picks.brand.includes(one.brand)) return false
+    if (picks.table?.length && !picks.table.includes(one.table.id)) return false
+    if (picks.state?.length && !picks.state.includes(one.state)) return false
+    if (picks.miss?.length && !picks.miss.every((need) => one.missing.includes(need))) return false
+    if (picks.from !== undefined && (one.price ?? -1) < picks.from) return false
+    if (picks.to !== undefined && (one.price ?? Infinity) > picks.to) return false
+    if (!rights?.hideSuppliers && picks.supplier?.length && !one.sellers?.some((s) => picks.supplier!.includes(s))) return false
+    if (activeBatches?.length && !one.sources?.some((s) => activeBatches.includes(s))) return false
+    if (picks.source) {
+      const oursHas = (one.level ?? 0) > 0, theirsHas = hasFreshTheirs(one)
+      if (picks.source === 'ours' && !(oursHas && !theirsHas)) return false
+      if (picks.source === 'theirs' && !(!oursHas && theirsHas)) return false
+      if (picks.source === 'none' && (oursHas || theirsHas)) return false
+    }
+    if (!rights?.hideCost && picks.noCost && one.hasCost !== false) return false
+    if (!rights?.hideSuppliers && picks.unmatched && one.theirs && !one.theirs.hidden && one.theirs.lists.length > 0) return false
+    return true
+  })
+}
+export interface SourceOption { value: string; label: string; many: number }
+export function supplierOptionsOf(all: Thing[], box: Here, hideNames?: boolean): SourceOption[] {
+  if (hideNames) return []
+  const counts = new Map<string, number>(), names = new Map<string, string>()
+  for (const one of all) {
+    if (one.theirs && !one.theirs.hidden) for (const o of one.theirs.offers) if (!names.has(o.seller)) names.set(o.seller, o.who)
+    for (const s of one.sellers ?? []) counts.set(s, (counts.get(s) ?? 0) + 1)
+  }
+  const labelOf = (id: string) => {
+    const cached = names.get(id); if (cached) return cached
+    const row = box.one('row', id), table = row && box.one('table', row.table), first = table?.fields[0]?.id
+    const v = first ? row?.values[first] : undefined
+    return typeof v === 'string' && v.trim() ? v.trim() : id
+  }
+  return [...counts.entries()].map(([value, many]) => ({ value, label: labelOf(value), many })).sort((a, z) => z.many - a.many || a.label.localeCompare(z.label))
+}
+export function batchOptionsOf(all: Thing[], box: Here, hideNames: boolean | undefined, kindLabels: { file: string; lot: string; list: string }): SourceOption[] {
+  const counts = new Map<string, number>()
+  for (const one of all) for (const tag of one.sources ?? []) {
+    if (hideNames && tag.startsWith('list:')) continue
+    counts.set(tag, (counts.get(tag) ?? 0) + 1)
+  }
+  if (!counts.size) return []
+  const labels = new Map<string, string>()
+  for (const h of box.all('haul')) if (counts.has(`haul:${h.id}`)) labels.set(`haul:${h.id}`, `${kindLabels.file}: ${h.file}`)
+  for (const b of box.all('batch')) if (counts.has(`batch:${b.id}`)) labels.set(`batch:${b.id}`, `${kindLabels.lot}: ${b.code || b.came || b.id}`)
+  if (!hideNames) for (const s of box.all('supply')) if (counts.has(`list:${s.id}`)) labels.set(`list:${s.id}`, `${kindLabels.list}: ${s.name}`)
+  return [...counts.entries()].map(([value, many]) => ({ value, label: labels.get(value) ?? value, many })).sort((a, z) => z.many - a.many || a.label.localeCompare(z.label))
+}
+export interface ChipItem { key: keyof Picks; label: string }
+export function filterChipsOf(
+  picks: Picks,
+  rights: FilterRights,
+  names: {
+    group: string; brand: string; table: string; state: string; missing: string; from: string; to: string
+    supplier: string; batch: string; source: string; sourceOurs: string; sourceTheirs: string; sourceNone: string
+    noCost: string; unmatched: string; stateLabel: (s: State) => string; needLabel: (n: Need) => string
+    money: (cents: number) => string; supplierName: (id: string) => string; batchName: (id: string) => string
+  },
+): ChipItem[] {
+  const out: ChipItem[] = []
+  if (picks.group?.length) out.push({ key: 'group', label: `${names.group}: ${picks.group.join(', ')}` })
+  if (picks.brand?.length) out.push({ key: 'brand', label: `${names.brand}: ${picks.brand.join(', ')}` })
+  if (picks.table?.length) out.push({ key: 'table', label: `${names.table}: ${picks.table.length}` })
+  if (!rights.hideSuppliers && picks.supplier?.length) out.push({ key: 'supplier', label: `${names.supplier}: ${picks.supplier.map(names.supplierName).join(', ')}` })
+  const activeBatches = rights.hideSuppliers ? picks.batch?.filter((id) => !id.startsWith('list:')) : picks.batch
+  if (activeBatches?.length) out.push({ key: 'batch', label: `${names.batch}: ${activeBatches.map(names.batchName).join(', ')}` })
+  if (picks.source) out.push({ key: 'source', label: `${names.source}: ${picks.source === 'ours' ? names.sourceOurs : picks.source === 'theirs' ? names.sourceTheirs : names.sourceNone}` })
+  if (picks.state?.length) out.push({ key: 'state', label: `${names.state}: ${picks.state.map(names.stateLabel).join(', ')}` })
+  if (picks.miss?.length) out.push({ key: 'miss', label: `${names.missing}: ${picks.miss.map(names.needLabel).join(' + ')}` })
+  if (!rights.hideCost && picks.noCost) out.push({ key: 'noCost', label: names.noCost })
+  if (!rights.hideSuppliers && picks.unmatched) out.push({ key: 'unmatched', label: names.unmatched })
+  if (picks.from !== undefined) out.push({ key: 'from', label: `${names.from} ${names.money(picks.from)}` })
+  if (picks.to !== undefined) out.push({ key: 'to', label: `${names.to} ${names.money(picks.to)}` })
+  return out
+}
 export interface Heap { name: string; many: number; tone?: Tone }
 export function heapsOf(all: Thing[], by: 'group' | 'brand'): Heap[] {
   const out = new Map<string, Heap>()
@@ -105,12 +317,12 @@ export function heapsOf(all: Thing[], by: 'group' | 'brand'): Heap[] {
 
 export type Sort = { by: string; down: boolean } | null
 /** The ones that every table can show, in the order they stand. `field:<id>` is any other column of the table, `channel:<id>` a price elsewhere. */
-export const COLUMNS = ['picture', 'name', 'code', 'brand', 'group', 'state', 'level', 'price'] as const
+export const COLUMNS = ['picture', 'name', 'code', 'brand', 'group', 'state', 'level', 'theirs', 'price'] as const
 export interface Column { id: string; name: string; /** Figures stand right. */ number?: true; field?: Field; channel?: string }
 /** What can be chosen here: only what somebody may see arrives at all, so a hidden column is not in the list either. */
 export function columnsOf(tables: Table[], say: (id: string) => string): Column[] {
   const sell = tables.map((one) => one.sell!), used = new Set(sell.flatMap((one) => [one.price, one.group, one.picture, one.code, one.brand, one.online, ...(one.channels ?? []).map((each) => each.field)])), has = (key: keyof Sells) => tables.some((one) => fieldOf(one, one.sell![key] as string | undefined))
-  const counts = tables.some(stockOf), fixed: [string, boolean, true?][] = [['picture', has('picture')], ['name', true], ['code', has('code')], ['brand', has('brand')], ['group', has('group')], ['state', counts], ['level', counts, true], ['price', true, true]]
+  const counts = tables.some(stockOf), fixed: [string, boolean, true?][] = [['picture', has('picture')], ['name', true], ['code', has('code')], ['brand', has('brand')], ['group', has('group')], ['state', counts], ['level', counts, true], ['theirs', counts, true], ['price', true, true]]
   const channels = new Map(sell.flatMap((one) => (one.channels ?? []).map((each) => [each.id, each.name] as const))), names = new Set<string>()
   const fields = tables.flatMap((one) => one.fields.slice(1).filter((each) => !used.has(each.id) && each.id !== one.stock?.field && !['picture', 'file', 'long'].includes(each.type)).map((each): Column => ({ id: `field:${each.id}`, name: each.name, field: each, ...(['number', 'money', 'percent', 'sum'].includes(each.type) ? { number: true as const } : {}) }))).filter((one) => !names.has(one.id) && names.add(one.id))
   return [...fixed.flatMap(([id, there, number]): Column[] => (there ? [{ id, name: say(id), ...(number ? { number } : {}) }] : [])), ...[...channels].map(([id, name]): Column => ({ id: `channel:${id}`, name, number: true, channel: id })), { id: 'full', name: say('full') }, ...(has('online') ? [{ id: 'online', name: say('online') }] : []), { id: 'pace', name: say('pace'), number: true as const }, ...fields].filter((one) => one.id !== 'pace' || counts)
@@ -118,7 +330,7 @@ export function columnsOf(tables: Table[], say: (id: string) => string): Column[
 /** What stands there until somebody chooses: the prices of every channel, and whether it is ready to be sold. Brand and code stand under the name, how it
     stands under how many are left. */
 export const usual = (all: Column[]): string[] => all.filter((one) => !one.field && !['pace', 'online', 'brand', 'code', 'state'].includes(one.id)).map((one) => one.id)
-const WIDE: Record<string, number> = { picture: 64, name: 250, group: 150, level: 104, state: 126, price: 116, full: 180, brand: 126, code: 150, online: 110, pace: 104 }
+const WIDE: Record<string, number> = { picture: 64, name: 250, group: 150, level: 104, theirs: 150, state: 126, price: 116, full: 180, brand: 126, code: 150, online: 110, pace: 104 }
 /** What of the usual columns has room: the prices of further channels go first, the last of them before the others, then the group, then what is
     missing. The name, how many are left and the price always stand there. `tick`: the width of what stands before the first. */
 export function fitting(columns: Column[], room: number, tick = 44): Column[] {
@@ -131,6 +343,11 @@ export function worthOf(one: Thing, column: string): string | number | undefined
   if (column === 'name') return one.name
   if (column === 'state') return { out: 0, low: 1, fine: 2, blank: 3 }[one.state]
   if (column === 'level') return one.level
+  if (column === 'theirs') {
+    const t = one.theirs; if (!t) return undefined
+    if (t.hidden) return t.orderable ? 1 : t.stale ? 0 : undefined
+    return t.qty !== undefined ? 10 + t.qty : t.hasUnknownQty ? 9 : t.staleOnly ? (t.staleQty !== undefined ? 1 + t.staleQty / 1_000_000 : 0.5) : t.orderable ? 0.1 : undefined
+  }
   if (column === 'price') return one.price
   if (column === 'full') return one.missing.length
   if (column === 'online') return one.online && mayStand(one) ? 1 : 0

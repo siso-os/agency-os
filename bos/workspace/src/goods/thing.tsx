@@ -118,7 +118,7 @@ function Whole({ one, all, need }: { one: Thing; all: Thing[]; need?: Need }) {
           <Kinds one={one} all={all} may={may(one.table)} />
           {!one.row.make?.parts.length ? <Suspense fallback={null}><OnThing one={one} may={may(one.table, one.row)} /></Suspense> : null}
           <Goes one={one} all={all} may={may(one.table, one.row)} />
-          {counted ? <Suspense fallback={null}><FromThem row={one.row} may={may(one.table, one.row)} /></Suspense> : null}
+          {counted || one.theirs || one.row.theirs ? <Suspense fallback={null}><FromThem row={one.row} may={may(one.table, one.row)} entry={one.theirs} /></Suspense> : null}
           {counted ? null : asked}
           <AfterGoods row={one.row} may={may(one.table, one.row)} mayPrice={edit(at(sell.price))} />
           <Suspense fallback={null}><Joined one={one} may={may(one.table, one.row)} /></Suspense>

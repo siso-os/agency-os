@@ -2,13 +2,13 @@
 // corner once somebody points at it.
 import { RowMenu, usePhone } from '@siso-blocks/bos/desk'
 import { daysFrom } from '../stock/shelf.ts'
-import { minorDigits } from '@siso-blocks/bos'
-import { formatNumber } from '@siso-blocks/bos/ui'
+import { minorDigits, useNow } from '@siso-blocks/bos'
+import { formatNumber, getLocale } from '@siso-blocks/bos/ui'
 import { useAll, useBox, useHouse } from '../base/box.ts'
 import { Make } from '../base/make.tsx'
 import { dayKey, dayWords, money } from '../fields/values.ts'
 import { fill } from '../store/words.ts'
-import type { Need, Thing } from './list.ts'
+import { supplierSummaryOf, type Need, type Thing } from './list.ts'
 import { Records } from '../base/records.tsx'
 import { ThingPicture } from '../base/thing-picture.tsx'
 import { useHas } from '../modules.tsx'
@@ -35,7 +35,7 @@ function Movement({ one, buying }: { one: Thing; buying: boolean }) {
   </>
 }
 export function Tiles({ things, onOpen, ticked, onTick }: { things: Thing[]; onOpen: (id: string, need?: Need) => void; ticked: ReadonlySet<string>; onTick?: (next: Set<string>) => void }) {
-  const t = useT(), house = useHouse(), product = useProduct()
+  const t = useT(), house = useHouse(), product = useProduct(), now = useNow(600_000), vi = getLocale() === 'vi'
   const has = useHas(), may = useMayBuy(), buying = has('buying') && may.write
   // On phones the page supplies onTick only after Choose several.
   const phone = usePhone(), picking = ticked.size > 0 || (phone && !!onTick)
@@ -44,13 +44,15 @@ export function Tiles({ things, onOpen, ticked, onTick }: { things: Thing[]; onO
     const scarce = one.state === 'low' || one.state === 'out'
     const order = scarce && buying && one.item?.level !== undefined ? { label: product.order, run: () => go('buying', 'order', one.id) } : undefined
     const status = <span className={scarce ? 'text-warn' : undefined}>{leftSays(one, t) || t[one.state]}</span>
+    const sup = supplierSummaryOf(one.theirs, now, vi, formatNumber)
+    const supNode = sup.kind !== 'none' ? <span className={sup.stale ? 'text-warn' : undefined}>{t.theirs}: {sup.label}{sup.detail ? ` · ${sup.detail}` : ''}</span> : null
     return {
       name: one.name, selected: ticked.has(one.id),
       picture: <ThingPicture first src={one.pictures[0]} name={one.name} />,
       state: status, who: size === 'open' && one.code ? <span>{one.code}</span> : null,
       sum: one.price === undefined ? t.ask : money(one.price / 10 ** minorDigits(one.currency), one.currency, one.currency === house.currency, true),
       line: one.brand ? <Make name={one.brand} /> : undefined, compactLine: <Make name={one.brand} after={status} />,
-      facts: <><Movement one={one} buying={buying} />{one.words && <span>{one.words}</span>}<span>{one.online ? t.online : t.off}</span></>,
+      facts: <>{supNode}<Movement one={one} buying={buying} />{one.words && <span>{one.words}</span>}<span>{one.online ? t.online : t.off}</span></>,
       onVisit: () => onOpen(one.id),
       act: phone && size === 'row' ? undefined : order,
       menu: <>

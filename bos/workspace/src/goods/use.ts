@@ -1,17 +1,88 @@
 // origin: a partner's screen, taken over as code and set on the box.
 // What the pages of the products share: the list as it stands now, how it was left, and whether this person may change it.
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { useNow } from '@siso-blocks/bos'
 import { useAll, useBox, useHouse, useMe, type Box } from '../base/box.ts'
 import type { Row, Table } from '../base/model.ts'
 import { go } from '../base/words.ts'
 import { useTurn } from './clock.ts'
-import { limitsOf, stopped } from '../roles/api.ts'
-import { thingsOf, type Picks, type Sort, type Thing, type View } from './list.ts'
+import { readHashQuery, writeHashQuery } from '../base/url-state.ts'
+import { hiddenSupplier, limitsOf, stopped } from '../roles/api.ts'
+import type { SupplierAvailability } from '../supply/api.ts'
+import { GOODS_URL_KEYS, filterRightsOf, parseGoodsQuery, sanitizeSavedPicks, serializeGoodsPicks, thingsOf, type FilterRights, type Picks, type Sort, type Thing, type View } from './list.ts'
 
-/** Every product, anew when something of it moves: a sale at the counter, a price, a batch that came in. */
+const availCache = new WeakMap<Box, { me: string; at: number; value: SupplierAvailability | undefined; pending?: Promise<void> }>()
+/** Fetches anonymized supplier availability when the caller cannot see supplier records directly (`hiddenSupplier`). */
+export function useSupplierAvailability(): SupplierAvailability | undefined {
+  const box = useBox(), me = useMe(), roles = useAll('role'), now = useNow(600_000)
+  const hideNames = useMemo(() => hiddenSupplier(limitsOf(box, me)), [box, me, roles])
+  const [, bump] = useState(0)
+  const fetchFn = box.source.supplierAvailability
+  useEffect(() => {
+    if (!hideNames || !fetchFn) return
+    const cached = availCache.get(box)
+    if (cached && cached.me === box.me && (cached.pending || now - cached.at < 300_000)) return
+    const entry: { me: string; at: number; value: SupplierAvailability | undefined; pending?: Promise<void> } = { me: box.me, at: now, value: cached?.me === box.me ? cached.value : undefined }
+    entry.pending = fetchFn().then((value) => {
+      entry.value = value; entry.at = Date.now(); entry.pending = undefined; bump((n) => n + 1)
+    }).catch(() => { entry.pending = undefined })
+    availCache.set(box, entry)
+  }, [box, box.me, hideNames, fetchFn, now])
+  if (!hideNames) return undefined
+  const cached = availCache.get(box)
+  return cached?.me === box.me ? cached.value : undefined
+}
+
+export function useFilterRights(): FilterRights {
+  const box = useBox(), me = useMe(), roles = useAll('role'), tables = useAll('table')
+  return useMemo(() => filterRightsOf(box), [box, me, roles, tables])
+}
+
+/** Hydrates and syncs `/goods` and `/goods/prices` filters with the URL hash query so links can be shared. */
+export function useGoodsUrlFilters(
+  saved?: { hasSaved: boolean; filters: Record<string, string | string[]>; sort: { by: string; down?: boolean } | null; update: (next: Record<string, string | string[] | undefined>, nextSort?: { by: string; down?: boolean } | null) => void },
+  extra?: { check?: 'no_cost' | 'under_cost' | ''; onCheck?: (next: 'no_cost' | 'under_cost' | '') => void },
+) {
+  const box = useBox(), rights = useFilterRights(), { words, view, picks, sort } = useLeft()
+  const hydrated = useRef<string | null>(null), readySave = useRef(false)
+  useEffect(() => {
+    if (hydrated.current === box.me) return
+    hydrated.current = box.me
+    const uq = readHashQuery()
+    const uCheck = uq.get('check')
+    if (uCheck === 'no_cost' || uCheck === 'under_cost') extra?.onCheck?.(uCheck)
+    const hasUrl = GOODS_URL_KEYS.some((k) => uq.has(k)) || uq.has('check')
+    if (hasUrl) {
+      readySave.current = false
+      const parsed = parseGoodsQuery(uq, rights)
+      setLeft({ words: parsed.words, view: parsed.view, picks: parsed.picks })
+      return
+    }
+    if (!saved?.hasSaved) { readySave.current = true; return }
+    readySave.current = false
+    setLeft({
+      view: (typeof saved.filters.view === 'string' ? saved.filters.view : 'all') as View,
+      picks: sanitizeSavedPicks(saved.filters, rights),
+      sort: saved.sort ? { by: saved.sort.by, down: !!saved.sort.down } : null,
+    })
+  }, [box.me, saved?.hasSaved, rights.hideSuppliers, rights.hideCost])
+  useEffect(() => {
+    if (!readySave.current) { readySave.current = true; return }
+    const serialized = serializeGoodsPicks(words, view, picks, rights)
+    const { q: _, ...prefsOnly } = serialized
+    const nextSort = sort ? { by: sort.by, ...(sort.down ? { down: true } : {}) } : null
+    saved?.update(prefsOnly, nextSort)
+    writeHashQuery({ ...serialized, ...(extra?.check ? { check: extra.check } : {}) })
+  }, [words, view, picks, sort, rights.hideSuppliers, rights.hideCost, extra?.check])
+  return rights
+}
+
+/** Every product, anew when something of it moves: a sale at the counter, a price, a batch, an import file, or a supplier list. */
 export function useThings(): Thing[] {
-  const box = useBox(), rows = useAll('row'), tables = useAll('table'), house = useHouse(), trips = useAll('trip'), batches = useAll('batch'), turn = useTurn(rows)
-  return useMemo(() => thingsOf(box), [box, rows, tables, house, trips, batches, turn])
+  const box = useBox(), rows = useAll('row'), tables = useAll('table'), house = useHouse(), trips = useAll('trip'), batches = useAll('batch'), hauls = useAll('haul')
+  const supplies = useAll('supply'), pairs = useAll('pair'), buys = useAll('buy'), rates = useAll('rate'), roles = useAll('role'), people = useAll('person')
+  const turn = useTurn(rows), now = useNow(600_000), availability = useSupplierAvailability()
+  return useMemo(() => thingsOf(box, undefined, { now, ...(availability ? { availability } : {}) }), [box, rows, tables, house, trips, batches, hauls, supplies, pairs, buys, rates, roles, people, turn, now, availability])
 }
 /** Labels for these: they are printed table by table, so for those of the first one's. Said short when it is all of them. */
 export function toLabels(some: readonly Thing[], all: readonly Thing[]) {

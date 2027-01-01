@@ -124,6 +124,8 @@ export interface ModuleCall {
   files?: ScopedFiles
   /** Whether a line of a sale goes for less than it costs, by all the shop knows: `here` may hide the cost from whoever asks. */
   underCost?: (line: { stock?: string; supplierRow: string; supplierCode?: string; sellPrice: number }) => boolean
+  /** Pre-indexed supplier stock per visible product row; anonymized for hiddenSupplier callers and price-stripped per #2311. */
+  supplierAvailability?: (now: number) => unknown
   own?: <K extends Kind>(of: K, id: string) => Kinds[K] | undefined
   commit?: (changes: Change[]) => Promise<boolean>
 }

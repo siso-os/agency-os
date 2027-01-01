@@ -11,26 +11,27 @@ import type { Field } from '../base/model.ts'
 import { count, go, to } from '../base/words.ts'
 import { say } from '../fields/values.ts'
 import { Bar } from '../base/page-bar.tsx'
-import { heapsOf, shopTables, says, type Need, type Thing } from './list.ts'
+import { columnsOf, heapsOf, picked, shopTables, says, sift, type Need, type Thing } from './list.ts'
+import { Chosen, Filters } from './tools.tsx'
 import { cellOf, cellsOf, emptyIn, fillFields, fillIn, fullness, keyOf, layOn, takeAll, type Edit, type Filled } from './many.ts'
 import { useOfferT } from './offer-words.ts'
 import { useManyT, type ManySaid } from './many-words.ts'
 import { Picture } from '../base/picture.tsx'
 import { guessesFor, type Guess } from './suggest.ts'
 import { plainCodeOf } from './table.tsx'
-import { useKeep, useMayChange, useThings, useWindow } from './use.ts'
+import { setLeft, useGoodsUrlFilters, useKeep, useLeft, useMayChange, useThings, useWindow } from './use.ts'
 import { useT } from './words.ts'
 import './many.css'
 
 type Done = Filled & { title: string; edits?: Edit[] }
 const NEEDS: Need[] = ['price', 'group', 'brand', 'code', 'words']
 export default function FillMany() {
-  const box = useBox(), o = useOfferT(), m = useManyT(), t = useT(), phone = usePhone(), house = useHouse(), may = useMayChange(), { toast } = useToast(), all = useThings(), tables = shopTables(box), [dropped, setDropped] = useKeep<string[]>('dropped')
-  const [words, setWords] = useState(''), [group, setGroup] = useState(''), [brand, setBrand] = useState(''), [lack, setLack] = useState(''), [only, setOnly] = useState<string[]>([]), [table, setTable] = useState(''), [ticked, setTicked] = useState<ReadonlySet<string>>(new Set()), [at, setAt] = useState<{ id: string; field: string }>(), [open, setOpen] = useState<'paste' | 'reject'>(), [done, setDone] = useState<Done>()
-  const now = tables.find((one) => one.id === table) ?? tables[0], mine = all.filter((one) => one.table.id === now?.id), gone = new Set(dropped), guesses = new Map(mine.map((one) => [one.id, guessesFor(all, one).filter((each) => !gone.has(keyOf(one.id, each)) && may(one.table, one.row, each.field))]))
-  const kept = mine.filter((one) => says(one, words) && (!group || one.group === group) && (!brand || one.brand === brand) && (!lack || one.missing.includes(lack as Need))), things = kept.filter((one) => (!only.includes('guessed') || guesses.get(one.id)!.length > 0) && (!only.includes('lacks') || one.missing.length > 0))
+  const box = useBox(), o = useOfferT(), m = useManyT(), t = useT(), phone = usePhone(), house = useHouse(), may = useMayChange(), { toast } = useToast(), all = useThings(), tables = shopTables(box), [dropped, setDropped] = useKeep<string[]>('dropped'), rights = useGoodsUrlFilters(), leftState = useLeft()
+  const [words, setWords] = useState(''), [group, setGroup] = useState(''), [brand, setBrand] = useState(''), [lack, setLack] = useState(''), [only, setOnly] = useState<string[]>([]), [table, setTable] = useState(''), [ticked, setTicked] = useState<ReadonlySet<string>>(new Set()), [at, setAt] = useState<{ id: string; field: string }>(), [open, setOpen] = useState<'paste' | 'reject' | 'filter'>(), [done, setDone] = useState<Done>()
+  const now = tables.find((one) => one.id === table) ?? tables[0], mine = all.filter((one) => one.table.id === now?.id), fromList = sift(mine, leftState.view, leftState.words, leftState.picks, rights), gone = new Set(dropped), guesses = new Map(fromList.map((one) => [one.id, guessesFor(all, one).filter((each) => !gone.has(keyOf(one.id, each)) && may(one.table, one.row, each.field))]))
+  const kept = fromList.filter((one) => says(one, words) && (!group || one.group === group) && (!brand || one.brand === brand) && (!lack || one.missing.includes(lack as Need))), things = kept.filter((one) => (!only.includes('guessed') || guesses.get(one.id)!.length > 0) && (!only.includes('lacks') || one.missing.length > 0))
   const fields = now ? fillFields(now) : [], open1 = things[0] ?? mine[0], own = fields.filter((field) => open1 && may(open1.table, open1.row, field.id)), chosen = things.filter((one) => ticked.has(one.id)), undo = { label: m.undo, onClick: () => { box.undo() } }
-  const clear = () => { setWords(''); setGroup(''); setBrand(''); setLack(''); setOnly([]) }, told = (what: Filled) => `${count(what.cells, m.cells)} ${m.filled}, ${count(what.rows, m.products)}`
+  const clear = () => { setWords(''); setGroup(''); setBrand(''); setLack(''); setOnly([]); setLeft({ words: '', view: 'all', picks: {} }) }, told = (what: Filled) => `${count(what.cells, m.cells)} ${m.filled}, ${count(what.rows, m.products)}`
   const take = (some: Thing[], field?: string) => { const what = takeAll(box, some.flatMap((one) => guesses.get(one.id)!.filter((each) => !field || each.field === field).map((guess) => ({ id: one.id, guess })))); if (what.cells) toast({ type: 'success', title: told(what), action: undo }) }
   const drop = (some: { id: string; guess: Guess }[]) => setDropped([...(dropped ?? []), ...some.map((one) => keyOf(one.id, one.guess))].slice(-2000))
   const fill = (edits: Edit[], over = false) => { const what = fillIn(box, edits, house.currency, over, may); setDone({ ...what, title: what.cells ? told(what) : m.unfilled, edits }) }
@@ -46,8 +47,9 @@ export default function FillMany() {
         {now?.sell?.facts?.length || now?.sell?.specs ? <Button variant="outline" onClick={()=>go('goods','review')}>{o.review}</Button> : null}
         <SearchInput className="gm-search" label={t.find} placeholder={t.search} value={words} onValueChange={setWords} />
         <PickOne plain className="gm-group" label={t.group} value={group} onChange={setGroup} empty={m.group} options={heapsOf(mine, 'group').map((one) => ({ value: one.name, label: one.name }))} />
-        <FilterMenu label={t.filter} count={[brand, lack, table].filter(Boolean).length} onClear={() => { setBrand(''); setLack(''); setTable('') }}>
+        <FilterMenu label={t.filter} count={[brand, lack, table].filter(Boolean).length + picked(leftState.picks)} onClear={clear}>
           <div className="gm-menu">
+            <Button variant="outline" size="sm" onClick={() => setOpen('filter')}>{t.filters}</Button>
             {tables.length > 1 ? <div><span>{m.table}</span><PickOne label={m.table} plain value={now!.id} onChange={(next) => { setTable(next); setTicked(new Set()); setGroup(''); setBrand('') }} options={tables.map((one) => ({ value: one.id, label: one.name }))} /></div> : null}
             <div><span>{t.brand}</span><PickOne label={t.brand} value={brand} onChange={setBrand} empty={t.every} options={heapsOf(mine, 'brand').map((one) => ({ value: one.name, label: one.name }))} /></div>
             <div><span>{m.lacksOne}</span><PickOne label={m.lacksOne} plain value={lack} onChange={setLack} empty={t.every} options={NEEDS.map((one) => ({ value: one, label: t[one] }))} /></div>
@@ -58,6 +60,7 @@ export default function FillMany() {
         {ticked.size ? null : <span className="gm-far"><i aria-hidden="true"><i style={{ transform: `scaleX(${percent / 100})` }} /></i>{percent}% {m.full}</span>}
         <PickBar count={chosen.length} onNone={() => setTicked(new Set())} className="gm-picked"><Button variant="outline" onClick={() => setOpen('reject')} disabled={!chosen.some((one) => guesses.get(one.id)!.length)}>{m.reject}</Button><Button onClick={() => take(chosen)} disabled={!chosen.some((one) => guesses.get(one.id)!.length)}>{m.takeRight}</Button></PickBar>
       </div>
+      <Chosen all={mine} />
       {done ? <Result key={`${done.title} ${done.kept.length}`} done={done} fields={fields} all={mine} m={m} onOver={(edits) => fill(edits, true)} onClose={() => setDone(undefined)} /> : null}
       {things.length ? (
         <PhoneCardList<Thing>
@@ -86,6 +89,7 @@ export default function FillMany() {
       )
         : <StateNotice kind={mine.length ? 'no-results' : 'empty'} title={mine.length ? m.none : t.none} action={mine.length ? <Button variant="outline" onClick={clear}>{m.clear}</Button> : undefined} />}
       <p className="gd-total">{count(things.length, t.products)}</p>
+      <Filters open={open === 'filter'} onClose={() => setOpen(undefined)} all={mine} shown={things.length} columns={columnsOf(tables, (each) => t[each as 'name'])} />
       {open === 'paste' ? <Paste fields={own} things={things} start={start} from={at?.field} m={m} onClose={() => setOpen(undefined)} onFill={(edits) => { setOpen(undefined); fill(edits) }} /> : null}
       <ConfirmDialog open={open === 'reject'} onOpenChange={(next) => { if (!next) setOpen(undefined) }} title={m.rejectTitle} description={m.rejectWhy} confirmLabel={m.rejectGo} cancelLabel={m.cancel} onConfirm={() => { drop(chosen.flatMap((one) => guesses.get(one.id)!.map((guess) => ({ id: one.id, guess })))); setOpen(undefined) }} />
     </div>

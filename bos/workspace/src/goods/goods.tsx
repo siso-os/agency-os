@@ -2,7 +2,7 @@
 // The products: everything that is for sale in one list, whichever table of the workspace it stands in, as lines or as pictures. A press opens its page.
 import { BatchLink, useBatchWords } from '../prices/batch-link.tsx'
 import { SetFloors } from '../prices/floors.tsx'
-import { Suspense, useEffect, useRef, useState, type FunctionComponent } from 'react'
+import { Suspense, useState, type FunctionComponent } from 'react'
 import { CalendarClock, GitMerge, Copy, FileSpreadsheet, Globe, ImagePlus, Layers, ListChecks, ListTodo, PackageCheck, PackagePlus, Plus, ScanBarcode, ScanLine, Store, Tag, Tags } from 'lucide-react'
 import { Button, StateNotice, formatNumber, useToast } from '@siso-blocks/bos/ui'
 import { PickBar, usePhone } from '@siso-blocks/bos/desk'
@@ -10,12 +10,11 @@ import { useAll, useBox, useHouse, useMe } from '../base/box.ts'
 import { late } from '../base/late.ts'
 import { isPage, type PageName } from './pages.ts'
 import { count, go } from '../base/words.ts'
-import { readHashQuery, writeHashQuery } from '../base/url-state.ts'
 import { Top } from '../base/list.tsx'
 import { Nothing } from '../base/nothing.tsx'
 import { fill } from '../store/words.ts'
 import { Bar } from '../base/page-bar.tsx'
-import { canSell, columnsOf, inView, inOrder, picked, shopTables, sift, usual, type Need, type Picks, type State, type Thing } from './list.ts'
+import { GOODS_FILTER_KEYS, canSell, columnsOf, inView, inOrder, picked, shopTables, sift, usual, type Need, type Picks, type State, type Thing } from './list.ts'
 import { listFor } from './say.ts'
 import { SALE, Rows, SaleTools } from './sale.tsx'
 import { Goods } from './table.tsx'
@@ -23,7 +22,7 @@ import { isOwner } from '../base/line.ts'
 import { Tiles } from './tiles.tsx'
 import { useThingT } from './thing-words.ts'
 import { Chosen, Columns, Filters, Tools } from './tools.tsx'
-import { setLeft, toLabels, useDown, useKeep, useLeft, useMayChange, useThings } from './use.ts'
+import { setLeft, toLabels, useDown, useGoodsUrlFilters, useKeep, useLeft, useMayChange, useThings } from './use.ts'
 import { useSavedColumns, useSavedFilters } from '../yours/table-prefs.ts'
 import { useT } from './words.ts'
 import { canSetFacts } from './specs.ts'
@@ -60,59 +59,9 @@ function All() {
   const [check, setCheck] = useState<'no_cost' | 'under_cost' | ''>('')
   const columns = columnsOf(tables, (one) => t[one as 'name'])
   const { columns: kept, setColumns: keep } = useSavedColumns('goods', { required: ['name'], allowed: columns.map((c) => c.id) })
-  const saved = useSavedFilters('goods', { allowed: ['view', 'group', 'brand', 'table', 'state', 'miss', 'from', 'to'] })
-  const hydrated = useRef<string | null>(null), readySave = useRef(false)
-  useEffect(() => {
-    if (hydrated.current === box.me) return
-    hydrated.current = box.me
-    const uq = readHashQuery()
-    const uCheck = uq.get('check')
-    if (uCheck === 'no_cost' || uCheck === 'under_cost') setCheck(uCheck)
-    const hasUrl = ['q', 'view', 'group', 'brand', 'table', 'state', 'miss', 'from', 'to', 'check'].some((k) => uq.has(k))
-    if (hasUrl) {
-      readySave.current = false
-      const nextPicks: Picks = {}
-      const listOf = (k: string) => uq.getAll(k).filter(Boolean)
-      if (listOf('group').length) nextPicks.group = listOf('group')
-      if (listOf('brand').length) nextPicks.brand = listOf('brand')
-      if (listOf('table').length) nextPicks.table = listOf('table')
-      if (listOf('state').length) nextPicks.state = listOf('state') as State[]
-      if (listOf('miss').length) nextPicks.miss = listOf('miss') as Need[]
-      const uFrom = uq.get('from'), uTo = uq.get('to')
-      if (uFrom && /^\d+$/.test(uFrom)) nextPicks.from = Number(uFrom)
-      if (uTo && /^\d+$/.test(uTo)) nextPicks.to = Number(uTo)
-      setLeft({ words: uq.get('q') ?? '', view: (uq.get('view') || 'all') as 'all', picks: nextPicks })
-      return
-    }
-    if (!saved.hasSaved) { readySave.current = true; return }
-    readySave.current = false
-    const f = saved.filters, nextPicks: Picks = {}
-    if (Array.isArray(f.group)) nextPicks.group = f.group
-    if (Array.isArray(f.brand)) nextPicks.brand = f.brand
-    if (Array.isArray(f.table)) nextPicks.table = f.table
-    if (Array.isArray(f.state)) nextPicks.state = f.state as State[]
-    if (Array.isArray(f.miss)) nextPicks.miss = f.miss as Need[]
-    if (typeof f.from === 'string' && /^\d+$/.test(f.from)) nextPicks.from = Number(f.from)
-    if (typeof f.to === 'string' && /^\d+$/.test(f.to)) nextPicks.to = Number(f.to)
-    setLeft({ view: (typeof f.view === 'string' ? f.view : 'all') as 'all', picks: nextPicks, sort: saved.sort ? { by: saved.sort.by, down: !!saved.sort.down } : null })
-  }, [box.me, saved.hasSaved])
-  useEffect(() => {
-    if (!readySave.current) { readySave.current = true; return }
-    const next: Record<string, string | string[] | undefined> = {
-      view: view === 'all' ? undefined : view,
-      group: picks.group,
-      brand: picks.brand,
-      table: picks.table,
-      state: picks.state,
-      miss: picks.miss,
-      from: picks.from === undefined ? undefined : String(picks.from),
-      to: picks.to === undefined ? undefined : String(picks.to),
-    }
-    const nextSort = sort ? { by: sort.by, ...(sort.down ? { down: true } : {}) } : null
-    saved.update(next, nextSort)
-    writeHashQuery({ q: words.trim() || undefined, ...next, ...(check ? { check } : {}) })
-  }, [words, view, picks, sort, check])
-  const on = (kept ?? usual(columns)).filter((one) => columns.some((each) => each.id === one)), maySeeCost = seesCosts(box, box.me), baseThings = inOrder(sift(all, view, words, picks), sort)
+  const saved = useSavedFilters('goods', { allowed: GOODS_FILTER_KEYS })
+  const rights = useGoodsUrlFilters(saved, { check, onCheck: setCheck })
+  const on = (kept ?? usual(columns)).filter((one) => columns.some((each) => each.id === one)), maySeeCost = seesCosts(box, box.me), baseThings = inOrder(sift(all, view, words, picks, rights), sort)
   const things = !check ? baseThings : !maySeeCost ? [] : baseThings.filter((one) => { if (!costOf(one.table)) return false; const cost = lastCost(box, one.table, one.row); return check === 'no_cost' ? cost === undefined : one.price !== undefined && cost !== undefined && cost > 0 && one.price < cost })
   const adds = tables.filter((one) => may(one))
   // Whoever only sells sees them in the order a customer asks; so does everybody who set the columns up for that.
@@ -131,7 +80,7 @@ function All() {
       ]} />
       {selling ? null : <Now all={all} />}
       {selling && phone ? <SaleTools onFilter={() => setOpen('filter')} /> : <Tools all={all} onFilter={() => setOpen('filter')} onColumns={phone || as === 'pictures' ? undefined : () => setOpen('columns')} as={as} onAs={(next) => keepAs(next === 'list' ? undefined : next)} />}
-      {selling && phone ? <Button variant="ghost" size="sm" onClick={() => keepAs(as === 'list' ? 'pictures' : undefined)}>{as === 'list' ? t.asPictures : t.asList}</Button> : <Chosen />}
+      {selling && phone ? <Button variant="ghost" size="sm" onClick={() => keepAs(as === 'list' ? 'pictures' : undefined)}>{as === 'list' ? t.asPictures : t.asList}</Button> : <Chosen all={all} />}
       {check ? <div className="gd-check-chip"><Button size="sm" variant="outline" onClick={() => setCheck('')}>{house.lang === 'vi' ? (check === 'under_cost' ? 'Giá bán thấp hơn giá vốn ×' : 'Thiếu giá vốn ×') : (check === 'under_cost' ? 'Priced below cost ×' : 'Missing cost ×')}</Button></div> : null}
       {things.length ? as === 'pictures' ? <Tiles things={things} onOpen={see} ticked={ticked} onTick={phone && !choosing && !ticked.size ? undefined : setTicked} /> : phone ? <Rows things={things} onOpen={see} ticked={choosing || ticked.size ? ticked : undefined} onTick={setTicked} /> : <Goods things={things} columns={shown} fixed={!!kept} sort={sort} onSort={(next) => setLeft({ sort: next })} onOpen={see} ticked={ticked} onTick={setTicked} />
         : words.trim() ? <StateNotice kind="no-results" title={`${t.noMatch} “${words.trim()}”`} action={<Button variant="outline" onClick={() => setLeft({ words: '' })}>{t.clearSearch}</Button>} />
