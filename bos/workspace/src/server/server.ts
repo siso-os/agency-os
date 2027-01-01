@@ -205,6 +205,7 @@ import { aloneBack } from '../yes/gate.ts'
 import { fitsHour } from '../hands/fuse.ts'
 import { whereIs } from '../hands/where.ts'
 import { speaksFor } from '../hands/speaks.ts'
+import { deputyDirectOn, isOwnAiDeputy } from '../hands/own-ai-policy.ts'
 import { leaned } from '../hands/goods.ts'
 import { available } from '../mine/plan.ts'
 import { answered, asSeen, carries, type Edit, type Here, judge, mayCarry, mayWrite, opens, ownerOf, reaches, sees, saidBy, signed, takenOut, told, turnsSight, whyWords, seenPast, unseen, visibleName } from './sight.ts'
@@ -1164,8 +1165,13 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
         const conflict = openingConflict(here, next as Kinds['drawer'])
         if (conflict) throw new No(409, conflict)
       }
-      // An app answers for nobody, whichever way it came in.
-      if (app && !agent && speaksFor(edit, who)) throw refuse(whyWords(box, 'agent'))
+      // An app answers for nobody, whichever way it came in, except a deputy's own AI managing supplier code pairs when enabled (and undoing earlier pair deeds even after the brake is pulled).
+      const appendedPairSteps = edit.of === 'pair' && edit.now ? (edit.now as Kinds['pair']).steps.slice((edit.was as Kinds['pair'] | null)?.steps.length ?? 0) : []
+      const purePairUndo = appendedPairSteps.length > 0 && appendedPairSteps.every((s) => !!s.undoes)
+      const realPerson = here.one('person', who)
+      const ownAiRules = here.one('house', 'house')?.ownAi
+      const ownAiPair = edit.of === 'pair' && (deputyDirectOn(realPerson, ownAiRules) || (purePairUndo && isOwnAiDeputy(realPerson, ownAiRules)))
+      if (app && !agent && !ownAiPair && speaksFor(edit, who)) throw refuse(whyWords(box, 'agent'))
       laid.set(key, next)
       step.push({ id, of, item, by: who, at: now, ...slim(was, next), had: was, whole: next }); if (yes?.back || (of === 'deed' && answers.some((one) => one.back && one.deed.id === item))) returned.add(id)
       // Approval already has a list of exclusive files. The ordinary bin step would also move shared ones.
@@ -1465,6 +1471,10 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
     if (!hands) return json({ why: 'There is nothing here.' }, 404)
     if (request.method !== 'POST') return json({ why: 'Only POST.' }, 405, { allow: 'POST' })
     if (!ours(request, false)) return json({ why: 'Not from another site.' }, 403)
+    const authHeader = request.headers.get('authorization')?.trim() ?? '', rawBearer = authHeader.replace(/^Bearer\s+/i, '').trim()
+    if (/^dak_/i.test(rawBearer) || /^dak_/i.test(request.headers.get('x-api-key')?.trim() ?? '')) {
+      return json({ error: 'old_key', why: say('This old key (dak_) no longer works. Open Settings → Connected apps to make a new key.', 'Khoá cũ (dak_) không còn dùng được. Mở Cài đặt → Ứng dụng đã kết nối để tạo khoá mới.') }, 401, { 'www-authenticate': apps.challenge(request, 'error="invalid_token", ') })
+    }
     const theirOwn = await apps.of(request)
     if (theirOwn && !doors.allows(theirOwn.person)) return ownerKeys()
     if (theirOwn?.app.write_specs) return json({why:'Use POST /goods/specs.'},403)

@@ -16,7 +16,8 @@ import './apps.css'
 
 const useT = words(
   {
-    line: 'Ask Claude or ChatGPT about this business, and let it help. It works as you: it sees what you see, and does no more than you may.', off: 'An owner has not switched this on.', offRole: 'Your role does not let you connect an app. An owner can change that.', none: 'Nothing is connected yet.', connect: 'Connect one', step: 'In your app, look for connectors, add your own, and paste this address. Your app then brings you back here to say yes.', copy: 'Copy', copied: 'Copied', noAt: 'This business has no safe address of its own yet. Whoever runs the server sets ADDRESS to one that begins with https.',
+    line: 'Ask Claude, ChatGPT or Muse about this business, and let it help. It works as you: it sees what you see, and does no more than you may.', off: 'An owner has not switched this on.', offRole: 'Your role does not let you connect an app. An owner can change that.', none: 'Nothing is connected yet.', connect: 'Connect in 3 steps', step: 'In your app, look for connectors, add your own, and paste this address. Your app then brings you back here to say yes.', copy: 'Copy', copied: 'Copied', noAt: 'This business has no safe address of its own yet. Whoever runs the server sets ADDRESS to one that begins with https.',
+    step1: '1. Make a key', step1Line: 'For Muse or any app that asks for a key. Two at most, thirty days each. Choose "Whatever I do here" if your AI should match codes, edit content, or mark articles.', step2: '2. Copy the connection address', step2Line: 'Paste this address into your AI app as the server address.', step3: '3. Paste into Muse, ChatGPT or Claude', step3Muse: 'Muse: add a connector, paste the address above, and paste your key.', step3ChatGpt: 'ChatGPT: open Apps or Connectors, add this address, then sign in or paste your key.', step3Claude: 'Claude: open Connectors, add this address, then sign in or paste your key.', step3Header: 'Header line (if your app asks)', keySlot: '<YOUR_KEY>',
     mine: 'Yours', others: 'Of your people', used: 'last used: {when}', never: 'not used yet', reads: 'only reads', both: 'reads and changes', until: '{n} days left', last: 'Last day', end: 'End it', ended: 'Ended. It opens nothing any more.', endAll: 'End all of them', left: 'Of somebody who left',
     keys: 'Keys', keyLine: 'For a program that cannot sign in by itself. Two at most, thirty days each.', make: 'Make a key', what: 'What is it for?', name: 'What you call it', nameLike: 'The sheet in the shop', cancel: 'Not now', once: 'Copy it now. It is shown only this once, and nobody can read it again.', shut: 'I have it', where: 'It opens this address, and nothing else', two: 'You have two. End one to make another.',
     write_specs: 'Suggest product facts', write_specsLine: 'POST /goods/specs · Only blank fields. A person reviews every suggestion.',
@@ -24,7 +25,8 @@ const useT = words(
     rules: 'For everybody here', on: 'People may work here from their own app', onLine: 'Switched off, all of them end at once.', which: 'Which ones', computer: 'Programs on a computer', add: 'Another website', addLine: 'Its name, like example.com', bad: 'That is not the name of a website', plain: 'People without a role may too', roles: 'Roles', rolesLine: '{n} of {all} may', see: 'Choose',
   },
   {
-    line: 'Hỏi Claude hoặc ChatGPT về doanh nghiệp này, và để nó giúp bạn. Nó làm việc thay bạn: chỉ xem được những gì bạn xem được, và không làm quá quyền của bạn.', off: 'Chủ chưa bật tính năng này.', offRole: 'Vai trò của bạn không cho phép kết nối ứng dụng. Chủ có thể thay đổi.', none: 'Chưa có gì được kết nối.', connect: 'Kết nối ứng dụng', step: 'Trong ứng dụng của bạn, tìm mục kết nối, thêm kết nối riêng rồi dán địa chỉ này. Sau đó ứng dụng đưa bạn về đây để đồng ý.', copy: 'Chép', copied: 'Đã chép', noAt: 'Doanh nghiệp này chưa có địa chỉ an toàn. Người vận hành cần đặt ADDRESS bắt đầu bằng https.',
+    line: 'Hỏi Claude, ChatGPT hoặc Muse về doanh nghiệp này, và để nó giúp bạn. Nó làm việc thay bạn: chỉ xem được những gì bạn xem được, và không làm quá quyền của bạn.', off: 'Chủ chưa bật tính năng này.', offRole: 'Vai trò của bạn không cho phép kết nối ứng dụng. Chủ có thể thay đổi.', none: 'Chưa có gì được kết nối.', connect: 'Kết nối trong 3 bước', step: 'Trong ứng dụng của bạn, tìm mục kết nối, thêm kết nối riêng rồi dán địa chỉ này. Sau đó ứng dụng đưa bạn về đây để đồng ý.', copy: 'Chép', copied: 'Đã chép', noAt: 'Doanh nghiệp này chưa có địa chỉ an toàn. Người vận hành cần đặt ADDRESS bắt đầu bằng https.',
+    step1: '1. Tạo khoá', step1Line: 'Dùng cho Muse hoặc ứng dụng cần khoá. Tối đa hai khoá, mỗi khoá ba mươi ngày. Chọn «Mọi việc tôi làm ở đây» nếu muốn khớp mã, sửa nội dung hay đánh dấu bài viết (khoá vẫn bị chặn giá vốn, công nợ, khách hàng và hoá đơn).', step2: '2. Chép địa chỉ kết nối', step2Line: 'Dán địa chỉ này vào mục máy chủ trong ứng dụng AI của bạn.', step3: '3. Dán vào Muse, ChatGPT hoặc Claude', step3Muse: 'Muse: thêm kết nối mới, dán địa chỉ ở trên, rồi dán khoá của bạn.', step3ChatGpt: 'ChatGPT: mở mục Ứng dụng hoặc Kết nối, dán địa chỉ rồi đăng nhập hoặc dán khoá.', step3Claude: 'Claude: mở mục Kết nối, dán địa chỉ rồi đăng nhập hoặc dán khoá.', step3Header: 'Dòng tiêu đề (nếu ứng dụng hỏi)', keySlot: '<KHOÁ_CỦA_BẠN>',
     mine: 'Của bạn', others: 'Của nhân viên', used: 'dùng lần cuối: {when}', never: 'chưa dùng', reads: 'chỉ xem', both: 'xem và sửa', until: 'còn {n} ngày', last: 'Ngày cuối', end: 'Ngắt', ended: 'Đã ngắt. Không mở được gì nữa.', endAll: 'Ngắt tất cả', left: 'Của người đã nghỉ',
     keys: 'Khoá', keyLine: 'Cho chương trình không tự đăng nhập được. Tối đa hai khoá, mỗi khoá ba mươi ngày.', make: 'Tạo khoá', what: 'Khoá này dùng để làm gì?', name: 'Tên bạn đặt', nameLike: 'Bảng tính ở cửa hàng', cancel: 'Để sau', once: 'Hãy chép ngay. Khoá chỉ hiện một lần này, không ai đọc lại được.', shut: 'Tôi đã chép', where: 'Khoá chỉ mở địa chỉ này', two: 'Bạn đã có hai khoá. Hãy ngắt một khoá để tạo khoá mới.',
     write_specs: 'Đề xuất thông số', write_specsLine: 'POST /goods/specs · Chỉ ô trống. Mỗi đề xuất đều cần người duyệt.',
@@ -66,14 +68,21 @@ function Connect({ at, known, many, load, t }: { at: string | null; known: boole
   const box = useBox(), { toast } = useToast(), [making, setMaking] = useState(false), [what, setWhat] = useState<(typeof FOR)[number]>('read'), [busy, setBusy] = useState(false), [made, setMade] = useState<string | null>(null)
   const make = async (event: FormEvent<HTMLFormElement>) => { event.preventDefault(); const name = String(new FormData(event.currentTarget).get('name') ?? ''); setBusy(true); try { setMade((await box.source.apps!.make(what, name)).key); setMaking(false); await load() } catch (error) { toast({ type: 'error', title: (error as Error).message }) } finally { setBusy(false) } }
   if (!known) return null
-  return <>
-    <section><h3>{t.connect}</h3>{at ? <><p>{t.step}</p><Copy text={at} t={t} label={t.connect} /></> : <p>{t.noAt}</p>}</section>
-    <section><h3>{t.keys}{making || made ? null : <button type="button" className="ws-quiet" disabled={many >= MOST_KEYS} onClick={() => setMaking(true)}><Plus aria-hidden="true" />{t.make}</button>}</h3>
-      {made ? <div className="ws-apps-made"><p>{t.once}</p><Copy text={made} t={t} label={t.keys} />{at ? <small>{t.where}: {what==='write_specs' ? at.replace(/\/mcp$/, '/goods/specs') : at}</small> : null}<Button size="sm" onClick={() => setMade(null)}>{t.shut}</Button></div>
+  return <section className="ws-apps-steps"><h3>{t.connect}</h3><ol>
+    <li><h4>{t.step1}</h4>
+      {made ? <div className="ws-apps-made"><p>{t.once}</p><Copy text={made} t={t} label={t.keys} />{at ? <small>{t.where}: {what === 'write_specs' ? at.replace(/\/mcp$/, '/goods/specs') : at}</small> : null}<Button size="sm" onClick={() => setMade(null)}>{t.shut}</Button></div>
         : making ? <form onSubmit={(event) => void make(event)}><fieldset><legend>{t.what}</legend>{FOR.map((one) => <label key={one}><input type="radio" name="what" checked={what === one} onChange={() => setWhat(one)} /><span>{t[one]}<small>{t[`${one}Line`]}</small></span></label>)}</fieldset><label><span>{t.name}</span><input name="name" className="ws-box" maxLength={60} placeholder={t.nameLike} autoComplete="off" /></label><nav><Button type="submit" disabled={busy}>{t.make}</Button><button type="button" className="ws-quiet" onClick={() => setMaking(false)}>{t.cancel}</button></nav></form>
-          : <p>{many >= MOST_KEYS ? t.two : t.keyLine}</p>}
-    </section>
-  </>
+          : <><p>{many >= MOST_KEYS ? t.two : t.step1Line}</p><Button variant="outline" size="sm" disabled={many >= MOST_KEYS} onClick={() => setMaking(true)}><Plus aria-hidden="true" />{t.make}</Button></>}
+    </li>
+    <li><h4><span>{t.step2}</span></h4>
+      {at ? <><p>{t.step2Line}</p><Copy text={at} t={t} label={t.step2} /></> : <p>{t.noAt}</p>}
+    </li>
+    <li><h4><span>{t.step3}</span></h4>
+      <div className="ws-apps-guides"><p>{t.step3Muse}</p><p>{t.step3ChatGpt}</p><p>{t.step3Claude}</p></div>
+      <small>{t.step3Header}</small>
+      <Copy text={`Authorization: Bearer ${made ?? t.keySlot}`} t={t} label={t.step3Header} />
+    </li>
+  </ol></section>
 }
 function Row({ label, line, on, does }: { label: string; line?: string; on: boolean; does: () => void }) { return <label><span>{label}{line ? <small>{line}</small> : null}</span><Switch checked={on} hideLabel label={label} onCheckedChange={does} /></label> }
 /** What an owner says for everybody. */

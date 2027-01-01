@@ -49,7 +49,7 @@ const kept: Record<string, string> = {
   returnRequest: 'approveKey exchange.name lines.words settled.backIds settled.exchangeOrderId settled.paymentId',
   roomrule: 'client room',
   roomrun: 'client event message room rule',
-  row: 'came.first.ad came.first.campaign came.first.content came.first.medium came.first.route came.first.source came.first.title came.last.ad came.last.campaign came.last.content came.last.medium came.last.route came.last.source came.last.title again.start bins.* deals.field deals.off.why deals.why distinct.reason goes maker notBefore priceSign.field priceSign.reason priceWaitFrom.runId slips.why table unlike waitsFor',
+  row: 'came.first.ad came.first.campaign came.first.content came.first.medium came.first.route came.first.source came.first.title came.last.ad came.last.campaign came.last.content came.last.medium came.last.route came.last.source came.last.title again.start article.link article.writer bins.* dataIssues.kind dataIssues.note deals.field deals.off.why deals.why distinct.reason goes maker notBefore priceSign.field priceSign.reason priceWaitFrom.runId sellingNotes.body slips.why table unlike waitsFor',
   score: 'judge lines.*.at rubric who',
   shareinvoice: 'client lines.fx lines.sale rates.into rates.rate rates.source',
   sharesale: 'claim client',

@@ -6,6 +6,8 @@ import type { House, Leash, Person, Reach } from '../base/model.ts'
 
 /** An owner's rules (`House.apps`). `from`: the apps let in, by the ids below or by the name of a website. `plain`: people without a role may too. */
 export interface AppRules { on?: boolean; from: string[]; plain?: boolean }
+/** Rules for staff personal AI access at `/mcp` (`House.ownAi`). When `on` is true, `/mcp` fails closed to the allowlist of open tools. */
+export interface OwnAiRules { on?: boolean; deputyRoles: string[]; contentRoles: string[]; /** Optional allowlist of direct content tools for `contentRoles` (from old `agent_bac0_cua` / `agent_bac0_cong_cu`). Undefined keeps the default set for backwards compatibility. */ contentTools?: string[]; deputyDirect?: boolean; productCap: number; priceBandPct: number }
 /** What the first question picks (`Linked.for`): `app` signed in by itself, the others are keys made for one thing. */
 export type AppFor = 'write_specs' | 'app' | 'read' | 'lists' | 'goods' | 'pages' | 'all'
 /** One that is connected, as its person and the owners see it. Never the key itself: only how it ends. */
@@ -28,6 +30,7 @@ export interface AppsSource {
 export const KNOWN: Record<string, { name: string; hosts: string[] }> = {
   claude: { name: 'Claude', hosts: ['claude.ai', 'claude.com'] },
   chatgpt: { name: 'ChatGPT', hosts: ['chatgpt.com'] },
+  muse: { name: 'Muse', hosts: ['meta.ai', 'muse.meta.ai'] },
 }
 /** Programs on somebody's own computer, like Claude Code: they answer at an address no website has. */
 export const COMPUTER = 'computer'

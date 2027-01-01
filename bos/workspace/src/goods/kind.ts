@@ -48,6 +48,12 @@ export interface PriceWait {
   code?: string
 }
 export interface PriceWaitDismissed { seller: string; code: string; cents: number; by: string; at: number }
+/** Web article status kept on a product row for staff own-AI article queue and batch updates. */
+export interface ArticleState { state: 'writing' | 'done' | 'not_needed'; link?: string; writer?: string; day?: string }
+/** A product data issue flagged for review without altering live prices or stock. */
+export interface DataIssue { id: string; kind: string; note: string; by: string; at: number; open: boolean }
+/** A staff selling note on a product (`key_ban`, `cau_hoi`, `kinh_nghiem`, `usp`, `cong_thuc`). Author stays private to own-AI reads. */
+export interface SellingNote { id: string; kind: 'key_ban' | 'cau_hoi' | 'kinh_nghiem' | 'usp' | 'cong_thuc'; body: string; helpful?: number; day: string; by?: string; hidden?: boolean }
 
 export const goods = defineModuleKinds({
   id: 'goods',
@@ -82,6 +88,12 @@ declare module '../base/kind.ts' {
     priceWaitFrom?: { runId: string; was?: PriceWait }
     /** Supplier retail quotes explicitly dismissed ("keep our price") so they do not reappear unchanged. */
     priceWaitDismissed?: PriceWaitDismissed[]
+    /** Web article progress (`writing`, `done`, `not_needed`). */
+    article?: ArticleState
+    /** Flagged data problems waiting for review. */
+    dataIssues?: DataIssue[]
+    /** Staff selling notes (keys, FAQs, order lessons, USPs, content formulas). */
+    sellingNotes?: SellingNote[]
   }
   interface SourceFields {
     priceWait?(body: object): Promise<Response>

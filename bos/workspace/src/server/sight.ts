@@ -19,6 +19,7 @@ import { mayAnswer, mayAnswerJob } from '../hands/answer.ts'
 import { paced } from '../agents/purse.ts'
 import { mayReplace } from '../ai-billing/api.ts'
 import { forPeople } from '../hands/goods.ts'
+import { isOwnAiDeputy } from '../hands/own-ai-policy.ts'
 import { REACHES, leashOf, opensUp } from '../hands/may.ts'
 import { KEY } from '../doors/keys.ts'
 import { MOST, sealOf } from '../print/letters.ts'
@@ -693,8 +694,9 @@ const writes = (): { [K in Kind]: (asked: Asked<K>) => true | Why } => ({
     if (was ? !same(was.app, now.app) : now.app?.id !== app) return 'server'
     // What waits for its person's yes, no app of theirs says yes to.
     if (app && was && (was.app?.id !== app || (now.state === 'done' && was.state !== 'done') || now.state === 'no')) return 'agent'
-    // What a person said yes to, or has money or stock in it, is taken back by a person.
-    if ((app || me.agent) && was?.state === 'done' && now.state === 'back' && forPeople(here, was)) return 'agent'
+    // What a person said yes to, or has money or stock in it, is taken back by a person (except a deputy's own AI 24 h undo of price.change or product.create_proposal).
+    const ownAiUndo = !!app && was?.state === 'done' && now.state === 'back' && was.app?.id === app && was.by === me.id && !was.said && Date.now() - was.at <= 86_400_000 && (was.tool === 'price.change' || was.tool === 'product.create_proposal') && isOwnAiDeputy(here.one('person', me.id), here.one('house', 'house')?.ownAi)
+    if ((app || me.agent) && was?.state === 'done' && now.state === 'back' && forPeople(here, was) && !ownAiUndo) return 'agent'
     if (now.said && !same(was?.said, now.said) && now.said.app !== app) return 'server'
     // What holds it, who may answer it, and who has said yes, stays with it.
     if (!same(was?.gates, now.gates) || !same(was?.approveBy, now.approveBy) || was?.needs !== now.needs) return 'server'

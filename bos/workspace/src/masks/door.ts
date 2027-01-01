@@ -26,6 +26,21 @@ const CHANGED = 'The records changed while this was being read, so it cannot be 
 /** The end of what came so far that may still become a stand-in. */
 export const OPEN_END = /(?:\[[A-Z_0-9.]{0,13}|\b[A-Z]{1,6}(?:_[0-9A-Z]{0,4}(?:\.\d?)?)?)$/
 
+/** Masks string values inside JSON without ever rewriting JSON object keys; plain text is masked directly. */
+function hideJsonText(raw: string, hide: (one: string) => string): string {
+  const trimmed = raw.trimStart()
+  if (!trimmed.startsWith('{') && !trimmed.startsWith('[')) return hide(raw)
+  let parsed: unknown
+  try { parsed = JSON.parse(raw) } catch { return hide(raw) }
+  const walk = (val: unknown): unknown => {
+    if (typeof val === 'string') return hide(val)
+    if (Array.isArray(val)) return val.map(walk)
+    if (val && typeof val === 'object') return Object.fromEntries(Object.entries(val).map(([key, each]) => [key, walk(each)]))
+    return val
+  }
+  return JSON.stringify(walk(parsed))
+}
+
 /** Sets as one, without another copy of what may be every account of a large business. */
 const oneOf = (...all: (Pick<Set<string>, 'has'> & Iterable<string>)[]): Pick<Set<string>, 'has'> & Iterable<string> => ({ has: (one) => all.some((each) => each.has(one)), *[Symbol.iterator]() { for (const each of all) yield* each } })
 interface How { open: Hides[]; answers: boolean }
@@ -131,7 +146,7 @@ export async function openDoor({ keep, box, model, resolveModel, hasModel, now =
         if (unsure) { if (result?.content) result.content = [{ type: 'text', text: CHANGED }]; if (error?.message) error.message = CHANGED }
         const figures = toolFigures(box, who, call?.params?.name ?? '')
         if (result?.structuredContent !== undefined) result.structuredContent = figures.filter(result.structuredContent)
-        if (result?.content) result.content = result.content.map((one) => (typeof one.text === 'string' ? { ...one, text: hide(figures.text(one.text)) } : one))
+        if (result?.content) result.content = result.content.map((one) => (typeof one.text === 'string' ? { ...one, text: hideJsonText(figures.text(one.text), hide) } : one))
         if (result?.instructions && open.length < HIDES.length) result.instructions += TOLD
         if (result?.instructions && app) result.instructions += ` Account numbers and the links customers open are not told to an app: they stand here as ${HIDDEN} and ${SHUT}.`
         if (error?.message) error.message = hide(error.message)

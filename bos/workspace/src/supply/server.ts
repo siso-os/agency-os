@@ -56,9 +56,14 @@ export const writes: WritesFor<typeof supply> = {
     const { later: before = {}, ...had } = was, { later: after = {}, ...has } = now
     return (same(had, has) && Object.entries(after).every(([code, one]) => same(before[code], one) || (one.by === me.id && Math.abs(Date.now() - one.at) < 3_600_000 && was.items.some((item) => item.code === code)))) || 'server'
   },
-  pair: ({ here, me, was, now, same }) => {
+  pair: ({ here, me, was, now, same, app }) => {
     const appended = now?.steps.slice(was?.steps.length ?? 0) ?? []
-    if (appended.some(s=>s.batch || s.undoes) && !mayManageMatches(here,me)) return 'role'
+    const realMe = here.one('person', me.id)
+    const ownAi = here.one('house', 'house')?.ownAi
+    const ownAiDeputyBase = !!(app && ownAi?.on && realMe && !realMe.left && !realMe.agent && realMe.access !== 'owner' && realMe.access !== 'guest' && (realMe.roles ?? []).some((id) => ownAi.deputyRoles.includes(id)))
+    const ownAiDeputy = ownAiDeputyBase && ownAi?.deputyDirect !== false
+    const pureUndo = appended.length > 0 && appended.every(s => !!s.undoes)
+    if (appended.some(s=>s.batch || s.undoes) && !mayManageMatches(here, (pureUndo ? ownAiDeputyBase : ownAiDeputy) ? realMe : me)) return 'role'
     // Two codes of one supplier are not both the same thing, so nobody keeps one of them before the other is parted.
     if (now && appended.some((step) => step.to === 'kept' && twinOf(here, now.seller, now.code, step.row))) return 'fixed'
     for (const step of appended) if (step.undoes) {
