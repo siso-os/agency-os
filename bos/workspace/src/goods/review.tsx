@@ -1,6 +1,6 @@
 import { dayKey, dayWords } from '../fields/values.ts'
 import { useState } from 'react'
-import { Button, Input, Select, useToast } from '@siso-blocks/bos/ui'
+import { Button, Input, SearchSelect, Select, useToast } from '@siso-blocks/bos/ui'
 import { newId, type Field } from '../base/model.ts'
 import { validReport } from './offer-guard.ts'
 import { useAll, useBox, useMe } from '../base/box.ts'
@@ -63,8 +63,8 @@ export function Review({ one }: { one:Thing }) {
     {selected && <form className="gf-fact-rule" onSubmit={e => {e.preventDefault();submit()}}>
       <div className="gf-bar">
         <label>{t.source}<Select value={source} onChange={e => { choose(e.target.value as Origin);cite('') }}>{sources.map(k => <option key={k} value={k}>{t[k]}</option>)}</Select></label>
-        {source === 'rival' ? <Select aria-label={t.ref} value={ref} onChange={e => cite(e.target.value)}><option value="">{t.ref}</option>{rivals.map(r => <option key={r.id} value={r.id}>{r.shop}</option>)}</Select> : <Input placeholder={t.ref} aria-label={t.ref} value={ref} maxLength={1000} onChange={e => cite(e.target.value)} />}
-        <label>{t.field}<Select value={selected.id} onChange={e => {pick(e.target.value);type('')}}>{fields.map(f => <option key={f.id} value={f.id}>{f.name} {f.fact?.unit}</option>)}</Select></label>
+        {source === 'rival' ? <SearchSelect label={t.ref} hideLabel placeholder={t.ref} options={rivals.map(r => ({ value: r.id, label: r.shop }))} value={ref || null} onValueChange={v => cite(v ?? '')} /> : <Input placeholder={t.ref} aria-label={t.ref} value={ref} maxLength={1000} onChange={e => cite(e.target.value)} />}
+        <SearchSelect label={t.field} options={fields.map(f => ({ value: f.id, label: f.fact?.unit ? `${f.name} ${f.fact.unit}` : f.name }))} value={selected.id} onValueChange={v => { if (v) { pick(v); type('') } }} />
         <Input placeholder={t.value} aria-label={t.value} value={value} onChange={e => type(e.target.value)} />
         <Button type="submit" variant="outline" disabled={!ref.trim() || !value.trim()}>{t.send}</Button>
       </div>
@@ -83,7 +83,7 @@ function Report({ one, fields }: { one:Thing; fields:Field[] }) {
     type('');say(t.sent)
   }
   return <details><summary>{t.report}</summary><div className="gf-bar">
-    <Select aria-label={t.field} value={field.id} onChange={e => pick(e.target.value)}>{fields.map(f => <option key={f.id} value={f.id}>{f.name}</option>)}</Select>
+    <SearchSelect label={t.field} hideLabel options={fields.map(f => ({ value: f.id, label: f.name }))} value={field.id} onValueChange={v => { if (v) pick(v) }} />
     <Input placeholder={t.reason} aria-label={t.reason} maxLength={300} value={reason} onChange={e => type(e.target.value)} />
     <Button size="sm" onClick={submit}>{t.report}</Button><span role="status">{status}</span>
   </div></details>

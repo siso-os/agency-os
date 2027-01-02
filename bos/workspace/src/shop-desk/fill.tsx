@@ -1,6 +1,6 @@
 // origin: siso build. What else a section of a brand's front holds: its picture, the things in it, a price for several, and what points bring.
 import { ArrowUp, Plus } from 'lucide-react'
-import { Select, Switch } from '@siso-blocks/bos/ui'
+import { SearchSelect, Switch } from '@siso-blocks/bos/ui'
 import type { Lang } from '../base/model.ts'
 import { FIRST_DEAL, firstPlan } from '../shop-brand/begin.ts'
 import { plainDeal, type Deal } from '../shop-brand/deals.ts'
@@ -28,7 +28,7 @@ export function Fill({ of, front, lang, goods, currency, t, put, write }: Given)
       {of.kind === 'said' ? <><label><span>{t.by_}</span><Text value={one.by ?? ''} onKeep={(by) => set(n, { by: by.trim() || undefined })} /></label><Whole label={t.stars} least={1} most={5} value={one.stars} onKeep={(stars) => set(n, { stars })} /></> : null}
       {of.kind === 'closer' ? <div className="ws-shopd-pair"><Whole label={`${t.across}, %`} most={100} value={one.x} onKeep={(x) => set(n, { x })} /><Whole label={`${t.down_}, %`} most={100} value={one.y} onKeep={(y) => set(n, { y })} /></div> : null}
       {of.kind === 'proof' ? <Switch label={t.not} checked={!!one.not} onCheckedChange={(not) => set(n, { not: not || undefined })} /> : null}
-      {of.kind === 'rooms' ? <label><span>{t.product}</span><Select value={one.good ?? ''} onChange={(event) => set(n, { good: event.target.value || undefined })}><option value="">{t.noProduct}</option>{goods.products.map((each) => <option key={each.id} value={each.id}>{each.name}</option>)}</Select></label> : null}
+      {of.kind === 'rooms' ? <SearchSelect label={t.product} options={[{ value: '', label: t.noProduct }, ...goods.products.map((each) => ({ value: each.id, label: each.name }))]} value={one.good ?? ''} onValueChange={(v) => set(n, { good: v || undefined })} /> : null}
       {of.kind === 'rooms' || of.kind === 'steps' ? <div className="ws-shopd-photo">{one.shot ? <Photo of={one.shot.src} /> : null}<PickPicture label={t.picture} value={one.shot?.src} onPick={(src) => set(n, { shot: { src } })} /></div> : null}
       <span className="ws-shopd-order">{n ? <button type="button" className="ws-quiet" aria-label={`↑ ${sayOf(one.title, lang)}`} onClick={() => put({ items: items.toSpliced(n, 1).toSpliced(n - 1, 0, one) })}><ArrowUp aria-hidden="true" /></button> : null}<Away label={`${t.out}: ${sayOf(one.title, lang)}`} onClick={() => put({ items: items.toSpliced(n, 1) })} /></span></li>)}</ol>
       <button type="button" className="ws-quiet" onClick={() => put({ items: [...items, { title: { [lang]: PLAIN.includes(of.kind) ? '' : t.title }, ...(of.kind === 'closer' ? { x: 50, y: 50 } : {}) }] })}><Plus aria-hidden="true" />{t.addOne}</button></div> : null}

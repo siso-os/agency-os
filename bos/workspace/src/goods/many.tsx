@@ -4,7 +4,7 @@
 // of a spreadsheet are pasted where somebody stands.
 import { useState, type ClipboardEvent } from 'react'
 import { X } from 'lucide-react'
-import { Button, SearchInput, Select, StateNotice, Textarea, useToast } from '@siso-blocks/bos/ui'
+import { Button, SearchInput, SearchSelect, Select, StateNotice, Textarea, useToast } from '@siso-blocks/bos/ui'
 import { Chips, ConfirmDialog, FilterMenu, PhoneCardList, PickBar, PickOne, Sheet, usePhone } from '@siso-blocks/bos/desk'
 import { useBox, useHouse } from '../base/box.ts'
 import type { Field } from '../base/model.ts'
@@ -46,7 +46,7 @@ export default function FillMany() {
       <div className="dk-tools gm-tools">
         {now?.sell?.facts?.length || now?.sell?.specs ? <Button variant="outline" onClick={()=>go('goods','review')}>{o.review}</Button> : null}
         <SearchInput className="gm-search" label={t.find} placeholder={t.search} value={words} onValueChange={setWords} />
-        <PickOne plain className="gm-group" label={t.group} value={group} onChange={setGroup} empty={m.group} options={heapsOf(mine, 'group').map((one) => ({ value: one.name, label: one.name }))} />
+        <PickOne className="gm-group" label={t.group} value={group} onChange={setGroup} empty={m.group} options={heapsOf(mine, 'group').map((one) => ({ value: one.name, label: one.name }))} />
         <FilterMenu label={t.filter} count={[brand, lack, table].filter(Boolean).length + picked(leftState.picks)} onClear={clear}>
           <div className="gm-menu">
             <Button variant="outline" size="sm" onClick={() => setOpen('filter')}>{t.filters}</Button>
@@ -129,7 +129,9 @@ function Cell({ one, field, guess, m, onTake, onDrop, onAt }: { one: Thing; fiel
   if (typed !== undefined) return (
     <div className="gm-cell">
       <form onSubmit={(event) => { event.preventDefault(); write(cellOf(field, typed, one.currency || house.currency)) }} onKeyDown={(event) => { if (event.key === 'Escape') { event.stopPropagation(); shut() } }}>
-        {field.type === 'choice' ? <Select autoFocus className="gm-box" aria-label={`${m.edit}: ${field.name}`} value={typed} onFocus={() => onAt(one.id, field.id)} onChange={(event) => write(event.target.value || undefined)}><option value="">{m.pick}</option>{field.options?.map((each) => <option key={each.id} value={each.id}>{each.label}</option>)}</Select>
+        {field.type === 'choice' ? ((field.options?.length ?? 0) > 6
+          ? <SearchSelect label={`${m.edit}: ${field.name}`} hideLabel placeholder={m.pick} options={[{ value: '', label: m.pick }, ...(field.options ?? []).map((each) => ({ value: each.id, label: each.label }))]} value={typed || null} onValueChange={(v) => write(v || undefined)} />
+          : <Select autoFocus className="gm-box" aria-label={`${m.edit}: ${field.name}`} value={typed} onFocus={() => onAt(one.id, field.id)} onChange={(event) => write(event.target.value || undefined)}><option value="">{m.pick}</option>{field.options?.map((each) => <option key={each.id} value={each.id}>{each.label}</option>)}</Select>)
           : <input autoFocus className="gm-box" aria-label={`${m.edit}: ${field.name}`} aria-invalid={wrong || undefined} inputMode={['number', 'money', 'percent'].includes(field.type) ? 'decimal' : undefined} value={typed} onFocus={() => onAt(one.id, field.id)} onChange={(event) => { setTyped(event.target.value); setWrong(false) }} />}
         <Button type="submit" size="sm" className="gm-save">{m.save}</Button>
       </form>

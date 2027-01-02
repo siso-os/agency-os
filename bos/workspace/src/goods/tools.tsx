@@ -98,7 +98,7 @@ export function Filters({ open, onClose, all, shown, columns }: { open: boolean;
 }
 function SortBy({ columns, sort }: { columns: Column[]; sort: Sort }) {
   const t = useT(), can = columns.filter((one) => one.id !== 'picture')
-  return <div className="gd-sort"><PickOne label={t.sortBy} plain options={can.map((one) => ({ value: one.id, label: one.name }))} value={sort?.by ?? ''} empty={t.asIs} onChange={(by) => setLeft({ sort: by ? { by, down: sort?.by === by && sort.down } : null })} />{sort ? <SegmentedControl label={t.sortBy} value={sort.down ? 'down' : 'up'} onValueChange={(way) => setLeft({ sort: { ...sort, down: way === 'down' } })} options={[{ value: 'up', label: t.up }, { value: 'down', label: t.down }]} /> : null}</div>
+  return <div className="gd-sort"><PickOne label={t.sortBy} options={can.map((one) => ({ value: one.id, label: one.name }))} value={sort?.by ?? ''} empty={t.asIs} onChange={(by) => setLeft({ sort: by ? { by, down: sort?.by === by && sort.down } : null })} />{sort ? <SegmentedControl label={t.sortBy} value={sort.down ? 'down' : 'up'} onValueChange={(way) => setLeft({ sort: { ...sort, down: way === 'down' } })} options={[{ value: 'up', label: t.up }, { value: 'down', label: t.down }]} /> : null}</div>
 }
 
 const MUST = ['name'], WEB = ['picture', 'name', 'group', 'channel:web', 'full', 'online']

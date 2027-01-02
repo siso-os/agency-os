@@ -13,7 +13,6 @@ const WORKSPACE_SRC = fileURLToPath(new URL('../workspace/src', import.meta.url)
 
 /** Short closed fixed lists where a native <select> is intentional: file -> [maxCount, reason]. */
 const ALLOWED: Record<string, [number, string]> = {
-  'goods/sets.tsx': [1, 'several at once: a list that stays open, nothing drops down'],
   'shop-brand/parts/outfit.tsx': [1, 'a public shop page: it carries none of the desk kit, so it stays light'],
   'shop/ui/gift.tsx': [1, 'a public shop page, as above'],
   'shop/ui/product-page/sections/back.tsx': [1, 'a public shop page, as above'],

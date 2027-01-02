@@ -1,5 +1,5 @@
 import { useState, type KeyboardEvent } from 'react'
-import { Button, SearchInput, Select, useToast } from '@siso-blocks/bos/ui'
+import { Button, SearchInput, SearchSelect, Select, useToast } from '@siso-blocks/bos/ui'
 import { ConfirmDialog } from '@siso-blocks/bos/desk'
 import { useAll, useBox, useHouse, useMe } from '../base/box.ts'
 import { Bar } from '../base/page-bar.tsx'
@@ -32,7 +32,7 @@ export default function FactGrid() {
   const view=matrix(mine,table,offers,filter,page), {rows,fields}=view, selected=rows.filter(r=>checked.includes(r.id)), targets=selected.length ? selected : rows
   const available=new Set(mine.flatMap(one=>gridFields(table,one).map(f=>f.id)))
   const allowed=permitsSource(box,me,'supplier')
-  const choices=(labels:string[]) => [...new Set(labels.filter(Boolean))].sort().map(v=><option key={v}>{v}</option>)
+  const choiceOpts = (labels: string[], all: string) => [{ value: '', label: all }, ...[...new Set(labels.filter(Boolean))].sort().map(v => ({ value: v, label: v }))]
   const reset=(patch:Filter) => {change(patch);turn(0);tick([]);show([])}
   const set=(patch:Filter)=>reset({...filter,...patch})
   const result=(applied:number, skipped:Skip[], receipt?:string) => {
@@ -77,10 +77,10 @@ export default function FactGrid() {
     <div className="gf-bar">
       <SearchInput label={t.find} placeholder={t.search} value={filter.search ?? ''} onValueChange={search=>set({search})} />
       {tables.length>1 && <Select aria-label={m.table} value={table.id} onChange={e=>{select(e.target.value);reset({})}}>{tables.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</Select>}
-      <Select aria-label={t.group} value={filter.group ?? ''} onChange={e=>set({group:e.target.value})}><option value="">{m.group}</option>{choices(mine.map(one=>one.group))}</Select>
-      <Select aria-label={t.brand} value={filter.brand ?? ''} onChange={e=>set({brand:e.target.value})}><option value="">{t.brand}</option>{choices(mine.map(one=>one.brand))}</Select>
-      {allowed && mine.some(supplierOf) && <Select aria-label={g.supplier} value={filter.supplier ?? ''} onChange={e=>set({supplier:e.target.value})}><option value="">{g.supplier}</option>{choices(mine.map(supplierOf))}</Select>}
-      <Select aria-label={g.missing} value={filter.gap ?? ''} onChange={e=>set({gap:e.target.value})}><option value="">{g.missing}</option>{table.fields.filter(f=>available.has(f.id)).map(f=><option key={f.id} value={f.id}>{f.name}</option>)}</Select>
+      <SearchSelect label={t.group} hideLabel placeholder={m.group} options={choiceOpts(mine.map(one => one.group), m.group)} value={filter.group || null} onValueChange={v => set({ group: v ?? '' })} />
+      <SearchSelect label={t.brand} hideLabel placeholder={t.brand} options={choiceOpts(mine.map(one => one.brand), t.brand)} value={filter.brand || null} onValueChange={v => set({ brand: v ?? '' })} />
+      {allowed && mine.some(supplierOf) && <SearchSelect label={g.supplier} hideLabel placeholder={g.supplier} options={choiceOpts(mine.map(supplierOf), g.supplier)} value={filter.supplier || null} onValueChange={v => set({ supplier: v ?? '' })} />}
+      <SearchSelect label={g.missing} hideLabel placeholder={g.missing} options={[{ value: '', label: g.missing }, ...table.fields.filter(f => available.has(f.id)).map(f => ({ value: f.id, label: f.name }))]} value={filter.gap || null} onValueChange={v => set({ gap: v ?? '' })} />
       <Select aria-label={o.source} value={filter.source ?? ''} onChange={e=>set({source:e.target.value as Origin || undefined})}><option value="">{o.source}</option>{(Object.keys(scores) as Origin[]).filter(k=>permitsSource(box,me,k)).map(k=><option key={k} value={k}>{o[k]}</option>)}</Select>
       <label><input type="checkbox" checked={!!filter.required} onChange={e=>set({required:e.target.checked})} /> {g.required}</label>
       <label><input type="checkbox" checked={!!filter.pending} onChange={e=>set({pending:e.target.checked})} /> {m.guessed}</label>

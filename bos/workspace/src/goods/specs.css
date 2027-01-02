@@ -4,9 +4,17 @@
   .gf-bar > strong { margin-inline-end:auto; overflow-wrap:anywhere; }
   .gf-bar > label:has(select, input:not([type=checkbox])) { display:grid; gap:5px; font-size:var(--sys-text-sm); }
   .gf-bar > input, .gf-bar > label:has(input:not([type=checkbox])) { inline-size:210px; }
+  .gf-bar > .kit-ss { inline-size:255px; }
+  .gf-kinds { display:grid; gap:6px; min-inline-size:260px; margin:0; padding:8px 10px; border:1px solid var(--sys-line); border-radius: var(--sys-radius-control); background:var(--sys-surface); font-size:var(--sys-text-sm); }
+  .gf-kinds input[type=search] { inline-size:100%; }
+  .gf-kinds > legend { padding-inline:4px; color:var(--sys-ink-muted); }
+  .gf-kinds > div { display:grid; gap:4px; max-block-size:180px; overflow:auto; }
+  .gf-kinds label { display:flex; align-items:center; gap:8px; min-block-size:32px; cursor:pointer; }
+  .gf-kinds input[type=checkbox] { inline-size:16px; block-size:16px; margin:0; accent-color:var(--sys-action); }
   .gf select, .gf-bar select, .gf-bar [data-level] { max-inline-size:100%; border:1px solid var(--sys-line); border-radius: var(--sys-radius-control); padding:7px 10px; font:inherit; color:var(--sys-ink); background:var(--sys-surface); min-block-size:38px; cursor:pointer; }
   .gf-fact-rule { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; padding-block:16px; border-block-start:1px solid var(--sys-line); }
   .gf-fact-rule summary, .gf-paste summary { cursor:pointer; color:var(--sys-action-ink); padding-block:7px; }
+  .gf-fact-rule details .gf-bar { align-items:flex-start; }
   .gf-fact-rule [data-level=need] { color:var(--sys-action-ink); background:var(--sys-action-tint); border-color:currentColor; }
   .gf-fact-rule [data-level=nice] { color:var(--sys-ok-ink); border-color:currentColor; }
   .gf > footer { position:sticky; inset-block-end:-16px; z-index:1; padding-block:12px; background:var(--sys-surface); border-block-start:1px solid var(--sys-line); }
@@ -14,7 +22,8 @@
   .gf-paste li { padding-block:4px; }
   .gf-paste textarea { inline-size:100%; }
   @media (max-width:640px) {
-    .gf-bar select, .gf-bar button, .gf-fact-rule summary, .gf-paste summary { min-block-size:44px; }
+    .gf-bar select, .gf-bar button, .gf-kinds label, .gf-fact-rule summary, .gf-paste summary { min-block-size:44px; }
+    .gf-bar > .kit-ss, .gf-kinds { inline-size:100%; }
     .gf-fact-rule .gf-bar:has(> button[data-level]) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
   }
 }

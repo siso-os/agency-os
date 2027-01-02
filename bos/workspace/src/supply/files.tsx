@@ -95,9 +95,7 @@ export function Originals({ one, write }: { one: Supply; write: boolean }) {
       </>}
       {message && <span role="status">{message}</span>}
       {files.length > 1 && <Fold title={t.compare}>
-        {[first,last].map((value,i)=><label key={i} className="grid gap-1 py-1">{i ? t.to : t.from}
-          <Select className="ws-box min-w-0" value={value} onChange={e=>{(i ? setTo : setFrom)(e.target.value); compared(undefined)}}>{files.map(f=><option key={f.id} value={f.id}>{dayOf(f.at)} · {f.name} · {f.id.slice(0,6)}</option>)}</Select>
-        </label>)}
+        {[first,last].map((value,i)=><SearchSelect key={i} label={i ? t.to : t.from} value={value} onValueChange={next=>{if (next) { (i ? setTo : setFrom)(next); compared(undefined) }}} options={files.map(f=>({value:f.id,label:`${dayOf(f.at)} · ${f.name} · ${f.id.slice(0,6)}`}))} />)}
         <Button disabled={busy || first === last} onClick={()=>run('diff',files.find(f=>f.id===first)!,{other:last})}>{t.compare}</Button>
         {diff && (['added','removed','priceUp','priceDown'] as const).map(key=><Fold key={key} title={t[key]} says={String(diff.counts[key])}><p className="break-all">{diff[key].join(' · ')}</p></Fold>)}
       </Fold>}

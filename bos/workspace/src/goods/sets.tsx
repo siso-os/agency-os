@@ -1,6 +1,8 @@
 import { useState } from 'react'
-import { Button, Input, Select, useToast } from '@siso-blocks/bos/ui'
+import { Button, Input, SearchSelect, Select, useToast } from '@siso-blocks/bos/ui'
+import { PickOne } from '@siso-blocks/bos/desk'
 import { useBox, useHouse, useMe } from '../base/box.ts'
+import { fold } from '../base/fold.ts'
 import { same } from '../base/merge.ts'
 import { newId, type Field, type Table } from '../base/model.ts'
 import { Bar } from '../base/page-bar.tsx'
@@ -18,7 +20,7 @@ export default function Sets() {
   const tables = shopTables(box).filter(table => table.sell?.group && shape(table) && canSetFacts(box,me)), table = tables.find(t => t.id === id) ?? tables[0]
   return <div className="ws-sheet gd-page gf">
     <Bar title={s.sets} say={t.more} back={{ at: ['goods'], label: t.title }} />
-    {tables.length > 1 && <Select aria-label={t.title} value={table?.id} onChange={e => pick(e.target.value)}>{tables.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}</Select>}
+    {tables.length > 1 && <PickOne label={t.title} showLabel value={table?.id ?? ''} onChange={pick} options={tables.map(t => ({ value: t.id, label: t.name }))} />}
     {table && <Editor key={table.id} table={table} things={all.filter(t => t.table.id === table.id)} />}
   </div>
 }
@@ -61,14 +63,14 @@ function Editor({ table, things }: { table: Table; things: Thing[] }) {
     start(draft)
     toast({ type: 'success', title: s.saved, action: { label: s.undo, onClick: () => { box.undo(); start(original); set(original) } } })
   }
-  const opts = (all: {id:string;label:string}[]) => all.map(o => <option key={o.id} value={o.id}>{o.label}</option>)
+  const asOpts = (all: {id:string;label:string}[]) => all.map(o => ({ value: o.id, label: o.label }))
+  const kindFields = draft.fields.filter(f => ['choice','text'].includes(f.type) && !f.fact && f.id !== sell.group && (f.id === specs.kind || fields.includes(f)) && !specs.rules.some(r => r.field === f.id))
+  const addable = fields.filter(f => !list.some(r => r.field === f.id))
   return <>
     <div className="gf-bar">
-      <label>{s.group}<Select value={group} onChange={e => { choose(e.target.value); apply('') }}>{opts(groups)}</Select></label>
-      <label>{s.kind}<Select value={specs.kind ?? ''} disabled={specs.rules.some(r => !!r.kind || !!r.only?.length)} onChange={e => { set({ ...draft, sell: { ...sell, specs: { ...specs, kind: e.target.value || undefined } } }); apply('') }}>
-        <option value="">{s.none}</option>{draft.fields.filter(f => ['choice','text'].includes(f.type) && !f.fact && f.id !== sell.group && (f.id === specs.kind || fields.includes(f)) && !specs.rules.some(r => r.field === f.id)).map(f => <option key={f.id} value={f.id}>{f.name}</option>)}
-      </Select></label>
-      <label>{s.applies}<Select value={kind} disabled={!base.length || !kinds.length} onChange={e => apply(e.target.value)}><option value="">{s.all}</option>{opts(kinds)}</Select></label>
+      <SearchSelect label={s.group} options={asOpts(groups)} value={group || null} emptyMessage={s.none} onValueChange={v => { if (v) { choose(v); apply('') } }} />
+      <SearchSelect label={s.kind} options={[{ value: '', label: s.none }, ...kindFields.map(f => ({ value: f.id, label: f.name }))]} value={specs.kind ?? ''} disabled={specs.rules.some(r => !!r.kind || !!r.only?.length)} emptyMessage={s.none} onValueChange={v => { set({ ...draft, sell: { ...sell, specs: { ...specs, kind: v || undefined } } }); apply('') }} />
+      <SearchSelect label={s.applies} options={[{ value: '', label: s.all }, ...asOpts(kinds)]} value={kind} disabled={!base.length || !kinds.length} emptyMessage={s.none} onValueChange={v => apply(v ?? '')} />
     </div>
     {specs.kind && <p className="gd-quiet">{s.inShop}</p>}
     <p className="gd-quiet">{list.length ? s.hint : s.fallback}</p>
@@ -89,18 +91,29 @@ function Editor({ table, things }: { table: Table; things: Thing[] }) {
           <label>{s.section}<Select value={rule.section ?? 'technical'} onChange={e => edit({ section: e.target.value as Rule['section'] })}>{sections.map(k => <option key={k} value={k}>{s[k]}</option>)}</Select></label>
           <label>{s.order}<Input type="number" value={rule.order ?? 0} onChange={e => edit({order:Number(e.target.value)})} /></label>
           {!kind && <><label>{s.aliases}<Input defaultValue={f.fact?.aliases?.join(', ')} onBlur={e => info({aliases:e.target.value.split(',').map(v => v.trim()).filter(Boolean)})} /></label>
-          {f.type !== 'choice' && <label>{s.unit}<Select disabled={!!f.fact?.axis} value={f.fact?.unit ?? ''} onChange={e => info({unit:e.target.value || undefined})}><option value="">{s.none}</option>{Object.keys(units).map(u => <option key={u}>{u}</option>)}</Select></label>}
+          {f.type !== 'choice' && <SearchSelect label={s.unit} options={[{ value: '', label: s.none }, ...Object.keys(units).map(u => ({ value: u, label: u }))]} value={f.fact?.unit ?? ''} disabled={!!f.fact?.axis} emptyMessage={s.none} onValueChange={v => info({ unit: v || undefined })} />}
           {f.type === 'number' && <label>{s.axis}<Select value={f.fact?.axis ?? ''} onChange={e => info({axis:(e.target.value || undefined) as 'height' | 'width' | 'depth' | undefined,unit:'cm'})}><option value="">{s.none}</option>{(['height','width','depth'] as const).map(a => <option key={a} value={a}>{s[a]}</option>)}</Select></label>}
-          {!!kinds.length && <label>{s.only}<select multiple value={rule.only ?? []} onChange={e => edit({only:[...e.target.selectedOptions].map(o => o.value)})}>{opts(kinds)}</select></label>}</>}
+          {!!kinds.length && <SearchKinds label={s.only} options={kinds} value={rule.only ?? []} onChange={only => edit({ only })} />}</>}
         </div></details></>}
       </section>
     })}</div>
     {!!group && <div className="gf-bar">
-      <Select aria-label={s.add} value="" onChange={e => update(e.target.value,{ order: list.length })}><option disabled value="">{s.add}</option>{fields.filter(f => !list.some(r => r.field === f.id)).map(f => <option key={f.id} value={f.id}>{f.name}</option>)}</Select>
+      <SearchSelect label={s.add} hideLabel placeholder={s.add} options={addable.map(f => ({ value: f.id, label: f.name }))} value={null} emptyMessage={s.none} onValueChange={v => { if (v) update(v, { order: list.length }) }} />
       <Input aria-label={s.name} placeholder={s.make} value={name} onChange={e => typeName(e.target.value)} />
       <Select aria-label={s.type} value={number ? 'number' : 'text'} onChange={e => numeric(e.target.value === 'number')}><option value="text">{s.text}</option><option value="number">{s.number}</option></Select>
       <Button variant="outline" disabled={!name.trim()} onClick={add}>{s.make}</Button>
     </div>}
     <footer className="gf-bar">{(stale || error) && <span role="alert">{stale ? s.changedElsewhere : s[error!]}</span>}{!!removed && <span>{s.stay} · {removed}</span>}{!!impact && <span>{s.impact} · {impact}</span>}<Button disabled={stale || !!error || same(original,draft)} onClick={save}>{s.save}</Button></footer>
   </>
+}
+function SearchKinds({ label, options, value, onChange }: { label: string; options: { id: string; label: string }[]; value: string[]; onChange: (next: string[]) => void }) {
+  const [query, setQuery] = useState('')
+  const needle = fold(query).trim()
+  const shown = needle ? options.filter(o => fold(o.label).includes(needle)) : options
+  const toggle = (id: string) => onChange(value.includes(id) ? value.filter(v => v !== id) : [...value, id])
+  return <fieldset className="gf-kinds">
+    <legend>{label}{value.length ? ` (${value.length})` : ''}</legend>
+    {options.length > 4 && <Input type="search" value={query} placeholder={label} aria-label={label} onChange={e => setQuery(e.target.value)} />}
+    <div>{shown.map(o => <label key={o.id}><input type="checkbox" checked={value.includes(o.id)} onChange={() => toggle(o.id)} /><span>{o.label}</span></label>)}</div>
+  </fieldset>
 }

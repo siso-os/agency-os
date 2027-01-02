@@ -5,7 +5,7 @@ import { PriceEdit } from '../prices/editor.tsx'
 import { priceField } from '../prices/guard.ts'
 import { useState } from 'react'
 import { Check, ExternalLink, Pencil, X } from 'lucide-react'
-import { Button, DateBox, Input, Select, Textarea } from '@siso-blocks/bos/ui'
+import { Button, DateBox, Input, SearchSelect, Select, Textarea } from '@siso-blocks/bos/ui'
 import { useBox } from '../base/box.ts'
 import type { Field, Row, Table } from '../base/model.ts'
 import { readNumber } from '../base/number.ts'
@@ -30,7 +30,9 @@ export function Write({ table, row, field, currency, onDone, start }: { table: T
   const at = useCursor<HTMLInputElement & HTMLTextAreaElement & HTMLSelectElement>(true), keep = (next: unknown) => { if (next !== row.values[field.id]) setValue(box, row, field.id, next); onDone() }, save = () => { const next = readAs(field, typed, currency); if (next === null) return setWrong(true); keep(next) }
   const keys = (event: { key: string; shiftKey?: boolean; preventDefault: () => void; stopPropagation: () => void }) => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); onDone() } if (event.key === 'Enter' && !(field.type === 'long' && event.shiftKey)) { event.preventDefault(); save() } }
   if (priceField(table, field.id)) return <PriceEdit {...{ row, table, field, start, onDone }} />
-  if (field.type === 'choice') return <span className="gd-write"><Select ref={at} aria-label={field.name} defaultValue={String(value ?? '')} onKeyDown={keys} onChange={(event) => keep(event.target.value || undefined)}><option value="">—</option>{field.options?.map((one) => <option key={one.id} value={one.id}>{one.label}</option>)}</Select><Button variant="ghost" size="icon-sm" aria-label={t.drop} onClick={onDone}><X aria-hidden="true" /></Button></span>
+  if (field.type === 'choice') return (field.options?.length ?? 0) > 6
+    ? <span className="gd-write"><SearchSelect label={field.name} hideLabel options={[{ value: '', label: '—' }, ...(field.options ?? []).map((one) => ({ value: one.id, label: one.label }))]} value={String(value ?? '')} onValueChange={(v) => keep(v || undefined)} /><Button variant="ghost" size="icon-sm" aria-label={t.drop} onClick={onDone}><X aria-hidden="true" /></Button></span>
+    : <span className="gd-write"><Select ref={at} aria-label={field.name} defaultValue={String(value ?? '')} onKeyDown={keys} onChange={(event) => keep(event.target.value || undefined)}><option value="">—</option>{field.options?.map((one) => <option key={one.id} value={one.id}>{one.label}</option>)}</Select><Button variant="ghost" size="icon-sm" aria-label={t.drop} onClick={onDone}><X aria-hidden="true" /></Button></span>
   if (field.type === 'check') return <span className="gd-write"><label><input ref={at} type="checkbox" checked={!!value} onChange={(event) => keep(event.target.checked || undefined)} /> {field.name}</label></span>
   // A day is kept as soon as it is chosen, as a choice is; Enter belongs to the box, which reads "next friday" with it.
   if (field.type === 'date') return <span className="gd-write"><DateBox ref={at} aria-label={field.name} value={typed} onKeyDown={(event) => { if (event.key === 'Escape') keys(event) }} onChange={(event) => keep(event.target.value || undefined)} /><Button variant="ghost" size="icon-sm" aria-label={t.drop} title={t.drop} onClick={onDone}><X aria-hidden="true" /></Button></span>
