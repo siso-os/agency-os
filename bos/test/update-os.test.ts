@@ -9,7 +9,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { diskPolicyFor, hasLibrary, hash, isTheirs, readLock, versionOf, writeLock } from '../bin/laid.mjs'
 import { KIT_TEST } from '../bin/check-app.mjs'
 import { CHECK, newOs } from '../bin/new-os.mjs'
-import { wentTo } from '../bin/three.mjs'
+import { olderKit, wentTo } from '../bin/three.mjs'
 import { planOf, update } from '../bin/update-os.mjs'
 
 const FRONT = ['src', 'home', 'home.tsx'].join('/')
@@ -149,6 +149,17 @@ describe('an update', () => {
     const kit = join(home, 'kit'); mkdirSync(kit); writeFileSync(join(kit, 'RELEASE.json'), JSON.stringify({ tag: 'v9.8.7' })); expect(versionOf(kit)).toBe('v9.8.7')
     const other = join(home, 'other'), git = (...words: string[]) => execFileSync('git', ['-C', other, '-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'core.hooksPath=/dev/null', ...words], { stdio: 'ignore' })
     mkdirSync(other); writeFileSync(join(other, 'one.txt'), 'one'); git('init', '-q'); git('add', 'one.txt'); git('commit', '-qm', 'one'); expect(versionOf(other)).toMatch(/^[0-9a-f]{16}$/)
+    const bare = join(home, 'bare'); mkdirSync(bare); expect(versionOf(bare)).toBe('unknown')
+    const staged = join(home, 'staged-non-git'), fold = 'export const fold = (s: string) => s\n'
+    mkdirSync(join(staged, 'bos/bin'), { recursive: true }); mkdirSync(join(staged, 'bos/workspace/src/base'), { recursive: true })
+    writeFileSync(join(staged, 'bos/bin/new-os.mjs'), '// kit\n'); writeFileSync(join(staged, 'bos/workspace/src/base/fold.ts'), fold)
+    const ver = versionOf(staged); expect(ver).toMatch(/^[0-9a-f]{16}$/); expect(versionOf(staged)).toBe(ver)
+    const fromStaged = olderKit({ folder: bare, lock: { kit: ver, files: { 'src/base/fold.ts': hash(fold) } }, beside: home, kit: staged })
+    expect(fromStaged('src/base/fold.ts')?.toString('utf8')).toBe(fold)
+    expect(olderKit({ folder: bare, lock: { kit: 'unknown', files: { 'src/base/fold.ts': hash(fold) } }, beside: home, kit: staged })('src/base/fold.ts')).toBeNull()
+    expect(olderKit({ folder: bare, lock: { kit: '0123456789abcdef', files: { 'src/base/fold.ts': hash(fold) } }, beside: home, kit: staged })('src/base/fold.ts')).toBeNull()
+    expect(olderKit({ folder: bare, lock: { kit: ver, files: { 'src/base/fold.ts': hash('different') } }, beside: home, kit: staged })('src/base/fold.ts')).toBeNull()
+    writeFileSync(join(staged, 'bos/workspace/src/base/fold.ts'), `${fold}// v2\n`); expect(versionOf(staged)).not.toBe(ver)
   })
   it('finds the list of an app that has it under an older name, and leaves one list', () => {
     renameSync(at('.os-kit.json'), at('.kit-os.json')); mkdirSync(at('.kit-os-new'), { recursive: true }); put('.kit-os-new/left.ts', 'laid beside last time')

@@ -24,11 +24,28 @@ export const hash = (bytes) => createHash('sha256').update(bytes).digest('hex').
 export function filesIn(folder, from = folder) {
   return readdirSync(from, { withFileTypes: true }).flatMap((one) => (NEVER.has(one.name) || OLDER_WAITS.test(one.name) ? [] : one.isDirectory() ? filesIn(folder, join(from, one.name)) : [relative(folder, join(from, one.name)).split(sep).join('/')]))
 }
-/** Which kit this is: a release by its number, any other by the tree git keeps it under, the same on every machine. */
+/** Deterministic 16-hex fingerprint for a standalone non-git kit tree (e.g. a staged release tree before RELEASE.json is written). */
+function stagedTreeHash(kit) {
+  if (!existsSync(join(kit, 'bos/bin/new-os.mjs')) || !existsSync(join(kit, 'bos/workspace/src'))) return null
+  const h = createHash('sha256')
+  for (const file of ['package.json', 'bos/package.json']) {
+    const at = join(kit, file)
+    if (existsSync(at)) { h.update(file); h.update('\0'); h.update(readFileSync(at)); h.update('\0') }
+  }
+  for (const sub of ['bos/bin', 'bos/workspace/src']) {
+    for (const file of filesIn(kit, join(kit, sub)).sort()) {
+      h.update(file); h.update('\0'); h.update(readFileSync(join(kit, file))); h.update('\0')
+    }
+  }
+  return h.digest('hex').slice(0, 16)
+}
+/** Which kit this is: a release by its number, any other by the tree git keeps it under, or a digest of a standalone non-git kit tree. */
 export function versionOf(kit) {
   const release = join(kit, 'RELEASE.json'), tag = existsSync(release) && JSON.parse(readFileSync(release, 'utf8')).tag
   if (tag) return tag
-  try { return execFileSync('git', ['-C', kit, 'rev-parse', '--short=16', 'HEAD:./'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() } catch { return /os-kit-([0-9a-f]{16})/.exec(basename(resolve(kit)))?.[1] ?? 'unknown' }
+  try { return execFileSync('git', ['-C', kit, 'rev-parse', '--short=16', 'HEAD:./'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() } catch {
+    return /os-kit-([0-9a-f]{16})/.exec(basename(resolve(kit)))?.[1] ?? stagedTreeHash(kit) ?? 'unknown'
+  }
 }
 /** Whether an app has the Library: its engine lies there, whoever laid it in. */
 export const hasLibrary = (folder) => existsSync(join(folder, LIBRARY, 'engine/bin/data-os.mjs'))

@@ -33,7 +33,7 @@ it.skipIf(!existsSync(make))('a first visitor sees whose page it is at once, bef
     // Only a folder of this very build keeps for a year: what was not there yet must not stay away as long.
     const kept = (to: string) => readFileSync(join(to, '_headers'), 'utf8').split('\n').filter((one, n, all) => /immutable/.test(all[n + 1] ?? '')); expect(kept(site)).toEqual([])
     writeFileSync(join(built, 'workspace.html'), PAGE.replaceAll('./assets/', './assets/m1/')); expect(run(join(dir, 'own')).status).toBe(0); expect(kept(join(dir, 'own'))).toEqual(['/assets/m1/*'])
-    expect(readFileSync(join(site, '_redirects'), 'utf8')).toBe('/ /workspace?for=lotus&walk 302\n')
+    expect(readFileSync(join(site, '_redirects'), 'utf8')).toBe('/ /workspace.html?for=lotus&walk 302\n')
     // A page that could never start is not handed over.
     writeFileSync(join(built, 'workspace.html'), '<html><head><title>x</title></head><body></body></html>'); expect(run(join(dir, 'never')).status).toBe(1)
   } finally { rmSync(dir, { recursive: true, force: true }) }

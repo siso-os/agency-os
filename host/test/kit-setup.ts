@@ -11,7 +11,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, realpathSync, rmSync, statfsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, sep } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 // The sibling packages the blocks import by relative path (bos/workspace imports pack-vn-sea and
 // labs-frame; platform.json pins a file of online): without them a sparse checkout fails at import, which reads as red tests.
@@ -97,9 +97,9 @@ async function ownSeeStatic(): Promise<(() => Promise<void>) | undefined> {
 
 /** A few named files run without one where Postgres 16 is not installed: most need none, and those that do say so. A whole run asks for it, and stops at once when there is no way to get it. */
 async function ownPostgres(): Promise<(() => void) | undefined> {
-  const runner = new URL("../../bin/ci-run.mjs", import.meta.url);
+  const runner = join(fileURLToPath(new URL("../..", import.meta.url)), "bin", "ci-run.mjs");
   if (process.env.DATABASE_URL_TEST?.trim() || !existsSync(runner)) return;
-  const { findLocalPg16Bin, startThrowawayPg16 } = await import(runner.href);
+  const { findLocalPg16Bin, startThrowawayPg16 } = await import(pathToFileURL(runner).href);
   const named = process.argv.slice(2).some((one) => one !== "run" && !one.startsWith("-"));
   if (named && !findLocalPg16Bin()) return;
   const pg: { url: string; pgBin?: string; stop: () => void } = await startThrowawayPg16();

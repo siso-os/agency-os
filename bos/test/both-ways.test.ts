@@ -24,7 +24,7 @@ function madeWith(older: Record<string, string>) {
   for (const [path, words] of Object.entries(older)) { put(join(repo, 'bos/workspace', path), words); put(join(app, path), words) }
   git('add', '-A'); git('commit', '-qm', 'an older kit'); const lock = readLock(app)
   for (const [path, words] of Object.entries(older)) lock.files[path] = hash(words)
-  delete lock.open; rmSync(join(app, '.os-kit-new'), { recursive: true, force: true }); writeLock(app, { ...lock, kit: git('rev-parse', '--short=16', 'HEAD^{tree}') })
+  delete lock.open; delete lock.pending; rmSync(join(app, '.os-kit-new'), { recursive: true, force: true }); writeLock(app, { ...lock, kit: git('rev-parse', '--short=16', 'HEAD^{tree}') })
 }
 beforeAll(() => {
   root = mkdtempSync(join(tmpdir(), 'both-ways-')); app = join(root, 'quay'); repo = join(root, 'repo'); beside = join(root, 'beside'); mkdirSync(repo); mkdirSync(beside)

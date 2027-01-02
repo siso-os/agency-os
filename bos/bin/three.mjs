@@ -6,7 +6,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, 
 import { homedir, tmpdir } from 'node:os'
 import { dirname, join, relative, sep } from 'node:path'
 import { PACKAGES } from '../vite.mjs'
-import { CONNECT_PREFIX, LIBRARY, hash } from './laid.mjs'
+import { CONNECT_PREFIX, LIBRARY, hash, versionOf } from './laid.mjs'
 
 export const BACK_DIR = '.siso-update-back'
 export const WAITS = '.os-kit-new'
@@ -228,6 +228,16 @@ export function olderKit({ folder, lock, beside, kit, dress = () => {} }) {
     const from = home && kept(version, home), bytes = home ? from && (library ? asLaid(path, from) : from) : bytesAt(old.app ??= again(version), path)
     return bytes && (!wanted || matchesHash(bytes, wanted)) ? bytes : null
   }
+  let current
+  const fromCurrentKit = (path) => {
+    if (path.startsWith(LIBRARY) || !kit) return null
+    const version = isOpen(folder, lock, path) ? lock.open[path].kit : lock.pending ?? lock.kit, wanted = startOf(folder, lock, path), home = homeOf(path)
+    if (!asks(path, wanted) || !version || version === 'unknown') return null
+    current ??= { version: versionOf(kit) }
+    if (current.version !== version) return null
+    const bytes = home ? bytesAt(kit, home) : bytesAt(current.app ??= again(version, kit), path)
+    return bytes && (!wanted || matchesHash(bytes, wanted)) ? bytes : null
+  }
   const fromRelease = (path) => {
     if (path.startsWith(LIBRARY)) return null
     const version = isOpen(folder, lock, path) ? lock.open[path].kit : lock.pending ?? lock.kit, wanted = startOf(folder, lock, path), home = homeOf(path)
@@ -237,5 +247,5 @@ export function olderKit({ folder, lock, beside, kit, dress = () => {} }) {
     const bytes = home ? bytesAt(rel.dir, home) : bytesAt(rel.app ??= again(version, rel.dir), path)
     return bytes && (!wanted || matchesHash(bytes, wanted)) ? bytes : null
   }
-  return (path) => { const wanted = startOf(folder, lock, path); return asks(path, wanted) ? fromKit(path) ?? (wanted ? onceHeld(folder, path, wanted) : null) ?? fromRelease(path) : null }
+  return (path) => { const wanted = startOf(folder, lock, path); return asks(path, wanted) ? fromKit(path) ?? fromCurrentKit(path) ?? (wanted ? onceHeld(folder, path, wanted) : null) ?? fromRelease(path) : null }
 }

@@ -3,7 +3,7 @@
 // app, the faults planted in another new app, and an app made by an older kit after its update. Each makes its own app in its own folder.
 // Heavy on purpose: it installs the apps' packages (CLIENT_CHECK_MODULES names an installed node_modules to share), builds them and opens a
 // browser. A step whose program has not landed in this kit yet must say NOT MEASURED, and then the check must not be green.
-import { execFileSync, spawnSync } from 'node:child_process'
+import { spawnSync } from 'node:child_process'
 import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
@@ -27,7 +27,13 @@ export type Receipt = { green: boolean; ms: number; steps: Step[] }
 export function install(app: string) {
   const shared = process.env.CLIENT_CHECK_MODULES
   if (shared) symlinkSync(resolve(shared), join(app, 'node_modules'), 'dir')
-  else execFileSync('npm', ['install', '--prefer-offline', '--no-audit', '--no-fund'], { cwd: app, stdio: 'ignore', timeout: 900_000 })
+  else {
+    const r = spawnSync('npm', ['install', '--prefer-offline', '--no-audit', '--no-fund'], { cwd: app, encoding: 'utf8', stdio: ['ignore', 'ignore', 'pipe'], timeout: 900_000 })
+    if (r.status !== 0) {
+      const tail = (r.stderr || '').trim().split('\n').slice(-10).join('\n')
+      throw new Error(`npm install failed in ${app} (status=${r.status}, signal=${r.signal ?? 'none'})${tail ? `\n${tail}` : ''}`)
+    }
+  }
 }
 export function check(app: string, ...part: string[]): Receipt {
   spawnSync(process.execPath, ['--no-warnings', 'blocks/bos/bin/check-app.mjs', ...part], { cwd: app, encoding: 'utf8', timeout: 1_200_000 })
