@@ -263,7 +263,7 @@ describe('round-5 worst faults through the real server', () => {
       ours: () => true,
       key: 'k'.repeat(40),
     })
-    const tok = door.tokenFor('pc1')!.token
+    const tok = (await door.tokenFor('pc1'))!.token
     await door.handle(new Request(`${AT}/v/${tok}`), tok, '203.0.113.10')
     for (let i = 0; i < 60; i += 1) {
       await door.handle(new Request(`${AT}/v/BAD.${i}.aaaaaaaaaaaaaaaaaaaaaa`), `BAD.${i}.aaaaaaaaaaaaaaaaaaaaaa`, '203.0.113.99')

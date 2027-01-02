@@ -2,7 +2,7 @@
 // clone detection across distinct keyed-IP hashes, and rate-limited owner registration with staff transfer review.
 // Server-only: never imported by browser code.
 /// <reference path="../base/raw.d.ts" />
-import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
+import { createHmac, timingSafeEqual } from 'node:crypto'
 import { wornTag } from '@siso-blocks/bos'
 import tokens from '@siso-blocks/ui/tokens/default.css?raw'
 import looks from '@siso-blocks/bos/looks.css?raw'
@@ -16,6 +16,7 @@ import { safe } from '../base/html.ts'
 import { GENUINE_CSS, genuineSheet, type PublicGenuine, type RegOutcome } from '../outside/genuine.ts'
 import { sameCode } from '../stock/pieces.ts'
 import { houseAt } from './outside.ts'
+import { openSigningKey, type SigningKey, type SigningKeyKeep } from './signing-key.ts'
 import type { Keep } from './sql.ts'
 
 const DAY = 86_400_000, HOUR = 3_600_000
@@ -58,20 +59,17 @@ export function hashIp(key: string, ip: string): string {
 
 interface ScanEntry { pieceId?: string; gen?: number; result: 'valid' | 'bad_sig' | 'old_gen' | 'not_found'; ipHash: string; at: number }
 interface RegEntry { pieceId: string; ipHash: string; result: RegOutcome; at: number }
-interface Side { keep: Pick<Keep, 'secrets'>; box: Box; inTurn: <T>(run: () => Promise<T>) => Promise<T>; body: (request: Request, most: number) => Promise<Uint8Array<ArrayBuffer> | null>; ours: (request: Request) => boolean; fonts?: string; /** Optional signing key override (for tests or env). */ key?: string }
+interface Side { keep: SigningKeyKeep; box: Box; inTurn: <T>(run: () => Promise<T>) => Promise<T>; body: (request: Request, most: number) => Promise<Uint8Array<ArrayBuffer> | null>; ours: (request: Request) => boolean; fonts?: string; /** Optional signing key override (for tests or env). */ key?: string }
 
 export async function openGenuine({ keep, box, inTurn, body, ours, fonts = '', key: explicitKey }: Side) {
-  let signingKey: string | null = explicitKey ?? process.env.GENUINE_QR_KEY ?? null
-  if (signingKey !== null && signingKey.length < 32) {
+  const override = explicitKey ?? process.env.GENUINE_QR_KEY ?? null
+  let keys: SigningKey
+  if (override !== null) {
     // Explicitly configured short key fails closed (503).
-    signingKey = ''
-  } else if (signingKey === null) {
-    const stored = await keep.secrets.get(KEY_NAME)
-    if (stored && stored.length >= 32) signingKey = stored
-    else {
-      signingKey = randomBytes(32).toString('base64url')
-      await keep.secrets.put(KEY_NAME, signingKey)
-    }
+    const fixed = override.length >= 32 ? override : null
+    keys = { current: () => fixed, get: async () => fixed }
+  } else {
+    keys = await openSigningKey(keep, KEY_NAME)
   }
   const scans: ScanEntry[] = JSON.parse((await keep.secrets.get(SCANS_KEY)) ?? '[]') as ScanEntry[]
   const regs: RegEntry[] = JSON.parse((await keep.secrets.get(REGS_KEY)) ?? '[]') as RegEntry[]
@@ -82,7 +80,9 @@ export async function openGenuine({ keep, box, inTurn, body, ours, fonts = '', k
       scans.splice(drop >= 0 ? drop : 0, 1)
     }
     while (regs.length > MAX_LOGS) regs.shift()
+    if (keep.writersOpen?.() === false) return Promise.resolve()
     const next = saving.catch(() => {}).then(async () => {
+      if (keep.writersOpen?.() === false) return
       await keep.secrets.put(SCANS_KEY, JSON.stringify(scans))
       await keep.secrets.put(REGS_KEY, JSON.stringify(regs))
     })
@@ -163,13 +163,15 @@ export async function openGenuine({ keep, box, inTurn, body, ours, fonts = '', k
   }
 
   return {
-    tokenFor(pieceId: string): { token: string; gen: number; stats: ReturnType<typeof statsFor> } | null {
+    async tokenFor(pieceId: string): Promise<{ token: string; gen: number; stats: ReturnType<typeof statsFor> } | null> {
+      const signingKey = await keys.get()
       if (!signingKey) return null
       const piece = box.one('piece', pieceId); if (!piece) return null
       const gen = genOf(piece)
       return { token: signToken(signingKey, piece.code, gen), gen, stats: statsFor(piece) }
     },
-    reprint(pieceId: string): { token: string; gen: number } | null {
+    async reprint(pieceId: string): Promise<{ token: string; gen: number } | null> {
+      const signingKey = await keys.get()
       if (!signingKey) return null
       const piece = box.one('piece', pieceId); if (!piece) return null
       const nextGen = genOf(piece) + 1
@@ -200,6 +202,7 @@ export async function openGenuine({ keep, box, inTurn, body, ours, fonts = '', k
       let parts: string[]; try { parts = path.split('/').filter(Boolean).map(decodeURIComponent) } catch { parts = [] }
       const [token = '', sub = ''] = parts
       if (!token || parts.length > 2 || (sub && sub !== 'register')) return draw(token, { state: 'not_found' }, method)
+      const signingKey = await keys.get()
       if (!signingKey) return draw(token, { state: 'offline' }, method)
       if (method === 'POST' && !ours(request)) return new Response(null, { status: 403, headers: HEADERS })
 

@@ -2694,13 +2694,13 @@ export async function serve({ bankRegion, countryPack, extensions: registry, cli
       if (me.agent || me.access === 'guest' || !piece || !sees(box, me.id, 'piece', piece)) throw gone()
       const origin = address ?? new URL(request.url).origin
       if (is('POST', '/after/token')) {
-        const info = genuine.tokenFor(pid); if (!info) throw new No(503, say('Authenticity signing is unavailable.', 'Chưa ký được mã xác thực.'))
+        const info = await genuine.tokenFor(pid); if (!info) throw new No(503, say('Authenticity signing is unavailable.', 'Chưa ký được mã xác thực.'))
         return json({ ...info, url: `${origin}/v/${encodeURIComponent(info.token)}` })
       }
       if (is('POST', '/after/reprint')) {
         return await inTurn(async () => {
           await box.settled()
-          const next = genuine.reprint(pid); if (!next) throw new No(503, say('Authenticity signing is unavailable.', 'Chưa ký được mã xác thực.'))
+          const next = await genuine.reprint(pid); if (!next) throw new No(503, say('Authenticity signing is unavailable.', 'Chưa ký được mã xác thực.'))
           await box.settled()
           return json({ ...next, url: `${origin}/v/${encodeURIComponent(next.token)}` })
         })
@@ -2720,7 +2720,9 @@ export async function serve({ bankRegion, countryPack, extensions: registry, cli
       const parcel = pid ? box.one('parcel', pid) : undefined
       if (me.agent || me.access === 'guest' || !parcel || !sees(box, me.id, 'parcel', parcel)) throw gone()
       const origin = address ?? new URL(request.url).origin
-      const token = parcelTrack.tokenFor(pid), pathOut = `/d/${encodeURIComponent(token)}`
+      const token = await parcelTrack.tokenFor(pid)
+      if (!token) throw new No(503, say('Tracking links are unavailable.', 'Chưa tạo được liên kết theo dõi.'))
+      const pathOut = `/d/${encodeURIComponent(token)}`
       return json({ path: pathOut, url: `${origin}${pathOut}` })
     }
     // The till says what stands on the counter; the sums and the code to pay with are worked out here (`till/display-door.ts`).
@@ -2744,7 +2746,9 @@ export async function serve({ bankRegion, countryPack, extensions: registry, cli
       if (!current) throw gone()
       if (!reissue && current.linkUntil <= Date.now()) throw new No(409, say('The upload link expired. Reissue a new link.', 'Liên kết đã hết hạn. Hãy cấp lại liên kết mới.'))
       const origin = address ?? new URL(request.url).origin
-      const token = siteCheck.tokenFor(current), pathOut = `${SITE_CHECK_AT}${encodeURIComponent(token)}`
+      const token = await siteCheck.tokenFor(current)
+      if (!token) throw new No(503, say('Site-check links are unavailable.', 'Chưa tạo được liên kết kiểm tra.'))
+      const pathOut = `${SITE_CHECK_AT}${encodeURIComponent(token)}`
       return json({ path: pathOut, url: `${origin}${pathOut}`, gen: current.gen, until: current.linkUntil })
     }
     if (is('GET', '/after/site-check-photo')) {

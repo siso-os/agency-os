@@ -46,7 +46,26 @@ function slowly({ secrets }: Keep) {
 
 /** `ended` is told the id of a session that is over, so what it still has open can be closed. */
 export function doors(keep: Keep, here: Here, ended: (session: string) => void) {
-  const { secrets } = keep, tries = slowly(keep), over = new Set<string>(), closed = new Set<string>()
+  const { secrets } = keep, tries = slowly(keep), over = new Set<string>(), closed = new Set<string>(), pendingEnds = new Map<string, string>()
+  const canWrite = () => keep.writersOpen?.() !== false
+  const flushPendingEnds = async () => {
+    if (!pendingEnds.size || !canWrite()) return
+    const entries = [...pendingEnds]
+    pendingEnds.clear()
+    for (let i = 0; i < entries.length; i += 1) {
+      const [key, id] = entries[i]!
+      try {
+        await secrets.take(key)
+        if (provider) await secrets.take('app-ticket/' + id)
+      } catch (error) {
+        for (let j = i; j < entries.length; j += 1) {
+          const [k, v] = entries[j]!
+          pendingEnds.set(k, v)
+        }
+        throw error
+      }
+    }
+  }
   const read = async <T>(key: string) => { const text = await secrets.get(key); return text ? (JSON.parse(text) as T) : null }
   const all = async <T>(prefix: string) => (await secrets.list(prefix)).map(([key, text]) => [key, JSON.parse(text) as T] as const)
   // Cookies are the same for every port of a host: two of these on one machine would sign each other out.
@@ -60,14 +79,22 @@ export function doors(keep: Keep, here: Here, ended: (session: string) => void) 
   const end = async (key: string, id: string) => {
     const bound = tickets.get(id)
     forget(id)
-    over.add(key); closed.add(id); await secrets.take(key); ended(id)
-    if (bound) await bound.saving?.catch(() => {})
-    if (bound || provider) await secrets.take('app-ticket/' + id)
+    over.add(key); closed.add(id)
+    if (canWrite()) {
+      pendingEnds.delete(key)
+      await secrets.take(key); ended(id)
+      if (bound) await bound.saving?.catch(() => {})
+      if (bound || provider) await secrets.take('app-ticket/' + id)
+    } else {
+      pendingEnds.set(key, id)
+      ended(id)
+    }
     bound?.ticket.leave()
   }
   const label = (id: string, person: string) => JSON.stringify([scope, id, person])
   const persist = async (id: string, bound: Bound) => {
     if (!seal?.ready) throw new Error('App sessions require the workspace sealing key')
+    if (!canWrite()) return
     const { username, cookie, confirmed, expires } = bound.ticket
     const data = await seal.shut(label(id, bound.person), JSON.stringify({ username, cookie, confirmed, expires }))
     if (tickets.get(id) === bound) await secrets.put('app-ticket/' + id, data)
@@ -150,6 +177,7 @@ export function doors(keep: Keep, here: Here, ended: (session: string) => void) 
     async restoreApps(name: string, login: ReturnType<typeof appLogin>, keySeal: Seal) {
       if (!keySeal.ready) throw new Error('App sessions require the workspace sealing key')
       provider = login; seal = keySeal; scope = name
+      await flushPendingEnds()
       login.guard(async (username, device) => {
         const person = await secrets.get('app-person/' + encodeURIComponent(name) + '/' + encodeURIComponent(username))
         if (!person) return { current: () => true, trusted: false }
@@ -158,6 +186,7 @@ export function doors(keep: Keep, here: Here, ended: (session: string) => void) 
         return { current: live, trusted }
       })
       for (const [key, one] of await all<Kept>('session/')) {
+        if (over.has(key)) continue
         if (!one.external) {
           if (!allows(one.person)) await end(key, one.id)
           continue
@@ -259,6 +288,7 @@ export function doors(keep: Keep, here: Here, ended: (session: string) => void) 
     },
     /** Who is asking. `cookie` is there when the thirty days begin again, because they were here. */
     async session(request: Request): Promise<{ person: string; id: string; cookie?: string } | null> {
+      await flushPendingEnds()
       const pass = cookieOf(request)
       if (!pass) return null
       const key = `session/${await hash(pass)}`, one = await read<Kept>(key), now = Date.now()
@@ -268,17 +298,17 @@ export function doors(keep: Keep, here: Here, ended: (session: string) => void) 
       const bound = tickets.get(one.id)
       const revoked = one.external && (!bound || (new URL(request.url).pathname.endsWith('/hello') && !await check(one.id, bound, true)))
       if (one.until < now || !live() || !allows(one.person, one.external ? one.id : undefined) || revoked || over.has(key)) { await end(key, one.id); return null }
-      if (now - one.seen < HOUR) return { person: one.person, id: one.id }
+      if (now - one.seen < HOUR || !canWrite()) return { person: one.person, id: one.id }
       await secrets.put(key, JSON.stringify({ ...one, seen: now, until: now + SESSION_LASTS }))
       if (!live() || over.has(key)) { await secrets.take(key); return null }
       return { person: one.person, id: one.id, cookie: cookie(request, pass, SESSION_LASTS / 1000) }
     },
-    async sessions(person: string, mine?: string): Promise<Session[]> { return (await all<Kept>('session/')).filter(([, one]) => one.person === person && one.until > Date.now()).map(([, { id, where, at, seen }]) => ({ id, where, at, seen, ...(id === mine ? { here: true } : {}) })).sort((a, z) => z.seen - a.seen) },
+    async sessions(person: string, mine?: string): Promise<Session[]> { await flushPendingEnds(); return (await all<Kept>('session/')).filter(([key, one]) => !over.has(key) && one.person === person && one.until > Date.now()).map(([, { id, where, at, seen }]) => ({ id, where, at, seen, ...(id === mine ? { here: true } : {}) })).sort((a, z) => z.seen - a.seen) },
     /** When each of them last came in, as far as a sign-in of theirs is still kept. */
-    async lately(): Promise<Record<string, number>> { const out: Record<string, number> = {}; for (const [, one] of await all<Kept>('session/')) out[one.person] = Math.max(out[one.person] ?? 0, one.seen); return out },
-    async endSession(person: string, id: string) { for (const [key, one] of await all<Kept>('session/')) if (one.person === person && one.id === id) await end(key, id) },
-    async leave(request: Request) { const pass = cookieOf(request), key = pass && `session/${await hash(pass)}`, one = key ? await read<Kept>(key) : null; if (key && one) await end(key, one.id); return cookie(request, '', 0) },
-    async anybody() { return (await secrets.list('session/')).length > 0 },
+    async lately(): Promise<Record<string, number>> { await flushPendingEnds(); const out: Record<string, number> = {}; for (const [key, one] of await all<Kept>('session/')) if (!over.has(key)) out[one.person] = Math.max(out[one.person] ?? 0, one.seen); return out },
+    async endSession(person: string, id: string) { await flushPendingEnds(); for (const [key, one] of await all<Kept>('session/')) if (one.person === person && one.id === id) await end(key, id) },
+    async leave(request: Request) { await flushPendingEnds(); const pass = cookieOf(request), key = pass && `session/${await hash(pass)}`, one = key ? await read<Kept>(key) : null; if (key && one) await end(key, one.id); return cookie(request, '', 0) },
+    async anybody() { await flushPendingEnds(); return (await secrets.list('session/')).some(([key]) => !over.has(key)) },
     /** An owner no longer: what they made as one is over, the links for others and the keys they know. Gives whose keys those were. */
     async noOwner(person: string): Promise<string[]> {
       if (!allows(person)) for (const [key, one] of await all<Kept>('session/')) {

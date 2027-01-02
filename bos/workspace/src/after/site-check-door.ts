@@ -1,7 +1,7 @@
 // origin: siso build. Signed HMAC-SHA256 public door for pre-delivery site-readiness photo uploads (/s/<token>).
 // Server-only: never imported by browser code. Strict allowlist, real magic-byte image checks, per-IP rate limiting.
 /// <reference path="../base/raw.d.ts" />
-import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
+import { createHmac, timingSafeEqual } from 'node:crypto'
 import { wornTag } from '@siso-blocks/bos'
 import tokens from '@siso-blocks/ui/tokens/default.css?raw'
 import looks from '@siso-blocks/bos/looks.css?raw'
@@ -14,6 +14,7 @@ import { dayKey } from '../fields/values.ts'
 import { SITE_CHECK_CSS, siteCheckSheet, type PublicSiteCheck } from '../outside/site-check.ts'
 import { sniff } from '../server/bytes.ts'
 import { houseAt } from '../server/outside.ts'
+import { openSigningKey, type SigningKeyKeep } from '../server/signing-key.ts'
 import type { Keep } from '../server/sql.ts'
 import { allPhotosIn, DEFAULT_LINK_DAYS } from './site-check.ts'
 
@@ -82,7 +83,7 @@ export function publicSiteCheckView(world: Pick<World, 'one'>, check: SiteCheck,
 }
 
 interface Side {
-  keep: Pick<Keep, 'secrets' | 'putFile'>
+  keep: SigningKeyKeep & Pick<Keep, 'putFile'>
   box: Box
   inTurn: <T>(run: () => Promise<T>) => Promise<T>
   body: (request: Request, most: number) => Promise<Uint8Array<ArrayBuffer> | null>
@@ -92,11 +93,7 @@ interface Side {
 }
 
 export async function openSiteCheck({ keep, box, inTurn, body, ours, fonts = '', limitPerHour }: Side) {
-  let signingKey = await keep.secrets.get(KEY_NAME)
-  if (!signingKey || signingKey.length < 32) {
-    signingKey = randomBytes(32).toString('base64url')
-    await keep.secrets.put(KEY_NAME, signingKey)
-  }
+  const keys = await openSigningKey(keep, KEY_NAME)
 
   const hits = new Map<string, number[]>()
   const overLimit = (ip: string, now: number): boolean => {
@@ -118,8 +115,8 @@ export async function openSiteCheck({ keep, box, inTurn, body, ours, fonts = '',
     new Response(JSON.stringify(data), { status, headers: { ...HEADERS, 'content-type': 'application/json; charset=utf-8' } })
 
   /** Open the check if the token matches, the generation is current, the link hasn't expired, and the order still stands (not cancelled/delivered). */
-  const openToken = (rawToken: string, now: number): SiteCheck | null => {
-    const verified = verifySiteCheckToken(signingKey!, rawToken)
+  const openToken = (signingKey: string, rawToken: string, now: number): SiteCheck | null => {
+    const verified = verifySiteCheckToken(signingKey, rawToken)
     if (!verified) return null
     const check = box.one('siteCheck', verified.id)
     if (!check || check.gen !== verified.gen || check.linkUntil <= now) return null
@@ -129,8 +126,9 @@ export async function openSiteCheck({ keep, box, inTurn, body, ours, fonts = '',
   }
 
   return {
-    tokenFor(check: Pick<SiteCheck, 'id' | 'gen'>): string {
-      return signSiteCheckToken(signingKey!, check.id, check.gen)
+    async tokenFor(check: Pick<SiteCheck, 'id' | 'gen'>): Promise<string | null> {
+      const signingKey = await keys.get()
+      return signingKey ? signSiteCheckToken(signingKey, check.id, check.gen) : null
     },
     async reissue(checkId: string, now = Date.now()): Promise<SiteCheck | null> {
       return inTurn(async () => {
@@ -164,8 +162,13 @@ export async function openSiteCheck({ keep, box, inTurn, body, ours, fonts = '',
 
       const house = box.one('house', 'house')
       if (!house) return new Response(null, { status: 404, headers: HEADERS })
+      const signingKey = await keys.get()
+      if (!signingKey) {
+        if (wantsJson) return jsonRes({ error: 'unavailable' }, 503)
+        return new Response('Service unavailable', { status: 503, headers: { ...HEADERS, 'retry-after': '10', 'content-type': 'text/plain; charset=utf-8' } })
+      }
       const rawToken = decodeURIComponent(rawPath.split('/')[0] ?? '')
-      const check = openToken(rawToken, now)
+      const check = openToken(signingKey, rawToken, now)
       if (!check) {
         if (wantsJson) return jsonRes({ error: 'not_found' }, 404)
         const notFound = siteCheckSheet(house, null)
@@ -218,7 +221,7 @@ export async function openSiteCheck({ keep, box, inTurn, body, ours, fonts = '',
         await keep.putFile(file.id, { bytes: file.bytes, type: file.type, by: 'customer' })
       }
       const updated = await inTurn(async () => {
-        const current = openToken(rawToken, Date.now())
+        const current = openToken(signingKey, rawToken, Date.now())
         if (!current) return null
         const at = Date.now()
         const nextItems = current.items.map((item) => ({

@@ -13,6 +13,7 @@ import { prepareTransferQr, type CountryPack } from '../base/country-pack.ts'
 import type { Change, Off, Order, OrderLine, Reserved } from '../base/model.ts'
 import { escapeHtml as safe } from '../pos-hardware/index.ts'
 import { limits } from '../server/limits.ts'
+import { openSigningKey } from '../server/signing-key.ts'
 import type { Keep } from '../server/sql.ts'
 import { rateOf } from '../base/order-sum.ts'
 import { totalOf } from './basket.ts'
@@ -63,16 +64,16 @@ const PAGE = (at: string, n: number, off: string) => `(()=>{let n=${n},bad=0;con
 
 interface Room { shown: Shown; n: number; at: number; /** Which question was the last, and which one is on the screen. */ asked: number; told: number; ears: Set<() => void> }
 export async function openDisplays({ keep, box, inTurn, taken, fonts = '', qr, now = Date.now }: { keep: Keep; box: Box; inTurn: <T>(run: () => Promise<T>) => Promise<T>; /** `takenIn` of proof/numbers.ts. */ taken: (here: Box, changes: Pick<Change, 'of' | 'item' | 'was' | 'now'>[], reserved: Reserved) => { number: string }[]; fonts?: string; qr?: CountryPack['transferQr']; now?: () => number }) {
-  let key = await keep.secrets.get(KEY_NAME)
-  if (!key || key.length < 32) { key = randomBytes(32).toString('base64url'); await keep.secrets.put(KEY_NAME, key) }
+  const keys = await openSigningKey(keep, KEY_NAME)
   const parts = new Map([...await keep.secrets.list(PART)].map(([id, part]) => [id.slice(PART.length), part]))
   const held = new Map([...await keep.secrets.list(HELD)].map(([id, text]) => [id.slice(HELD.length), JSON.parse(text) as { sale: string; at: number }] as const).sort(([, a], [, z]) => a.at - z.at)), owns = new Map([...held].map(([number, { sale }]) => [sale, number]))
   const reserved: Reserved = { saleOf: (number) => held.get(number)?.sale, numberOf: (sale) => owns.get(sale), numbers: () => held.keys() }
   const rooms = new Map<string, Room>(), slow = limits(keep, 'display'), odd = slow.slowed('odd', 60, MINUTE)
   await slow.ready()
   const house = () => box.one('house', 'house')!
-  const tokenFor = (till: string) => createHmac('sha256', key!).update(parts.has(till) ? `till-display:v2:${parts.get(till)}:${till}` : `till-display:v1:${till}`).digest('base64url').slice(0, 24)
-  const tillOf = (token: string) => /^[\w-]{24}$/.test(token) ? tillsOf(house()).find((one) => timingSafeEqual(Buffer.from(tokenFor(one)), Buffer.from(token))) : undefined
+  const tokenWith = (key: string, till: string) => createHmac('sha256', key).update(parts.has(till) ? `till-display:v2:${parts.get(till)}:${till}` : `till-display:v1:${till}`).digest('base64url').slice(0, 24)
+  const tokenFor = (till: string): string | undefined => { const key = keys.current(); return key ? tokenWith(key, till) : undefined }
+  const tillOf = (key: string, token: string) => /^[\w-]{24}$/.test(token) ? tillsOf(house()).find((one) => timingSafeEqual(Buffer.from(tokenWith(key, one)), Buffer.from(token))) : undefined
   const roomOf = (till: string): Room => { let one = rooms.get(till); if (!one) rooms.set(till, one = { shown: emptyShown(house().currency), n: now(), at: 0, asked: 0, told: 0, ears: new Set() }); return one }
   const seen = (till: string) => {
     const one = roomOf(till), quiet = now() - one.at
@@ -116,24 +117,26 @@ export async function openDisplays({ keep, box, inTurn, taken, fonts = '', qr, n
   }
   return {
     tokenFor,
-    pathFor: (till: string) => (tillsOf(house()).includes(till) ? `${DISPLAY_AT}${tokenFor(till)}` : undefined),
+    pathFor: (till: string) => { const token = tokenFor(till); return token && tillsOf(house()).includes(till) ? `${DISPLAY_AT}${token}` : undefined },
     reserved,
     /** The till says what it has on the counter. Undefined: no such till, or nothing that can be shown. When the answer has another number than was said, that
      *  one belongs to another sale: there is no code, and the till asks again with the one it got. */
     async show(till: unknown, said: unknown): Promise<{ shown: Shown; path: string } | undefined> {
       const showing = readShowing(said)
       if (!showing || typeof till !== 'string' || !tillsOf(house()).includes(till)) return undefined
+      const key = await keys.get(); if (!key) return undefined
       const plain = () => shownOf(showing, house().currency, house().till?.round), room = roomOf(till), ask = room.asked += 1, { sale } = showing
       const number = sale && showing.number && codeFor(showing, plain()) ? await reserve(sale, showing.number) : showing.number
       const { number: _said, ...rest } = plain(), shown: Shown = { ...rest, ...(rest.stage !== 'idle' && number && NUMBER.test(number) ? { number } : {}) }
       const code = sale && number && number === showing.number && isIts(sale, number) ? codeFor(showing, shown) : undefined, next: Shown = code ? { ...shown, qr: code } : shown
+      const path = `${DISPLAY_AT}${tokenWith(key, till)}`
       // It may have waited for a sale. What the till said after it is on the screen by now, and stays there.
       // And a till that tells no screen only wanted the answer: the screen may be following another one.
-      if (showing.aside || ask < room.told) return { shown: next, path: `${DISPLAY_AT}${tokenFor(till)}` }
+      if (showing.aside || ask < room.told) return { shown: next, path }
       room.told = ask
       if (JSON.stringify(next) !== JSON.stringify(room.shown)) { room.shown = next; room.n += 1; for (const wake of [...room.ears]) wake() }
       room.at = now()
-      return { shown: next, path: `${DISPLAY_AT}${tokenFor(till)}` }
+      return { shown: next, path }
     },
     /** These are in the book now, and the book keeps their numbers from here on. */
     async settled(changes: Iterable<Pick<Change, 'of' | 'item'>>): Promise<void> {
@@ -142,14 +145,17 @@ export async function openDisplays({ keep, box, inTurn, taken, fonts = '', qr, n
     /** Another address for this till. Whoever has the old one sees nothing from here on, a screen that waits on it too. It is kept first: an old address must not come back when the server starts again. */
     async renew(till: unknown): Promise<string | undefined> {
       if (typeof till !== 'string' || !tillsOf(house()).includes(till)) return undefined
+      const key = await keys.get(); if (!key) return undefined
       const part = randomBytes(18).toString('base64url')
       await keep.secrets.put(PART + till, part); parts.set(till, part)
       for (const wake of [...rooms.get(till)?.ears ?? []]) wake()
-      return `${DISPLAY_AT}${tokenFor(till)}`
+      return `${DISPLAY_AT}${tokenWith(key, till)}`
     },
     async handle(request: Request, rest: string, from = ''): Promise<Response> {
       if (request.method !== 'GET' && request.method !== 'HEAD') return new Response(null, { status: 405, headers: { ...HEADERS, allow: 'GET, HEAD' } })
-      const [token = '', page, ...more] = rest.split('/'), till = more.length || (page && page !== 'now') ? undefined : tillOf(token)
+      const key = await keys.get()
+      if (!key) return new Response('Service unavailable', { status: 503, headers: { ...HEADERS, 'retry-after': '10', 'content-type': 'text/plain; charset=utf-8' } })
+      const [token = '', page, ...more] = rest.split('/'), till = more.length || (page && page !== 'now') ? undefined : tillOf(key, token)
       if (!till) {
         if (odd(from)) return new Response(null, { status: 429, headers: { ...HEADERS, 'retry-after': '60' } })
         const t = shownWords(house().lang)
@@ -166,7 +172,7 @@ export async function openDisplays({ keep, box, inTurn, taken, fonts = '', qr, n
           room.ears.add(end); request.signal?.addEventListener('abort', end)
         })
         // The address may have gone while it waited.
-        if (tillOf(token) !== till) return over()
+        if (tillOf(key, token) !== till) return over()
         room = seen(till)
       }
       return new Response(JSON.stringify({ n: room.n, html: n === room.n ? '' : shownHtml(house(), room.shown) }), { headers: { ...HEADERS, 'content-type': 'application/json; charset=utf-8' } })

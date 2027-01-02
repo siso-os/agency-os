@@ -24,7 +24,7 @@ export interface Post { /** Said twice, it is one message. */ once: string; way:
   /** Explicit urgent override: bypasses quiet hours even when `alone` is true. */ urgent?: boolean
   /** Optional recipient person id, timezone, or quiet window overriding house defaults. */ person?: string; zone?: string; quiet?: { from: string; until: string } }
 export interface Leaving { kind: string; about: string; once: string; way?: SendWay; /** What the service calls it. */ ref?: string; dest?: string; body?: string }
-export interface Outlet { /** Nothing leaves while it names a file (`hold.ts`). */ holds?: Holds; keep: Pick<Keep, 'beside' | 'big'>; box: Box; vault: Pick<Vault, 'get' | 'list'>; address?: string; fetch?: typeof fetch
+export interface Outlet { /** Nothing leaves while it names a file (`hold.ts`). */ holds?: Holds; keep: Pick<Keep, 'beside' | 'big' | 'writersOpen'>; box: Box; vault: Pick<Vault, 'get' | 'list'>; address?: string; fetch?: typeof fetch
   /** Does anybody still need it? */ wanted?: (one: Leaving) => boolean
   /** What is put together only when it leaves, so that a letter to thousands stands here once: its words, how it is laid out, and where they leave. Nothing where it stands here whole. */ made?: (one: Leaving) => Promise<Pick<Parcel, 'words' | 'html' | 'stop'> | undefined>
   /** It has gone. */ went?: (one: Leaving) => Promise<void> | void
@@ -94,9 +94,21 @@ export async function openSend({ keep, box, vault, address, fetch: way = fetch, 
       tenant, ch,
     )].map((row) => String(row.id)).filter(Boolean)
   }
+  let consentsDirty = false
   const syncWallConsents = (run: Run, rules: SendRules, now: number) => {
-    if (!hasSendWall()) return
-    const approver = wallApprover(), tenant = wallTenant().id
+    if (!hasSendWall()) { consentsDirty = false; return }
+    const tenant = wallTenant().id
+    if (keep.writersOpen?.() === false) {
+      consentsDirty = SEND_WAYS.some((way) => {
+        const ch = wallChannel(way)
+        if (!ch) return false
+        const existing = activeWallConsents(run, tenant, ch)
+        return rules.on[way] === true ? existing.length === 0 : existing.length > 0
+      })
+      return
+    }
+    consentsDirty = false
+    const approver = wallApprover()
     for (const way of SEND_WAYS) {
       const ch = wallChannel(way)
       if (!ch) continue
@@ -109,6 +121,9 @@ export async function openSend({ keep, box, vault, address, fetch: way = fetch, 
         for (const id of existing) revokeSendConsentIn(run, id, now)
       }
     }
+  }
+  const ensureWallConsentsSynced = (run: Run, now: number) => {
+    if (consentsDirty && keep.writersOpen?.() !== false) syncWallConsents(run, readRules(run), now)
   }
   const recordWallReceipt = (run: Run, one: Row, status: SendResult, providerId: string | undefined, now: number) => {
     const ch = wallChannel(one.way)
@@ -190,6 +205,7 @@ export async function openSend({ keep, box, vault, address, fetch: way = fetch, 
     }
     const ch = wallChannel(one.way), theirs = one.way !== 'telegram' && one.kind !== 'try' && one.kind !== CARD
     if (ch && theirs) {
+      ensureWallConsentsSynced(run, now)
       const rules = readRules(run)
       const meta = JSON.parse(one.body) as Partial<Parcel> & { urgent?: boolean; person?: string; zone?: string; quiet?: { from: string; until: string } }
       const { zone } = quietFor(run, one, rules, meta)
@@ -260,6 +276,7 @@ export async function openSend({ keep, box, vault, address, fetch: way = fetch, 
     const dest = by === 'email' ? to.trim().toLowerCase() : to.trim()
     if (by === 'email' ? dest.length > 254 || !MAIL.test(dest) : by === 'sms' ? !PHONE.test(dest) : false) return { not: 'address' }
     const result = await keep.beside((run): { id: string } | { not: 'twice' | 'stopped' } => {
+      ensureWallConsentsSynced(run, now)
       if (stopped(run, by, dest)) return { not: 'stopped' }
       if ([...run('SELECT 1 FROM out WHERE once = ?', once)].length) return { not: 'twice' }
       const turn = kind === 'inbox' ? box.one('turn', about) : undefined
@@ -290,7 +307,7 @@ export async function openSend({ keep, box, vault, address, fetch: way = fetch, 
     let sent = 0, need = 0
     const note = async (one: Row & { ref?: string }, how: 'sent' | 'needs' | '') => { if (how === 'sent') { sent += 1; await went?.(one) } else if (how === 'needs') need += 1 }
     // Whoever had these is gone. One that had not been handed over is simply due; of the others nobody knows.
-    await keep.beside((run) => { const now = clock(); run("UPDATE out SET state = CASE WHEN called IS NULL THEN 'waits' ELSE 'unsure' END, why = CASE WHEN called IS NULL THEN why ELSE 'unsure' END, doubt = COALESCE(doubt, called), next = ?, lease = 0 WHERE state = 'going' AND lease < ?", now, now); run('DELETE FROM out WHERE ended < ?', now - KEPT); run('DELETE FROM out_to WHERE stop IS NULL AND at < ?', now - 400 * DAY) })
+    await keep.beside((run) => { const now = clock(); ensureWallConsentsSynced(run, now); run("UPDATE out SET state = CASE WHEN called IS NULL THEN 'waits' ELSE 'unsure' END, why = CASE WHEN called IS NULL THEN why ELSE 'unsure' END, doubt = COALESCE(doubt, called), next = ?, lease = 0 WHERE state = 'going' AND lease < ?", now, now); run('DELETE FROM out WHERE ended < ?', now - KEPT); run('DELETE FROM out_to WHERE stop IS NULL AND at < ?', now - 400 * DAY) })
     for (const one of await keep.beside((run) => rows(run("SELECT * FROM out WHERE state = 'unsure' AND next <= ? ORDER BY next LIMIT ?", clock(), AT_ONCE)))) { if (signal?.aborted) break; await note(one, await lookFor(one, clock())) }
     // It waited for the internet until it was of no use any more: a person hears of that one.
     need += await keep.beside((run) => { const now = clock(); return [...run("UPDATE out SET state = CASE WHEN doubt IS NULL THEN 'failed' ELSE 'unsure' END, why = CASE WHEN doubt IS NULL THEN 'late' ELSE 'unsure' END, ended = CASE WHEN doubt IS NULL THEN ? END, next = NULL, lease = 0 WHERE state = 'waits' AND why = 'away' AND until <= ? RETURNING id", now, now)].length })

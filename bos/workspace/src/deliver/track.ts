@@ -1,7 +1,7 @@
 // origin: siso build. Signed HMAC-SHA256 public parcel tracking links (/d/<token>).
 // Server-only: never imported by browser code. Enforces strict allowlist, constant-time HMAC verification, and per-IP rate limiting.
 /// <reference path="../base/raw.d.ts" />
-import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
+import { createHmac, timingSafeEqual } from 'node:crypto'
 import { wornTag } from '@siso-blocks/bos'
 import tokens from '@siso-blocks/ui/tokens/default.css?raw'
 import looks from '@siso-blocks/bos/looks.css?raw'
@@ -11,7 +11,7 @@ import type { Parcel } from '../base/model.ts'
 import { safe } from '../docs/html.ts'
 import { PARCEL_CSS, parcelSheet, type PublicParcel, type PublicParcelStep } from '../outside/parcel.ts'
 import { houseAt } from '../server/outside.ts'
-import type { Keep } from '../server/sql.ts'
+import { openSigningKey, type SigningKeyKeep } from '../server/signing-key.ts'
 import { carrierOf, ownName } from './parcel.ts'
 
 const KEY_NAME = 'deliver/track-key'
@@ -69,12 +69,8 @@ export function publicParcelView(world: Pick<World, 'one'>, parcel: Parcel): Pub
   }
 }
 
-export async function openParcelTrack({ keep, box, fonts = '', limitPerHour }: { keep: Pick<Keep, 'secrets'>; box: Box; fonts?: string; limitPerHour?: number }) {
-  let signingKey = await keep.secrets.get(KEY_NAME)
-  if (!signingKey || signingKey.length < 32) {
-    signingKey = randomBytes(32).toString('base64url')
-    await keep.secrets.put(KEY_NAME, signingKey)
-  }
+export async function openParcelTrack({ keep, box, fonts = '', limitPerHour }: { keep: SigningKeyKeep; box: Box; fonts?: string; limitPerHour?: number }) {
+  const keys = await openSigningKey(keep, KEY_NAME)
 
   const hits = new Map<string, number[]>()
   const overLimit = (ip: string, now: number): boolean => {
@@ -93,8 +89,9 @@ export async function openParcelTrack({ keep, box, fonts = '', limitPerHour }: {
   }
 
   return {
-    tokenFor(parcelId: string): string {
-      return signParcelToken(signingKey!, parcelId)
+    async tokenFor(parcelId: string): Promise<string | null> {
+      const signingKey = await keys.get()
+      return signingKey ? signParcelToken(signingKey, parcelId) : null
     },
     async handle(request: Request, rawPath: string, from: string): Promise<Response> {
       if (request.method !== 'GET' && request.method !== 'HEAD') {
@@ -107,10 +104,16 @@ export async function openParcelTrack({ keep, box, fonts = '', limitPerHour }: {
         return new Response('Too many requests', { status: 429, headers: { ...HEADERS, 'content-type': 'text/plain; charset=utf-8', 'retry-after': '60' } })
       }
 
+      const signingKey = await keys.get()
+      if (!signingKey) {
+        if (wantsJson) return new Response(JSON.stringify({ detail: 'Service unavailable' }), { status: 503, headers: { ...HEADERS, 'content-type': 'application/json; charset=utf-8', 'retry-after': '10' } })
+        return new Response('Service unavailable', { status: 503, headers: { ...HEADERS, 'content-type': 'text/plain; charset=utf-8', 'retry-after': '10' } })
+      }
+
       const rawToken = rawPath.split('/')[0] ?? ''
       let decoded = ''
       try { decoded = decodeURIComponent(rawToken) } catch { decoded = '' }
-      const parcelId = rawPath.includes('/') ? null : verifyParcelToken(signingKey!, decoded)
+      const parcelId = rawPath.includes('/') ? null : verifyParcelToken(signingKey, decoded)
       const parcel = parcelId ? box.one('parcel', parcelId) : undefined
 
       if (!parcel) {
