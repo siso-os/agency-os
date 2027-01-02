@@ -16,7 +16,12 @@ export async function run(setStep = () => {}) {
     await j.snap(seller.page, 'j1-01-chat-inbox-390', seller.errors)
 
     setStep('2.seller-chatorder-proposal-390')
-    await seller.page.getByRole('link', { name: 'Tạo đơn từ chat này' }).click()
+    const chatOrderLink = seller.page.getByRole('link', { name: 'Tạo đơn từ chat này' })
+    if (!(await chatOrderLink.isVisible().catch(() => false))) {
+      await seller.page.getByRole('button', { name: 'Thao tác khác' }).click()
+      await settle(seller.page, 200)
+    }
+    await chatOrderLink.click()
     await seller.page.waitForURL(/#\/orders\/chat\/th-hoa-1/)
     await settle(seller.page, 400)
     await j.snap(seller.page, 'j1-02-chatorder-proposal-390', seller.errors)
@@ -133,11 +138,18 @@ export async function run(setStep = () => {}) {
         await settle(seller.page, 500)
       }
     }
+    // Handover has an 8s undo grace window (`useHandover`) before committing `over` and stock trips.
+    let finalDb = j.readDb()
+    for (let i = 0; i < 60 && finalDb.order.find((o) => o.id === order.id)?.state !== 'over'; i++) {
+      await seller.page.waitForTimeout(250)
+      finalDb = j.readDb()
+    }
+    await settle(seller.page, 300)
     await j.snap(seller.page, 'j1-09-order-completed-390', seller.errors)
 
     // Final server-side money & stock verification (read straight back from SQLite)
     setStep('9.verify-server-money-and-stock')
-    const finalDb = j.readDb()
+    finalDb = j.readDb()
     const finalOrder = finalDb.order.find((o) => o.id === order.id)
     assert.equal(finalOrder?.state, 'over', `expected order state over, got ${finalOrder?.state}`)
     const totalPaid = finalDb.payment.filter((p) => p.order === order.id).reduce((s, p) => s + p.amount, 0)

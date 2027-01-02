@@ -36,7 +36,7 @@ export async function run(setStep = () => {}) {
 
     await owen.page.goto(`${j.url}/#/inbox/${thread.id}`)
     await owen.page.locator('.ws-inbox-talk').waitFor({ timeout: 35_000 })
-    await owen.page.locator('.ws-from-help').waitFor({ timeout: 35_000 })
+    await owen.page.locator('.ws-assist').getByRole('button', { name: 'Draft reply' }).waitFor({ timeout: 35_000 })
     await settle(owen.page, 300)
     await j.snap(owen.page, 'j6-inbox-thread-with-kb-hint-1440', owen.errors)
 
@@ -68,17 +68,27 @@ export async function run(setStep = () => {}) {
     await settle(owen.page, 500)
     await j.snap(owen.page, 'j6-flow-case-resolved-1440', owen.errors)
 
-    // 4. Owen navigates back to the Inbox thread, clicks KB suggestion, replies, and marks Done
+    // 4. Owen navigates back to the Inbox thread, drafts a KB-grounded reply, inserts it, sends, and marks Done
     setStep('4.reply-with-kb-and-resolve-thread-1440-and-390')
     await owen.page.locator('.fl-head a[href*="#/inbox/"]').click()
     await owen.page.locator('.ws-inbox-talk').waitFor({ timeout: 35_000 })
-    await owen.page.locator('.ws-from-help button').first().waitFor({ timeout: 25_000 })
+    await owen.page.locator('.ws-assist').getByRole('button', { name: 'Draft reply' }).click()
+    await owen.page.locator('.ws-draft-card').waitFor({ timeout: 25_000 })
+    const draftSources = await owen.page.locator('.ws-draft-sources').innerText()
+    assert.ok(draftSources.includes('How retainer billing and revisions work'), `expected Help Center KB source in draft, got: ${draftSources}`)
     await settle(owen.page, 200)
 
-    await owen.page.locator('.ws-from-help button').first().click()
+    await owen.page.locator('.ws-draft-card').getByRole('button', { name: 'Use draft' }).click()
     await settle(owen.page, 200)
     await owen.page.locator('#ws-answer').press('Enter')
     await settle(owen.page, 500)
+
+    // Sending advances out of the queue when nobody else waits; reopen the thread to mark Done.
+    if (!owen.page.url().includes(`#/inbox/${thread.id}`)) {
+      await owen.page.goto(`${j.url}/#/inbox/${thread.id}`)
+      await owen.page.locator('.ws-inbox-talk').waitFor({ timeout: 35_000 })
+      await settle(owen.page, 300)
+    }
 
     // Mark conversation Done
     await owen.page.getByRole('button', { name: 'Done' }).click()

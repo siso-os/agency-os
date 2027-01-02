@@ -4,9 +4,10 @@
 // client invoice via Retainer Send month -> review & send invoice in Money -> verify at 1440px and 390px ->
 // read back server records and check exact money figures (base + overage).
 import assert from 'node:assert/strict'
-import { isMain, pickDate, runStandalone, settle, startAgencyJourney } from './agency-lib.mjs'
+import { isMain, pickDate, previousMonth, runStandalone, settle, startAgencyJourney } from './agency-lib.mjs'
 
 export async function run(setStep = () => {}) {
+  const month = previousMonth()
   const j = await startAgencyJourney('time-to-invoice')
   try {
     // 1. Director Claire (1440px) adds client Kestrel Labs
@@ -40,8 +41,8 @@ export async function run(setStep = () => {}) {
 
     // Set monthly fee £1,000.00
     await claire.page.locator('.ws-ret-pair input[inputmode="decimal"]').first().fill('1000')
-    // Set start date to 2026-11-01 via DateField calendar popover
-    await pickDate(claire.page, claire.page.getByRole('combobox', { name: /From/i }).filter({ visible: true }).first(), '2026-11-01')
+    // Set start date to first of previous month via DateField calendar popover
+    await pickDate(claire.page, claire.page.getByRole('combobox', { name: /From/i }).filter({ visible: true }).first(), month.start)
 
     // Choose "We bill it" for extra work beyond allowance, set overage rate £80/hour
     await claire.page.locator('.ws-ret-form').getByText('We bill it').click()
@@ -84,11 +85,13 @@ export async function run(setStep = () => {}) {
     await maya.page.locator('.ws-week-own').waitFor({ timeout: 35_000 })
     await settle(maya.page, 300)
 
-    // Step backwards week-by-week to reach the week of 2 Nov 2026
-    const stepBack = maya.page.locator('.ws-week-own header button').first()
-    for (let i = 0; i < 10; i++) {
-      const headText = await maya.page.locator('.ws-week-own header').innerText()
-      if (/Nov/i.test(headText) && /\b2\b/.test(headText)) break
+    // Step backwards week-by-week to reach the first Monday of the previous month
+    const stepBack = maya.page.locator('.ws-week-step').getByRole('button', { name: 'The week before' })
+    const monthRe = new RegExp(month.shortName, 'i')
+    const dayRe = new RegExp(`\\b${month.firstMondayDay}\\b`)
+    for (let i = 0; i < 12; i++) {
+      const headText = await maya.page.locator('.ws-week-step b').innerText()
+      if (monthRe.test(headText) && dayRe.test(headText)) break
       await stepBack.click()
       await settle(maya.page, 150)
     }
@@ -135,7 +138,7 @@ export async function run(setStep = () => {}) {
 
     // 6. Claire opens Retainer -> Send November -> sees 12h used (2h overage = £160) -> sends & drafts £1,160 bill
     setStep('6.convert-hours-and-overage-to-invoice-1440')
-    await claire.page.goto(`${j.url}/#/retainer/${deal.id}/send/2026-11`)
+    await claire.page.goto(`${j.url}/#/retainer/${deal.id}/send/${month.id}`)
     await claire.page.locator('.ws-ret-send').waitFor({ timeout: 35_000 })
     await settle(claire.page, 400)
     await j.snap(claire.page, 'j3-retainer-send-overage-1440', claire.errors)

@@ -3,9 +3,10 @@
 // add manager commentary -> publish branded report to public /o/<deal.key> & archive sent snapshot ->
 // client views public report at 1440px and 390px -> verify server snapshot & drafted bill money.
 import assert from 'node:assert/strict'
-import { isMain, pickDate, runStandalone, settle, startAgencyJourney } from './agency-lib.mjs'
+import { isMain, pickDate, previousMonth, runStandalone, settle, startAgencyJourney } from './agency-lib.mjs'
 
 export async function run(setStep = () => {}) {
+  const month = previousMonth()
   const j = await startAgencyJourney('monthly-report')
   try {
     // 1. Claire adds client Willow Architecture and opens a 10h / £1,500 monthly retainer from 2026-11-01
@@ -29,7 +30,7 @@ export async function run(setStep = () => {}) {
 
     await claire.page.locator('.ws-ret-much-in input').first().fill('10')
     await claire.page.locator('.ws-ret-pair input[inputmode="decimal"]').first().fill('1500')
-    await pickDate(claire.page, claire.page.getByRole('combobox', { name: /From/i }).filter({ visible: true }).first(), '2026-11-01')
+    await pickDate(claire.page, claire.page.getByRole('combobox', { name: /From/i }).filter({ visible: true }).first(), month.start)
     await claire.page.locator('.ws-ret-form button[type="submit"]').click()
     await claire.page.waitForURL(/#\/retainer\/[^/]+$/)
     await settle(claire.page, 500)
@@ -55,10 +56,12 @@ export async function run(setStep = () => {}) {
     const maya = await j.openAs('maya', 1440)
     await maya.page.goto(`${j.url}/#/time`)
     await maya.page.locator('.ws-week-own').waitFor({ timeout: 35_000 })
-    const stepBack = maya.page.locator('.ws-week-own header button').first()
-    for (let i = 0; i < 10; i++) {
-      const headText = await maya.page.locator('.ws-week-own header').innerText()
-      if (/Nov/i.test(headText) && /\b2\b/.test(headText)) break
+    const stepBack = maya.page.locator('.ws-week-step').getByRole('button', { name: 'The week before' })
+    const monthRe = new RegExp(month.shortName, 'i')
+    const dayRe = new RegExp(`\\b${month.firstMondayDay}\\b`)
+    for (let i = 0; i < 12; i++) {
+      const headText = await maya.page.locator('.ws-week-step b').innerText()
+      if (monthRe.test(headText) && dayRe.test(headText)) break
       await stepBack.click()
       await settle(maya.page, 150)
     }
@@ -85,7 +88,7 @@ export async function run(setStep = () => {}) {
     await settle(claire.page, 300)
     await j.snap(claire.page, 'j5-retainer-before-send-1440', claire.errors)
 
-    await claire.page.locator('.ws-ret-one').getByRole('button', { name: /Send November/i }).click()
+    await claire.page.locator('.ws-ret-one').getByRole('button', { name: new RegExp(`Send ${month.name}`, 'i') }).click()
     await claire.page.locator('.ws-ret-send').waitFor({ timeout: 35_000 })
     await settle(claire.page, 300)
 
@@ -97,9 +100,9 @@ export async function run(setStep = () => {}) {
     await settle(claire.page, 500)
     await j.snap(claire.page, 'j5-report-sent-1440', claire.errors)
 
-    // 5. Claire checks archived snapshot inside the workspace (/retainer/:id/2026-11) & at 390px
+    // 5. Claire checks archived snapshot inside the workspace (/retainer/:id/<month>) & at 390px
     setStep('5.check-archived-and-public-report-1440-and-390')
-    await claire.page.goto(`${j.url}/#/retainer/${deal.id}/2026-11`)
+    await claire.page.goto(`${j.url}/#/retainer/${deal.id}/${month.id}`)
     await claire.page.locator('.ws-ret-past').waitFor({ timeout: 35_000 })
     assert.ok((await claire.page.locator('.ws-ret-past').innerText()).includes(commentary), 'archived snapshot missing commentary')
 
@@ -117,15 +120,15 @@ export async function run(setStep = () => {}) {
     assert.ok(pubText.includes(commentary), 'public report missing manager commentary')
     await j.snap(client.page, 'j5-public-report-1440', client.errors)
 
-    await j.verifyPhone(claire, `retainer/${deal.id}/2026-11`, 'Willow Architecture', 'j5-archived-report-390')
+    await j.verifyPhone(claire, `retainer/${deal.id}/${month.id}`, 'Willow Architecture', 'j5-archived-report-390')
 
     // 6. Verify server records & money
     setStep('6.verify-server-snapshot-and-bill')
     const finalApi = await j.readApi(claire.context)
     const finalDeal = finalApi.deal.find((d) => d.id === deal.id)
     assert.equal(finalDeal?.open, true, 'public client page not opened after sending report')
-    const snapMonth = finalDeal.months.find((m) => m.month === '2026-11')
-    assert.ok(snapMonth, '2026-11 archived snapshot missing on server')
+    const snapMonth = finalDeal.months.find((m) => m.month === month.id)
+    assert.ok(snapMonth, `${month.id} archived snapshot missing on server`)
     assert.equal(snapMonth.used, 480, `expected 480 min (8h) recorded, got ${snapMonth.used}`)
     assert.equal(snapMonth.note, commentary)
 

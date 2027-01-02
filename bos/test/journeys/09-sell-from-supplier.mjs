@@ -42,7 +42,8 @@ export async function run(setStep = () => {}) {
     await cards.nth(1).getByLabel('Giá một cái').fill('900000')
     await j.snap(page, 'j9-01-supplier-sale-390', errors)
     await page.getByRole('button', { name: 'Tạo đơn' }).click()
-    await page.waitForURL(/#\/orders$/)
+    await page.getByText('Đã tạo đơn').first().waitFor()
+    await page.getByRole('button', { name: 'Mở đơn' }).waitFor()
     await settle(page, 500)
 
     const made = j.readDb()
@@ -58,7 +59,7 @@ export async function run(setStep = () => {}) {
     assert.equal(made.row.length, before.row.length, 'the new product waits for a yes')
 
     setStep('4.seller-cannot-approve-390')
-    await page.goto(`${j.url}/#/orders/supplier`)
+    await page.getByRole('button', { name: 'Tạo đơn khác' }).click()
     await page.getByText('Ấm đun gang 1,2 lít').waitFor()
     assert.equal(await page.getByRole('button', { name: 'Duyệt' }).count(), 0, 'a seller must not approve a product')
 

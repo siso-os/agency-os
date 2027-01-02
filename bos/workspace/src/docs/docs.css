@@ -42,7 +42,7 @@
   .ws-wall[data-compact] li > a { grid-template-columns: 42px minmax(0, 1fr) auto; gap: 2px 12px; padding: 12px 36px 12px 0; align-items: center; }
   .ws-wall[data-compact] li .ws-ground { width: 42px; height: 42px; grid-row: 1 / 3; border-radius: var(--sys-radius-control); }
   .ws-wall[data-compact] li :is(b, small), .ws-wall[data-compact] li > a > span:not(.ws-ground) { padding: 0; }
-  .ws-wall[data-compact] li > a > span:not(.ws-ground) { grid-column: 2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: var(--sys-text-sm); color: var(--sys-ink-muted); }
+  .ws-wall[data-compact] li > a > span:not(.ws-ground) { grid-column: 2; white-space: normal; overflow-wrap: anywhere; font-size: var(--sys-text-sm); color: var(--sys-ink-muted); }
   .ws-wall[data-compact] li small { grid-column: 3; grid-row: 1 / 3; }
   .ws-wall[data-compact] li > button { inset: 50% 0 auto auto; transform: translateY(-50%); }
   ::highlight(docs-passage), .bn-inline-content[data-passage] { background-color: var(--sys-warn-tint); color: var(--sys-warn-ink); }

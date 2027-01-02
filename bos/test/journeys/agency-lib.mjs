@@ -12,6 +12,31 @@ export const PICTURES_DIR = AGENCY.pictures
 export const buildFreshAgencyApp = () => buildFreshApp(AGENCY)
 export const startAgencyJourney = (name) => startJourney(name, AGENCY)
 
+/** Previous calendar month in UTC so month-end and retainer journeys stay valid across month/year rollovers. */
+export function previousMonth(now = new Date()) {
+  const first = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1))
+  const year = first.getUTCFullYear()
+  const monthIndex = first.getUTCMonth()
+  const mm = String(monthIndex + 1).padStart(2, '0')
+  const id = `${year}-${mm}`
+  const lastDay = new Date(Date.UTC(year, monthIndex + 1, 0)).getUTCDate()
+  const pad = (d) => String(d).padStart(2, '0')
+  const firstMondayDay = 1 + ((8 - first.getUTCDay()) % 7)
+  const name = new Intl.DateTimeFormat('en-GB', { month: 'long', timeZone: 'UTC' }).format(first)
+  const shortName = new Intl.DateTimeFormat('en-GB', { month: 'short', timeZone: 'UTC' }).format(first)
+  return {
+    id,
+    year,
+    start: `${id}-01`,
+    end: `${id}-${pad(lastDay)}`,
+    day: (d) => `${id}-${pad(d)}`,
+    firstMondayDay,
+    name,
+    shortName,
+    label: `${name} ${year}`,
+  }
+}
+
 export async function pickDate(page, trigger, isoDate) {
   await trigger.click()
   const dialog = page.getByRole('dialog').last()
