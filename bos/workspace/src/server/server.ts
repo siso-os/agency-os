@@ -118,7 +118,6 @@ import { rowName } from '../base/links.ts'
 import { sum as sumSays } from '../base/money-say.ts'
 import { supplierNotices, supplierSale } from '../orders/supplier-sale.ts'
 import { underCost } from '../orders/buy-for-sale.ts'
-import { askByKey, boardFor } from '../supply/bare.ts'
 import { assignee } from '../roles/assignment.ts'
 import { arrive, knowing } from '../roles/came.ts'
 import { hiddenSupplier, limitsOf, noSupplierListPrices, noSupplierPrices } from '../roles/rights.ts'
@@ -160,6 +159,7 @@ import { doOnceGate, openStripe } from './stripe.ts'
 import { limits } from './limits.ts'
 import { oneStatement, type BankRegion } from '../bank/region.ts'
 import type { CountryPack } from '../base/country-pack.ts'
+import { askByKey, boardFor, importMedia, mediaLibrary, mediaTaxonomy } from '../server-kinds.ts'
 import { openCountryPack } from './country-pack.ts'
 import { openAdoption } from './adoption.ts'
 import { openExtensions } from './extensions.ts'
@@ -2040,6 +2040,18 @@ export async function serve({ bankRegion, countryPack, extensions: registry, cli
     }
     if (is('POST', '/stores/key')) { const { id, revoke } = await parsed(request, true); return stores.key(me.id, id, revoke) }
     if (is('GET', '/cal/ics')) return calendar({ who:me.id })
+    if (is('GET', '/media/taxonomy') || is('GET', '/media/library') || is('POST', '/media/drive-import')) {
+      if (!isOwner || looking() || hushed()) throw gone()
+      if (path === '/media/taxonomy') return json(mediaTaxonomy, 200, fresh)
+      const body = method === 'POST' ? await parsed(request) : undefined
+      try {
+        const result = await keep.beside(run => body ? importMedia(run, body) : mediaLibrary(run, url.searchParams))
+        return json(result, 200, fresh)
+      } catch (error) {
+        if (error instanceof TypeError) throw new No(400, say('Check the manifest or filters.', 'Kiểm tra danh sách hoặc bộ lọc.'))
+        throw error
+      }
+    }
     if (is('GET', '/supply/sync')) {
       const limits = limitsOf(box, me)
       if (hiddenSupplier(limits) || noSupplierPrices(box, limits)) throw gone()

@@ -313,3 +313,7 @@ export const gatheredForget = (): { [K in GatheredKind]: ForgetRule } => ({
   ...briefingnews.forget,
   ...deck.forget,
 })
+
+// Pack handlers used by the workspace HTTP routes.
+export { askByKey, boardFor } from './supply/bare.ts'
+export { importMedia, mediaLibrary, mediaTaxonomy } from './client-drive/index.ts'

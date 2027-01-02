@@ -51,3 +51,6 @@ export {
 export { ClientDriveError as DriveError, stateOf as driveStateOf } from './kept.ts'
 export type { DriveFile, DriveMark } from './kinds.ts'
 export { unopened, UNOPENED_HOURS } from './look.ts'
+export { mediaTaxonomy, validateMediaLabels, inferLabelsFromDrivePath, type MediaLabels } from './media-taxonomy.ts'
+export { importDriveManifest, filterMediaAssets, type MediaAsset, type MediaStore } from './drive-import.ts'
+export { importMedia, mediaLibrary } from './media-store.ts'

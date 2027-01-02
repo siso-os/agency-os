@@ -145,6 +145,8 @@ type Walk = (me: Browser, more: { since: number; who: string }) => Promise<strin
 const get = (...paths: string[]): Walk => async (me) => (await Promise.all(paths.map((path) => me.all('GET', `/api${path}`)))).join('\n'), post = (path: string, ...bodies: unknown[]): Walk => async (me) => (await Promise.all(bodies.map((body) => me.all('POST', `/api${path}`, body)))).join('\n')
 const guess = (of: Kind, item: string, was: object | null, now: object | null) => ({ id: newId(), of, item, was, now, by: 'x', at: 1 })
 const DOORS: Record<string, Walk> = {
+  '/media/taxonomy': get('/media/taxonomy'), '/media/library': get('/media/library'),
+  '/media/drive-import': me => me.all('POST', '/api/media/drive-import', { manifest: [], dryRun: true }),
   '/accounts': async me => [await me.all('GET', '/api/accounts'), await me.all('POST', '/api/accounts', { id: 'lg', action: 'open' }), await me.all('POST', '/api/accounts', { id: 'lg', action: 'decide', ticket: 'no', allow: true })].join('\n'),
   '/accounts/screen/': get('/accounts/screen/00000000-0000-0000-0000-000000000000'),
   // The long texts of products, for a list that came without them: one they see, one nobody may, one that is gone, and a guess.
@@ -329,4 +331,19 @@ describe('a guess', () => {
     const { os } = await open(), notice = os.box.all('notice').find((one) => one.to === 'wes' && one.via)!, wes = await enter(os, 'wes'), mine = (await (await wes.ask('GET', '/api/all')).json() as { held: Held }).held.notice!.find((one) => one.id === notice.id)!
     expect(await answer(wes, edit('notice', mine, { ...mine, read: true }))).toBe('200 '); expect(os.box.one('notice', notice.id)).toMatchObject({ read: true, words: notice.words })
   })
+})
+
+it('previews and commits the owner media library through the workspace database', async () => {
+  const { os, boss } = await open(), colleague = await enter(os, 'wes')
+  const manifest = [{ fileId: 'guide', name: 'guide.pdf', folderPath: 'Hướng dẫn lắp đặt', mimeType: 'application/pdf', sizeBytes: 2048, sha256: 'a'.repeat(64), modifiedTime: '2026-01-01T00:00:00Z' }]
+  const post = (dryRun: boolean) => boss.ask('POST', '/api/media/drive-import', { manifest, dryRun })
+  const list = async () => (await boss.ask('GET', '/api/media/library?q=huong')).json()
+  expect((await colleague.ask('POST', '/api/media/drive-import', { manifest, dryRun: false })).status).toBe(404)
+  expect((await boss.ask('GET', '/api/media/taxonomy')).status).toBe(200)
+  expect(await (await post(true)).json()).toMatchObject({ imported: 1 })
+  expect(await list()).toEqual([])
+  expect(await (await post(false)).json()).toMatchObject({ imported: 1 })
+  expect(await (await post(false)).json()).toMatchObject({ imported: 0, skippedDuplicates: 1 })
+  expect(await list()).toMatchObject([{ labels: { contentType: 'install_guide' } }])
+  expect((await colleague.ask('GET', '/api/media/library')).status).toBe(404)
 })

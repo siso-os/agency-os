@@ -85,3 +85,32 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+## Google Drive manifest
+
+Workspace owners can read `GET /api/media/taxonomy` and preview a batch with
+`POST /api/media/drive-import` using this JSON body.
+
+```json
+{
+  "dryRun": true,
+  "manifest": [{
+    "fileId": "example-1",
+    "name": "hero.jpg",
+    "folderPath": "Sản phẩm/Cửa nhựa/Màu trắng",
+    "mimeType": "image/jpeg",
+    "sizeBytes": 400,
+    "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "modifiedTime": "2026-01-01T00:00:00Z",
+    "labels": { "channel": "web" }
+  }]
+}
+```
+
+Use the real export checksum and UTC timestamp. For a root file use an empty folder path.
+Optional fields are `labels` and an HTTPS Google Drive `webViewLink`. Explicit labels override path hints.
+Rights default to `needs_review`. Preview is the default. Set `dryRun` to false to commit accepted rows.
+The library stores workspace metadata only and trusts the export for file contents. It does not
+download files, verify their bytes or grant access to Drive. The domain importer accepts a
+`maxFileBytes` option and otherwise uses the drive policy. Search with
+`GET /api/media/library?channel=web&colourSlug=trang&q=cua`.
