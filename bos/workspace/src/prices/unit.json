@@ -2,7 +2,7 @@
   "id": "prices",
   "name": "Price checks",
   "what": "Check ordinary selling prices and the margin left before a change.",
-  "door": ["alerts.ts", "alerts.tsx", "batch-link.tsx", "batch.ts", "batches.tsx", "door.ts", "door.tsx", "editor.tsx", "fetch.ts", "floors.tsx", "guard.ts", "observe.ts", "records.ts", "rivals.ts", "round.ts", "search.ts", "standing.tsx", "story.ts"],
+  "door": ["alerts.ts", "alerts.tsx", "api.ts", "batch-link.tsx", "batch.ts", "batches.tsx", "door.ts", "door.tsx", "editor.tsx", "fetch.ts", "floors.tsx", "guard.ts", "observe.ts", "records.ts", "rivals.ts", "round.ts", "search.ts", "standing.tsx", "story.ts"],
   "needs": ["base", "buying", "goods", "goods-prices", "goods-stalls", "making", "money", "order-rules", "parts/desk", "parts/money", "parts/ui", "roles", "shop-rules", "stock", "supply"],
   "versions": [
     {"n":1,"on":"2026-12-27","what":"Preview normal selling prices and margins, set static floors and check costs at save; Round indivisible lot totals upward before comparing the selling price","why":"A leftover minor unit must still be covered","seal":"962e214d8aed5b98"},

@@ -3,11 +3,13 @@
 // does or does not count. As a page of its own: every product somebody looked at, the ones we are dearest with first.
 import { useMemo, useState } from 'react'
 import { RivalAlert, RivalSettings } from '../prices/alerts.tsx'
+import { PriceSuggestionsQueue } from '../prices/door.tsx'
 import { Position, Schedule } from '../prices/standing.tsx'
 import { Button, Field, Input, SearchInput, StateNotice, formatCount, formatNumber, useToast } from '@siso-blocks/bos/ui'
 import { Chips, MoreMenu, PickBar, Sheet } from '@siso-blocks/bos/desk'
 import { minorDigits } from '@siso-blocks/bos'
 import { useAll, useBox, useHouse, useMe } from '../base/box.ts'
+import { isOwner } from '../base/line.ts'
 import { mayRival } from '../roles/api.ts'
 import { PAGE_SIZE, Top, pageControls } from '../base/list.tsx'
 import type { Rival } from '../base/model.ts'
@@ -88,7 +90,7 @@ function Form({ one, of, t, onDone }: { one: Thing; of?: Rival; t: OthersSaid; o
   )
 }
 
-type Show = 'all' | 'above' | 'ask' | 'missing'
+type Show = 'all' | 'above' | 'ask' | 'missing' | 'suggest'
 const GROUP = { waiting: 'waiting', nothing: 'nothingFound', unasked: 'unasked', nocode: 'nocode' } as const satisfies Record<Exclude<RivalGroup, 'priced'>, keyof OthersSaid>
 /** How many have a price of somebody else and how many do not, with why not. The parts add up. */
 function Counted({ t, counts }: { t: OthersSaid; counts: RivalCounts }) {
@@ -144,8 +146,8 @@ export default function OthersPage() {
       <Bar title={t.page} say={t.page} back={{ at: ['goods'], label: t.products }} more={[{ id: 'search', label: t.searchRank, onSelect: () => go('goods', 'search') }]} />
       <Top figure={formatNumber(above)} says={above === 1 ? t.pageOne : t.pageMany} parts={[{ id: 'above', sum: above, shown: formatNumber(above), says: t.fAbove, tone: 'warn' as const }, ...(['level', 'under'] as const).map((side) => { const n = seen.filter((each) => gapOf(each) === side).length; return { id: side, sum: n, shown: formatNumber(n), says: side === 'level' ? t.pLevel : t.pUnder, tone: side === 'level' ? 'info' as const : 'ok' as const } })]} />
       {counts.total ? <Counted t={t} counts={counts} /> : null}
-      <div className="dk-tools"><SearchInput label={t.find} placeholder={t.search} value={words} onValueChange={setWords} /><Chips label={t.page} value={show} onValueChange={(next: string) => { pickNone(); setShow(next as Show) }} options={(['all', 'above', 'ask', 'missing'] as const).filter((each) => each === 'all' || each === show || many[each]).map((value) => ({ value, label: { all: t.fAll, above: t.fAbove, ask: t.fAsk, missing: t.hasNone }[value], ...(value === 'all' ? {} : { count: many[value] }) }))} /></div>
-      {show === 'missing' ? <Missing key={said} t={t} list={said ? without.filter((one) => `${one.name} ${one.code}`.toLowerCase().includes(said)) : without} groups={groups} money={money} /> : show === 'ask' ? (
+      <div className="dk-tools"><SearchInput label={t.find} placeholder={t.search} value={words} onValueChange={setWords} /><Chips label={t.page} value={show} onValueChange={(next: string) => { pickNone(); setShow(next as Show) }} options={[...(['all', 'above', 'ask', 'missing'] as const).filter((each) => each === 'all' || each === show || many[each]).map((value) => ({ value, label: { all: t.fAll, above: t.fAbove, ask: t.fAsk, missing: t.hasNone }[value], ...(value === 'all' ? {} : { count: many[value] }) })), ...(isOwner(me) ? [{ value: 'suggest', label: t.fSuggest }] : [])]} /></div>
+      {show === 'suggest' && isOwner(me) ? <PriceSuggestionsQueue /> : show === 'missing' ? <Missing key={said} t={t} list={said ? without.filter((one) => `${one.name} ${one.code}`.toLowerCase().includes(said)) : without} groups={groups} money={money} /> : show === 'ask' ? (
         shownAsks.length ? (
           <>
             {canAsks.length ? (
