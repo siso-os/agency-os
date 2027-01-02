@@ -8,6 +8,7 @@ import { minorDigits } from '@siso-blocks/bos'
 import type { Box } from '../base/box.ts'
 import type { RivalSearchConfig, RivalSearchOutcome, RivalSearchReason, RivalSearchResult, RivalSearchRow, RivalSearchSnapshot } from '../goods/door.ts'
 import { thingOf } from '../goods/door.ts'
+import { bestSellers } from './best.ts'
 import { checkUrl, extractPrice, hostIp, PoliteFetcher, rawHttpsGet, UrlBlocked, type Fetcher, type FetchResp } from './fetch.ts'
 import {
   buildSearchQuery,
@@ -28,7 +29,6 @@ export const SEARCH_MAX_REFUSALS = 3
 export const SEARCH_MAX_BACKOFF = 4
 export const SEARCH_INTERVAL_MS = 10 * 60_000
 export const SEARCH_WEEK_DAYS = 7
-export const SEARCH_BEST_DAYS = 30
 const HOUR_MS = 3_600_000
 const DAY_MS = 86_400_000
 const KEPT_HISTORY = 30
@@ -345,29 +345,13 @@ interface DueProduct {
   lastAnsweredAt: number
 }
 
-function bestSellerRows(box: Box, limit: number, now: number): Set<string> {
-  if (limit <= 0) return new Set()
-  const since = now - SEARCH_BEST_DAYS * DAY_MS
-  const qty = new Map<string, number>()
-  for (const order of box.all('order')) {
-    if (order.at < since || order.state === 'cancelled') continue
-    for (const line of order.lines ?? []) {
-      const rowId = (line as { row?: string }).row
-      const n = Number((line as { qty?: number }).qty ?? 0)
-      if (!rowId || !Number.isFinite(n) || n <= 0) continue
-      qty.set(rowId, (qty.get(rowId) ?? 0) + n)
-    }
-  }
-  return new Set([...qty.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, limit).map(([id]) => id))
-}
-
 function collectProducts(box: Box, now: number, dailyDefault: number): DueProduct[] {
   const house = box.one('house', 'house')
   if (!house) return []
   const tables = new Map(box.all('table').filter((t) => !!t.sell?.price).map((t) => [t.id, t]))
   const rows = box.all('row').filter((r) => !r.bin && tables.has(r.table))
-  const markedKeys = new Set(rows.filter((r) => r.rivalSearch?.key).map((r) => r.id))
-  const keys = markedKeys.size ? markedKeys : bestSellerRows(box, dailyDefault, now)
+  // Every day: what somebody marked, and what sells best. The daily cap stays what it is.
+  const keys = new Set([...rows.filter((r) => r.rivalSearch?.key).map((r) => r.id), ...bestSellers(box, dailyDefault, now)])
 
   const out: DueProduct[] = []
   for (const row of rows) {

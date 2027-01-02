@@ -7,8 +7,9 @@ import { Position, Schedule } from '../prices/standing.tsx'
 import { Button, Field, Input, SearchInput, StateNotice, formatCount, formatNumber, useToast } from '@siso-blocks/bos/ui'
 import { Chips, MoreMenu, PickBar, Sheet } from '@siso-blocks/bos/desk'
 import { minorDigits } from '@siso-blocks/bos'
-import { useAll, useBox, useHouse } from '../base/box.ts'
-import { Top } from '../base/list.tsx'
+import { useAll, useBox, useHouse, useMe } from '../base/box.ts'
+import { mayRival } from '../roles/api.ts'
+import { PAGE_SIZE, Top, pageControls } from '../base/list.tsx'
 import type { Rival } from '../base/model.ts'
 import { readNumber } from '../base/number.ts'
 import { go, to, when } from '../base/words.ts'
@@ -19,6 +20,8 @@ import { nameOf, saidOf } from '../supply/sides.tsx'
 import { useT as useSupplyT, type T as SupplyT } from '../supply/say.ts'
 import { Bar } from '../base/page-bar.tsx'
 import { bringPrice, pageOf, sayRival, sayRivals, shelfOf, sideOfGap, standOf, type Stand, type Theirs } from './others.ts'
+import { MISSING, countGroups, rivalGroups, seesRivals, type RivalCounts, type RivalGroup } from './counted.ts'
+import { bestSellers } from '../prices/door.ts'
 import { useOthersT, type OthersSaid } from './others-words.ts'
 import type { Thing } from '../goods/list.ts'
 import { Picture } from '../base/picture.tsx'
@@ -47,7 +50,7 @@ function whyOf(t: OthersSaid, s: SupplyT, { one, judged, quiet, last }: Theirs, 
   return failLine || (quiet ? t[quiet] : '')
 }
 export function Others({ one }: { one: Thing }) {
-  const t = useOthersT(), s = useSupplyT(), box = useBox(), house = useHouse(), may = useMayChange(), stand = useStands().of(one), { toast } = useToast(), [form, setForm] = useState<{ of?: Rival }>(), money = (cents: number, currency = one.currency) => minor(cents, currency, currency === house.currency, true), can = may(one.table, one.row)
+  const t = useOthersT(), s = useSupplyT(), box = useBox(), me = useMe(), house = useHouse(), may = useMayChange(), stand = useStands().of(one), { toast } = useToast(), [form, setForm] = useState<{ of?: Rival }>(), money = (cents: number, currency = one.currency) => minor(cents, currency, currency === house.currency, true), level = (least: 'see' | 'edit' | 'keep') => mayRival(box, me, least), can = may(one.table, one.row) && level('edit')
   const { cheapest, gap } = stand, says = cheapest && gap !== undefined ? fill(t[sideOfGap(gap)], { p: percent(t, gap > 0 ? gap : cheapest.vs ?? gap), s: cheapest.one.shop, v: money(cheapest.last!.cents!) }) : stand.all.length ? t.noCount : ''
   const drop = (rival: Rival) => { box.drop('rival', rival.id); toast({ type: 'success', title: fill(t.out, { s: rival.shop }), action: { label: t.back, onClick: () => { box.undo() } } }) }
   if (!stand.all.length && !can) return null
@@ -61,7 +64,7 @@ export function Others({ one }: { one: Thing }) {
           <div><b>{rival.url ? <a href={rival.url} target="_blank" rel="noopener noreferrer nofollow">{rival.shop}</a> : rival.shop}</b>
             <small>{[last && quiet !== 'failed' ? fill(t.byWho, { n: box.one('person', last.by)?.name ?? '', w: when(last.at) }) : '', before === undefined || quiet === 'failed' ? '' : fill(t.was, { v: money(before, last!.currency) })].filter(Boolean).join(' · ')}</small>{why ? <small data-why={asks ? 'ask' : ''}>{asks ? `${t.ask} ${why}` : why}</small> : null}</div>
           <span>{quiet === 'failed' || last?.cents === undefined ? '–' : <b>{money(last.cents, last.currency)}</b>}{counts && vs !== undefined ? <small>{vs === 0 ? t.same : fill(vs > 0 ? t.more : t.less, { p: percent(t, vs) })}</small> : null}</span>
-          {can ? <MoreMenu label={fill(t.moreOf, { s: rival.shop })} items={[{ id: 'again', label: t.again, onSelect: () => setForm({ of: rival }) }, rival.said?.same !== true && { id: 'yes', label: t.yes, onSelect: () => sayRival(box, rival.id, true) }, rival.said?.same !== false && judged.fit !== 'other' && { id: 'no', label: t.no, onSelect: () => sayRival(box, rival.id, false) }, { id: 'out', label: t.forget, separated: true, onSelect: () => drop(rival) }]} /> : null}
+          {can ? <MoreMenu label={fill(t.moreOf, { s: rival.shop })} items={[{ id: 'again', label: t.again, onSelect: () => setForm({ of: rival }) }, rival.said?.same !== true && { id: 'yes', label: t.yes, onSelect: () => sayRival(box, rival.id, true) }, rival.said?.same !== false && judged.fit !== 'other' && { id: 'no', label: t.no, onSelect: () => sayRival(box, rival.id, false) }, level('keep') && { id: 'out', label: t.forget, separated: true, onSelect: () => drop(rival) }]} /> : null}
           {asks && can ? <p><Button size="sm" variant="outline" onClick={() => sayRival(box, rival.id, true)}>{t.yes}</Button><Button size="sm" variant="outline" onClick={() => sayRival(box, rival.id, false)}>{t.no}</Button></p> : null}
         </li>) })}</ul> : null}
       <Sheet open={!!form} onClose={() => setForm(undefined)} size="narrow" title={form?.of ? fill(t.form, { s: form.of.shop }) : t.formNew} description={fill(t.formLine, { n: one.name, v: one.price === undefined ? '–' : money(one.price) })}>{form ? <Form one={one} of={form.of} t={t} onDone={() => { setForm(undefined); toast({ type: 'success', title: t.kept }) }} /> : null}</Sheet>
@@ -85,14 +88,31 @@ function Form({ one, of, t, onDone }: { one: Thing; of?: Rival; t: OthersSaid; o
   )
 }
 
-type Show = 'all' | 'above' | 'ask'
+type Show = 'all' | 'above' | 'ask' | 'missing'
+const GROUP = { waiting: 'waiting', nothing: 'nothingFound', unasked: 'unasked', nocode: 'nocode' } as const satisfies Record<Exclude<RivalGroup, 'priced'>, keyof OthersSaid>
+/** How many have a price of somebody else and how many do not, with why not. The parts add up. */
+function Counted({ t, counts }: { t: OthersSaid; counts: RivalCounts }) {
+  return <section className="go-counted" aria-label={t.counted}>
+    <p><span><b>{formatNumber(counts.priced)}</b> {t.hasPrice}</span><span><b>{formatNumber(counts.missing)}</b> {t.hasNone}</span><small>{fill(t.ofAll, { n: formatNumber(counts.total) })}</small></p>
+    {counts.missing ? <ul>{MISSING.filter((one) => counts[one]).map((one) => <li key={one}>{t[GROUP[one]]}: <b>{formatNumber(counts[one])}</b></li>)}</ul> : null}
+  </section>
+}
+/** The products without one, what sells best first. */
+function Missing({ t, list, groups, money }: { t: OthersSaid; list: readonly Thing[]; groups: ReadonlyMap<string, RivalGroup>; money: (cents: number, currency: string) => string }) {
+  const [page, setPage] = useState(1), pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE)), at = Math.min(page, pages)
+  if (!list.length) return <StateNotice kind="no-results" title={t.nothing} />
+  return <><ul className="go-gaps">{list.slice((at - 1) * PAGE_SIZE, at * PAGE_SIZE).map((one) => { const group = groups.get(one.id); return <li key={one.id}><a href={to('goods', one.id)}><Picture src={one.pictures[0]} name="" /><span><b>{one.name}</b><small>{group && group !== 'priced' ? t[GROUP[group]] : ''}</small></span><span><b>{one.price === undefined ? '–' : money(one.price, one.currency)}</b></span></a></li> })}</ul>{pageControls(at, pages, setPage)}</>
+}
 export default function OthersPage() {
-  const t = useOthersT(), s = useSupplyT(), box = useBox(), house = useHouse(), may = useMayChange(), things = useThings(), { of, rivals } = useStands(), { toast } = useToast()
-  const [show, setShow] = useState<Show>('all'), [words, setWords] = useState(''), [picked, setPicked] = useState<ReadonlySet<string>>(new Set())
+  const t = useOthersT(), s = useSupplyT(), box = useBox(), me = useMe(), house = useHouse(), may = useMayChange(), things = useThings(), { of, rivals } = useStands(), { toast } = useToast()
+  const [chosen, setShow] = useState<Show>(), [words, setWords] = useState(''), [picked, setPicked] = useState<ReadonlySet<string>>(new Set())
   const seen = useMemo(() => { const had = new Set(rivals.map((one) => one.row)); return things.filter((one) => had.has(one.id)).map((one) => ({ one, stand: of(one) })) }, [things, rivals, of])
+  const groups = useMemo(() => seesRivals(box) ? rivalGroups(box, things, Date.now(), of) : new Map<string, RivalGroup>(), [box, things, of, house.rivalSearch]), counts = useMemo(() => countGroups(groups.values()), [groups])
+  const without = useMemo(() => { const rank = new Map(bestSellers(box, Infinity, Date.now()).map((id, n) => [id, n])); return things.filter((one) => groups.has(one.id) && groups.get(one.id) !== 'priced').sort((a, z) => (rank.get(a.id) ?? Infinity) === (rank.get(z.id) ?? Infinity) ? a.name.localeCompare(z.name) : (rank.get(a.id) ?? Infinity) - (rank.get(z.id) ?? Infinity)) }, [box, things, groups])
+  const show: Show = chosen ?? (seen.length ? 'all' : 'missing')
   const gapOf = ({ stand }: (typeof seen)[number]) => (stand.gap === undefined ? undefined : sideOfGap(stand.gap)), above = seen.filter((each) => gapOf(each) === 'above').length
-  const askItems = useMemo(() => seen.flatMap(({ one, stand }) => stand.asks.map((theirs) => ({ one, theirs, can: may(one.table, one.row) }))), [seen, may])
-  const asks = askItems.length
+  const askItems = useMemo(() => seen.flatMap(({ one, stand }) => stand.asks.map((theirs) => ({ one, theirs, can: may(one.table, one.row) && mayRival(box, me, 'edit') }))), [seen, may, box, me])
+  const asks = askItems.length, many = { above, ask: asks, missing: counts.missing }
   const said = words.trim().toLowerCase()
   const some = seen.filter((each) => (show === 'all' || (show === 'above' ? gapOf(each) === 'above' : each.stand.asks.length > 0)) && (!said || `${each.one.name} ${each.one.code}`.toLowerCase().includes(said))).sort((a, z) => (z.stand.gap ?? -Infinity) - (a.stand.gap ?? -Infinity) || a.one.name.localeCompare(z.one.name))
   const shownAsks = askItems.filter(({ one, theirs }) => !said || `${one.name} ${one.code} ${theirs.one.shop} ${theirs.one.title ?? ''} ${theirs.one.code ?? ''}`.toLowerCase().includes(said))
@@ -118,13 +138,14 @@ export default function OthersPage() {
     })
   }
   const money = (cents: number, currency: string) => minor(cents, currency, currency === house.currency, true)
-  if (!seen.length) return <div className="ws-sheet"><StateNotice kind="empty" title={t.nobody} why={t.nobodyWhy} action={<><Button size="sm" onClick={() => go('goods')}>{t.products}</Button><Button size="sm" variant="outline" onClick={() => go('goods', 'search')}>{t.searchRank}</Button></>} /></div>
+  if (!seen.length && counts.unasked + counts.nocode === counts.total) return <div className="ws-sheet"><StateNotice kind="empty" title={t.nobody} why={t.nobodyWhy} action={<><Button size="sm" onClick={() => go('goods')}>{t.products}</Button><Button size="sm" variant="outline" onClick={() => go('goods', 'search')}>{t.searchRank}</Button></>} /></div>
   return (
     <div className="ws-sheet go-page">
       <Bar title={t.page} say={t.page} back={{ at: ['goods'], label: t.products }} more={[{ id: 'search', label: t.searchRank, onSelect: () => go('goods', 'search') }]} />
       <Top figure={formatNumber(above)} says={above === 1 ? t.pageOne : t.pageMany} parts={[{ id: 'above', sum: above, shown: formatNumber(above), says: t.fAbove, tone: 'warn' as const }, ...(['level', 'under'] as const).map((side) => { const n = seen.filter((each) => gapOf(each) === side).length; return { id: side, sum: n, shown: formatNumber(n), says: side === 'level' ? t.pLevel : t.pUnder, tone: side === 'level' ? 'info' as const : 'ok' as const } })]} />
-      <div className="dk-tools"><SearchInput label={t.find} placeholder={t.search} value={words} onValueChange={setWords} /><Chips label={t.page} value={show} onValueChange={(next: string) => { pickNone(); setShow(next as Show) }} options={(['all', 'above', 'ask'] as const).filter((each) => each === 'all' || each === show || (each === 'above' ? above : asks)).map((value) => ({ value, label: value === 'all' ? t.fAll : value === 'above' ? t.fAbove : t.fAsk, ...(value === 'all' ? {} : { count: value === 'above' ? above : asks }) }))} /></div>
-      {show === 'ask' ? (
+      {counts.total ? <Counted t={t} counts={counts} /> : null}
+      <div className="dk-tools"><SearchInput label={t.find} placeholder={t.search} value={words} onValueChange={setWords} /><Chips label={t.page} value={show} onValueChange={(next: string) => { pickNone(); setShow(next as Show) }} options={(['all', 'above', 'ask', 'missing'] as const).filter((each) => each === 'all' || each === show || many[each]).map((value) => ({ value, label: { all: t.fAll, above: t.fAbove, ask: t.fAsk, missing: t.hasNone }[value], ...(value === 'all' ? {} : { count: many[value] }) }))} /></div>
+      {show === 'missing' ? <Missing key={said} t={t} list={said ? without.filter((one) => `${one.name} ${one.code}`.toLowerCase().includes(said)) : without} groups={groups} money={money} /> : show === 'ask' ? (
         shownAsks.length ? (
           <>
             {canAsks.length ? (

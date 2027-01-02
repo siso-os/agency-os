@@ -28,6 +28,7 @@ import { canonical } from '../print/sheet.ts'
 import { isAbove, isOwner, lineOf, manages } from '../base/line.ts'
 import { wrongStay } from '../people/stay-may.ts'
 import { stayFor } from '../people/stay.ts'
+import { mayRival } from '../roles/api.ts'
 import { allows, blind, costless, cut, holds, limitsOf, makesOwn, mayGive as mayGiveRoles, mentioned, hiddenWords, raises, seesCell, shutTo, sound, stopped, turns } from '../roles/rights.ts'
 import { validLayout } from '../desk/layout.ts'
 import { validChoices } from '../yours/choices.ts'
@@ -552,7 +553,7 @@ const ownViews = ({ me, was, now }: Asked<'table'>): boolean => {
   return [...new Set([...had.keys(), ...next.keys()])].every((id) => { const a = had.get(id), z = next.get(id); return same(a, z) || [a, z].every((one) => !one?.own || one.own === me.id) }) && (now.views.some((one) => !one.own) || !was?.views.some((one) => !one.own))
 }
 const writes = (): { [K in Kind]: (asked: Asked<K>) => true | Why } => ({
-  house: ({ me, was, now }) => (!was || !now || !mayReplace(was.ai?.billing, now.ai?.billing) || was.rates?.some((had) => !now.rates?.some((one) => same(had, one))) || (!same(was.rates, now.rates) && now.rates?.some((one) => !goodRate(one, now.currency) || (one.by !== me.id && !was.rates?.some((had) => same(had, one))))) ? 'fixed' : isOwner(me) || (!!me.agent && leashOf(me, 'setup', was.agentMay) === 'alone' && only(was, now, SHOWN)) || 'owner'),
+  house: ({ me, was, now, here }) => (!was || !now || !mayReplace(was.ai?.billing, now.ai?.billing) || was.rates?.some((had) => !now.rates?.some((one) => same(had, one))) || (!same(was.rates, now.rates) && now.rates?.some((one) => !goodRate(one, now.currency) || (one.by !== me.id && !was.rates?.some((had) => same(had, one))))) ? 'fixed' : isOwner(me) || (!me.agent && !!was.rivalsClosed && only(was, now, ['rivalFetch', 'rivalSearch']) && mayRival(here, me, 'keep')) || (!!me.agent && leashOf(me, 'setup', was.agentMay) === 'alone' && only(was, now, SHOWN)) || 'owner'),
   person: ({ me, was, now: next, here }) => {
     let now = next
     if (now && !same(was?.roles, now.roles)) { if (now.roles?.some((id) => !here.one('role', id))) return 'gone'; if (was && !mayGiveRoles(here, me, was, now.roles ?? [])) return 'give'; if (was && !isOwner(me)) now = { ...now, roles: was.roles } }
@@ -802,6 +803,8 @@ export function mayWrite(here: Here, who: string, edit: Edit): true | string {
     const held = heldLook(edit.was as House, edit.now as House)
     if (held) return held
     if (!same((edit.was as House).shopJobs, (edit.now as House).shopJobs) && !isOwner(here.one('person', who))) return whyWords(here, 'owner')
+    // How the prices of other shops are read is for whoever keeps them.
+    if ((!same((edit.was as House).rivalFetch, (edit.now as House).rivalFetch) || !same((edit.was as House).rivalSearch, (edit.now as House).rivalSearch)) && !mayRival(here, here.one('person', who), 'keep')) return whyWords(here, 'owner')
   }
   const said = judge(here, who, edit), me = here.one('person', who)
   if (!edit.was && edit.of === 'row' && edit.now && !edit.back) {

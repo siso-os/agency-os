@@ -447,7 +447,7 @@ function usdBudgetLeftMicros(house: House | undefined, month: string): number | 
   return Math.max(0, Math.round(mostUsd * 10_000) - spentUsdMicros(house, month))
 }
 
-const TOTALS_RE = /\b(doanh thu|doanh so|ban duoc|ban chay|ban nhieu|ban it|hom qua|thang nay|thang truoc|tuan nay|tuan truoc|so voi|cong no|no nhieu|ai no|con no|phai thu|phai tra|nhap them|dat them|dat lai|nhap lai|can nhap|sap het|best\s*sell|top\s*sell|revenue|sales|debt|owe|reorder|compare)\b/
+const TOTALS_RE = /\b(doanh thu|doanh so|ban duoc|ban chay|ban nhieu|ban it|hom qua|thang nay|thang truoc|tuan nay|tuan truoc|so voi|cong no|no nhieu|ai no|con no|phai thu|phai tra|nhap them|dat them|dat lai|nhap lai|can nhap|sap het|best\s*sell|top\s*sell|revenue|sales|debt|owe|reorder|compare|doi thu|noi khac|ben khac|cho khac|competitors?|rivals?)\b/
 const STOCK_ONLY_RE = /\b(ton kho|con hang|het hang|het|so luong|gia ban|gia|bao nhieu cai|sku|ma hang|san pham|hang)\b/
 const NEED_FULL_RE = /\b(khach|don hang|hoa don|cong no|no|phai thu|phai tra|doanh thu|ban duoc|hom nay|thang nay|tuan nay|bao cao|nhan vien|tai lieu|tin nhan|viec|duyet|deed|bill|order|invoice|customer|staff|task|doc|room|thread|sales|revenue|debt)\b/
 function selectAskTools(tools: ToolDef[], question: string): ToolDef[] {
@@ -1135,7 +1135,7 @@ export function openAtWork({
     const system = [
       initReply.result?.instructions ?? FENCE,
       'You are answering a question about this business using read-only tools only. Never invent numbers, dates or facts.',
-      'For sales totals, comparisons, top sellers/products/brands, debts, top debtors or reorder needs, call totals first (1 call). Keep refs like person/id, row/id, bill/id, order/id exact so the screen shows names.',
+      'For sales totals, comparisons, top sellers/products/brands, debts, top debtors, reorder needs, or how many products have a competitor price, call totals first (1 call). Keep refs like person/id, row/id, bill/id, order/id exact so the screen shows names.',
       'Cite every record you rely on by its exact address (such as row/..., doc/..., bill/..., order/..., table/...). Answer clearly and briefly in the language of the question.',
       // From what they see themselves: a table that is closed to them is not even named.
       asker && !asker.agent ? partsFor(seatBox, asker) : '',

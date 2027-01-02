@@ -13,6 +13,7 @@ import { minorDigits } from '@siso-blocks/bos'
 import type { Box } from '../base/box.ts'
 import type { Rival, RivalSeen } from '../base/model.ts'
 import { thingOf } from '../goods/door.ts'
+import { BEST_DAILY, bestSellers } from './best.ts'
 import { observed } from './observe.ts'
 
 export const USER_AGENT = 'PriceCheckBot/1.0'
@@ -878,15 +879,17 @@ export async function runRivalFetch(box: Box, opts: RunRivalFetchOptions = {}): 
   const minDelayMs = Math.max(DEFAULT_MIN_DELAY_MS, Math.floor(cfg.minDelayMs ?? DEFAULT_MIN_DELAY_MS))
   const byActor = house.me || box.me
 
+  // What sells best is read every day whatever its own round is, and first, so the limit per shop never leaves it out. The rest: its own round, or the weekly one.
+  const best = new Map(bestSellers(box, BEST_DAILY, now).map((id, n) => [id, n]))
+  const roundOf = (r: Rival) => (best.has(r.row) ? 'daily' : r.tier ?? 'weekly')
+  const lastTryOf = (r: Rival) => Math.max(r.seen.at(-1)?.at ?? 0, r.failed?.at ?? 0)
   const due = box.all('rival').filter((r) => {
     if (!r.url || r.said?.same === false || (r.needsReview && !r.said)) return false
     const row = box.one('row', r.row)
     if (!row || row.bin) return false
     if (opts.force) return true
-    const windowMs = CADENCE_MS[r.tier ?? 'daily']
-    const lastTry = Math.max(r.seen.at(-1)?.at ?? 0, r.failed?.at ?? 0)
-    return now - lastTry >= windowMs
-  })
+    return now - lastTryOf(r) >= CADENCE_MS[roundOf(r)]
+  }).sort((a, b) => (best.get(a.row) ?? BEST_DAILY) - (best.get(b.row) ?? BEST_DAILY) || Number(b.tier === 'daily') - Number(a.tier === 'daily') || lastTryOf(a) - lastTryOf(b))
   if (!due.length) return { ran: false, reason: 'empty', checked: 0, ok: 0, failed: 0 }
 
   const byHost = new Map<string, Rival[]>()

@@ -9,20 +9,22 @@ import { payables } from '../cash/payables.ts'
 import { debtors } from '../debts/owed.ts'
 import { onTheWay } from '../debts/way.ts'
 import { billSum } from '../money/sums.ts'
-import { textIn, thingOf } from '../goods/list.ts'
+import { textIn, thingOf, thingsOf } from '../goods/list.ts'
+import { countGroups, rivalGroups, seesRivals } from '../goods-stalls/api.ts'
+import { BEST_DAILY, bestSellers } from '../prices/door.ts'
 import { hiddenSupplier, limitsOf, noSupplierPrices } from '../roles/api.ts'
 import { Wrong } from './names.ts'
 
 export type TotalsPeriod = 'today' | 'yesterday' | 'week' | 'last_week' | 'month' | 'last_month' | 'all'
 export type TotalsCompare = 'none' | 'prev' | 'last_month'
 export type TotalsBy = 'none' | 'day' | 'seller' | 'product' | 'brand'
-export type TotalsAbout = 'sales' | 'debts' | 'top_debtors' | 'reorder' | 'all'
+export type TotalsAbout = 'sales' | 'debts' | 'top_debtors' | 'reorder' | 'competitors' | 'all'
 
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/
 const PERIODS: readonly TotalsPeriod[] = ['today', 'yesterday', 'week', 'last_week', 'month', 'last_month', 'all']
 const COMPARES: readonly TotalsCompare[] = ['none', 'prev', 'last_month']
 const BYS: readonly TotalsBy[] = ['none', 'day', 'seller', 'product', 'brand']
-const ABOUTS: readonly TotalsAbout[] = ['sales', 'debts', 'top_debtors', 'reorder', 'all']
+const ABOUTS: readonly TotalsAbout[] = ['sales', 'debts', 'top_debtors', 'reorder', 'competitors', 'all']
 
 function shiftDay(day: string, delta: number): string {
   const [y = 1970, m = 1, d = 1] = day.split('-').map(Number)
@@ -376,6 +378,21 @@ export function totalsSummary(box: Box, given: Record<string, unknown>, now = Da
     picks.sort((a, z) => a.tier - z.tier || z.sold30 - a.sold30 || a.stock - z.stock)
     if (picks.length) hasRefs = true
     out.reorder = picks.slice(0, most).map(({ tier: _t, ...rest }) => rest)
+  }
+
+  // Asked for by name only: working out who sells the same thing is the heavy part, and `all` is asked for money.
+  // No key here says `price`: the masks take a figure under such a word for an amount and hide it from whoever sees no cost, and these are counts.
+  if (about === 'competitors' && !seesRivals(box)) out.competitors = { closed: 'Whoever asks does not see what other shops ask. Say so and give no count.' }
+  else if (about === 'competitors') {
+    const groups = rivalGroups(box, thingsOf(box, today, { now }), now), all = countGroups(groups.values())
+    const best = countGroups(bestSellers(box, BEST_DAILY, now).flatMap((id) => groups.get(id) ?? []))
+    out.competitors = {
+      products: all.total,
+      competitorFound: all.priced,
+      competitorNotFoundYet: all.missing,
+      whyWithout: { shopFoundButNotUsableYet: all.waiting, searchedNothingFound: all.nothing, notSearchedYet: all.unasked, noCodeToSearchFor: all.nocode },
+      bestSellers: { products: best.total, competitorFound: best.priced, competitorNotFoundYet: best.missing },
+    }
   }
 
   if (hasRefs) out.note = 'Keep person/row/bill/order refs exact so the screen shows names.'

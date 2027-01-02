@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Button, Input, StatusBadge, formatNumber } from '@siso-blocks/bos/ui'
 import { useBox, useMe } from '../base/box.ts'
-import { isOwner } from '../base/line.ts'
+import { mayRival } from '../roles/api.ts'
 import { words } from '../base/words.ts'
 import type { Rival, Row } from '../base/model.ts'
 import { useKeep } from '../goods/use.ts'
@@ -22,7 +22,7 @@ const useWords = words({
 
 export function RivalSettings({ row }: { row: Row }) {
   const t = useWords(), me = useMe(), box = useBox(), [limits,set] = useState(row.rivalRules ?? defaults)
-  if (!isOwner(me)) return null
+  if (!mayRival(box, me, 'keep')) return null
   return <details className="pr-floor"><summary>{t.rules}</summary>
     <div className="pr-edit">{(Object.keys(defaults) as (keyof Limits)[]).map(key => <label key={key}>
       {t[key]} · {bounds[key].join('–')}

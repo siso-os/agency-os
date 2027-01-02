@@ -13,9 +13,27 @@ export const COSTLESS: Limit[] = []
 
 export const isAmount = (field: Field) => field.type === 'money' || (field.type === 'sum' && !!field.currency) || (field.type === 'live' && (field.live ?? 'hours') !== 'hours')
 export const columnIn = (lot: { money?: Column; columns?: Record<string, Column> }, field: Field, role?: string): Column => field.seenBy && role !== undefined && !field.seenBy.includes(role) ? 'hidden' : lot.columns?.[field.id] ?? (isAmount(field) ? lot.money : undefined) ?? 'free'
-const kept = new WeakMap<Person, { people: Person[]; roles: Role[]; limits: Limit[] }>()
+const kept = new WeakMap<Person, { people: Person[]; roles: Role[]; tables: Table[]; shut: boolean; limits: Limit[] }>()
 
-const held = (all: Role[], one: Person): Role[] => (one.roles ?? []).flatMap((id) => all.find((role) => role.id === id) ?? [])
+/** With `house.costClosed` a role shows what things cost only when it is a deputy's, or its own column for the cost says so (`free` or `read`, set by hand), or an owner opens
+ *  it for everybody (`house.costsSeen`). A role made afterwards, by whatever way, starts closed; an owner may still open it for one person (`exception.read`). */
+const shutRoles = new WeakMap<Role, { tables: Table[]; role: Role }>()
+function costShut(here: World, role: Role): Role {
+  const house = here.one('house', 'house')
+  if (!house?.costClosed || house.costsSeen || role.deputy) return role
+  const tables = here.all('table'), had = shutRoles.get(role)
+  if (had?.tables === tables) return had.role
+  let next = role.tables
+  for (const table of tables) {
+    const cost = table.stock?.cost; if (!cost) continue
+    const lot = tableLot(role, table.id); if (lot.columns?.[cost]) continue
+    if (next === role.tables) next = { ...role.tables }
+    next[table.id] = { ...lot, columns: { ...lot.columns, [cost]: 'hidden' } }
+  }
+  const made = next === role.tables ? role : { ...role, tables: next }
+  shutRoles.set(role, { tables, role: made }); return made
+}
+const held = (here: World, all: Role[], one: Person): Role[] => (one.roles ?? []).flatMap((id) => { const role = all.find((each) => each.id === id); return role ? [costShut(here, role)] : [] })
 // A missing role never opts a person or helper out of private columns. Keep
 // the legacy unrestricted path in workspaces without these settings.
 const defaults = new WeakMap<Table[], { roles: Role[]; fallback?: Role }>()
@@ -54,9 +72,9 @@ function publicHelper(here: World, base: Role): Role {
 }
 export function limitsOf(here: World, me: Person | undefined): Limit[] {
   if (!me || isOwner(me)) return NOTHING
-  const people = here.all('person'), roles = here.all('role'), had = kept.get(me)
+  const people = here.all('person'), roles = here.all('role'), tables = here.all('table'), shut = !!here.one('house', 'house')?.costClosed && !here.one('house', 'house')?.costsSeen, had = kept.get(me)
   const seen = (limits: Limit[]) => (limits.length || here.one('house', 'house')?.costsSeen || !principals(here, me).some((one) => !one.agent && !isOwner(one)) ? (limits.length ? limits : NOTHING) : COSTLESS)
-  if (had && had.people === people && had.roles === roles) return seen(had.limits)
+  if (had && had.people === people && had.roles === roles && had.tables === tables && had.shut === shut) return seen(had.limits)
   const chain = principals(here, me), principal = chain.at(-1)!
   if ((principal.agent && principal.boss) || (me.agent && chain.some(p => p.left))) return [{ who: me, roles: [] }]
   const limits: Limit[] = []
@@ -65,11 +83,11 @@ export function limitsOf(here: World, me: Person | undefined): Limit[] {
     const rule = exceptions(people).get(person.id)
     const fallback = person.roles?.length ? undefined : publicRole(here, roles)
     if (!person.roles?.length && !fallback && !rule) continue
-    const base = fallback ? [person.agent && isOwner(principal) ? publicHelper(here, fallback) : fallback] : held(roles, person)
+    const base = fallback ? [person.agent && isOwner(principal) ? publicHelper(here, fallback) : fallback] : held(here, roles, person)
     const read = rule?.read?.filter(path => !rule.deny?.includes(path))
     const supplierPrices = rule?.supplierPrices === true && !rule.rights?.includes('suppliers')
     limits.push({ who: principal, roles: rule ? base.map(r => restricted(r, rule)) : base, ...(read?.length ? { read } : {}), ...(supplierPrices ? { supplierPrices: true } : {}), ...(rule?.rights?.length ? { withheld: rule.rights } : {}) })
   }
-  if (chain.every(p => p.roles?.length || isOwner(p))) kept.set(me, { people, roles, limits })
+  if (chain.every(p => p.roles?.length || isOwner(p))) kept.set(me, { people, roles, tables, shut, limits })
   return seen(limits)
 }

@@ -4,7 +4,7 @@ import { seesRun, writesRun } from '../prices/records.ts'
 import type { ForgetFor, SeesFor, WritesFor } from '../base/server-kind.ts'
 import { isOwner } from '../base/line.ts'
 import { KEY } from '../doors/keys.ts'
-import { limitsOf, seesCell } from '../roles/api.ts'
+import { limitsOf, mayRival, seesCell } from '../roles/api.ts'
 import { permitsSource, writeOffer } from './offers.ts'
 import type { goods } from './kind.ts'
 import { MOST_BUFFER } from '../goods-stalls/stalls.ts'
@@ -24,7 +24,7 @@ export const sees: SeesFor<typeof goods> = {
   scan: (me, one, { here, sees: canSee }) => { const paper = here.one(one.of, one.doc); return !!paper && canSee(here, me.id, one.of, paper) },
   rival: (me, one, { tills, here, sees }) => {
     const row = here.one('row', one.row), field = row && here.one('table', row.table)?.sell?.price
-    return tills(me) && (!one.position || (!!row && !!field && sees(here, me.id, 'row', row) && seesCell(here, limitsOf(here, me), row.table, field, row)))
+    return tills(me) && mayRival(here, me, 'see') && (!one.position || (!!row && !!field && sees(here, me.id, 'row', row) && seesCell(here, limitsOf(here, me), row.table, field, row)))
   },
   // A tag says a price: whoever may not see that column of one of them does not see the paper it stood on.
   tag: (me, one, { here, sees: canSee }) => {
@@ -64,7 +64,9 @@ export const writes: WritesFor<typeof goods> = {
     return (same(others(had), others(now.scans)) && (same(was.done, now.done) || mine(now.done))) || 'name'
   },
   // What another shop asked is written after what stood there, each by who saw it. Whether it is the same as ours is a person's word.
-  rival: ({ me, was, now, same }) => {
+  rival: ({ me, was, now, same, here }) => {
+    // Once the house has closed them: saying a match is right, and keeping a shop's link, is for those who may edit; taking one away is for those who keep them.
+    if (!mayRival(here, me, now ? 'edit' : 'keep')) return 'name'
     if (!now) return was!.by === me.id || !me.agent || 'name'
     if (now.said && !same(was?.said, now.said) && (me.agent || now.said.by !== me.id)) return 'name'
     if (!was) return (now.by === me.id && now.seen.every((one) => one.by === me.id)) || 'name'

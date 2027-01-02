@@ -10,10 +10,11 @@ import { money } from './money.ts'
 import { needs } from './needs.ts'
 import { order } from './order.ts'
 import { owes } from './owes.ts'
+import { rivals } from './rivals.ts'
 import { sales } from './sales.ts'
 import { shift } from './shift.ts'
 import { togo } from './togo.ts'
 import { waiting } from './waiting.ts'
 import { weowe } from './weowe.ts'
 
-export const ANSWERS: readonly Answers[] = [owes, weowe, best, ...counts, money, needs, waiting, togo, order, late, low, shift, margin, sales]
+export const ANSWERS: readonly Answers[] = [rivals, owes, weowe, best, ...counts, money, needs, waiting, togo, order, late, low, shift, margin, sales]

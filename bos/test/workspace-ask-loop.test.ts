@@ -168,6 +168,24 @@ describe('ask about the business (Home helper & agent chat)', () => {
     expect(os.box.one('row', 'g1')!.values.stock).toBe(3)
   })
 
+  it.each(['Có bao nhiêu sản phẩm có giá đối thủ, bao nhiêu chưa có?', 'How many products have a competitor price, how many do not?'])('hands the model the count of competitor prices: %s', async (question) => {
+    const fake = await startFakeModel([{ body: openaiReply('', [{ id: 'c1', name: 'totals', input: { about: 'competitors' } }]) }, { body: openaiReply('1 of 2 products has one.') }]), { os, req } = await openServer(fake.url)
+    os.box.put('table', { ...GOODS, fields: [...GOODS.fields, { id: 'price', name: 'Price', type: 'money' }], sell: { price: 'price' } } as never)
+    os.box.put('row', { id: 'g2', table: 'goods', order: 2, by: 'ann', at: 1, values: { name: 'Wool Scarf', price: 20 } } as never)
+    os.box.put('rival', { id: 'r1', row: 'g1', shop: 'a.example', said: { same: true, by: 'ann', at: 1 }, seen: [{ cents: 1900, currency: 'USD', at: Date.now(), by: 'ann' }], by: 'ann', at: 1 } as never)
+    expect((await req('ann', 'POST', '/api/ask', { question, found: [] }, { accept: 'application/json' })).status).toBe(200)
+    const [first, second] = fake.seen.filter((one) => one.body).map((one) => one.body as { tools: { function: { name: string } }[]; messages: { role: string; content: string }[] })
+    expect(first!.tools.map((one) => one.function.name)).toContain('totals')
+    expect(second!.messages.find((one) => one.role === 'tool')!.content).toMatch(/"products":2,"competitorFound":1,"competitorNotFoundYet":1/)
+  })
+  it('somebody who is not shown the prices of others is told so, never a count that is too low', async () => {
+    const fake = await startFakeModel([{ body: openaiReply('', [{ id: 'c1', name: 'totals', input: { about: 'competitors' } }]) }, { body: openaiReply('You do not see those.') }]), { os, req } = await openServer(fake.url)
+    os.box.put('rival', { id: 'r1', row: 'g1', shop: 'a.example', said: { same: true, by: 'ann', at: 1 }, seen: [{ cents: 1900, currency: 'USD', at: Date.now(), by: 'ann' }], by: 'ann', at: 1 } as never)
+    expect((await req('bob', 'POST', '/api/ask', { question: 'How many products have a competitor price?', found: [] }, { accept: 'application/json' })).status).toBe(200)
+    const told = (fake.seen.filter((one) => one.body).at(-1)!.body as { messages: { role: string; content: string }[] }).messages.find((one) => one.role === 'tool')!.content
+    expect(told).toContain('does not see what other shops ask'); expect(told).not.toContain('competitorFound')
+  })
+
   /** As a browser does it: a page that lets go ends what it was reading, and the server hears of it. */
   const cutBy = (res: Response, signal?: AbortSignal | null) => {
     if (!signal || !res.body) return res

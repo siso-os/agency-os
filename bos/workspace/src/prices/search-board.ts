@@ -4,7 +4,7 @@ import type { Box } from '../base/box.ts'
 import { isOwner, works, type World } from '../base/line.ts'
 import type { House, Person, Row, Table } from '../base/model.ts'
 import type { RivalSearchConfig, RivalSearchOutcome, RivalSearchResult, RivalSearchRow, Thing } from '../goods/door.ts'
-import { limitsOf, noSupplierPrices } from '../roles/api.ts'
+import { limitsOf, mayRival, noSupplierPrices } from '../roles/api.ts'
 import { costFor } from './guard.ts'
 
 export const SEARCH_ENGINES = ['google', 'duckduckgo', 'bing', 'brave'] as const
@@ -228,22 +228,28 @@ function hasReviewRole(here: World, me: Person): boolean {
 }
 
 /** Every active non-guest, non-talent, non-agent staff member with product access may read the search board. */
-export const canSeeSearch = (_here: World, me: Person | undefined): boolean =>
-  Boolean(me && works(me) && !me.agent && !me.talent && me.access !== 'guest')
+export const canSeeSearch = (here: World, me: Person | undefined): boolean =>
+  Boolean(me && works(me) && !me.agent && !me.talent && me.access !== 'guest') && mayRival(here, me, 'see')
 
 /** Owner, deputy, product, and marketing may request a manual re-search (`dt_tk_xin` equivalent). */
 export const canAskSearch = (here: World, me: Person | undefined): boolean =>
-  canSeeSearch(here, me) && (isOwner(me) || hasDeputyRole(here, me!) || hasReviewRole(here, me!))
+  canSeeSearch(here, me) && mayRival(here, me, 'edit') && (isOwner(me) || hasDeputyRole(here, me!) || hasReviewRole(here, me!))
 
 /** Owner and deputy may mark daily key products and set the shop's own domain (`ROLE_COMPET_ADMIN`). */
 export const canManageSearch = (here: World, me: Person | undefined): boolean =>
-  canSeeSearch(here, me) && (isOwner(me) || hasDeputyRole(here, me!))
+  canSeeSearch(here, me) && mayRival(here, me, 'keep') && (isOwner(me) || hasDeputyRole(here, me!))
 
 /** Cost and margin beside competitor prices follow the app's single cost-visibility rule (e.g. owners and deputies with cost access). */
 export const canSeeSearchCost = (here: World, me: Person | undefined): boolean =>
   canSeeSearch(here, me) && !noSupplierPrices(here, limitsOf(here, me))
 
 export type SearchRowState = 'co_so' | 'khong_dem' | 'chua_tim' | 'khong_ma'
+/** How far the search is with one product. Asked and nothing found is searched: only a product nobody asked for yet is `chua_tim`. */
+export function searchStateOf(saved: RivalSearchRow | undefined, hasCode: boolean, shops: number): SearchRowState {
+  if (shops > 0) return 'co_so'
+  if (saved?.results?.length || saved?.lastOkAt || saved?.lastOutcome === 'rong' || saved?.lastOutcome === 'lac_de') return 'khong_dem'
+  return hasCode ? 'chua_tim' : 'khong_ma'
+}
 export interface SearchBoardRow {
   thing: Thing
   row: Row
@@ -306,7 +312,7 @@ export function buildSearchBoard(box: Box, things: readonly Thing[], me: Person 
     const ownRank = results.length ? ownSearchRank(results, cfg.ownDomains) : null
     const ourPrice = typeof thing.price === 'number' && thing.price > 0 ? thing.price : null
     const position = searchPosition(ourPrice, numbers)
-    const state: SearchRowState = !built && !results.length ? 'khong_ma' : !saved?.lastOkAt && !results.length ? 'chua_tim' : numbers.shops > 0 ? 'co_so' : 'khong_dem'
+    const state = searchStateOf(saved, !!built, numbers.shops)
     const lastOkAt = saved?.lastOkAt ?? null
     const entry: SearchBoardRow = {
       thing,

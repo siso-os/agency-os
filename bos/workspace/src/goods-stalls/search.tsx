@@ -94,7 +94,7 @@ export default function SearchBoardPage() {
             const hasResults = item.results.length > 0
             const badgeText = item.ownRank !== null ? t.rank.replace('{n}', String(item.ownRank))
               : hasResults ? t.notRanked
-                : item.state === 'khong_ma' ? t.noCodeShort : t.pendingShort
+                : item.state === 'khong_ma' ? t.noCodeShort : item.state === 'khong_dem' ? t.nothingShort : t.pendingShort
             const meta = cardMetaText(
               t,
               item.lastOutcome,

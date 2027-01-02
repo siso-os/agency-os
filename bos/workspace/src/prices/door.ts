@@ -3,4 +3,5 @@
 export { applyRun, conflict, preview, reverse, type Preview, type PriceRun } from './batch.ts'
 export { costFor } from './guard.ts'
 export { mayAgree, swingsIn, type Swing } from './swing.ts'
-export { ageWords, buildSearchBoard, normalizeDomains, resolveSearchConfig, type SearchBoardRow } from './search-board.ts'
+export { ageWords, buildSearchBoard, buildSearchQuery, fourNumbers, normalizeDomains, resolveSearchConfig, searchStateOf, type SearchBoardRow } from './search-board.ts'
+export { BEST_DAILY, bestSellers } from './best.ts'

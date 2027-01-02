@@ -1,5 +1,8 @@
 /* origin: siso build. What others ask (./others.tsx): on a product's page, and as a list of the gaps. */
 @layer app {
+  .go-counted { margin-block: 12px; padding-block-end: 12px; border-block-end: 1px solid var(--sys-line); font-size: var(--sys-text-md); }
+  .go-counted p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; margin: 0; } .go-counted p b { font-size: var(--sys-text-lg); font-weight: var(--sys-weight-display); } .go-counted b { font-variant-numeric: tabular-nums; }
+  .go-counted small, .go-counted ul { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); } .go-counted ul { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 6px 0 0; padding: 0; list-style: none; }
   .go-says { margin: 0 0 4px; font-size: var(--sys-text-md); font-weight: var(--sys-weight-display); } .go-says[data-side='above'] { color: var(--sys-warn-ink); } .go-says[data-side='under'] { color: var(--sys-ok-ink); }
   .go-list, .go-gaps { margin: 0; padding: 0; list-style: none; }
   .go-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 2px 12px; min-block-size: calc(56px * var(--sys-air, 1)); padding-block: 8px; border-block-end: 1px solid var(--sys-line); font-size: var(--sys-text-md); } .go-list li > div { display: grid; min-inline-size: 0; gap: 1px; } .go-list b { font-weight: var(--sys-weight-display); } .go-list a { color: inherit; text-underline-offset: 3px; } .go-list li > span { display: grid; justify-items: end; font-variant-numeric: tabular-nums; }
