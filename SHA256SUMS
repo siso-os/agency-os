@@ -637,7 +637,6 @@
 0df42dddee1329018be0d697eed6a81d8793ce90f1830e3b850e566013b534df  bos/workspace/src/shop/shapes.ts
 0df843ed1318cce5f3199144e66397647ac637424ee11cff5b6e04644484d28a  bos/workspace/src/studio/screen.tsx
 0dfc61d9721b9ce7aa8f8d348c041e5269f95bb6d2f91f0226ddeeec8d8b5b8d  bos/workspace/src/server/revocation.ts
-0e0e4ad3385a8ef26fa5862ff335e8445bafa191821cf22b3d9f2fbfcfabb736  bos/test/workspace-ask-who.test.ts
 0e0f398977ec1fec80abff3b87bb4b9349e92f822b11d535fce8089081e14f75  shelf/vendor/cnippet/c-donut-chart-4/c-donut-chart-4.tsx
 0e133fa51c8a557b9cb9863c27d02d15932b3566016c7d600324d0a6f9f71466  bos/workspace/src/desk/props/mug-green.webp
 0e17c88f60b06bf43f73d11887a1a070d1b773808f8ead6864ff9776bce519db  bos/workspace/src/base/sky/light.css
@@ -5284,6 +5283,7 @@
 74b301f03d1d12a4d87bcde44880f7cfd8c2687cdadfdc7af7f454eabf6bb589  bos/workspace/src/cover/day.ts
 74b988897cc025199908901b6b41c8b30b06b39bdc402276bf94a3655968e2b2  bos/workspace/src/deck/home.tsx
 74c25ed07203593db2b83818cb66a6023eb4c4bdf2597ada2661a61883c60c31  bos/workspace/src/voice/unit-notes/00000001-79637f37-227b-4dd4-8ffd-faa1a9414d46.json
+74c449c0dec0ba0a47e81943071c66dc908cbfc709a81668cb8cf36cb177e740  bos/test/workspace-ask-who.test.ts
 74c4d242c1bce3162e04d116ccbc62f057bf3637457d1d0509685ce3ed5cf291  bos/test/lessons.json
 74ca8ca676ad5f3fe439680ba516ade7467f4499d7cd73b4f3141f3fbecd5591  docs/API.md
 74ce5fcfd4da76f1ee312f1dc3fdbe2f6a12a959e22083c8074cf692d4159dab  bos/workspace/src/base/thing-picture.tsx

@@ -109,9 +109,22 @@ describe('on the sample shop', () => {
     const lines = await ask('What do we do if something arrives broken?'); expect(lines.quotes!.length).toBeGreaterThan(0)
   })
   it('what waits for a yes shows its sum on a line of its own', async () => {
-    const turn = await ask('What needs my yes?'), rows = turn.parts!.flatMap((one) => (one.is === 'rows' ? one.rows : [])); expect(rows.length).toBeGreaterThan(0)
-    for (const one of rows) expect(one.title).not.toMatch(/[$€£]\d/)
-    expect(rows.some((one) => /^\$[\d,.]+/.test(one.line ?? ''))).toBe(true)
+    const check = (rows: { title: string; line?: string }[]) => {
+      expect(rows.length).toBeGreaterThan(0)
+      for (const one of rows) expect(one.title).not.toMatch(/[$€£]\d/)
+    }
+    const read = async (from = box) => { const talk = new Talk(from); await talk.ask('What needs my yes?', { modules, near }); return talk.turns.at(-1)!.parts!.flatMap((one) => (one.is === 'rows' ? one.rows : [])) }
+    const rows = await read(); check(rows)
+    if (rows.some((one) => /^\$[\d,.]+/.test(one.line ?? ''))) return
+    // Only four items after the first are shown: when orders or refunds due today fill all four, open a shop where two waiting bills are late so one stands in those rows on any day.
+    const due = dayKey(Date.now() - 86_400_000)
+    const late = await Box.open(memorySource(), async () => {
+      const start = await shop({}), ids = new Set((start.bill ?? []).filter((one) => one.way === 'out' && one.state === 'sent' && !one.yes && !one.run && !one.amountHidden && one.by !== start.house![0]!.me).slice(0, 2).map((one) => one.id))
+      expect(ids.size).toBe(2)
+      return { ...start, bill: start.bill!.map((one) => (ids.has(one.id) ? { ...one, due } : one)) }
+    })
+    const shown = await read(late); check(shown)
+    expect(shown.some((one) => /^\$[\d,.]+/.test(one.line ?? ''))).toBe(true)
   })
   it('a way to a live list carries no number: the list goes on without the words that were said', async () => {
     let seen = 0
