@@ -4,13 +4,13 @@
     "foundation": {
       "targetDir": "packages",
       "files": {
-        "packages/foundation.js": "db458cefd29fd7baee286938a38a14e2ab49bcd9e3ee8a919b4c7f02c6680c07",
-        "packages/foundation.d.ts": "98d840be1dffa1dae7ae2e065894c2e39d3bb7ae81767ea387c107b2269ff31a"
+        "packages/foundation.js": "da059de9d5a09474e50978749a2e46cbe1e37e184a5549cb4f63c77f3082d7bf",
+        "packages/foundation.d.ts": "5e18d57ca37f4d499d4a4c1ddba44528633b6e67a9de1c4946026d973824c95b"
       },
       "ciHook": "npm test",
       "from": {
-        "version": "v3.51.0",
-        "ref": "da0691149904cda0b82170469c928ff00cbc8854"
+        "version": "v3.51.3",
+        "ref": "653959280f5f5dfb337e0093ae900f96ca97155a"
       }
     }
   }

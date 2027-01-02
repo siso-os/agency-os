@@ -216,6 +216,25 @@ interface Approvals {
 export declare function createApprovals(policy: Policy): Approvals;
 export declare function runAsync<T>(steps: Steps<T>, query: (sql: string, params: readonly (string | number | null)[]) => Promise<readonly Row[]>): Promise<T>;
 export declare function runSync<T>(steps: Steps<T>, query: (sql: string, params: readonly (string | number | null)[]) => readonly Row[]): T;
+export declare const activityTable: string;
+export interface SendConsent {
+	/** The signed-in owner who agrees. The app checks that it is the owner before it calls. */
+	approver: string;
+	tenant: string;
+	channel: SendAsk["channel"];
+	audience: SendAsk["audience"];
+	/** One address, or `@domain`. Needed for an internal consent. */
+	recipient?: string;
+	firstContact?: boolean;
+	emergency?: boolean;
+	/** When it runs out. Left out, it stands until it is taken back. */
+	until?: number;
+}
+/** The owner agrees once, and messages like this may go until the day it ends or is taken back. */
+export declare function grantSendConsent(ports: Ports, consent: SendConsent): string;
+export declare function revokeSendConsent(ports: Ports, id: string): void;
+/** Messages that need a person: no answer in time, or failed and never put aside. */
+export declare function lateReceipts(ports: Ports): readonly string[];
 type Taken<R> = {
 	readonly kind: "mine";
 	readonly claim: string;
@@ -384,26 +403,7 @@ export declare function budgetReport(ports: Ports, scope: string): (BudgetReport
 	readonly capMinor: number;
 	readonly currency: string;
 }) | null;
-export declare const activityTable: string;
 export declare const looksLikeOrder: (text: string) => boolean;
-export interface SendConsent {
-	/** The signed-in owner who agrees. The app checks that it is the owner before it calls. */
-	approver: string;
-	tenant: string;
-	channel: SendAsk["channel"];
-	audience: SendAsk["audience"];
-	/** One address, or `@domain`. Needed for an internal consent. */
-	recipient?: string;
-	firstContact?: boolean;
-	emergency?: boolean;
-	/** When it runs out. Left out, it stands until it is taken back. */
-	until?: number;
-}
-/** The owner agrees once, and messages like this may go until the day it ends or is taken back. */
-export declare function grantSendConsent(ports: Ports, consent: SendConsent): string;
-export declare function revokeSendConsent(ports: Ports, id: string): void;
-/** Messages that need a person: no answer in time, or failed and never put aside. */
-export declare function lateReceipts(ports: Ports): readonly string[];
 export declare const catalog: {
 	id: string;
 	does: Words;
