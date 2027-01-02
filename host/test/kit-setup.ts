@@ -3,8 +3,10 @@
 // and the page check's tests failed on a fresh clone. This puts them on the cone before a test file
 // loads. A whole checkout, a release folder and a partner's copy are left as they are.
 // It also gives the tests a Postgres 16 of their own when nobody named one: without it a whole run failed at its end, for want of a server.
+// When CHROME_SHARED=1 is set, it also starts ONE Playwright Chromium server per Vitest run and exports
+// CHROME_WS_ENDPOINT so browser tests connect in ~15ms and disconnect on `.close()` instead of launching a cold Chromium per file.
 import { execFileSync } from "node:child_process";
-import { existsSync, realpathSync } from "node:fs";
+import { existsSync, realpathSync, statfsSync } from "node:fs";
 import { dirname, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -13,9 +15,50 @@ import { fileURLToPath } from "node:url";
 const KIT = ["packages/ui/kit", "packages/ui/bin", "packages/labs-frame", "packages/online", "packages/pack-vn-sea"];
 const git = (dir: string, ...args: string[]) => execFileSync("git", ["-C", dir, ...args], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
 
-export default async function setup(): Promise<(() => void) | undefined> {
+export default async function setup(): Promise<(() => Promise<void>) | undefined> {
   widenCone();
-  return ownPostgres();
+  const [stopPg, stopChrome] = await Promise.all([ownPostgres(), ownChrome()]);
+  if (!stopPg && !stopChrome) return;
+  return async () => {
+    await stopChrome?.();
+    stopPg?.();
+  };
+}
+
+/** Opt-in shared Chromium BrowserServer per Vitest run (`CHROME_SHARED=1`). */
+async function ownChrome(): Promise<(() => Promise<void>) | undefined> {
+  if (process.env.CHROME_WS_ENDPOINT?.trim()) return;
+  if (process.env.CHROME_SHARED !== "1") return;
+  try {
+    const [{ chromium }, pageMod] = await Promise.all([
+      import("playwright-core"),
+      import(new URL("../../bos/checks/page.mjs", import.meta.url).href),
+    ]);
+    const executablePath: string = pageMod.findBrowser(process.env);
+    let shmFree = 0;
+    try {
+      const { bavail, bsize } = statfsSync("/dev/shm");
+      shmFree = bavail * bsize;
+    } catch { /* macOS or no /dev/shm */ }
+    const shm = shmFree >= 512 * 2 ** 20
+      ? { args: [] as string[], ignoreDefaultArgs: ["--disable-dev-shm-usage"] }
+      : { args: ["--disable-dev-shm-usage"] };
+    const server = await chromium.launchServer({
+      executablePath,
+      ...shm,
+      args: ["--no-sandbox", "--disable-gpu", pageMod.NO_SPEECH, ...shm.args],
+    });
+    process.env.CHROME_WS_ENDPOINT = server.wsEndpoint();
+    process.env.CHROME_WS_EXECUTABLE = executablePath;
+    return async () => {
+      delete process.env.CHROME_WS_ENDPOINT;
+      delete process.env.CHROME_WS_EXECUTABLE;
+      await server.close().catch(() => {});
+    };
+  } catch (err) {
+    console.warn(`kit-setup: shared Chrome server skipped (${String((err as Error)?.message ?? err).split("\n")[0]})`);
+    return;
+  }
 }
 
 /** A few named files run without one where Postgres 16 is not installed: most need none, and those that do say so. A whole run asks for it, and stops at once when there is no way to get it. */

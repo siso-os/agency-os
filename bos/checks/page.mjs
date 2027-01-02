@@ -58,7 +58,9 @@ export async function openPage(path = '/', { app = APP, width = 1280, height = 8
   const { chromium } = await import('playwright-core'), served = await demo(app)
   let browser
   try {
-    browser = await chromium.launch({ executablePath: findBrowser(), args: ['--no-sandbox', '--disable-gpu', NO_SPEECH] })
+    browser = process.env.CHROME_WS_ENDPOINT
+      ? await chromium.connect(process.env.CHROME_WS_ENDPOINT).catch(() => chromium.launch({ executablePath: findBrowser(), args: ['--no-sandbox', '--disable-gpu', NO_SPEECH] }))
+      : await chromium.launch({ executablePath: findBrowser(), args: ['--no-sandbox', '--disable-gpu', NO_SPEECH] })
     const page = await browser.newPage({ viewport: { width, height } }), errors = []
     page.on('pageerror', (error) => errors.push(String(error?.message ?? error)))
     page.on('console', (line) => { if (line.type() === 'error') errors.push(line.text()) })

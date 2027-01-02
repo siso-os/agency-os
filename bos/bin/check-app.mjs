@@ -12,10 +12,10 @@
 // Every step has its own time limit (LIMIT_MINUTES below): at it the step is stopped and fails, so nothing can hold a release for ever.
 import { spawn, spawnSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
-import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { delimiter, dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { availableParallelism, homedir, totalmem } from 'node:os'
+import { availableParallelism, homedir, tmpdir, totalmem } from 'node:os'
 import { createRequire } from 'node:module'
 import { demo, findBrowser, NO_SPEECH } from '../checks/page.mjs'
 import { placesIn } from './places.mjs'
@@ -83,8 +83,11 @@ export function headlessShell(env = process.env) {
   const newest = folders(kept).flatMap((cpu) => folders(join(kept, cpu)).map((version) => ({ version, path: join(kept, cpu, version, 'chrome-headless-shell') }))).sort((a, z) => z.version.localeCompare(a.version, 'en', { numeric: true })).map((one) => one.path)
   return [...newest, ...(env.PATH ?? '').split(delimiter).filter(Boolean).map((one) => join(one, 'chrome-headless-shell'))].find((one) => existsSync(one))
 }
-/** Opens the headless shell, or, when there is none or it does not start, the Chrome or Chromium this machine has. */
+/** Opens the headless shell, or, when there is none or it does not start, the Chrome or Chromium this machine has. Reuses CHROME_WS_ENDPOINT when opted in. */
 async function openBrowser(chromium, env = process.env) {
+  if (env.CHROME_WS_ENDPOINT) {
+    try { return await chromium.connect(env.CHROME_WS_ENDPOINT) } catch { /* fall back to local launch below */ }
+  }
   const open = (executablePath) => chromium.launch({ executablePath, args: ['--no-sandbox', '--disable-gpu', NO_SPEECH] })
   const shell = env.CHROME_PATH ? undefined : headlessShell(env)
   if (shell) try { return await open(shell) } catch { /* the full browser below, whose own error is the one to read */ }
@@ -214,7 +217,7 @@ export function stepsOf(app = APP, { built = false, changed, release = false, pr
   const kit = (path) => join(app, 'blocks/bos', path), out = (path) => join(app, 'dist', path)
   return [
     { id: 'types', what: 'the types of src/, own/, connect/ and library/', run: () => ({ cmd: [...compilerOf(app), '--noEmit'] }) },
-    { id: 'build', what: 'the pages and the server build', run: () => (built ? { done: existsSync(out('index.html')) && existsSync(join(app, 'dist-server/start.js')), detail: 'built before this check' } : { cmd: [bin(app, 'vite'), 'build', '--logLevel', 'warn'], then: [bin(app, 'vite'), 'build', '--ssr', '--logLevel', 'warn'] }) },
+    { id: 'build', what: 'the pages and the server build', run: () => (built ? { done: existsSync(out('index.html')) && existsSync(join(app, 'dist-server/start.js')), detail: 'built before this check' } : { cmd: [bin(app, 'vite'), 'build', '--logLevel', 'warn'], parallel: [[bin(app, 'vite'), 'build', '--logLevel', 'warn'], [bin(app, 'vite'), 'build', '--ssr', '--logLevel', 'warn']] }) },
     { id: 'foundation', what: "Bedrock's foundation: approvals, do-once, hear-users, horizontal-physics, llm-fence, secret-patterns", program: kit('bin/check-foundation.mjs'), run: () => ({ cmd: [NODE, kit('bin/check-foundation.mjs')] }) },
     { id: 'opens', what: 'what it opens with (src/first.ts): no link to nothing, no column nobody has, no half a cent', needsBuild: true, run: () => ({ cmd: [NODE, '--no-warnings', join(app, 'dist-server/start.js'), 'check'], env: { DATA: out('check-data') } }) },
     { id: 'rules', what: 'the core rules of money, stock and roles, on its own src/', program: kit('checks/hooks.mjs'), run: () => ({ cmd: nodeTests(app, testsIn(kit('checks'))), tests: true }) },
@@ -274,8 +277,10 @@ export function stepsOf(app = APP, { built = false, changed, release = false, pr
     {
       id: 'connected', what: 'every part of its own in own/ and connect/ is used by something that runs, not only built', program: kit('bin/verify/code-grader/bin/connected-check.ts'),
       run: () => {
-        writeFileSync(out('check-connected.json'), `${JSON.stringify(ownParts(app), null, 1)}\n`)
-        return { cmd: [NODE, '--no-warnings', kit('bin/verify/code-grader/bin/connected-check.ts'), '--repo', app, '--config', out('check-connected.json'), '--json'], connected: true }
+        // Keep config outside dist/ so running concurrently with `vite build` (emptyOutDir) never races.
+        const scratch = mkdtempSync(join(tmpdir(), 'check-connected-')), cfg = join(scratch, 'check-connected.json')
+        writeFileSync(cfg, `${JSON.stringify(ownParts(app), null, 1)}\n`)
+        return { cmd: [NODE, '--no-warnings', kit('bin/verify/code-grader/bin/connected-check.ts'), '--repo', app, '--config', cfg, '--json'], connected: true, after: () => rmSync(scratch, { recursive: true, force: true }) }
       },
     },
     { id: 'faults', what: 'money and stock faults planted on purpose, each caught (split, refund, rounding, stock holds, month close, send once)', program: kit('bin/prove-rules.mjs'), run: () => ({ cmd: [NODE, '--no-warnings', kit('bin/prove-rules.mjs'), '--json'], rules: true }) },
@@ -329,7 +334,7 @@ async function runStep(step, app) {
   try { ran = await step.run() } catch (error) { return { ...base, state: 'fail', ms: ms(), detail: error.message } }
   if (!ran.cmd) return { ...base, state: ran.done ? 'pass' : 'fail', ms: ms(), ...(ran.names ? { names: ran.names } : {}), detail: ran.detail }
   try {
-    const missing = [ran.cmd[0], ran.then?.[0]].find((one) => one?.includes('node_modules') && !existsSync(one))
+    const missing = (ran.parallel ? ran.parallel.map((c) => c[0]) : [ran.cmd[0], ran.then?.[0]]).find((one) => one?.includes('node_modules') && !existsSync(one))
     if (missing) return { ...base, state: 'fail', ms: 0, detail: `${relative(app, missing)} is missing: npm install` }
     let out = ''
     for (const cmds of ran.parallel ? [ran.parallel] : [ran.cmd, ran.then].filter(Boolean).map((one) => [one])) {
@@ -351,17 +356,24 @@ async function runStep(step, app) {
   } finally { await ran.after?.() }
 }
 
+/** Independent pre-build steps that can run concurrently with `build` (none write to dist/). */
+const PRE_BUILD_CONCURRENT = new Set(['types', 'build', 'foundation', 'rules', 'connected', 'lint'])
+
 /** Runs every step on the app and writes the receipt. Green only when every step passed and none was left unmeasured. */
 export async function checkApp(app = APP, { built = false, changed, release = false, press = false, only, pages, part, parts = false, receipt = join(app, part ? `dist/check-${partFile(part)}` : 'dist/check.json'), say = (line) => process.stdout.write(`${line}\n`) } = {}) {
   const started = Date.now(), steps = []
   mkdirSync(join(app, 'dist'), { recursive: true })
   const all = stepsOf(app, { built, changed, release, press, only, pages, part, parts }), stranger = only?.find((id) => !all.some((one) => one.id === id))
   if (stranger) throw new Error(`there is no step "${stranger}": ${all.map((one) => one.id).join(', ')}`)
+  const waveOneSteps = all.filter((step) => PRE_BUILD_CONCURRENT.has(step.id) && (!only || only.includes(step.id)))
+  const waveOneResults = new Map(await Promise.all(waveOneSteps.map(async (step) => [step.id, await runStep(step, app)])))
+  mkdirSync(join(app, 'dist'), { recursive: true })
   for (const step of all) {
     if (only && !only.includes(step.id)) { steps.push({ id: step.id, what: step.what, state: 'not measured', ms: 0, detail: 'not asked for' }); continue }
     // What a step after a broken build would say is about the build, not about itself.
-    const blocked = step.needsBuild && steps.find((one) => one.id === 'build')?.state === 'fail'
-    const result = blocked && (!step.program || existsSync(step.program)) ? { id: step.id, what: step.what, state: 'fail', ms: 0, detail: 'there is no build to open' } : await runStep(step, app)
+    const buildState = waveOneResults.get('build')?.state ?? steps.find((one) => one.id === 'build')?.state
+    const blocked = step.needsBuild && buildState === 'fail'
+    const result = waveOneResults.get(step.id) ?? (blocked && (!step.program || existsSync(step.program)) ? { id: step.id, what: step.what, state: 'fail', ms: 0, detail: 'there is no build to open' } : await runStep(step, app))
     steps.push(result)
     const mark = { pass: 'PASS', fail: 'FAIL', 'not measured': 'NOT MEASURED' }[result.state]
     say(`${mark.padEnd(12)} ${result.id.padEnd(10)} ${String(result.ms).padStart(6)} ms  ${result.what}`)

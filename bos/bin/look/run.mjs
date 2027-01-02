@@ -17,6 +17,9 @@ export function chromePath() {
 
 export async function launch(args = []) {
   const { chromium } = await import('playwright-core').catch(() => { throw new Error('This needs playwright-core: npm install -D playwright-core') })
+  if (process.env.CHROME_WS_ENDPOINT && args.length === 0) {
+    try { return await chromium.connect(process.env.CHROME_WS_ENDPOINT) } catch { /* fall back to local launch */ }
+  }
   return chromium.launch({ executablePath: chromePath(), args: ['--no-sandbox', '--disable-gpu', NO_SPEECH, ...args] })
 }
 

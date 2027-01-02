@@ -251,6 +251,18 @@ export async function launchBrowser(env = process.env) {
   // Sharing Chromium must retain Bedrock's raster and navigation settings.
   const pressFlags = env.PROVE_PRESS === 'on' && !env.PROVE_PRESS_BIN && existsSync(join(HERE, 'verify/ui-verify/press/clock.ts'))
     ? (await import('./verify/ui-verify/press/clock.ts')).PRESS_FLAGS : []
+  if (env.CHROME_WS_ENDPOINT && !env.NO_BROWSER_FALLBACK && pressFlags.length === 0) {
+    try {
+      const browser = await chromium.connect(env.CHROME_WS_ENDPOINT)
+      return {
+        browser,
+        executablePath: env.CHROME_WS_EXECUTABLE || explicit || shell || fromPlaywright() || chromium.executablePath(),
+        libraryPath: env.LD_LIBRARY_PATH,
+      }
+    } catch (err) {
+      errors.push(`ws(${env.CHROME_WS_ENDPOINT}): ${String(err?.message ?? err).split('\n')[0]}`)
+    }
+  }
   for (const cand of candidates) {
     const launchEnv = { ...env }
     if (cand.libDir) {
