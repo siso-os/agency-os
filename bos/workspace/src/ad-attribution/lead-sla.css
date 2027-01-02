@@ -1,0 +1,19 @@
+/* Lead Attribution, Lead Assignment & Seller EOD/SLA report styles using --sys-* tokens only. */
+@layer app {
+  .ws-lsla { display: grid; align-content: start; gap: 20px; min-inline-size: 0; }
+  .ws-lsla-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+  .ws-lsla-head > span { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .ws-lsla-sub { margin: 0; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+  .ws-lsla-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+  .ws-lsla-kpi { display: grid; gap: 4px; padding: 12px; border: 1px solid var(--sys-line); border-radius: var(--sys-radius-field); background: var(--sys-surface); }
+  .ws-lsla-kpi > span { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+  .ws-lsla-kpi > b { font-size: var(--sys-text-lg); font-weight: var(--sys-weight-display); font-variant-numeric: tabular-nums; }
+  .ws-lsla-cell { display: grid; gap: 2px; min-inline-size: 0; }
+  .ws-lsla-cell > b { font-weight: var(--sys-weight-display); overflow-wrap: anywhere; }
+  .ws-lsla-cell > small { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); overflow-wrap: anywhere; }
+  .ws-lsla-act { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .ws-lsla-select { min-block-size: 32px; padding: 0 8px; border: 1px solid var(--sys-edge); border-radius: var(--sys-radius-control); background: var(--sys-control); color: var(--sys-ink); font-size: var(--sys-text-sm); }
+  .ws-lsla-select:focus-visible { outline: 2px solid var(--sys-focus); outline-offset: 2px; }
+  .ws-lsla-sec { display: grid; gap: 10px; min-inline-size: 0; }
+  .ws-lsla-sec-title { margin: 0; font-size: var(--sys-text-md); font-weight: var(--sys-weight-display); color: var(--sys-ink); }
+}

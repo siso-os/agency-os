@@ -22,6 +22,7 @@ import { Products, Results } from './results.tsx'
 import { useAdvertWords } from './said.ts'
 import { Study } from './study.tsx'
 import { BroughtTab, useBroughtClosed } from '../../came/brought-tab.tsx'
+import { LeadAttributionSla } from '../../ad-attribution/door.tsx'
 import { useCameWords } from '../../came/words.ts'
 import { useReports } from './use-reports.ts'
 import { useWork } from './use-work.ts'
@@ -29,7 +30,7 @@ import { backOf } from './weeks.ts'
 import '../marketing.css'
 import './adverts.css'
 
-const TABS = ['today', 'brought', 'products', 'results', 'study', 'data'] as const
+const TABS = ['today', 'brought', 'leads', 'products', 'results', 'study', 'data'] as const
 type Tab = (typeof TABS)[number]
 /** The house's own money, or what most adverts are paid in. */
 function moneyOf(adverts: Advert[], own: string): string { const count = new Map<string, number>(); for (const one of adverts) if (!one.off) count.set(one.currency, (count.get(one.currency) ?? 0) + 1); return count.has(own) || !count.size ? own : [...count].sort((a, b) => b[1] - a[1])[0]![0] }
@@ -48,6 +49,7 @@ export default function Adverts({ path: [at, id] }: { path: string[] }) {
       <Tabs label={t.title} value={tab} onValueChange={(value) => { setWas(value as Tab); show(value as Tab) }} items={openTabs(TABS.map((value) => ({ value, label: value === 'brought' ? c.brought : t[value] })), tab, { brought: noSales })}>
         <TabPanel value="today">{!any ? none : <Now back={back} work={work} adverts={adverts} goods={goods} currency={currency} others={others} onOpen={(one) => (one.is === 'ahead' ? go('adverts', 'study', 'ahead') : open(one.is === 'odd' ? one.odd.id : one.move.from))} onMore={() => show('study')} />}</TabPanel>
         <TabPanel value="brought">{tab === 'brought' ? <BroughtTab onOpen={open} /> : null}</TabPanel>
+        <TabPanel value="leads">{tab === 'leads' ? <LeadAttributionSla /> : null}</TabPanel>
         <TabPanel value="products">{any ? <Products adverts={adverts} goods={goods} stock={stock} currency={currency} onOpen={open} /> : none}</TabPanel>
         <TabPanel value="results">{any ? <Results adverts={adverts} currency={currency} onOpen={open} /> : none}</TabPanel>
         <TabPanel value="study">{!any ? none : work ? <Study work={work} currency={currency} part={at === 'study' ? id : undefined} onPart={(part) => go('adverts', 'study', part)} onOpen={open} /> : <p className="ws-mk-small" role="status">{t.reading}</p>}</TabPanel>

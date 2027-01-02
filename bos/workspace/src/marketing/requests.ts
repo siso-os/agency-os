@@ -1,6 +1,12 @@
 import type { ModuleRequest, SeesFn } from '../base/server-kind.ts'
 import type { Kinds } from '../base/model.ts'
 import { limitsOf, seesCell } from '../roles/rights.ts'
+import {
+  assignLeadToSeller,
+  captureAttributedLead,
+  getLeadSlaReport,
+  recordLeadFirstReply,
+} from '../ad-attribution/api.ts'
 
 type Other = 'outlet' | 'pitch' | 'advert' | 'copy'
 export const otherSees: { [K in Other]: SeesFn<Kinds[K]> } = {
@@ -45,6 +51,30 @@ export const requests: ModuleRequest[] = [
         if (!(await commit(res.changes))) return { response: Response.json({ ok: false, why: 'waiting' }, { status: 409 }) }
       }
       return { value: { ok: true, summary: res.summary, items: res.items } }
+    },
+  },
+  {
+    method: 'GET', path: '/modules/marketing/lead-sla', who: 'person', files: 'lead-sla/',
+    async run({ here, who, query, files }) {
+      return { response: await getLeadSlaReport(here, who, query, files) }
+    },
+  },
+  {
+    method: 'POST', path: '/modules/marketing/lead-sla/capture', who: 'person', files: 'lead-sla/',
+    async run({ here, who, body, files }) {
+      return { response: await captureAttributedLead(here, who, body, files) }
+    },
+  },
+  {
+    method: 'POST', path: '/modules/marketing/lead-sla/assign', who: 'person', files: 'lead-sla/', write: 'direct',
+    async run({ here, who, body, files, commit }) {
+      return { response: await assignLeadToSeller(here, who, body, files, commit) }
+    },
+  },
+  {
+    method: 'POST', path: '/modules/marketing/lead-sla/reply', who: 'person', files: 'lead-sla/',
+    async run({ here, who, body, files }) {
+      return { response: await recordLeadFirstReply(here, who, body, files) }
     },
   },
 ]

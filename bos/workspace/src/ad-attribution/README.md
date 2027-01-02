@@ -2,7 +2,13 @@
 
 Pure domain engine for daily multi-channel ad spend ingestion (`meta`, `google`, `tiktok`), chat-inbox `ad_id` attribution joins to settled retail invoices, per-ad ROAS/CPA metrics, and deterministic marketing-vs-sales commission splits with returning-buyer policy.
 
-No live ad-network HTTP clients, OAuth tokens, databases, or system clocks live in this unit. The host supplies exported CSV/JSON rows, chat touch records, settled invoices, and explicit ISO-8601 timestamps. The module door stays empty (`[]`) until a workspace consumer adopts it; tests import [index.ts](index.ts).
+No live ad-network HTTP clients, OAuth tokens, databases, or system clocks live in the pure domain files (`model.ts`, `ingestion.ts`, `attribution.ts`, `lead-sla.ts`). The host supplies exported CSV/JSON rows, chat touch records, settled invoices, and explicit ISO-8601 timestamps. Workspace consumers open the unit through [api.ts](api.ts) (server handlers + pure engine) and [door.tsx](door.tsx) (bilingual EN/VI `LeadAttributionSla` view mounted in Marketing Adverts); pure tests may also import [index.ts](index.ts).
+
+## Lead Assignment & Seller EOD/SLA Reporting
+
+- **First-touch / last-touch UTM & channel attribution** (`lead-sla.ts`): Parses `utm_*`, `ad_id`, click IDs, and workspace `Came` touches with PII stripping (emails and phone numbers redacted).
+- **Deterministic SLA & Seller EOD rollups**: Classifies leads as `on_time`, `at_risk`, `breached`, `unassigned`, or `converted` against an injectable UTC `nowIso` clock and computes integer-exact `slaHitRateBps`, `conversionRateBps`, `medianResponseSec`, and minor-unit `attributedRevenueMinor` per seller and per channel/campaign.
+- **Role-gated workspace API** (`/api/modules/marketing/lead-sla`, `/capture`, `/assign`, `/reply` via `marketing/requests.ts`): Owner/Manager/Marketing editors can assign leads and inspect full team EOD/SLA; sellers receive strictly their own assigned slice with zero house costs or other sellers' data; unauthorized callers receive `401`/`403`; customer phone/email PII is never returned.
 
 ## Guarantees
 

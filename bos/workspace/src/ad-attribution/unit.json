@@ -2,8 +2,8 @@
   "id": "ad-attribution",
   "name": "Ad spend & attribution",
   "what": "Ingest daily ad spend, join chat ad_id touches to settled invoices, and split marketing-vs-sales commissions in integer minor units",
-  "door": [],
-  "needs": [],
+  "door": ["api.ts", "door.tsx"],
+  "needs": ["base", "money", "order-rules", "parts/desk", "parts/ui", "profit", "roles"],
   "versions": [
 
   ]

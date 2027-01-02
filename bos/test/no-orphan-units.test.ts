@@ -11,8 +11,8 @@ const BOS = (JSON.parse(readFileSync(join(kit, 'bos/package.json'), 'utf8')) as 
 
 // Built before this rule and not yet opened anywhere. Take a name off when its unit is wired, and lower MOST with it. Never add one, never
 // raise MOST: a new unit is wired in the change that brings it.
-const MOST = 4
-const WAITING = ['ad-attribution', 'demo-sandbox', 'enterprise', 'intake']
+const MOST = 3
+const WAITING = ['demo-sandbox', 'enterprise', 'intake']
 
 interface Unit { id: string; door: unknown }
 interface Code { /** From the kit's folder, with `/`. */ path: string; text: string }
