@@ -173,7 +173,8 @@ export function waitingPrices(here: World, now = Date.now()): {
       waitingSince = wait.at
       seller = wait.seller
       supplierCode = wait.code
-      sheetCost = wait.cost
+      // A wait written while the supplier's first prices were held has no cost: the line's price, once let in, is the one every colour of it reads.
+      sheetCost = wait.cost ?? (sheet && sheet.currency === currency && sheet.seller === wait.seller && sheet.code.trim().toUpperCase() === (wait.code ?? '').trim().toUpperCase() ? sheet.cost : undefined)
       source = 'new_product'
     } else if (sheet && sheet.currency === currency && sheet.sell !== currentPrice) {
       const dismissed = (row.priceWaitDismissed ?? []).some(

@@ -61,6 +61,17 @@ describe('a supplier file', () => {
     const codes = thingsOf(box).map((one) => one.code)
     expect(new Set(codes).size).toBe(2); expect(codes).toContain('Z10-RD')
   })
+  it.each([
+    ['without any accent', 'Am Zorix', 'Den, do, xanh duong', ['Den', 'Do', 'Xanh duong']],
+    ['capitals without accent', 'Am Zorix', 'DEN / DO', ['Den', 'Do']],
+    ['accent on one side only', 'Ấm Zorix', 'Đen, do', ['Đen', 'Do']],
+    ['accent on the other side only', 'Ấm Zorix', 'Den, đỏ, xanh lá', ['Den', 'Đỏ', 'Xanh lá']],
+  ])('several colours %s split the same as with accents', (_, name, cell, colours) => {
+    const box = open(); bring(box, HEAD, [`Z10\t${name}\tZorix\t\t${cell}\t100000\t9`])
+    const { plan } = bought(box, asShown)
+    expect(plan.several.map((one) => [one.found.colours, one.found.doubt, one.apart])).toEqual([[colours, undefined, true]])
+    expect([plan.make.length, plan.products]).toEqual([colours.length, 1]); expect(made(box).map((one) => one[2])).toEqual(colours)
+  })
   it('several colours in the colour column: shown first, split in one press, taken back in one', () => {
     const box = open(); bring(box, HEAD, ['Z10\tẤm Zorix\tZorix\t\tĐen, đỏ, xanh dương\t100000\t9'])
     const { plan, ids, theirs } = bought(box, asShown)

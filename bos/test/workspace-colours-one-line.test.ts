@@ -19,7 +19,7 @@ import { take } from '../workspace/src/supply/pairs.ts'
 import { readList, type List } from '../workspace/src/supply/read.ts'
 import { offersToBuy, offersToPick, pickFrom, supplierEntryOf, supplierStockIndex, supplierSummaryOf } from '../workspace/src/supply/theirs.ts'
 import { goodsOf, withPrices, workOf } from '../workspace/src/supply/work.ts'
-import { letIn } from './supply-fixture.ts'
+import { letAllIn, letIn } from './supply-fixture.ts'
 import { came, open as serve, shutAll } from './workspace-ways-kit.ts'
 
 beforeEach(() => { setLocale('vi') })
@@ -158,4 +158,13 @@ it('a sale from the line: every colour is offered without a count, the one that 
   expect(await me.say('POST', url, { action: 'place', who: 'Chị Lan', lines: [pick(ids[2]!, 2)] })).toMatchObject({ status: 200 })
   expect(os.box.all('buy').flatMap((one) => one.lines.map((each) => [each.stock, each.supplierCode, each.price]))).toEqual([[ids[2], 'Z10', 100000]])
   expect((await offers()).length).toBe(3)
+})
+it('colours made while the first prices were held, with no rule of ours, show the buying price of their line as soon as it is let in', () => {
+  const box = open(); box.put('supply', addList(box, { name: 'L', seller: 'sup', way: 'file' }, list([line(100000)])))
+  const { theirs } = workOf(box, Date.now()); const ids = runMake(box, planMake(box, theirs, theirs, undefined, () => true), theirs, WORDS)
+  expect(waitingPrices(box).items.map((one) => one.cost)).toEqual([undefined, undefined, undefined])
+  letAllIn(box)
+  const waits = waitingPrices(box).items; expect(waits.map((one) => one.row).sort()).toEqual([...ids].sort())
+  // One line of theirs has one price: every colour of it reads that one, not only the one that holds the pair.
+  expect(waits.map((one) => [one.supplierRetail, one.cost])).toEqual([[200000, 100000], [200000, 100000], [200000, 100000]])
 })

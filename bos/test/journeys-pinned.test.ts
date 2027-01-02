@@ -27,12 +27,12 @@ afterEach(() => rmSync(folder, { recursive: true, force: true }))
 it('the kit has a file for every pinned journey, and a pin for every file', () => {
   const all: Journey[] = discoverJourneys()
   expect(all.filter(one => !one.runnable || !one.pinned)).toEqual([])
-  expect(all).toHaveLength(19)
+  expect(all).toHaveLength(20)
 })
 
 it('all there: all pass', () => {
   const { status, last, report } = walk()
-  expect([status, last, report.missing, report.unpinned]).toEqual([0, '19 of 19: 100%', [], []])
+  expect([status, last, report.missing, report.unpinned]).toEqual([0, '20 of 20: 100%', [], []])
 }, 60_000)
 
 it('a planted missing journey fails the run by its name, also when another file keeps the number the same', () => {

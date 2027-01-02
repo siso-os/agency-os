@@ -28,6 +28,7 @@ export const PINNED = {
   '09-sell-from-supplier': 'Shop 9: Sell from a supplier, new product approved, buyer details fixed',
   '10-one-day': 'Shop 10: One day in one shop, the owner\'s figures agree in the evening',
   '11-counter-sale-and-close': 'Shop 11: Cash sale with change, transfer sale, drawer counted and closed',
+  '12-xin-ban-and-colours': 'Shop 12: Xin bán by a product staffer, the deputy says yes or no, a seller with no page has no button, colours of one line share its buying price',
   'agency-lead-to-signed': 'Agency 1: Lead to signed proposal',
   'agency-project-to-approved': 'Agency 2: Project to approved work',
   'agency-time-to-invoice': 'Agency 3: Time to invoice',
