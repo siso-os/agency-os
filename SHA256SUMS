@@ -4531,6 +4531,7 @@
 63e366161270378f610afa02a0025e8805ffbf90394fd728dfe4f659f2d00459  bos/workspace/src/sample/shop/lineups.ts
 63e69c156dc08f8fee14c7fe61794985d36da44f9124f02bfa3d31fe57bf686e  bos/src/game/level-card.tsx
 63e8aa355ca6733677a4f4d60833f58e8ded04edde4456ed073b08dca3d965fc  shelf/vendor/bklit/charts/gantt/gantt-viewport.ts
+63eb00f0affbc4f8b7a15916bf020e841cdd8d4925bc5ff9ecaab500cfb2b09a  bos/bin/prove-screens.mjs
 63fe470ea849cfe47f3774d94224cc48a77876e5e942c31dc2c3c5f1be6095a6  bos/workspace/src/proof/proof.css
 63febfb07e7bf1b3a14058ce0f4bcb36f1d8e7fd328bc98bff23f375beb54bc7  bos/src/scenery/cards/road-six-months-depth.webp
 64010876fb5eb00960b07b13d6b26ece975ca046cc453a3e74707a8feabd2766  shelf/vendor/bklit/charts/date-ranges.ts
@@ -5150,7 +5151,6 @@
 719348aa64db7d6f6ea780c7fafff0131331c3d5856594cac227f0c7780ad80e  bos/workspace/src/cash/unit-notes/00000011-5901c918-c113-4efd-b21c-4980732c1bdc.json
 71937d195c54f97396cfc73ace3019236b03d65e10cd2791c3705e34b03c0bfd  shelf/vendor/bklit/charts/gantt/gantt-fill.tsx
 7199bc1cca680655a23e4d0f4927f2d5972280e86b2fef24c3b4e941ced9e2e7  shelf/vendor/minidev/ui/gantt-row.tsx
-719de8d9a7b4a2eb2d2bfaaa1320fba8530bdad34cfc190efb036f5520060bb8  bos/bin/prove-screens.mjs
 71a17ba35fff913cbe8ba7fb5ac6f4574dc90e0d7b3fc5c3b2f3e169595fb5bc  bos/src/awards/award.tsx
 71a2f39f7523303000e7e359a1f67b92070ba1ddbc7fea8850f4db6951839401  bos/src/parts/use-over.ts
 71a4345c9f6787d34ef2c930fb9e5a7eb660fbaee50536410e4f8c195ccd191f  bos/workspace/src/shop-brand/begin.ts
@@ -7159,7 +7159,6 @@
 9d199cd1a7a672cf8fdf3bf2d0e972621e9baffe6f2c60bcafd504c0910e1ec5  bos/src/handover/ai-limits.tsx
 9d1c47ccfde55e0fb3f0ebd81a2a32e16a0ed69f2bff15cb2f18021ecd706925  bos/src/marks/shop/chat-128.webp
 9d2e8287a49836b8480d715d8f40fea1902f257d43811a686214f7d26cc0415f  bos/workspace/src/base/small/cover-home.webp
-9d33d0e263977fef0a2965a6836a4e68bb0e024dcaea38474b457e9841041530  bos/workspace/src/base/late.ts
 9d3575092bf9031f70b58019e8e70de810e5d388d8d1b96546e8d7db65bfe26f  live/package.json
 9d40e1374373e975d400615c0de9587e09207e512bea96e2cb8bd3828e0e8c1f  bin/store-compare/sqlite-compare.ts
 9d4541a9f7954620c0be6d4ce3717379424b6a93a6d16612e8a0a334f5481864  bos/workspace/src/shell/unit-notes/00000017-65f5d35e-6ea2-4d89-93eb-bc56c5b4510f.json
@@ -11330,6 +11329,7 @@ fb39a23eb4305e5ba25c89cb8c455505107a27716cd6363af335b828889742cd  shelf/intake/e
 fb39a23eb4305e5ba25c89cb8c455505107a27716cd6363af335b828889742cd  shelf/vendor/arc/examples/split-button.tsx
 fb3f75fd8675a8fad088729055c5cb768cec4a336f756d2257f6db043da4cd69  bos/workspace/src/kitchen/words.ts
 fb44e9631174d42c6d3094f561a6428888463e39ecb7861104dc7eac3ea6a85f  shelf/vendor/arc/arc/lib/motion-tokens.ts
+fb537d452fce51be88222efc01943ca4515847414fd62c3a59e50cbafd4409db  bos/workspace/src/base/late.ts
 fb59fd726faadcf27d0a32b95ef42f670f690f242ad99d065267a9f6256afbf0  bos/workspace/src/shop/ui/cart/added-moment.tsx
 fb65b166d6429307437dac4fe64dfa7b71ee4f857ef410baff939201c7b98017  bos/workers/auto-edit-engine/auto_edit/__init__.py
 fb6bfe1784f4f9cfe560f9e6c76ef91d5e8d1f96df39b2165943bf82b27e0e43  shelf/vendor/bklit/charts/ring.tsx

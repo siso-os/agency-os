@@ -9,6 +9,7 @@ export class Missing extends Error {}
 /** A new version went up while this page stood open, and took the old pieces away. The page is loaded anew, at most twice a minute and
  *  only when the house answers: without a connection it would be lost, with all that is not sent yet. */
 async function anew(error: unknown): Promise<never> {
+  if ((globalThis as { __proveNoLateRetry?: boolean }).__proveNoLateRetry) throw new Missing(String(error))
   const last = Number(sessionStorage.getItem('ws-anew')), there = Date.now() - last > 30_000 && (await fetch(location.pathname, { method: 'HEAD', cache: 'no-store' }).then((one) => one.ok, () => false))
   if (!there) throw new Missing(String(error))
   whenReloadReady(() => { sessionStorage.setItem('ws-anew', String(Date.now())); location.reload() })
@@ -27,7 +28,7 @@ async function newer(): Promise<boolean> {
 async function patient<T>(get: () => Promise<T>): Promise<T> {
   for (const ms of [300, 1_200, 3_000]) {
     // A piece of an older version does not come back by waiting: the page is loaded anew at once.
-    try { return await get() } catch (error) { if ((typeof navigator !== 'undefined' && navigator.onLine === false) || (ms === 300 && await newer())) throw error }
+    try { return await get() } catch (error) { if ((globalThis as { __proveNoLateRetry?: boolean }).__proveNoLateRetry || (typeof navigator !== 'undefined' && navigator.onLine === false) || (ms === 300 && await newer())) throw error }
     await pause(ms)
   }
   return get()

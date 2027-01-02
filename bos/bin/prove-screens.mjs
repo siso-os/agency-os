@@ -344,6 +344,8 @@ ${hasFirst ? `import { first as appFirst } from '/src/first.ts'` : ''}
 ${hasDress ? `import { closeDress } from '${srcRel}/dress/index.ts'` : ''}
 
 const q = new URLSearchParams(location.search)
+// prove.html runs against a frozen local build: a chunk import error is a real crash, not a rolling deploy.
+globalThis.__proveNoLateRetry = true
 const sampleKind = q.get('sample') || 'shop'
 const role = q.get('role') || 'owner'
 const initialPage = (q.get('page') || location.hash.slice(2).split('/')[0] || 'home').trim()
@@ -374,7 +376,7 @@ async function boot() {
   // sample, the first React commit and the requested page's lazy imports.
   const host = document.getElementById('root')
   const waitMounted = async () => {
-    while (!host.childElementCount || host.querySelector('[data-outline]')) {
+    while (!host.childElementCount || (host.querySelector('[data-outline]') && !host.querySelector('[data-scene="offline"]'))) {
       await new Promise(requestAnimationFrame)
     }
   }
@@ -473,6 +475,7 @@ async function mount(data, initialPage) {
   return () => { root.unmount(); box.dispose() }
 }
 boot().catch((err) => {
+  window.__proveBootError = String(err?.message ?? err)
   console.error('prove-screens boot failed:', err)
   throw err
 })
@@ -521,13 +524,26 @@ boot().catch((err) => {
       build: {
         outDir: distDir,
         emptyOutDir: true,
+        cssCodeSplit: false,
         minify: false,
         reportCompressedSize: false,
         chunkSizeWarningLimit: 8192,
-        rollupOptions: {
+        rolldownOptions: {
           input: htmlFile,
           // Named by what is in them and not by their bytes: a name that changes with the bytes is written in the files that fetch it, and one edited page would change them all.
-          output: { entryFileNames: 'assets/[name].js', chunkFileNames: 'assets/[name].js', assetFileNames: 'assets/[name][extname]' },
+          // Keep codeSplitting groups active (setting `output` bypasses vite.mjs's default groups) so prove.html does not explode into ~1,650 micro-chunks + 331 CSS files,
+          // while preserving every lazy page's own `assets/<page>.js` chunk for per-page receipt invalidation.
+          output: {
+            entryFileNames: 'assets/[name].js',
+            chunkFileNames: 'assets/[name].js',
+            assetFileNames: 'assets/[name][extname]',
+            codeSplitting: {
+              groups: [
+                { name: (id, ctx) => { const info = ctx.getModuleInfo(id); return !info || info.isEntry || info.importers.some((one) => one.endsWith('.html')) ? null : 'first' }, tags: ['$initial'], priority: 2 },
+                { name: 'shared', test: (id) => !id.includes('/node_modules/') && /\.[jt]sx?$/.test(id), minShareCount: 4, priority: 1 },
+              ],
+            },
+          },
         },
       },
     })
@@ -550,8 +566,8 @@ boot().catch((err) => {
 }
 
 const notSource = new Set(['node_modules', '.git']), notSourceAtTop = new Set(['dist', 'dist-server', 'data', '.out', '.follow', '.os-kit-new'])
-/** A path in a script that leads up and out of its own folder. */
-const UPWARD = /['"]((?:\.\.\/)+[^'"\n]+)['"]/g, SCRIPT = /\.(?:[cm]?[jt]sx?|css)$/
+/** A module import/export path in a script that leads up and out of its own folder. */
+const UPWARD = /(?:from|import)\s*\(?\s*['"]((?:\.\.\/)+[^'"\n]+)['"]/g, SCRIPT = /\.(?:[cm]?[jt]sx?|css)$/, TEST_PATH = /(?:^|\/)test\/|\.(?:test|spec)\.[cm]?[jt]sx?$/
 /**
  * What a build is made of, as one hash: every file under the app, the packages that are installed, and what of the machine a build asks.
  * Where the app lies is not in it: a build says the same from any folder. Null when that cannot be said for certain, and then nothing is kept.
@@ -574,7 +590,7 @@ export function buildKey({ root = APP_ROOT, made = MADE, env = process.env } = {
       else if (one.isFile()) {
         const bytes = readFileSync(path)
         add(name, bytes)
-        if (!SCRIPT.test(one.name)) continue
+        if (!SCRIPT.test(one.name) || TEST_PATH.test(name)) continue
         for (const [, to] of bytes.toString('latin1').matchAll(UPWARD)) {
           const at = resolve(folder, to.split('?')[0])
           if (at === top || at.startsWith(`${top}/`) || !at.startsWith(`${dirname(top)}/`) || !existsSync(at)) continue
@@ -641,10 +657,13 @@ const HARNESS = ['prove-screens.mjs', 'check-app.mjs', 'sample.mjs', 'places.mjs
 export function harnessHash(here = HERE) {
   return sha(...HARNESS.flatMap((one) => filesUnder(join(here, one))).flatMap((file) => [relative(here, file), readFileSync(file)]))
 }
-/** What the machine draws with, besides the browser: its fonts. */
+/** What the machine draws with, besides the browser: its fonts. Memoized per process since system fonts do not change mid-run. */
+let cachedFontsHash
 function fontsHash() {
+  if (cachedFontsHash !== undefined) return cachedFontsHash
   const said = spawnSync('fc-list', [], { encoding: 'utf8', timeout: 20_000 })
-  return said.status === 0 ? sha(said.stdout.split('\n').sort().join('\n')) : `${process.platform} ${process.arch}, no font list`
+  cachedFontsHash = said.status === 0 ? sha(said.stdout.split('\n').sort().join('\n')) : `${process.platform} ${process.arch}, no font list`
+  return cachedFontsHash
 }
 
 /**
@@ -1149,29 +1168,52 @@ export async function painted(page) {
   await throughReload(page, () => page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done())))))
 }
 
-async function resize(page, { width, height }) {
+async function resize(page, { width, height }, state = null) {
+  const current = page.viewportSize()
+  if (current?.width === width && current.height === height) {
+    if (await outlined(page)) await waitForAppSettle(page, 15_000, state)
+    return
+  }
   await page.setViewportSize({ width, height })
   await painted(page)
   // Another width can fetch parts the page did not have (Numbers and Adverts on a desk), with no outline while they come: two frames alone read those pages half there, now and then.
-  await waitForAppSettle(page, 15_000)
+  await waitForAppSettle(page, 15_000, state)
 }
 
 /** Waits until the page stands still and shows no loading outline. A press can start a new page, whose outline comes only after the first look. */
-export async function waitForAppSettle(pwPage, timeoutMs = 20_000) {
+export async function waitForAppSettle(pwPage, timeoutMs = 20_000, state = null) {
   const until = Date.now() + timeoutMs
-  do await settleOnce(pwPage, Math.max(1, until - Date.now()))
-  while (Date.now() < until && await outlined(pwPage))
+  do await settleOnce(pwPage, Math.max(1, until - Date.now()), state)
+  while (Date.now() < until && !(state?.pageErrors?.length) && await outlined(pwPage))
 }
-const outlined = (pwPage) => pwPage.evaluate(() => Boolean(document.querySelector('[data-outline]'))).catch(() => false)
+const outlined = (pwPage) => pwPage.evaluate(() => Boolean(document.querySelector('[data-outline]') && !document.querySelector('[data-scene="offline"]'))).catch(() => false)
 // 90 ms without a change, and not "two frames and nothing under way": the pieces of a page come one after another with quiet frames between them (see HOLD_MS in check-app.mjs).
-async function settleOnce(pwPage, timeoutMs) {
-  await pwPage.waitForFunction(() => {
+async function settleOnce(pwPage, timeoutMs, state = null) {
+  const readyWait = pwPage.waitForFunction(() => {
+    if (document.querySelector('[data-scene="offline"]')) return true
     const root = document.getElementById('root') || document.body
     if (!root) return false
     const hasContent = (document.body?.innerText || '').trim().length > 0 || Boolean(document.querySelector('svg,canvas,img,input,button'))
     const outline = document.querySelector('[data-outline]')
     return hasContent && !outline
   }, null, { timeout: timeoutMs }).catch(() => {})
+  if (state) {
+    let off = null
+    const crashed = state.pageErrors.length > 0
+      ? Promise.resolve()
+      : new Promise((resolve) => {
+        const onErr = () => { pwPage.off('pageerror', onErr); off = null; resolve() }
+        off = () => pwPage.off('pageerror', onErr)
+        pwPage.on('pageerror', onErr)
+      })
+    try {
+      await Promise.race([readyWait, crashed])
+    } finally {
+      off?.()
+    }
+  } else {
+    await readyWait
+  }
   await pwPage.evaluate(async () => {
     await Promise.race([document.fonts?.ready ?? Promise.resolve(), new Promise((r) => setTimeout(r, 400))])
     await new Promise((done) => {
@@ -1382,24 +1424,67 @@ export async function lookAgain(look, renew) {
   return { ...await look(), again: 'the network of this machine changed during the first look' }
 }
 
+/**
+ * Per-worker BrowserContext that keeps Chromium's HTTP + V8 compiled script cache warm across tabs,
+ * while wiping all origin storage/cookies/workers via CDP between sessions so no state bleeds across pages.
+ */
+function createWorkerContext(browser, origin) {
+  let context = null, keeper = null, wipe = null
+  return {
+    async ensure() {
+      if (context) return context
+      context = await browser.newContext({
+        viewport: { width: VIEWPORT_DIMENSIONS.desktop.width, height: VIEWPORT_DIMENSIONS.desktop.height },
+        colorScheme: 'light',
+        reducedMotion: 'reduce',
+        serviceWorkers: 'block',
+      })
+      await context.addInitScript(noPrinter)
+      await context.addInitScript(freeze, FREEZE_CSS)
+      keeper = await context.newPage()
+      wipe = await context.newCDPSession(keeper)
+      return context
+    },
+    async clearOrigin() {
+      if (!wipe || !origin) return
+      await wipe.send('Storage.clearDataForOrigin', {
+        origin,
+        storageTypes: 'cookies,local_storage,indexeddb,cache_storage,service_workers,websql',
+      }).catch(() => {})
+    },
+    async close() {
+      if (wipe) await wipe.detach().catch(() => {})
+      if (context) await context.close().catch(() => {})
+      wipe = null; keeper = null; context = null
+    },
+  }
+}
+
 /** Audit a single standalone loopback URL in an isolated context (used by planted-fault tests and custom URL runs). */
-export async function auditScreenView({ browser, url, pageId, role, viewport, maxClicks = 0, env = process.env, settleTimeoutMs = 25_000 }) {
+export async function auditScreenView({ browser, workerContext, url, pageId, role, viewport, maxClicks = 0, env = process.env, settleTimeoutMs = 25_000 }) {
   assertLoopbackOnly(url, env)
   // Keep mobile: false (matching Bedrock chrome.ts) so Chromium does not zoom out wide layouts to hide 390px overflow.
-  const context = await browser.newContext({
-    viewport: { width: viewport.width, height: viewport.height },
-    colorScheme: 'light',
-    reducedMotion: 'reduce',
-    serviceWorkers: 'block',
-  })
+  const ownContext = !workerContext
+  const context = workerContext
+    ? await workerContext.ensure()
+    : await browser.newContext({
+      viewport: { width: viewport.width, height: viewport.height },
+      colorScheme: 'light',
+      reducedMotion: 'reduce',
+      serviceWorkers: 'block',
+    })
   const state = { pageErrors: [], consoleErrors: [], failedRequests: [], requestCount: 0, hadDataOrExternalRequests: false }
+  let pwPage = null
   try {
-    await context.addInitScript(noPrinter)
-    await context.addInitScript(freeze, FREEZE_CSS)
-    const pwPage = await context.newPage()
+    if (ownContext) {
+      await context.addInitScript(noPrinter)
+      await context.addInitScript(freeze, FREEZE_CSS)
+    }
+    pwPage = await context.newPage()
+    if (!ownContext) await pwPage.setViewportSize({ width: viewport.width, height: viewport.height })
     attachListeners(pwPage, state, new URL(url).host)
     await pwPage.goto(url, { waitUntil: 'domcontentloaded', timeout: 30_000 })
-    await waitForAppSettle(pwPage, settleTimeoutMs)
+    await waitForAppSettle(pwPage, settleTimeoutMs, state)
     return await inspectLoadedView({ pwPage, state, url, pageId, role, viewport, maxClicks, env })
   } catch (err) {
     return {
@@ -1414,7 +1499,12 @@ export async function auditScreenView({ browser, url, pageId, role, viewport, ma
       findings: [{ code: 'open-failed', detail: String(err?.message ?? err).split('\n')[0], source: 'prove-screens' }],
     }
   } finally {
-    await context.close().catch(() => {})
+    if (ownContext) {
+      await context.close().catch(() => {})
+    } else {
+      if (pwPage) await pwPage.close().catch(() => {})
+      await workerContext.clearOrigin()
+    }
   }
 }
 
@@ -1422,48 +1512,93 @@ export async function auditScreenView({ browser, url, pageId, role, viewport, ma
  * Reusable warm session per `(sample, role)` so `shop()`/`agency()` sample generation runs once per session
  * instead of 284 times, while automatically resetting on any error/crash so faults never bleed across pages.
  */
-async function openWarmSession({ browser, baseUrl, sample, role, firstPageId, firstRoute, env }) {
+async function openWarmSession({ browser, workerContext, baseUrl, sample, role, firstPageId, firstRoute, viewport = VIEWPORT_DIMENSIONS.desktop, env }) {
   const url = `${baseUrl}/prove.html?sample=${sample}&role=${role}&page=${encodeURIComponent(firstPageId)}#/${firstRoute}`
   assertLoopbackOnly(url, env)
-  const context = await browser.newContext({
-    viewport: { width: VIEWPORT_DIMENSIONS.desktop.width, height: VIEWPORT_DIMENSIONS.desktop.height },
-    colorScheme: 'light',
-    reducedMotion: 'reduce',
-    serviceWorkers: 'block',
-  })
-  await context.addInitScript(noPrinter)
-  await context.addInitScript(freeze, FREEZE_CSS)
+  const ownContext = !workerContext
+  const context = workerContext
+    ? await workerContext.ensure()
+    : await browser.newContext({
+      viewport: { width: viewport.width, height: viewport.height },
+      colorScheme: 'light',
+      reducedMotion: 'reduce',
+      serviceWorkers: 'block',
+    })
+  if (ownContext) {
+    await context.addInitScript(noPrinter)
+    await context.addInitScript(freeze, FREEZE_CSS)
+  }
   const pwPage = await context.newPage()
-  const state = { pageErrors: [], consoleErrors: [], failedRequests: [], requestCount: 0, hadDataOrExternalRequests: false }
-  attachListeners(pwPage, state, new URL(url).host)
-  const went = new Set()
-  pwPage.on('framenavigated', (frame) => { if (frame === pwPage.mainFrame()) went.add(new URL(frame.url()).hash.slice(2).split(/[/?]/)[0] || 'home') })
-  await pwPage.goto(url, { waitUntil: 'domcontentloaded', timeout: 30_000 })
-  await pwPage.waitForFunction(() => window.__proveReady === true, null, { timeout: 45_000 })
-  await waitForAppSettle(pwPage, 30_000)
-  let dirty = false
-  return {
-    pwPage,
-    state,
-    /** The pages this tab stood on since it was last cleared, by the first word of the address. */
-    went,
-    isDirty: () => dirty,
-    markDirty: () => { dirty = true },
-    async resetAfterClicks(pageId, route) {
-      await context.clearCookies()
-      resetState(state)
-      await pwPage.evaluate(([id, r]) => window.__proveReset(id, r), [pageId, route])
-      await waitForAppSettle(pwPage, 30_000)
-    },
-    async navigate(pageId, route) {
-      resetState(state)
-      await pwPage.keyboard.press('Escape').catch(() => {})
-      await pwPage.evaluate(([id, r]) => window.__proveOpen(id, r), [pageId, route])
-      await waitForAppSettle(pwPage, 15_000)
-    },
-    async close() {
-      await context.close().catch(() => {})
-    },
+  try {
+    if (!ownContext) await pwPage.setViewportSize({ width: viewport.width, height: viewport.height })
+    const state = { pageErrors: [], consoleErrors: [], failedRequests: [], requestCount: 0, hadDataOrExternalRequests: false }
+    attachListeners(pwPage, state, new URL(url).host)
+    const went = new Set()
+    pwPage.on('framenavigated', (frame) => { if (frame === pwPage.mainFrame()) went.add(new URL(frame.url()).hash.slice(2).split(/[/?]/)[0] || 'home') })
+    await pwPage.goto(url, { waitUntil: 'domcontentloaded', timeout: 30_000 })
+    let offBoot = null
+    const bootCrashed = state.pageErrors.length > 0
+      ? Promise.resolve()
+      : new Promise((resolve) => {
+        const onErr = () => { pwPage.off('pageerror', onErr); offBoot = null; resolve() }
+        offBoot = () => pwPage.off('pageerror', onErr)
+        pwPage.on('pageerror', onErr)
+      })
+    try {
+      await Promise.race([
+        pwPage.waitForFunction(
+          () => window.__proveReady === true || Boolean(window.__proveBootError) || Boolean(document.querySelector('[data-scene="offline"]')),
+          null,
+          { timeout: 45_000 },
+        ),
+        bootCrashed,
+      ])
+    } finally {
+      offBoot?.()
+    }
+    await waitForAppSettle(pwPage, 30_000, state)
+    let dirty = false
+    return {
+      pwPage,
+      state,
+      /** The pages this tab stood on since it was last cleared, by the first word of the address. */
+      went,
+      isDirty: () => dirty,
+      markDirty: () => { dirty = true },
+      async resetAfterClicks(pageId, route, nextViewport) {
+        await context.clearCookies()
+        resetState(state)
+        if (nextViewport) {
+          const cur = pwPage.viewportSize()
+          if (cur?.width !== nextViewport.width || cur?.height !== nextViewport.height) {
+            await pwPage.setViewportSize({ width: nextViewport.width, height: nextViewport.height })
+          }
+        }
+        await pwPage.evaluate(([id, r]) => window.__proveReset(id, r), [pageId, route])
+        await waitForAppSettle(pwPage, 30_000, state)
+      },
+      async navigate(pageId, route) {
+        resetState(state)
+        await pwPage.keyboard.press('Escape').catch(() => {})
+        await pwPage.evaluate(([id, r]) => window.__proveOpen(id, r), [pageId, route])
+        await waitForAppSettle(pwPage, 25_000, state)
+      },
+      async close() {
+        if (ownContext) {
+          await context.close().catch(() => {})
+        } else {
+          await pwPage.close().catch(() => {})
+          await workerContext.clearOrigin()
+        }
+      },
+    }
+  } catch (err) {
+    if (ownContext) await context.close().catch(() => {})
+    else {
+      await pwPage.close().catch(() => {})
+      await workerContext.clearOrigin()
+    }
+    throw err
   }
 }
 
@@ -1780,6 +1915,26 @@ async function runPool(items, concurrency, fn) {
   return out
 }
 
+async function runWorkerPool(items, concurrency, createWorker, fn) {
+  const out = new Array(items.length)
+  let next = 0
+  const workers = Math.max(1, Math.min(concurrency, items.length))
+  await Promise.all(
+    Array.from({ length: workers }, async () => {
+      const worker = createWorker()
+      try {
+        while (next < items.length) {
+          const i = next++
+          out[i] = await fn(items[i], i, worker)
+        }
+      } finally {
+        await worker.close()
+      }
+    }),
+  )
+  return out
+}
+
 /** Which sample data each page is looked at with, and its address. */
 export function pagesWithSamples(pages, root = APP_ROOT, made = MADE) {
   const srcDir = join(root, made ? 'src' : 'bos/workspace/src')
@@ -1835,7 +1990,9 @@ export async function proveScreens(opts) {
   let built = null
   let server = null
   let browser = null
+  let ownsBrowser = false
   let executablePath = null
+  let libraryPath = undefined
   try {
     let baseUrl = opts.baseUrl
     if (!baseUrl) {
@@ -1846,16 +2003,25 @@ export async function proveScreens(opts) {
     }
     assertLoopbackOnly(baseUrl, env)
 
-    const launched = await launchBrowser(env)
-    browser = launched.browser
-    executablePath = launched.executablePath
+    if (opts.browser) {
+      browser = opts.browser
+      executablePath = opts.executablePath ?? null
+      libraryPath = opts.libraryPath
+    } else {
+      const launched = await launchBrowser(env)
+      browser = launched.browser
+      ownsBrowser = true
+      executablePath = launched.executablePath
+      libraryPath = launched.libraryPath
+    }
+    const baseOrigin = new URL(baseUrl).origin
 
     const cutOffUrls = new Set()
 
     let pageReceipts, appOpens, receipts = { used: 0, written: 0, off: opts.urlForPage || opts.baseUrl ? 'not this build' : undefined }
     if (opts.urlForPage) {
-      // Custom URL mode (e.g. planted-fault HTML servers): isolated context per view.
-      pageReceipts = await runPool(selected, jobs, async (page) => {
+      // Custom URL mode (e.g. planted-fault HTML servers): isolated tab + cleared origin storage per view while keeping HTTP cache warm.
+      pageReceipts = await runWorkerPool(selected, jobs, () => createWorkerContext(browser, baseOrigin), async (page, _i, workerContext) => {
         const sample = 'custom'
         const route = routeOf(page.id)
         const views = []
@@ -1865,7 +2031,7 @@ export async function proveScreens(opts) {
           for (const vp of viewports) {
             const url = opts.urlForPage({ baseUrl, page, role, viewport: vp, sample, route })
             const viewClicks = role === 'owner' && vp.name === 'desktop' ? maxClicks : 0
-            const viewRes = await auditScreenView({ browser, url, pageId: page.id, role, viewport: vp, maxClicks: viewClicks, env, settleTimeoutMs: opts.settleTimeoutMs })
+            const viewRes = await auditScreenView({ browser, workerContext, url, pageId: page.id, role, viewport: vp, maxClicks: viewClicks, env, settleTimeoutMs: opts.settleTimeoutMs })
             if (viewRes.hadDataOrExternalRequests && role === 'owner' && vp.name === 'mobile') cutOffUrls.add(url)
             clicksRun += viewRes.seen.clicksRun
             const { hadDataOrExternalRequests: _, ...cleanView } = viewRes
@@ -1905,11 +2071,13 @@ export async function proveScreens(opts) {
       const groups = []
       const toOpen = pageMeta.filter(({ page }) => !fromReceipt.has(page.id))
       const samples = [...new Set(toOpen.map((m) => m.sample))]
+      const totalViews = toOpen.length * roles.length
       for (const sample of samples) {
         const pagesForSample = toOpen.filter((m) => m.sample === sample)
         for (const role of roles) {
-          // Distribute long groups across tabs while avoiding excess cold boots for tiny sample groups.
-          const count = Math.max(1, Math.min(jobs, Math.ceil(pagesForSample.length / 4)))
+          // Allocate lanes proportionally across (sample, role) groups to match worker budget without excess cold boots.
+          const share = totalViews > 0 ? Math.round((jobs * pagesForSample.length) / totalViews) : 1
+          const count = Math.max(1, Math.min(jobs, Math.ceil(pagesForSample.length / 4), Math.max(1, share)))
           for (let lane = 0; lane < count; lane++) {
             groups.push({ sample, role, pages: pagesForSample.filter((_, i) => i % count === lane) })
           }
@@ -1920,7 +2088,8 @@ export async function proveScreens(opts) {
       // The demo server exercises the shipped build and API, unlike the in-memory samples.
       // Give it a slot in the same browser pool, with its own context per page.
       if (made && opts.mode === 'all' && opts.checkOpens) groups.unshift({ demo: true })
-      await runPool(groups, jobs, async ({ demo, sample, role, pages: groupPages }) => {
+      const ownerOrder = [...viewports].sort((a, b) => Number(a.name === 'desktop') - Number(b.name === 'desktop'))
+      await runWorkerPool(groups, jobs, () => createWorkerContext(browser, baseOrigin), async ({ demo, sample, role, pages: groupPages }, _i, workerContext) => {
         if (demo) {
           appOpens = await checkOpenPages(root, undefined, browser)
           return
@@ -1930,23 +2099,28 @@ export async function proveScreens(opts) {
           for (let i = 0; i < groupPages.length; i++) {
             const { page, route } = groupPages[i]
             const url = `${baseUrl}/prove.html?sample=${sample}&role=${role}&page=${encodeURIComponent(page.id)}#/${route}`
+            const startViewport = role === 'owner' ? ownerOrder[0] : (session?.pwPage.viewportSize() ?? viewports[0])
             if (!session || session.isDirty()) {
               if (session) await session.close()
-              session = await openWarmSession({ browser, baseUrl, sample, role, firstPageId: page.id, firstRoute: route, env })
+              session = await openWarmSession({ browser, workerContext, baseUrl, sample, role, firstPageId: page.id, firstRoute: route, viewport: startViewport, env })
             } else if (clicked) {
-              await session.resetAfterClicks(page.id, route)
+              await session.resetAfterClicks(page.id, route, startViewport)
             } else {
               await session.navigate(page.id, route)
             }
             const rec = byPageId.get(page.id)
             // Inspect the clean mobile view before the desktop owner can mutate the workspace.
-            const ordered = role === 'owner' ? [...viewports].sort((a, b) => Number(a.name === 'desktop') - Number(b.name === 'desktop')) : viewports
+            // For non-mutating staff views, start at the current viewport to avoid an extra resize + settle pass per page.
+            const curVp = session.pwPage.viewportSize()
+            const ordered = role === 'owner'
+              ? ownerOrder
+              : [...viewports].sort((a, b) => Number(b.width === curVp?.width && b.height === curVp?.height) - Number(a.width === curVp?.width && a.height === curVp?.height))
             for (const vp of ordered) {
               if (session.isDirty()) {
                 await session.close()
-                session = await openWarmSession({ browser, baseUrl, sample, role, firstPageId: page.id, firstRoute: route, env })
+                session = await openWarmSession({ browser, workerContext, baseUrl, sample, role, firstPageId: page.id, firstRoute: route, viewport: vp, env })
               }
-              await resize(session.pwPage, vp)
+              await resize(session.pwPage, vp, session.state)
               session.went.clear()
               const viewClicks = role === 'owner' && vp.name === 'desktop' ? maxClicks : 0
               const viewRes = await lookAgain(() => inspectLoadedView({
@@ -1961,8 +2135,8 @@ export async function proveScreens(opts) {
                 route,
               }), async () => {
                 await session.close()
-                session = await openWarmSession({ browser, baseUrl, sample, role, firstPageId: page.id, firstRoute: route, env })
-                await resize(session.pwPage, vp)
+                session = await openWarmSession({ browser, workerContext, baseUrl, sample, role, firstPageId: page.id, firstRoute: route, viewport: vp, env })
+                await resize(session.pwPage, vp, session.state)
                 session.went.clear()
               })
               if (viewRes.hadDataOrExternalRequests && role === 'owner' && vp.name === 'mobile') {
@@ -2028,7 +2202,7 @@ export async function proveScreens(opts) {
     // Give the presser the browser and libraries that just opened these pages.
     const press = await runBedrockPress({
       baseUrl, outDir: workDir, browser, jobs: opts.jobs,
-      env: { ...env, CHROME_PATH: executablePath, LD_LIBRARY_PATH: launched.libraryPath },
+      env: { ...env, CHROME_PATH: executablePath, LD_LIBRARY_PATH: libraryPath },
       pages: pageReceipts.map(({ id, sample }, i) => {
         const route = routeOf(id)
         if (!opts.urlForPage) return { name: id, path: `/prove.html?sample=${sample}&role=owner&page=${encodeURIComponent(id)}#/${route}` }
@@ -2076,7 +2250,7 @@ export async function proveScreens(opts) {
       ...(appOpens && { appOpens }),
     }
   } finally {
-    if (browser) await browser.close().catch(() => {})
+    if (browser && ownsBrowser) await browser.close().catch(() => {})
     if (server) await server.close().catch(() => {})
     if (built) built.cleanup()
     rmSync(workDir, { recursive: true, force: true })
