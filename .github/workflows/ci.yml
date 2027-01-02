@@ -1,6 +1,7 @@
 name: Agency OS
 on:
   pull_request:
+  merge_group:
   push:
     branches: [main, 'try/**']
     tags: ['v*']
@@ -8,12 +9,13 @@ permissions:
   contents: read
 concurrency:
   # Main gets a new copy many times an hour: the run that has started ends, and the newest copy is next.
+  # Merge queue entries run on unique gh-readonly-queue refs and GitHub itself cancels invalidated entries.
   group: ci-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.event_name != 'merge_group' }}
 
 jobs:
   # The same files are not tested twice, and a try branch skips non-overlapping suites when only bos/ changed.
-  # Main and release tags ALWAYS run the full suite; main only reuses a prior green run whose jobs ALL ran with zero skips.
+  # Main, merge_group, and release tags ALWAYS run the full suite; main only reuses a prior green run whose jobs ALL ran with zero skips.
   known:
     runs-on: ubuntu-24.04
     timeout-minutes: 2
@@ -373,15 +375,22 @@ jobs:
     steps:
       - name: Require every required job and matrix part to succeed, here or in the full run that tested the same files
         env:
+          EVENT_NAME: ${{ github.event_name }}
           RESULTS: ${{ toJSON(needs) }}
         run: |
-          jq -e '.known.result == "success" and (
-            ((.known.outputs.green // "") != "" and all(.[]; .result == "success" or .result == "skipped"))
-            or (
-              .types.result == "success"
-              and .workspace.result == "success"
-              and (.tests.result == "success" or (.tests.result == "skipped" and .known.outputs.run_blocks == "false" and .known.outputs.run_chat == "false"))
-              and (.screens.result == "success" or (.screens.result == "skipped" and .known.outputs.run_screens == "false"))
-              and (.["workspace-build"].result == "success" or (.["workspace-build"].result == "skipped" and .known.outputs.run_workspace_build == "false"))
+          jq -e '
+            .known.result == "success" and (
+              if env.EVENT_NAME == "merge_group" then
+                all(.[]; .result == "success")
+              else
+                ((.known.outputs.green // "") != "" and all(.[]; .result == "success" or .result == "skipped"))
+                or (
+                  .types.result == "success"
+                  and .workspace.result == "success"
+                  and (.tests.result == "success" or (.tests.result == "skipped" and .known.outputs.run_blocks == "false" and .known.outputs.run_chat == "false"))
+                  and (.screens.result == "success" or (.screens.result == "skipped" and .known.outputs.run_screens == "false"))
+                  and (.["workspace-build"].result == "success" or (.["workspace-build"].result == "skipped" and .known.outputs.run_workspace_build == "false"))
+                )
+              end
             )
-          )' <<< "$RESULTS"
+          ' <<< "$RESULTS"

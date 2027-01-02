@@ -8117,7 +8117,6 @@ b22a993cf2e06e7b419517b30aed36c4483061af4553ac105dbca729fe803af7  bos/test/works
 b2349ebfe3808aa4c2cc35b45eca1fd6e8ebfdb6d4c671c556ea914967791f9b  bos/workspace/src/came/touch.ts
 b23cea505e70c4abee5d890f3044a922a9f96d0a24b514bda742e02cf3111594  bos/src/scenery/living-door.ts
 b25496e55cf40276c96cf78667681e7e6ece96a38356834ffb0da591825c840a  bos/workspace/src/talent/use-width.ts
-b254f2c5b5821cd194f2a328f9fc39f45f4b086de7f3e59d70d695f2a0dc46f7  .github/workflows/ci.yml
 b260e11c1c6f72ec46567be45966360434ba0f3fdfc2e970914afa881d7cf5bb  bos/src/account/billing-page.tsx
 b264119cd81d66d57f44a9b094882e6a67a0e35c78221a85ca3ce752d2318b34  bos/workspace/src/own/running.ts
 b2661b4b7e08e59938fee9693e579d59c8e49d8504bd89710de5a168be26077e  bos/src/money/payment-progress.tsx
@@ -8636,6 +8635,7 @@ bdfa2814cffaa4d974a5fc8614868ddb89e0310a0ead9e7105f2e8132b219ff3  shelf/vendor/k
 bdfa5d636b7986782f5320d0586151b4193abf82be88280cb4b0760571b6000a  shelf/intake/examples/arc/sortable-data-table.tsx
 bdfa5d636b7986782f5320d0586151b4193abf82be88280cb4b0760571b6000a  shelf/vendor/arc/examples/sortable-data-table.tsx
 bdff4098b470eb80ff7c44dfda7ed867643e5a8bfdf1f6a4150b0cde8718766c  bos/workspace/src/tour/unit-notes/00000006-2b6c9a2b-d5d2-43a1-a6cb-644ae6ff19d1.json
+be001c50b9fc9d9c745281e2e620efcd2155776d5b870c1ec8dd4a6ffb02ffc3  .github/workflows/ci.yml
 be0104fe85d3ce8f83dcf9441d466c919ffb2039d8ac2a3b08953689a8c6a589  bos/src/scenery/README.md
 be03cbd9a231107a0747620e2f1920735eccfb3c73a2cd7f2787b13d861c298e  bos/test/workspace-catch.test.ts
 be0b656119ea83262bee0d5beb99a47cda76c190be6a39a670127be288cb5003  people/src/page.ts
