@@ -61,6 +61,7 @@ import * as clientDrive from './client-drive/server.ts'
 import * as roomAutomations from './room-automations/server.ts'
 import * as briefingnews from './briefingnews/server.ts'
 import * as deck from './deck/server.ts'
+import * as binsField from './bins-field/server.ts'
 
 // Use the same imports for optional requests. The keys must stay in step with the browser's module list.
 type Modules = typeof import('./kinds.ts')
@@ -125,12 +126,17 @@ const serverModules = (): ServerModules => ({
   roomAutomations,
   briefingnews,
   deck,
+  binsField,
 })
 
 export function gatheredRequests(): ModuleRequest[] {
   return Object.entries(serverModules()).flatMap(([id, mod]) => {
     for (const route of mod.requests ?? []) {
-      const valid = 'customerPage' in route ? id === 'customers' && route.path.startsWith('/trade/') : route.path.startsWith(`/modules/${id}/`)
+      const valid = 'customerPage' in route
+        ? id === 'customers' && route.path.startsWith('/trade/')
+        : id === 'binsField'
+          ? route.path === '/bins' || route.path.startsWith('/bins/') || route.path === '/site-ready' || route.path.startsWith('/site-ready/')
+          : route.path.startsWith(`/modules/${id}/`)
       if (!valid) throw new Error(`Request outside ${id}: ${route.path}`)
       if (!('customerPage' in route) && route.own && !Object.hasOwn(mod.sees, route.own)) throw new Error(`Request own outside ${id}: ${route.own}`)
     }
@@ -206,6 +212,7 @@ export const gatheredWrites = (): { [K in GatheredKind]: WritesFn<GatheredKinds[
   ...roomAutomations.writes,
   ...briefingnews.writes,
   ...deck.writes,
+  ...binsField.writes,
 })
 
 export const gatheredPlainly = (): { [K in GatheredKind]?: PlainlyFn<GatheredKinds[K]> } => ({
@@ -312,6 +319,7 @@ export const gatheredForget = (): { [K in GatheredKind]: ForgetRule } => ({
   ...roomAutomations.forget,
   ...briefingnews.forget,
   ...deck.forget,
+  ...binsField.forget,
 })
 
 // Pack handlers used by the workspace HTTP routes.

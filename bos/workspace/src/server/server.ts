@@ -1956,7 +1956,7 @@ export async function serve({ bankRegion, countryPack, extensions: registry, cli
       if (method !== 'GET') return json({}, 405)
       return json(await adoption.summary(), 200, fresh)
     }
-    if (path.startsWith('/modules/') || path.startsWith('/trade/')) {
+    if (path.startsWith('/modules/') || path.startsWith('/trade/') || path === '/bins' || path.startsWith('/bins/') || path === '/site-ready' || path.startsWith('/site-ready/')) {
       const route = moduleRequest(method, path)
       if (route) {
         const allowed = () => {

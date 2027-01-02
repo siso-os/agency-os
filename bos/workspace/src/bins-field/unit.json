@@ -1,0 +1,10 @@
+{
+  "id": "bins-field",
+  "name": "Bins & site readiness",
+  "what": "Warehouse bin/shelf location registry, pick-path planner, and pre-delivery site-readiness photo gate",
+  "door": [],
+  "needs": ["base"],
+  "versions": [
+
+  ]
+}

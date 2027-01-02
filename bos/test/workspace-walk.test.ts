@@ -160,6 +160,24 @@ const DOORS: Record<string, Walk> = {
   // One search over everything, by what stands in every name, by what a thing is called and by letters most things have.
   '/find': get('/find?q=ZQ', '/find?q=Tea', '/find?q=in', '/find?q=QZ'),
   '/bin': async me => [await me.all('GET', '/api/bin'), await me.all('POST', '/api/bin', { from: 0, words: 'ZQ' })].join('\n'),
+  '/bins': async me => [await me.all('GET', '/api/bins'), await me.all('POST', '/api/bins', { code: '', capacity: 0 })].join('\n'),
+  '/bins/': async me => [
+    await me.all('POST', '/api/bins/placements', { sku: '', binCode: '', qty: -1 }),
+    await me.all('POST', '/api/bins/put-away', { sku: '', binCode: '', qty: 0 }),
+    await me.all('POST', '/api/bins/pick', { sku: '', binCode: '', qty: 0 }),
+    await me.all('GET', '/api/bins/pick-plan?sku=TEA-01&qty=1'),
+    await me.all('POST', '/api/bins/pick-plan', { sku: 'TEA-01', qty: 1 }),
+  ].join('\n'),
+  '/site-ready': async me => [
+    await me.all('GET', '/api/site-ready'),
+    await me.all('GET', '/api/site-ready?orderId=o'),
+    await me.all('POST', '/api/site-ready', { orderId: '', inspector: '', siteAddress: '', dimensionsVerified: false, accessClear: false, utilitiesReady: false, customerConfirmed: false, photos: [] }),
+  ].join('\n'),
+  '/site-ready/': async me => [
+    await me.all('GET', '/api/site-ready/evaluate?orderId=o'),
+    await me.all('POST', '/api/site-ready/evaluate', { orderId: 'o' }),
+    await me.all('POST', '/api/site-ready/override', { orderId: 'none', overrideReason: '' }),
+  ].join('\n'),
   '/cal/ics': get('/cal/ics'), '/cal/ics/': get('/cal/ics/none', `/cal/ics/${KEY}`),
   '/supply/sync': get('/supply/sync'),
   '/deeds/meter': get('/deeds/meter', '/deeds/meter?window=all'),

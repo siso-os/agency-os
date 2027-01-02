@@ -61,6 +61,7 @@ import * as clientDrive from '../workspace/src/client-drive/walk.ts'
 import * as roomAutomations from '../workspace/src/room-automations/walk.ts'
 import * as briefingnews from '../workspace/src/briefingnews/walk.ts'
 import * as deck from '../workspace/src/deck/walk.ts'
+import * as binsField from '../workspace/src/bins-field/walk.ts'
 
 export const gatheredWalk = (ctx: WalkCtx): { [K in GatheredKind]: GatheredKinds[K][] } => {
   const all: { [K in GatheredKind]: WalkFn<GatheredKinds[K]> } = {
@@ -123,6 +124,7 @@ export const gatheredWalk = (ctx: WalkCtx): { [K in GatheredKind]: GatheredKinds
     ...roomAutomations.walk,
     ...briefingnews.walk,
     ...deck.walk,
+    ...binsField.walk,
   }
   return Object.fromEntries(
     Object.entries(all).map(([key, make]) => [key, (make as WalkFn<unknown>)(ctx)]),

@@ -61,6 +61,7 @@ import * as clientDrive from './client-drive/said.ts'
 import * as roomAutomations from './room-automations/said.ts'
 import * as briefingnews from './briefingnews/said.ts'
 import * as deck from './deck/said.ts'
+import * as binsField from './bins-field/said.ts'
 
 export const GATHERED_SAID: { [K in GatheredKind]: SaidSpec<GatheredKinds[K]> } = {
   ...retainer.said,
@@ -122,6 +123,7 @@ export const GATHERED_SAID: { [K in GatheredKind]: SaidSpec<GatheredKinds[K]> } 
   ...roomAutomations.said,
   ...briefingnews.said,
   ...deck.said,
+  ...binsField.said,
 }
 
 export const GATHERED_LINES: Record<GatheredPageModule, PageLine> = {
