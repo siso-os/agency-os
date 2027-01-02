@@ -21,12 +21,12 @@ const dayOf = (at: number) => Math.floor(at / DAY), iso = (day: number) => new D
 const share = (people: number, agents: number) => (people + agents ? Math.round((agents / (people + agents)) * 1000) / 1000 : null)
 const within = (days: number[], today: number) => days.filter((one) => one > today - WINDOW && one <= today)
 
-export async function openAdoption({ keep, features, now = Date.now, wait = 30_000 }: { keep: Pick<Keep, 'beside'>; features: readonly Feature[]; now?: () => number; /** So long what was counted may stand in memory only. */ wait?: number }) {
+export async function openAdoption({ keep, features, now = Date.now, wait = 30_000 }: { keep: Pick<Keep, 'beside'> & { writersOpen?: () => boolean }; features: readonly Feature[]; now?: () => number; /** So long what was counted may stand in memory only. */ wait?: number }) {
   const known = new Map(features.map((one) => [one.id, one]))
   for (const id of known.keys()) if (!ID.test(id)) throw new Error(`Not the name of a feature: ${JSON.stringify(id.slice(0, 48))}`)
   let book: Book = { v: 1, since: dayOf(now()), f: {} }, pending = new Map<string, { day: number; p: number; g: number }>(), timer: ReturnType<typeof setTimeout> | undefined
   /** Adds what was counted here to what is kept, in one go: another server may have added its own in between. */
-  const fold = (some: readonly { id: string; day: number; p: number; g: number }[]) => keep.beside((run) => {
+  const fold = (some: readonly { id: string; day: number; p: number; g: number }[], write = keep.writersOpen?.() !== false) => keep.beside((run) => {
     let kept: Book | undefined
     for (const { value } of run('SELECT value FROM about WHERE key = ?', KEY)) { const was = JSON.parse(String(value)) as Book; if (was.v === 1) kept = was }
     const today = dayOf(now()), next: Book = kept ?? { v: 1, since: today, f: {} }, before = JSON.stringify(kept)
@@ -37,7 +37,7 @@ export async function openAdoption({ keep, features, now = Date.now, wait = 30_0
       one.d = [...new Set([...one.d, day])].filter((each) => each > today - WINDOW).sort((a, b) => a - b)
     }
     const after = JSON.stringify(next)
-    if (after !== before) run('INSERT OR REPLACE INTO about (key, value) VALUES (?, ?)', KEY, after)
+    if (write && after !== before && keep.writersOpen?.() !== false) run('INSERT OR REPLACE INTO about (key, value) VALUES (?, ?)', KEY, after)
     return next
   })
   book = await fold([])
@@ -45,8 +45,12 @@ export async function openAdoption({ keep, features, now = Date.now, wait = 30_0
   async function flush() {
     clearTimeout(timer); timer = undefined
     if (!pending.size) return
+    if (keep.writersOpen?.() === false) {
+      book = await fold(waiting(), false)
+      return
+    }
     const mine = pending, some = waiting(); pending = new Map()
-    try { book = await fold(some) } catch (error) {
+    try { book = await fold(some, true) } catch (error) {
       // Nothing was written. It is counted with what came since.
       for (const [key, one] of mine) { const now = pending.get(key); pending.set(key, now ? { day: one.day, p: now.p + one.p, g: now.g + one.g } : one) }
       throw error

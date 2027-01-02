@@ -1,9 +1,9 @@
 // @vitest-environment node
 // origin: siso build. What is used, by whom (a person or an agent, and no more than that), and what nobody can tell.
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterEach, expect, it } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
 import { openAdoption } from './adoption.ts'
 import { sqliteKeep } from './keep.ts'
 
@@ -46,4 +46,54 @@ it('loses nothing when the disk says no for once', async () => {
   all.used(['order'], 'person'); keep.beside = () => Promise.reject(new Error('full')); await expect(all.flush()).rejects.toThrow('full')
   all.used(['order'], 'person'); keep.beside = beside
   expect((await all.summary()).people).toBe(2)
+})
+it('never writes when writersOpen is false, and keeps in-memory counts until writers open', async () => {
+  let writable = false, writes = 0, stored: string | undefined
+  const keep = {
+    writersOpen: () => writable,
+    async beside<T>(work: (run: (sql: string, ...args: unknown[]) => Iterable<Record<string, unknown>>) => T): Promise<T> {
+      return work((sql, ...args) => {
+        if (/^\s*(INSERT|UPDATE|DELETE|REPLACE)\b/i.test(sql)) {
+          writes += 1
+          if (!writable) throw new Error('SQLITE_READONLY: attempt to write a readonly database')
+          stored = String(args[1])
+          return []
+        }
+        return stored === undefined ? [] : [{ value: stored }]
+      })
+    },
+  }
+  const all = await openAdoption({ keep, features: FEATURES, now: () => T0 })
+  expect(writes).toBe(0)
+  all.used(['order'], 'person')
+  await all.flush()
+  all.used(['bill'], 'agent')
+  await all.flush()
+  expect(writes).toBe(0)
+  expect(await all.summary()).toMatchObject({ people: 1, agents: 1, agentShare: 0.5, stages: { used: 2, released: 0, adopted: 0, blind: 1 } })
+  await all.stop()
+  expect(writes).toBe(0)
+  writable = true
+  await all.flush()
+  expect(writes).toBe(1)
+  expect(stored).toBeDefined()
+  expect(await (await openAdoption({ keep, features: FEATURES, now: () => T0 })).summary()).toMatchObject({ people: 1, agents: 1, agentShare: 0.5 })
+})
+it('opens and summarizes cleanly under PROBE_ONLY=1 without modifying SQLite', async () => {
+  const at = mkdtempSync(join(tmpdir(), 'adoption-probe-'))
+  undo.push(() => rmSync(at, { recursive: true, force: true }))
+  await sqliteKeep(at).close()
+  const file = join(at, 'business.db'), before = readFileSync(file)
+  vi.stubEnv('PROBE_ONLY', '1')
+  try {
+    const keep = sqliteKeep(at)
+    undo.push(() => keep.close())
+    expect(keep.writersOpen()).toBe(false)
+    const all = await openAdoption({ keep, features: FEATURES, now: () => T0 })
+    all.used(['order'], 'person')
+    await all.flush()
+    expect(await all.summary()).toMatchObject({ people: 1, agents: 0, agentShare: 0, stages: { used: 1, released: 1, adopted: 0, blind: 1 } })
+    await all.stop()
+    expect(readFileSync(file).equals(before)).toBe(true)
+  } finally { vi.unstubAllEnvs() }
 })

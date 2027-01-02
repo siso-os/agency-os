@@ -650,7 +650,7 @@ export async function serve({ bankRegion, countryPack, extensions: registry, acc
   const seal = openSeal(sealWith), vault = await openVault({ keep, seal, env, fetch: way, own: Object.fromEntries(Object.entries(ownDoors ?? {}).flatMap(([name, { keys }]) => (keys ? [[name, keys]] : []))) }), ways = await openWays({ keep, here: box, doors, seal, say, changed: async (person) => { await apps.gone(person); await chats?.gone(person); await endApps([]) }, house: () => box.one('house', 'house')!.name, tell: (to, words) => { void inTurn(async () => { box.put('notice', { id: newId(), to, by: to, at: Date.now(), words }); await box.settled() }).catch((error) => console.error(error)) } }), waysIn = waysApi(ways, doors, async (request, cookie) => { const now = await doors.session(new Request(request.url, { headers: { cookie } })); if (now) sure!.holds(now.id, now.person) }, (person, by) => link(person, by))
   const zalo = openZalo({ vault, secrets: keep.secrets, way })
   if (provider?.login) await doors.restoreApps(providers[0]![0], provider.login, seal)
-  else for (const [key] of await keep.secrets.list('app-ticket/')) await keep.secrets.take(key)
+  else if (keep.writersOpen?.() !== false) for (const [key] of await keep.secrets.list('app-ticket/')) await keep.secrets.take(key)
   const ownerKeys = () => json({ why: say('Only owners can use AI app keys while company sign-in is on.', 'Chỉ chủ có thể dùng khóa ứng dụng AI khi đăng nhập qua công ty.') }, 403)
   const unavailable = () => say('The company app has not responded. Please try again in a few minutes.', 'Ứng dụng của công ty chưa trả lời. Vui lòng thử lại sau ít phút.')
   const gcal = openGCal({ keep, seal, vault, box, inTurn, fetch: way })
