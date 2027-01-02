@@ -6196,6 +6196,7 @@
 87b8d032d9cf5aa84783cfe5b25019b53453ab2855afb25dfe22e72a5229bbe8  bos/src/frame/index.ts
 87b8ecce687be741047faf52a754b1cbddc98ebece6312f3678c52c1bdb33c3c  chat/test/images.ts
 87bbd96428ff92103804e1d67c2ebc272d7dd0471cedb04a6b3c324750aefc5c  bos/starter/src/pages/numbers.tsx
+87be6012f1038599e047b802304516e81d11f35435c2d6fbbfc54df89421c98c  bin/client-copy-guard.mjs
 87c4c226c306381e14e7ab640df098946e4c61871cac20bdfd9be8bfd6c13719  bos/workspace/src/quests/cut.ts
 87c98aa45f3b4e5805726326d6c5499f001f6a1984802795ee5e4d91aaaf8229  bos/workspace/src/server/extension-pages.test.ts
 87da249a046891822d7c8453c5f1b01d5513d85147c834dae9cb1857af355037  bos/workspace/src/orders/walk.ts
