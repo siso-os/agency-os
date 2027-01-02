@@ -3,7 +3,7 @@
   "name": "Deliveries",
   "what": "What goes out: parcels by their next step, cash held by carriers, and the files carriers and marketplaces send.",
   "door": ["carriers/adapter.ts", "cells.ts", "collection.ts", "deliver.css", "fleet-no.ts", "on-order.tsx", "parcel.ts", "posting.ts", "say.ts", "took.ts", "track.ts", "use.ts"],
-  "needs": ["after", "bank", "base", "buying", "debts", "docs", "fields", "money", "order-rules", "orders", "outside", "parts/desk", "parts/frame", "parts/hooks", "parts/money", "parts/ui", "print", "roles", "server", "sheets-in", "shop-rules", "till", "where"],
+  "needs": ["after", "bank", "base", "buying", "debts", "docs", "fields", "money", "order-rules", "orders", "outside", "parts/desk", "parts/frame", "parts/hooks", "parts/money", "parts/parts", "parts/ui", "print", "roles", "server", "sheets-in", "shop-rules", "till", "where"],
   "versions": [
     {"n":1,"on":"2026-12-24","what":"Parcels by the next thing to do, and the money carriers still hold","why":"Cash a carrier collected is still the business's money","at":"d8ae0227af1","seal":"3667a122ba7b9100","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},
     {"n":2,"on":"2026-12-25","what":"One scale of sizes and our own two-tone icons, by day and by night; Keep search and scan on one row on phones and gather module files; updated imports after module cuts; Shared NotHere state and unified phone list head","why":"So more parcels fit on a phone screen","seal":"0651ece2f1dc6240","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},

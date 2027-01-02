@@ -50,6 +50,19 @@
   .ws-flt-add { display: flex; align-items: center; gap: 8px; } .ws-flt-add > :first-child { flex: 1 1 0; min-inline-size: 0; }
   .ws-flt-know { display: flex; min-block-size: 44px; align-items: center; gap: 12px; cursor: pointer; } .ws-flt-know input { inline-size: 20px; block-size: 20px; flex: none; margin: 0; accent-color: var(--sys-action); }
   .ws-flt-why { margin: 0; overflow-wrap: anywhere; } .ws-flt-old summary { min-block-size: 44px; align-content: center; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); cursor: pointer; }
+  /* carrier COD & return reconciliation */
+  .ws-dlv-rec-head { display: grid; gap: 12px; }
+  .ws-dlv-rec-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+  .ws-dlv-rec-kpi { display: grid; gap: 4px; padding: 12px; border: 1px solid var(--sys-line-faint, var(--sys-line)); border-radius: var(--sys-radius-surface); background: var(--sys-surface); }
+  .ws-dlv-rec-kpi small { color: var(--sys-ink-muted); font-size: var(--sys-text-xs); }
+  .ws-dlv-rec-kpi b { font-size: var(--sys-text-lg); font-weight: var(--sys-weight-display); font-variant-numeric: tabular-nums; }
+  .ws-dlv-rec-carriers { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .ws-dlv-rec-carrier { display: grid; justify-items: start; gap: 2px; padding: 8px 12px; border: 1px solid var(--sys-line); border-radius: var(--sys-radius-control); background: var(--sys-surface); color: var(--sys-ink); text-align: start; cursor: pointer; font-variant-numeric: tabular-nums; }
+  .ws-dlv-rec-carrier[data-active] { border-color: var(--sys-action); }
+  .ws-dlv-rec-carrier strong { font-size: var(--sys-text-sm); font-weight: var(--sys-weight-strong); }
+  .ws-dlv-rec-carrier small { color: var(--sys-ink-muted); font-size: var(--sys-text-xs); }
+  .ws-dlv-rec-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .ws-dlv-rec-box { padding: 14px; border: 1px solid var(--sys-line); border-radius: var(--sys-radius-surface); background: var(--sys-surface); }
   @media (max-width: 767.98px) {
     .ws-dlv-part { gap: 10px; padding-block-start: 6px; } .ws-dlv-part > .ws-top { margin-block: 0 4px; } .ws-dlv-part .dk-tools { gap: 8px; }
     .ws-dlv-foot [aria-haspopup='menu'] { flex: none; inline-size: 44px; } .ws-dlv-form input:not(.sr-only), .ws-dlv-ask input { min-block-size: 44px; }

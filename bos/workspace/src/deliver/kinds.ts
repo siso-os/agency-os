@@ -38,18 +38,153 @@ export type FleetCostKind = 'fuel' | 'repair' | 'toll' | 'parking' | 'insurance'
 /** A fuel or repair cost on a shop vehicle; waits for an owner's yes (`deliver/fleet.ts`). */
 export interface FleetCost { id: string; vehicle: string; trip?: string; kind: FleetCostKind; on: string; cents: number; currency: string; ml?: number; km?: number; fullTank?: boolean; note?: string; /** The receipt: pictures kept with `of: 'fleetCost/<id>'`, so whoever answers can open them. */ papers?: PaperAt[]; state: 'waiting' | 'approved' | 'declined'; decided?: { by: string; at: number; yes: boolean; why?: string }; by: string; at: number }
 
+export type CodDiscrepancyState =
+  | 'matched'
+  | 'pending_cod'
+  | 'overdue_cod'
+  | 'short_remit'
+  | 'over_remit'
+  | 'return_missing'
+  | 'return_received'
+  | 'unknown_tracking'
+  | 'duplicate_batch'
+
+export type ReturnCondition = 'good' | 'damaged' | 'missing_items'
+
+export interface CodPayoutInputRow {
+  carrier: string
+  trackingCode: string
+  remittedMinor: number | bigint
+  shippingFeeMinor?: number | bigint
+  returnFeeMinor?: number | bigint
+  settledAt: string
+  batchRef: string
+}
+
+export interface CodPayoutBatchLine {
+  row: number
+  carrier: string
+  trackingCode: string
+  parcelId?: string
+  orderId?: string
+  expectedMinor: number
+  remittedMinor: number
+  shippingFeeMinor: number
+  returnFeeMinor: number
+  deltaMinor: number
+  feeDeltaMinor?: number
+  settledAt: string
+  batchRef: string
+  state: CodDiscrepancyState
+  why?: string
+}
+
+/** Audited carrier COD payout batch persisted once per unique batch/tracking pair (`deliver/cod-reconcile.ts`). */
+export interface CodBatch {
+  id: string
+  batchRef: string
+  carrier: string
+  currency: string
+  settledAt: string
+  file?: string
+  lines: CodPayoutBatchLine[]
+  expectedTotalMinor: number
+  remittedTotalMinor: number
+  shippingFeeTotalMinor: number
+  returnFeeTotalMinor: number
+  deltaTotalMinor: number
+  by: string
+  at: number
+}
+
+export interface CodDisputeEntry {
+  status: 'disputed' | 'resolved'
+  reason: string
+  by: string
+  at: number
+}
+
+/** Audited dispute or resolution recorded against a COD or return discrepancy (`deliver/cod-reconcile.ts`). */
+export interface CodDispute {
+  id: string
+  key: string
+  carrier: string
+  trackingCode: string
+  parcelId?: string
+  orderId?: string
+  batchRef?: string
+  discrepancy: CodDiscrepancyState
+  deltaMinor: number
+  currency: string
+  status: 'disputed' | 'resolved'
+  reason: string
+  history: CodDisputeEntry[]
+  by: string
+  at: number
+}
+
+export interface CodReconcileQuery {
+  carrier?: string
+  state?: CodDiscrepancyState | 'actionable' | 'all'
+  overdueDays?: number
+  today?: string
+}
+
+export interface CodImportAsk {
+  rows?: CodPayoutInputRow[]
+  csv?: string
+  carrier?: string
+  batchRef?: string
+  settledAt?: string
+  file?: string
+  preview?: boolean
+  overdueDays?: number
+}
+
+export interface CodReturnConfirmAsk {
+  parcelId?: string
+  trackingCode?: string
+  condition: ReturnCondition
+  note?: string
+  action?: 'shelf' | 'again'
+}
+
+export interface CodDisputeAsk {
+  key?: string
+  parcelId?: string
+  trackingCode?: string
+  carrier?: string
+  batchRef?: string
+  status: 'disputed' | 'resolved'
+  reason: string
+}
+
 export const deliver = defineModuleKinds({
   id: 'deliver',
   source: ({ get, send }) => ({
     deliver: {
       quotes: (ask) => send<CarrierQuoteResult>('/modules/deliver/quotes', ask),
       trackLink: (id) => get<{ path: string; url: string }>(`/deliver/track-link?id=${encodeURIComponent(id)}`),
+      codSummary: (ask) => {
+        const params = new URLSearchParams()
+        if (ask?.carrier) params.set('carrier', ask.carrier)
+        if (ask?.state) params.set('state', ask.state)
+        if (ask?.overdueDays !== undefined) params.set('overdueDays', String(ask.overdueDays))
+        if (ask?.today) params.set('today', ask.today)
+        const qs = params.toString()
+        return get<unknown>(`/modules/deliver/cod-reconcile${qs ? `?${qs}` : ''}`)
+      },
+      codImport: (ask) => send<unknown>('/modules/deliver/cod-reconcile/import', ask),
+      codReturnConfirm: (ask) => send<unknown>('/modules/deliver/cod-reconcile/return', ask),
+      codDispute: (ask) => send<unknown>('/modules/deliver/cod-reconcile/dispute', ask),
     },
   }),
   page: { part: 'orders', group: 'sell', after: 'orders' },
   kinds: {
     parcel: kind<Parcel>('orders'),
     report: kind<Report>('bills'),
+    codBatch: kind<CodBatch>('bills'),
+    codDispute: kind<CodDispute>('bills'),
     vehicle: kind<Vehicle>('orders'),
     fleetTrip: kind<FleetTrip>('orders'),
     fleetCost: kind<FleetCost>('bills'),
@@ -62,6 +197,8 @@ declare module '../base/kind.ts' {
     deliveryFree?: { over?: number; webPaidOnline?: boolean }
     /** Hourly per-IP read cap for public signed parcel tracking links (default 60). */
     parcelTrackLimit?: number
+    /** Default COD overdue days threshold for carrier reconciliation (default 3). */
+    codOverdueDays?: number
     /** Own-fleet rules: paper expiry warning days, required papers, paper gate mode (`block` | `warn`), and max km per trip. */
     fleet?: { warnDays?: number; requiredPapers?: PaperKind[]; paperMode?: 'block' | 'warn'; maxTripKm?: number }
   }
@@ -69,6 +206,10 @@ declare module '../base/kind.ts' {
     deliver?: {
       quotes(ask: CarrierQuoteAsk): Promise<CarrierQuoteResult>
       trackLink(id: string): Promise<{ path: string; url: string }>
+      codSummary(ask?: CodReconcileQuery): Promise<unknown>
+      codImport(ask: CodImportAsk): Promise<unknown>
+      codReturnConfirm(ask: CodReturnConfirmAsk): Promise<unknown>
+      codDispute(ask: CodDisputeAsk): Promise<unknown>
     }
   }
 }

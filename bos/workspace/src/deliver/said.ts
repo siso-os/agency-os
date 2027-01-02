@@ -61,6 +61,44 @@ export const said: SaidFor<typeof deliver> = {
       about: (one, id, here) => ({ name: one.file, where: '', at: '', href: here ? to('deliver', 'files', id) : undefined }),
     },
   },
+  codBatch: {
+    worth: 'any',
+    reach: 'money',
+    says: 'no',
+    wall: 'open',
+    roleOwn: () => false,
+    where: (id) => ({ path: `deliver/reconcile/${id}`, of: 'codBatch', item: id }),
+    told: {
+      en: {
+        new: 'Imported COD payout batch {name}|Import COD payout batch {name}|Imported {n} COD payout batches|Import {n} COD payout batches',
+        changed: 'Updated COD payout batch {name}|Update COD payout batch {name}|Updated {n} COD payout batches|Update {n} COD payout batches',
+      },
+      vi: {
+        new: 'Nhập đợt đối soát thu hộ {name}|Nhập {n} đợt đối soát thu hộ',
+        changed: 'Cập nhật đợt đối soát thu hộ {name}|Cập nhật {n} đợt đối soát thu hộ',
+      },
+      about: (one, id, here) => ({ name: one.batchRef, where: one.settledAt, at: '', href: here ? to('deliver', 'reconcile', id) : undefined }),
+    },
+  },
+  codDispute: {
+    worth: 'any',
+    reach: 'money',
+    says: 'no',
+    wall: 'open',
+    roleOwn: () => false,
+    where: (id) => ({ path: `deliver/reconcile/${id}`, of: 'codDispute', item: id }),
+    told: {
+      en: {
+        new: 'Recorded COD discrepancy {name}|Record COD discrepancy {name}|Recorded {n} COD discrepancies|Record {n} COD discrepancies',
+        changed: 'Updated COD discrepancy {name}|Update COD discrepancy {name}|Updated {n} COD discrepancies|Update {n} COD discrepancies',
+      },
+      vi: {
+        new: 'Ghi nhận lệch đối soát {name}|Ghi nhận {n} lệch đối soát',
+        changed: 'Cập nhật lệch đối soát {name}|Cập nhật {n} lệch đối soát',
+      },
+      about: (one, id, here) => ({ name: one.trackingCode, where: one.status, at: '', href: here ? to('deliver', 'reconcile', id) : undefined }),
+    },
+  },
   vehicle: {
     worth: 'any',
     reach: 'rows',

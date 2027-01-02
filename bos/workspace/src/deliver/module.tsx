@@ -11,5 +11,5 @@ export const deliver = (_lang: Lang, t: (en: string, vi: string) => string): Mod
   page: late(() => import('./deliver.tsx')),
   bleed: true,
   // The fleet has pages under its pages: a paper of a vehicle, the form of a trip.
-  deep: ([at, more, id, last]) => (at === 'fleet' ? Math.min(2, Number(!!more) + Number(!!last && !!id && last !== 'no')) : at === 'all' || at === 'money' || at === 'files' ? Number(!!more) : Number(!!at)),
+  deep: ([at, more, id, last]) => (at === 'fleet' ? Math.min(2, Number(!!more) + Number(!!last && !!id && last !== 'no')) : at === 'all' || at === 'money' || at === 'reconcile' || at === 'files' ? Number(!!more) : Number(!!at)),
 })

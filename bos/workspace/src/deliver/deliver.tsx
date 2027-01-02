@@ -20,18 +20,19 @@ import { ListPage } from './list.tsx'
 import { MakeForm } from './make.tsx'
 import { ParcelPage } from './one.tsx'
 import { ReadForm } from './read.tsx'
+import { CodReconcilePage } from './reconcile.tsx'
 import { ReportPage } from './report.tsx'
-import { fill, useT } from './say.ts'
+import { fill, useReconcile, useT } from './say.ts'
 import { DayPage } from './today.tsx'
 import { useDeliveries } from './use.ts'
 import '../base/frame.css'
 import '../buying/buying.css'
 import './deliver.css'
 
-const TABS = ['all', 'money', 'files', 'fleet'] as const
+const TABS = ['all', 'money', 'reconcile', 'files', 'fleet'] as const
 type Tab = 'today' | (typeof TABS)[number]
 export default function Deliver({ path: [at, id, ...rest] }: { path: string[] }) {
-  const box = useBox(), t = useT(), all = useDeliveries(), asks = useAsks(), [from, setFrom] = useState<Tab>('today'), tab: Tab = TABS.find((one) => one === at) ?? (at === 'at' || at === 'make' ? from : at === 'carriers' || at === 'read' ? from : 'today')
+  const box = useBox(), t = useT(), rec = useReconcile(), all = useDeliveries(), asks = useAsks(), [from, setFrom] = useState<Tab>('today'), tab: Tab = TABS.find((one) => one === at) ?? (at === 'at' || at === 'make' ? from : at === 'carriers' || at === 'read' ? from : 'today')
   if (tab !== from) setFrom(tab)
   const home = () => (tab === 'today' ? go('deliver') : go('deliver', tab)), opens = at === 'at' || at === 'make' || at === 'carriers' || at === 'read' || ((at === 'money' || at === 'files') && !!id) ? { at, id: id ?? '' } : undefined, [shown, setShown] = useState(opens)
   // The last one stays on the page while the drawer slides out.
@@ -44,10 +45,11 @@ export default function Deliver({ path: [at, id, ...rest] }: { path: string[] })
         {tab === 'files' ? <Button onClick={() => go('deliver', 'read')}>{t.read}</Button> : null}
         {tab === 'fleet' ? <FleetDo /> : <MoreMenu label={t.more} items={[tab !== 'files' && { id: 'read', label: t.read, icon: <FileSpreadsheet aria-hidden="true" />, onSelect: () => go('deliver', 'read') }, { id: 'carriers', label: t.carriers, icon: <Truck aria-hidden="true" />, onSelect: () => go('deliver', 'carriers') }]} />}
       </Head>
-      <Tabs label={t.title} value={tab} onValueChange={(to) => (to === 'today' ? go('deliver') : go('deliver', to))} items={[{ value: 'today', label: t.today, count: all.tasks.filter((one) => !one.ahead).length + all.back.length || undefined }, { value: 'all', label: t.all }, { value: 'money', label: t.money, count: all.held.filter((one) => one.due).length || undefined }, { value: 'files', label: t.files, count: waits || undefined }, { value: 'fleet', label: t.fleet, count: asks || undefined }]}>
+      <Tabs label={t.title} value={tab} onValueChange={(to) => (to === 'today' ? go('deliver') : go('deliver', to))} items={[{ value: 'today', label: t.today, count: all.tasks.filter((one) => !one.ahead).length + all.back.length || undefined }, { value: 'all', label: t.all }, { value: 'money', label: t.money, count: all.held.filter((one) => one.due).length || undefined }, { value: 'reconcile', label: rec.tab, count: all.reconcileOpen || undefined }, { value: 'files', label: t.files, count: waits || undefined }, { value: 'fleet', label: t.fleet, count: asks || undefined }]}>
         <TabPanel value="today"><DayPage all={all} /></TabPanel>
         <TabPanel value="all"><ListPage all={all} /></TabPanel>
         <TabPanel value="money"><HeldPage all={all} /></TabPanel>
+        <TabPanel value="reconcile"><CodReconcilePage today={all.today} /></TabPanel>
         <TabPanel value="files"><Files /></TabPanel>
         <TabPanel value="fleet"><FleetPage path={[id, ...rest].filter((one) => one !== undefined)} /></TabPanel>
       </Tabs>

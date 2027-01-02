@@ -21,6 +21,8 @@ const kept: Record<string, string> = {
   claim: 'good piece quote.lines.rate quote.lines.words swap what',
   clientpost: 'account client form',
   clientroom: 'client',
+  codBatch: 'batchRef carrier file lines.batchRef lines.carrier lines.orderId lines.parcelId lines.settledAt lines.trackingCode settledAt',
+  codDispute: 'batchRef carrier orderId parcelId trackingCode',
   commission: 'maker marks.try size sort wants',
   coupon: 'gift name usedOn',
   day: 'books people resource',
