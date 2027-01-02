@@ -9,8 +9,8 @@
       },
       "ciHook": "npm test",
       "from": {
-        "version": "v3.51.4",
-        "ref": "4af24e676ca9cfcbafe6773b78100c775d5a8f4c"
+        "version": "v3.51.5",
+        "ref": "0bcca0969bffd57a3f0872d10e2066514d7a5c7a"
       }
     }
   }

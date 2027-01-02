@@ -16,7 +16,7 @@ it('has a distinct ceramic icon for every page in the kit and leaves custom page
 it('keeps the new pictures transparent with a blue glaze that the business can tint', async () => {
   const wasm = createRequire(import.meta.url).resolve('@jsquash/webp/codec/dec/webp_dec.wasm')
   await init({ wasmBinary: new Uint8Array(readFileSync(wasm)).buffer })
-  for (const name of ['accounts', 'briefingnews', 'claims', 'client-drive', 'post-views', 'revshare', 'room-automations', 'stores', 'targets', 'training']) {
+  for (const name of ['accounts', 'briefingnews', 'claims', 'client-drive', 'post-views', 'revshare', 'room-automations', 'stores', 'targets', 'training', 'xin']) {
     const bytes = readFileSync(new URL(name + '-96.webp', new URL('../src/marks/ceramic/', import.meta.url)))
     const { data, width, height } = await decode(new Uint8Array(bytes).buffer)
     expect([width, height], name).toEqual([96, 96])

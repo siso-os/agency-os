@@ -79,6 +79,7 @@ const pages: Readonly<Record<string, string>> = {
   ways: new URL('./ceramic/ways-96.webp?no-inline', import.meta.url).href,
   wins: new URL('./ceramic/wins-96.webp?no-inline', import.meta.url).href,
   words: new URL('./ceramic/words-96.webp?no-inline', import.meta.url).href,
+  xin: new URL('./ceramic/xin-96.webp?no-inline', import.meta.url).href,
   yes: new URL('./ceramic/yes-96.webp?no-inline', import.meta.url).href,
 }
 
