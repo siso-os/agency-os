@@ -7,7 +7,7 @@ import { needsOf, placed, type Need, type Needs } from './needs.ts'
 import { useAnswering } from './answering.ts'
 import type { Change, Kind } from './base/model.ts'
 import type { Days } from './calendar/dated.ts'
-import { createContext, use, useMemo, useSyncExternalStore, type ComponentType, type ReactNode } from 'react'
+import { createContext, use, useEffect, useMemo, useSyncExternalStore, type ComponentType, type ReactNode } from 'react'
 import { useAll, useBox, useHouse, useMe, type Box } from './base/box.ts'
 import { OWN } from './own/find.ts'
 import { hrefOn, pageOfHref, pageOn } from './roles/pages.ts'
@@ -97,16 +97,24 @@ export function useCalled(all: Module[]): Module[] {
   const box = useBox(), said = useSyncExternalStore(box.subscribe, () => all.map((one) => one.named?.(box) ?? '').join('\n'))
   return useMemo(() => { const names = said.split('\n'); return said.trim() ? all.map((one, n) => (names[n] ? { ...one, label: names[n], short: undefined } : one)) : all }, [all, said])
 }
+/** While a large list is on its way nobody can say what waits, and the page in front of it does not wait to hear. */
+const COMING: Needs = { yours: [], agents: [], unread: [], is: 'coming', said: 'coming' }
+/** Whether all that is asked about is here. What is not is fetched behind the page, once that stands. */
+function useAllHere(): boolean {
+  const box = useBox(), away = useSyncExternalStore(box.subscribe, () => box.away())
+  useEffect(() => { if (away) box.ahead() }, [box, away])
+  return !away
+}
 /** All that needs this person, once and in order, for whoever counts it or shows it. Drawn again when something of it changes, and not at every edit. */
 function useNeedsIn(modules: Module[]): Needs {
   useAsksHere(); useAnswering()
-  const box = useBox(), said = useSyncExternalStore(box.subscribe, () => needsOf(box, modules).said)
-  return useMemo(() => needsOf(box, modules), [said, modules, box])
+  const box = useBox(), here = useAllHere(), now = () => (here ? needsOf(box, modules) : COMING), said = useSyncExternalStore(box.subscribe, () => now().said)
+  return useMemo(now, [said, modules, box, here])
 }
 export const useNeeds = (): Needs => useNeedsIn(use(ModulesContext))
 /** The figure of each place in the menu (`placed`), and all of it together for the bell. */
 export function useWaits(modules: Module[]): { of: Map<string, number>; needs: Needs } {
-  const box = useBox(), needs = useNeedsIn(modules), own = useSyncExternalStore(box.subscribe, () => modules.map((one) => one.waits?.(box) ?? '').join())
+  const box = useBox(), needs = useNeedsIn(modules), here = needs !== COMING, own = useSyncExternalStore(box.subscribe, () => modules.map((one) => (here ? one.waits?.(box) ?? '' : '')).join())
   return useMemo(() => { const of = placed(needs, modules); own.split(',').forEach((many, n) => { if (many !== '') of.set(modules[n]!.id, Number(many)) }); return { of, needs } }, [needs, own, modules])
 }
 /** What the modules ask of this person, without their own tasks. */

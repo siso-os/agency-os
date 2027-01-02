@@ -15,4 +15,6 @@ export const goodsModule = (_lang: Lang, t: (en: string, vi: string) => string):
   bleed: true,
   // The list shows none of them. What does read them waits by itself (`goods.tsx`).
   farTexts: true,
+  // It is drawn from the products. Orders, bills and payments come behind it (`useNeeds` in modules.tsx), and what reads them waits by itself.
+  data: ['row'],
 })

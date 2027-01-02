@@ -1,15 +1,16 @@
 // origin: a partner's screen, taken over as code and set on the box.
 // What the pages of the products share: the list as it stands now, how it was left, and whether this person may change it.
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { startTransition, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { useNow } from '@siso-blocks/bos'
 import { useAll, useBox, useHouse, useMe, type Box } from '../base/box.ts'
 import type { Row, Table } from '../base/model.ts'
 import { go } from '../base/words.ts'
+import { hasWorked, worked } from '../base/worked.ts'
 import { useTurn } from './clock.ts'
 import { readHashQuery, writeHashQuery } from '../base/url-state.ts'
 import { hiddenSupplier, limitsOf, stopped } from '../roles/api.ts'
 import type { SupplierAvailability } from '../supply/api.ts'
-import { GOODS_URL_KEYS, filterRightsOf, parseGoodsQuery, sanitizeSavedPicks, serializeGoodsPicks, thingsOf, type FilterRights, type Picks, type Sort, type Thing, type View } from './list.ts'
+import { GOODS_URL_KEYS, filterRightsOf, parseGoodsQuery, firstThings, sanitizeSavedPicks, serializeGoodsPicks, thingsIn, thingsOf, type FilterRights, type Picks, type Sort, type Thing, type View } from './list.ts'
 
 const availCache = new WeakMap<Box, { me: string; at: number; value: SupplierAvailability | undefined; pending?: Promise<void> }>()
 /** Fetches anonymized supplier availability when the caller cannot see supplier records directly (`hiddenSupplier`). */
@@ -72,12 +73,44 @@ export function useGoodsUrlFilters(saved?: { hasSaved: boolean; filters: Record<
   return rights
 }
 
-/** Every product, anew when something of it moves: a sale at the counter, a price, a batch, an import file, or a supplier list. */
-export function useThings(): Thing[] {
+/** All that a product is made from, and when that is another. */
+function useMakings() {
   const box = useBox(), rows = useAll('row'), tables = useAll('table'), house = useHouse(), trips = useAll('trip'), batches = useAll('batch'), hauls = useAll('haul')
   const supplies = useAll('supply'), pairs = useAll('pair'), buys = useAll('buy'), rates = useAll('rate'), roles = useAll('role'), people = useAll('person')
   const turn = useTurn(rows), now = useNow(600_000), availability = useSupplierAvailability()
-  return useMemo(() => thingsOf(box, undefined, { now, ...(availability ? { availability } : {}) }), [box, rows, tables, house, trips, batches, hauls, supplies, pairs, buys, rates, roles, people, turn, now, availability])
+  // The clock only says how old a supplier's list is: ten minutes are soon enough, and two pages that opened a moment apart read the same.
+  const by = [box.me, rows, tables, house, trips, batches, hauls, supplies, pairs, buys, rates, roles, people, turn, Math.floor(now / 600_000), availability]
+  return { box, by, rows, opts: { now, ...(availability ? { availability } : {}) } }
+}
+/** Every product, anew when something of it moves: a sale at the counter, a price, a batch, an import file, or a supplier list. */
+export function useThings(): Thing[] {
+  const { box, by, opts } = useMakings()
+  return useMemo(() => worked(box, 'things', by, () => thingsOf(box, undefined, opts)), [box, ...by])
+}
+/** So many products are worked out before anybody notices. */
+const AT_ONCE = 300
+/** The same for a long list somebody only looks at. The first time `all` is no more than its first lines (`part`), and the rest is worked out behind them, a little at a time, so a finger is
+ *  answered in between. When something moves later the list stays as it was until the new one is done. `calm`: nobody searches, sorts, picks or ticks; whoever does gets the whole list at once. */
+export function useThingsSoon(calm: boolean, few = FEW): { all: Thing[]; part?: true } {
+  const { box, by, rows, opts } = useMakings(), last = useRef<{ box: Box; me: string; all: Thing[] }>(undefined), [, done] = useState(0)
+  const soon = calm && rows.length > AT_ONCE && !hasWorked(box, 'things', by)
+  const way = useMemo(() => {
+    if (!soon) return
+    const made = new Map<string, Thing | undefined>(), { rows: sold, make: fresh } = thingsIn(box, undefined, opts)
+    return { sold, make: (row: Row) => { if (!made.has(row.id)) made.set(row.id, fresh(row)); return made.get(row.id) } }
+  }, [soon, box, ...by])
+  const had = last.current?.box === box && last.current.me === box.me ? last.current.all : undefined, first = useMemo(() => (way && !had ? firstThings({ rows: way.sold, make: way.make }, few) : undefined), [way, !had, few])
+  const all = useMemo(() => (way && (had || first) ? undefined : worked(box, 'things', by, () => (way ? way.sold.flatMap((row) => way.make(row) ?? []) : thingsOf(box, undefined, opts)))), [way, !had && !first, box, ...by])
+  useEffect(() => {
+    if (all) { last.current = { box, me: box.me, all }; return }
+    if (!way) return
+    let at = 0, stop: () => void
+    const bite = () => { const till = performance.now() + 12; while (at < way.sold.length && performance.now() < till) way.make(way.sold[at++]!)
+      if (at < way.sold.length) { stop = whenFree(bite); return }
+      worked(box, 'things', by, () => way.sold.flatMap((row) => way.make(row) ?? [])); startTransition(() => done((n) => n + 1)) }
+    stop = whenFree(bite); return () => stop()
+  }, [way, all])
+  return all ? { all } : had ? { all: had } : { all: first!, part: true }
 }
 /** Labels for these: they are printed table by table, so for those of the first one's. Said short when it is all of them. */
 export function toLabels(some: readonly Thing[], all: readonly Thing[]) {
@@ -151,15 +184,19 @@ export function useWindow(many: number, high: number, key: unknown) {
   return { at, from: Math.max(0, Math.floor(top / high) - 4), to: Math.min(many, Math.ceil((top + tall) / high) + 4), onScroll: (event: { currentTarget: { scrollTop: number } }) => setTop(event.currentTarget.scrollTop) }
 }
 const STEP = 80
+/** On a phone: what is in sight and a little more. */
+export const FEW = 14
+const whenFree = (run: () => void) => { if (typeof requestIdleCallback !== 'function') { const wait = setTimeout(run, 60); return () => clearTimeout(wait) } const wait = requestIdleCallback(run, { timeout: 1_000 }); return () => cancelIdleCallback(wait) }
 /** A long list is drawn as far as somebody looks: `end` is the row that asks for more. */
-export function useMore<T extends HTMLElement = HTMLTableRowElement>(many: number, key: unknown, /** So many stand there at once. */ first = 0) {
-  const [to, setTo] = useState(STEP + first), end = useRef<T>(null), was = useRef(key)
-  useEffect(() => { if (was.current !== key) { was.current = key; setTo(STEP) } }, [key])
+export function useMore<T extends HTMLElement = HTMLTableRowElement>(many: number, key: unknown, /** So many stand there at once. */ first = 0, /** Drawn first. The rest of a step follows in bites of this, while nothing else happens, so a finger is answered in between. */ few = STEP) {
+  const [want, setWant] = useState(STEP + first), [to, setTo] = useState(few + first), end = useRef<T>(null), was = useRef(key)
+  useEffect(() => { if (was.current !== key) { was.current = key; setWant(STEP); setTo(few) } }, [key, few])
+  useEffect(() => (to < Math.min(want, many) ? whenFree(() => startTransition(() => setTo((n) => n + few))) : undefined), [to, want, many, few])
   useEffect(() => {
     const mark = end.current; if (!mark || typeof IntersectionObserver === 'undefined') return
-    const seen = new IntersectionObserver((all) => { if (all.some((one) => one.isIntersecting)) setTo((n) => n + STEP) }, { rootMargin: '600px' })
+    const seen = new IntersectionObserver((all) => { if (all.some((one) => one.isIntersecting)) { setTo((n) => n + few); setWant((n) => (to >= n ? n + STEP : n)) } }, { rootMargin: '600px' })
     seen.observe(mark); return () => seen.disconnect()
-  }, [to, many])
+  }, [to, many, few])
   return { to: typeof IntersectionObserver === 'undefined' ? many : to, end }
 }
 /** Something said for a moment beside a button: "Copied". */

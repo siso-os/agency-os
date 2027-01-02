@@ -17,8 +17,8 @@ export function useKept(file: Pick<Kept, 'id' | 'url'> | undefined, on = true): 
   return file?.url ?? (own && own.id === id ? own.url : null)
 }
 /** What a picture says it is, as an address the page can draw: `kept:<id>` stands for a file of ours. Null while it is being fetched. */
-export function usePicture(ref: string | undefined): string | null | undefined {
-  const box = useBox(), id = ref?.startsWith('kept:') ? ref.slice(5) : undefined, at = id ? drawnAt(box, id) : undefined, own = useKept(id && !at ? box.one('file', id) ?? { id } : undefined)
+export function usePicture(ref: string | undefined, /** Drawn small: a smaller one will do. */ small = false): string | null | undefined {
+  const box = useBox(), id = ref?.startsWith('kept:') ? ref.slice(5) : undefined, at = id ? drawnAt(box, id, small ? 320 : undefined) : undefined, own = useKept(id && !at ? box.one('file', id) ?? { id } : undefined)
   return id ? at ?? own : ref
 }
 /** A board's pictures as addresses the page can draw: uses `fileAt` when the host gives one, else opens each kept file once. */

@@ -82,7 +82,8 @@ export const filterRightsOf = (box: Box): FilterRights => {
   return { hideSuppliers: hiddenSupplier(limits), hideCost: noSupplierPrices(box, limits) }
 }
 export interface ThingsOptions { now?: number; availability?: SupplierAvailability }
-export function thingsOf(box: Box, today?: string, opts?: ThingsOptions): Thing[] {
+/** The rows that may be for sale, in the order of the house, and what makes one of them a product. What all of them share is looked up once. */
+export function thingsIn(box: Box, today?: string, opts?: ThingsOptions): { rows: Row[]; make: (row: Row) => Thing | undefined } {
   const house = box.one('house', 'house')!, tables = shopTables(box), at = new Map(tables.map((one, n) => [one.id, n]))
   const me = box.one('person', box.me), limits = limitsOf(box, me), hideNames = hiddenSupplier(limits), hidePrices = noSupplierListPrices(box, limits)
   const stockIndex = hideNames ? undefined : supplierStockIndex(box, opts?.now ?? Date.now())
@@ -106,8 +107,8 @@ export function thingsOf(box: Box, today?: string, opts?: ThingsOptions): Thing[
     if (!costVisible.has(key)) costVisible.set(key, seesCell(box, limits, table.id, costId, row))
     return costVisible.get(key)!
   }
-  return box.all('row').filter((one) => !one.bin && at.has(one.table)).sort((a, z) => at.get(a.table)! - at.get(z.table)! || a.order - z.order).flatMap((row) => {
-    const table = tables[at.get(row.table)!]!, one = thingOf(box, house, table, row, today); if (!one) return []
+  return { rows: box.all('row').filter((one) => !one.bin && at.has(one.table)).sort((a, z) => at.get(a.table)! - at.get(z.table)! || a.order - z.order), make: (row) => {
+    const table = tables[at.get(row.table)!]!, one = thingOf(box, house, table, row, today); if (!one) return
     const theirs = hideNames
       ? opts?.availability?.rows[row.id] ?? (row.theirs === 'always' ? { hidden: true as const, orderable: true } : undefined)
       : supplierEntryOf(stockIndex!.stocks.get(row.id), row, false, hidePrices)
@@ -124,14 +125,25 @@ export function thingsOf(box: Box, today?: string, opts?: ThingsOptions): Thing[
       if (fromId) set.add(fromId)
       if (set.size) sellers = [...set]
     }
-    return [{
+    return {
       ...one,
       ...(theirs ? { theirs } : {}),
       ...(hasCost !== undefined ? { hasCost } : {}),
       ...(sources ? { sources } : {}),
       ...(sellers ? { sellers } : {}),
-    }]
-  })
+    }
+  } }
+}
+export const thingsOf = (box: Box, today?: string, opts?: ThingsOptions): Thing[] => { const { rows, make } = thingsIn(box, today, opts); return rows.flatMap((row) => make(row) ?? []) }
+/** The first `few` lines of the whole list, as `inOrder` has it when nobody sorts: what is sold out stands first, so once that many of those are found nothing comes before them.
+ *  Every other variant of theirs comes along, and a line for several says the same as in the whole list. Nothing when fewer are sold out: that takes the whole list. */
+export function firstThings({ rows, make }: ReturnType<typeof thingsIn>, few: number): Thing[] | undefined {
+  const found = new Map<string, Thing>(), lines = new Set<string>(), tables = new Map<string, Table>(), inOne = (table: string, family: string) => `${table}\0${family}`
+  for (const row of rows) {
+    const one = make(row); if (one?.state !== 'out') continue
+    found.set(row.id, one); lines.add(one.family ? inOne(row.table, one.family) : row.id); tables.set(row.table, one.table)
+    if (lines.size >= few) return rows.flatMap((each) => { const had = found.get(each.id), table = tables.get(each.table), family = had || !table ? '' : textIn(table, each, table.sell!.family); return had ?? (family && lines.has(inOne(each.table, family)) ? make(each) ?? [] : []) })
+  }
 }
 
 // ---- the quick views, one at a time, and the filters beside them

@@ -73,8 +73,8 @@ export async function keepShot(source: Pick<Box['source'], 'keepFile'>, file: Bl
 }
 
 /** Where a kept file is drawn from. One that carries its own image (the example's) has no bytes on a server to ask for. */
-export function drawnAt(box: Box, id: string): string | undefined {
-  return box.one('file', id)?.url ?? box.source.fileAt?.(id)
+export function drawnAt(box: Box, id: string, /** A smaller one will do, where there is one. */ wide?: 320): string | undefined {
+  return box.one('file', id)?.url ?? box.source.fileAt?.(id, wide)
 }
 
 /** Pictures in a row, and one more from the camera. */

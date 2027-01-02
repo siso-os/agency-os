@@ -223,6 +223,27 @@ it('opens from the first response, waits for requested kinds, replays edits and 
   } finally { vi.unstubAllGlobals() }
 })
 
+it('the list of products and the till ask for the products beside the small lists, once, and a change of rights drops what was on its way', async () => {
+  const held = bare(), boot = { parts: 'same', counts: { row: 1, bill: 1 }, at: 8, installationId: 'book', pageSize: 2000, preview: held }
+  try {
+    for (const [hash, early] of [['#/goods', true], ['#/till/settings', true], ['#/goods?q=a', true], ['#/goods-way', false], ['#/orders', false]] as const) {
+      const calls: string[] = []; let parts = () => {}, rows = () => {}
+      vi.stubGlobal('location', { hash })
+      vi.stubGlobal('fetch', async (path: string) => {
+        calls.push(path)
+        if (path.startsWith('/api/boot')) return Response.json(boot)
+        if (path.startsWith('/api/parts')) { await new Promise<void>((go) => { parts = go }); return Response.json({ ...boot, held }) }
+        await new Promise<void>((go) => { rows = go }); return Response.json({ at: 8, total: 1, rows: [{ id: 'a', order: 1 }], nextCursor: null })
+      })
+      const opens = Box.open(serverSource('/api', { who: held.house![0]!.me }, undefined, true), bare), asked = () => calls.filter((path) => path.startsWith('/api/k/row')).length
+      await vi.waitFor(() => { expect(calls.some((path) => path.startsWith('/api/parts'))).toBe(true) }); expect(asked(), hash).toBe(early ? 1 : 0)
+      parts(); const box = await opens; let coming: unknown; try { box.all('row') } catch (ready) { coming = ready }
+      await vi.waitFor(() => { expect(asked()).toBe(1) }); if (hash === '#/goods') box.again({ ...held, row: [] })
+      rows(); await coming; expect(box.all('row').map((one) => one.id), hash).toEqual(hash === '#/goods' ? [] : ['a']); expect(asked()).toBe(1)
+    }
+  } finally { vi.unstubAllGlobals() }
+}, 20_000)
+
 it('shows only the signed-in person’s recent sales before requesting the complete Home snapshot', async () => {
   const held = bare(), who = held.house![0]!.me, sale = { id: 'first', number: '1', who: 'Buyer', at: 1, lines: [] }
   try {

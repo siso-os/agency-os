@@ -22,7 +22,7 @@ import { isOwner } from '../base/line.ts'
 import { Tiles } from './tiles.tsx'
 import { useThingT } from './thing-words.ts'
 import { Chosen, Columns, Filters, Tools } from './tools.tsx'
-import { setLeft, toLabels, useDown, useGoodsUrlFilters, useKeep, useLeft, useMayChange, useThings } from './use.ts'
+import { downTo, setLeft, toLabels, useDown, useGoodsUrlFilters, useKeep, useLeft, useMayChange, useThingsSoon } from './use.ts'
 import { useSavedColumns, useSavedFilters } from '../yours/table-prefs.ts'
 import { useT } from './words.ts'
 import { canSetFacts } from './specs.ts'
@@ -50,14 +50,18 @@ export default function Products({ path: [first, second, third] }: { path: strin
 }
 
 /** How many can be sold now, and why the others cannot. `In stock` is one count here, on the button beside the search and in the list: what is low is in it, and is said as a part of it. */
-function Now({ all }: { all: Thing[] }) {
-  const t = useT(), many = all.filter(canSell).length, here = all.filter((one) => inView(one, 'here')).length, unpriced = all.filter((one) => one.state !== 'out' && one.price === undefined).length, by = (state: State) => all.filter((one) => one.state === state).length, set = (picks: Picks) => () => setLeft({ view: 'all', words: '', picks })
+function Now({ all, part }: { all: Thing[]; part?: boolean }) {
+  const t = useT()
+  // As tall as it will be, so no line moves from under a finger when the figures come.
+  if (part) return <Top figure="…" says={fill(t.canSell, { n: '…' })} parts={[t.running, t.isOut].map((says) => ({ id: says, tone: 'neutral', sum: 1, shown: '…', says }))} />
+  const many = all.filter(canSell).length, here = all.filter((one) => inView(one, 'here')).length, unpriced = all.filter((one) => one.state !== 'out' && one.price === undefined).length, by = (state: State) => all.filter((one) => one.state === state).length, set = (picks: Picks) => () => setLeft({ view: 'all', words: '', picks })
   return <Top figure={formatNumber(many)} says={fill(t.canSell, { n: formatNumber(all.length) })} parts={[{ id: 'fine', tone: 'action', sum: by('fine'), shown: formatNumber(here), says: t.running, go: () => setLeft({ view: 'here', words: '', picks: {} }) }, { id: 'low', tone: 'warn', sum: by('low'), shown: formatNumber(by('low')), says: by('fine') ? t.lowOf : t.runsLow, go: set({ state: ['low'] }) }, { id: 'out', tone: 'crit', sum: by('out'), shown: formatNumber(by('out')), says: t.isOut, go: set({ state: ['out'] }) }, { id: 'blank', tone: 'neutral', sum: by('blank'), shown: formatNumber(by('blank')), says: t.noCount }]}
     line={unpriced ? fill(by('out') ? t.leftOut : t.leftPrice, { n: formatNumber(by('out')), m: formatNumber(unpriced) }) : undefined} />
 }
 function All() {
-  const batch = useBatchWords(), approveLabel = useApproveLabel(), box = useBox(), t = useT(), h = useThingT(), phone = usePhone(), spec = useSpecT(), me = useMe(), house = useHouse(), { toast } = useToast(), may = useMayChange(), tables = shopTables(box), all = useThings(), { words, view, picks, sort, ticked } = useLeft(), down = useDown('goods')
+  const batch = useBatchWords(), approveLabel = useApproveLabel(), box = useBox(), t = useT(), h = useThingT(), phone = usePhone(), spec = useSpecT(), me = useMe(), house = useHouse(), { toast } = useToast(), may = useMayChange(), tables = shopTables(box), { words, view, picks, sort, ticked } = useLeft(), down = useDown('goods')
   const [open, setOpen] = useState<'filter' | 'columns' | 'new' | 'gather' | 'deal'>(), [choosing, setChoosing] = useState(false), setTicked = (next: ReadonlySet<string>) => setLeft({ ticked: next }), [as = 'list', keepAs] = useKeep<'list' | 'pictures'>('as')
+  const { all, part } = useThingsSoon(phone && as === 'list' && !open && !choosing && !words && view === 'all' && !picked(picks) && !sort && !ticked.size && !downTo('goods'))
   const columns = columnsOf(tables, (one) => t[one as 'name'])
   const { columns: kept, setColumns: keep } = useSavedColumns('goods', { required: ['name'], allowed: columns.map((c) => c.id) })
   const saved = useSavedFilters('goods', { allowed: GOODS_FILTER_KEYS })
@@ -80,8 +84,8 @@ function All() {
         canSetFacts(box,me) && tables.some(t => t.sell?.group) && { id: 'sets', label: spec.sets, icon: <ListChecks aria-hidden="true" />, onSelect: () => go('goods', 'sets') },
         { id: 'way', label: t.fresh, icon: <PackagePlus aria-hidden="true" />, onSelect: () => go('goods', 'way') }, { id: 'left', label: t.whatLeft, icon: <PackageCheck aria-hidden="true" />, onSelect: () => go('goods', 'left') }, isOwner(me) && all.some((one) => one.brand) && { id: 'logos', label: t.logos, icon: <ImagePlus aria-hidden="true" />, onSelect: () => go('goods', 'logos') }, tables.some((one) => one.sell!.online) && { id: 'online', label: t.shelf, icon: <Globe aria-hidden="true" />, onSelect: () => go('goods', 'online') }, tables.some((one) => one.sell!.channels?.length) && { id: 'places', label: t.places, icon: <Store aria-hidden="true" />, onSelect: () => go('goods', 'places') }, tables.some((one) => one.sell!.code) && { id: 'codes', label: t.codes, icon: <ScanLine aria-hidden="true" />, onSelect: () => go('goods', 'codes') }, adds.length > 0 && { id: 'same', label: t.twice, icon: <GitMerge aria-hidden="true" />, onSelect: () => go('goods', 'same') }, { id: 'scan', label: t.scanIn, icon: <ScanBarcode aria-hidden="true" />, onSelect: () => go('goods', 'scan') }, { id: 'tags', label: t.shelfTags, icon: <Tags aria-hidden="true" />, onSelect: () => go('goods', 'tags') }, { id: 'labels', label: t.labels, icon: <Tag aria-hidden="true" />, onSelect: () => toLabels([], all) },
       ]} />
-      {selling ? null : <Now all={all} />}
-      {selling && phone ? <SaleTools onFilter={() => setOpen('filter')} /> : <Tools all={all} onFilter={() => setOpen('filter')} onColumns={phone || as === 'pictures' ? undefined : () => setOpen('columns')} as={as} onAs={(next) => keepAs(next === 'list' ? undefined : next)} />}
+      {selling ? null : <Now all={all} part={part} />}
+      {selling && phone ? <SaleTools onFilter={() => setOpen('filter')} /> : <Tools all={all} part={part} onFilter={() => setOpen('filter')} onColumns={phone || as === 'pictures' ? undefined : () => setOpen('columns')} as={as} onAs={(next) => keepAs(next === 'list' ? undefined : next)} />}
       {selling && phone ? <Button variant="ghost" size="sm" onClick={() => keepAs(as === 'list' ? 'pictures' : undefined)}>{as === 'list' ? t.asPictures : t.asList}</Button> : <Chosen all={all} />}
       {check ? <div className="gd-check-chip"><Button size="sm" variant="outline" onClick={() => setLeft({ picks: { ...picks, check: undefined } })}>{house.lang === 'vi' ? (check === 'under_cost' ? 'Giá bán thấp hơn giá vốn ×' : 'Thiếu giá vốn ×') : (check === 'under_cost' ? 'Priced below cost ×' : 'Missing cost ×')}</Button></div> : null}
       {things.length ? as === 'pictures' ? <Tiles things={things} onOpen={see} ticked={ticked} onTick={phone && !choosing && !ticked.size ? undefined : setTicked} /> : phone ? <Rows things={things} onOpen={see} ticked={choosing || ticked.size ? ticked : undefined} onTick={setTicked} /> : <Goods things={things} columns={shown} fixed={!!kept} sort={sort} onSort={(next) => setLeft({ sort: next })} onOpen={see} ticked={ticked} onTick={setTicked} />

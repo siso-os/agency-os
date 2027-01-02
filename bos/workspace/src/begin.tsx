@@ -5,6 +5,9 @@ import { createRoot } from 'react-dom/client'
 import { Fold } from '@siso-blocks/bos'
 import './begin.css'
 import { Button, StateNotice } from '@siso-blocks/bos/ui'
+import { modulesFor } from './all.tsx'
+import { late } from './base/late.ts'
+import { partsOf, resolveRouteAlias } from './base/words.ts'
 import { mayStandAlone, standAlone } from './base/alone.ts'
 import { Box } from './base/box.ts'
 import type { Held, House, Source } from './base/model.ts'
@@ -41,6 +44,9 @@ export async function begin(root: HTMLElement, browser: Source | (() => Promise<
     show(<Newest orders={orders} vi={hello.house.lang === 'vi'} />)
   }) : typeof browser === 'function' ? await browser() : browser
   if (!hello || hello.who) {
+    // The code of the page somebody opens comes together with the records: asked for after them, one waited for the other.
+    const parts = partsOf(location.hash), at = (resolveRouteAlias(parts) ?? parts)[0]
+    if (hello && at && at !== 'home') void (modulesFor(hello.house.lang === 'vi' ? 'vi' : 'en').find((one) => one.id === at)?.page as Partial<ReturnType<typeof late>> | undefined)?.ready?.().catch(() => { /* Asked for once more when it is drawn, and said there. */ })
     try {
       const box = await openWorkspace(source, first)
       // Reuse the boundary in a transition so even an expanded order stays mounted while the workspace suspends.

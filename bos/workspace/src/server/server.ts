@@ -81,6 +81,7 @@ import { openJobs } from './jobs.ts'
 import { wake } from '../cover/agent.ts'
 import { NAMES } from '../runs/names.ts'
 import { isOn, named } from '../own/block.ts'
+import { createHash } from 'node:crypto'
 import { openSeal } from './seal.ts'
 import { openVault } from './vault.ts'
 import { openZalo } from './zalo.ts'
@@ -152,6 +153,8 @@ import type { PaperOf } from '../print/papers.ts'
 import { fileOf, type PaperKind } from '../print/sheet.ts'
 import { openSide, houseAt, pictureIn } from './outside.ts'
 import { openShop } from './shop.ts'
+import { openThin } from './thin.ts'
+import { narrows } from '../shop/shots.ts'
 import { doOnceGate, openStripe } from './stripe.ts'
 import { limits } from './limits.ts'
 import { oneStatement, type BankRegion } from '../bank/region.ts'
@@ -369,6 +372,9 @@ function over(here: Here, laid: Map<string, Kinds[Kind] | null>): Here {
   }
 }
 /** Shown as itself in a browser; anything else is handed over to be saved, because it could carry a script. */
+/** So long a list waits for a small picture that is being made. */
+const THIN_WAIT = 250
+const sha = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('base64url').slice(0, 22)
 const SHOWN = /^(image\/(png|jpeg|gif|webp|avif|bmp)|audio\/[\w.+-]+|video\/[\w.+-]+|application\/pdf)$/
 
 /** Whose seat a page has taken; until it takes one, the seat of whoever the house begins with. A request that came through a proxy or
@@ -975,6 +981,8 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
   const openings = openJobsDoor({ box, keep, inTurn, body: bodyOf, ours: (request) => ours(request), mails: async () => (await send.rules()).on.email === true, ...(fonts ? { fonts } : {}), address })
   const letters = openNewsDoor({ box, keep, inTurn, body: bodyOf, ours: (request) => ours(request), send, soon: () => { void jobs.now('send') }, ...(fonts ? { fonts } : {}), address })
   const helps = openHelp({ box, keep, inTurn, body: bodyOf, ours: (request) => ours(request), ...(fonts ? { fonts } : {}), address })
+  // The small pictures of the lists inside: known by the file and by what is in it, so one that was sent again is made again.
+  const thinned = photos?.fit && openThin(async (ref) => keep.file(ref.split(' ')[0]!), photos.fit, { hand: 1500 })
   const shop = openShop({ keep, box, inTurn, beside: (also) => { along = also }, storefront: (name) => { const one = Object.hasOwn(ownDoors ?? {}, name) ? ownDoors![name]!.storefront : undefined; return one && isOn(box.one('house', 'house')!, name) ? one(() => vault.get(`own-${name}`), box.one('house', 'house')!.lang) : undefined }, body: bodyOf, ours: (request) => ours(request), pictures, fonts, address, staff: insider, latch, reach, photos, stripe, news: { goes: () => !!address && send.leaves('email'), join: letters.join } })
 
   const undoable = new Map<string, { who: string; item: Kinds[Kind] }>()
@@ -2499,7 +2507,11 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
       const { imagePixels, MAX_IMAGE_PIXELS } = await import('../buying-papers/local-ocr.ts')
       const dims = imagePixels(one.bytes)
       const shown = SHOWN.test(one.type) && !!sniff(one.bytes) && (!dims || (dims.pixels > 0 && dims.pixels <= MAX_IMAGE_PIXELS))
-      return new Response(one.bytes, { headers: { 'content-type': shown ? one.type : 'application/octet-stream', 'content-disposition': shown ? 'inline' : 'attachment', 'x-content-type-options': 'nosniff', 'content-security-policy': 'sandbox', 'cache-control': 'private, no-cache', 'cross-origin-resource-policy': 'same-origin' } })
+      // A list asks for a small one (`base/picture.tsx`). Made when it is first asked for; whoever would wait for it gets the whole picture, and the next one the small.
+      const mark = sha(one.bytes), small = url.searchParams.get('wide') === '320' && shown && thinned && dims && narrows({ type: one.type, wide: dims.width }, 320) ? await Promise.race([thinned(`${file} ${mark}`, 320), new Promise<undefined>((done) => { setTimeout(done, THIN_WAIT) })]) : undefined
+      // Asked for again it is looked up again, who may see it included; what has not changed is not sent a second time.
+      const etag = `"${mark}${small ? '-320' : ''}"`, same = request.headers.get('if-none-match') === etag, bytes = small ?? one.bytes
+      return new Response(same ? null : bytes, { status: same ? 304 : 200, headers: { 'content-type': small ? 'image/jpeg' : shown ? one.type : 'application/octet-stream', 'content-disposition': shown ? 'inline' : 'attachment', 'x-content-type-options': 'nosniff', 'content-security-policy': 'sandbox', 'cache-control': 'private, no-cache', etag, 'cross-origin-resource-policy': 'same-origin' } })
     }
     const old = /^\/past\/([\w-]{1,80})$/.exec(path)?.[1]
     if (old && method === 'GET') { const doc = box.one('doc', old); if (!doc || !sees(box, me.id, 'doc', doc)) throw gone(); return json(inTime(box.all('past').filter((one) => one.doc === old && sees(box, me.id, 'past', one)).map((one) => asSeen(box, me.id, 'past', one)))) }

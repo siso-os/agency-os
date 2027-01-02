@@ -232,6 +232,11 @@ export function serverSource(base = '/api', has: Access = {}, opening?: OpeningV
       if (deployed()) pinInstallation(base, all.installationId)
       shown(dressed(preview), all)
     }
+    // The list of products and the till show nothing without the products: those are asked for together with the small lists, not after them. Any other page asks for what it reads.
+    const byKind = !renewed && onDemand && all?.parts && all.counts && all.pageSize === 2000 && typeof location !== 'undefined' && !/^#?\/?(home)?$/.test(location.hash)
+    const later = async <T>(path: string): Promise<T> => (await call(path, { cache: 'no-store', redirect: 'error' })).json()
+    let rows = byKind && /^#?\/?(goods|till)(?![\w-])/.test(location.hash) ? fill({ ...all, held: {} }, later, ['row'], onDemand) : undefined
+    rows?.catch(() => { /* Asked for once more when a page needs them, and said there. */ })
     if (all?.parts) {
       const rest = await (await call('/parts?key=' + encodeURIComponent(all.parts), options)).json() as Opening
       if (!all.counts || rest.at !== all.at || rest.installationId !== all.installationId)
@@ -253,11 +258,11 @@ export function serverSource(base = '/api', has: Access = {}, opening?: OpeningV
     if (all.parts) {
       if (!preview && !renewed) shown(dressed(all.held), all)
       const page = async <T>(path: string): Promise<T> => { const part = await (await call(path, options)).json() as T; renewed?.heard(); return part }
-      if (renewed ? late : onDemand && all.pageSize === 2000 && typeof location !== 'undefined' && !/^#?\/?(home)?$/.test(location.hash)) {
-        const snapshot = { ...all, held: {} }, later = async <T>(path: string): Promise<T> => (await call(path, { cache: 'no-store', redirect: 'error' })).json()
+      if (renewed ? late : byKind) {
+        const snapshot = { ...all, held: {} }
         // What the page has open is read before anything is put in its place, so it never goes blank under somebody's hands.
         for (let kind; (kind = PAGED.find((one) => opened.has(one) && !all.held[one]));) all.held = { ...all.held, ...(await fill(snapshot, page, [kind], onDemand)) }
-        next = { counts: all.counts!, load: async (kind) => { const held = await fill(snapshot, later, [kind], onDemand); opened.add(kind); return held }, refresh: () => { if (renewing) return; at = -1; again() } }
+        next = { counts: all.counts!, load: async (kind) => { const first = kind === 'row' ? rows : undefined; if (first) rows = undefined; const held = await (first ?? fill(snapshot, later, [kind], onDemand)); opened.add(kind); return held }, refresh: () => { if (renewing) return; at = -1; again() } }
       } else all.held = await fill(all, page, PAGED, onDemand)
     }
     deferred = next
@@ -550,7 +555,7 @@ export function serverSource(base = '/api', has: Access = {}, opening?: OpeningV
     stretch: (from, until, kind) => get<Stretch>(`/then?from=${from}&until=${until}&window=day${kind ? `&kind=${kind}` : ''}`),
     async keepFile(id, file, as, progress) { await call(`/files/${id}${as ? `?${new URLSearchParams({ ...as })}` : ''}`, { method: 'PUT', headers: { 'content-type': file.type || 'application/octet-stream' }, body: file }, progress) },
     past: (doc) => get<Past[]>(`/past/${doc}`),
-    fileAt: (id) => `${base}/files/${id}`,
+    fileAt: (id, wide) => `${base}/files/${id}${wide ? `?wide=${wide}` : ''}`,
     async openFile(id) { try { return await (await call(`/files/${id}`)).blob() } catch (error) { if (error instanceof Away) throw error; return null } },
     wires: { list: () => get<Wired[]>('/wires'), join: (wire, given) => send('/wires/' + wire, given), end: async (wire) => { await call('/wires/' + wire, { method: 'DELETE' }) }, fetch: async () => (await send<{ many: number }>('/wires/ready', {})).many },
     draftReply: (threadId) => send('/inbox/draft', { threadId }),

@@ -17,13 +17,13 @@ import { useT } from './words.ts'
 
 const useOrderNote = words({ first: 'Sold-out products are listed first' }, { first: 'Sản phẩm hết hàng được xếp trước' })
 const SHORT: View[] = ['here', 'missing']
-export function Tools({ all, onFilter, onColumns, as, onAs }: { all: Thing[]; onFilter: () => void; onColumns?: () => void; as?: 'list' | 'pictures'; onAs?: (as: 'list' | 'pictures') => void }) {
-  const t = useT(), order = useOrderNote(), { words, view, picks, sort } = useLeft(), many = countViews(all), on = picked(picks), shown = VIEWS.filter((one) => one === 'all' || one === view || (SHORT.includes(one) && many[one] > 0))
+export function Tools({ all, part, onFilter, onColumns, as, onAs }: { all: Thing[]; /** Only the first of them are here: nothing is counted yet. */ part?: boolean; onFilter: () => void; onColumns?: () => void; as?: 'list' | 'pictures'; onAs?: (as: 'list' | 'pictures') => void }) {
+  const t = useT(), order = useOrderNote(), { words, view, picks, sort } = useLeft(), many = countViews(all), on = picked(picks), shown = VIEWS.filter((one) => one === 'all' || one === view || (SHORT.includes(one) && (part || many[one] > 0)))
   return (
     <>
     <div className="dk-tools gd-tools">
       <SearchInput className="gd-search" label={t.find} placeholder={t.search} value={words} onValueChange={(next) => setLeft({ words: next })} onKeyDown={(event) => { if (event.key === 'Escape' && words) { event.preventDefault(); setLeft({ words: '' }) } }} />
-      <div className="gd-views"><Views label={t.views} value={view} onValueChange={(next) => setLeft({ view: next as View })} options={shown.map((one) => ({ value: one, label: t[one], accessory: <span className="gd-n">{formatNumber(many[one])}</span> }))} /></div>
+      <div className="gd-views"><Views label={t.views} value={view} onValueChange={(next) => setLeft({ view: next as View })} options={shown.map((one) => ({ value: one, label: t[one], accessory: <span className="gd-n">{part ? '…' : formatNumber(many[one])}</span> }))} /></div>
       <span className="dk-tools-gap" />
       <Button variant="outline" className="gd-filter" aria-haspopup="dialog" onClick={onFilter}><ListFilter aria-hidden="true" />{t.filter}{on ? <span className="dk-more-n">{on}</span> : null}</Button>
       {onAs ? <div className="gd-as" role="group" aria-label={t.look}>{([['list', t.asList, List], ['pictures', t.asPictures, LayoutGrid]] as const).map(([value, says, Mark]) => <button key={value} type="button" aria-pressed={as === value} aria-label={says} title={says} onClick={() => onAs(value)}><Mark aria-hidden="true" /></button>)}</div> : null}
@@ -41,6 +41,7 @@ const GAP_LABEL_KEY: Record<ExtraGap, 'gapSupplier' | 'gapBuyingPrice' | 'gapMod
 /** What is on, each with a way to take it off. */
 export function Chosen({ all = [] }: { all?: Thing[] }) {
   const box = useBox(), t = useT(), house = useHouse(), rights = useFilterRights(), { picks, sort } = useLeft(), off = (key: keyof Picks) => { const { [key]: _, ...rest } = picks; setLeft({ picks: rest }) }
+  if (!picked(picks) && !sort) return null
   const supplierNames = new Map(supplierOptionsOf(all, box, rights.hideSuppliers).map((o) => [o.value, o.label]))
   const batchNames = new Map(batchOptionsOf(all, box, rights.hideSuppliers, { file: t.batchFile, lot: t.batchLot, list: t.batchList }).map((o) => [o.value, o.label]))
   const chips = filterChipsOf(picks, rights, {
@@ -56,7 +57,13 @@ export function Chosen({ all = [] }: { all?: Thing[] }) {
   return <div className="gd-chips" role="group" aria-label={t.filters}>{chips.map(({ key, label }) => <button key={key} type="button" className="gd-chip" onClick={() => off(key)}><span>{label}</span><X aria-hidden="true" /></button>)}<Button variant="outline" className="gd-clear" onClick={() => setLeft({ picks: {}, sort: null })}>{chips.length ? t.clear : t.asIs}</Button></div>
 }
 
-export function Filters({ open, onClose, all, shown, columns }: { open: boolean; onClose: () => void; all: Thing[]; shown: number; columns: Column[] }) {
+interface FiltersProps { open: boolean; onClose: () => void; all: Thing[]; shown: number; columns: Column[] }
+/** It counts every product for every choice, so it is there from the first time somebody opens it, and not before. */
+export function Filters(props: FiltersProps) {
+  const [asked, setAsked] = useState(props.open); if (props.open && !asked) setAsked(true)
+  return asked || props.open ? <FiltersIn {...props} /> : null
+}
+function FiltersIn({ open, onClose, all, shown, columns }: FiltersProps) {
   const box = useBox(), t = useT(), phone = usePhone(), house = useHouse(), rights = useFilterRights(), { picks, sort, view } = useLeft()
   const groups = heapsOf(all, 'group'), brands = heapsOf(all, 'brand'), tables = [...new Map(all.map((one) => [one.table.id, one.table])).values()]
   const suppliers = supplierOptionsOf(all, box, rights.hideSuppliers)

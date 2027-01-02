@@ -11,7 +11,7 @@ import { money } from '../fields/values.ts'
 import { picked, supplierSummaryOf, type Thing } from './list.ts'
 import { Picture } from '../base/picture.tsx'
 import { leftSays } from './tiles.tsx'
-import { downTo, setLeft, useLeft, useMore } from './use.ts'
+import { FEW, downTo, setLeft, useLeft, useMore } from './use.ts'
 import { kindSays } from './kinds.ts'
 import { useT } from './words.ts'
 
@@ -24,7 +24,7 @@ export function SaleTools({ onFilter }: { onFilter: () => void }) {
 /** A phone holds one line for each: what it looks like, its name, what it costs and whether it is there. `ticked` while somebody chooses several. */
 export function Rows({ things, onOpen, ticked, onTick }: { things: Thing[]; onOpen: (id: string) => void; ticked?: ReadonlySet<string>; onTick: (next: Set<string>) => void }) {
   const {rows,toggle,members}=useVariantRows(things)
-  const t = useT(), house = useHouse(), now = useNow(600_000), vi = getLocale() === 'vi', { to: until, end } = useMore<HTMLLIElement>(rows.length, things.length, Math.ceil(downTo('goods') / 76))
+  const t = useT(), house = useHouse(), now = useNow(600_000), vi = getLocale() === 'vi', { to: until, end } = useMore<HTMLLIElement>(rows.length, things.length, Math.ceil(downTo('goods') / 76), FEW)
   const turn = (id: string) => { const next = new Set(ticked); if (!next.delete(id)) next.add(id); onTick(next) }
   return (
     <ul className="gd-rows">

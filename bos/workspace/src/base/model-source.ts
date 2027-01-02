@@ -103,7 +103,7 @@ export interface Source {
   follow?(hear: (changes: Change[]) => void, /** All of it anew: too much was missed, or this person may see more or less than before. */ again?: (held: Held, posted?: string) => void): () => void
   keepFile?(id: string, file: Blob, /** What it is for: `wayUp` in `upload.ts` says when that is needed. */ as?: UploadAs, progress?: (fraction: number) => void): Promise<void>
   openFile?(id: string): Promise<Blob | null>
-  /** Where a page can draw it from, when it has an address of its own. */ fileAt?(id: string): string
+  /** Where a page can draw it from, when it has an address of its own. */ fileAt?(id: string, /** A smaller one will do, so many px wide. */ wide?: 320): string
   live?: Air
   /** The versions of a page, for a source that does not send them with the rest. */
   past?(doc: string): Promise<Past[]>

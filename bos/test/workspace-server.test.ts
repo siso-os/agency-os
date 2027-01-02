@@ -633,6 +633,22 @@ describe('files', () => {
     const doc = os.box.one('doc', 'welcome')!; await bob.put(edit('doc', doc, { ...doc, body: [{ id: 'z', type: 'image', props: { url: 'kept:pic' } }], by: 'bob' })); expect((await gus.ask('GET', '/api/files/pic')).status).toBe(200); expect((await gus.ask('PUT', '/api/files/mine', new Blob(['x']))).status).toBe(403)
     expect((await bob.ask('PUT', '/api/files/huge', new Blob([new Uint8Array(25 * 1024 * 1024 + 1)]))).status).toBe(413); expect((await bob.ask('GET', '/api/files/..%2f..%2fbusiness.db')).status).toBe(404)
   })
+  it('a list gets a small picture, by the same right, and what it has already is not sent again', async () => {
+    const made: number[] = [], webp = (wide: number) => { const at = new Uint8Array(40); at.set([82, 73, 70, 70, 32, 0, 0, 0, 87, 69, 66, 80, 86, 80, 56, 88, 10]); const n = wide - 1; at.set([n & 255, n >> 8, 0, n & 255, n >> 8, 0], 24); return at }
+    const fit = async (_: Uint8Array, wide: number) => { made.push(wide); return new Uint8Array([255, 216, 255, 1]) }, os = await open(folder(), { photos: { fit } as never }), bob = await enter(os, 'bob'), cy = await enter(os, 'cy')
+    const big = new Blob([webp(1000)], { type: 'image/webp' }), slim = new Blob([webp(300)], { type: 'image/webp' }); await bob.ask('PUT', '/api/files/big', big); await bob.ask('PUT', '/api/files/slim', slim)
+    expect((await cy.ask('GET', '/api/files/big?wide=320')).status).toBe(404); expect(made).toEqual([])
+    const small = await bob.ask('GET', '/api/files/big?wide=320'); expect([small.status, small.headers.get('content-type'), small.headers.get('cache-control'), (await small.arrayBuffer()).byteLength]).toEqual([200, 'image/jpeg', 'private, no-cache', 4])
+    const mark = small.headers.get('etag')!, again = await bob.ask('GET', '/api/files/big?wide=320', undefined, { 'if-none-match': mark }); expect([again.status, (await again.arrayBuffer()).byteLength]).toEqual([304, 0])
+    expect((await cy.ask('GET', '/api/files/big?wide=320', undefined, { 'if-none-match': mark })).status).toBe(404); expect(made).toEqual([320])
+    for (const path of ['/api/files/big', '/api/files/big?wide=321', '/api/files/slim?wide=320']) { const whole = await bob.ask('GET', path, undefined, { 'if-none-match': mark }); expect([whole.status, whole.headers.get('content-type'), (await whole.arrayBuffer()).byteLength], path).toEqual([200, 'image/webp', 40]) }
+    // Sent once more under the same name it is another picture, and so is its small one.
+    await bob.ask('PUT', '/api/files/big', new Blob([webp(1200)], { type: 'image/webp' })); expect((await bob.ask('GET', '/api/files/big?wide=320', undefined, { 'if-none-match': mark })).status).toBe(200); expect(made).toEqual([320, 320])
+  })
+  it('whoever would wait for a small picture gets the whole one', async () => {
+    const os = await open(folder(), { photos: { fit: () => new Promise(() => {}) } as never }), bob = await enter(os, 'bob'), at = new Uint8Array(40); at.set([82, 73, 70, 70, 32, 0, 0, 0, 87, 69, 66, 80, 86, 80, 56, 88, 10]); at.set([231, 3, 0, 231, 3, 0], 24)
+    await bob.ask('PUT', '/api/files/big', new Blob([at], { type: 'image/webp' })); const got = await bob.ask('GET', '/api/files/big?wide=320'); expect([got.headers.get('content-type'), (await got.arrayBuffer()).byteLength, got.headers.get('etag')!.includes('-320')]).toEqual(['image/webp', 40, false])
+  })
   it('are there after a restart', async () => { const os = await open(), bob = await enter(os, 'bob'); await bob.ask('PUT', '/api/files/pic', new Blob(['hello'], { type: 'image/png' })); await os.close(); const again = Object.assign(new Browser(await open(os.data)), { cookie: bob.cookie }); expect(await (await again.ask('GET', '/api/files/pic')).text()).toBe('hello') })
 })
 

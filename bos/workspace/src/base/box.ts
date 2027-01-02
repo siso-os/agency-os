@@ -231,9 +231,15 @@ export class Box {
   // A page never sees a partial list. A single promise per kind lets React retry the
   // render once all its pages and subsequent stream edits are installed together.
   private missing = new Map<Kind, { later: NonNullable<Source['deferred']>; count: number; edits: Step; ready?: Promise<void>; resume?: () => void }>()
+  /** Waits for these. They are asked for side by side: one after the other, the last one waited for all the others. */
   require(kinds: readonly Kind[] = PAGED) {
-    for (const kind of kinds) this.need(kind)
+    const coming = this.ahead(kinds)
+    if (coming.length) throw Promise.all(coming)
   }
+  /** One of these is not here yet. */
+  away(kinds: readonly Kind[] = PAGED): boolean { return kinds.some((kind) => this.missing.has(kind)) }
+  /** Asks for these and waits for none of them. Gives those that are still on their way. */
+  ahead(kinds: readonly Kind[] = PAGED): Promise<void>[] { return kinds.flatMap((kind) => this.start(kind) ?? []) }
   /** Attach a disk backing for large kinds and drop any in-memory copies of those kinds. */
   attachBacking(backing: BoxBacking) {
     this.backing = backing
@@ -261,10 +267,11 @@ export class Box {
     }
     return this.all(kind).length > 0
   }
-  private need(kind: Kind) {
+  private need(kind: Kind) { const coming = this.start(kind); if (coming) throw coming }
+  private start(kind: Kind): Promise<void> | undefined {
     const pending = this.missing.get(kind)
-    if (!pending) return
-    pending.ready ??= pending.later.load(kind).then(held => {
+    if (!pending) return undefined
+    return pending.ready ??= pending.later.load(kind).then(held => {
       if (this.missing.get(kind) !== pending) return
       const items = new Map<string, Change['now']>()
       for (const item of held[kind] ?? []) items.set(item.id, item)
@@ -286,7 +293,6 @@ export class Box {
       // Expired or revoked cursor. Rejoin with a fresh, authorised stream snapshot.
       return new Promise<void>(resume => { pending.resume = resume; pending.later.refresh() })
     })
-    throw pending.ready
   }
 
   // The long texts that were left out of the products (`far.ts`), by the product they are on their way for.

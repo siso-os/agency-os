@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react'
 import { useToast } from '@siso-blocks/ui'
 import { printOn } from '@siso-blocks/bos'
 import { useAll, useBox, useHouse, useMe, type Box } from '../base/box.ts'
+import { worked } from '../base/worked.ts'
 import type { Bill, Drawer, Person } from '../base/model.ts'
 import { allowance } from '../order-rules/selling.ts'
 import { limitsOf, stopped } from '../roles/rights.ts'
@@ -67,7 +68,7 @@ export function useKept(): Kept[] {
 }
 /** How many of them the browser could not write down. */
 export const useLoose = (): number => useSyncExternalStore(heardKept, looseMany)
-export function useGoods(): Good[] { const box = useBox(), rows = useAll('row'), tables = useAll('table'), pieces = useAll('piece'), trips = useAll('trip'), house = useHouse(), turn = useTurn(rows); return useMemo(() => [...goodsOf(box), ...ownGoods(box)].filter((one) => !one.foreign), [box, rows, tables, pieces, trips, house, turn]) }
+export function useGoods(): Good[] { const box = useBox(), rows = useAll('row'), tables = useAll('table'), pieces = useAll('piece'), trips = useAll('trip'), house = useHouse(), turn = useTurn(rows); const by = [box.me, rows, tables, pieces, trips, house, turn]; return useMemo(() => worked(box, 'till', by, () => [...goodsOf(box), ...ownGoods(box)].filter((one) => !one.foreign)), [box, ...by]) }
 /** Which till this machine stands at, and how it moves to another. */
 export function useHere(): [string, (till: string) => void] { const box = useBox(); useHouse(); return [useSyncExternalStore(listen, () => tillHere(box)), (till) => { try { localStorage.setItem(HERE, till) } catch { /* it stays the first one */ } for (const hear of hears) hear() }] }
 export function useDrawer(): Drawer | undefined { const box = useBox(); useHere(); useAll('drawer'); return drawerHere(box) }

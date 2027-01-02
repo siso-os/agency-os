@@ -25,11 +25,14 @@ export function useRoom(notch: RefObject<HTMLElement | null>, row: string): Room
     if (!middle || !frame || !list) return
     let wide: number[] = [], asides: number[] = [], other = 0, more = false
     const bits = ['start', 'end'].flatMap((side) => frame.querySelector<HTMLElement>(`.bos-notch-bit[data-at=${side}]`) ?? [])
+    const thumbs = () => frame.clientWidth > 0 && frame.clientWidth <= PHONE
     const place = () => {
-      const next: Room = frame.clientWidth > 0 && frame.clientWidth <= PHONE ? { fit: 0, phone: true } : !wide.some(Boolean) ? { fit: Number.POSITIVE_INFINITY } : { fit: fitPlaces(wide, asides, frame.clientWidth - bits.reduce((sum, bit) => sum + bit.offsetWidth, 0) - other - SEEN, more) }
+      const next: Room = thumbs() ? { fit: 0, phone: true } : !wide.some(Boolean) ? { fit: Number.POSITIVE_INFINITY } : { fit: fitPlaces(wide, asides, frame.clientWidth - bits.reduce((sum, bit) => sum + bit.offsetWidth, 0) - other - SEEN, more) }
       setRoom((now) => (now.fit === next.fit && now.phone === next.phone ? now : next))
     }
     const measure = () => {
+      // On a phone every place stands in the thumb bar: nothing to fit, and to measure would lay the whole page out once more.
+      if (thumbs()) return place()
       middle.dataset.measure = ''
       wide = [...list.querySelectorAll<HTMLElement>(':scope > li:not([data-panel], [data-aside], [data-away])')].map((one) => one.offsetWidth); asides = [...list.querySelectorAll<HTMLElement>(':scope > li[data-aside] > span, :scope > li[data-away]')].map((one) => one.offsetWidth); other = middle.offsetWidth - list.offsetWidth; more = !!list.querySelector(':scope > li[data-away]')
       delete middle.dataset.measure

@@ -6,7 +6,7 @@ import { usePicture } from '../files/use-kept.ts'
 import { pictureAtSize } from '../sample/common/pictures.ts'
 
 export function Picture({ src: ref, name = '', soon, small, className }: { src?: string; /** Read aloud; left out where the name stands beside it. */ name?: string; /** In sight at once. */ soon?: boolean; /** Drawn under 200 px: ask for the 320 px picture first. */ small?: boolean; className?: string }) {
-  const src = usePicture(ref), [broken, setBroken] = useState(''), [fell, setFell] = useState(''), box = ['gd-pic', className].filter(Boolean).join(' ')
+  const src = usePicture(ref, small), [broken, setBroken] = useState(''), [fell, setFell] = useState(''), box = ['gd-pic', className].filter(Boolean).join(' ')
   if (src === null) return <span className={box} data-wait="" aria-hidden="true" />
   if (!src || broken === src) return <span className={box} data-none="" aria-hidden="true"><Marked id="goods" icon={null} size={20} quiet still /><Marked id="emptyPhoto" icon={null} size={48} still /></span>
   const shown = small && fell !== src ? (pictureAtSize(src, 320) ?? src) : src

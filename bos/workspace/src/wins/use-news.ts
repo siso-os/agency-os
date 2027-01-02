@@ -38,7 +38,8 @@ export function useWins(): [News[], () => void] {
   const box = useBox(), [news, setNews] = useState<News[]>([])
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined
-    const look = () => { if (box.still || box.demo) return; const quests = questNews(box); if (quests.length) setNews((was) => [...was, ...quests]); const { all, news } = newsFor(box); if (quests.some((one) => one.is === 'quest' && one.all)) all.day = todayOf(box)
+    // What was done is counted from the orders and the bills as well. The box tells when they are here, and this looks again.
+    const look = () => { if (box.still || box.demo || box.away()) return; const quests = questNews(box); if (quests.length) setNews((was) => [...was, ...quests]); const { all, news } = newsFor(box); if (quests.some((one) => one.is === 'quest' && one.all)) all.day = todayOf(box)
       const had = box.one('person', box.me); if (!had || (had.wins && !Object.keys(all).length)) return; box.quietly(() => { box.patch('person', box.me, { wins: { ...had.wins, ...all } }) }); if (news.length) setNews((was) => [...was, ...news]) }
     const soon = () => { clearTimeout(timer); timer = setTimeout(look, REST) }, stop = box.subscribe(soon); soon()
     return () => { clearTimeout(timer); stop() }

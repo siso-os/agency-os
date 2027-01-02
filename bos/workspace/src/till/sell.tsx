@@ -25,7 +25,7 @@ import { hold, letGo } from './acts.ts'
 import { along, ruleOf, saidWith } from './along.ts'
 import { Ask, type Asked } from './ask.tsx'
 import { add, change, isHeld, manyIn, round3, totalOf, type Basket } from './basket.ts'
-import { useMore } from '../goods/use.ts'
+import { FEW, useMore } from '../goods/use.ts'
 import { listed } from './cuts.ts'
 import { priceFor } from '../trade/terms.ts'
 import { tillsOf } from './drawer.ts'
@@ -47,14 +47,17 @@ import { fresh, setCounter, useCounter, useGoods, useHere, useKept, useMayCut } 
 import './pos.css'
 
 const ALL = '__all'
+/** What the search reads of a product, made ready once: folding every name again at every letter is what made typing slow. */
+const ready = new WeakMap<Good, string>()
+const saysOf = (one: Good): string => { let said = ready.get(one); if (said === undefined) ready.set(one, said = fold(`${one.name} ${one.group} ${one.codes.join(' ')}`)); return said }
 const GROUP_TONES: Tone[] = ['action', 'info', 'ok', 'warn', 'neutral']
 export const howMany = (n: number, p: ReturnType<typeof usePos>) => (n === 1 ? p.one : fill(p.many, { n: numbered(n) }))
 
 export function Sell({ drawer, see, busy }: { /** Nothing: it is not open yet, and the button that takes the money opens it first. */ drawer?: Till; see: 'goods' | 'basket'; /** A sheet lies over it and hears the scanner itself. */ busy: boolean }) {
   const box = useBox(), t = useT(), p = usePos(), w = useWaitT(), sw = useScreenWords(), [waits, setWaits] = useState(false), house = useHouse(), me = useMe(), goods = useGoods(), mayCut = useMayCut(), phone = usePhone(), { toast } = useToast(), [here, setHere] = useHere(), tills = tillsOf(house)
   const [{ basket }, turn] = useCounter(), [group, setGroup] = useState(''), [typed, setTyped] = useState(''), [asked, setAsked] = useState<Asked>(), said = useDeferredValue(typed), asks = !!said.trim(), held = useAll('order').filter((one) => isHeld(one) && one.by === box.me && !one.claim && one.id !== basket.id).length
-  const groups = useMemo(() => groupsOf(goods), [goods]), groupTone = useMemo(() => { const map = new Map<string, Tone>(); groups.forEach((one, index) => map.set(one.name, one.tone && one.tone !== 'neutral' ? one.tone : GROUP_TONES[index % GROUP_TONES.length]!)); return map }, [groups]), shown = useMemo(() => { const words = fold(said).split(/\s+/).filter(Boolean); return goods.filter((one) => (words.length ? words.every((word) => fold(`${one.name} ${one.group} ${one.codes.join(' ')}`).includes(word)) : !group || one.group === group)) }, [goods, group, said])
-  const tiles = useMemo(() => tilesOf(shown), [shown]), { to: most, end } = useMore<HTMLButtonElement>(tiles.length, `${group}/${said}`), [family, setFamily] = useState<string>()
+  const groups = useMemo(() => groupsOf(goods), [goods]), groupTone = useMemo(() => { const map = new Map<string, Tone>(); groups.forEach((one, index) => map.set(one.name, one.tone && one.tone !== 'neutral' ? one.tone : GROUP_TONES[index % GROUP_TONES.length]!)); return map }, [groups]), shown = useMemo(() => { const words = fold(said).split(/\s+/).filter(Boolean); return goods.filter((one) => { if (!words.length) return !group || one.group === group; const all = saysOf(one); return words.every((word) => all.includes(word)) }) }, [goods, group, said])
+  const tiles = useMemo(() => tilesOf(shown), [shown]), { to: most, end } = useMore<HTMLButtonElement>(tiles.length, `${group}/${said}`, 0, phone ? FEW : undefined), [family, setFamily] = useState<string>()
   const choices = tiles.find(one => one.options && one.variantFamily?.key === family)
   const pictured = useMemo(() => goods.some((one) => one.picture), [goods])
   const inside = useMemo(() => { const many = new Map<string, number>(); for (const one of basket.lines) if (one.stock) many.set(one.stock, (many.get(one.stock) ?? 0) + (Number.isInteger(one.count) ? one.count : 1)); return many }, [basket])
@@ -109,7 +112,7 @@ export function Sell({ drawer, see, busy }: { /** Nothing: it is not open yet, a
           </div>
           <div className="ws-pos-heaps">{groups.length > 1 ? <Tabs label={p.groups} value={group || ALL} onValueChange={(to) => { setGroup(to === ALL ? '' : to); setTyped('') }} items={[{ value: ALL, label: p.all }, ...groups.map((one) => ({ value: one.name, label: one.name }))]} /> : null}</div>
           {asked ? <Ask asked={asked} currency={house.currency} rate={house.till?.tax ?? '0'} onDone={(line) => { if (line) put(line); setAsked(undefined) }} />
-            : shown.length ? <div className="ws-pos-grid" data-plain={pictured ? undefined : ''}>{tiles.slice(0, most).map((good, index) => <Tile key={good.id} {...(index === most - 1 ? { end } : {})} good={good} soon={index < 24} n={good.options ? good.options.reduce((sum, one) => sum + (inside.get(one.id) ?? 0), 0) : good.piece ? Number(basket.lines.some((one) => one.pieces?.includes(good.piece!))) : inside.get(good.id) ?? 0} currency={house.currency} pictured={pictured} tone={groups.length > 1 ? groupTone.get(good.group) : undefined} onTake={take} />)}</div>
+            : shown.length ? <div className="ws-pos-grid" data-plain={pictured ? undefined : ''}>{tiles.slice(0, most).map((good, index) => <Tile key={good.id} {...(index === most - 1 ? { end } : {})} good={good} soon={index < (phone ? 6 : 24)} n={good.options ? good.options.reduce((sum, one) => sum + (inside.get(one.id) ?? 0), 0) : good.piece ? Number(basket.lines.some((one) => one.pieces?.includes(good.piece!))) : inside.get(good.id) ?? 0} currency={house.currency} pictured={pictured} tone={groups.length > 1 ? groupTone.get(good.group) : undefined} onTake={take} />)}</div>
               : asks ? <StateNotice kind="no-results" title={fill(p.noMatch, { q: said.trim() })} why={p.noMatchWhy} action={<Button variant="outline" onClick={() => setTyped('')}>{p.clearSearch}</Button>} /> : <StateNotice kind="empty" title={p.none} why={p.noneWhy} />}
         </section>
         <Counter drawer={drawer} mayCut={mayCut} goods={goods} onTake={take} />
