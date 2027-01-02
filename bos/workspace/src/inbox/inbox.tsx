@@ -2,7 +2,7 @@
 // are at the right. inbox/<talk>, inbox/<talk>/who, inbox/<talk>/phone, inbox/settings.
 import { ListEnd } from '../base/work-ends.tsx'
 import { useMemo, useState } from 'react'
-import { Check, ChevronRight, MessageCircle, Moon, Phone, Radio, Search, Settings, Smartphone, SquarePen, X } from 'lucide-react'
+import { Check, ChevronRight, MessageCircle, Moon, Phone, Radio, Search, Settings, ShieldAlert, Smartphone, SquarePen, X } from 'lucide-react'
 import { Button, useToast } from '@siso-blocks/bos/ui'
 import { ContactFace } from '../base/bust.tsx'
 import { SwipeRow, useNow } from '@siso-blocks/bos'
@@ -21,6 +21,7 @@ import { useDraft } from '../talk/draft.ts'
 import './inbox.css'
 import './flow.css'
 import { failedAsks } from './asks.ts'
+import { ACTION_LABELS, LANE_LABELS, routeThread } from './agent-router.ts'
 import { useFlow } from './use-flow.ts'
 import { PhonePane } from './phone.tsx'
 import { abroad, digits, samePhone, shown } from '../base/phones.ts'
@@ -40,8 +41,8 @@ import { newCustomer } from '../wires/pretend.ts'
 import { called } from '../base/called.ts'
 
 const useT = words(
-  { inbox: 'Customers', gone: 'This talk is not here', ring: 'to ring today', open: 'Waiting for us', unread: '{n} unread for you', wait: 'wait for an answer', waitsOne: 'waits for an answer', over: '{n} past the reply time ({p})', overOne: 'Longer than we promised ({p})', within: 'All within what we promised ({p})', more: 'and {n} more', waiting: 'Waiting for them', later: 'Later', done: 'Done', away: 'Not for us', find: 'Find words', clear: 'Clear', none: 'Nobody waits', nothing: 'Nothing with that in it', write: 'Write to a customer', number: 'With the country, +84 90 555 0100', name: 'Name', start: 'Begin', settings: 'Wires, answers and hours', draft: 'Not sent yet', you: 'You', wrong: 'That number needs its country, such as +84', someone: 'Somebody else', closed: 'Closed now', first: 'Every customer who writes, in one place', firstLine: 'WhatsApp, web chat and calls land here with who they are beside the talk.', try: 'Try it on a phone', connect: 'Connect WhatsApp', newname: 'New customer', min: 'min', h: 'h', asks: 'An agent has an answer' },
-  { inbox: 'Khách', gone: 'Không có cuộc trò chuyện này', ring: 'khách cần gọi hôm nay', open: 'Khách đang chờ mình', unread: 'Bạn chưa đọc {n} cuộc trò chuyện', wait: 'khách chờ trả lời', waitsOne: 'khách chờ trả lời', over: '{n} khách chờ lâu hơn mình hứa ({p})', overOne: 'Lâu hơn mình hứa ({p})', within: 'Đều trong thời gian mình hứa ({p})', more: 'và {n} câu nữa', waiting: 'Mình đang chờ khách', later: 'Để sau', done: 'Xong', away: 'Không phải khách', find: 'Tìm lời nhắn', clear: 'Xoá', none: 'Không ai phải chờ', nothing: 'Không có gì như vậy', write: 'Nhắn cho khách', number: 'Số điện thoại, 090 555 0100', name: 'Tên', start: 'Bắt đầu', settings: 'Kênh, câu trả lời và giờ làm', draft: 'Chưa gửi', you: 'Bạn', wrong: 'Số này cần mã quốc gia, ví dụ +84', someone: 'Người khác', closed: 'Đang ngoài giờ', first: 'Mọi khách nhắn tin, ở một nơi', firstLine: 'Tin nhắn WhatsApp, web và cuộc gọi đều về đây cùng thông tin của khách.', try: 'Thử trên điện thoại', connect: 'Kết nối WhatsApp', newname: 'Khách mới', min: 'ph', h: 'giờ', asks: 'Trợ lý đã có câu trả lời' },
+  { inbox: 'Customers', gone: 'This talk is not here', ring: 'to ring today', open: 'Waiting for us', unread: '{n} unread for you', wait: 'wait for an answer', waitsOne: 'waits for an answer', over: '{n} past the reply time ({p})', overOne: 'Longer than we promised ({p})', within: 'All within what we promised ({p})', more: 'and {n} more', waiting: 'Waiting for them', later: 'Later', done: 'Done', away: 'Not for us', find: 'Find words', clear: 'Clear', none: 'Nobody waits', nothing: 'Nothing with that in it', write: 'Write to a customer', number: 'With the country, +84 90 555 0100', name: 'Name', start: 'Begin', settings: 'Wires, answers and hours', draft: 'Not sent yet', you: 'You', wrong: 'That number needs its country, such as +84', someone: 'Somebody else', closed: 'Closed now', first: 'Every customer who writes, in one place', firstLine: 'WhatsApp, web chat and calls land here with who they are beside the talk.', try: 'Try it on a phone', connect: 'Connect WhatsApp', newname: 'New customer', min: 'min', h: 'h', asks: 'An agent has an answer', allLanes: 'All', needsStaff: 'Needs staff' },
+  { inbox: 'Khách', gone: 'Không có cuộc trò chuyện này', ring: 'khách cần gọi hôm nay', open: 'Khách đang chờ mình', unread: 'Bạn chưa đọc {n} cuộc trò chuyện', wait: 'khách chờ trả lời', waitsOne: 'khách chờ trả lời', over: '{n} khách chờ lâu hơn mình hứa ({p})', overOne: 'Lâu hơn mình hứa ({p})', within: 'Đều trong thời gian mình hứa ({p})', more: 'và {n} câu nữa', waiting: 'Mình đang chờ khách', later: 'Để sau', done: 'Xong', away: 'Không phải khách', find: 'Tìm lời nhắn', clear: 'Xoá', none: 'Không ai phải chờ', nothing: 'Không có gì như vậy', write: 'Nhắn cho khách', number: 'Số điện thoại, 090 555 0100', name: 'Tên', start: 'Bắt đầu', settings: 'Kênh, câu trả lời và giờ làm', draft: 'Chưa gửi', you: 'Bạn', wrong: 'Số này cần mã quốc gia, ví dụ +84', someone: 'Người khác', closed: 'Đang ngoài giờ', first: 'Mọi khách nhắn tin, ở một nơi', firstLine: 'Tin nhắn WhatsApp, web và cuộc gọi đều về đây cùng thông tin của khách.', try: 'Thử trên điện thoại', connect: 'Kết nối WhatsApp', newname: 'Khách mới', min: 'ph', h: 'giờ', asks: 'Trợ lý đã có câu trả lời', allLanes: 'Tất cả', needsStaff: 'Cần nhân viên' },
 )
 /** How much of the promised time is used up. Once it is over the red time says so, and a full bar on every such row would say it again. */
 const WaitLine = ({ share }: { share: number }) => share >= 1 ? null : <i className="ws-wait-line" aria-hidden="true"><s style={{ inlineSize: `${Math.max(3, Math.min(1, share) * 100)}%` }} data-wait={waitTone(share)} /></i>
@@ -60,6 +61,8 @@ function Line({ thread, share, on, now, asked, draft, finish }: { finish?: () =>
   const aside = heap === 'later' && byWhom ? (vi ? byWhom + ' đã để sau' : 'Put aside by ' + byWhom) : ''
   const back = heap !== 'open' ? '' : thread.returnedByReply ? (vi ? 'Khách đã trả lời' : 'Customer replied') : thread.state === 'later' ? (vi ? 'Đã đến giờ' : 'Back as scheduled') : ''
   const wait = useWait(), said = wait.said(last)
+  const route = useMemo(() => (heap === 'open' && turns.some((one) => one.way === 'in' && one.words.trim()) ? routeThread(turns) : null), [heap, turns])
+  const lang = vi ? 'vi' : 'en'
   return (
     <li><SwipeRow label={thread.who.name} action={t.done} readOnly={!finish || !!box.still} commitOnPull atHand icon={<Check aria-hidden="true" />} onAction={() => finish?.()}>
       <a href={to('inbox', thread.id)} aria-current={on ? 'page' : undefined} data-fresh={(isFresh(thread, box.me) && heap === 'open') || undefined}>
@@ -67,6 +70,7 @@ function Line({ thread, share, on, now, asked, draft, finish }: { finish?: () =>
       <span className="ws-line-in">
         <span><b>{thread.who.name}</b><time data-wait={heap === 'open' ? waitTone(share) : undefined}>{heap === 'open' && thread.since ? wait.since(thread.since, now) : heap === 'later' ? formatDate(thread.until!, house.lang, { timeZone: house.zone || undefined, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : when(thread.at)}</time></span>
         <span><small>{half ? <><em>{t.draft}: </em>{half}</> : last?.way === 'out' ? last.by === box.me ? `${t.you}: ` : by ? `${called(by, box.one('house', 'house')?.lang)}: ` : '' : ''}{half ? null : hit ? near(said, asked) : said}</small>{last?.state === 'failed' ? <Ticks state="failed" /> : null}{busy.length ? <Who person={people.get(busy[0]!)} size={20} className="ws-busy" /> : draft ? <i className="ws-has-draft" title={t.asks} aria-label={t.asks} role="img" /> : null}{thread.whose ? <Who person={people.get(thread.whose)} size={20} /> : null}</span>
+        {route && (route.requiresHuman || route.lane !== 'general_faq') ? <small className="ws-line-route" data-escalate={route.requiresHuman || undefined}>{route.requiresHuman ? <ShieldAlert aria-hidden="true" /> : null}{LANE_LABELS[route.lane][lang]}{route.requiresHuman ? ` · ${ACTION_LABELS[route.suggestedAction][lang]}` : ''}</small> : null}
         {aside || back ? <small className="ws-resumed">{aside || back}</small> : null}
         {heap === 'open' && thread.since ? <WaitLine share={share} /> : null}
       </span>
@@ -103,10 +107,11 @@ function WriteTo({ now, empty }: { now?: boolean; empty?: boolean }) {
   )
 }
 export default function InboxPage({ path: [id, part, stand] }: { path: string[] }) {
-  const box = useBox(), t = useT(), house = useHouse(), now = useNow(20_000), all = useAll('thread'), turns = useAll('turn'), deeds = useAll('deed'), lives = useAll('evening'), [asked, setAsked] = useState(''), said = fold(asked).trim(), [wide, setWide] = useState<Partial<Record<Heap | 'away', boolean>>>({})
+  const box = useBox(), t = useT(), house = useHouse(), now = useNow(20_000), all = useAll('thread'), turns = useAll('turn'), deeds = useAll('deed'), lives = useAll('evening'), [asked, setAsked] = useState(''), [onlyEscalated, setOnlyEscalated] = useState(false), said = fold(asked).trim(), [wide, setWide] = useState<Partial<Record<Heap | 'away', boolean>>>({})
   const flow = useFlow(id, now), pending = flow.status?.sending
+  const escalatedIds = useMemo(() => new Set(all.filter((one) => !one.unwanted && heapOf(one, now) === 'open' && routeThread(turnsOf(turns, one.id)).requiresHuman).map((one) => one.id)), [all, turns, now])
   const holds = useMemo(() => said ? new Set(turns.filter(one => fold(one.words).includes(said)).map(one => one.thread)) : null, [turns, said])
-  const matched = useMemo(() => holds ? all.filter(one => holds.has(one.id) || fold(`${one.who.name} ${one.who.phone ?? ''} ${one.who.handle ?? ''}`).includes(said)) : all, [all, holds, said])
+  const matched = useMemo(() => all.filter((one) => (!holds || holds.has(one.id) || fold(`${one.who.name} ${one.who.phone ?? ''} ${one.who.handle ?? ''}`).includes(said)) && (!onlyEscalated || escalatedIds.has(one.id))), [all, holds, said, onlyEscalated, escalatedIds])
   const notices = useAll('notice')
   const reminders = useMemo(() => {
     const visible = new Set(matched.map(one => one.id))
@@ -131,6 +136,12 @@ export default function InboxPage({ path: [id, part, stand] }: { path: string[] 
     <div className="ws-inbox" data-stop={(!thread && flow.stopped) || undefined} data-at={!id || id === 'new' || !thread ? 'list' : part === 'who' ? 'who' : part === 'phone' ? 'phone' : 'talk'} data-side={part === 'who' || part === 'phone' ? part : undefined}>
       <nav className="ws-inbox-list" onClick={event => { if ((event.target as Element).closest('a')) flow.reset() }} aria-label={t.inbox}>
         <div className="ws-inbox-find"><label><Search aria-hidden="true" /><input type="search" value={asked} placeholder={t.find} aria-label={t.find} onChange={(event) => { flow.reset(); setAsked(event.target.value) }} onKeyDown={(event) => { if (event.key === 'Escape') { flow.reset(); setAsked(''); event.currentTarget.blur() } }} />{asked ? <button type="button" aria-label={t.clear} onClick={() => { flow.reset(); setAsked('') }}><X aria-hidden="true" /></button> : null}</label><a href={to('inbox', 'settings')} aria-label={t.settings} title={t.settings}><Settings aria-hidden="true" /></a><WriteTo key={String(id === 'new')} now={id === 'new'} /></div>
+        {escalatedIds.size > 0 ? (
+          <div className="ws-route-filter">
+            <button type="button" aria-pressed={!onlyEscalated} onClick={() => { flow.reset(); setOnlyEscalated(false) }}>{t.allLanes}</button>
+            <button type="button" aria-pressed={onlyEscalated} data-escalate="" onClick={() => { flow.reset(); setOnlyEscalated((v) => !v) }}><ShieldAlert aria-hidden="true" />{t.needsStaff} ({escalatedIds.size})</button>
+          </div>
+        ) : null}
         {reminders.length ? <section className="ws-delivery ws-reminders">
           <h2>{house.lang === 'vi' ? 'Lời nhắc của tôi' : 'My reminders'}</h2>
           {reminders.map(one => <a key={one.id} href={to('inbox', one.on!.id)} onClick={() => {

@@ -165,6 +165,7 @@ const DOORS: Record<string, Walk> = {
   '/auto-jobs/status': get('/auto-jobs/status'),
   '/auto-jobs/action': post('/auto-jobs/action', { kind: 'run', target: 'none' }),
   '/inbox/draft': post('/inbox/draft', { threadId: 'none' }),
+  '/inbox/route': post('/inbox/route', { threadId: 'none' }, { threadId: 't' }),
   '/marketing/wires': get('/marketing/wires'),
   '/marketing/publish': post('/marketing/publish', { pitchId: 'none', outletId: 'none' }),
   '/marketing/insights': post('/marketing/insights', { pitchId: 'none', outletId: 'none' }),

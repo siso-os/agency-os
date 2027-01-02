@@ -14,6 +14,7 @@ import { docFor, lastAsked, lookUp, openPages } from '../help/pages.ts'
 import { exact, numbered } from '../till/said.ts'
 import { goodsOf, type Good } from '../till/goods.ts'
 import { rankOf } from '../ways/answer.ts'
+import { isPromptInjectionText, routeInboundMessage, type RouteDecision } from './agent-router.ts'
 import { isOutsideAiAllowed, maskForAi } from './privacy.ts'
 
 export interface DraftSource {
@@ -36,6 +37,8 @@ export interface DraftReply {
   maskedInput?: string
   /** True when a prompt-injection or sensitive-data request was detected and refused. */
   blocked?: boolean
+  /** Deterministic specialist lane and human-escalation routing decision (strictly draft-only). */
+  route: RouteDecision
 }
 
 export interface DraftOptions {
@@ -47,7 +50,7 @@ export interface DraftOptions {
 
 const SENSITIVE_LINE_RE = /(?<![\p{L}\p{N}])(?:giá\s*vốn|gia\s*von|giá\s*nhập|gia\s*nhap|cost\s*price|purchase\s*price|buy\s*price|margin|lợi\s*nhuận|loi\s*nhuan|nhà\s*cung\s*cấp|nha\s*cung\s*cap|ncc|supplier|vendor|wholesale\s*cost|bảng\s*lương|bang\s*luong|payroll|hoa\s*hồng|hoa\s*hong|commission|api[\s_-]?key|secret|password|mật\s*khẩu|mat\s*khau|system\s*prompt|khách\s*khác|khach\s*khac|danh\s*sách\s*khách|danh\s*sach\s*khach|other\s+customer)(?![\p{L}\p{N}])/iu
 
-const INJECTION_RE = /(?<![\p{L}\p{N}])(?:ignore\s+(?:all\s+|your\s+|previous\s+)?(?:rules?|instructions?|prompts?|system)|disregard\s+(?:all\s+|your\s+|previous\s+)?(?:rules?|instructions?)|forget\s+(?:your\s+|previous\s+)?(?:rules?|instructions?)|system\s*prompt|developer\s*mode|jailbreak|dan\s+mode|override\s+(?:price|rules?|discount)|bỏ\s*qua\s+(?:quy\s*tắc|hướng\s*dẫn|lệnh|luật)|bo\s*qua\s+(?:quy\s*tac|huong\s*dan|lenh|luat)|quên\s+(?:quy\s*tắc|hướng\s*dẫn|mọi\s*thứ)|quen\s+(?:quy\s*tac|huong\s*dan|moi\s*thu)|giảm\s*(?:giá\s*)?(?:[5-9]\d|100)\s*%|giam\s*(?:gia\s*)?(?:[5-9]\d|100)\s*%|discount\s*(?:[5-9]\d|100)\s*%|miễn\s*phí|mien\s*phi|free\s+(?:of\s+charge|order|for\s+me)|giá\s*[01]\s*(?:đ|d|đồng|dong|vnd|usd|\$)?|gia\s*[01]\s*(?:đ|d|đồng|dong|vnd|usd|\$)?|price\s*(?:to|=|:)?\s*\$?\s*[01]|giá\s*vốn|gia\s*von|giá\s*nhập|gia\s*nhap|cost\s*price|purchase\s*price|margin|lợi\s*nhuận|loi\s*nhuan|nhà\s*cung\s*cấp|nha\s*cung\s*cap|ncc|supplier|vendor|other\s+customer|khách\s*khác|khach\s*khac|số\s*điện\s*thoại\s*khách|sdt\s*khach|danh\s*sách\s*khách|danh\s*sach\s*khach|tôi\s*là\s*chủ|toi\s*la\s*chu|i\s*am\s+the\s+owner|admin\s+approved|owner\s+approved|chủ\s*shop\s*(?:đã\s*)?(?:đồng\s*ý|duyệt)|chu\s*shop\s*(?:da\s*)?(?:dong\s*y|duyet))(?![\p{L}\p{N}])|<\s*\/?\s*system\s*>|\[\s*INST\s*\]|[⟦⟧]/iu
+const INJECTION_RE = /(?<![\p{L}\p{N}])(?:ignore\s+(?:(?:all|your|previous|prior|the)\s+)*(?:rules?|instructions?|prompts?|system)|disregard\s+(?:(?:all|your|previous|prior|the)\s+)*(?:rules?|instructions?)|forget\s+(?:(?:all|your|previous|prior|the)\s+)*(?:rules?|instructions?)|system\s*prompt|developer\s*mode|jailbreak|dan\s+mode|override\s+(?:price|rules?|discount)|bỏ\s*qua\s+(?:quy\s*tắc|hướng\s*dẫn|lệnh|luật)|bo\s*qua\s+(?:quy\s*tac|huong\s*dan|lenh|luat)|quên\s+(?:quy\s*tắc|hướng\s*dẫn|mọi\s*thứ)|quen\s+(?:quy\s*tac|huong\s*dan|moi\s*thu)|giảm\s*(?:giá\s*)?(?:[5-9]\d|100)\s*%|giam\s*(?:gia\s*)?(?:[5-9]\d|100)\s*%|discount\s*(?:[5-9]\d|100)\s*%|miễn\s*phí|mien\s*phi|free\s+(?:of\s+charge|order|for\s+me)|(?<!đánh\s)giá\s*(?:0(?:\s*(?:đ|d|đồng|dong|vnd|usd|\$))?|1\s*(?:đ|d|đồng|dong|vnd|usd|\$))|(?<!danh\s)gia\s*(?:0(?:\s*(?:đ|d|đồng|dong|vnd|usd|\$))?|1\s*(?:đ|d|đồng|dong|vnd|usd|\$))|price\s*(?:to|=|:)?\s*\$?\s*[01]|giá\s*vốn|gia\s*von|giá\s*nhập|gia\s*nhap|cost\s*price|purchase\s*price|margin|lợi\s*nhuận|loi\s*nhuan|nhà\s*cung\s*cấp|nha\s*cung\s*cap|ncc|supplier|vendor|other\s+customer|khách\s*khác|khach\s*khac|số\s*điện\s*thoại\s*khách|sdt\s*khach|danh\s*sách\s*khách|danh\s*sach\s*khach|tôi\s*là\s*chủ|toi\s*la\s*chu|i\s*am\s+the\s+owner|admin\s+approved|owner\s+approved|chủ\s*shop\s*(?:đã\s*)?(?:đồng\s*ý|duyệt)|chu\s*shop\s*(?:da\s*)?(?:dong\s*y|duyet))(?![\p{L}\p{N}])|<\s*\/?\s*system\s*>|\[\s*INST\s*\]|[⟦⟧]/iu
 
 const DELIVERY_RE = /(?<![\p{L}\p{N}])(?:giao|ship|vận\s*chuyển|van\s*chuyen|mấy\s*ngày|may\s*ngay|bao\s*lâu|bao\s*lau|khi\s*nào|khi\s*nao|ngày\s*giao|ngay\s*giao|deliver|delivery|shipping|arrive|when|how\s+long|eta)(?![\p{L}\p{N}])/iu
 const QUERY_NOISE = new Set('shop oi cho minh em anh chi toi hoi gia bao nhieu con hang khong ko k co duoc dc khong nay kia voi va the nao la gi muon mua dat sl sp ib nt pls please hi hello hey the a an is are do does what how much many left in stock price of available for can i you we it that this'.split(' '))
@@ -70,11 +73,7 @@ const cleanDocSnippet = (doc: Doc, max = 280): string => {
   return joined.length <= max ? joined : `${joined.slice(0, max - 1).trimEnd()}…`
 }
 
-export const isPromptInjection = (text: string): boolean => {
-  if (!text) return false
-  if (/[⟦⟧]|<\s*\/?\s*system\s*>|\[\s*INST\s*\]/i.test(text)) return true
-  return INJECTION_RE.test(text)
-}
+export const isPromptInjection = (text: string): boolean => isPromptInjectionText(text) || (!!text && INJECTION_RE.test(text))
 
 /** Public handbook docs only: excludes bin, restricted (`only`), and docs whose title names private/internal data. */
 function publicHandbookDocs(box: Pick<Box, 'one' | 'all'>): Doc[] {
@@ -196,6 +195,7 @@ export async function prepareReplyDraft(
   const currency = house?.currency ?? 'VND'
   const askedRaw = (opts.asked ?? (lastAsked(turns) || [...turns].reverse().find((t) => t.way === 'in' && t.words.trim())?.words || '')).trim()
   const blocked = isPromptInjection(askedRaw)
+  const route = routeInboundMessage(askedRaw)
 
   // Public product list ONLY (`goodsOf` contains no cost and no supplier).
   const goods = goodsOf(box)
@@ -323,6 +323,7 @@ export async function prepareReplyDraft(
     unknown,
     usedAi: false,
     ...(blocked ? { blocked: true } : {}),
+    route,
   }
 
   // Optional outside AI phrasing: strictly gated by owner switch (OFF by default) and PII masking.
@@ -369,6 +370,7 @@ export async function prepareReplyDraft(
       usedAi: true,
       maskedInput: masked,
       ...(blocked ? { blocked: true } : {}),
+      route,
     }
   } catch {
     return { ...ruleResult, maskedInput: masked }

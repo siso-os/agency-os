@@ -198,8 +198,21 @@
   .ws-draft-card > footer { display: flex; gap: 6px; }
   .ws-draft-use { display: inline-flex; align-items: center; gap: 6px; min-block-size: 32px; padding: 4px 12px; border: 0; border-radius: var(--sys-radius-field); background: var(--sys-action); color: var(--sys-ink-on-action); font-size: var(--sys-text-sm); font-weight: var(--sys-weight-display); cursor: pointer; }
   .ws-draft-use svg { inline-size: 14px; block-size: 14px; }
+  /* Read-only specialist lane & human-escalation routing badges + filter strip. */
+  .ws-route-badge { display: inline-flex; align-items: center; gap: 6px; min-block-size: 32px; padding: 4px 10px; border: var(--hair); border-radius: 99px; background: var(--sys-surface-sunken); color: var(--sys-ink-muted); font-size: var(--sys-text-xs); font-weight: var(--sys-weight-strong); line-height: 1.2; }
+  .ws-route-badge svg { flex: none; inline-size: 14px; block-size: 14px; }
+  .ws-route-badge[data-escalate] { background: var(--sys-warn-tint); color: var(--sys-warn-ink); border-color: transparent; }
+  .ws-route-badge small { font-size: var(--sys-text-xs); font-weight: var(--sys-weight-display); }
+  .ws-line-route { display: inline-flex; align-items: center; gap: 4px; font-size: var(--sys-text-xs); color: var(--sys-ink-muted); }
+  .ws-line-route svg { flex: none; inline-size: 12px; block-size: 12px; }
+  .ws-line-route[data-escalate] { color: var(--sys-warn-ink); font-weight: var(--sys-weight-strong); }
+  .ws-route-filter { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 2px 0; }
+  .ws-route-filter button { display: inline-flex; align-items: center; gap: 5px; min-block-size: 30px; padding: 4px 10px; border: var(--hair); border-radius: 99px; background: var(--sys-surface); color: var(--sys-ink-muted); font-size: var(--sys-text-xs); font-weight: var(--sys-weight-strong); cursor: pointer; }
+  .ws-route-filter button svg { flex: none; inline-size: 14px; block-size: 14px; }
+  .ws-route-filter button[aria-pressed='true'] { background: var(--sys-action-tint); color: var(--sys-action-ink); border-color: transparent; }
+  .ws-route-filter button[data-escalate][aria-pressed='true'] { background: var(--sys-warn-tint); color: var(--sys-warn-ink); border-color: transparent; }
   @media (max-width: 767.98px) {
-    .ws-assist-pill, .ws-draft-use { min-block-size: 44px; padding-inline: 14px; }
+    .ws-assist-pill, .ws-draft-use, .ws-route-filter button { min-block-size: 44px; padding-inline: 14px; }
     .ws-draft-x { inline-size: 44px; block-size: 44px; }
   }
 }

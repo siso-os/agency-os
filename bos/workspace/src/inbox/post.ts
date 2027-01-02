@@ -17,6 +17,8 @@ import { heard as serviceResult, retryAt, spread } from '../server/foundation.ts
 import { metaWire, type MetaChannel, type MetaKeys } from '../wires/meta.ts'
 import { whatsapp, type Keys } from '../wires/whatsapp.ts'
 import { plainly, type Came, type Mail, type Sent, type WireOut } from '../wires/wire.ts'
+import { handleOmnichannelWebhook, type OmnichannelSecrets, type OmnichannelSource } from './omnichannel.ts'
+export { routeThread } from './agent-router.ts'
 
 export interface Room { keep: Keep; /** Whether one may leave this moment: its switch, the agents, the night (`server/send.ts`). */ may?: Send['talk']; /** Sends an outbound email reply through `server/send.ts` (switches, quiet hours, stop list). */ sendEmail?: (post: Post) => Promise<{ id: string } | { not: 'twice' | 'address' | 'stopped' }>; /** Our own outbound email address(es) for mail-loop prevention. */ ourEmails?: () => Promise<readonly string[]>; /** Resend API key from the vault (`email`), used to fetch received emails and attachments. */ resendKey?: () => Promise<string | undefined>; /** Override Resend API base URL for tests on 127.0.0.1. */ resendApiBase?: string; /** Persistent once-gate so inbound email webhooks return 200 only after work is written down. */ once?: EmailWireOptions['once']; /** Its keys are kept sealed where the server has something to seal with. */ seal?: Seal; /** Takes out what our own people said to us there; the rest is from customers (`server/chats.ts`). */ staff?: (came: Came[]) => Promise<Came[]>; /** Answers somebody from the web by itself, where that is on (`masks/reply.ts`). */ came?: (turn: Turn, at: string) => unknown; /** Fallback WhatsApp wire from a self-declared connect block (e.g., whatsapp-link). */ link?: () => Promise<(WireOut & { line?: string }) | null>; box: Box; /** One after the other, with everybody else's edits. */ inTurn: <T>(run: () => Promise<T>) => Promise<T>; /** Reads a body, or null when it is too long. */ body: (request: Request, most: number) => Promise<Uint8Array<ArrayBuffer> | null>; /** Writes this with the next step of the box, or not at all; nothing takes it back. */ beside: (also?: (run: Run) => void) => void; /** For a test: another way out. */ fetch?: (input: string, init?: RequestInit) => Promise<Response> }
 /** Clocks differ, and an answer may be written before theirs arrives: the last minutes are told again, and their page knows what it has. */
@@ -35,6 +37,25 @@ export function postRoom({ keep, box, inTurn, body, beside, seal, may, sendEmail
   const metaSecret = (channel: MetaChannel) => `wire/${channel}`, metaLine = (channel: MetaChannel) => `wire/${channel}/line`
   const keepMetaKeys = async (channel: MetaChannel, keys: MetaKeys) => { const name = metaSecret(channel), text = JSON.stringify(keys); await secrets.put(name, seal?.ready ? await seal.shut(name, text) : text) }
   const metaKeysOf = async (channel: MetaChannel): Promise<MetaKeys | null> => { const name = metaSecret(channel), kept = await secrets.get(name), text = kept?.startsWith('v1:') ? await seal?.open(name, kept) : kept; return text ? (JSON.parse(text) as MetaKeys) : null }
+  const readSealedJson = async <T>(name: string): Promise<T | null> => {
+    const kept = await secrets.get(name)
+    if (!kept) return null
+    const text = kept.startsWith('v1:') ? await seal?.open(name, kept) : kept
+    if (!text) return null
+    try { return JSON.parse(text) as T } catch { return null }
+  }
+  const omnichannelSecrets = async (): Promise<OmnichannelSecrets> => {
+    const ms = await metaKeysOf('messenger')
+    const zalo = await readSealedJson<{ appId?: string; oaSecretKey?: string }>('wire/zalo_oa')
+    const tiktok = await readSealedJson<{ appSecret?: string }>('wire/tiktok')
+    const website = await readSealedJson<{ webhookSecret?: string }>('wire/website_webhook')
+    return {
+      ...(ms ? { messenger: { appSecret: ms.secret, verifyToken: ms.check } } : {}),
+      ...(zalo ? { zalo_oa: zalo } : {}),
+      ...(tiktok ? { tiktok } : {}),
+      ...(website ? { website } : {}),
+    }
+  }
   const metaOut = async (channel: MetaChannel) => { const keys = await metaKeysOf(channel); return keys && metaWire(channel, keys, way) }
   // One from before keys were sealed.
   void secrets.get(WIRE).then((text) => (text?.startsWith('{') && seal?.ready ? keepKeys(JSON.parse(text) as Keys) : undefined)).catch((error) => console.error(error))
@@ -258,6 +279,24 @@ export function postRoom({ keep, box, inTurn, body, beside, seal, may, sendEmail
 
   return {
     async mail(request: Request, path: string, from: string): Promise<Response> {
+      const omniChannel: OmnichannelSource | null =
+        path === 'zalo-oa' || path === 'omnichannel/zalo_oa' ? 'zalo_oa'
+          : path === 'tiktok' || path === 'omnichannel/tiktok' ? 'tiktok'
+            : path === 'omnichannel/messenger' ? 'messenger'
+              : path === 'omnichannel/website' ? 'website'
+                : null
+      if (omniChannel) {
+        const raw = request.method === 'POST' ? await body(request, MOST_KNOCK) : new Uint8Array()
+        if (!raw) return plainly('No.', 413)
+        const secretsConfig = await omnichannelSecrets()
+        const { response } = handleOmnichannelWebhook({
+          channel: omniChannel,
+          request,
+          rawBody: raw,
+          secrets: secretsConfig,
+        })
+        return response
+      }
       if (path === 'web' || path === 'web.js' || path.startsWith('web/')) return site(request, path, from)
       if (path === 'email' || path === 'email/resend' || path === 'email/cloudflare') {
         if (request.method !== 'POST') return plainly('No.', 404)

@@ -126,7 +126,7 @@ import { tableLot } from '../roles/things.ts'
 import { buildSupplierAvailability } from '../supply/theirs.ts'
 import { dress } from '../settings/style.ts'
 import { closedTo, pagesOf } from '../roles/pages.ts'
-import { postRoom } from '../inbox/post.ts'
+import { postRoom, routeThread } from '../inbox/post.ts'
 import { prepareReplyDraft } from '../inbox/draft-reply.ts'
 import { isOutsideAiAllowed } from '../inbox/privacy.ts'
 import { turnsOf } from '../inbox/threads.ts'
@@ -3283,6 +3283,13 @@ export async function serve({ bankRegion, countryPack, extensions: registry, cli
       // Never return internal audit field over the API.
       const { maskedInput: _masked, ...publicDraft } = draft
       return json(publicDraft)
+    }
+    if (is('POST', '/inbox/route')) {
+      if (me.agent || me.access === 'guest') throw gone()
+      const { threadId } = await parsed(request)
+      const thread = typeof threadId === 'string' ? box.one('thread', threadId) : undefined
+      if (!thread || !sees(box, me.id, 'thread', thread)) throw gone()
+      return json({ threadId: thread.id, route: routeThread(turnsOf(box.all('turn'), thread.id)) })
     }
     const wire = /^\/wires\/(whatsapp|web|email|messenger|instagram)$/.exec(path)?.[1] as 'whatsapp' | 'web' | 'email' | 'messenger' | 'instagram' | undefined
     if (path === '/gcal' || path.startsWith('/gcal/')) {

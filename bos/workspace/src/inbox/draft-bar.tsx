@@ -4,12 +4,13 @@
 // 2. When the chat mentions products, shows a one-tap link into the app's own sales form (`orders/chat/<threadId>`)
 //    with matched vs doubtful item count.
 import { useMemo, useState } from 'react'
-import { AlertTriangle, Check, FileText, Package, ShoppingBag, Sparkles, X } from 'lucide-react'
+import { AlertTriangle, Check, FileText, Package, ShieldAlert, ShoppingBag, Sparkles, Tag, X } from 'lucide-react'
 import { useAll, useBox, useHouse } from '../base/box.ts'
 import type { Thread, Turn } from '../base/model.ts'
 import { to, words } from '../base/words.ts'
 import { piecesOf, wordsSince } from '../chatorder/propose.ts'
 import { useGoods } from '../till/use.ts'
+import { ACTION_LABELS, ESCALATION_LABELS, LANE_LABELS, routeThread } from './agent-router.ts'
 import { prepareReplyDraft, type DraftReply } from './draft-reply.ts'
 
 const useT = words(
@@ -28,6 +29,7 @@ const useT = words(
     product: 'Product',
     help: 'Help',
     doc: 'Handbook',
+    route: 'Routing',
   },
   {
     draft: 'Soạn nháp',
@@ -44,6 +46,7 @@ const useT = words(
     product: 'Sản phẩm',
     help: 'Trợ giúp',
     doc: 'Sổ tay',
+    route: 'Phân luồng',
   },
 )
 
@@ -83,6 +86,9 @@ export function DraftBar({
     return { total: things.length, unsure }
   }, [box, hasOrders, thread, turns, orders, goods])
 
+  const route = useMemo(() => reply?.route ?? (turns.some((one) => one.way === 'in' && one.words.trim()) ? routeThread(turns) : null), [reply, turns])
+  const lang = house.lang === 'vi' ? 'vi' : 'en'
+
   const makeDraft = async () => {
     setBusy(true)
     setError(false)
@@ -118,6 +124,12 @@ export function DraftBar({
             </button>
           </header>
           <p className="ws-draft-text">{reply.text}</p>
+          {reply.route.requiresHuman && reply.route.escalationReason ? (
+            <small className="ws-draft-warn" data-escalate="">
+              <ShieldAlert aria-hidden="true" />
+              {ACTION_LABELS[reply.route.suggestedAction][lang]}: {ESCALATION_LABELS[reply.route.escalationReason][lang]}
+            </small>
+          ) : null}
           {reply.blocked ? (
             <small className="ws-draft-warn"><AlertTriangle aria-hidden="true" />{t.blocked}</small>
           ) : reply.unknown ? (
@@ -153,6 +165,18 @@ export function DraftBar({
           <Sparkles aria-hidden="true" />
           <span>{busy ? t.busy : reply ? t.redraft : t.draft}</span>
         </button>
+        {route ? (
+          <span
+            className="ws-route-badge"
+            data-lane={route.lane}
+            data-escalate={route.requiresHuman || undefined}
+            aria-label={`${t.route}: ${LANE_LABELS[route.lane][lang]}${route.requiresHuman ? ` · ${ACTION_LABELS[route.suggestedAction][lang]}` : ''}`}
+          >
+            {route.requiresHuman ? <ShieldAlert aria-hidden="true" /> : <Tag aria-hidden="true" />}
+            <span>{LANE_LABELS[route.lane][lang]}</span>
+            {route.requiresHuman ? <small>{ACTION_LABELS[route.suggestedAction][lang]}</small> : null}
+          </span>
+        ) : null}
         {orderHint ? (
           <a className="ws-assist-pill" data-order="" href={to('orders', 'chat', thread.id)}>
             <ShoppingBag aria-hidden="true" />
