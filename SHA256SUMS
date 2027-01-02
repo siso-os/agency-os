@@ -1032,6 +1032,7 @@
 163cabf01e5d81ca89d680fed3e740f6810c0c4e0ccaaf7d19165e80126ce764  bos/workspace/src/training/unit-notes/00000003-badce8e5-4f40-4bac-b30f-d754cabb1b4c.json
 163cfd1409afb1da7dc3ba47aaa2035d31d90ed9677d954741469f5a6ee70e89  bos/test/workspace-knowledge-mcp.test.ts
 164be5dc20f0b311cef4345b7b7d49fc1954d640326360a52ba8593a2c5ce1c5  bos/workspace/src/ask/unit-notes/00000013-ccab4c5d-c900-4d86-b2d1-0e8615d0b672.json
+164f1c684f2d253c6404f44ab0aa5920afcf74c81346d27c6b82e6d3b3778151  bin/storefront-seo-isolation-guard.d.mts
 1652491cf1970bb8070be455b8abe57c6ceb0d091a2a02763ec083ef42c6757c  bos/workspace/ops/accounts/README.md
 1659635d68af355cd5a6ea5b8bef9e347ee1b120a59b5e22e0367b63c64dcb16  bos/workspace/src/base/unit-notes/00000016-ff10ea1e-a21f-4a87-ae87-feddba08526e.json
 1660b7d29ccf4c00473379ef6f94ae6e03de4982be5ecfbc65e92ede8ac69e7a  bos/workspace/src/docs/starters.ts
@@ -5057,6 +5058,7 @@
 6e7dde8db9c041707255b9c2cb88a665be8a62a13491edfa294416655dac8287  bos/bin/verify/contract/brand.ts
 6e871b33ec017a65e3f62bcd9f8c219739a283abaea2ef92140edc835b95b5e3  bos/test/workspace-whatsapp-agreed.test.ts
 6e94cdd4395ae32489cb764a6918f227aefd06381d9e820f1649d4d2797745f2  shelf/vendor/bklit/charts/heatmap/heatmap-animation.ts
+6e9bf4f0f6d37508d28c80a307095c7e6c5bb2ab52602b35e46e113f25fb2078  bin/storefront-seo-isolation-guard.mjs
 6ea3f60c7bee861a1c4ec4d09554bc103c90cee5e8c7af726d8bfd6d253bb089  bos/test/workspace-price-lock.test.ts
 6eb081ea7b1efa8350e007173b1c68a0a36c08d226d4935890dfc2e5fdf3c6ea  bos/workspace/src/home/unit-notes/00000027-0936eeab-9480-4b91-a87b-88da012189f0.json
 6eb9ee728887d16321bdfd6529e70812c6f012abe2abbb85387578eeb46768ec  bos/workspace/src/moving/page.tsx
