@@ -5333,6 +5333,7 @@
 742b61a41cc9be34f169edfcded4e94131656acda9c1a2faf3ffbc7a641a55ac  bos/workspace/src/wins/unit-notes/00000001-51eb3bb6-4118-488a-8d22-51fa83de01e7.json
 742e504a2514c8b6d76367cfe00c9cbe5e2e1fc36f1ef30c5a1ffa1e08e01d85  bos/workspace/src/money/unit-notes/00000008-4a7ce969-a923-41de-9f77-e4e09ef30f2b.json
 742f347032abb03128f81c102829cb453ec80539a56c2d6b956ebabebf591af1  bos/workspace/src/stock/waits.ts
+7430829bd30770777d78c9b782450d7d4ea8418f6bc6c337d345d6ef12ccb293  bin/product-ontology-guard.d.mts
 743b9a4be8599141961a9d0936f48f6f64645b21dcadd377f611112bbaa8f06a  bos/workspace/src/ask/unit-notes/00000003-5e8a9db4-3566-4290-a956-72713644ff14.json
 743d21181166ce9dbaed18c1a3a6e968c65ba4dba4cda418c135bbb2da8b095f  bos/src/together/unit-notes/00000001-d5aad3bd-2d74-4c6c-83a4-3cfeacc1118e.json
 744103d58e76faac69b25b0844a736fb35f1825c9476cf4e63efcdf1a84c9bb7  bos/workspace/src/boats/home-time.tsx
@@ -9857,6 +9858,7 @@ d72f2ec7beba674313758fbbe7eec70e4995efcfe82448f77fcdfa2708a3d462  bos/workspace/
 d7391fbf892f828a7106d1975d687f813c42f8b730a81079b710ceff4745461b  bos/workspace/src/talent/use-roster.ts
 d73f3a893d9fcca2300043f931017ba8ce9ee30cfd5dda25fe4248583a5fead3  bos/workspace/src/ask/quoted.ts
 d743f4d392de0678fe53ef8ee7d7bf249ac6f1605b74be95e5b1d5a89f283fb2  bos/test/desk-yes.test.ts
+d74437d53d284da25124322a69d49944a41bd4547538b5f826ca23377ec50d9f  bin/product-ontology-guard.mjs
 d7451e75a0076f12c53366e1503ca6d3e5fe2d840a0f09194a49c2973b31d5ec  bos/workspace/src/talent/parts.tsx
 d7485a5d7f3ab48e722117b0ac293046d8010b1823df37c557ed01ada147982e  bos/workspace/src/then/bar.tsx
 d7504fe6be17d1c4932226701ebeb66dc160f5006929f307559642c0028173e6  bos/workspace/src/base/sky/places.ts
