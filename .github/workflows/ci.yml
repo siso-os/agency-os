@@ -292,12 +292,12 @@ jobs:
     needs: known
     if: needs.known.outputs.green == ''
     runs-on: ubuntu-24.04
-    # Six balanced shards with --maxWorkers=2 match the single-file critical path (~6 min) while keeping each PR at <=8 runners so 2+ PRs run in parallel under the 20-runner org cap.
+    # Ten balanced shards with --maxWorkers=2 bring each shard's 2-worker work (~3.8 min) down to the single-file floor (~4–5 min post-#2516/#2508) while keeping bos/* PRs at 11 runners under the 20-runner org cap.
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4, 5, 6]
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     env:
       TZ: UTC
       GOMEMLIMIT: 1500MiB
@@ -341,7 +341,7 @@ jobs:
           TESTED_ELSEWHERE: 'bos/test/adr0032-*'
           # The first version of this repository: a test makes an app from it and gives it today's update. A copy without this history leaves that test out.
           FIRST_PUBLIC: ${{ github.repository == 'siso-os/agency-os' && '6282b9149c077f2241972c71a0f8087181134a77' || '' }}
-        run: npm test -- --project blocks bos/test/ bos/workspace/src/ --shard="$PART/6" --maxWorkers=2
+        run: npm test -- --project blocks bos/test/ bos/workspace/src/ --shard="$PART/10" --maxWorkers=2
 
   workspace-build:
     needs: known

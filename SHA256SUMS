@@ -506,6 +506,7 @@
 0b0bebe017746ee60dd08530b439eee4bcbc2099fb6d8c049f7e73b58373853f  bos/workspace/src/customers/identity.ts
 0b0c38201022d915731da85e890eedf0750fe6224f2917576d8d5fd4b418d124  ui/src/switch/unit-notes/00000002-de2bbb5d-6ae5-4229-8cb5-105d1f05ff60.json
 0b12231b21b3fe664d96bf9ea69ce55610905b87dd2da64edd28c2d69fdad87e  shelf/vendor/ndeko/ui/segments.tsx
+0b1870b4d95c029bd7958f2b8dad920e268be5addd618b0e041b13a0562bc3ee  .github/workflows/ci.yml
 0b1aaa617bd8ddf05ff5ab9ccca16d57348c00e65b43899d9b7caea006833a15  bos/workspace/src/roles/unit-notes/00000019-166f6c05-53bb-45fb-b024-817858ea4978.json
 0b1e3db580fab382653b2fa3b4d2f963a5ee7f7b340bf495798b0372ccf17080  bos/workspace/src/claims/acts.ts
 0b201af409261f0252817a62944e08a3c8cdd203dc0beb4d586761177be7284b  bos/workspace/src/docs/beside.tsx
@@ -6492,7 +6493,6 @@
 8ed20cf3ffaf15887ec466db7ecec2dc04bfaa7c867fc00d57088dcba5c58682  bos/workspace/src/desk/gifts.ts
 8ed5206fb968e2899b940b9e53b1245933870d24fcce3e3c91d8ea0b9594cc05  ui/src/arc/number-field/number-field.module.css
 8ee0cc0af33a602df52f21f36db88225af1c10df49a677286ccd6b4f6801107f  bos/workspace/src/masks/outbound.ts
-8ee6ce737403bc90652e205305d368c2e53a7dec73d754056d4ef39b603f07c7  .github/workflows/ci.yml
 8eedc5701887a04b5ab63bb014a2ff5baeaf20d021680d6d92c095ad0cb5189a  bos/test/places.test.ts
 8ef07c04a4ffe372f02ebd097b3fbcddcae10f65548c2fc947dcbf84cedc2a38  shelf/intake/examples/kibo-ui/qr-code.tsx
 8ef07c04a4ffe372f02ebd097b3fbcddcae10f65548c2fc947dcbf84cedc2a38  shelf/vendor/kibo-ui/examples/qr-code.tsx
@@ -7802,7 +7802,6 @@ a9cff476a1026a7e72cc97a7abf39ee8188f430cb73b94eb0e41a233de0b1476  bos/src/crew/u
 a9d1b9bad110abd6c4761a59fc1ecf98371e7639bee7c9584f6b8a97a14c07ab  bos/workspace/src/ways/rows.tsx
 a9d4c928a7399b13b33c6447e928e66fa55c2c0a18e09c114ffdf4fdb6d00ff9  bos/workspace/src/watch/fault.tsx
 a9d8c3b1725b238d282683016c5954532f25a0707b1f8c1f87844af2e747e7f8  bos/workspace/src/bank/bank.tsx
-a9ddf4ab9d4c12196cf72162b508b7892b23d81d729da28b2b0428010c1ebb9c  bin/shards.json
 a9df53f171d533e95274bff73ba11c2175a03cb7291a1625ad3f95b14b9387f0  bos/workspace/src/fields/api.ts
 a9ebf3b232b7c0ce68174af22721d1aab3f7c28b9e952ca57e0b3129dfc1bb64  spend/src/page.ts
 a9f6e3c71c8333a6e5ce1836bd6dddac2c54e2335cb895544beeb30e489c0532  bos/src/backdrops/backdrop-picker.tsx
@@ -10795,6 +10794,7 @@ ee30c4c4bc314d87df5c09e9f703da19753faf42ed8619bb8d400c3c058e0fab  bos/workspace/
 ee3576310662336556a7407737607e7c16d395536bd361168897460747efebdd  bos/workspace/src/base/model-tables.ts
 ee3e80f783f67e6496aadaa4b8ae8017497d61d3ff832d363c50a91155c0d5ba  bos/src/account/connections.tsx
 ee40e3a9aaf9e31b12704029dfae15162af7efb1b6165dc8142d15e8d5e27739  bos/workspace/src/hiring/server.ts
+ee42ddc90353af5fd0848447eb87f0dcc5b0b6d28e6495b35f3e7d2acb9b4add  bin/shards.json
 ee430c236c1bf5aab88e2f804cd74cb89c1c3e2658cfdb68796a989244ee4836  bos/workspace/src/server/bytes.ts
 ee4a4e6e6d4080df8b762d4a6349823d506e9bb45a38ea2d576e99c3d5f76bc8  ui/src/library/charts/special/frame.tsx
 ee52b56f5384a3d93cd1712090f12dbff1d14da13c810300ab681fe8a1b88e40  bos/workspace/src/room-automations/acts.ts
