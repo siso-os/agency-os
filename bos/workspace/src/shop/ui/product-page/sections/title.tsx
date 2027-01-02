@@ -20,7 +20,7 @@ export function StateLine({ view, chosen }: { view: BuyView; chosen: string | nu
         </a>
       )}
       {!maker && code && <span className="text-sm text-mute">{t(lang, "code")}: <span className="font-semibold text-ink">{code}</span></span>}
-      <StockState lang={lang} state={state} large label={(v ?? product.variants.length === 1 ? shelfText(lang, v ?? product.variants[0]!) : undefined) ?? (state === "out" ? t(lang, "outNow") : undefined)} className="ml-auto" />
+      <StockState lang={lang} state={state} large label={(v ?? product.variants.length === 1 ? shelfText(lang, v ?? product.variants[0]!) : undefined)} className="ml-auto" />
     </div>
   );
 }

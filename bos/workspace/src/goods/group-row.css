@@ -26,6 +26,10 @@
   /* From one price to another is too long for one line beside a name: it takes two, and neither is cut. */
   .gd-rows > li > button.gd-group b { white-space:normal; text-wrap:balance; }
   .gd-rows > li > button.gd-group > span:last-child > small { white-space:normal; }
+  .gd-pic-group { display:inline-grid; justify-items:center; gap:2px; }
+  .gd-pic-count { color:var(--sys-ink-muted); font-size:var(--sys-text-xs); font-variant-numeric:tabular-nums; line-height:1; }
+  .gd-pic-fallback { display:inline-flex; border-radius: var(--sys-radius-control); outline:1px dashed var(--sys-line-strong); opacity:.75; }
+  .gd-group-counts { color:var(--sys-ink-muted); font-size:var(--sys-text-xs); font-variant-numeric:tabular-nums; }
 }
 @layer app {
   @media(max-width:767px) {

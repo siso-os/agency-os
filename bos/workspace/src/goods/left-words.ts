@@ -10,6 +10,7 @@ export const useLeftT = words({
   self: 'Goes there by itself once it has all of this', selfWhy: 'Only the first time. What somebody takes off stays off.', wouldGo: '{n} that stand there now lack something and go out.', selfNow: '{n} ready now stay for you to put there.', keep: 'Save', kept: 'Saved', waits: '{n} waiting', sells: '{n} a month', lies: '{n} here',
   isUnder: 'The price is below what it cost', isNo: 'Missing: {what}', isOff: 'Ready, and nobody has put it there', isName: 'It has no name', isPrice: 'It has no price', isPicture: 'It has no picture', always: 'always there',
   canOffer: 'of {n} products can be offered now', canOfferGroups: 'of {n} SKUs ({g} groups) can be offered now', others: 'the rest', inShop: 'of {n} products stand in the online shop', isThere: 'there',
+  pictured: '{p}/{t} colours pictured', inStockOf: '{n}/{t} in stock', fallbackLead: 'Family photo (fallback)',
 }, {
   title: 'Bảng còn hàng', search: 'Tìm theo tên, mã, hãng hoặc nhóm', only: 'Chỉ hàng sẵn', here: 'Sẵn hàng', ask: 'Liên hệ', hereShort: 'sẵn', outShort: 'hết', askShort: 'liên hệ', pickColour: 'Chọn màu', inStock: 'sẵn hàng', from: 'từ', kinds: 'loại', noPrice: 'Chưa có giá', copy: 'Sao chép', copied: 'Đã chép', pictures: 'Ảnh', savePicture: 'Tải ảnh', list: 'Sao chép cả bảng', none: 'Không có sản phẩm nào khớp.', noneYet: 'Chưa có sản phẩm nào.', clear: 'Bỏ lọc', more: 'Xem thêm',
   shelf: 'Kệ hàng online', which: 'Đang trên kệ hay chưa', on: 'Trên kệ', off: 'Chưa lên kệ', takeOff: 'Rút khỏi kệ', takeMany: 'Rút khỏi kệ', putOn: 'Đưa lên kệ', putMany: 'Đưa lên kệ', pickAll: 'Chọn tất cả', pick: 'Chọn', undo: 'Hoàn tác', taken: 'đã rút khỏi kệ', put: 'đã lên kệ', out: 'Hết hàng', nothingOn: 'Chưa có gì trên kệ online.', nothingWhy: 'Sản phẩm có giá, có ảnh và được đưa lên thì sẽ nằm ở đây.', allOn: 'Tất cả đã lên kệ.',
@@ -17,6 +18,7 @@ export const useLeftT = words({
   self: 'Tự lên kệ khi đã đủ', selfWhy: 'Chỉ lần đầu. Hàng đã rút xuống thì không tự lên lại.', wouldGo: '{n} sản phẩm đang trên kệ còn thiếu và sẽ xuống kệ.', selfNow: '{n} sản phẩm đủ sẵn vẫn chờ bạn đưa lên.', keep: 'Lưu', kept: 'Đã lưu', waits: '{n} khách chờ', sells: '{n} mỗi tháng', lies: 'còn {n}',
   isUnder: 'Giá thấp hơn giá vốn', isNo: 'Thiếu: {what}', isOff: 'Đủ thông tin, chưa ai đưa lên', isName: 'Chưa có tên', isPrice: 'Chưa có giá', isPicture: 'Chưa có ảnh', always: 'luôn trên kệ',
   canOffer: 'trên {n} sản phẩm mời khách được ngay', canOfferGroups: 'trên {n} mã ({g} nhóm) mời khách được ngay', others: 'còn lại', inShop: 'trên {n} sản phẩm đang trên kệ online', isThere: 'trên kệ',
+  pictured: '{p}/{t} màu có ảnh riêng', inStockOf: '{n}/{t} còn hàng', fallbackLead: 'Ảnh chung của dòng (tạm)',
 })
 export type LeftSaid = ReturnType<typeof useLeftT>
 /** What it needs, in the words of the house: a column is called what its table calls it. */

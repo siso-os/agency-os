@@ -7,9 +7,9 @@ import { go } from '../base/words.ts'
 import { Picture } from '../base/picture.tsx'
 import { money } from '../fields/values.ts'
 import { standsOf } from './as-one.ts'
-import { useLabels } from './group-words.ts'
+import { formatGroupCounts, useLabels } from './group-words.ts'
 import { removeVariant } from './kinds.ts'
-import { colourStates, expandedMembers, variantRows, type VariantGroup } from './left.ts'
+import { colourStates, expandedMembers, familyColourSummary, variantRows, type VariantGroup } from './left.ts'
 import { useMayChange } from './use.ts'
 import { useT } from './words.ts'
 import type { Thing } from './list.ts'
@@ -31,10 +31,12 @@ export function GroupRow({group,toggle}:{group:VariantGroup;toggle:(key:string)=
   const price=(n:number)=>money(n/10**minorDigits(first.currency),first.currency,first.currency===house.currency,true)
   const count=group.stock, stands=standsOf(members), some='some' in stands && stands.some!=='blank'?stands:undefined
   const names=colourStates(members,{here:w.hereShort,out:w.outShort,ask:w.askShort},3)
+  const summary=familyColourSummary(members)
+  const counts=formatGroupCounts(summary,Boolean(first.table.sell?.picture),w,formatNumber)
   return <button className="gd-group" type="button" aria-expanded={group.open} onClick={()=>toggle(group.key)}>
     <ChevronRight aria-hidden="true" size={18}/>
     <Picture src={first.pictures[0]} small className="gd-pic-row"/>
-    <span><b>{group.name}</b><small title={colourStates(members,{here:w.hereShort,out:w.outShort,ask:w.askShort},members.length)}>{w.variants} ({members.length}) · {names}</small></span>
+    <span><b>{group.name}</b><small title={colourStates(members,{here:w.hereShort,out:w.outShort,ask:w.askShort},members.length)}>{w.variants} ({members.length}) · {names}</small>{counts?<small className="gd-group-counts" data-family-summary>{counts}</small>:null}</span>
     <span><b>{low===undefined?t.ask:price(low)}{high!==undefined && high!==low?'\u00a0– '+price(high):''}</b>
       {count!==undefined && ('all' in stands && stands.all==='out'
         ? <small data-state="out">{t.noneNow}</small>

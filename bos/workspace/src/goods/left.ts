@@ -18,11 +18,103 @@ export function apart(name: string, head: string): string {
   const own = name.startsWith(head) ? name.slice(head.length).replace(/^[\s,;:·/-]+/, '') : ''
   return own ? own[0]!.toLocaleUpperCase() + own.slice(1) : name
 }
+export interface ColourPhotoView {
+  primary?: string
+  gallery: readonly string[]
+  /** True when this colour owns at least one picture of its own. */
+  owned: boolean
+  /** True when this colour has no picture of its own and falls back to the family lead picture. */
+  fallback: boolean
+}
+export type ColourStockSignal = 'own' | 'supplier' | 'ask' | 'out' | 'uncounted'
+export interface ColourAvailability {
+  signal: ColourStockSignal
+  /** True when available now (own stock or dedicated supplier stock; never true for shared multi-colour lines). */
+  available: boolean
+  ownLevel?: number
+  ownFree?: number
+  /** Supplier stock count only when dedicated to this colour and visible (never invented for shared lines). */
+  supplierQty?: number
+  supplierMatched: boolean
+  /** True when supplier stock is shared across colours (`several`): must ask, never invent a per-colour count. */
+  supplierAsk: boolean
+  supplierStale: boolean
+}
+export interface FamilyColourSummary {
+  total: number
+  pictured: number
+  fallback: number
+  missingPhoto: number
+  inStock: number
+  ownStock: number
+  supplierStock: number
+  ask: number
+  out: number
+  uncounted: number
+  matched: number
+}
+
+/** First available photo across a product family, used as a clearly marked fallback when a colour has no photo yet. */
+export const familyLeadPhoto = (members: readonly Thing[]): string | undefined =>
+  members.find((one) => one.pictures.length > 0)?.pictures[0]
+
+/** Per-colour gallery, falling back to the family lead photo only when this colour has none yet. */
+export function colourPhotoOf(one: Thing, members: readonly Thing[]): ColourPhotoView {
+  if (one.pictures.length > 0) return { primary: one.pictures[0], gallery: one.pictures, owned: true, fallback: false }
+  const lead = familyLeadPhoto(members)
+  return lead ? { primary: lead, gallery: [lead], owned: false, fallback: true } : { gallery: [], owned: false, fallback: false }
+}
+
+/** Per-colour stock and supplier availability signal, preserving `#2474` shared-line (`several`) uncertainty. */
+export function colourAvailabilityOf(one: Thing): ColourAvailability {
+  const t = one.theirs
+  const ownCount = one.free ?? one.level
+  const hasOwn = ownCount !== undefined && ownCount > 0
+  const supplierMatched = !!t && (t.hidden ? (t.orderable || !!t.ask || !!t.stale) : (t.offers.length > 0 || t.orderable || !!t.ask || t.staleOnly))
+  const supplierAsk = !!t?.ask && !t.orderable
+  const supplierStale = !!t && (t.hidden ? !!t.stale && !t.orderable : t.staleOnly)
+  const supplierQty = t && !t.hidden && t.orderable && !t.ask ? t.qty : undefined
+  const base = {
+    ...(one.level !== undefined ? { ownLevel: one.level } : {}),
+    ...(one.free !== undefined ? { ownFree: one.free } : {}),
+    ...(supplierQty !== undefined ? { supplierQty } : {}),
+    supplierMatched,
+    supplierAsk,
+    supplierStale,
+  }
+  if (hasOwn) return { ...base, signal: 'own', available: true }
+  if (t?.orderable) return { ...base, signal: 'supplier', available: true }
+  if (supplierAsk) return { ...base, signal: 'ask', available: false }
+  if (one.state === 'out' || (ownCount !== undefined && ownCount <= 0)) return { ...base, signal: 'out', available: false }
+  return { ...base, signal: 'uncounted', available: false }
+}
+
+/** Family-level pictured, stock, and supplier-match counts across colour siblings. */
+export function familyColourSummary(members: readonly Thing[]): FamilyColourSummary {
+  const out: FamilyColourSummary = { total: members.length, pictured: 0, fallback: 0, missingPhoto: 0, inStock: 0, ownStock: 0, supplierStock: 0, ask: 0, out: 0, uncounted: 0, matched: 0 }
+  for (const one of members) {
+    const pic = colourPhotoOf(one, members)
+    if (pic.owned) out.pictured += 1
+    else if (pic.fallback) out.fallback += 1
+    else out.missingPhoto += 1
+    const avail = colourAvailabilityOf(one)
+    if (avail.supplierMatched) out.matched += 1
+    if (avail.available) out.inStock += 1
+    if (avail.signal === 'own') out.ownStock += 1
+    else if (avail.signal === 'supplier') out.supplierStock += 1
+    else if (avail.signal === 'ask') out.ask += 1
+    else if (avail.signal === 'out') out.out += 1
+    else out.uncounted += 1
+  }
+  return out
+}
+
 /** Short per-colour availability line for cards and phone rows (e.g. "Đỏ: sẵn · Đen: hết"). */
 export function colourStates(members: readonly Thing[], label: { here: string; out: string; ask: string }, max = 4): string {
   const head = nameOfAll(members)
   const shown = members.slice(0, max).map((one) => {
-    const st = one.state === 'out' ? label.out : one.level === undefined ? label.ask : label.here
+    const { signal } = colourAvailabilityOf(one)
+    const st = signal === 'own' || signal === 'supplier' ? label.here : signal === 'out' ? label.out : label.ask
     return `${apart(one.name, head)}: ${st}`
   })
   return members.length > max ? `${shown.join(' · ')} …` : shown.join(' · ')

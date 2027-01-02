@@ -24,12 +24,38 @@ function Well({ lang, product: p, eager, className, small }: Omit<Props, "varian
 const from = (lang: Lang, p: CardProduct) => (p.from ? <span className="font-normal">{t(lang, "from")} </span> : null);
 const NAME = "line-clamp-2 text-sm leading-snug [@media(hover:hover)]:group-hover/card:underline underline-offset-2";
 const BRAND = "text-xs font-semibold text-mute";
+function ColourSwatches({ lang, colours, className }: { lang: Lang; colours?: CardProduct["colours"]; className?: string }) {
+  if (!colours || colours.length < 2) return null;
+  const shown = colours.slice(0, 4);
+  const extra = colours.length - shown.length;
+  return (
+    <span className={cn("inline-flex min-w-0 flex-wrap items-center gap-1.5 text-xs text-mute", className)} data-card-colours>
+      <span className="inline-flex items-center gap-1" aria-hidden="true">
+        {shown.map((one) => (
+          <span
+            key={one.variantId}
+            className={cn(
+              "size-3 shrink-0 rounded-full ring-1",
+              one.light ? "ring-line-strong" : "ring-ink/15",
+              one.state === "out" && "opacity-40",
+              !one.swatch && "bg-well",
+            )}
+            style={one.swatch ? { backgroundColor: one.swatch } : undefined}
+            title={one.label}
+          />
+        ))}
+      </span>
+      <span className="truncate">{extra > 0 ? `+${extra} · ` : ""}{t(lang, "coloursCount", { n: colours.length })}</span>
+    </span>
+  );
+}
 function Gallery({ lang, product: p, eager }: Omit<Props, "variant">) {
   return (
     <a href={p.href} className="group/card flex h-full flex-col no-underline" data-card="gallery">
       <Well lang={lang} product={p} eager={eager} className="mb-3.5 aspect-square" />
       {p.brand && <span className={cn(BRAND, "mb-1")}>{p.brand}</span>}
       <span className={cn(NAME, "mb-2")} lang={foreign(lang)}>{p.name}</span>
+      <ColourSwatches lang={lang} colours={p.colours} className="mb-2" />
       <Price lang={lang} price={p.price} was={p.was} className="mt-auto" />
       {(p.state !== "in" || p.says) && <StockState lang={lang} state={p.state} {...(p.says ? { label: p.says } : {})} className="mt-1.5" />}
     </a>
@@ -48,6 +74,7 @@ function Framed({ lang, product: p, eager }: Omit<Props, "variant">) {
       <span className={L.BODY}>
         <span className={L.BRAND}>{p.brand}</span>
         <span className={L.NAME} lang={foreign(lang)} data-name>{p.name}</span>
+        <ColourSwatches lang={lang} colours={p.colours} className="mt-1" />
         {p.price === null
           ? <p className={L.PRICE} data-price><span className={cn(L.NOW, "text-ink")}>{t(lang, "askPrice")}</span></p>
           : (
@@ -59,8 +86,8 @@ function Framed({ lang, product: p, eager }: Omit<Props, "variant">) {
           )}
         <span className={L.SLOT} data-slot>
           {p.state === "in"
-              ? <span className={L.STOCK_OK} data-stock>{stateText(lang, p.state)}</span>
-              : <span className={cn(L.STOCK, L.STOCK_TEXT[p.state])} data-stock><span aria-hidden="true" className={cn("size-[6px] rounded-full", L.DOT[p.state])} />{stateText(lang, p.state)}</span>}
+              ? <span className={L.STOCK_OK} data-stock>{p.says ?? stateText(lang, p.state)}</span>
+              : <span className={cn(L.STOCK, L.STOCK_TEXT[p.state])} data-stock><span aria-hidden="true" className={cn("size-[6px] rounded-full", L.DOT[p.state])} />{p.says ?? stateText(lang, p.state)}</span>}
         </span>
       </span>
     </a>
@@ -73,6 +100,7 @@ function Row({ lang, product: p, eager }: Omit<Props, "variant">) {
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         {p.brand && <span className={BRAND}>{p.brand}</span>}
         <span className={NAME} lang={foreign(lang)}>{p.name}</span>
+        <ColourSwatches lang={lang} colours={p.colours} />
         {(p.state !== "in" || p.says) && <StockState lang={lang} state={p.state} {...(p.says ? { label: p.says } : {})} />}
       </span>
       <Price lang={lang} price={p.price} was={p.was} stack className="shrink-0" />
@@ -84,7 +112,8 @@ function Editorial({ lang, product: p, eager }: Omit<Props, "variant">) {
     <a href={p.href} className="group/card flex h-full flex-col no-underline" data-card="editorial">
       <Well lang={lang} product={p} eager={eager} className="mb-4 aspect-[4/5]" />
       {p.brand && <span className="mb-1.5 text-xs font-semibold text-gold-text">{p.brand}</span>}
-      <span className="mb-3 line-clamp-2 font-display text-xl leading-tight" lang={foreign(lang)}>{p.name}</span>
+      <span className="mb-2 line-clamp-2 font-display text-xl leading-tight" lang={foreign(lang)}>{p.name}</span>
+      <ColourSwatches lang={lang} colours={p.colours} className="mb-3" />
       <span className="mt-auto block border-t border-gold pt-2.5">
         <Price lang={lang} price={p.price} was={p.was} />
         {(p.state !== "in" || p.says) && <StockState lang={lang} state={p.state} {...(p.says ? { label: p.says } : {})} className="mt-1" />}

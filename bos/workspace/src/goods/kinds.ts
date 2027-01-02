@@ -7,6 +7,16 @@ import type { Box } from '../base/box.ts'
 import { fold } from '../base/fold.ts'
 import { makeRows } from '../fields/values.ts'
 import { nameOfAll } from './left.ts'
+export {
+  colourAvailabilityOf,
+  colourPhotoOf,
+  familyColourSummary,
+  familyLeadPhoto,
+  type ColourAvailability,
+  type ColourPhotoView,
+  type ColourStockSignal,
+  type FamilyColourSummary,
+} from './left.ts'
 import { textIn, thingsOf, type Thing } from './list.ts'
 export { codesTaken, kindCode } from './codes.ts'
 

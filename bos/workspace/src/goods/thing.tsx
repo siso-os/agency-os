@@ -5,7 +5,7 @@ import { Floor } from '../prices/editor.tsx'
 import { Suspense, useContext, useState } from 'react'
 import { ChevronLeft, ChevronRight, GitMerge, ImagePlus, Images, Package, Pencil, Plus, Send as SendMark, Sparkles, Table2, Tag, Trash2 } from 'lucide-react'
 import { Button, Switch, useToast } from '@siso-blocks/bos/ui'
-import { MoreMenu, Sheet, type MoreItem } from '@siso-blocks/bos/desk'
+import { MoreMenu, PickOne, Sheet, type MoreItem } from '@siso-blocks/bos/desk'
 import { BarContext } from '../base/bar.ts'
 import { useBox, useHouse, useMe } from '../base/box.ts'
 import { isDeputyOrOwner } from '../base/line.ts'
@@ -31,11 +31,12 @@ import { WhenRead } from '../base/far-text.tsx'
 import { Make } from '../base/make.tsx'
 import { AfterGoods, OnShelf } from '../after/on-goods.tsx'
 import { Goes } from './goes.tsx'
+import { colourPhotoOf, kindSays, kindsOf } from './kinds.ts'
 import { KindRow, Kinds } from './kinds.tsx'
 import { showThere } from './left.ts'
 import { haltSays, useLeftT } from './left-words.ts'
 import { centsIn, mayStand, type Need, type Thing } from './list.ts'
-import { refOf } from '../goods-pics/pics.ts'
+import { assignPhotoToColour, refOf } from '../goods-pics/pics.ts'
 import { MOST_RAW, bringPic } from '../goods-pics/pics-bring.ts'
 import { Picture } from '../base/picture.tsx'
 import { PriceLines } from '../goods-prices/price-lines.tsx'
@@ -97,7 +98,7 @@ function Whole({ one, all, need }: { one: Thing; all: Thing[]; need?: Need }) {
   return (
     <>
       <section className="gt-top">
-        <Look one={one} may={edit(at(sell.picture))} />
+        <Look one={one} siblings={kindsOf(all, one)} may={edit(at(sell.picture))} />
         <div>
           <p>{one.brand || one.group ? <Make name={one.brand} after={one.group} /> : h.noBrand}</p>
           <Name one={one} may={edit(one.table.fields[0])} />
@@ -135,9 +136,26 @@ function Whole({ one, all, need }: { one: Thing; all: Thing[]; need?: Need }) {
 }
 
 /** Its picture large, the others under it, and where a new one goes. */
-function Look({ one, may }: { one: Thing; may: boolean }) {
-  const box = useBox(), h = useThingT(), { toast } = useToast(), [at, setAt] = useState(0), all = one.pictures, now = Math.min(at, Math.max(0, all.length - 1)), keep = (next: string[]) => setValue(box, one.row, one.table.sell!.picture!, next.length > 1 ? next : next[0])
+function Look({ one, siblings, may }: { one: Thing; siblings: Thing[]; may: boolean }) {
+  const box = useBox(), h = useThingT(), { toast } = useToast(), mayRow = useMayChange(), [at, setAt] = useState(0), [assignOpen, setAssignOpen] = useState(false), [targetId, setTargetId] = useState(''), [asPrimary, setAsPrimary] = useState(true)
+  const all = one.pictures, now = Math.min(at, Math.max(0, all.length - 1)), keep = (next: string[]) => setValue(box, one.row, one.table.sell!.picture!, next.length > 1 ? next : next[0])
+  const photoView = colourPhotoOf(one, siblings), shownSrc = all[now] ?? photoView.primary
+  const editableSiblings = siblings.filter((each) => !!each.table.sell?.picture && mayRow(each.table, each.row, each.table.sell.picture))
   const wrong = (file: File, why: string) => toast({ type: 'error', title: file.name, description: why })
+  const openAssign = () => {
+    const first = editableSiblings.find((each) => each.id !== one.id && !each.pictures.length) ?? editableSiblings.find((each) => each.id !== one.id) ?? editableSiblings[0]
+    setTargetId(first?.id ?? '')
+    setAsPrimary(true)
+    setAssignOpen(true)
+  }
+  const runAssign = () => {
+    const ref = all[now], target = editableSiblings.find((each) => each.id === targetId)
+    if (!ref || !target) return
+    if (assignPhotoToColour(box, target.id, ref, { makePrimary: asPrimary })) {
+      toast({ type: 'success', title: fill(h.assignedTo, { colour: kindSays(target, siblings) }), action: { label: h.undo, onClick: () => { box.undo() } } })
+    }
+    setAssignOpen(false)
+  }
   // It goes on the product's shelf in Files too, where the same picture is kept once. Without a place for files it stands in the row itself.
   const read = async (files: FileList | null) => {
     const fresh: string[] = []
@@ -148,13 +166,24 @@ function Look({ one, may }: { one: Thing; may: boolean }) {
     const next = [...new Set([...all, ...fresh])]; if (fresh.length) { keep(next); setAt(Math.max(0, next.indexOf(fresh[0]!))) }
   }
   return (
-    <div className="gt-look">
-      <Picture src={all[now]} name={one.name} soon />
+    <div className="gt-look" data-fallback={photoView.fallback || undefined}>
+      <Picture src={shownSrc} name={one.name} soon />
+      {photoView.fallback ? <p className="gt-fallback" data-fallback-note>{h.fallbackPhoto}</p> : null}
       {may || all.length > 1 ? <div>
         {all.length > 1 ? all.map((each, n) => <button key={each} type="button" aria-pressed={n === now} aria-label={`${one.name}, ${n + 1}/${all.length}`} onClick={() => setAt(n)}><Picture src={each} /></button>) : null}
         {may ? <label title={h.addPicture}><ImagePlus aria-hidden="true" /><span className={all.length ? 'sr-only' : undefined}>{h.addPicture}</span><input type="file" accept="image/*" multiple className="sr-only" onChange={(event) => { void read(event.target.files); event.target.value = '' }} /></label> : null}
+        {all.length > 0 && editableSiblings.length > 1 ? <Button variant="outline" size="sm" onClick={openAssign}>{h.assignColour}</Button> : null}
         {may && all.length ? <Button variant="ghost" size="icon" aria-label={h.dropPicture} title={h.dropPicture} onClick={() => { keep(all.filter((_, n) => n !== now)); setAt(Math.max(0, now - 1)); toast({ type: 'success', title: h.saved, action: { label: h.undo, onClick: () => { box.undo() } } }) }}><Trash2 aria-hidden="true" /></Button> : null}
       </div> : null}
+      <Sheet open={assignOpen} onClose={() => setAssignOpen(false)} title={h.assignColour} description={one.name}>
+        {assignOpen && all[now] ? (
+          <div className="gt-assign">
+            <PickOne label={h.assignPick} showLabel plain value={targetId} onChange={setTargetId} options={editableSiblings.map((each) => ({ value: each.id, label: `${kindSays(each, siblings)} (${each.pictures.length ? h.ownPhoto : h.needsPhoto})` }))} />
+            <Switch checked={asPrimary} onCheckedChange={setAsPrimary} label={h.assignPrimary} />
+            <footer><Button disabled={!targetId} onClick={runAssign}>{h.assignSave}</Button></footer>
+          </div>
+        ) : null}
+      </Sheet>
     </div>
   )
 }

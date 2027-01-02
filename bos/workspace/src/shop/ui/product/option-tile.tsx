@@ -22,7 +22,7 @@ export function OptionTile({ lang, option: v, photos, priced, choose }: Props) {
   const vi = foreign(lang);
   const photo = v.photoAt >= 0 ? photos[v.photoAt] : undefined;
   const off = !canBuy(v);
-  const note = v.state === "out" ? t(lang, "outNow") : v.state === "order" ? t(lang, "stateOrder") : !priced && v.price === null ? t(lang, "askPrice") : null;
+  const note = v.supply?.askDays !== undefined ? t(lang, "checkAvailability") : v.state === "out" ? t(lang, "stateOut") : v.state === "order" ? t(lang, "stateOrder") : !priced && v.price === null ? t(lang, "askPrice") : null;
   const body = (
     <>
       {choose && (

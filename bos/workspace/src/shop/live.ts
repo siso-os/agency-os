@@ -168,6 +168,8 @@ export function live(base: string): void {
   doc.addEventListener('click', (event) => {
     const at = event.target as Element, link = at.closest<HTMLAnchorElement>('a[href]'), plain = !(event.ctrlKey || event.metaKey || event.shiftKey || event.button)
     if (at.closest('[data-added-close]')) { one<HTMLDialogElement>('[data-added-moment]')?.close(); return }
+    const colourBtn = at.closest<HTMLButtonElement>('[data-colour-pick]')
+    if (colourBtn) { pick(colourBtn.dataset.colourPick!); return }
     for (const [button, target, width] of OPENERS) { const menu = at.closest(button) && one<HTMLDetailsElement>(target); if (!menu || !menu.getClientRects().length || !matchMedia(width).matches) continue; event.preventDefault(); menu.open = true; one('summary:not(.hidden), :scope > div input, :scope > div a', menu)?.focus(); return }
     const by = at.closest<HTMLElement>('[data-step]')
     if (by) { step(Number(by.dataset.step)); return }
@@ -207,6 +209,16 @@ export function live(base: string): void {
     by.setAttribute('data-told', ''); setTimeout(() => by.removeAttribute('data-told'), 2400)
   }
 
+  doc.addEventListener('keydown', (event) => {
+    const picker = (event.target as Element)?.closest?.('[data-colour-picker]')
+    if (!picker || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
+    const buttons = all<HTMLButtonElement>('[data-colour-pick]', picker), idx = buttons.indexOf(event.target as HTMLButtonElement)
+    if (idx < 0 || !buttons.length) return
+    event.preventDefault()
+    const nextIdx = event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length - 1 : (idx + (event.key === 'ArrowRight' ? 1 : -1) + buttons.length) % buttons.length
+    const nextBtn = buttons[nextIdx]!; nextBtn.focus(); pick(nextBtn.dataset.colourPick!)
+  })
+
   // One product: how many, which option, its pictures.
   function step(by: number) {
     const field = one<HTMLInputElement>('#buy-qty'); if (!field) return
@@ -214,9 +226,11 @@ export function live(base: string): void {
     for (const each of all<HTMLButtonElement>('[data-qty] [data-step]')) each.disabled = each.dataset.step === '1' ? n >= most : n <= 1
   }
   function pick(id: string) {
-    const made = one<HTMLTemplateElement>(`template[data-option-parts="${CSS.escape(id)}"]`), field = one<HTMLInputElement>('#buy-qty'); if (!made) return
+    const made = one<HTMLTemplateElement>(`template[data-option-parts="${CSS.escape(id)}"]`); if (!made) return
     const step_ = one<HTMLInputElement>('[name="in-room"]:checked')?.value; swap(made.content); const same = step_ && one<HTMLInputElement>(`[name="in-room"][value="${step_}"]`); if (same) same.checked = true
-    if (field) field.max = made.dataset.most ?? field.max; step(0); front((made.dataset.photos ?? '').split(' ').filter(Boolean))
+    for (const btn of all<HTMLButtonElement>('[data-colour-pick]')) btn.setAttribute('aria-pressed', String(btn.dataset.colourPick === id))
+    const field = one<HTMLInputElement>('#buy-qty')
+    if (field) field.max = made.dataset.most ?? field.max; step(0); front((made.dataset.photos ?? '').split(' ').filter(Boolean)); watchBuy()
     const at = new URL(location.href); at.searchParams.set('v', id); history.replaceState(history.state, '', at); page_ = at.pathname + at.search
   }
   const smooth = (): ScrollBehavior => (calm() ? 'auto' : 'smooth')
@@ -235,7 +249,8 @@ export function live(base: string): void {
     }
   }
   function front(mine: string[]) {
-    const strip = one('ul[data-gallery]'), thumbs = one('[data-thumbs]'); if (!strip || !mine.length || (strip.firstElementChild as HTMLElement | null)?.dataset.i === mine[0]) return
+    const strip = one('ul[data-gallery]'), thumbs = one('[data-thumbs]'), key = mine.join(' '); if (!strip || !mine.length || strip.dataset.front === key) return
+    strip.dataset.front = key
     for (const list of [strip, thumbs]) if (list) {
       const items = [...list.children] as HTMLElement[], at = (each: HTMLElement) => { const n = mine.indexOf(each.dataset.i!); return n >= 0 ? n : 100 * (each.hidden ? 2 : 1) + Number(each.dataset.i) }
       for (const each of items) each.hidden = !mine.includes(each.dataset.i!) && !('lead' in each.dataset)
@@ -244,8 +259,16 @@ export function live(base: string): void {
     one('img', strip)?.setAttribute('loading', 'eager'); const of = one('[data-gallery-of]'); if (of) of.textContent = String(seen(strip).length); follow()
   }
   one('ul[data-gallery]')?.addEventListener('scroll', follow, { passive: true }); follow()
-  const button = one('#buy-form [data-add-button]'), bar = one('[data-section="sticky-buy"]')
-  if (button && bar) new IntersectionObserver(([seen]) => { if (!seen) return; bar.toggleAttribute('data-shown', !seen.isIntersecting); bar.toggleAttribute('data-hid', seen.isIntersecting); bar.inert = seen.isIntersecting }).observe(button)
+  let buySeen: IntersectionObserver | null = null
+  function watchBuy() {
+    buySeen?.disconnect(); buySeen = null
+    const button = one('#buy-form [data-add-button]'), bar = one('[data-section="sticky-buy"]')
+    if (!bar) return
+    if (!button) { bar.removeAttribute('data-shown'); bar.setAttribute('data-hid', ''); bar.inert = true; return }
+    buySeen = new IntersectionObserver(([entry]) => { if (!entry) return; bar.toggleAttribute('data-shown', !entry.isIntersecting); bar.toggleAttribute('data-hid', entry.isIntersecting); bar.inert = entry.isIntersecting })
+    buySeen.observe(button)
+  }
+  watchBuy()
 
   /** The pictures as large as the screen: slide, look nearer, pull one down to put it away. */
   function closer(from: HTMLElement) {

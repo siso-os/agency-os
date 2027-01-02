@@ -17,17 +17,25 @@ function Arrives({ view }: { view: BuyView }) {
   );
 }
 export function Stock({ view, chosen }: { view: BuyView; chosen: string | null }) {
-  const asks = view.product.variants.filter(one => one.supply?.askDays !== undefined)
   const item = chosenVariant(view, chosen) ?? view.product.variants.find(one => one.id === view.firstBuy)
+  if (item?.supply?.askDays !== undefined) {
+    const days = item.supply.askDays, label = [item.label || item.code, t(view.lang, "checkAvailability"), days ? t(view.lang, "askDays", { n: days }) : ""].filter(Boolean).join(" · ")
+    const to = shop().set.ask ? askHref(view.lang, view.product.id, t(view.lang, "checkAvailability") + " " + item.code) : view.shell.chats[0]?.href
+    return <div data-part="stock" className="px-4 text-sm text-mute md:px-5"><p className="m-0">{to ? <a href={to} data-counter-open={shop().set.ask || undefined} className="font-semibold text-brand">{label}</a> : label}</p></div>
+  }
+  if (item?.state === "out") {
+    return <div className="contents" data-part="stock"><p className="-mt-2 m-0 px-4 text-sm text-mute md:px-5" data-section="stock">{t(view.lang, "outNote")}</p></div>
+  }
+  const asks = view.product.variants.filter(one => one.supply?.askDays !== undefined)
   if (asks.length || item?.supply?.source === "supplier") return <div data-part="stock" className="px-4 text-sm text-mute md:px-5">
     {item?.supply?.source === "supplier" && t(view.lang, "supplierStock")}
     {asks.map(one => {
-      const days = one.supply!.askDays!, label = [one.label || one.code, t(view.lang, "checkStock"), days ? t(view.lang, "askDays", { n: days }) : ""].filter(Boolean).join(" · ")
-      const to = shop().set.ask ? askHref(view.lang, view.product.id, t(view.lang, "checkStock") + " " + one.code) : view.shell.chats[0]?.href
+      const days = one.supply!.askDays!, label = [one.label || one.code, t(view.lang, "checkAvailability"), days ? t(view.lang, "askDays", { n: days }) : ""].filter(Boolean).join(" · ")
+      const to = shop().set.ask ? askHref(view.lang, view.product.id, t(view.lang, "checkAvailability") + " " + one.code) : view.shell.chats[0]?.href
       return <p key={one.id}>{to ? <a href={to} data-counter-open={shop().set.ask || undefined} className="font-semibold text-brand">{label}</a> : label}</p>
     })}
   </div>
-  const state = chosenVariant(view, chosen)?.state ?? view.product.state;
-  const when = state === "order" ?  <p className="-mt-2 m-0 px-4 text-sm text-mute md:px-5" data-section="stock">{t(view.lang, "toOrderNote")}</p> : view.firstBuy ? <Arrives view={view} /> : null;
+  const state = item?.state ?? view.product.state;
+  const when = state === "order" ? <p className="-mt-2 m-0 px-4 text-sm text-mute md:px-5" data-section="stock">{t(view.lang, "toOrderNote")}</p> : view.firstBuy ? <Arrives view={view} /> : null;
   return <div className="contents" data-part="stock">{when}</div>;
 }

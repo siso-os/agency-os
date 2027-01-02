@@ -17,7 +17,7 @@ export const stateText = (lang: LocaleCode, state: State): string => t(lang, sta
 /** The word on the shelf, where there is one: what is one only, new, nearly gone or on its way. */
 export const shelfText = (lang: LocaleCode, { word, piece, state, supply }: Pick<Variant, 'word' | 'piece' | 'state' | 'supply'>): string | undefined => {
   const uiLang = resolveLang(lang), intl = normalizeLocaleTag(lang)
-  return supply?.askDays !== undefined ? t(lang, 'checkStock') : supply?.source === 'supplier' ? t(lang, 'supplierStock') : piece ? ONE_ONLY(uiLang) : word && word.is !== 'here' && !(word.is === 'few' && !shop().set.counts) && !(state === 'order' && !word.day) && !(word.is === 'out') ? sayShelf(word, uiLang === 'vi', (day) => dateFormat(intl, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${day}T12:00:00Z`))) : undefined
+  return supply?.askDays !== undefined ? t(lang, 'checkAvailability') : supply?.source === 'supplier' ? t(lang, 'supplierStock') : piece ? ONE_ONLY(uiLang) : word && word.is !== 'here' && !(word.is === 'few' && !shop().set.counts) && !(state === 'order' && !word.day) && !(word.is === 'out') ? sayShelf(word, uiLang === 'vi', (day) => dateFormat(intl, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${day}T12:00:00Z`))) : undefined
 }
 const written = new Map<string, Intl.NumberFormat>()
 /** Whole cents, as somebody reads them. Money without cents has none here either. */

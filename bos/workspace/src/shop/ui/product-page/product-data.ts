@@ -10,6 +10,7 @@ import { paragraphs, type Block } from "../../lib/text.ts";
 export interface BuyView {
   lang: Lang; product: Product; shell: ShellData; cart: CartLine[]; cartHref: string; checkoutHref: string
   /** The option the page opens on; nothing when none of it can be bought. */ firstBuy: string | null
+  /** Initial active option shown on the page (supports inspecting out-of-stock or check-availability colours). */ initialId: string | null
   maker: { name: string; count: number; href: string } | null
   arrives: { days: string; tomorrow: boolean } | null
   /** What of it is sold out. `open`: they came for one of these. `told`: what became of the form they sent. */ missing: { all: Variant[]; open: boolean; asks: boolean; told: Told | null }
@@ -23,12 +24,13 @@ export const chosenVariant = (view: Pick<BuyView, "product">, chosen: string | n
 
 export function productView(lang: Lang, product: Product, shell: ShellData, asked?: string | null, told?: string | null): ProductView {
   const { goods, set, cart, now } = shop(), group = goods.groupBy.get(product.kind ?? product.group), pick = product.variants.find((one) => one.id === asked && canBuy(one)) ?? product.variants.find(canBuy) ?? null;
+  const initial = (asked ? product.variants.find((one) => one.id === asked) : undefined) ?? pick ?? product.variants[0] ?? null;
   const away = product.variants.filter((one) => one.state === "out").sort((a, z) => Number(z.id === asked) - Number(a.id === asked));
   const makers = product.brand ? brandsIn(goods.products).find((one) => one.name === product.brand) : undefined, way = waysHere().find((one) => one.days && !one.pickup), beside = inGroup(group).filter((one) => one.id !== product.id);
   const price = product.price, near = price === null ? [] : [...beside].filter((one) => one.state !== "out" && one.price !== null).sort((a, z) => Math.abs(a.price! - price) - Math.abs(z.price! - price));
   const parent = group?.parent ? goods.groupBy.get(group.parent) : undefined, here = [...new Set([...beside, ...inGroup(parent), ...goods.products])].filter((one) => one.id !== product.id && one.state !== "out").slice(0, 8);
   return {
-    lang, product, shell, cart, cartHref: shell.cartHref, checkoutHref: shell.checkoutHref, firstBuy: pick?.id ?? null, card: shell.card,
+    lang, product, shell, cart, cartHref: shell.cartHref, checkoutHref: shell.checkoutHref, firstBuy: pick?.id ?? null, initialId: initial?.id ?? null, card: shell.card,
     maker: makers ? { name: makers.name, count: makers.n, href: searchHref(lang, makers.name) } : null,
     arrives: way?.days ? arrival(lang, now, way.days, set.closes ?? 18, zoneNow()) : null,
     missing: { all: away, open: !pick || !!told || away.some((one) => one.id === asked), asks: !!set.back, told: told === "yes" || told === "reach" ? told : null },

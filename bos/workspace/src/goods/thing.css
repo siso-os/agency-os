@@ -12,6 +12,9 @@
   .gt-does { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; margin-block-start: 8px; } .gt-does > div { display: grid; gap: 2px; } .gt-does small { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
 
   .gt-look { display: grid; gap: 12px; min-inline-size: 0; } .gt-look > .gd-pic { border-radius: var(--sys-radius-panel); }
+  .gt-look[data-fallback] > .gd-pic { opacity: .82; border: 1px dashed var(--sys-line-strong); }
+  .gt-fallback { margin: 0; color: var(--sys-warn-ink); font-size: var(--sys-text-xs); font-weight: var(--sys-weight-strong); }
+  .gt-assign { display: grid; gap: 16px; } .gt-assign footer { display: flex; justify-content: flex-end; }
   .gt-look > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .gt-look > div > button[aria-pressed] { inline-size: 56px; padding: 3px; border: 2px solid transparent; border-radius: var(--sys-radius-field); background: none; cursor: pointer; } .gt-look > div > button[aria-pressed="true"] { border-color: var(--sys-action); } .gt-look > div > button:focus-visible { outline: 2px solid var(--sys-focus); outline-offset: 2px; }
   .gt-look label { display: inline-flex; min-inline-size: 44px; min-block-size: 44px; align-items: center; justify-content: center; gap: 8px; border-radius: var(--sys-radius-field); color: var(--sys-ink-muted); font-size: var(--sys-text-sm); font-weight: var(--sys-weight-display); cursor: pointer; } .gt-look label:has(span:not(.sr-only)) { padding-inline: 14px; background: var(--sys-surface-sunken); } .gt-look label:hover { background: var(--sys-surface-hover); color: var(--sys-ink); } .gt-look label:focus-within { outline: 2px solid var(--sys-focus); outline-offset: 2px; } .gt-look label svg { inline-size: 20px; block-size: 20px; }
 

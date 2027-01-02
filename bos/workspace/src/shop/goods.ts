@@ -2,9 +2,10 @@
 // table is the price in the shop, and what the counter sold is gone here too. Pure: no page, no server.
 import type { Field, House, Row, Table } from '../base/model.ts'
 import { availability, type Decision, type Policy } from './availability.ts'
+import { isColourFieldName, swatchForColour } from './colours.ts'
 import { fold } from '../base/fold.ts'
 import { homeOf, standOf, stockOf } from '../stock/stock.ts'
-import { fromThem, supplierStockIndex, type TakenMap, type TheirOffer } from '../supply/theirs.ts'
+import { fromThem, supplierStockIndex, type SupplierStockIndex, type TheirOffer } from '../supply/theirs.ts'
 import type { Box } from '../base/box.ts'
 import { listed } from '../till/cuts.ts'
 import { dealOn } from '../goods-prices/deals.ts'
@@ -18,8 +19,9 @@ import type { World } from '../base/line.ts'
 
 /** `in`: it lies here. `order`: there is none, and more is coming and may be ordered ahead, or a supplier has it. `out`: neither. */
 export type State = 'in' | 'order' | 'out'
-export interface Variant { supply?: Decision; /** We have none, a supplier has it: it is sold and bought for the order (`supply/theirs.ts`). `n`: how many of it they have. */ theirs?: { n?: number }; id: string; label: string; code: string; price: number | null; was: number | null; state: State; /** How many can be had; nothing: nobody counts them. */ free?: number; /** There are some, and every one is kept for an order. */ kept?: true; /** Its first photo among those of the product, and its further ones. */ photoAt: number; more?: number[]; tax: string; /** The one word that is said of how many there are. */ word?: ShelfWord; /** One piece that is sold only as itself, and what it is of. */ piece?: string; stock?: string; /** It has no photo of its own: it is shown by those of this row, which it is one of. */ as?: string; note?: string; /** So long its own warranty runs, where it has one. */ months?: number }
-export interface Product { id: string; slug: string; name: string; brand: string | null; group: string; /** The shelf inside that one, where a category holds more than one kind. */ kind?: string; price: number | null; was: number | null; state: State; photos: string[]; variants: Variant[]; words: string; facts: { label: string; value: string }[]; /** The columns the options differ in, as they are called. */ choice: string; options: { name: string; values: string[] }[]; made: number; /** The option that was asked for by name, where one was. */ lead?: string }
+export interface Variant { supply?: Decision; /** We have none, a supplier has it: it is sold and bought for the order (`supply/theirs.ts`). `n`: how many of it they have. */ theirs?: { n?: number }; id: string; label: string; code: string; price: number | null; was: number | null; state: State; /** How many can be had; nothing: nobody counts them. */ free?: number; /** There are some, and every one is kept for an order. */ kept?: true; /** Its first photo among those of the product, and its further ones. */ photoAt: number; more?: number[]; /** True when this variant has no own photo yet and falls back to the family lead photo. */ photoFallback?: true; /** Colour value when this product belongs to a colour family. */ colour?: string; /** Resolved swatch hex for the colour picker. */ swatch?: string; /** Light swatch flag so borders stay crisp on light surfaces. */ swatchLight?: true; tax: string; /** The one word that is said of how many there are. */ word?: ShelfWord; /** One piece that is sold only as itself, and what it is of. */ piece?: string; stock?: string; /** It has no photo of its own: it is shown by those of this row, which it is one of. */ as?: string; note?: string; /** So long its own warranty runs, where it has one. */ months?: number }
+export interface ProductColour { label: string; swatch?: string; light?: true; state: State; variantId: string; ownPhoto: boolean }
+export interface Product { id: string; slug: string; name: string; brand: string | null; group: string; /** The shelf inside that one, where a category holds more than one kind. */ kind?: string; price: number | null; was: number | null; state: State; photos: string[]; variants: Variant[]; words: string; facts: { label: string; value: string }[]; /** The columns the options differ in, as they are called. */ choice: string; options: { name: string; values: string[] }[]; /** Name of the colour axis when variants vary by colour. */ colourAxis?: string; /** Distinct colours in this family for card swatch previews and pickers. */ colours?: ProductColour[]; made: number; /** The option that was asked for by name, where one was. */ lead?: string }
 export interface Group { id: string; slug: string; name: string; parent: string | null; subs: string[]; products: string[] }
 export interface Goods { products: Product[]; byId: Map<string, Product>; /** Which product a row is an option of. */ of: Map<string, Product>; /** One that was written down twice, and the one it is part of now. */ led: Map<string, string>; groups: Group[]; groupBy: Map<string, Group> }
 
@@ -45,7 +47,7 @@ export function goodsIn(here: World, { ahead = false, only, availability: policy
   const now = Date.now(), apart = ownForSale(here), stockIndex = house.sellsTheirs ? supplierStockIndex(here, now) : undefined, offers = stockIndex?.offers ?? new Map<string, TheirOffer[]>()
   const decide = policy && availability(here, offers, policy, now)
   for (const { table, all } of shown) {
-    const own = [...productsOf(here, house, table, all, ahead, offers, decide, stockIndex?.taken), ...ownOf(here, house, table, all, apart)].filter((one) => !only || only.includes(table.id) || only.includes(one.group)), field = table.fields.find((one) => one.id === table.sell!.group && one.type === 'choice'), deep = shown.length > 1 && !!field
+    const own = [...productsOf(here, house, table, all, ahead, offers, decide, stockIndex), ...ownOf(here, house, table, all, apart)].filter((one) => !only || only.includes(table.id) || only.includes(one.group)), field = table.fields.find((one) => one.id === table.sell!.group && one.type === 'choice'), deep = shown.length > 1 && !!field
     products.push(...own)
     const add = (id: string, name: string, parent: string | null, inside: Product[]) => { if (!inside.length) return; const one: Group = { id, slug: slugOf(name), name, parent, subs: [], products: inside.map((each) => each.id) }; groups.push(one); groupBy.set(id, one); if (parent) groupBy.get(parent)?.subs.push(id) }
     if (!field || deep) add(table.id, table.name, null, own)
@@ -69,7 +71,7 @@ export function alike(names: string[]): string {
   return said.length > 2 ? said : ''
 }
 const centsBefore = (value: unknown, currency: string) => (typeof value === 'number' ? Math.round(value * 10 ** minorDigits(currency)) : 0)
-function productsOf(here: World, house: House, table: Table, all: Row[], ahead: boolean, offers: ReadonlyMap<string, TheirOffer[]>, decide?: ReturnType<typeof availability>, takenMap?: TakenMap): Product[] {
+function productsOf(here: World, house: House, table: Table, all: Row[], ahead: boolean, offers: ReadonlyMap<string, TheirOffer[]>, decide?: ReturnType<typeof availability>, stockIndex?: SupplierStockIndex): Product[] {
   const sell = table.sell!, field = (id: string | undefined) => (id ? table.fields.find((one) => one.id === id) : undefined), family = field(sell.family), kind = field(sell.specs?.kind), options = (sell.options ?? []).flatMap((id) => field(id) ?? []), heaps = new Map<string, Row[]>()
   for (const row of all) { const key = textOf(family, family && row.values[family.id]).trim(), at = key ? `f ${key}` : `r ${row.id}`, had = heaps.get(at); if (had) had.push(row); else heaps.set(at, [row]) }
   return [...heaps].flatMap(([key, some]): Product[] => {
@@ -77,19 +79,70 @@ function productsOf(here: World, house: House, table: Table, all: Row[], ahead: 
     if (!goods.length) return []
     const facts = (sell.facts ?? []).flatMap((id) => field(id) ?? []), wasField = field(sell.was), group = field(sell.group), first = goods[0]!.row, names = new Set(goods.map((one) => one.good.name))
     const say = (row: Row, one: Field) => { const text = textOf(one, row.values[one.id]); return text && one.type === 'check' ? '✓' : text }
-    const varying = options.filter((one) => new Set(goods.map(({ row }) => say(row, one)).filter(Boolean)).size > 1)
-    const shownOptions = varying.length ? varying : options
+    const extraColour = goods.length > 1 && !options.some((one) => isColourFieldName(one.name))
+      ? table.fields.find((one) => (one.type === 'text' || one.type === 'choice') && isColourFieldName(one.name) && new Set(goods.map(({ row }) => say(row, one)).filter(Boolean)).size > 1)
+      : undefined
+    const effectiveOptions = extraColour ? [...options, extraColour] : options
+    const varying = effectiveOptions.filter((one) => new Set(goods.map(({ row }) => say(row, one)).filter(Boolean)).size > 1)
+    const shownOptions = varying.length ? varying : effectiveOptions
+    const colourField = shownOptions.find((one) => isColourFieldName(one.name)) ?? (goods.length > 1 ? effectiveOptions.find((one) => isColourFieldName(one.name)) : undefined)
+    const distinctColours = colourField ? new Set(goods.map(({ row }) => fold(say(row, colourField)).trim()).filter(Boolean)) : new Set<string>()
+    const hasColourAxis = !!colourField && distinctColours.size > 1
     const variants = goods.map(({ row, good }): Variant => {
       const refs = sell.picture ? [row.values[sell.picture]].flat().filter((one): one is string => typeof one === 'string' && !!one) : [], at = refs[0] ? (photos.includes(refs[0]) ? photos.indexOf(refs[0]) : photos.length) : -1
       for (const ref of refs) if (!photos.includes(ref)) photos.push(ref)
       const more = refs.slice(1).map((ref) => photos.indexOf(ref)).filter((n, k, all) => n !== at && all.indexOf(n) === k)
-      const before = wasField && typeof row.values[wasField.id] === 'number' ? Math.round((row.values[wasField.id] as number) * 10 ** minorDigits(wasField.currency ?? house.currency)) : 0, price = good.price ?? null, usual = price !== null && dealOn(row, sell.price) ? centsBefore(row.values[sell.price], field(sell.price)?.currency ?? house.currency) : 0, most = Math.max(before, usual), stand = standing(here, table, row, ahead, offers, decide, textOf(field(sell.brand), sell.brand && row.values[sell.brand]), takenMap)
-      return { id: row.id, label: shownOptions.map((one) => say(row, one)).filter(Boolean).join(' · ') || (goods.length > 1 ? good.name : ''), code: textOf(field(sell.code), sell.code && row.values[sell.code]), price, was: price !== null && most > price ? most : null, ...stand, photoAt: at, ...(more.length ? { more } : {}), tax: good.tax }
+      const before = wasField && typeof row.values[wasField.id] === 'number' ? Math.round((row.values[wasField.id] as number) * 10 ** minorDigits(wasField.currency ?? house.currency)) : 0, price = good.price ?? null, usual = price !== null && dealOn(row, sell.price) ? centsBefore(row.values[sell.price], field(sell.price)?.currency ?? house.currency) : 0, most = Math.max(before, usual), stand = standing(here, table, row, ahead, offers, decide, textOf(field(sell.brand), sell.brand && row.values[sell.brand]), stockIndex)
+      const colour = hasColourAxis ? say(row, colourField!) : ''
+      const sw = colour ? swatchForColour(colour) : undefined
+      return {
+        id: row.id,
+        label: shownOptions.map((one) => say(row, one)).filter(Boolean).join(' · ') || (goods.length > 1 ? good.name : ''),
+        code: textOf(field(sell.code), sell.code && row.values[sell.code]),
+        price,
+        was: price !== null && most > price ? most : null,
+        ...stand,
+        photoAt: at,
+        ...(more.length ? { more } : {}),
+        ...(colour ? { colour } : {}),
+        ...(sw ? { swatch: sw.hex, ...(sw.light ? { swatchLight: true as const } : {}) } : {}),
+        tax: good.tax,
+      }
     })
+    if (photos.length > 0) {
+      for (const v of variants) if (v.photoAt < 0) v.photoFallback = true
+    }
+    const colours: ProductColour[] = []
+    if (hasColourAxis) {
+      const seen = new Map<string, ProductColour>()
+      for (const v of variants) {
+        if (!v.colour) continue
+        const ck = fold(v.colour).trim()
+        const prev = seen.get(ck)
+        if (!prev) {
+          const item: ProductColour = {
+            label: v.colour,
+            ...(v.swatch ? { swatch: v.swatch } : {}),
+            ...(v.swatchLight ? { light: true as const } : {}),
+            state: v.state,
+            variantId: v.id,
+            ownPhoto: v.photoAt >= 0,
+          }
+          seen.set(ck, item)
+          colours.push(item)
+        } else {
+          if (prev.state === 'out' && v.state !== 'out') prev.state = v.state
+          else if (prev.state === 'order' && v.state === 'in') prev.state = 'in'
+          if (!prev.ownPhoto && v.photoAt >= 0) prev.ownPhoto = true
+        }
+      }
+    }
     const best = [...variants].filter(canBuy).sort((a, z) => a.price! - z.price!)[0] ?? variants[0]!, name = names.size > 1 ? alike([...names]) || key.slice(2) : goods[0]!.good.name, words = field(sell.words)
     return [{ id: first.id, slug: slugOf(name), name, brand: textOf(field(sell.brand), sell.brand && first.values[sell.brand]) || null, group: group?.type === 'choice' ? `${table.id}.${String(first.values[group.id] ?? '')}` : table.id, ...(kind && first.values[kind.id] ? { kind: String(first.values[kind.id]).trim() } : {}), price: best.price, was: best.was, state: lead(variants.map((one) => one.state)), photos, variants,
       words: words && typeof first.values[words.id] === 'string' ? String(first.values[words.id]) : '', facts: facts.flatMap((one) => { const value = [...new Set(goods.map(({ row }) => say(row, one)).filter(Boolean))].join(', '); return value ? [{ label: one.name, value }] : [] }),
-      choice: shownOptions.map((one) => one.name).join(' · '), options: shownOptions.map((one) => ({ name: one.name, values: [...new Set(goods.map(({ row }) => say(row, one)).filter(Boolean))] })), made: Math.max(...goods.map(({ row }) => row.made)) }]
+      choice: shownOptions.map((one) => one.name).join(' · '), options: shownOptions.map((one) => ({ name: one.name, values: [...new Set(goods.map(({ row }) => say(row, one)).filter(Boolean))] })),
+      ...(hasColourAxis ? { colourAxis: colourField!.name, colours } : {}),
+      made: Math.max(...goods.map(({ row }) => row.made)) }]
   })
 }
 /** What was shown, opened or used and has its price: a thing of its own, of which there is one. */
@@ -104,13 +157,15 @@ function ownOf(here: World, house: House, table: Table, all: Row[], apart: OwnOn
 }
 /** The photos of one that can be chosen: its first, then its further ones. */
 export const photosOf = ({ photoAt, more = [] }: Pick<Variant, 'photoAt' | 'more'>): number[] => (photoAt < 0 ? [] : [photoAt, ...more])
+/** Photos shown for a variant in the storefront gallery, falling back cleanly to the family lead photo when it has no photo of its own. */
+export const displayPhotosOf = ({ photoAt, more = [] }: Pick<Variant, 'photoAt' | 'more'>, totalPhotos: number): number[] => (photoAt >= 0 ? [photoAt, ...more] : totalPhotos > 0 ? [0] : [])
 /** What is said of a product as a whole: only what is true of every one that can be chosen. */
 export function saidOf({ variants }: Pick<Product, 'variants'>): Pick<Variant, 'word' | 'piece' | 'supply'> {
   const [first] = variants; if (variants.length === 1) return { ...(first!.supply ? { supply: first!.supply } : {}), ...(first!.word ? { word: first!.word } : {}), ...(first!.piece ? { piece: first!.piece } : {}) }
   const is = first?.word?.is; return is && is !== 'few' && variants.every((one) => one.word?.is === is) ? { word: { is } } : {}
 }
 /** What is kept for an order is not for sale again, though it still lies there. */
-function standing(here: World, table: Table, row: Row, ahead: boolean, offers: ReadonlyMap<string, TheirOffer[]>, decide: ReturnType<typeof availability> | undefined, brand: string, takenMap?: TakenMap): Pick<Variant, 'supply' | 'state' | 'free' | 'kept' | 'word' | 'theirs'> {
+function standing(here: World, table: Table, row: Row, ahead: boolean, offers: ReadonlyMap<string, TheirOffer[]>, decide: ReturnType<typeof availability> | undefined, brand: string, stockIndex?: SupplierStockIndex): Pick<Variant, 'supply' | 'state' | 'free' | 'kept' | 'word' | 'theirs'> {
   if (row.make?.as === 'set') {
     const free = setFree(here, row); if (free === undefined) return { state: 'in' }
     const word = shelfWord(here, table, row)
@@ -125,7 +180,10 @@ function standing(here: World, table: Table, row: Row, ahead: boolean, offers: R
       ...(supply.source === 'own' && word ? { word } : {}),
       ...(supply.source === 'supplier' ? { theirs: { n: supply.qty } } : {}) }
   }
-  const them = free < 1 ? fromThem(here, here.one('house', 'house'), row, offers, takenMap) : undefined; if (them) return { free, ...(word && word.is !== 'out' ? { word } : {}), theirs: them, state: 'order' }
+  const them = free < 1 ? fromThem(here, here.one('house', 'house'), row, offers, stockIndex?.taken) : undefined; if (them) return { free, ...(word && word.is !== 'out' ? { word } : {}), theirs: them, state: 'order' }
+  // Preserve `#2474` shared-colour supplier uncertainty (`several`): never invent a per-colour count or show as in stock.
+  const asked = free < 1 && row.theirs !== 'never' && stockIndex?.stocks.get(homeOf(here, row.id))?.asks.some((one) => !one.stale)
+  if (asked) return { free, ...(word && word.is !== 'out' ? { word } : {}), supply: { own: 0, supplier: 0, source: 'ask', qty: 0, askDays: 0 }, state: 'order' }
   return { free, ...(word ? { word } : {}), ...(free < 1 && level >= 1 ? { kept: true as const } : {}), state: free >= 1 ? 'in' : ahead && coming > 0 ? 'order' : 'out' }
 }
 /** What a buyer has bought in another shop of ours already, in a house that sells ahead of its goods: it is ordered here as well, as many as they bought.

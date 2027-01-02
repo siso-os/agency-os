@@ -13,7 +13,7 @@ import { Photo } from "../../product/photo.tsx";
 import { cn } from "../../kit/cn.ts";
 import { Closeup } from "./closeup.tsx";
 type Stage = Staged & { pics: NonNullable<ReturnType<typeof roomPicsFor>> };
-type Props = { lang: Lang; id: string; name: string; photos: string[]; order: number[]; /** So many of them are seen; the rest belong to another option. */ shown: number; /** The first photo of each option. */ leads: ReadonlySet<number>; /** The room it opens in, if it belongs in one. */ staged?: Stage | null };
+type Props = { lang: Lang; id: string; name: string; photos: string[]; order: number[]; /** So many of them are seen; the rest belong to another option. */ shown: number; /** The first photo of each option. */ leads: ReadonlySet<number>; /** True when the active colour has no own photo yet and shows the family lead photo. */ fallback?: boolean; /** The room it opens in, if it belongs in one. */ staged?: Stage | null };
 const CARD = "relative flex min-w-0 flex-col gap-3 rounded-card bg-card p-3 shadow-card md:p-4";
 const ARROW = "absolute top-1/2 z-10 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-card text-ink shadow-card hover:text-brand max-[899px]:hidden";
 const FADE_PHONE = "max-[899px]:pr-10 max-[899px]:[mask-image:linear-gradient(to_right,var(--color-ink)_calc(100%-40px),transparent)]";
@@ -31,11 +31,19 @@ function Standing({ spot, scene, stand, alt, eager }: Pick<Stage, "spot" | "scen
     </span>
   );
 }
-export function Gallery({ lang, id, name, photos, order, shown, leads, staged }: Props) {
+export function PhotoNote({ lang, fallback }: { lang: Lang; fallback: boolean }) {
+  return (
+    <p className="m-0 text-xs font-medium text-mute empty:hidden" data-part="photo-note" data-photo-fallback={fallback ? "true" : undefined}>
+      {fallback ? t(lang, "familyPhotoFallback") : null}
+    </p>
+  );
+}
+export function Gallery({ lang, id, name, photos, order, shown, leads, fallback = false, staged }: Props) {
   if (!photos.length) {
     return (
       <div className={CARD} data-section="gallery">
         <div className="relative grid aspect-[4/3] place-items-center overflow-hidden rounded-control bg-well" data-gallery><Photo photo={null} of={{ id, name }} alt="" className="h-full max-w-[420px] pb-8" /><span className="absolute bottom-3 left-4 text-sm text-mute">{t(lang, "noPhoto")}</span></div>
+        <PhotoNote lang={lang} fallback={false} />
       </div>
     );
   }
@@ -66,6 +74,7 @@ export function Gallery({ lang, id, name, photos, order, shown, leads, staged }:
           </>
         )}
       </div>
+      <PhotoNote lang={lang} fallback={fallback} />
       {many && (
         <ul className={cn("m-0 flex list-none gap-2 overflow-x-auto p-0 pb-1 [scrollbar-width:none]",
           shown > 5 && FADE_PHONE, shown > 9 && FADE_LAPTOP)} data-thumbs>

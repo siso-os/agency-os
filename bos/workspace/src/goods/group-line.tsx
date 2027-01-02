@@ -9,9 +9,9 @@ import { day } from '../deliver/say.ts'
 import { money, say } from '../fields/values.ts'
 import { sayShelf } from '../stock/word.ts'
 import { channelOf, comingOf, hasField, needsOf, onlineOf, paceOf, shared, span, standsOf, tickedOf } from './as-one.ts'
-import { useLabels } from './group-words.ts'
+import { formatGroupTheirs, useLabels } from './group-words.ts'
 import { kindSays } from './kinds.ts'
-import { colourStates, type VariantGroup } from './left.ts'
+import { colourStates, familyColourSummary, type VariantGroup } from './left.ts'
 import type { Column, Need } from './list.ts'
 import { useT } from './words.ts'
 import './group-row.css'
@@ -22,7 +22,7 @@ export function GroupLine({group,columns,soon,toggle,ticked,turn,onOpen}:{
   turn:(ids:string[],on:boolean)=>void;onOpen:(id:string,need?:Need)=>void
 }) {
   const box=useBox(), house=useHouse(), w=useLabels(), t=useT(), {first,members:all,stock}=group
-  const on=tickedOf(all,ticked), stands=standsOf(all)
+  const on=tickedOf(all,ticked), stands=standsOf(all), summary=familyColourSummary(all)
   const price=(n:number)=><span>{money(n/10**minorDigits(first.currency),first.currency,first.currency===house.currency,true)}</span>
   const from=(cents:(number|undefined)[])=>{
     const two=span(cents)
@@ -35,7 +35,7 @@ export function GroupLine({group,columns,soon,toggle,ticked,turn,onOpen}:{
   const some='some' in stands?w[stands.some].replace('{n}',formatNumber(stands.n)):undefined
   const cell=(column:Column)=>{
     switch(column.id) {
-      case 'picture':return <Picture src={first.pictures[0]} small soon={soon} className="gd-pic-row"/>
+      case 'picture':return <span className="gd-pic-group"><Picture src={first.pictures[0]} small soon={soon} className="gd-pic-row"/>{first.table.sell?.picture?<small className="gd-pic-count" data-pic-count title={w.pictured.replace('{p}',formatNumber(summary.pictured)).replace('{t}',formatNumber(summary.total))}>{`${formatNumber(summary.pictured)}/${formatNumber(summary.total)}`}</small>:null}</span>
       case 'name':return <><button type="button" className="gd-name gd-open" title={group.name} aria-expanded={group.open} onClick={()=>toggle(group.key)}><span>{group.name}</span><ChevronRight aria-hidden="true"/></button>
         <small className="gd-under" title={colourStates(all,{here:w.hereShort,out:w.outShort,ask:w.askShort},all.length)}>{w.variants} ({formatNumber(all.length)}) · {all.slice(0,3).map(one=>kindSays(one,all)).join(' · ')}{all.length>3?' …':''}</small></>
       case 'code':return same(all.map(one=>one.code.split(/[,;]/)[0]))
@@ -47,6 +47,14 @@ export function GroupLine({group,columns,soon,toggle,ticked,turn,onOpen}:{
         return stock===undefined?some && 'some' in stands && stands.some==='blank'?<span className="gd-quiet">{some}</span>:NONE:<span className="gd-level" data-state={'all' in stands?stands.all:undefined}><b>{formatNumber(stock)}</b>{'some' in stands
           ? <small data-state={stands.some}>{some}</small>
           : stands.all==='out'?<small>{word?sayShelf(word,getLocale()==='vi',day):t.isOut}</small>:stands.all==='low'?<small>{t.runsLow}</small>:null}</span>
+      }
+      case 'theirs':{
+        const view=formatGroupTheirs(summary,w,formatNumber)
+        return view.kind==='none'
+          ? NONE
+          : view.kind==='ask'
+            ? <span className="gd-theirs" data-kind="ask"><StatusBadge tone="warn">{view.badge}</StatusBadge><small>{view.detail}</small></span>
+            : <span className="gd-theirs" data-kind="summary"><b>{view.head}</b>{view.detail?<small>{view.detail}</small>:null}</span>
       }
       case 'brand':return same(all.map(one=>one.brand))
       case 'group':return same(all.map(one=>one.group))

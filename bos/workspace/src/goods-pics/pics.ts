@@ -95,3 +95,25 @@ export function takeDown(box: Box, file: Kept, thing: string, now = Date.now()):
   const left = (file.shows ?? []).filter((id) => id !== thing), all = versionsOf(box.all('file'), file)
   for (const one of left.length ? [file] : all) box.patch('file', one.id, left.length ? { shows: left } : { bin: now })
 }
+
+/** Attach a picture directly to a specific colour variant (syncing its file link), reversible in one undo. */
+export function assignPhotoToColour(
+  box: Box,
+  targetId: string,
+  ref: string,
+  opts: { makePrimary?: boolean; file?: Kept } = {},
+): boolean {
+  const row = box.one('row', targetId), table = row ? box.one('table', row.table) : undefined, field = table?.sell?.picture
+  if (!row || row.bin || !field || !ref) return false
+  const current = [row.values[field] ?? []].flat().filter((value): value is string => typeof value === 'string' && value.length > 0)
+  const next = opts.makePrimary ? [ref, ...current.filter((each) => each !== ref)] : current.includes(ref) ? current : [...current, ref]
+  const linked = opts.file ? (box.one('file', opts.file.id) ?? opts.file) : byRef(box.all('file')).get(ref)
+  const needsRow = next.length !== current.length || next.some((each, i) => each !== current[i])
+  const needsFile = !!linked && (!!linked.bin || !(linked.shows ?? []).includes(targetId))
+  if (!needsRow && !needsFile) return false
+  box.together(() => {
+    if (needsRow) setValue(box, row, field, next.length > 1 ? next : next[0])
+    if (needsFile && linked) join(box, linked, [targetId])
+  })
+  return true
+}

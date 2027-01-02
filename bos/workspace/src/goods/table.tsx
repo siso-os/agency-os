@@ -3,7 +3,7 @@
 // sideways. A head sorts: up, down, and back to how it stood.
 import { GroupLine } from './group-line.tsx'
 import { RemoveVariant, useVariantRows } from './group-row.tsx'
-import { kindSays } from './kinds.ts'
+import { colourPhotoOf, kindSays } from './kinds.ts'
 import type { ReactNode } from 'react'
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react'
 import { minorDigits, useNow } from '@siso-blocks/bos'
@@ -44,7 +44,12 @@ export function Goods({ things, columns: asked, fixed, sort, onSort, onOpen, tic
   const money = (one: Thing, cents: number | undefined) => (cents === undefined ? NONE : formatMoney(cents / 10 ** minorDigits(one.currency), one.currency, one.currency === house.currency, true))
   const cell = (column: Column, one: Thing, n: number): ReactNode => {
     switch (column.id) {
-      case 'picture': return <Picture src={one.pictures[0]} small soon={n < 10} className="gd-pic-row" />
+      case 'picture': {
+        const fam = members.get(one.id), pic = fam ? colourPhotoOf(one, fam) : undefined
+        return pic?.fallback
+          ? <span className="gd-pic-fallback" data-fallback="true"><Picture src={pic.primary} small soon={n < 10} className="gd-pic-row" /></span>
+          : <Picture src={pic?.primary ?? one.pictures[0]} small soon={n < 10} className="gd-pic-row" />
+      }
       case 'name': return <><button type="button" className="gd-name" title={one.name} onClick={() => onOpen(one.id)}><span>{members.has(one.id) ? kindSays(one, members.get(one.id)) : one.name}</span></button>{under.length ? <small translate="no" className="gd-under notranslate">{<Make name={under.includes('brand') ? one.brand : undefined} after={under.includes('code') ? plainCodeOf(one) : undefined} />}</small> : null}</>
       case 'code': return plainCodeOf(one) ? <button type="button" translate="no" className="gd-code notranslate" onClick={() => onOpen(one.id)}>{plainCodeOf(one)}</button> : NONE
       case 'state': return <Stand one={one} t={t} />

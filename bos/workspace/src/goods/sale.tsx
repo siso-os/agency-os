@@ -12,7 +12,7 @@ import { picked, supplierSummaryOf, type Thing } from './list.ts'
 import { Picture } from '../base/picture.tsx'
 import { leftSays } from './tiles.tsx'
 import { FEW, downTo, setLeft, useLeft, useMore } from './use.ts'
-import { kindSays } from './kinds.ts'
+import { colourPhotoOf, kindSays } from './kinds.ts'
 import { useT } from './words.ts'
 
 /** In the order somebody asks: is it there, how many, which one, what does it cost. */
@@ -31,9 +31,10 @@ export function Rows({ things, onOpen, ticked, onTick }: { things: Thing[]; onOp
       {rows.slice(0, until).map((one, n) => {
         if ('members' in one) return <li key={one.key}><GroupRow group={one} toggle={toggle}/></li>
         const sup = supplierSummaryOf(one.theirs, now, vi, formatNumber)
+        const fam = members.get(one.id), pic = fam ? colourPhotoOf(one, fam) : undefined
         return (
         <li key={one.id} className={members.has(one.id)?'gd-variant':undefined} data-on={ticked?.has(one.id) || undefined}><button type="button" aria-pressed={ticked ? ticked.has(one.id) : undefined} onClick={() => (ticked ? turn(one.id) : onOpen(one.id))}>
-          {ticked ? <i aria-hidden="true">{ticked.has(one.id) ? <Check /> : null}</i> : null}<Picture src={one.pictures[0]} small soon={n < 9} /><span><b>{members.has(one.id) ? kindSays(one, members.get(one.id)) : one.name}</b><small><Make name={one.brand || one.group} after={one.missing.length ? `${t.lacks}: ${one.missing.map((need) => t[need]).join(', ')}` : undefined} /></small>{sup.kind !== 'none' ? <small className="gd-theirs-inline" data-stale={sup.stale || undefined}>{`${t.theirs}: ${sup.label}${sup.detail ? ` (${sup.detail})` : ''}`}</small> : null}</span>
+          {ticked ? <i aria-hidden="true">{ticked.has(one.id) ? <Check /> : null}</i> : null}{pic?.fallback ? <span className="gd-pic-fallback" data-fallback="true"><Picture src={pic.primary} small soon={n < 9} /></span> : <Picture src={pic?.primary ?? one.pictures[0]} small soon={n < 9} />}<span><b>{members.has(one.id) ? kindSays(one, members.get(one.id)) : one.name}</b><small><Make name={one.brand || one.group} after={one.missing.length ? `${t.lacks}: ${one.missing.map((need) => t[need]).join(', ')}` : undefined} /></small>{sup.kind !== 'none' ? <small className="gd-theirs-inline" data-stale={sup.stale || undefined}>{`${t.theirs}: ${sup.label}${sup.detail ? ` (${sup.detail})` : ''}`}</small> : null}</span>
           <span><b>{one.price === undefined ? t.ask : money(one.price / 10 ** minorDigits(one.currency), one.currency, one.currency === house.currency, true)}</b><small data-state={one.state}>{leftSays(one, t)}</small></span>
         </button>{members.has(one.id) && !ticked && <RemoveVariant one={one}/>}</li>
       )})}
