@@ -1231,6 +1231,7 @@
 1a1db6cfa51f25914cd057ef8b1b06d12150e80bc4134dee4a8dd926fde6126c  bos/src/scenery/clay/toolkit-box-mask.webp
 1a209d34d9af8851b93bdf2c5e329da17d965ce8b4125cee93982050ee3bc153  shelf/vendor/esuiss/charts/bar-chart-horizontal.tsx
 1a21995006e3a60436dbf7a0d2cfd46801482f9e1f1604af51f53f4fbad72d2b  shelf/vendor/arc/arc/animated-counter/animated-counter.tsx
+1a2c5680cd7ec878c073ab6a3cb4b792381ac8739ab4b64fc8b5b528d89816c8  bin/intent-ledger.d.mts
 1a38e45906d8648f3e1fa1a826993f639b38cfe9b4288ac6c583e99522a7353a  docs/test/fixtures/seed/01-welcome.md
 1a39396e6fa69b817e78e080023981215b47e9fe0bb6c7f412e0190334908b53  bos/src/icons/index.ts
 1a3bb32f896e7e0f21cff7c036b771e63d04c31f714a7db5794057d5dd7a72ff  bos/src/awards/use-turning.ts
@@ -9003,6 +9004,7 @@ c4d0fe93b19e794501307feb4c1b8b9647c20a758b7605bb7e009457e5dbc5ff  shelf/vendor/a
 c4d24ffe1000b5b05d496a7db0f7cdde1f9c3b801abbd9684baad8baf031a9ec  bos/test/outside-wants-cost.test.ts
 c4dc97794b30a9a0d222b477d8f3d8aacf44b1bc017e883b05ef716676cdd23a  bos/workspace/src/server/extensions-server.test.ts
 c4dccfe94f18a2fcdc7a51cf4e778551e823802db1d9b3b559182132c642b7cb  bos/workspace/src/sample-rota.ts
+c4e127aae63a8ece1b5899fda3baed06390ef72b40782fcab73903887510b9a1  bin/intent-ledger.mjs
 c4e14426062288b539ff40206ad8653c9bfc160d662d7822d1b0409b81e3e6eb  bos/workspace/src/shop/ui/product/terms-list.tsx
 c4f3856a87f8cabc22587dbe6d2c135b8c1a9794676a295ceb442a2ee7ea46f8  bos/workspace/src/talent/door.ts
 c4f59281d09012bc2c1a330d4b4d44363c93d8a64df739e4af5a70d00e4c8fe6  shelf/vendor/evilcharts/evilcharts/ui/echarts-dot.tsx
