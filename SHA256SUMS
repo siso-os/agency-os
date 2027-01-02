@@ -1910,6 +1910,7 @@
 299bdd6b0bc388faf1e718f1b82554d9da9a96980b79eca4aa4023aedddd6ba0  bos/src/scenery/cards/win-heart.webp
 29be680cd17bcd3a20a56c0a48c168ebf8c6f3236bd0a3ee1b9c45a35ed62d36  bos/test/workspace-tables-more.test.ts
 29cb60f99b071c244305c813f04cd0c5fb8ec9b289106d379709e57b3f64b6bf  bos/workspace/src/shop-brand/sections.tsx
+29d321e7901d6ae8ffc380526615b623bb05055c76584682062a7d3b5b993715  bin/knowledge-vault-guard.d.mts
 29d99b73037d1a2dfb9d0965c2c5f30223859672b93314b9975b6ff5a688ca86  sso/package.json
 29d9e10b2b0aa486c0aee19802a3001c7583001fc3d9cac4901e8c35f26ea81c  docs/web/DocsPage.tsx
 29de585ba7d50ca98695fa55d7834d2b5a15cd55ba80e5a8a43b4fa7e32e9232  bos/workspace/src/hands/matches.ts
@@ -7786,6 +7787,7 @@ a8d1e56018c033b7a7a1effc8de2f6faa817f834264c89e22e4e8b9dcb7f73de  bos/workspace/
 a8d3ccf90d5a6b93964382b2e663f0fd3731c14ee7e0dc98dc5caa79947d8df1  bos/workspace/src/bank/bring.tsx
 a8d409115ae8fca656a909d94ab6e338c3a1ce0412c9219ce642e7c8b99607ec  bos/workspace/src/found/leaf.tsx
 a8d458f4c2b91a46cf259e3d8c259f4f09ff70f95be1ab7c2c1f4f6631420c9f  bos/workspace/src/home-board/unit-notes/00000001-8bee3498-10bb-4491-9314-4db893bc8eb8.json
+a8d4d16714d98f9b13ab38214f44d47fea58a75254b99e756ea427744ce32b44  bin/knowledge-vault-guard.mjs
 a8e13ecfedf14baedcb2a08788237d4f342f812c4908d055da738bc071a0cea4  watch/package.json
 a8ea7f295f60e29f4dc83be7906be7016ae002e815ab3630fba6a258a12960ff  bos/workspace/src/base/unit-notes/00000030-1a4aff52-de32-4ef8-854f-5612df23e9cd.json
 a8eb82b2a3d45d2c9cd380f66525374b48ea161fb5f4e99e270e90e68e466a0a  bos/workspace/src/storefront-webhooks/desk.ts
