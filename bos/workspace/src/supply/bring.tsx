@@ -87,6 +87,7 @@ export function Bring({ one, seller, money, onClose }: { one?: Supply; seller?: 
     if (to) next[part] = to; else delete next[part]
     choose(undefined); setScales({}); setMap(next)
   }
+  const badColours = list ? [...new Set(list.odd.filter((each) => each.part === 'colour').map((each) => each.said))].slice(0, 4) : []
   const notes = list ? [list.prices ? t.pricesOnly : fill(t.withStock, { n: formatNumber(withStock(list)) }), list.odd.length ? fill(t.oddCells, { n: formatNumber(list.odd.length) }) : '', list.twice.length ? fill(t.twiceN, { n: formatNumber(list.twice.length) }) : ''].filter(Boolean) : []
   const wants = <SearchSelect label={t.supplier} hideLabel placeholder={t.supplier} value={who || null} onValueChange={(to) => setWho(to ?? '')} options={people.map((each) => ({ value: each.id, label: each.name }))} />
   return (
@@ -112,6 +113,7 @@ export function Bring({ one, seller, money, onClose }: { one?: Supply; seller?: 
       {tried && way === 'file' && !file && !broken ? <p className="text-sm text-crit" role="alert">{t.needFile}</p> : null}
       {list && way === 'file' ? <>
         <p className="m-0 text-sm">{notes.join(' · ')}</p>
+        {badColours.length ? <StateNotice kind="stale" title={`${asWritten.colour}: ${badColours.join(', ')}`} /> : null}
         {odd.length ? <><StateNotice kind="stale" title={odd.map((each) => strangeWords(h, each)).join(' ')} />{money ? <Jumps all={odd} currency={list.currency} /> : null}</> : null}
         {list.made ? <p className="m-0 text-sm text-muted-foreground">{t.madeCodes}</p> : null}
         {one && <Coverage one={one} list={list} replace={replace} choose={choose} />}

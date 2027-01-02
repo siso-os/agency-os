@@ -1,4 +1,6 @@
 // origin: siso build. Pure, cycle-free supplier stock availability front door (no goods/ or roles/ imports).
+export { homeOf } from '../stock/door.ts'
+export { sharesOf, type Shares } from './shares.ts'
 export {
   ageLabel,
   supplierEntryOf,

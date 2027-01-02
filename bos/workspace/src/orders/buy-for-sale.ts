@@ -14,7 +14,7 @@ import { peopleTables } from '../customers/door.ts'
 import { unitCostOf } from '../making/cost.ts'
 import { nextNumber as nextOrderNumber, sumOf } from '../order-rules/api.ts'
 import { billFor, potNow } from '../order-rules/door.ts'
-import { offersIn, type TheirOffer } from '../supply/theirs.ts'
+import { offersToPick, type TheirOffer } from '../supply/theirs.ts'
 import { pairId, standsAt } from '../supply/pairs.ts'
 import { isDeputyOrOwner, isOwner, samePerson } from '../base/line.ts'
 import { limitsOf, hiddenSupplier, noSupplierPrices } from '../roles/api.ts'
@@ -261,6 +261,8 @@ export interface PublicOffer {
   supplierName: string
   code: string
   left?: number
+  /** They have it in one of its colours: ask whether it is this one. */
+  ask?: true
   /** Only populated for owners; never leaked to non-owners. */
   costCents?: number
 }
@@ -270,7 +272,7 @@ export function visibleSupplierOffers(here: Here, me: Person, rowFilter?: string
   const limits = limitsOf(here, me)
   const hideNames = !isOwner(me) && hiddenSupplier(limits)
   const showCost = isOwner(me) || (!hideNames && !noSupplierPrices(here, limits))
-  const offers = offersIn(here, now)
+  const offers = offersToPick(here, now)
   const out: PublicOffer[] = []
   for (const [row, list] of offers) {
     if (rowFilter && row !== rowFilter) continue
@@ -282,6 +284,7 @@ export function visibleSupplierOffers(here: Here, me: Person, rowFilter?: string
         code: one.code,
         ...(one.colour ? { colour: one.colour } : {}),
         ...(one.left !== undefined ? { left: one.left } : {}),
+        ...(one.ask ? { ask: one.ask } : {}),
         ...(showCost && one.cents !== undefined ? { costCents: one.cents } : {}),
       })
     }
@@ -334,7 +337,7 @@ function knownUnitCost(here: Here, row: Row | undefined, offer: TheirOffer | und
 type Asked = Pick<BuyForSaleLineInput, 'stock' | 'supplierRow' | 'supplierCode' | 'sellPrice'>
 /** Is it sold for less than it costs? Asked of all there is, also for somebody who may not see a cost: they hear yes or no, never the number. */
 export function underCost(here: Here, line: Asked, now = Date.now()): boolean {
-  const row = here.one('row', clean(line.stock)), all = (offersIn(here, now).get(clean(line.stock)) ?? []).filter((one) => one.seller === clean(line.supplierRow) && (!line.supplierCode || one.code === line.supplierCode))
+  const row = here.one('row', clean(line.stock)), all = (offersToPick(here, now).get(clean(line.stock)) ?? []).filter((one) => one.seller === clean(line.supplierRow) && (!line.supplierCode || one.code === line.supplierCode))
   const cost = knownUnitCost(here, row, all[0])
   return cost !== undefined && line.sellPrice < cost
 }
@@ -400,7 +403,7 @@ export function planBuyForSale(
   const currency = existingOrder?.currency ?? (clean(input.currency) || here.one('house', 'house')?.currency || 'USD')
   const orderId = existingOrder?.id ?? (clean(input.newOrderId) || newId())
 
-  const offers = selected ? undefined : offersIn(here, now)
+  const offers = selected ? undefined : offersToPick(here, now)
   const existingBuys = selected
     ? (existingOrder?.supplierBuys ?? []).flatMap(id => { const buy = here.one('buy', id); return buy && buy.state !== 'off' ? [buy] : [] })
     : here.all('buy').filter((one) => one.order === orderId && one.state !== 'off')

@@ -12,9 +12,15 @@ In our own checkout, `node bos/bin/catalogue-check.mjs` exercises the owner and 
 
 In **Products → More → Split product**, choose a product outside a group and the field that distinguishes its variants. Use **Model** for a name-only difference. Type or paste one variant per line, or open a CSV, TSV or Excel sheet. Use the first sheet without headings. Put the variant first, then the optional code and product name. Pick the row that keeps the original product. Leave its code blank or enter its current code.
 
-Check the preview before confirming. A matching product keeps its name, code and price. Ambiguous codes and duplicate variants stop the split. Original sales, stock and price history remain on the selected product. New products start without stock or a selling price. Open **Waiting for a price** on the split page to price them individually. **May be missing colours** is a list of possible combinations in product names. A two-tone finish may be one product, so the list makes no changes.
+Check the preview before confirming. A matching product keeps its name, code and price. Ambiguous codes and duplicate variants stop the split. Original sales, stock and price history remain on the selected product. New products start without stock or a selling price. Open **Waiting for a price** on the split page to price them individually. Only the owner and a deputy split products.
 
 Undo from **Bulk changes** within seven days. If a new variant is already in use, the entire split stays and the affected product is marked. Other later edits are left alone. Run the browser check with an output directory and the final argument `split`.
+
+## Give each colour its own product
+
+**New products from a supplier's list.** One row for each colour already made one product for each. Now a row that lists several ("Black, red, blue" in its colour column, or "(black/red/blue)" in its name) is shown in **Supplier stock → Make them products** with a switch. Switched on, each colour becomes a product with its own code, name and the same price. Switched off, it is one product. What may be one thing in two colours ("black + white", a set of three in three colours, a word that is no colour we know) starts switched off and says why. The supplier's number is for all the colours together, so none of them is "in stock" because of it. A colleague or an assistant who is neither the owner nor a deputy leaves such a row out.
+
+**Products that were made without their colours.** **Products → More → Split product** starts with **May be missing colours**: found in the product's own name or in the supplier's line it is matched to. The sure ones are ticked. Choose the colour that keeps the old product with its code, stock, orders and history, look at the names and codes, then split all that are ticked in one press. A new colour has the same price, cost and facts, no stock and is not on the website. **Undo** on the same page takes the whole press back within seven days; a product whose new colour is already in use stays split.
 
 ## Group existing products
 

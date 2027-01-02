@@ -9,6 +9,7 @@ export interface ZipProduct {
   id: string
   code: string
   name: string
+  colour?: string
   pictures: string[]
 }
 
@@ -29,13 +30,24 @@ function fallbackFileMeta(ref: string, n: number): Pick<Kept, 'name' | 'type' | 
   return { name: `photo-${n}.${ext}`, type }
 }
 
+/** Append colour when neither name nor code already contains that exact colour word (preserving accents so "Đèn" != "Đen"). */
+function withMissingColour(thing: Pick<ZipProduct, 'code' | 'name' | 'colour'>): string {
+  const colour = thing.colour?.trim()
+  if (!colour) return thing.name
+  const esc = colour.toLowerCase().normalize('NFC').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const re = new RegExp(`(?<![\\p{L}\\p{N}])${esc}(?![\\p{L}\\p{N}])`, 'u')
+  const hasInName = re.test(thing.name.toLowerCase().normalize('NFC'))
+  const hasInCode = fold(thing.code).split(/[^a-z0-9]+/).includes(fold(colour))
+  return hasInName || hasInCode ? thing.name : `${thing.name} ${colour}`
+}
+
 /** Clear folder name for a product inside a multi-product ZIP. */
-export function productFolderName(thing: Pick<ZipProduct, 'code' | 'name'>): string {
-  return [slug(thing.code), slug(thing.name).slice(0, 60)].filter(Boolean).join('-') || 'product'
+export function productFolderName(thing: Pick<ZipProduct, 'code' | 'name' | 'colour'>): string {
+  return [slug(thing.code), slug(withMissingColour(thing)).slice(0, 60)].filter(Boolean).join('-') || 'product'
 }
 
 /** Clear archive filename for downloading one or many products' photos. */
-export function picsZipName(things: readonly Pick<ZipProduct, 'code' | 'name'>[]): string {
+export function picsZipName(things: readonly Pick<ZipProduct, 'code' | 'name' | 'colour'>[]): string {
   if (things.length === 1) return `${productFolderName(things[0]!)}-photos.zip`
   return `product-photos-${things.length}.zip`
 }
@@ -55,9 +67,10 @@ export function collectPicsForZip(
   for (const thing of things) {
     const { on } = shelfOf(thing, files)
     const folder = grouped ? productFolderName(thing) : ''
+    const named = { ...thing, name: withMissingColour(thing) }
     on.forEach(({ ref, file }, index) => {
       const n = index + 1
-      const baseName = takeName(file ?? fallbackFileMeta(ref, n), thing, n)
+      const baseName = takeName(file ?? fallbackFileMeta(ref, n), named, n)
       raw.push({
         ref,
         ...(file ? { file } : {}),

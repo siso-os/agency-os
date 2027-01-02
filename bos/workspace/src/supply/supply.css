@@ -73,6 +73,7 @@
   .ws-fam-list { display: grid; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--sys-line); } .ws-fam-list > li { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; padding-block: 8px; border-bottom: 1px solid var(--sys-line); }
   .ws-fam-price { flex: none; max-width: 45%; text-align: right; font-variant-numeric: tabular-nums; } .ws-fam-price b { display: block; font-weight: var(--sys-weight-display); } .ws-fam-price b[data-none] { color: var(--sys-warn-ink); font-weight: var(--sys-weight-strong); } .ws-fam-price small { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
   .ws-fam-list > li { margin: 0; }
+  .ws-fam-several { display: grid; gap: 8px; } .ws-fam-several > header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; } .ws-fam-several > p { max-width: 62ch; margin: 0; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); } .ws-fam-several li { flex-wrap: wrap; } .ws-fam-several li > :first-child { flex: 1 1 260px; } .ws-fam-several li > :last-child { flex: none; }
   .ws-fam-more { margin: 0; color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
   .ws-fam-foot { position: sticky; inset-block-end: 0; box-shadow: 0 36px 0 var(--sys-surface), 0 72px 0 var(--sys-surface); display: flex; justify-content: flex-end; gap: 8px; padding-block: 12px; border-top: 1px solid var(--sys-line); background: var(--sys-surface); }
   /* A list that waits for an answer, and the switch by which a list comes by itself. */

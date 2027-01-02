@@ -16,14 +16,14 @@ import { useMaySupply } from './use.ts'
 import './from-them.css'
 
 const useF = words({
-  title: 'Sold while a supplier has it', stockTitle: 'Supplier stock', rule: 'By the rule', always: 'Always', never: 'Never', has: '{who} has {n}, by their list of today', hasSome: '{who} has it, by their list of today', more: '{n} suppliers have it today', none: 'No supplier has it by a fresh list',
+  title: 'Sold while a supplier has it', stockTitle: 'Supplier stock', rule: 'By the rule', always: 'Always', never: 'Never', has: '{who} has {n}, by their list of today', hasSome: '{who} has it, by their list of today', more: '{n} suppliers have it today', ask: '{who} has it in several colours: ask whether this one is there', askAge: 'Ask whether a supplier has this colour ({age})', again: 'ask again', none: 'No supplier has it by a fresh list',
   stale: 'Stale reading — not certain ({age})', orderable: 'Can be ordered from a supplier', orderableAge: 'Can be ordered from a supplier ({age})', orderableStale: 'Uncertain: last reading is stale ({age})',
   picks: 'It would be bought from {who}: {why}.', only: 'the only one who has it', enough: 'the only one who has enough', price: 'the cheapest', last: 'brought it last', list: 'first on your lists', at: '{who}, {v}',
   isRule: 'When you have none, it is sold as long as one of them has it.', isOff: 'The rule is off: only what lies here is sold.', isAlways: 'It is sold even when nobody is known to have it. Other shops are told at least 5.', isNever: 'Only what lies here is sold, whatever the rule says.',
   house: 'Sell what only a supplier has', houseWhy: 'When you have none, a product is sold while a supplier has it by a list no older than a day. The purchase is written for the order and waits for a yes. Picked is who has it, has enough, is cheapest, brought it last, stands first here.',
   short: 'Write a purchase when a sale goes beyond the stock', shortWhy: 'At the counter too. The sale is saved first. Then the supplier and the cost are filled in, and whoever buys confirms. Only for what is sold from now on.',
 }, {
-  title: 'Bán khi nhà cung cấp còn', stockTitle: 'NCC còn', rule: 'Theo quy tắc', always: 'Luôn bán', never: 'Không', has: '{who} còn {n}, theo bảng hàng hôm nay', hasSome: '{who} còn hàng, theo bảng hàng hôm nay', more: '{n} nhà cung cấp còn hàng hôm nay', none: 'Không ai còn hàng theo bảng hàng mới',
+  title: 'Bán khi nhà cung cấp còn', stockTitle: 'NCC còn', rule: 'Theo quy tắc', always: 'Luôn bán', never: 'Không', has: '{who} còn {n}, theo bảng hàng hôm nay', hasSome: '{who} còn hàng, theo bảng hàng hôm nay', more: '{n} nhà cung cấp còn hàng hôm nay', ask: '{who} còn hàng nhưng bảng gộp nhiều màu: hỏi lại xem còn màu này không', askAge: 'Hỏi lại nhà cung cấp xem còn màu này không ({age})', again: 'hỏi lại', none: 'Không ai còn hàng theo bảng hàng mới',
   stale: 'Dữ liệu cũ — không chắc chắn ({age})', orderable: 'Có thể đặt hàng', orderableAge: 'Có thể đặt hàng ({age})', orderableStale: 'Chưa chắc chắn: lần đọc đã cũ ({age})',
   picks: 'Sẽ mua của {who}: {why}.', only: 'chỉ họ còn hàng', enough: 'chỉ họ còn đủ', price: 'rẻ nhất', last: 'lần trước mua của họ', list: 'đứng đầu danh sách', at: '{who}, {v}',
   isRule: 'Khi mình hết hàng, vẫn bán chừng nào còn một nơi có.', isOff: 'Quy tắc đang tắt: chỉ bán hàng có trong kho.', isAlways: 'Vẫn bán dù không rõ ai còn hàng. Nơi bán khác được báo ít nhất 5.', isNever: 'Chỉ bán hàng có trong kho, dù quy tắc nói gì.',
@@ -44,24 +44,25 @@ export function FromThem({ row, may, entry }: { row: Row; may: boolean; entry?: 
     return !hiddenView || hiddenView.summary.kind === 'none' ? null : (
       <Piece title={f.stockTitle}>
         <div className="fm-from" data-sold={sold ? '' : undefined}>
-          <p>{hiddenView.entry.stale ? <StatusBadge tone="warn">{fill(f.orderableStale, { age: ageLabel(hiddenView.entry.readAt, now, vi) })}</StatusBadge> : <b>{hiddenView.entry.readAt === undefined ? f.orderable : fill(f.orderableAge, { age: ageLabel(hiddenView.entry.readAt, now, vi) })}</b>}</p>
+          <p>{hiddenView.entry.stale ? <StatusBadge tone="warn">{fill(f.orderableStale, { age: ageLabel(hiddenView.entry.readAt, now, vi) })}</StatusBadge> : <b>{hiddenView.entry.ask ? fill(f.askAge, { age: ageLabel(hiddenView.entry.readAt, now, vi) }) : hiddenView.entry.readAt === undefined ? f.orderable : fill(f.orderableAge, { age: ageLabel(hiddenView.entry.readAt, now, vi) })}</b>}</p>
         </div>
       </Piece>
     )
   }
-  const allOffers = [...(stock?.fresh ?? []), ...(stock?.staleOffers ?? [])]
+  const asked = stock?.asks.find((one) => !one.stale), allOffers = [...(stock?.fresh ?? []), ...(stock?.staleOffers ?? []), ...(stock?.asks ?? [])]
   const who = first && (showPrices && first.offer.cents !== undefined ? fill(f.at, { who: first.offer.who, v: minor(first.offer.cents, house.currency, true) }) : first.offer.who)
   const freshAge = stock?.readAt !== undefined ? ageLabel(stock.readAt, now, vi) : undefined
   const staleAge = stock?.staleOnly ? ageLabel(stock.staleReadAt, now, vi) : undefined
   return !lists.length && !row.theirs && !stock ? null : (
     <Piece title={sees.write ? f.title : f.stockTitle}>
       <div className="fm-from" data-sold={sold ? '' : undefined}>
-        <p><b>{first ? (first.of > 1 ? fill(f.more, { n: formatNumber(first.of) }) : fill(first.offer.left === undefined ? f.hasSome : f.has, { who: first.offer.who, n: formatNumber(stock?.maxOne ?? first.offer.left ?? 0) })) : f.none}</b>{freshAge ? <small>{freshAge}</small> : null}{first && first.of > 1 ? <small>{fill(f.picks, { who: who!, why: f[first.by] })}</small> : null}</p>
+        <p><b>{first ? (first.of > 1 ? fill(f.more, { n: formatNumber(first.of) }) : fill(first.offer.left === undefined ? f.hasSome : f.has, { who: first.offer.who, n: formatNumber(stock?.maxOne ?? first.offer.left ?? 0) })) : asked ? fill(f.ask, { who: asked.who }) : f.none}</b>{freshAge ? <small>{freshAge}</small> : null}{first && first.of > 1 ? <small>{fill(f.picks, { who: who!, why: f[first.by] })}</small> : null}</p>
         {stock?.staleOnly && staleAge ? <StatusBadge tone="warn">{fill(f.stale, { age: staleAge })}</StatusBadge> : null}
         {allOffers.map((offer) => (
           <small key={JSON.stringify([offer.list, offer.seller, offer.code])}>
             {offer.who} · <span translate="no" className="notranslate">{offer.code}</span>
             {offer.colour ? ` · ${offer.colour}` : ''}
+            {offer.ask ? ` · ${f.again}` : ''}
             {offer.remaining !== undefined ? ` · ${formatNumber(offer.remaining)}` : offer.left !== undefined ? ` · ${formatNumber(offer.left)}` : ''}
             {showPrices && offer.cents !== undefined ? ` · ${minor(offer.cents, house.currency, true)}` : ''}
             {` · ${ageLabel(offer.readAt, now, vi)}`}

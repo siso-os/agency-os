@@ -67,6 +67,8 @@ export function coloursIn(text: string, viet: boolean): Set<string> {
   for (const one of low.match(/[\p{Script=Han}]/gu) ?? []) { const found = COLOUR_WORDS.get(one); if (found) out.add(found) }
   return out
 }
+/** True when a dedicated colour cell holds at least one recognised colour or finish word (never guesses unknown codes). */
+export const colourReadable = (text: string, viet = true): boolean => text.trim().length > 0 && coloursIn(text, viet).size > 0
 /** The kinds a name says, and the words left without them. */
 function kindsIn(words: string[], viet: boolean): { kinds: string[]; rest: string[] } {
   const kinds = new Set<string>(), rest: string[] = [], one = words.map(single)

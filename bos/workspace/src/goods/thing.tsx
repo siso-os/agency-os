@@ -8,6 +8,7 @@ import { Button, Switch, useToast } from '@siso-blocks/bos/ui'
 import { MoreMenu, Sheet, type MoreItem } from '@siso-blocks/bos/desk'
 import { BarContext } from '../base/bar.ts'
 import { useBox, useHouse, useMe } from '../base/box.ts'
+import { isDeputyOrOwner } from '../base/line.ts'
 import { hrefOf } from '../base/links.ts'
 import type { Field } from '../base/model.ts'
 import { NotHere } from '../base/nothing.tsx'
@@ -68,7 +69,7 @@ export default function ThingPage({ id: said, need, back }: { id: string; need?:
       <Way back={way} more={[
         one.item && { id: 'stock', label: h.openShelf, icon: <Package aria-hidden="true" />, onSelect: () => go('stock', 'thing', one.id) }, { id: 'label', label: h.label, icon: <Tag aria-hidden="true" />, onSelect: () => go('print', 'labels', one.table.id, one.id) },
         !!one.table.sell!.picture && { id: 'pics', label: h.pictures, icon: <Images aria-hidden="true" />, onSelect: () => go('files', 'products', one.id) },
-        !!one.table.sell?.family && canChange(one.table,one.row) && canChange(one.table) && { id:'split', label:t.split, icon:<GitMerge aria-hidden="true" />, onSelect:()=>go('goods','split',one.id) },
+        !!one.table.sell?.family && isDeputyOrOwner(box,me) && canChange(one.table,one.row) && canChange(one.table) && { id:'split', label:t.split, icon:<GitMerge aria-hidden="true" />, onSelect:()=>go('goods','split',one.id) },
         me.access==='owner' && !me.agent && all.length > 1 && { id: 'same', label: h.sameAs, icon: <GitMerge aria-hidden="true" />, onSelect: () => go('goods', 'same', one.id) },
         { id: 'row', label: h.openRow, icon: <Table2 aria-hidden="true" />, onSelect: () => { location.hash = hrefOf(box, { of: 'row', id: one.id }) || to('tables', one.table.id) } },
       ]} />

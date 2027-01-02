@@ -7,6 +7,8 @@ import { cancel, today, writeBuy } from '../buying/acts.ts'
 import { keptFor } from '../stock/goods.ts'
 import { leftOf } from '../order-rules/api.ts'
 import { homeOf, lotsOf, stockOf } from '../stock/stock.ts'
+/** The product a joined one now is, for those that read a supplier's line (`supply/shares.ts`). */
+export { homeOf }
 import { sellable } from '../stock/word.ts'
 import { lastFrom, offersIn, offersToBuy, pickFrom, tidy, type Here, type TheirOffer } from './theirs.ts'
 

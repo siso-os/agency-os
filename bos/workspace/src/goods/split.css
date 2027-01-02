@@ -4,6 +4,23 @@
   .gd-split summary, .gd-split a { cursor:pointer; padding-block:12px; min-height:44px; }
   .gd-split details, .gd-split-row { border-bottom:1px solid var(--sys-line); }
   .gd-split a { display:block; color:var(--sys-action); }
+  .gd-split h2 { margin:0; font-size:var(--sys-text-md); font-weight:var(--sys-weight-strong); }
+  .gd-short { display:grid; gap:12px; min-width:0; }
+  .gd-short > header, .gd-split .gd-short-last, .gd-short > footer { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; margin:0; }
+  .gd-short > p, .gd-short > footer > p { max-width:62ch; margin:0; }
+  .gd-short ul, .gd-short ol { display:grid; margin:0; padding:0; list-style:none; }
+  .gd-short ul { border-top:1px solid var(--sys-line); }
+  .gd-short ul > li { display:grid; gap:10px; padding-block:12px; border-bottom:1px solid var(--sys-line); }
+  .gd-short ul > li > label { display:flex; align-items:flex-start; gap:12px; cursor:pointer; }
+  .gd-short input[type=checkbox] { flex:none; width:20px; height:20px; min-height:0; margin:0; }
+  .gd-short b { font-weight:var(--sys-weight-strong); }
+  .gd-short em { font-style:normal; color:var(--sys-warn-ink); }
+  .gd-short-into { display:grid; justify-items:start; gap:8px; padding-inline-start:32px; color:var(--sys-ink-muted); }
+  .gd-short ol { width:100%; gap:4px; }
+  .gd-short ol > li { display:flex; justify-content:space-between; gap:12px; color:var(--sys-ink); }
+  .gd-short code { font:inherit; font-variant-numeric:tabular-nums; color:var(--sys-ink-muted); text-align:end; }
+  .gd-short > footer { position:sticky; inset-block-end:0; padding-block:12px; border-top:1px solid var(--sys-line); background:var(--sys-surface); }
+  .gd-short > footer > p { flex:1 1 30ch; }
   .gd-split-picker { display:grid; align-items:end; grid-template-columns:1fr 2fr; gap:12px; }
   .gd-split textarea { width:100%; min-width:0; padding:10px; border:1px solid var(--sys-line); border-radius: var(--sys-radius-control); font:inherit; color:inherit; background:var(--sys-surface-sunken); }
   .gd-split-row { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-block:12px; }

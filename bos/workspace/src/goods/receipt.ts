@@ -11,6 +11,7 @@ export interface ProductLine { row:string; cells:CellChange[]; version:number; m
 export interface ProductRun {
   id:string; at:number; by:string; kind:'fill'|'prices'|'kinds'|'group'|'ungroup'|'split'
   lines:ProductLine[]
+  /** Several made with one press carry one word. */ with?:string
   backs?: {by:string; at:number; rows:string[]}[]
 }
 
@@ -20,7 +21,7 @@ export function differences(was: Row | undefined, now: Row): CellChange[] {
     .map(field => ({field,was:prior[field],now:now.values[field]}))
 }
 
-export function record<T>(box:Box, kind:ProductRun['kind'], ids:Iterable<string>, write:()=>T, made?:(result:T)=>string[]):T {
+export function record<T>(box:Box, kind:ProductRun['kind'], ids:Iterable<string>, write:()=>T, made?:(result:T)=>string[], together?:string):T {
   const before = new Map([...ids].map(id=>[id,box.one('row',id)]))
   return box.together(()=>{
     const result = write(), lines:ProductLine[] = []
@@ -31,7 +32,7 @@ export function record<T>(box:Box, kind:ProductRun['kind'], ids:Iterable<string>
       const cells = differences(was,row)
       if (cells.length) lines.push({row:id,cells,version:row.at,...(!was ? {made:true} : {})})
     }
-    if (lines.length) box.receipt('productRun',{id:newId(),kind,by:box.me,at:Date.now(),lines})
+    if (lines.length) box.receipt('productRun',{id:newId(),kind,by:box.me,at:Date.now(),lines,...(together?{with:together}:{})})
     return result
   })
 }

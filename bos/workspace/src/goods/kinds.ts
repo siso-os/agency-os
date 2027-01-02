@@ -8,6 +8,7 @@ import { fold } from '../base/fold.ts'
 import { makeRows } from '../fields/values.ts'
 import { nameOfAll } from './left.ts'
 import { textIn, thingsOf, type Thing } from './list.ts'
+export { codesTaken, kindCode } from './codes.ts'
 
 /** So many kinds of one product, and so many things they can differ in. */
 export const MOST = 50, AXES = 3

@@ -31,7 +31,9 @@ type Choice = OfferEntry | ManualEntry
 const choices = new WeakMap<Box, Map<string, Choice>>()
 const lifetime = 15 * 60_000
 const text = (s: unknown) => typeof s === 'string' ? s.trim() : ''
-const key = (line: SupplierLine) => JSON.stringify([line.seller, line.code])
+const key = (line: Pick<SupplierLine, 'seller' | 'code' | 'row'>) => JSON.stringify([line.seller, line.code, line.row])
+// Several colours may be sold from one line of theirs: what it has left is for all of them together.
+const lineOf = (line: SupplierLine) => JSON.stringify([line.seller, line.code])
 
 // Follow only the purchase links of the lines being offered. Partial receipts
 // split one purchase across several records but still reserve the original sum.
@@ -153,7 +155,7 @@ export async function supplierSale(box: Box, keep: Keep, who: string, body: Modu
       if (id !== previous) cache.set(id, { kind: 'offer', who, expires: now + lifetime, line })
       const supplier = names && box.one('row', line.seller)
       offers.push({ id, ...(row ? { row } : {}), name: row ? rowName(box, row) : line.name,
-        ...(line.colour ? { colour: line.colour } : {}), ...(line.unit ? { unit: line.unit } : {}), ...(isDay(line.due) ? { due: line.due } : {}), ...(line.left !== undefined ? { left: line.left } : {}), read: line.read,
+        ...(line.colour ? { colour: line.colour } : {}), ...(line.unit ? { unit: line.unit } : {}), ...(isDay(line.due) ? { due: line.due } : {}), ...(line.ask ? { ask: line.ask } : line.left !== undefined ? { left: line.left } : {}), read: line.read,
         ...(supplier && sees(box, who, 'row', supplier) ? { supplier: line.who } : {}),
         ...(costs ? { costCents: line.cents } : {}) })
     }
@@ -197,7 +199,7 @@ export async function supplierSale(box: Box, keep: Keep, who: string, body: Modu
     resolved.push(choice)
     if (choice.kind !== 'manual') wanted.add(key(choice.line))
   }
-  const lines = wanted.size ? available(box, who, now, (seller, code) => wanted.has(JSON.stringify([seller, code])), wanted.size, true) : new Map<string, SupplierLine>()
+  const lines = wanted.size ? available(box, who, now, (seller, code, row) => wanted.has(key({ seller, code, row })), wanted.size, true) : new Map<string, SupplierLine>()
   const old = box.one('order', orderId)
   if (orderId && (!old || !sees(box, who, 'order', old))) return fail(403, t.denied)
   const buyer = box.one('row', customer)
@@ -267,7 +269,7 @@ export async function supplierSale(box: Box, keep: Keep, who: string, body: Modu
         ...(choice.row ? { stock: choice.row } : { newProduct: { name: text(pick.name) } }) })
       continue
     }
-    const id = key(choice.line), line = lines.get(id)
+    const id = lineOf(choice.line), line = lines.get(key(choice.line))
     // Less is left than they saw, at the price they saw.
     const short = line && line.left !== undefined && Number.isSafeInteger(pick.count) && (quantities.get(id) ?? 0) + pick.count > line.left && same({ ...line, left: 0 }, { ...choice.line, left: 0 })
     if (short) {

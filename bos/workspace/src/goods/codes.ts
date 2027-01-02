@@ -4,6 +4,7 @@
 import { ean13Check } from '@siso-blocks/bos'
 import type { Box } from '../base/box.ts'
 import { misread, plainCode } from '../base/code.ts'
+import { fold } from '../base/fold.ts'
 import type { Thing } from './list.ts'
 
 const HEAD = '200'
@@ -31,3 +32,12 @@ export function giveCodes(box: Box, some: readonly Thing[], may: (one: Thing, fi
     return out
   })
 }
+
+/** The code a colour of a model gets: the model's own code and the colour behind it, without accents. `taken` holds plain codes and learns this one. */
+export function kindCode(base: string, kind: string, taken: Set<string>): string {
+  const head = base.trim().replace(/[,;\s]+/g, '-'), tail = fold(kind).toUpperCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, ''); if (!head) return ''
+  let code = tail ? `${head}-${tail}` : head; for (let n = 2; taken.has(plainCode(code)); n += 1) code = `${head}-${tail ? `${tail}-` : ''}${n}`
+  taken.add(plainCode(code)); return code
+}
+/** Every code a product has. One in the bin does not count: what had this code was the same thing in the same colour. */
+export const codesTaken = (box: Pick<Box, 'all'>): Set<string> => { const fields = new Map(box.all('table').flatMap((table) => (table.sell?.code ? [[table.id, table.sell.code] as const] : []))); return new Set(box.all('row').flatMap((row) => (!row.bin && fields.has(row.table) ? String(row.values[fields.get(row.table)!] ?? '').split(/[,;\s]+/).filter(Boolean).map(plainCode) : []))) }

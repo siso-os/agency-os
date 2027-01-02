@@ -7,6 +7,7 @@ import { CalendarClock, GitMerge, Copy, FileSpreadsheet, Globe, ImagePlus, Layer
 import { Button, StateNotice, formatNumber, useToast } from '@siso-blocks/bos/ui'
 import { PickBar, usePhone } from '@siso-blocks/bos/desk'
 import { useAll, useBox, useHouse, useMe } from '../base/box.ts'
+import { isDeputyOrOwner, isOwner } from '../base/line.ts'
 import { late } from '../base/late.ts'
 import { isPage, type PageName } from './pages.ts'
 import { count, go } from '../base/words.ts'
@@ -18,7 +19,6 @@ import { GOODS_FILTER_KEYS, canSell, columnsOf, inView, inOrder, picked, shopTab
 import { listFor } from './say.ts'
 import { SALE, Rows, SaleTools } from './sale.tsx'
 import { Goods } from './table.tsx'
-import { isOwner } from '../base/line.ts'
 import { Tiles } from './tiles.tsx'
 import { useThingT } from './thing-words.ts'
 import { Chosen, Columns, Filters, Tools } from './tools.tsx'
@@ -79,7 +79,7 @@ function All() {
     <div ref={down} className="ws-sheet gd-page">
       <Bar title={t.title} say={t.more} act={adds.length ? { label: t.add, icon: <Plus aria-hidden="true" />, run: () => setOpen('new') } : undefined} more={[
         { id: 'runs', label: t.runs, icon: <CalendarClock aria-hidden="true" />, onSelect: () => go('goods','runs') },
-        adds.length>0 && { id:'split', label:t.split, icon:<Layers aria-hidden="true" />, onSelect:()=>go('goods','split') },
+        adds.length>0 && isDeputyOrOwner(box,me) && { id:'split', label:t.split, icon:<Layers aria-hidden="true" />, onSelect:()=>go('goods','split') },
         phone && { id: 'several', label: choosing ? t.stopIt : t.several, icon: <ListTodo aria-hidden="true" />, onSelect: () => { setChoosing(!choosing); setTicked(new Set()) } }, adds.length > 0 && { id: 'many', label: t.many, icon: <ListChecks aria-hidden="true" />, onSelect: () => go('goods', 'many') }, adds.length > 0 && { id: 'file', label: t.fromFile, icon: <FileSpreadsheet aria-hidden="true" />, onSelect: () => go('goods', 'file') }, { id: 'prices', label: t.prices, icon: <Tags aria-hidden="true" />, onSelect: () => go('goods', 'prices') }, canApprovePrices(box, me) && { id: 'approve', label: approveLabel.approve, icon: <ListChecks aria-hidden="true" />, onSelect: () => go('goods', 'approve') }, adds.length > 0 && { id: 'batches', label: batch.title, icon: <Tags aria-hidden="true" />, onSelect: () => go('goods', 'batches') }, { id: 'others', label: t.others, icon: <Tags aria-hidden="true" />, onSelect: () => go('goods', 'others') },
         canSetFacts(box,me) && tables.some(t => t.sell?.group) && { id: 'sets', label: spec.sets, icon: <ListChecks aria-hidden="true" />, onSelect: () => go('goods', 'sets') },
         { id: 'way', label: t.fresh, icon: <PackagePlus aria-hidden="true" />, onSelect: () => go('goods', 'way') }, { id: 'left', label: t.whatLeft, icon: <PackageCheck aria-hidden="true" />, onSelect: () => go('goods', 'left') }, isOwner(me) && all.some((one) => one.brand) && { id: 'logos', label: t.logos, icon: <ImagePlus aria-hidden="true" />, onSelect: () => go('goods', 'logos') }, tables.some((one) => one.sell!.online) && { id: 'online', label: t.shelf, icon: <Globe aria-hidden="true" />, onSelect: () => go('goods', 'online') }, tables.some((one) => one.sell!.channels?.length) && { id: 'places', label: t.places, icon: <Store aria-hidden="true" />, onSelect: () => go('goods', 'places') }, tables.some((one) => one.sell!.code) && { id: 'codes', label: t.codes, icon: <ScanLine aria-hidden="true" />, onSelect: () => go('goods', 'codes') }, adds.length > 0 && { id: 'same', label: t.twice, icon: <GitMerge aria-hidden="true" />, onSelect: () => go('goods', 'same') }, { id: 'scan', label: t.scanIn, icon: <ScanBarcode aria-hidden="true" />, onSelect: () => go('goods', 'scan') }, { id: 'tags', label: t.shelfTags, icon: <Tags aria-hidden="true" />, onSelect: () => go('goods', 'tags') }, { id: 'labels', label: t.labels, icon: <Tag aria-hidden="true" />, onSelect: () => toLabels([], all) },

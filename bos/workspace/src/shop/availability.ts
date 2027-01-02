@@ -3,6 +3,7 @@ import type { World } from '../base/line.ts'
 import type { Row, Supply } from '../base/model.ts'
 import { homeOf } from '../stock/stock.ts'
 import { standsAt } from '../supply/pairs.ts'
+import { sharesOf } from '../supply/door.ts'
 import { freshFor, fromThem, type TheirOffer } from '../supply/theirs.ts'
 import { linesOf } from '../supply/work.ts'
 
@@ -30,11 +31,14 @@ export function availability(here: World, offers: Map<string, TheirOffer[]>, pol
     scope.add(id)
     if (files.every(file => file.read === undefined)) uncertain.add(id)
   }
+  const shares = sharesOf(here, new Set(matches.values()))
   for (const [seller, files] of lists) for (const entry of linesOf(files, now)) {
     const key = JSON.stringify([seller, entry.code]), row = matches.get(key), list = entry.lists[0], read = list?.read
     if (!row) continue
-    if (!list || read === undefined || now - read > freshFor(list) || entry.here === undefined) uncertain.add(row)
-    else if (entry.here) available.add(key)
+    // A line that speaks for several colours cannot say which of them they have.
+    const { others, several } = shares(row, entry.line), asked = !list || read === undefined || now - read > freshFor(list) || entry.here === undefined || (several && entry.here)
+    for (const each of [row, ...others]) { scope.add(each); if (asked) uncertain.add(each) }
+    if (!asked && entry.here) available.add(key)
   }
   const house = here.one('house', 'house')
   return (row: Row, free: number, brand: string): Decision => {

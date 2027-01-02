@@ -15,7 +15,9 @@ import { Top, Two } from '../base/list.tsx'
 import { Nothing } from '../base/nothing.tsx'
 import { Opened } from '../base/opened.tsx'
 import { MakePage, useMakeT } from './making.tsx'
+import { productGroupCount } from './make.ts'
 import type { Chip, How } from './match/score.ts'
+import { colourReadable } from './match/side.ts'
 import { NightBand, useNight } from './night-band.tsx'
 import { RecentMatches } from './recent.tsx'
 import { AskToSell } from './sell-ask.tsx'
@@ -50,11 +52,11 @@ function sideBySide(all: readonly Their[]): Their[] {
 }
 interface Mine { name: string; code: string; picture: string }
 type Open = (one: Their, pick?: boolean) => void
-function columnsFor(t: T, view: View, aside: ((one: Their) => { label: string; does: () => void }) | null, may: May, ours: (row: string) => Mine, answers: Answers, open: Open, doubt: (one: Doubt) => string, w: ReturnType<typeof useWhyT>): DeskColumn<Their>[] {
+function columnsFor(t: T, bt: ReturnType<typeof useBulkT>, view: View, aside: ((one: Their) => { label: string; does: () => void }) | null, may: May, ours: (row: string) => Mine, answers: Answers, open: Open, doubt: (one: Doubt) => string, w: ReturnType<typeof useWhyT>): DeskColumn<Their>[] {
   const press = (does: () => void) => (event: { stopPropagation: () => void }) => { event.stopPropagation(); does() }
   const mine = (one: Their) => { const row = rowOf(one); return row ? ours(row) : null }
   return [
-    { id: 'line', header: t.theirLine, phone: 'sub', value: (one) => one.line.name, cell: (one) => <Two top={one.line.name || one.code} under={`${one.code} · ${one.who}`} /> },
+    { id: 'line', header: t.theirLine, phone: 'sub', value: (one) => one.line.name, cell: (one) => { const raw = one.line.colour?.trim() ?? '', bad = !!raw && !colourReadable(raw, true); return <Two top={one.line.name || one.code} under={<>{one.code} · {one.who}{bad ? <span className="text-crit"> · {fill(bt.badColour, { c: raw })}</span> : null}</>} /> } },
     ...(view === 'none' ? [] : [
     { id: 'ours', header: t.ourLine, phone: 'sub', value: (one) => mine(one)?.name ?? null, cell: (one) => { const at = mine(one); return at ? <Two picture={at.picture} top={at.name} under={<>{at.code}<span className={`ws-work-thin${one.doubts ? ' text-crit' : ''}`}> · {whyOf(t, one, doubt)}</span></>} /> : <span className="text-muted-foreground">{one.heap === 'none' ? t.notOurs : t.goneRow}</span> } },
     { id: 'why', header: t.why, priority: 3, value: (one) => whyOf(t, one, doubt), cell: (one) => <span className={one.doubts ? 'text-crit' : 'text-muted-foreground'}>{whyOf(t, one, doubt)}</span> }] satisfies DeskColumn<Their>[]),
@@ -81,9 +83,9 @@ function columnsFor(t: T, view: View, aside: ((one: Their) => { label: string; d
   ]
 }
 const useBulkT = words({
-  recent: 'Recent matches', refuseN: 'Refuse ({n})', refuseAsk: 'Refuse {n} matches?', reason: 'Reason', reasonHint: 'Why are these not the same product?', undoRun: 'Undo {n} matched',
+  recent: 'Recent matches', refuseN: 'Refuse ({n})', refuseAsk: 'Refuse {n} matches?', reason: 'Reason', reasonHint: 'Why are these not the same product?', undoRun: 'Undo {n} matched', badColour: 'Unclear colour: {c}', groupsLine: '{n} colour lines · {g} product groups',
 }, {
-  recent: 'Vừa khớp', refuseN: 'Từ chối ({n})', refuseAsk: 'Từ chối {n} gợi ý khớp?', reason: 'Lý do', reasonHint: 'Vì sao không phải cùng sản phẩm?', undoRun: 'Hoàn tác {n} mã vừa khớp',
+  recent: 'Vừa khớp', refuseN: 'Từ chối ({n})', refuseAsk: 'Từ chối {n} gợi ý khớp?', reason: 'Lý do', reasonHint: 'Vì sao không phải cùng sản phẩm?', undoRun: 'Hoàn tác {n} mã vừa khớp', badColour: 'Màu chưa rõ: {c}', groupsLine: '{n} dòng màu · {g} nhóm sản phẩm',
 })
 export function Codes({ work, may, heap, head, seller, setSeller, open, onOpen, onClose }: { work: Work; /** Whose codes, or everybody's: another tab may have asked for one. */ seller: string; setSeller: (to: string) => void; may: May; heap: View; /** The end of the page's first row: what is done there counts what is shown here. */ head: HTMLElement | null; /** The code whose two sides are shown. */ open?: string; onOpen: (key: string) => void; onClose: () => void }) {
   const box = useBox(), t = useT(), bt = useBulkT(), w = useWhyT(), doubt = useDoubt(), [doubts, setDoubts] = useState<Doubt['of'] | ''>(''), m = useMakeT(), wide = useMedia('(min-width: 768px)'), [asked, setAsked] = useState(''), [how, setHow] = useState<How | ''>(''), [out, setOut] = useState(false), [picked, setPicked] = useState<ReadonlySet<string>>(new Set()), [search, setSearch] = useState(false), [sure, setSure] = useState<'take' | 'refuse' | 'part' | null>(null), [refuseNote, setRefuseNote] = useState(''), [refuseChips, setRefuseChips] = useState<Chip[]>([]), [recentOpen, setRecentOpen] = useState(false), [making, setMaking] = useState<readonly Their[] | null>(null)
@@ -94,7 +96,8 @@ export function Codes({ work, may, heap, head, seller, setSeller, open, onOpen, 
   if (one && one !== last) setLast(one)
   const named = (view: Waits) => (view === 'moved' ? w.moved : heapWords(t, view)), wrongs = heap === 'doubt' || heap === 'moved'
   const takes = may.write && heap === 'sure' && rows.length ? fill(t.takeAll, { n: formatNumber(rows.length) }) : ''
-  const columns = columnsFor(t, heap, night && may.write ? nt.aside : null, may, ours, answers, show, doubt, w), clear = () => { setAsked(''); setSeller(''); setHow(''); setDoubts(''); setOut(false) }, turn = (to: string) => { none(); setHow(''); setDoubts(''); go('supply', 'codes', to) }
+  const columns = columnsFor(t, bt, heap, night && may.write ? nt.aside : null, may, ours, answers, show, doubt, w), clear = () => { setAsked(''); setSeller(''); setHow(''); setDoubts(''); setOut(false) }, turn = (to: string) => { none(); setHow(''); setDoubts(''); go('supply', 'codes', to) }
+  const groupCount = heap === 'none' ? productGroupCount(rows) : rows.length
   const tick: DeskColumn<Their> = { id: 'pick', width: '2.5rem', sortable: false, header: <input type="checkbox" className="size-4 align-middle" aria-label={t.tickAll} disabled={!rows.length} checked={rows.length > 0 && rows.every((each) => picked.has(each.key))} onChange={(event) => (event.target.checked ? all() : none())} />,
     cell: (each) => <label className="ws-sup-pick" onClick={(event) => event.stopPropagation()}><input type="checkbox" className="size-5 md:size-4" aria-label={fill(t.tickOf, { n: each.code })} checked={picked.has(each.key)} onChange={(event) => { const to = new Set(picked); if (event.target.checked) to.add(each.key); else to.delete(each.key); setPicked(to) }} /></label> }
   const parts = HEAPS.map((id) => { const n = waitsIn(work, id).length; return { id, sum: n, shown: formatNumber(n), says: { sure: t.pSure, look: t.pLook, none: t.pNone, doubt: t.pDoubt }[id], tone: HEAP_TONE[id], go: () => { clear(); turn(id) } } }), left = parts.reduce((n, one) => n + one.sum, 0), narrowed = !!(q || seller || how || doubts), kinds = heap !== 'doubt' ? [] : DOUBTS.map((value) => ({ value, label: { waiting: w.isWaiting, double: w.isDouble, differs: w.isDifferent, price: w.isPrice, gone: w.isGone }[value], count: waitsIn(work, 'doubt').filter((one) => one.doubts?.some((each) => each.of === value)).length })).filter((one) => one.count)
@@ -119,6 +122,7 @@ export function Codes({ work, may, heap, head, seller, setSeller, open, onOpen, 
           <Button size="sm" variant="outline" onClick={() => answers.undoBatch(answers.lastBatch!.id)}><RotateCcw className="size-3.5" aria-hidden="true" />{fill(bt.undoRun, { n: formatNumber(answers.lastBatch.count) })}</Button>
         </div>
       ) : null}
+      {heap === 'none' && rows.length > 0 && groupCount !== rows.length ? <p className="m-0 text-sm text-muted-foreground">{fill(bt.groupsLine, { n: formatNumber(rows.length), g: formatNumber(groupCount) })}</p> : null}
       {rows.length ? <DataTable<Their> label={night ? nt.t.tab : named(heap)} columns={may.write ? [tick, ...columns] : columns} openIn="line" rows={rows} rowKey={(each) => each.key} columnFilters={false} maxHeight="none" pageSize={50} state="ready" onOpen={(each) => show(each)} activeKey={open ?? null} />
         : night && !narrowed ? <Nothing under scene="all-done" title={nt.t.none} line={nt.t.noneWhy} />
         : narrowed ? <StateNotice kind="no-results" title={t.noMatch} action={<Button variant="outline" size="sm" onClick={clear}>{t.clear}</Button>} />

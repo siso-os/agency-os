@@ -9,6 +9,7 @@ import { DEFAULT_LIMIT, costFor, currencyOf, guard, valid } from '../prices/guar
 import { reverse, type PriceMove, type PriceRun } from '../prices/batch.ts'
 import { limitsOf, noSupplierPrices } from '../roles/api.ts'
 import { standsAt } from '../supply/pairs.ts'
+import { homeOf, sharesOf } from '../supply/door.ts'
 import { centsIn } from './list.ts'
 import {
   MAX_MARGIN_FLOOR_PCT,
@@ -123,16 +124,19 @@ export function waitingPrices(here: World, now = Date.now()): {
     const held = standsAt(pair).held
     if (held) pairRow.set(`${pair.seller}\0${pair.code.trim().toUpperCase()}`, held.row)
   }
+  const shares = sharesOf(here, new Set([...pairRow.values()].map((id) => homeOf(here, id))))
   for (const sup of here.all('supply')) {
     if (sup.off) continue
     const at = sup.read ?? sup.at
     for (const line of sup.lines) {
       if (!valid(line.sell) || line.sell <= 0) continue
       const key = `${sup.seller}\0${line.code.trim().toUpperCase()}`
-      const rowId = pairRow.get(key)
-      if (!rowId) continue
-      const prev = sheetByRow.get(rowId)
-      if (!prev || at > prev.at) {
+      const holder = pairRow.get(key)
+      if (!holder) continue
+      // Every colour that was parted from it is sold by the same line.
+      for (const rowId of [holder, ...shares(homeOf(here, holder), line).others]) {
+        const prev = sheetByRow.get(rowId)
+        if (prev && at <= prev.at) continue
         sheetByRow.set(rowId, {
           seller: sup.seller,
           code: line.code,

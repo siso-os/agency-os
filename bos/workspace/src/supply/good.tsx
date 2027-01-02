@@ -17,7 +17,7 @@ import { Differs, Sides, off } from './sides.tsx'
 import { MoreDoubts, doubled, useWhyT } from './why.tsx'
 import { useAnswers } from './use-take.tsx'
 import type { May } from './use.ts'
-import { sellOf, type Good, type Their, type Work } from './work.ts'
+import { offered, sellOf, type Good, type Their, type Work } from './work.ts'
 
 /** One supplier of it: whose it is and how old that is, how many and at what price; under it what differs, and the two sides for whoever wants them. */
 function Seller({ one, row, work, may, best, first, onOther }: { one: Their; row: string; work: Work; may: May; best: boolean; first: boolean; onOther: () => void }) {
@@ -25,10 +25,11 @@ function Seller({ one, row, work, may, best, first, onOther }: { one: Their; row
   return (
     <section className="ws-sup-one" aria-label={one.who}>
       <div><Two who={one.who} top={one.who} under={<>{[one.code, read ? fill(t.readOn, { d: dayOf(read) }) : '', due ? fill(t.comes, { d: dayOf(Date.parse(due)) }) : ''].filter(Boolean).join(' · ')}{one.old && read ? <span className="text-warn"> · {fill(t.oldSince, { d: dayOf(read) })}</span> : null}</>} />
-        <p>{may.money ? <b><Amount cents={one.line.price} currency={one.currency} /></b> : null}<span>{may.money && best ? <span className="text-ok">{t.cheapest} · </span> : null}{one.here === false ? t.out : fill(t.leftN, { n: leftWords(t, one.line) })}</span></p>
-        {may.write ? <MoreMenu label={fill(t.moreFor, { n: one.code })} items={[{ id: 'other', label: t.other, icon: <Search aria-hidden="true" />, onSelect: onOther }, { id: 'no', label: t.undo, icon: <Unlink aria-hidden="true" />, separated: true, onSelect: () => answers.no(one, row) }]} /> : null}</div>
-      {wrong.length || doubt ? <div className="ws-sup-wrong"><div className="grid gap-1"><MoreDoubts one={one} /><Differs points={one.points} quiet /></div>{may.write && doubt ? <span className="flex gap-2"><Button size="sm" variant="outline" onClick={() => answers.part([one])}>{w.part}</Button>{doubled(one) ? null : <Button size="sm" variant="outline" onClick={() => answers.right([one])}>{t.isRight}</Button>}</span> : null}</div> : null}
-      <Fold open={first && wrong.length > 0} title={t.twoSides} says={wrong.length ? undefined : t.allSame}><Sides one={one} row={row} work={work} money={may.money} short /></Fold>
+        <p>{may.money ? <b><Amount cents={one.line.price} currency={one.currency} /></b> : null}<span>{may.money && best ? <span className="text-ok">{t.cheapest} · </span> : null}{one.ask ? t.askFrom : one.here === false ? t.out : fill(t.leftN, { n: leftWords(t, one.line) })}</span></p>
+        {may.write && !one.shared ? <MoreMenu label={fill(t.moreFor, { n: one.code })} items={[{ id: 'other', label: t.other, icon: <Search aria-hidden="true" />, onSelect: onOther }, { id: 'no', label: t.undo, icon: <Unlink aria-hidden="true" />, separated: true, onSelect: () => answers.no(one, row) }]} /> : null}</div>
+      {wrong.length || doubt ? <div className="ws-sup-wrong"><div className="grid gap-1"><MoreDoubts one={one} /><Differs points={one.points} quiet /></div>{may.write && doubt && !one.shared ? <span className="flex gap-2"><Button size="sm" variant="outline" onClick={() => answers.part([one])}>{w.part}</Button>{doubled(one) ? null : <Button size="sm" variant="outline" onClick={() => answers.right([one])}>{t.isRight}</Button>}</span> : null}</div> : null}
+      {one.ask || one.shared ? <p className="ws-sup-none">{may.money ? t.oneLine : t.oneLineAsk}</p> : null}
+      {one.shared ? null : <Fold open={first && wrong.length > 0} title={t.twoSides} says={wrong.length ? undefined : t.allSame}><Sides one={one} row={row} work={work} money={may.money} short /></Fold>}
       {answers.asks}
     </section>
   )
@@ -37,7 +38,7 @@ export function GoodSheet({ good, work, may, onDone }: { good: Good; work: Work;
   const box = useBox(), house = useHouse(), t = useT(), [other, setOther] = useState<string | null>(null), { row } = good, picking = good.theirs.find((one) => one.key === other)
   if (picking) return <Same one={picking} work={work} may={may} onDone={() => setOther(null)} picking />
   if (!row) { const one = good.theirs[0]!; return <Same key={one.key} one={one} work={work} may={may} onDone={onDone} /> }
-  const sells = sellOf(box, row), here = good.theirs.filter((one) => one.here)
+  const sells = sellOf(box, row), here = good.theirs.filter(offered)
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <div className="ws-sup-good"><Picture src={pictureOf(box, row)} name={good.name} soon /><dl>

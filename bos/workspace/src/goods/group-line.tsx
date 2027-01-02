@@ -11,7 +11,7 @@ import { sayShelf } from '../stock/word.ts'
 import { channelOf, comingOf, hasField, needsOf, onlineOf, paceOf, shared, span, standsOf, tickedOf } from './as-one.ts'
 import { useLabels } from './group-words.ts'
 import { kindSays } from './kinds.ts'
-import type { VariantGroup } from './left.ts'
+import { colourStates, type VariantGroup } from './left.ts'
 import type { Column, Need } from './list.ts'
 import { useT } from './words.ts'
 import './group-row.css'
@@ -37,7 +37,7 @@ export function GroupLine({group,columns,soon,toggle,ticked,turn,onOpen}:{
     switch(column.id) {
       case 'picture':return <Picture src={first.pictures[0]} small soon={soon} className="gd-pic-row"/>
       case 'name':return <><button type="button" className="gd-name gd-open" title={group.name} aria-expanded={group.open} onClick={()=>toggle(group.key)}><span>{group.name}</span><ChevronRight aria-hidden="true"/></button>
-        <small className="gd-under">{w.variants} ({formatNumber(all.length)}) · {all.slice(0,3).map(one=>kindSays(one,all)).join(' · ')}{all.length>3?' …':''}</small></>
+        <small className="gd-under" title={colourStates(all,{here:w.hereShort,out:w.outShort,ask:w.askShort},all.length)}>{w.variants} ({formatNumber(all.length)}) · {all.slice(0,3).map(one=>kindSays(one,all)).join(' · ')}{all.length>3?' …':''}</small></>
       case 'code':return same(all.map(one=>one.code.split(/[,;]/)[0]))
       case 'state':return 'some' in stands
         ? stands.some==='blank'?<span className="gd-quiet">{some}</span>:<StatusBadge tone={stands.some==='out'?'crit':'warn'}>{some}</StatusBadge>

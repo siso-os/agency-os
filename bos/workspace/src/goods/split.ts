@@ -4,7 +4,10 @@ import { fold } from '../base/fold.ts'
 import { makeRows } from '../fields/values.ts'
 import { axesOf, chosen, headOf, MOST, wordFor } from './kinds.ts'
 import { thingsOf, type Thing } from './list.ts'
+import { isDeputyOrOwner } from '../base/line.ts'
+import { colourField } from '../supply/door.ts'
 import { record } from './receipt.ts'
+import { sharedFields } from './split-guard.ts'
 
 type Action='match'|'keep'|'create'
 type Problem='count'|'keepOne'|'conflict'|'duplicate'|'columns'|'grouped'|'choice'|'missing'
@@ -19,15 +22,6 @@ export function singles(all:Thing[]) {
   const counts=new Map<string,number>()
   for(const one of all) counts.set(groupKey(one),(counts.get(groupKey(one))??0)+1)
   return all.filter(one=>!one.row.joined && one.table.sell?.family && (!one.family || counts.get(groupKey(one))===1))
-}
-
-// A hint only. A multi-colour finish can be one product, so never preselect a split.
-export function candidates(all:Thing[]) {
-  const colours=/\b(?:black|white|red|blue|green|yellow|orange|pink|purple|grey|gray|brown|navy|gold|silver|den|trang|do|xanh(?: la| duong)?|vang|cam|hong|tim|xam|nau|bac)\b/g
-  return singles(all).filter(o=>{
-    const name=fold(o.name)
-    return new Set(name.match(colours)).size>1 || /\b(?:colou?rs|mau)\b.*[,/|]/.test(name)
-  })
 }
 
 export function awaitingPrice(box:Box,all:Thing[]) {
@@ -64,16 +58,20 @@ export function planSplit(all:Thing[],id:string,axis:string,input:string[][],kee
 }
 
 // Re-resolve the codes on commit. A changed match requires another preview.
-export function splitProduct(box:Box,plan:Proposal):boolean {
-  const {id,axis,input,keep,shape}=plan, all=thingsOf(box), next=planSplit(all,id,axis,input,keep,shape)
+// `share`: the new ones are the same thing in another colour, so they begin with its price, cost and facts.
+export function splitProduct(box:Box,plan:Proposal,{share=false,together,head,all=thingsOf(box)}:{share?:boolean;together?:string;/** What they are all called, where the old name says more. */ head?:string;all?:Thing[]}={}):boolean {
+  // One product becomes several only when the owner or a deputy says so; the server asks the same (`receipt-guard.ts`).
+  if(!isDeputyOrOwner(box,box.one('person',box.me))) return false
+  const {id,axis,input,keep,shape}=plan, next=planSplit(all,id,axis,input,keep,shape)
   if(plan.stop || next.stop || next.lines.some((line,i)=>line.existing?.row!==plan.lines[i]?.existing?.row || line.name!==plan.lines[i]?.name)) return false
   const source=next.lines[keep]!.existing!, {table}=source, sell=table.sell!, field=axesOf(table).find(f=>f.id===axis)
-  const word=source.family || wordFor(all,source), existing=next.lines.flatMap(l=>l.existing?[l.existing.id]:[])
+  const word=source.family || wordFor(all,head ? {...source,name:head} : source), existing=next.lines.flatMap(l=>l.existing?[l.existing.id]:[])
   box.quietly(()=>record(box,'split',existing,()=>{
     const cells=chosen(box,table,field?[field]:[],next.lines.map(l=>[l.value]))
     const fresh:Record<string,unknown>[]=[]
+    const like=share?Object.fromEntries(sharedFields(table).flatMap(f=>source.row.values[f]===undefined?[]:[[f,source.row.values[f]]])):{}
     for(const line of next.lines) {
-      const values={...line.existing?.row.values,[sell.family!]:word,...cells([line.value]),[table.fields[0]!.id]:line.name}
+      const values={...(line.existing?{}:like),...line.existing?.row.values,[sell.family!]:word,...cells([line.value]),[table.fields[0]!.id]:line.name}
       if(line.existing) {
         box.patch('row',line.existing.id,{values,by:box.me,at:Date.now()})
       } else {
@@ -83,14 +81,16 @@ export function splitProduct(box:Box,plan:Proposal):boolean {
       }
     }
     // No arbitrary first choice from a category, colour or status column.
-    return makeRows(box,{...table,fields:table.fields.filter(f=>f.type!=='choice')},fresh).map(r=>r.id)
-  },ids=>ids))
+    const made=makeRows(box,{...table,fields:table.fields.filter(f=>f.type!=='choice')},fresh).map(r=>r.id)
+    // A line of a supplier that lists these colours stays with the one that was kept: the others read its price there (`supply/shares.ts`).
+    if(field && colourField(table)?.id===field.id) for(const id of made) box.patch('row',id,{colourOf:source.id})
+    return made
+  },ids=>ids,together))
   return true
 }
 
 export const label=(one:Thing)=>[one.name,one.code].filter(Boolean).join(' · ')
 export const describe=(value:string,code:string)=>[value,code].filter(Boolean).join(' · ')
 export function splitChoices(all:Thing[],may:(table:Thing['table'],row?:Thing['row'])=>boolean) {
-  const choices=singles(all).filter(o=>may(o.table) && may(o.table,o.row))
-  return {choices,hints:candidates(choices)}
+  return singles(all).filter(o=>may(o.table) && may(o.table,o.row))
 }

@@ -2,11 +2,11 @@
 // supplier. A cost that moves by more than the shop lets one person move it (`shop-rules/price-swing.ts`) waits for somebody else (`yes/gate.ts`), because
 // it also moves the least a thing may be sold at. Pure: the server and a page ask the same here.
 import type { World } from '../base/line.ts'
-import type { Batch, Buy, Change, Row, Trip } from '../base/model.ts'
+import type { Batch, Buy, Change, Row, SupplyLine, Trip } from '../base/model.ts'
 import { costs } from '../buying/sums.ts'
 import { centsIn } from '../goods/door.ts'
 import { MAX_SWING_BPS } from '../shop-rules/index.ts'
-import { canRelease, standsAt } from '../supply/door.ts'
+import { canRelease, homeOf, sharesOf, standsAt, type Shares } from '../supply/door.ts'
 import { currencyOf, latestLot } from './guard.ts'
 
 type Edited = Pick<Change, 'of' | 'item' | 'was' | 'now'>
@@ -28,9 +28,12 @@ export function swingsIn(here: World, step: readonly Edited[], by: string): Swin
     const field = table.fields.find((one) => one.id === table.stock?.cost)
     return field && (field.currency ?? home) === home ? centsIn(row.values[field.id], home) : undefined
   }
+  let shares: Shares | undefined
   const agreed = (row: string): number[] => here.all('pair').flatMap((pair) => {
-    if (standsAt(pair).held?.row !== row) return []
-    return here.all('supply').flatMap((list) => (list.seller === pair.seller && !list.off && list.currency === home ? list.lines.flatMap((line) => (line.code === pair.code && line.price !== undefined ? [line.price] : [])) : []))
+    const held = standsAt(pair).held?.row, holder = held && homeOf(here, held); if (!held || !holder) return []
+    // A colour reads the price of the line it was parted from.
+    const reads = (line: SupplyLine) => held === row || (shares ??= sharesOf(here, new Set(here.all('pair').flatMap((one) => { const at = standsAt(one).held?.row; return at ? [homeOf(here, at)] : [] }))))(holder, line).others.includes(row)
+    return here.all('supply').flatMap((list) => (list.seller === pair.seller && !list.off && list.currency === home ? list.lines.flatMap((line) => (line.code === pair.code && line.price !== undefined && reads(line) ? [line.price] : [])) : []))
   })
   const look = (row: string, now: number | undefined, was = known(row)) => { if (now !== undefined && was !== undefined && far(was, now) && !agreed(row).some((price) => !far(price, now))) out.push({ row, was, now }) }
   for (const { of, was, now } of step) {

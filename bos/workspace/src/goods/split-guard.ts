@@ -1,7 +1,16 @@
 import { plainCode } from '../base/code.ts'
-import type { Row } from '../base/model.ts'
+import { fold } from '../base/fold.ts'
+import { same } from '../base/merge.ts'
+import type { Row, Table } from '../base/model.ts'
 import type { ServerHere } from '../base/server-kind.ts'
 import type { ProductRun } from './receipt.ts'
+
+// What a colour of a model has in common with the others. Never what is one product's own: its codes, pictures, links, stock, and where it is shown.
+const OWN=/\b(?:bar\s?code|ean|gtin|mpn|sku|serial|ma vach|ma hang|ma sp|haravan|shopify|link|url|web)\b/
+export function sharedFields({fields,sell,stock}:Table):string[] {
+  const own=new Set([fields[0]!.id,sell?.code,sell?.barcode,sell?.picture,sell?.model,sell?.online,sell?.family,...sell?.options??[],...sell?.channels?.map(c=>c.on)??[],stock?.field,stock?.place,stock?.until])
+  return fields.filter(f=>!own.has(f.id) && !['picture','file','url','sum','live'].includes(f.type) && !OWN.test(fold(f.name))).map(f=>f.id)
+}
 
 // The visible catalogue may be stale or omit rows. Recheck every new code against all tables.
 export function validSplit(here:ServerHere,run:ProductRun,rows:Map<string,Row|null>) {
@@ -26,6 +35,7 @@ export function validSplit(here:ServerHere,run:ProductRun,rows:Map<string,Row|nu
   if(!table || !first || !sell?.family || !run.lines.some(l=>!l.made)) return false
   const word=first.values[sell.family], allowed=new Set([table.fields[0]!.id,sell.family,...sell.options??[]])
   if(!word || rows.size<2 || rows.size>50) return false
+  const shared=new Set(sharedFields(table)), kept=run.lines.flatMap(l=>l.made?[]:[here.one('row',l.row) ?? []].flat())
   for(const line of run.lines) {
     const row=rows.get(line.row)
     if(!row || row.table!==table.id || row.values[sell.family]!==word) return false
@@ -36,7 +46,8 @@ export function validSplit(here:ServerHere,run:ProductRun,rows:Map<string,Row|nu
       const prior=here.one('row',row.id)
       if(!prior || prior.bin || prior.joined || (families.get(JSON.stringify([row.table,prior.values[sell.family]]))??0)>1) return false
     }
-    if(line.cells.some(c=>!allowed.has(c.field) && !(line.made && (c.field===sell.code || c.field===sell.online)))) return false
+    // Another colour of the same model may begin with what the product it came from says, and with nothing else.
+    if(line.cells.some(c=>!allowed.has(c.field) && !(line.made && (c.field===sell.code || c.field===sell.online || shared.has(c.field) && kept.some(k=>same(k.values[c.field],c.now)))))) return false
     if(sell.code && String(row.values[sell.code]??'').split(/[,;\s]+/).some(code=>(used.get(plainCode(code))?.size??0)>1)) return false
   }
   return true

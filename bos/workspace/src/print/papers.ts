@@ -14,6 +14,7 @@ import { billParts, billSum, lineSum } from '../money/sums.ts'
 import { lineSum as costOf } from '../buying/sums.ts'
 import { emailOf } from '../buying/mail.ts'
 import { standsAt } from '../supply/pairs.ts'
+import { homeOf, sharesOf } from '../supply/api.ts'
 import { onBill, standingIn, tillInBites, type Pot, type Till } from '../order-rules/pay.ts'
 import { wentFor } from '../stock/goods.ts'
 import { faceOf, shopOf } from '../shop/shops.ts'
@@ -267,11 +268,18 @@ function orderOf(box: World, house: House, order: Order, kind: 'quote' | 'order'
     priced(lines, show, lang, sum, sum, '0', { ...(order.off ? { off: order.off } : {}), all: t.total, ...(part ? { pot: { paid: pot.paid, owes: owed } } : {}), size: effectiveSize }),
     ...(order.taxIn ? [words(t.taxIn, 'small')] : []), ...(order.note?.trim() ? [words(order.note.trim())] : []), ...(qr ? [qr] : [])], undefined, size)
 }
+/** Their code for each of our things: a colour without one is asked for by the line it was parted from. */
+function codesAt(box: World, seller: string | undefined): ReadonlyMap<string, string> {
+  const own = new Map(box.all('pair').flatMap((one) => { const held = one.seller === seller ? standsAt(one).held : undefined; return held ? [[held.row, one.code] as const] : [] })), out = new Map(own), shares = sharesOf(box, new Set([...own.keys()].map((id) => homeOf(box, id))))
+  const lines = new Map(box.all('supply').flatMap((list) => (list.seller === seller && !list.off ? list.lines.map((line) => [line.code, line] as const) : [])))
+  for (const [row, code] of own) { const line = lines.get(code); if (line) for (const each of shares(homeOf(box, row), line).others) out.set(each, code) }
+  return out
+}
 /** What we ask a supplier for, by their own code where one is known. A price stands on it only when each line has one; what the goods are for, and what we
  *  noted for ourselves, is nobody's business there. */
 function purchaseOf(box: World, house: House, buy: Buy, size?: Size): Sheet {
   const { lang } = house, t = SAY[lang], sums = buy.lines.map((one) => { try { return costOf(one) } catch { return null } }), whole = sums.every((one) => one !== null) ? sums.reduce<number>((n, one) => n + one!, 0) - (buy.off ?? 0) : undefined, show = cashOn(house, buy.currency, [whole ?? 0, ...sums.map((one) => one ?? 0), ...buy.lines.map((one) => one.price ?? 0)])
-  const theirs = new Map(box.all('pair').flatMap((one) => { const held = one.seller === buy.from ? standsAt(one).held : undefined; return held ? [[held.row, one.code] as const] : [] })), email = emailOf(box, buy.from), day = buy.placed?.for, pieces = put(t.pieces, { n: count(buy.lines.reduce((n, one) => n + one.count, 0), lang) })
+  const theirs = codesAt(box, buy.from), email = emailOf(box, buy.from), day = buy.placed?.for, pieces = put(t.pieces, { n: count(buy.lines.reduce((n, one) => n + one.count, 0), lang) })
   return worn(house, 'purchase', `${t.purchase} ${buy.number}`, [{ is: 'big', value: whole === undefined ? pieces : show(whole), ...(day ? { by: put(t.on, { day: paperDay(day, lang) }) } : whole === undefined ? {} : { by: pieces }) },
     facts([{ name: t.for, lines: whoLines({ who: buy.who, ...(email ? { email } : {}) }) }, { name: t.date, lines: [paperDay(buy.placed?.at ?? buy.at, lang)] }]),
     { is: 'rows', cols: [{ name: t.what, grow: true }, { name: t.many, end: true }, ...(whole === undefined ? [] : [{ name: t.each, end: true }, { name: t.amount, end: true }])], rows: buy.lines.map((one, n): Cell[] => {

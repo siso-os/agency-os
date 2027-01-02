@@ -4,8 +4,12 @@ import { useState } from 'react'
 import { Unlink, UsersRound, X } from 'lucide-react'
 import { Button } from '@siso-blocks/bos/ui'
 import { ActionFoot, Chips, MoreMenu } from '@siso-blocks/bos/desk'
-import { go } from '../base/words.ts'
+import { useBox } from '../base/box.ts'
+import { rowName } from '../base/links.ts'
+import { go, words } from '../base/words.ts'
+import { joinTargetOf } from './make.ts'
 import { CHIPS, chipOf, type Chip, type How } from './match/score.ts'
+import { colourReadable } from './match/side.ts'
 import { Pick } from './pick.tsx'
 import { fill, useT, type T } from './say.ts'
 import { Differs, Sides, pointsOf } from './sides.tsx'
@@ -17,12 +21,30 @@ import type { Heap, Their, Work } from './work.ts'
 export const howWords = (t: T, how: How): string => ({ barcode: t.byBarcode, model: t.byModel, code: t.byCode, name: t.byName, hand: t.byHand })[how]
 export const heapWords = (t: T, heap: Heap): string => ({ sure: t.sure, look: t.look, none: t.none1, doubt: t.doubt, held: t.held })[heap]
 const TONES = { sure: 'ok', look: 'warn', doubt: 'crit', none: 'quiet', held: 'ok' } as const
+const useColourT = words({
+  badColour: 'Colour "{c}" cannot be read. Check it before creating a product.',
+  joinBtn: 'Add colour to group',
+  joinWhy: 'Same model as {name}. Add "{c}" as a new colour variant instead of a separate product.',
+}, {
+  badColour: 'Không đọc được màu “{c}”. Cần kiểm tra lại trước khi tạo sản phẩm.',
+  joinBtn: 'Thêm biến thể màu vào nhóm',
+  joinWhy: 'Cùng mẫu với {name}. Thêm màu “{c}” vào nhóm biến thể thay vì tạo sản phẩm rời.',
+})
 
 export function Same({ one, work, may, onDone, picking }: { one: Their; work: Work; may: May; onDone: () => void; /** Straight to the search for another one. */ picking?: boolean }) {
-  const t = useT(), found = one.held && !one.gone ? one.held.row : one.found?.row, [pick, setPick] = useState(!!picking || !found), [no, setNo] = useState(false), [wrong, setWrong] = useState<Chip[]>([]), answers = useAnswers(work, onDone), w = useWhyT()
-  if (may.write && (pick || !found)) return (
+  const box = useBox(), t = useT(), ct = useColourT(), found = one.held && !one.gone ? one.held.row : one.found?.row, [pick, setPick] = useState(!!picking || !found), [no, setNo] = useState(false), [wrong, setWrong] = useState<Chip[]>([]), answers = useAnswers(work, onDone, true), w = useWhyT()
+  const rawColour = one.line.colour?.trim() ?? '', badColour = !!rawColour && !colourReadable(rawColour, true)
+  const join = !one.held || one.gone ? joinTargetOf(box, one, work.theirs) : undefined
+  if (answers.asking || (may.write && (pick || !found))) return answers.asking ? <>{answers.asks}</> : (
     <div className="flex min-w-0 flex-col gap-3">
       <Sides one={one} work={work} money={may.money} />
+      {badColour ? <p className="text-sm text-crit">{fill(ct.badColour, { c: rawColour })}</p> : null}
+      {join?.joins ? (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[var(--sys-line)] p-3 text-sm">
+          <span className="min-w-0 flex-1">{fill(ct.joinWhy, { name: rowName(box, join.joins), c: join.colour })}</span>
+          <Button size="sm" onClick={() => answers.create([one])}>{ct.joinBtn}</Button>
+        </div>
+      ) : null}
       {one.gone ? <p className="text-sm text-crit">{t.goneRow}</p> : null}
       <Pick one={one} work={work} onPick={(row) => answers.yes([one], row)} onNew={() => answers.create([one])} {...(found ? { onBack: () => setPick(false) } : {})} />{answers.asks}
     </div>

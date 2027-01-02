@@ -54,14 +54,24 @@ async function shop() {
   }
   await os.box.settled()
   const editor=await came(os,'bob'), reader=await came(os,'cy'), steps:Change[][]=[]
+  box.put('role',os.box.one('role','bob')!)
+  box.patch('person','bob',{roles:['bob']})
   box.me='bob'
   box.heed(step=>steps.push(step),true)
   return {os,box,editor,reader,steps}
 }
 it('checks split permissions, code collisions and dependent rows against the live shop',async()=>{
-  const {os,box,editor,reader,steps}=await shop()
+  const {os,box,editor,reader,steps}=await shop(), deputy=(on:boolean)=>{for(const b of [os.box,box]) b.patch('role','bob',{deputy:on})}
+  // Whoever may change products is not yet somebody who may make several out of one.
+  expect(splitProduct(box,planSplit(thingsOf(box),'pen','size',[['S'],['M','P2']],0))).toBe(false)
+  deputy(true)
+  steps.length=0
   expect(splitProduct(box,planSplit(thingsOf(box),'pen','size',[['S'],['M','P2']],0))).toBe(true)
   expect((await reader.put(...steps[0]!)).status).toBeGreaterThanOrEqual(400)
+  os.box.patch('role','bob',{deputy:false})
+  await os.box.settled()
+  expect((await editor.put(...steps[0]!)).status).toBeGreaterThanOrEqual(400)
+  os.box.patch('role','bob',{deputy:true})
   os.box.patch('row','pencil',{values:{name:'Pencil',code:'p2'}})
   await os.box.settled()
   expect((await editor.put(...steps[0]!)).status).toBe(409)

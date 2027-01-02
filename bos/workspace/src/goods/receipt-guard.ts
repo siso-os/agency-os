@@ -1,4 +1,5 @@
 import { fold } from '../base/fold.ts'
+import { isDeputyOrOwner } from '../base/line.ts'
 import { validSplit } from './split-guard.ts'
 import { same as equal } from '../base/merge.ts'
 import { holdersOf } from './holders.ts'
@@ -19,6 +20,7 @@ export const writesProductRun: WritesFn<ProductRun> = ({here,me,was,now,same,onl
   if (!now || !Array.isArray(now.lines) || !now.lines.length || !['fill','prices','kinds','group','ungroup','split'].includes(now.kind)) return 'fixed'
   if (me.agent || me.access==='guest' || (now.by!==me.id && !isOwner(me))) return 'role'
   const recent = (at:number) => Number.isSafeInteger(at) && Math.abs(at-Date.now())<3600000
+  if (!was && now.kind==='split' && !isDeputyOrOwner(here,me)) return 'role'
   if (!was) return (now.by===me.id && recent(now.at) && !now.backs) || 'name'
   if (!only(was,now,['backs']) || !Array.isArray(now.backs) || Date.now()>=was.at+week) return 'fixed'
   const last = now.backs.at(-1)

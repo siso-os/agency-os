@@ -11,7 +11,7 @@ import { newId, type Change, type Deed, type Field, type Kind, type Pair, type P
 import { codeOf, lastCost } from '../buying/api.ts'
 import { textIn, thingsOf, type ArticleState, type DataIssue, type SellingNote, type Thing } from '../goods/door.ts'
 import { knowsNoSuppliers, limitsOf, seesCell } from '../roles/api.ts'
-import { codeOfTheirs, hasIt, hasVariantMismatch, ourName, pairId, planMake, pointsFor, provenBy, runMake, sayOf, standsAt, take, workOf, type Their } from '../supply/door.ts'
+import { codeOfTheirs, hasIt, hasVariantMismatch, offered, ourName, pairId, planMake, pointsFor, provenBy, runMake, sayOf, standsAt, take, workOf, type Their } from '../supply/door.ts'
 import { FENCE, theirs } from '../base/theirs.ts'
 import {
   DEPUTY_AI_UNDO_MS,
@@ -1591,7 +1591,7 @@ function runOwnAiTool(
         if (newMinor <= ownCost) passes = false
       } else {
         const supplierPrices = (workOf(box, now).byRow.get(thing.id) ?? [])
-          .filter((one) => one.here && !one.old && one.currency === thing.currency && typeof one.line.price === 'number' && one.line.price > 0)
+          .filter((one) => offered(one) && !one.old && one.currency === thing.currency && typeof one.line.price === 'number' && one.line.price > 0)
           .map((one) => one.line.price!)
         if (supplierPrices.length) {
           if (newMinor <= Math.min(...supplierPrices)) passes = false

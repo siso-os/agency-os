@@ -11,6 +11,7 @@ import { orderOf, readDay } from '../fields/values.ts'
 import { infer, type Hints } from './content.ts'
 import { bareHeading, priceOf, scalesFor, type Scales, type Scale, type Warning } from './units.ts'
 import { gtin } from './match/codes.ts'
+import { colourReadable } from './match/side.ts'
 
 /** One list stays one thing in the store, and is sent whole: this many lines, and this many letters. */
 export const MOST_LINES = 5_000, MOST_LETTERS = 800_000
@@ -175,7 +176,7 @@ export function readSheet({ cells, exact, merged }: Pick<Sheet, 'cells' | 'exact
     const bars = get(line, 'bars'); if (bars) { if (gtin(bars)) one.bars = bars.replace(/[\s-]+/g, ''); else miss('bars') }
     if (model) one.model = model.slice(0, 100)
     for (const part of ['brand', 'group', 'size', 'unit', 'warranty', 'origin'] as const) { const words = get(line, part); if (words) one[part] = words.slice(0, 120) }
-    if (colour) one.colour = colour.slice(0, 80)
+    if (colour) { one.colour = colour.slice(0, 80); if (!colourReadable(colour, true)) miss('colour') }
     const pack = get(line, 'pack'), many = pack ? readNumber(pack, 'en') : NaN; if (many > 0 && Number.isInteger(many)) one.pack = many
     // The word for it and the number are two columns: "sold out" beside an old number is none.
     const state = get(line, 'state'), left = get(line, 'left'), tellsState = state ? countOf(state, counts) : undefined, tellsLeft = left ? countOf(left, mark(left, counts)) : undefined

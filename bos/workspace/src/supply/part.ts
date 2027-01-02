@@ -5,7 +5,7 @@ import type { Pair } from '../base/model.ts'
 import { knowsNoSuppliers, limitsOf, noSupplierPrices } from '../roles/api.ts'
 import type { Chip } from './match/score.ts'
 import { sayOf, standsAt } from './pairs.ts'
-import { withPrices, workOf, type Their, type Work } from './work.ts'
+import { offered, withPrices, workOf, type Their, type Work } from './work.ts'
 
 export const MOST_PARTS = 50
 export type LeftWhy = 'unmatched' | 'other' | 'several' | 'sure' | 'twice'
@@ -29,7 +29,7 @@ export function partMatches(box: Box, asks: readonly PartAsk[], now = Date.now()
   const work = workFor(box, now), out: Parted = { done: [], left: [], bare: [], price: [] }, seen = new Set<string>(), best = new Map<string, string>()
   const held = new Map<string, { pair: Pair; row: string }[]>()
   for (const pair of box.all('pair')) { const row = standsAt(pair).held?.row; if (row) { const key = pair.code.trim().toUpperCase(); held.set(key, [...held.get(key) ?? [], { pair, row }]) } }
-  const cheapest = (row: string) => (work.byRow.get(row) ?? []).filter((one) => one.here && !one.old && one.line.price).sort((a, z) => a.line.price! - z.line.price!)[0]
+  const cheapest = (row: string) => (work.byRow.get(row) ?? []).filter((one) => offered(one) && !one.old && one.line.price).sort((a, z) => a.line.price! - z.line.price!)[0]
   const seesPrices = !noSupplierPrices(box, limitsOf(box, box.one('person', box.me)))
   box.together(() => {
     for (const ask of asks) {

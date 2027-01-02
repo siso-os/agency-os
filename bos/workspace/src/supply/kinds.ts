@@ -50,13 +50,15 @@ export interface SupplierOfferSummary {
   seller: string; who: string; code: string; colour?: string
   left?: number; cents?: number; currency: string
   list: string; listName: string; readAt?: number; stale: boolean
+  /** They have it, and say so of several colours together: whether this one is there has to be asked. */ ask?: true
 }
 export type SupplierAvailabilityEntry =
-  | { hidden: true; orderable: boolean; stale?: true; readAt?: number }
+  | { hidden: true; orderable: boolean; stale?: true; ask?: true; readAt?: number }
   | {
       hidden: false; orderable: boolean; qty?: number; hasUnknownQty: boolean; readAt?: number
       staleOnly: boolean; staleQty?: number; staleHasUnknownQty: boolean; staleReadAt?: number
       sellers: string[]; lists: string[]; offers: SupplierOfferSummary[]
+      /** Nobody is sure to have it, and somebody has one of its colours. */ ask?: true; askAt?: number
     }
 export interface SupplierAvailability { hidden: boolean; now: number; rows: Record<string, SupplierAvailabilityEntry> }
 
@@ -87,6 +89,7 @@ declare module '../base/kind.ts' {
   }
   interface RowFields {
     /** Sold while only a supplier has it, or never: said on the product, and it beats every rule (`supply/sells.ts`). */ theirs?: 'always' | 'never'
+    /** The product this colour was parted from: it reads that one's supplier line for as long as it has none of its own (`supply/shares.ts`). */ colourOf?: string
   }
   interface SourceFields {
     supplierShortage?(): Promise<{ order: string; row: string; n: number }[]>

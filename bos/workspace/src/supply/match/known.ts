@@ -61,8 +61,9 @@ const COLOURS: readonly (readonly [en: string, vi: string, also: string, viet?: 
   ['yellow', 'vàng', 'vàng gelb jaune amarillo giallo amarelo geel 黄', 'vang'], ['gold', 'vàng kim', 'golden doré dorado oro dourado goud 金'], ['silver', 'bạc', 'bạc silber argent argento plateado prata zilver 银 銀', 'bac'], ['grey', 'xám', 'xám ghi gray grau gris grigio cinza grijs 灰', 'xam'], ['pink', 'hồng', 'hồng rosa 粉', 'hong'],
   ['purple', 'tím', 'tím violet lila morado viola roxo paars 紫'], ['brown', 'nâu', 'nâu braun marron marrón marrone marrom bruin 棕'], ['orange', 'cam', 'cam naranja arancione laranja oranje 橙'], ['cream', 'kem', 'ivory creme crème|màu kem'], ['beige', 'be', 'nude|màu be'], ['rose gold', 'vàng hồng', 'rosegold|rose gold|vàng hồng'],
   ['champagne', 'champagne', 'champagne'], ['copper', 'đồng', 'bronze kupfer cobre|màu đồng|vàng đồng'], ['titanium', 'titan', 'titan'], ['clear', 'trong suốt', 'transparent|trong suốt'],
+  ['oak', 'gỗ sồi', 'eiche|gỗ sồi|sồi'], ['walnut', 'óc chó', 'nussbaum|óc chó|gỗ óc chó'], ['sand', 'cát', '|màu cát'], ['charcoal', 'than', 'anthracite|màu than|xám than'], ['brass', 'đồng thau', 'messing|đồng thau'], ['chrome', 'crôm', 'chrom|crôm'], ['stainless', 'inox', 'inox'], ['bamboo', 'tre', '|màu tre|gỗ tre'],
 ]
-export const COLOUR_WORDS: ReadonlyMap<string, string> = new Map(COLOURS.flatMap(([en, , also]) => [en, ...also.split('|').flatMap((part, n) => (n ? [part] : part.split(' ')))].map((one) => [one, en] as const)))
+export const COLOUR_WORDS: ReadonlyMap<string, string> = new Map(COLOURS.flatMap(([en, , also]) => [en, ...also.split('|').flatMap((part, n) => (n ? [part] : part.split(' ')))].filter(Boolean).map((one) => [one, en] as const)))
 /** Read in a Vietnamese name that was typed without its accents. */
 export const COLOUR_PLAIN: ReadonlyMap<string, string> = new Map(COLOURS.flatMap(([en, , , plain]) => (plain ? [[plain, en] as const] : [])))
 /** A colour in one language and an everyday word in Vietnamese, or the other way round. */

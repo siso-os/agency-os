@@ -17,7 +17,8 @@ import { sizeWords } from '../files/use-kept.ts'
 import { fill } from '../store/words.ts'
 import { setValue } from '../fields/values.ts'
 import { Bar } from '../base/page-bar.tsx'
-import { says, type Thing } from '../goods/list.ts'
+import { says, textIn, type Thing } from '../goods/list.ts'
+import { kindsOf, kindSays } from '../goods/kinds.ts'
 import { needOf } from '../goods/look.ts'
 import { FINE, bringBack, byRef, findPics, isPic, picLack, refOf, shelfOf, takeDown, takeName, versionsOf, type Put } from './pics.ts'
 import { MOST_RAW, bringPic, bringVersion, downloadPicsZip, takeHome } from './pics-bring.ts'
@@ -35,7 +36,7 @@ const across = (one: Kept) => (one.wide && one.high ? `${one.wide} × ${one.high
 export default function Pics({ id }: { id?: string }) {
   const all = useThings(), one = id ? all.find((each) => each.id === id) : undefined, t = usePicsT()
   if (id && !one) return <NotHere title={t.gone} back={['files', 'products']} backLabel={t.title} />
-  return one ? <One key={one.id} one={one} /> : <Every all={all} />
+  return one ? <One key={one.id} one={one} siblings={kindsOf(all, one)} /> : <Every all={all} />
 }
 
 function Every({ all }: { all: Thing[] }) {
@@ -47,8 +48,9 @@ function Every({ all }: { all: Thing[] }) {
   const visibleIds = now === 'lacks' ? some.slice(0, most).flatMap(({ one }) => (one.pictures.length ? [one.id] : [])) : [...new Set(found.slice(0, most).flatMap((one) => { const its = whose(one); return its && its.pictures.length ? [its.id] : [] }))]
   const pickedSet = new Set(picked), toggle = (id: string) => setPicked((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]))
   const pickVisible = () => setPicked((cur) => [...new Set([...cur, ...visibleIds])])
+  const zipOfThing = (each: Thing) => { const colour = each.table.sell?.options?.map((fid) => textIn(each.table, each.row, fid)).find((v) => v.trim().length > 0); return { ...each, ...(colour ? { colour } : {}) } }
   const runZip = async () => {
-    const chosen = picked.flatMap((id) => byId.get(id) ?? []), planned = collectPicsForZip(chosen, files)
+    const chosen = picked.flatMap((id) => byId.get(id) ?? []).map(zipOfThing), planned = collectPicsForZip(chosen, files)
     if (!planned.length) { toast({ type: 'info', title: t.zipNone }); return }
     setZipping(true)
     try {
@@ -82,7 +84,7 @@ function Every({ all }: { all: Thing[] }) {
   )
 }
 
-function One({ one }: { one: Thing }) {
+function One({ one, siblings }: { one: Thing; siblings: Thing[] }) {
   const box = useBox(), files = useAll('file'), t = usePicsT(), { toast } = useToast(), mayRow = useMayChange(), { on, beside } = useMemo(() => shelfOf(one, files), [one, files]), [over, setOver] = useState(false), [busy, setBusy] = useState(false), [seen, setSeen] = useState<string>(), input = useRef<HTMLInputElement>(null), next = useRef<HTMLInputElement>(null), swaps = useRef<Kept>(undefined)
   const field = one.table.sell!.picture!, can = mayRow(one.table, one.row, field), may = (row: Thing['row'], of: string) => { const table = box.one('table', row.table); return !!table && mayRow(table, row, of) }, shown = files.find((each) => each.id === seen), back = { label: t.undo, onClick: () => { box.undo() } }
   // The best of what lies here, offered where the product has none, or one too small to look at closely.
@@ -105,11 +107,13 @@ function One({ one }: { one: Thing }) {
   const [zipping, setZipping] = useState(false)
   const home = async (file: Kept, n?: number) => { if (!(await takeHome(box, file, takeName(file, one, n)))) toast({ type: 'error', title: t.noTake }) }
   const homeAll = async () => {
-    const planned = collectPicsForZip([one], files)
+    const colour = one.table.sell?.options?.map((fid) => one.row.values[fid]).find((v): v is string => typeof v === 'string' && v.trim().length > 0)
+    const packed = { ...one, ...(colour ? { colour } : {}) }
+    const planned = collectPicsForZip([packed], files)
     if (!planned.length) { toast({ type: 'info', title: t.zipNone }); return }
     setZipping(true)
     try {
-      const { count: done, skipped } = await downloadPicsZip(box, planned, picsZipName([one]))
+      const { count: done, skipped } = await downloadPicsZip(box, planned, picsZipName([packed]))
       if (!done) toast({ type: 'error', title: t.zipNone })
       else toast({ type: skipped ? 'info' : 'success', title: fill(skipped ? t.zipSkip : t.zipDone, { n: formatNumber(done), skip: formatNumber(skipped) }) })
     } finally { setZipping(false) }
@@ -127,6 +131,7 @@ function One({ one }: { one: Thing }) {
     <div className="ws-sheet gd-page gi-page" data-over={over || undefined} onDragOver={(event) => { if (event.dataTransfer.types.includes('Files')) { event.preventDefault(); setOver(true) } }} onDragLeave={(event) => { if (event.target === event.currentTarget) setOver(false) }} onDrop={(event) => { event.preventDefault(); setOver(false); bring(event.dataTransfer.files) }}>
       <Bar title={t.title} say={t.more} back={{ at: ['files', 'products'], label: t.every_one }} act={{ label: t.add, icon: <ImagePlus aria-hidden="true" />, run: () => input.current?.click(), off: busy }} more={[{ id: 'product', label: t.product, icon: <Package aria-hidden="true" />, onSelect: () => go('goods', one.id) }, ...(on.length ? [{ id: 'zip', label: t.zipAll, icon: <Download aria-hidden="true" />, onSelect: () => void homeAll() }] : [])]} />
       <h1 className="gi-name">{one.name}</h1>
+      {siblings.length > 1 ? <div className="gl-switch">{siblings.map((each) => <Button key={each.id} size="sm" variant={each.id === one.id ? 'default' : 'outline'} onClick={() => go('files', 'products', each.id)}>{kindSays(each, siblings)}</Button>)}</div> : null}
       <input ref={input} type="file" accept="image/*" multiple hidden aria-label={t.add} onChange={(event) => { bring(event.target.files); event.target.value = '' }} />
       <input ref={next} type="file" accept="image/*" hidden aria-label={t.next} onChange={(event) => { const file = event.target.files?.[0], was = swaps.current; if (file && was) void work([file], (each) => bringVersion(box, was, each, may)); event.target.value = '' }} />
       {busy ? <p className="gi-busy" role="status">{t.busy}</p> : null}

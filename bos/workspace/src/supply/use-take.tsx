@@ -2,17 +2,17 @@
 // a new one, it is right after all. Each is said back in a few words, and Undo takes it back. A thing that has another code there is asked about first.
 import { useState, type ReactNode } from 'react'
 import { useToast } from '@siso-blocks/bos/ui'
-import { ConfirmDialog } from '@siso-blocks/bos/desk'
 import { useBox } from '../base/box.ts'
 import { type Change } from '../base/model.ts'
 import { rowName } from '../base/links.ts'
 import { go, words } from '../base/words.ts'
 import { MAX_BULK, applyMatchChanges, planBulkApprove, planBulkKeep, planBulkRefuse, planBulkUndo, runChunkedMatch, type BulkApproveResult, type BulkItemOutcome, type BulkRefuseResult, type BulkUndoResult } from './bulk.ts'
-import { makeNew } from './make.ts'
+import { makeNew, severalOf } from './make.ts'
 import type { Chip } from './match/score.ts'
 import { refuse, take, type Take } from './pairs.ts'
 import { useMakeT } from './making.tsx'
 import { fill, useT } from './say.ts'
+import { TakeAsks, useAsking } from './take-asks.tsx'
 import type { Their, Work } from './work.ts'
 
 export interface LastBatch { id: string; count: number }
@@ -28,16 +28,17 @@ export interface Answers {
   /** They are not: every one is taken off, and not offered again. */ part: (all: readonly Their[]) => void
   create: (all: readonly Their[]) => void
   /** They are made: it is said, and what was matched on the way. */ did: (made: readonly string[], matched: number) => void
-  /** Stands on the page once: the question where a thing has another code already. */ asks: ReactNode
+  /** Stands on the page once: the question where a thing has another code already, and what a line that lists several colours is. */ asks: ReactNode
+  /** In a drawer: the lines that list several colours are asked about now, in the place of the question. */ asking: boolean
 }
 const useBatchT = words({
   refusedN: 'Refused {n} matches', undoneN: 'Undid {n} matches', partedN: '{n} matches parted', undo: 'Undo', back: 'Put back', twins: '{n} left alone: the supplier has two codes on one product. Part one of them first.', none: 'Nothing was changed. Somebody was here before you.', partial: 'Some parts could not be saved. Try again for the rest.',
 }, {
   refusedN: 'Đã từ chối {n} gợi ý khớp', undoneN: 'Đã hoàn tác {n} mã', partedN: 'Đã gỡ khớp {n} mã', undo: 'Hoàn tác', back: 'Đã trả lại như cũ', twins: 'Để nguyên {n}: nhà cung cấp có hai mã cho một sản phẩm. Gỡ một mã trước.', none: 'Chưa có gì thay đổi. Có người vừa xử lý mã này.', partial: 'Một phần chưa lưu được. Hãy thử lại cho các mã còn lại.',
 })
-export function useAnswers(work: Work, onDone?: () => void): Answers {
+export function useAnswers(work: Work, onDone?: () => void, inside = false): Answers {
   const box = useBox(), t = useT(), bt = useBatchT(), m = useMakeT(), { toast } = useToast()
-  const [held, setHeld] = useState<{ take: Take; by: string } | null>(null)
+  const { held, setHeld, making, setMaking } = useAsking()
   const [lastBatch, setLastBatch] = useState<LastBatch | null>(null)
   /** Asked of the server where there is one, worked out here where there is none. */
   const send = async <R,>(body: { action: string; items?: object[]; batch?: string; note?: string; why?: readonly Chip[]; confirmName?: boolean }, plan: () => { changes: Change[]; result: R }): Promise<R | undefined> => {
@@ -61,7 +62,8 @@ export function useAnswers(work: Work, onDone?: () => void): Answers {
       onDone?.()
       return
     }
-    good(fill(t.madeN, { n: made.length }))
+    toast({ type: 'success', title: fill(t.madeN, { n: made.length }), action: { label: t.undoIt, onClick: () => { box.undo() } } })
+    onDone?.()
   }
 
   const finishApprove = (takes: readonly Take[], res: BulkApproveResult, failedChunks = 0) => {
@@ -157,8 +159,9 @@ export function useAnswers(work: Work, onDone?: () => void): Answers {
         said(res.kept === 1 ? fill(t.keptOne, { code: res.items.find((item) => item.ok)!.code }) : fill(t.keptN, { n: res.kept }), res.batch, more)
       })
     },
-    create(all) { const made = makeNew(box, all, work.theirs, { colour: m.axis, family: m.family }); if (!made.length) return void toast({ type: 'error', title: t.madeNone }); told(made) },
+    create(all) { if (all.some(severalOf)) return setMaking(all); const made = makeNew(box, all, work.theirs, { colour: m.axis, family: m.family }); if (!made.length) return void toast({ type: 'error', title: t.madeNone }); told(made) },
     did(made, matched) { if (made.length) told(made); else good(fill(t.matchedN, { n: matched })) },
-    asks: <ConfirmDialog open={!!held} onOpenChange={(to) => { if (!to) setHeld(null) }} title={held ? fill(t.isHeld, { name: rowName(box, held.take.row), code: held.by }) : ''} description={held ? fill(t.heldWhy, { code: held.by }) : ''} cancelLabel={t.cancel} confirmLabel={t.replace} onConfirm={() => { if (!held) return; take(box, [held.take], true); const { take: each } = held; setHeld(null); good(one(each)) }} />,
+    asking: inside && !!making,
+    asks: <TakeAsks inside={inside} held={held} onHeld={setHeld} onReplace={(each) => { take(box, [each], true); good(one(each)) }} making={making} work={work} onMaking={setMaking} onMade={(made, matched) => { if (made.length) told(made); else good(fill(t.matchedN, { n: matched })) }} />,
   }
 }

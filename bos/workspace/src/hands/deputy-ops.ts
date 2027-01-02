@@ -541,6 +541,7 @@ export function stopReasonVi(stop: string | undefined, lang: Lang): string {
     case 'which': return pick(lang, 'Missing colour to tell variants apart.', 'Thiếu màu để phân biệt các biến thể.')
     case 'name': return pick(lang, 'Supplier line has no product name.', 'Dòng nhà cung cấp chưa có tên sản phẩm.')
     case 'many': return pick(lang, 'Too many variants for one product.', 'Quá nhiều biến thể cho một sản phẩm.')
+    case 'several': return pick(lang, 'This line lists several colours. The owner or a deputy has to say on the supplier page whether they are products of their own.', 'Dòng này ghi nhiều màu. Chủ hoặc phó cần chọn ở trang Nhà cung cấp có tách thành từng mã không.')
     case 'table': return pick(lang, 'No matching product table found.', 'Chưa xác định được bảng sản phẩm phù hợp.')
     default: return pick(lang, 'Line cannot be added automatically.', 'Dòng này chưa thể tạo tự động.')
   }

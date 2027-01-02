@@ -228,7 +228,7 @@ function SupplierChoice({ item, refresh, change, disabled }: {
   const details = (one: OfferChoice) => {
     if (one.manual) return [one.supplier, maySeeCost ? w.noBuyPrice : ''].filter(Boolean).join(' · ')
     const minutes = Math.floor((Date.now() - one.read) / 60000)
-    return [one.colour, one.supplier, one.left === undefined ? one.unit : [fill(w.left, { n: one.left }), one.unit].filter(Boolean).join(' '),
+    return [one.colour, one.supplier, one.ask ? [w.ask, one.unit].filter(Boolean).join(' ') : one.left === undefined ? one.unit : [fill(w.left, { n: one.left }), one.unit].filter(Boolean).join(' '),
       minutes > 0 ? fill(w.checked, { n: minutes }) : w.recent, one.costCents === undefined ? '' : exact(one.costCents, currency)].filter(Boolean).join(' · ')
   }
   if (manual) return <>

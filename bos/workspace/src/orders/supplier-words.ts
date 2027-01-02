@@ -11,7 +11,7 @@ const en = {
   denied: 'You cannot buy for this sale.', missing: 'Check the customer, quantity and agreed price.',
   duplicate: 'Already ordered for this sale.', waiting: 'Waiting for approval.',
   recorded: 'Supplier order recorded', check: 'Check price', valid: 'Price accepted',
-  checked: 'Updated {n} min ago', left: '{n} available', fresh: 'Propose a product',
+  checked: 'Updated {n} min ago', left: '{n} available', ask: 'Ask again', fresh: 'Propose a product',
   ordered: 'Ordered from the supplier for order', isOrdered: 'Ordered from the supplier', isHere: 'The goods are here',
   arrived: 'Goods received for order', part: 'Part received for order', cancelled: 'Order cancelled. Still due from the supplier',
   short: 'Only {n} left. Enter a smaller quantity or choose another line.', soldOut: 'None left at this supplier. Choose another line.',
@@ -32,7 +32,7 @@ const vi: typeof en = {
   denied: 'Bạn không thể đặt hàng cho đơn này.', missing: 'Kiểm tra khách hàng, số lượng và giá chốt.',
   duplicate: 'Đã đặt hàng cho đơn này.', waiting: 'Đang chờ duyệt.',
   recorded: 'Đã ghi nhận đơn đặt hàng', check: 'Kiểm tra giá', valid: 'Giá hợp lệ',
-  checked: 'Cập nhật {n} phút trước', left: 'Còn {n}', fresh: 'Đề xuất sản phẩm mới',
+  checked: 'Cập nhật {n} phút trước', left: 'Còn {n}', ask: 'Hỏi lại', fresh: 'Đề xuất sản phẩm mới',
   ordered: 'Đã đặt nhà cung cấp cho đơn', isOrdered: 'Đã đặt nhà cung cấp', isHere: 'Hàng đã về',
   arrived: 'Đã nhận hàng cho đơn', part: 'Đã nhận một phần hàng cho đơn', cancelled: 'Đơn đã huỷ. Hàng vẫn đang chờ nhà cung cấp giao',
   short: 'Chỉ còn {n}. Hãy giảm số lượng hoặc chọn dòng khác.', soldOut: 'Nhà cung cấp này đã hết hàng. Hãy chọn dòng khác.',
@@ -54,6 +54,8 @@ export interface OfferChoice {
   unit?: string
   due?: string
   left?: number
+  /** They have it in one of its colours: ask whether it is this one. */
+  ask?: true
   read: number
   supplier?: string
   costCents?: number

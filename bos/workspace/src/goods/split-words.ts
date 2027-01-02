@@ -1,6 +1,6 @@
 import { words } from '../base/words.ts'
 export const useSplit = words({
-  maybe:'May be missing colours', waiting:'Waiting for a price', model:'Model', by:'Variants differ by', choose:'Choose a product',
+  whoMay:'Only the owner or a deputy splits products.', byHand:'Split one product by hand', fresh:'New', sameColour:'The original keeps its code, sales, stock and price history. New colours get the same price and stay off the website until you put them there.', waiting:'Waiting for a price', model:'Model', by:'Variants differ by', choose:'Choose a product',
   hint:'One variant per line. Add a code and a name if needed, separated by commas or tabs. Leave the code blank to keep the original code.',
   upload:'Open CSV, TSV or Excel', broken:'Could not read this list. Check the file and try again.', list:'Type or paste variants',
   keepTitle:'Which variant keeps the original product?', preview:'Preview', confirm:'Confirm split',
@@ -11,9 +11,9 @@ export const useSplit = words({
   duplicate:'Each variant and code must appear only once.', columns:'Use a variant, optional code and optional name. Check the number of columns.',
   grouped:'Choose a product outside a group. Set up variants on the product first if needed.', choice:'Use a value from the existing choices.',
   missing:'Choose an available variant field.', line:'Line', example:'Small\nMedium, M-12\nLarge, L-12',
-  none:'No possible colour combinations found.', find:'Search by name or code', empty:'No products available to split.',
+  find:'Search by name or code', empty:'No products available to split.',
 },{
-  maybe:'Có thể thiếu màu', waiting:'Chờ đặt giá', model:'Mẫu mã', by:'Phân biệt theo', choose:'Chọn sản phẩm',
+  whoMay:'Chỉ chủ hoặc phó được tách sản phẩm.', byHand:'Tự tách một sản phẩm', fresh:'Mới', sameColour:'Sản phẩm gốc giữ mã, doanh số, tồn kho và lịch sử giá. Màu mới cùng giá và chưa lên web đến khi bạn bật.', waiting:'Chờ đặt giá', model:'Mẫu mã', by:'Phân biệt theo', choose:'Chọn sản phẩm',
   hint:'Mỗi dòng một biến thể. Có thể thêm mã và tên, ngăn cách bằng dấu phẩy hoặc tab. Để trống mã để giữ mã gốc.',
   upload:'Mở tệp CSV, TSV hoặc Excel', broken:'Không đọc được danh sách. Kiểm tra tệp và thử lại.', list:'Nhập hoặc dán các biến thể',
   keepTitle:'Biến thể nào giữ sản phẩm gốc?', preview:'Xem trước', confirm:'Xác nhận tách',
@@ -24,5 +24,5 @@ export const useSplit = words({
   duplicate:'Mỗi biến thể và mỗi mã chỉ được xuất hiện một lần.', columns:'Nhập biến thể, mã và tên (nếu có). Kiểm tra số cột.',
   grouped:'Chọn sản phẩm chưa thuộc nhóm. Nếu cần, hãy thiết lập biến thể trên trang sản phẩm trước.', choice:'Dùng giá trị có trong danh sách lựa chọn.',
   missing:'Chọn một trường biến thể hiện có.', line:'Dòng', example:'Nhỏ\nVừa, M-12\nLớn, L-12',
-  none:'Chưa thấy sản phẩm có thể gồm nhiều màu.', find:'Tìm theo tên hoặc mã', empty:'Không có sản phẩm nào để tách.',
+  find:'Tìm theo tên hoặc mã', empty:'Không có sản phẩm nào để tách.',
 })

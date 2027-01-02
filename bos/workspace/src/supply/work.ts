@@ -14,6 +14,8 @@ import { sideOf, type Side } from './match/side.ts'
 import { standsAt, taughtBy, type Held, type Stands } from './pairs.ts'
 import { byHeadings } from './read.ts'
 import { isOld, linesOf, type Said } from './lines.ts'
+import { homeOf } from '../stock/door.ts'
+import { sharesOf } from './shares.ts'
 
 export { hasIt, isOld, linesOf } from './lines.ts'
 
@@ -22,7 +24,7 @@ export { hasIt, isOld, linesOf } from './lines.ts'
 export type Doubt = { of: 'gone' } | { of: 'waiting' } | { of: 'differs'; points: Point[] } | { of: 'double'; codes: string[] } | { of: 'price'; was: number; now: number; /** In hundredths of one percent. */ by: number }
 export type Heap = 'held' | 'doubt' | 'sure' | 'look' | 'none'
 /** One code of one supplier: what their lists say of it, and which of our things it is. */
-export interface Their { key: string; seller: string; who: string; code: string; line: SupplyLine; /** Where that stands, the one that counts first. */ lists: Supply[]; currency: string; old: boolean; here?: boolean
+export interface Their { key: string; seller: string; who: string; code: string; line: SupplyLine; /** Where that stands, the one that counts first. */ lists: Supply[]; currency: string; old: boolean; here?: boolean; /** They have it in one of its colours and do not say which: `here` is left out. */ ask?: true; /** The line is matched to the product this colour came from: it reads the price there, and nobody settles the match here. */ shared?: true
   heap: Heap; held?: Held; /** Our row is not there any more. */ gone?: true; not: ReadonlySet<string>; /** Matched, and no longer sure: why. */ doubts?: Doubt[]; /** What the rules would say, for one nobody has settled. */ found?: Match; /** Fact by fact, against the thing it is or might be. */ points: Point[] }
 /** Our row, or a line of theirs that is none of ours yet, with everybody who has it: those who do first, and the cheapest of them first. */
 export interface Good { id: string; row?: string; name: string; code: string; brand: string; group: string; own?: number; cost?: number; theirs: Their[]; here: boolean; ask: boolean; best?: { cents: number; currency: string; key: string }; /** The best price against what it cost us, in hundredths of one percent. */ vs?: number }
@@ -371,7 +373,14 @@ export function workOf(box: Box, now: number): Work {
       : buildOnce(index, seller, who, one.lists, one.pairs, day, now)
     sellers.set(seller, ready); theirs.push(...ready.theirs)
   }
-  const byRow = new Map<string, Their[]>(); for (const one of theirs) if (one.held) { const all = byRow.get(one.held.row); if (all) all.push(one); else byRow.set(one.held.row, [one]) }
+  const byRow = new Map<string, Their[]>(), add = (row: string, one: Their) => { const all = byRow.get(row); if (all) all.push(one); else byRow.set(row, [one]) }
+  // A product read by its line, and every colour that was parted from it reads the same line.
+  const homes = new Map(theirs.flatMap((one) => (one.held ? [[one.held.row, homeOf(box, one.held.row)] as const] : []))), shares = sharesOf(box, new Set(homes.values()))
+  for (const one of theirs) if (one.held) {
+    const { others, several } = shares(homes.get(one.held.row)!, one.line), { here, ...rest } = one, said: Their = several && here ? { ...rest, ask: true } : one
+    add(one.held.row, said)
+    if (others.length) { const { doubts: _, ...sure } = said; for (const row of others) add(row, { ...sure, heap: 'held', points: [], shared: true }) }
+  }
   return { theirs, byKey: new Map(theirs.map((one) => [one.key, one])), byRow, sellers: names.sort((a, z) => a.name.localeCompare(z.name)), index }
 }
 /** The codes of one supplier, each on its heap. */
@@ -394,10 +403,9 @@ export function withPrices(work: Work): Work {
     const was = first?.was as number | undefined, by = was === undefined ? 0 : Math.round((one.line.price / was - 1) * 10_000)
     return was !== undefined && Math.abs(by) > PRICE_MOVED ? { of: 'price', was, now: one.line.price, by } : undefined
   }
-  let any = false
-  const theirs = work.theirs.map((one): Their => { const doubt = moved(one); if (!doubt) return one; any = true; return { ...one, doubts: [...one.doubts ?? [], doubt] } }); if (!any) return work
-  const byKey = new Map(theirs.map((one) => [one.key, one]))
-  return { ...work, theirs, byKey, byRow: new Map([...work.byRow].map(([row, all]) => [row, all.map((one) => byKey.get(one.key)!)])) }
+  const doubts = new Map(work.theirs.flatMap((one) => { const doubt = moved(one); return doubt ? [[one.key, doubt] as const] : [] })); if (!doubts.size) return work
+  const say = (one: Their): Their => { const doubt = doubts.get(one.key); return doubt ? { ...one, doubts: [...one.doubts ?? [], doubt] } : one }, theirs = work.theirs.map(say)
+  return { ...work, theirs, byKey: new Map(theirs.map((one) => [one.key, one])), byRow: new Map([...work.byRow].map(([row, all]) => [row, all.some((one) => doubts.has(one.key)) ? all.map(say) : all])) }
 }
 /** One code against another of our things than the one that was found. */
 export const pointsFor = (work: Work, one: Their, row: string): Point[] => (work.index.things.has(row) ? judgeOf(work.index, sideOf(work.index.known, theirsOf(one.line), one.who), row).points : [])
@@ -408,13 +416,15 @@ function costsOf(box: Box): (table: Table, row: Row) => number | undefined {
   for (const buy of box.all('buy')) if (buy.state === 'in' && buy.currency === house) for (const line of buy.lines) { const had = last.get(line.stock); if (line.price !== undefined && (!had || had.day <= buy.day)) last.set(line.stock, { day: buy.day, cents: line.price }) }
   return (table, row) => lastCost(box, table, row) ?? last.get(row.id)?.cents
 }
-const cheap = (house: string) => (a: Their, z: Their) => Number(!!z.here) - Number(!!a.here) || Number(a.old) - Number(z.old) || Number(z.currency === house) - Number(a.currency === house) || (a.line.price || Infinity) - (z.line.price || Infinity) || a.who.localeCompare(z.who)
+/** They have it, in one colour or another: what they ask for it counts. */
+export const offered = (one: Their): boolean => !!one.here || !!one.ask
+const cheap = (house: string) => (a: Their, z: Their) => Number(!!z.here) - Number(!!a.here) || Number(offered(z)) - Number(offered(a)) || Number(a.old) - Number(z.old) || Number(z.currency === house) - Number(a.currency === house) || (a.line.price || Infinity) - (z.line.price || Infinity) || a.who.localeCompare(z.who)
 /** Our things that somebody has on a list, and the lines that are none of ours yet, each once, by name. */
 export function goodsOf(box: Box, work: Work): Good[] {
   const house = box.one('house', 'house')!.currency, order = cheap(house), tables = new Map(shelves(box).map((one) => [one.id, one])), out: Good[] = [], costs = costsOf(box)
   const whole = (one: Omit<Good, 'here' | 'ask' | 'best' | 'vs'>): Good => {
-    const theirs = [...one.theirs].sort(order), first = theirs.find((each) => each.here && !each.old && each.line.price), best = first?.line.price ? { cents: first.line.price, currency: first.currency, key: first.key } : undefined
-    return { ...one, theirs, here: theirs.some((each) => each.here && !each.old) || (one.own ?? 0) > 0, ask: theirs.some((each) => each.old && each.here), ...(best ? { best } : {}), ...(best && one.cost && best.currency === house ? { vs: Math.round((best.cents / one.cost - 1) * 10_000) } : {}) }
+    const theirs = [...one.theirs].sort(order), first = theirs.find((each) => offered(each) && !each.old && each.line.price), best = first?.line.price ? { cents: first.line.price, currency: first.currency, key: first.key } : undefined
+    return { ...one, theirs, here: theirs.some((each) => each.here && !each.old) || (one.own ?? 0) > 0, ask: theirs.some((each) => (each.old && each.here) || each.ask), ...(best ? { best } : {}), ...(best && one.cost && best.currency === house ? { vs: Math.round((best.cents / one.cost - 1) * 10_000) } : {}) }
   }
   for (const [id, theirs] of work.byRow) {
     const row = box.one('row', id), table = row && tables.get(row.table); if (!row || !table || row.bin) continue

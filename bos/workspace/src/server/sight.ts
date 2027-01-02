@@ -25,7 +25,7 @@ import { REACHES, leashOf, opensUp } from '../hands/may.ts'
 import { KEY } from '../doors/keys.ts'
 import { MOST, sealOf } from '../print/letters.ts'
 import { canonical } from '../print/sheet.ts'
-import { isAbove, isOwner, lineOf, manages } from '../base/line.ts'
+import { isAbove, isDeputyOrOwner, isOwner, lineOf, manages } from '../base/line.ts'
 import { wrongStay } from '../people/stay-may.ts'
 import { stayFor } from '../people/stay.ts'
 import { mayRival } from '../roles/api.ts'
@@ -578,6 +578,12 @@ const writes = (): { [K in Kind]: (asked: Asked<K>) => true | Why } => ({
     if (!validFactEdit(asked.here.one('table', asked.now?.table), asked.was, asked.now)) return 'fixed'
     if ((asked.was && asked.now && asked.was.table !== asked.now.table) || (asked.now?.notBefore !== undefined && !isDay(asked.now.notBefore))) return 'fixed'
     if (!same(asked.was?.came, asked.now ? asked.now.came : asked.was?.came)) return 'server'
+    // It decides what a product costs, so only whoever may part a product says where its colour came from.
+    if (asked.now && asked.was?.colourOf !== asked.now.colourOf) {
+      const from = asked.now.colourOf
+      if (from !== undefined && (typeof from !== 'string' || from === asked.now.id || asked.here.one('row', from)?.table !== asked.now.table)) return 'fixed'
+      if (!isDeputyOrOwner(asked.here, asked.me)) return 'role'
+    }
     const target = asked.now
     if (target?.milestones !== undefined && !same(target.milestones, asked.was?.milestones)) {
       const points = target.milestones

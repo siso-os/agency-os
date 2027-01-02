@@ -3,7 +3,8 @@ import { shelf } from './offers.test.ts'
 import { thingsOf, canSell } from './list.ts'
 import { giveAxes } from './kinds.ts'
 import { catalogue, takeBack } from './runs.ts'
-import { candidates, planSplit, splitProduct, awaitingPrice } from './split.ts'
+import { shortOf } from './colours.ts'
+import { planSplit, splitProduct, awaitingPrice } from './split.ts'
 import type { Change } from '../base/model.ts'
 import { validReceipts } from './receipt-guard.ts'
 
@@ -17,7 +18,7 @@ function setup() {
 const list=[['Small','L001'],['Medium'],['Large','NEW']]
 it('previews without writing, preserves the chosen identity, matches and leaves new variants awaiting a price',()=>{
   const {box,axis}=setup(), all=thingsOf(box)
-  expect(candidates(all).map(o=>o.id)).toEqual(['0'])
+  expect(shortOf(box,all).map(s=>[s.one.id,s.found.colours,s.found.doubt])).toEqual([['0',['Red','Blue'],'loose']])
   const proposal=planSplit(all,'0',axis,list,1)
   expect(proposal.lines.map(l=>l.action)).toEqual(['match','keep','create'])
   expect(box.all('productRun')).toHaveLength(0)

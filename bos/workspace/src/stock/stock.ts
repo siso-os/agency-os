@@ -139,7 +139,8 @@ export function settle(box: Here, was: Row | null, now: Row): Row {
   if (now.lots && was?.lots && value !== had) return byBatch(box, table!, was, now, stock.field)
   if (isAdded(value)) return { ...now, values: { ...now.values, [stock.field]: had }, slips: [...(now.slips ?? []), { id: newId(), n: tidy(value.add), at, by: box.me, ...(value.why ? { why: value.why } : {}) }] }
   if (value === undefined && isCount(had)) return { ...now, values: { ...now.values, [stock.field]: null } }
-  if (typeof value !== 'number') return now
+  // A number that stood there before is nobody's count: another column was changed, a name or a colour.
+  if (typeof value !== 'number' || value === had) return now
   // Nothing can point at a row that was not there a moment ago.
   const before = was && was.values[stock.field] !== undefined ? levelOf(box, table!, was) : undefined, less = was ? since(flowsOf(box, table!, now).gone, on) : 0
   const got = foundIt(value, before, now.coming?.n)

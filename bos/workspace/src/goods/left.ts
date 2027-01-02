@@ -7,7 +7,7 @@ import type { Halt } from './ready.ts'
 
 export interface Card { id: string; name: string; /** The one whose picture and code it shows. */ first: Thing; all: Thing[]; /** The lowest price of those that can be sold, else of any. */ cents?: number; /** They do not all cost the same. */ from?: true; here: boolean }
 /** What the names of a family begin with, all of them: the family's own word is often only a key. */
-export function nameOfAll(all: Thing[]): string {
+export function nameOfAll(all: readonly Thing[]): string {
   const [first, ...rest] = all.map((one) => one.name.split(/\s+/)); let n = 0
   while (n < first!.length && rest.every((words) => words[n] === first![n])) n += 1
   const same = first!.slice(0, n).join(' ').replace(/[\s,;:·(/-]+$/, '')
@@ -17,6 +17,15 @@ export function nameOfAll(all: Thing[]): string {
 export function apart(name: string, head: string): string {
   const own = name.startsWith(head) ? name.slice(head.length).replace(/^[\s,;:·/-]+/, '') : ''
   return own ? own[0]!.toLocaleUpperCase() + own.slice(1) : name
+}
+/** Short per-colour availability line for cards and phone rows (e.g. "Đỏ: sẵn · Đen: hết"). */
+export function colourStates(members: readonly Thing[], label: { here: string; out: string; ask: string }, max = 4): string {
+  const head = nameOfAll(members)
+  const shown = members.slice(0, max).map((one) => {
+    const st = one.state === 'out' ? label.out : one.level === undefined ? label.ask : label.here
+    return `${apart(one.name, head)}: ${st}`
+  })
+  return members.length > max ? `${shown.join(' · ')} …` : shown.join(' · ')
 }
 /** Things of one family stand together, where the first of them stood. */
 export function cardsOf(things: Thing[]): Card[] {

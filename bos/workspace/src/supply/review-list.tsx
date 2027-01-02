@@ -11,7 +11,7 @@ import { costsLetIn } from './acts.ts'
 import { MAX_HOLD_PCT, accessOf, broughtBy, canRelease, canReview, compare, decide, holdPct, stoppedItems, type Refused } from './review.ts'
 import { dayOf, fill, momentOf } from './say.ts'
 import type { List } from './read.ts'
-import type { Work } from './work.ts'
+import { offered, type Work } from './work.ts'
 
 const useText = words({
   held: 'Prices to check', take: 'Accept new', keep: 'Keep old', stopped: 'Stopped quoting', ask: 'Ask supplier', missing: 'Missing codes', replace: 'Replace old list', add: 'Update listed items and keep missing codes', new: 'New', matched: 'Matched', duplicate: 'Possible duplicates', check: 'Needs review', rules: 'Review settings', jump: 'Hold price changes above (%)', partial: 'Keep missing codes above (%)', next: 'A later upload can update these prices.',
@@ -40,7 +40,7 @@ export function ReviewList({ one, work }: { one: Supply; work: Work }) {
   const me = box.one('person', box.me)
   if (!canRelease(box, me)) return one.heldPriceCount ? <p>{t.held} · {formatNumber(one.heldPriceCount)}</p> : null
   const pending = (one.heldPrices ?? []).filter(h => h.status === 'pending').sort((a,b) => size(b) - size(a)), mine = pending.filter(h => !broughtBy(h, box.me)), picked = mine.filter(h => checked.has(h.id)).map(h => h.id)
-  const stopped = stoppedItems(one, code => standsAt(box.one('pair', pairId(one.seller, code))).held?.row, row => !!work.byRow.get(row)?.some(l => !l.old && l.here))
+  const stopped = stoppedItems(one, code => standsAt(box.one('pair', pairId(one.seller, code))).held?.row, row => !!work.byRow.get(row)?.some(l => !l.old && offered(l)))
   const answer = (ids: string[], yes: boolean) => {
     const current = box.one('supply', one.id)
     if (!current) return
