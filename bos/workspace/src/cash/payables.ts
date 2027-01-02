@@ -9,7 +9,7 @@ import { backsBy } from '../buying/back.ts'
 import { asksBy, canAsk, owedOn, type Owed } from '../buying/owed.ts'
 import { unevenBuys, type Uneven } from '../buying/api.ts'
 
-export interface Payable { id: string; of: 'buy' | 'bill'; who: string; /** The row they are. */ from?: string; number: string; day: string; due?: string; late: number; owes: number; currency: string
+export interface Payable { id: string; of: 'buy' | 'bill'; who: string; /** The row they are. */ from?: string; number: string; day: string; due?: string; late: number; owes: number; /** Remaining amount on a purchase not already requested. */ freeAmount?: number; currency: string
   /** Somebody asked for the money, or it was agreed to: the bill that says so. */ asked?: { bill: string; agreed: boolean }; /** It can be ticked and asked for. */ free: boolean; /** What was entered against it does not come to this: `owes` is not to be relied on, and nothing is asked for. */ uneven?: Uneven; bill?: Bill; buy?: Buy }
 
 export function payables(world: World, today: string): Payable[] {
@@ -19,7 +19,7 @@ export function payables(world: World, today: string): Payable[] {
       if (buy.holdKind) return []
       const owed = all.get(buy.id)!, uneven = odd.get(buy.id); if (!owed.owes && !uneven) return []
       const ask = owed.asks.find((one) => one.state !== 'paid')
-      return [{ id: buy.id, of: 'buy', who: buy.who, ...(buy.from ? { from: buy.from } : {}), number: buy.number, day: buy.day, ...(buy.due ? { due: buy.due } : {}), late: owed.late, owes: owed.owes, currency: buy.currency, ...(ask ? { asked: { bill: ask.bill, agreed: ask.state === 'agreed' } } : {}), free: canAsk(owed) && !uneven, ...(uneven ? { uneven } : {}), buy }]
+      return [{ id: buy.id, of: 'buy', who: buy.who, ...(buy.from ? { from: buy.from } : {}), number: buy.number, day: buy.day, ...(buy.due ? { due: buy.due } : {}), late: owed.late, owes: owed.owes, freeAmount: Math.max(0, owed.owes - owed.waits), currency: buy.currency, ...(ask ? { asked: { bill: ask.bill, agreed: ask.state === 'agreed' } } : {}), free: canAsk(owed) && !uneven, ...(uneven ? { uneven } : {}), buy }]
     }),
     ...bills.flatMap((bill): Payable[] => (bill.state !== 'sent' || bill.lines.some((one) => one.buy) ? [] : [{ id: bill.id, of: 'bill', who: bill.who ?? '', ...(bill.row ? { from: bill.row } : {}), number: bill.number, day: bill.sent, due: bill.due, late: Math.max(0, daysLate(bill, today)), owes: billSum(bill).all, currency: bill.currency, asked: { bill: bill.id, agreed: agreed(world, bill) }, free: false, bill }])),
   ].filter((one) => one.owes > 0 || one.uneven).sort((a, z) => (a.due ?? '9').localeCompare(z.due ?? '9') || a.who.localeCompare(z.who) || a.id.localeCompare(z.id))

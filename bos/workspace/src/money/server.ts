@@ -7,6 +7,7 @@ import { leashOf } from '../hands/may.ts'
 import { mayAnswerFor, payOf } from '../base/line.ts'
 import { onlyPapers } from '../proof/papers.ts'
 import type { money } from './kinds.ts'
+import { isWageBill } from './wages.ts'
 
 function assignedBill(here: import('../base/line.ts').World, who: string, bill: import('./kinds.ts').Bill) {
   const linked = billCustomer(here, bill)
@@ -15,13 +16,15 @@ function assignedBill(here: import('../base/line.ts').World, who: string, bill: 
 
 export const sees: SeesFor<typeof money> = {
   // An agent that may ask to do something with money has to read the bills first; one that may not does not see them.
-  bill: (me, one, { here, inside, over }) =>
-    over(here, me, one.by)
-    || (!me.agent && inside(me) && (!!one.order || assignedBill(here, me.id, one)))
-    || (one.way === 'in' && one.seller === me.id && !me.agent && inside(me))
-    || (one.way === 'out' && !me.agent && inside(me) && mayAnswerFor(here, me.id, one.by, payOf(one, here)))
-    || (one.way === 'in' && !me.agent && inside(me) && showsOwed(limitsOf(here, me)))
-    || (!!me.agent && leashOf(me, 'money') !== 'never'),
+  // Wage bills and their reversals stay visible only to the owner and whoever may view wages (`paysFor`).
+  bill: (me, one, { here, inside, over, paysFor }) =>
+    (!isWageBill(here, one) || paysFor(here, me))
+    && (over(here, me, one.by)
+      || (!me.agent && inside(me) && (!!one.order || assignedBill(here, me.id, one)))
+      || (one.way === 'in' && one.seller === me.id && !me.agent && inside(me))
+      || (one.way === 'out' && !me.agent && inside(me) && mayAnswerFor(here, me.id, one.by, payOf(one, here)))
+      || (one.way === 'in' && !me.agent && inside(me) && showsOwed(limitsOf(here, me)))
+      || (!!me.agent && leashOf(me, 'money') !== 'never')),
   payment: (me, one, { here, tills, sees: canSee }) => {
     if (!tills(me)) return false
     const bill = one.order ? undefined : here.one('bill', one.bill)
@@ -31,7 +34,11 @@ export const sees: SeesFor<typeof money> = {
 }
 
 export const writes: WritesFor<typeof money> = {
-  bill: ({ here, me, was, now, same }) => {
+  bill: ({ here, me, was, now, same, paysFor }) => {
+    if ((was && isWageBill(here, was)) || (now && isWageBill(here, now))) {
+      if (me.agent) return 'agent'
+      if (!paysFor(here, me)) return 'role'
+    }
     if (was?.order && was.way === 'in' && (here.one('order', was.order)?.einvoice ||
       (issued(was) && editsSales(here.one('house', 'house'))))) {
       if (!now || (was.state !== 'draft' && now.state === 'draft') || (['order', 'way', 'number', 'lines', 'off', 'tax', 'taxIn', 'currency', 'promo', 'row', 'sent'] as const)

@@ -44,14 +44,13 @@ function personVisibility(world: Here, p: Person | undefined, kind: BigKind): Vi
     if (tills && showsOwed(limits) && !limits.every((l) => l.roles.some((r) => lotOf(r, 'bills').sees === 'all'))) return 'some'
     if (p.agent) {
       if (!tills) return 'none'
-      if (!limits.length) return 'all'
       if (limits.some((l) => l.roles.every((r) => lotOf(r, 'bills').sees === 'none'))) return 'none'
-      if (limits.every((l) => l.roles.some((r) => lotOf(r, 'bills').sees === 'all'))) return 'all'
+      // Agents may never see wage bills, so always evaluate per-bill visibility.
       return 'some'
     }
     if (limits.length) {
       if (limits.some((l) => l.roles.every((r) => lotOf(r, 'bills').sees === 'none'))) return 'none'
-      if (raises(limits, p, 'bill')) return 'all'
+      if (raises(limits, p, 'bill') && raises(limits, p, 'payrun')) return 'all'
     }
     return 'some'
   }

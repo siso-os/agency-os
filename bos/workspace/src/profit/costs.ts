@@ -8,12 +8,13 @@ import type { World } from '../base/line.ts'
 interface Known { id: string; en: string; vi: string; /** What else it goes by. */ or?: string[] }
 /** The large ones. `aside`: the money goes, and it is no cost: goods come for it, or it was never earned. */
 const TOPS: (Known & { aside?: true; has: Known[] })[] = [
-  { id: 'people', en: 'People', vi: 'Con người', has: [{ id: 'wages', en: 'Wages', vi: 'Tiền lương', or: ['Lương', 'Salaries'] }] },
-  { id: 'place', en: 'Premises', vi: 'Mặt bằng', has: [{ id: 'rent', en: 'Rent', vi: 'Tiền thuê' }, { id: 'power', en: 'Power and water', vi: 'Điện nước' }, { id: 'repairs', en: 'Repairs', vi: 'Sửa chữa' }, { id: 'insurance', en: 'Insurance', vi: 'Bảo hiểm' }] },
+  { id: 'people', en: 'People', vi: 'Con người', has: [{ id: 'wages', en: 'Wages', vi: 'Tiền lương', or: ['Lương', 'Salaries', 'Wages and insurance', 'Chi lương thưởng bảo hiểm'] }] },
+  { id: 'place', en: 'Premises', vi: 'Mặt bằng', has: [{ id: 'fixed', en: 'Fixed costs', vi: 'Chi cố định' }, { id: 'rent', en: 'Rent', vi: 'Tiền thuê' }, { id: 'power', en: 'Power and water', vi: 'Điện nước' }, { id: 'repairs', en: 'Repairs', vi: 'Sửa chữa' }, { id: 'insurance', en: 'Insurance', vi: 'Bảo hiểm' }] },
   { id: 'selling', en: 'Selling', vi: 'Bán hàng và quảng cáo', has: [{ id: 'adverts', en: 'Advertising', vi: 'Quảng cáo' }] },
-  { id: 'running', en: 'Running the office', vi: 'Điều hành', has: [{ id: 'office', en: 'Office', vi: 'Văn phòng' }, { id: 'software', en: 'Software', vi: 'Phần mềm' }, { id: 'phone', en: 'Phone and internet', vi: 'Điện thoại và mạng' }, { id: 'fees', en: 'Bank fees', vi: 'Phí ngân hàng' }] },
+  { id: 'running', en: 'Running the office', vi: 'Điều hành', has: [{ id: 'outside', en: 'Outside services', vi: 'Chi dịch vụ thuê ngoài' }, { id: 'other', en: 'Other expenses', vi: 'Chi khác' }, { id: 'office', en: 'Office', vi: 'Văn phòng' }, { id: 'software', en: 'Software', vi: 'Phần mềm' }, { id: 'phone', en: 'Phone and internet', vi: 'Điện thoại và mạng' }, { id: 'fees', en: 'Bank fees', vi: 'Phí ngân hàng' }] },
+  { id: 'finance', en: 'Finance', vi: 'Tài chính', has: [{ id: 'interest', en: 'Loan interest', vi: 'Chi lãi vay' }] },
   { id: 'road', en: 'Travel and food', vi: 'Đi lại và ăn uống', has: [{ id: 'travel', en: 'Travel', vi: 'Đi lại' }, { id: 'food', en: 'Food and drink', vi: 'Ăn uống' }] },
-  { id: 'aside', en: 'Not a cost', vi: 'Không phải chi phí', aside: true, has: [{ id: 'stock', en: 'Stock', vi: 'Nhập hàng' }, { id: 'tax', en: 'Tax', vi: 'Thuế', or: ['Tax back', 'Hoàn thuế'] }, { id: 'loan', en: 'Loan', vi: 'Trả nợ vay', or: ['Vay'] }, { id: 'owner', en: 'Taken out by the owner', vi: 'Chủ rút ra', or: ['Put in by the owner', 'Chủ góp vào'] }] },
+  { id: 'aside', en: 'Not a cost', vi: 'Không phải chi phí', aside: true, has: [{ id: 'stock', en: 'Stock', vi: 'Nhập hàng', or: ['Supplier payments', 'Chi thanh toán nhà cung cấp'] }, { id: 'tax', en: 'Tax', vi: 'Thuế', or: ['Tax back', 'Hoàn thuế'] }, { id: 'loan', en: 'Loan', vi: 'Trả nợ vay', or: ['Vay'] }, { id: 'owner', en: 'Taken out by the owner', vi: 'Chủ rút ra', or: ['Put in by the owner', 'Chủ góp vào'] }] },
 ]
 /** Money that came in and was not earned: as much as money that goes and is no cost. The rest that comes in by hand is income. */
 const LOOSE = 'loose'

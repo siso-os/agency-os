@@ -57,16 +57,17 @@ export function setExpected(box: Box, id: string, expected: string | undefined):
   box.patch('transit', id, { expected })
 }
 /** Record a payment directly against an opening balance row (not an invoice). */
-export function payOpening(box: Box, id: string, amount: number, way: PayWay, on?: string): Stop | undefined {
+export function payOpening(box: Box, id: string, amount: number, way: PayWay, on?: string, why?: string): Stop | undefined {
   const one = box.one('openingDebt', id)
   if (!one || one.off) return 'gone'
   if (!Number.isSafeInteger(amount) || amount <= 0) return 'amount'
   if (unevenOpening(one)) return 'uneven'
   if (amount > openingBalance(one)) return 'over'
-  box.patch('openingDebt', id, { paid: [...(one.paid ?? []), { id: newId(), amount, way, ...(on ? { on } : {}), by: box.me, at: Date.now() }] })
+  const note = why?.trim()
+  box.patch('openingDebt', id, { paid: [...(one.paid ?? []), { id: newId(), amount, way, ...(on ? { on } : {}), ...(note ? { why: note } : {}), by: box.me, at: Date.now() }] })
 }
 /** Money that is here: the oldest paper first, one payment for each. Nothing is written unless all of it can be. */
-export function took(box: Box, pieces: readonly Piece[], cents: number, way: PayWay): Stop | undefined {
+export function took(box: Box, pieces: readonly Piece[], cents: number, way: PayWay, more?: { on?: string; why?: string }): Stop | undefined {
   const parts = spread(pieces, cents)
   if (!parts.length || !Number.isSafeInteger(cents) || cents <= 0) return 'amount'
   if (unevenDebts(box, { only: new Set(parts.map(({ on }) => on.id)) }).length) return 'uneven'
@@ -80,10 +81,11 @@ export function took(box: Box, pieces: readonly Piece[], cents: number, way: Pay
       if (stop) return stop
     }
   }
+  const onDay = more?.on, why = more?.why?.trim()
   box.quietly(() => {
     for (const { on, amount } of parts) {
-      if (on.of === 'opening') payOpening(box, on.id, amount, way)
-      else pay(box, { ...(on.of === 'bill' ? { bill: on.id } : { order: on.id }), way, amount })
+      if (on.of === 'opening') payOpening(box, on.id, amount, way, onDay, why)
+      else pay(box, { ...(on.of === 'bill' ? { bill: on.id } : { order: on.id }), way, amount, ...(onDay ? { on: onDay } : {}), ...(why ? { why } : {}) })
     }
   })
 }

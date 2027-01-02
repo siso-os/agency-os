@@ -15,6 +15,7 @@ import { KINDS } from '../base/model.ts'
 import type { Bill, Change, Deed, House, Kind, Kinds, Letter, Person, Room, Row, Snag, Stay, Table, Turn, Week } from '../base/model.ts'
 import { carriesNoAi, changeTouchesNoAi, isMoney, seenBy } from '../base/seen.ts'
 export { isMoney } from '../base/seen.ts'
+import { isWageBill } from '../money/index.ts'
 import { mayAnswer, mayAnswerJob } from '../hands/answer.ts'
 import { paced } from '../agents/purse.ts'
 import { mayReplace } from '../ai-billing/api.ts'
@@ -202,6 +203,7 @@ export function sees<K extends Kind>(here: Here, who: string, of: K, item: Kinds
   if (isTalent(me)) return !me.left && talentSees(here, me, of, item)
   if (me && isGuest(me) && !GUEST_SEES.has(of)) return false
   if (COSTLY.has(of) && !seesCosts(here, who)) return false
+  if (of === 'bill' && isWageBill(here, item as Kinds['bill']) && !paysFor(here, me)) return false
   return !!me && !me.left && (SEES[of](me, item, here) || raises(limits, me, of) || (of === 'drawer' && keepsBook(here, me))) && (limits.length ? allows(here, limits, of, item, seenBy_(here, who)) : !(costless(limits) && of === 'file' && here.all('invoice').some((one) => one.file === item.id) && (item as Kinds['file']).by !== who)) && !isHushed(here, me, of, item)
 }
 const seenBy_ = (here: Here, who: string) => (of: Kind, item: Kinds[Kind]) => sees(here, who, of, item as never)
