@@ -1,0 +1,37 @@
+// origin: siso build. Front door of the pure TS SKU debundler (8-rule detector + preview & 7-day guarded undo).
+export {
+  deduplicateSpans,
+  detectBundledVariants,
+  inspectBundledVariant,
+  type DebundleCandidate,
+  type DebundleInputItem,
+  type DebundleRuleId,
+  type DetectBundledVariantsOptions,
+  type DetectionDisposition,
+  type ProposedChildVariant,
+  type VariantSpan,
+  type VariantSplitRuleId,
+} from './detect.ts'
+
+export {
+  DebundleOperationError,
+  RECEIPT_SCHEMA,
+  UNDO_WINDOW_MS,
+  applyDebundle,
+  planDebundlePreview,
+  undoDebundle,
+  type ApplyDebundleOptions,
+  type ApplyDebundleResult,
+  type CatalogSkuRecord,
+  type ChildActivityRecord,
+  type DebundlePreview,
+  type DebundlePreviewWarning,
+  type DebundlePreviewWarningCode,
+  type DebundleReceipt,
+  type DebundleUndoAudit,
+  type PlanDebundlePreviewOptions,
+  type ProposedChildDiff,
+  type UndoDebundleOptions,
+  type UndoDebundleResult,
+  type UndoRefusalCode,
+} from './undo.ts'
