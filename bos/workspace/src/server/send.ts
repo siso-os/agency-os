@@ -11,7 +11,7 @@ import { rulesOf, SEND_WAYS, type Sending, type SendRow, type SendRules, type Se
 import { active, authority, bind, claim as claimEffect, fingerprint, finish, mailRevision, transport } from './effect.ts'
 import { createHash } from 'node:crypto'
 import { mustGo, type Holds } from './hold.ts'
-import { observed, retryAt, spread } from './foundation.ts'
+import { afterSendIn, beforeSendIn, grantSendConsentIn, hasSendWall, observed, Refused, retryAt, revokeSendConsentIn, spread, type SendAsk, type SendResult } from './foundation.ts'
 import { CARRY, type Parcel, type Went } from './carry.ts'
 import { validZone } from './phone.ts'
 import type { Keep, Run } from './sql.ts'
@@ -75,8 +75,55 @@ export async function openSend({ keep, box, vault, address, fetch: way = fetch, 
   let liveRules: SendRules = rulesOf(undefined)
   const liveStops = new Set<string>()
   const syncStop = (by: SendWay, dest: string, on: boolean) => { const key = `${by}:${dest}`; if (on) liveStops.add(key); else liveStops.delete(key) }
+  type WallChannel = SendAsk['channel']
+  const wallChannel = (way: SendWay): WallChannel | null => (way === 'email' || way === 'whatsapp' || way === 'zalo' || way === 'sms' ? way : null)
+  const NON_HUMAN_APPROVER = /^(?:bot|agent|auto|system|cron|llm|ai|worker|daemon|scheduler)(?:[-_.\s].*)?$/i
+  const wallApprover = () => {
+    const owner = box.all('person').find((p) => !p.left && !p.agent && p.access === 'owner')
+    const name = owner?.name?.trim() || owner?.id?.trim() || 'owner'
+    return NON_HUMAN_APPROVER.test(name) ? 'owner' : name
+  }
+  const wallTenant = () => {
+    const h = box.one('house', 'house')
+    return { id: h?.id || 'house', brand: h?.name?.trim() || 'House', otherBrands: [] as readonly string[] }
+  }
+  const activeWallConsents = (run: Run, tenant: string, ch: WallChannel): string[] => {
+    if (!hasSendWall()) return []
+    return [...run(
+      "SELECT id FROM foundation_send_consent WHERE tenant = ? AND channel = ? AND audience = 'client' AND recipient IS NULL AND revoked_at IS NULL",
+      tenant, ch,
+    )].map((row) => String(row.id)).filter(Boolean)
+  }
+  const syncWallConsents = (run: Run, rules: SendRules, now: number) => {
+    if (!hasSendWall()) return
+    const approver = wallApprover(), tenant = wallTenant().id
+    for (const way of SEND_WAYS) {
+      const ch = wallChannel(way)
+      if (!ch) continue
+      const existing = activeWallConsents(run, tenant, ch)
+      if (rules.on[way] === true) {
+        if (!existing.length) {
+          grantSendConsentIn(run, { approver, tenant, channel: ch, audience: 'client', firstContact: true, emergency: true }, now)
+        }
+      } else {
+        for (const id of existing) revokeSendConsentIn(run, id, now)
+      }
+    }
+  }
+  const recordWallReceipt = (run: Run, one: Row, status: SendResult, providerId: string | undefined, now: number) => {
+    const ch = wallChannel(one.way)
+    const theirs = one.way !== 'telegram' && one.kind !== 'try' && one.kind !== CARD
+    if (!ch || !theirs) return
+    try {
+      afterSendIn(keep, run, one.id, status, providerId, now)
+    } catch (error) {
+      if (error instanceof Refused && error.reasons.includes('receipt/never-allowed')) return
+      throw error
+    }
+  }
   await keep.beside((run) => {
     liveRules = readRules(run)
+    syncWallConsents(run, liveRules, Date.now())
     for (const one of run('SELECT way, dest FROM out_to WHERE stop IS NOT NULL')) liveStops.add(`${String(one.way)}:${String(one.dest)}`)
   })
   const house = () => box.one('house', 'house')!, begins = (now: number) => fromWall(wallOf(dayIn(now, zoneOf(box))), zoneOf(box))
@@ -128,7 +175,7 @@ export async function openSend({ keep, box, vault, address, fetch: way = fetch, 
     return null
   })
   /** Asked again as the last thing before it leaves; from here on it may have gone. */
-  const leaves = (one: Row, now: number) => keep.beside((run) => {
+  const leaves = (one: Row, now: number, ready: Parcel) => keep.beside((run) => {
     const row = rows(run("SELECT * FROM out WHERE id = ? AND state = 'going' AND holder = ?", one.id, me))[0]
     if (!row) return false
     if (holds?.()) { settle(run, one, { wait: 'still', next: now }, now); return false }
@@ -141,6 +188,38 @@ export async function openSend({ keep, box, vault, address, fetch: way = fetch, 
       settle(run, one, { drop: 'done' }, now)
       return false
     }
+    const ch = wallChannel(one.way), theirs = one.way !== 'telegram' && one.kind !== 'try' && one.kind !== CARD
+    if (ch && theirs) {
+      const rules = readRules(run)
+      const meta = JSON.parse(one.body) as Partial<Parcel> & { urgent?: boolean; person?: string; zone?: string; quiet?: { from: string; until: string } }
+      const { zone } = quietFor(run, one, rules, meta)
+      const actor = box.one('person', one.by)
+      try {
+        beforeSendIn(keep, run, {
+          id: one.id,
+          channel: ch,
+          audience: 'client',
+          criticality: one.kind === 'code' || one.kind === 'order' || one.kind === 'join' ? 'critical' : one.alone ? 'bulk' : 'transactional',
+          recipient: one.dest,
+          timeZone: zone,
+          ...(ready.head ? { subject: ready.head } : {}),
+          body: ready.words,
+          ...(actor?.agent ? { sender: one.by } : {}),
+          firstContact: true,
+          emergency: true,
+          tenant: wallTenant(),
+        }, now)
+      } catch (error) {
+        if (error instanceof Refused) {
+          finish(run, effect.id, 'failed')
+          if (error.reasons.includes('send/already-sent')) settle(run, one, { drop: 'done' }, now)
+          else if (error.reasons.some((r) => r === 'send/no-consent' || r === 'send/no-consent-first-contact')) settle(run, one, { wait: 'off', next: now + HOUR }, now)
+          else settle(run, one, { drop: 'private' }, now)
+          return false
+        }
+        throw error
+      }
+    }
     run('UPDATE out SET called = ?, tries = tries + 1 WHERE id = ?', now, one.id)
     return effect
   })
@@ -148,8 +227,9 @@ export async function openSend({ keep, box, vault, address, fetch: way = fetch, 
     const mine = "WHERE id = ? AND holder = ? AND state IN ('going', 'unsure')", there = rows(run(`SELECT * FROM out ${mine}`, one.id, me))[0]
     if (!there) return ''
     if (!('unsure' in said)) finish(run, 'send/' + one.id, 'ref' in said ? 'confirmed' : 'later' in said ? 'ready' : 'failed')
-    if ('ref' in said) { run(`UPDATE out SET state = 'sent', ended = ?, ref = ?, why = NULL, next = NULL, lease = 0 ${mine}`, now, said.ref, one.id, me); return 'sent' }
+    if ('ref' in said) { recordWallReceipt(run, one, 'sent', said.ref || one.id, now); run(`UPDATE out SET state = 'sent', ended = ?, ref = ?, why = NULL, next = NULL, lease = 0 ${mine}`, now, said.ref, one.id, me); return 'sent' }
     if ('unsure' in said) { const look = !!CARRY[one.way].has || !!CARRY[one.way].once; run(`UPDATE out SET state = 'unsure', why = 'unsure', doubt = COALESCE(doubt, called), next = ?, lease = 0 ${mine}`, look ? now + SETTLES : null, one.id, me); return look ? '' : 'needs' }
+    recordWallReceipt(run, one, 'failed', undefined, now)
     // It never left, so it was no try, however often.
     if ('later' in said && said.later === 'away') { run(`UPDATE out SET state = 'waits', called = NULL, tries = MAX(0, tries - 1), why = 'away', next = ?, lease = 0 ${mine}`, now + spread(BACK), one.id, me); return '' }
     if ('later' in said && there.tries < TRIES) { run(`UPDATE out SET state = 'waits', called = NULL, why = ?, next = ?, lease = 0 ${mine}`, said.later, now + spread(AGAIN[Math.min(there.tries, AGAIN.length) - 1]!), one.id, me); return '' }
@@ -165,14 +245,14 @@ export async function openSend({ keep, box, vault, address, fetch: way = fetch, 
   /** One that may have gone: asked about where that can be done, and a person's to decide where not. */
   async function lookFor(one: Row, now: number): Promise<'sent' | 'needs' | ''> {
     const carry = CARRY[one.way], values = await vault.get(one.way), since = one.doubt ?? one.called ?? one.at
-    const rests = (next: number | null) => keep.beside((run) => { run("UPDATE out SET next = ? WHERE id = ? AND state = 'unsure'", next, one.id) }), back = () => keep.beside((run) => { finish(run, 'send/' + one.id, 'ready'); run("UPDATE out SET state = 'waits', called = NULL, next = ? WHERE id = ? AND state = 'unsure'", now, one.id) })
+    const rests = (next: number | null) => keep.beside((run) => { run("UPDATE out SET next = ? WHERE id = ? AND state = 'unsure'", next, one.id) }), back = () => keep.beside((run) => { finish(run, 'send/' + one.id, 'ready'); recordWallReceipt(run, one, 'failed', undefined, now); run("UPDATE out SET state = 'waits', called = NULL, next = ? WHERE id = ? AND state = 'unsure'", now, one.id) })
     if (now - since > (carry.once ?? DAY) || one.tries >= TRIES * 2 || (!carry.once && !carry.has)) { await rests(null); return 'needs' }
     if (!values) { await rests(now + HOUR); return '' }
     if (carry.once) { await back(); return '' }
     const found = await carry.has!(await parcel(one), values, since, (url, init) => transport(holds, () => active(box, one.by), () => way(url, init)))
     if (found === 'unsure') { await rests(now + 15 * MINUTE); return '' }
     if (found === 'no') { await back(); return '' }
-    await keep.beside((run) => { finish(run, 'send/' + one.id, 'confirmed'); run("UPDATE out SET state = 'sent', ended = ?, ref = ?, why = NULL, next = NULL WHERE id = ? AND state = 'unsure'", now, found.ref, one.id) })
+    await keep.beside((run) => { finish(run, 'send/' + one.id, 'confirmed'); recordWallReceipt(run, one, 'sent', found.ref || one.id, now); run("UPDATE out SET state = 'sent', ended = ?, ref = ?, why = NULL, next = NULL WHERE id = ? AND state = 'unsure'", now, found.ref, one.id) })
     return 'sent'
   }
 
@@ -228,7 +308,7 @@ export async function openSend({ keep, box, vault, address, fetch: way = fetch, 
         await keep.beside(run => settle(run, one, { wait: one.why === 'away' ? 'away' : 'busy', next: wait + spread(1000) }, clock()))
         continue
       }
-      const off = await leaves(one, clock())
+      const off = await leaves(one, clock(), ready)
       if (!off) { if (off === null) need += 1; continue }
       let said: Went
       try { said = await CARRY[one.way].send(ready, values, (url, init) => transport(holds,
@@ -302,7 +382,7 @@ export async function openSend({ keep, box, vault, address, fetch: way = fetch, 
     /** Of all that are about one thing: how many went, and how many still wait. */
     tally: (kind: string, about: string) => keep.beside((run) => ({ gone: count(run, "kind = ? AND substr(about, 1, ?) = ? AND state IN ('sent', 'unsure')", kind, about.length, about), waits: count(run, "kind = ? AND substr(about, 1, ?) = ? AND state IN ('waits', 'going')", kind, about.length, about) })),
     since: (by: SendWay) => keep.beside((run) => Number([...run('SELECT value FROM out_rules WHERE key = ?', `since/${by}`)][0]?.value ?? 0)),
-    async setRules(next: SendRules, now = Date.now()) { await keep.beside((run) => { const { on } = readRules(run); for (const by of SEND_WAYS) if (next.on[by] === true && on[by] !== true) run('INSERT INTO out_rules (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value', `since/${by}`, String(now)); run("INSERT INTO out_rules (key, value) VALUES ('rules', ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", JSON.stringify(next)); run("UPDATE out SET next = ? WHERE state = 'waits' AND why IN ('off', 'quiet', 'day', 'each')", now); liveRules = next }); changed?.('rules') },
+    async setRules(next: SendRules, now = Date.now()) { await keep.beside((run) => { const { on } = readRules(run); for (const by of SEND_WAYS) if (next.on[by] === true && on[by] !== true) run('INSERT INTO out_rules (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value', `since/${by}`, String(now)); run("INSERT INTO out_rules (key, value) VALUES ('rules', ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", JSON.stringify(next)); syncWallConsents(run, next, now); run("UPDATE out SET next = ? WHERE state = 'waits' AND why IN ('off', 'quiet', 'day', 'each')", now); liveRules = next }); changed?.('rules') },
     /** Whether this way is open, for a page that cannot wait to ask. */
     leaves: (by: SendWay) => liveRules.on[by] === true,
     /** Synchronous quiet-hours check for automations resuming after a wait. */

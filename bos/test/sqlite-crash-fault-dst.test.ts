@@ -444,10 +444,24 @@ async function seedLiveStoreWithKeep(dir: string): Promise<{ held: Held; census:
 function flipSqlitePageByte(filePath: string): void {
   const bytes = Buffer.from(readFileSync(filePath))
   const pageSize = sqlitePageSize(bytes)
-  expect(bytes.length).toBeGreaterThanOrEqual(pageSize * 2)
-  // Byte 0 of page 2 is the B-tree page type flag (must be 0x02/0x05/0x0a/0x0d).
+  // Resolve an actual B-tree root page (`items`) rather than hardcoding page 2: under
+  // `PRAGMA auto_vacuum = INCREMENTAL`, page 2 is SQLite's pointer-map (ptrmap) page (0x01),
+  // whereas `items` sits on page 3 (or page 2 when auto_vacuum is disabled).
+  let rootPage = 0
+  const db = new DatabaseSync(filePath, { readOnly: true })
+  try {
+    const row = db.prepare("SELECT rootpage FROM sqlite_master WHERE type = 'table' AND name = 'items'").get()
+    rootPage = Number(row?.rootpage ?? 0)
+  } finally {
+    db.close()
+  }
+  expect(rootPage).toBeGreaterThanOrEqual(2)
+  const offset = (rootPage - 1) * pageSize
+  expect(bytes.length).toBeGreaterThanOrEqual(offset + pageSize)
+  // Byte 0 of a real B-tree page is its page-type flag (0x02/0x05/0x0a/0x0d).
   // Setting it to 0xFF deterministically breaks B-tree structure and triggers PRAGMA integrity_check failure.
-  bytes[pageSize] = 0xff
+  expect([0x02, 0x05, 0x0a, 0x0d]).toContain(bytes[offset])
+  bytes[offset] = 0xff
   writeFileSync(filePath, bytes)
 }
 

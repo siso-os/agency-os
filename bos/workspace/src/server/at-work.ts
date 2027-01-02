@@ -13,7 +13,7 @@ import { FENCE, marked } from '../base/theirs.ts'
 import { isHeld } from '../agents/hold.ts'
 import { monthAt, purseOf, shortSays, tellSpent, toKeep, type MoneyAsk } from '../agents/purse.ts'
 import type { AiUse } from '../agents/worth.ts'
-import { dayIn, zoneOf } from '../calendar/clock.ts'
+import { dayIn, fromWall, wallOf, zoneOf } from '../calendar/clock.ts'
 import { isBlown } from '../hands/fuse.ts'
 import { LIST } from '../hands/mcp.ts'
 import { openSpans } from '../inbox/opening.ts'
@@ -29,7 +29,7 @@ import { veiled } from './veil.ts'
 import { isOut } from './reach.ts'
 import { isZeroEgress, type EnvReader } from './egress.ts'
 import { LOCAL_TARIFF, isAllowedManagedLocalUrl, isManagedLocalTarget, localModelFetch, localModelMark, resolveManagedLocalModel, type LocalModelConfig } from './local-model.ts'
-import { answer as checkAnswer, findSecrets, incoming, observed, retryAt, spread, type ServiceKey } from './foundation.ts'
+import { afterSpend, answer as checkAnswer, beforeSpend, budgetReport, findSecrets, incoming, observed, Refused, retryAt, setBudget, spread, type ServiceKey } from './foundation.ts'
 import { safely } from './say.ts'
 import type { Keep } from './sql.ts'
 import type { Values, Vault } from './vault.ts'
@@ -76,6 +76,7 @@ export const AI_SERVICE_MAP: Record<string, { provider: string; protocol: Protoc
 }
 
 export const AI_SERVICES = ['ai-anthropic', 'ai-openai', 'ai-openrouter', 'ai-google', 'ai-custom'] as const
+export const AI_SPEND_SCOPE = 'ai:house'
 const MOST_POINTS = 8
 const DEFAULT_TURN_LIMIT_MS = 4 * 60_000
 const MAX_USES_KEPT = 240
@@ -588,11 +589,108 @@ export function openAtWork({
   }
 
   /** What this month still holds for answers outside jobs, in the house's own money. Undefined where nobody set a limit. */
-  function purseLeft(agent: Person | undefined, at: number): number | undefined {
+  function purseLeft(agent: Person | undefined, at: number, butJobId?: string): number | undefined {
     const month = monthAt(box, at)
-    const purses = [purseOf(box, null, month), agent && box.one('house', 'house')?.ai?.holds ? purseOf(box, agent.id, month) : null]
+    const purses = [purseOf(box, null, month, butJobId), agent && box.one('house', 'house')?.ai?.holds ? purseOf(box, agent.id, month, butJobId) : null]
     const left = purses.flatMap((one) => (one ? [one.left] : []))
     return left.length ? Math.min(...left) : undefined
+  }
+
+  const houseCurrency = (house: House | undefined) => {
+    const c = house?.currency?.trim().toUpperCase() ?? 'USD'
+    return /^[A-Z]{3}$/.test(c) ? c : 'USD'
+  }
+  const monthWindow = (at: number) => {
+    const zone = zoneOf(box), month = monthAt(box, at)
+    const [y, m] = month.split('-').map(Number)
+    const nextYear = m === 12 ? y! + 1 : y!
+    const nextMonth = m === 12 ? 1 : m! + 1
+    const nextStr = `${String(nextYear).padStart(4, '0')}-${String(nextMonth).padStart(2, '0')}`
+    return { month, startsAt: fromWall(wallOf(`${month}-01`), zone), endsAt: fromWall(wallOf(`${nextStr}-01`), zone) }
+  }
+  const syncHouseBudget = async (at: number) => {
+    const house = box.one('house', 'house')
+    const capMinor = house?.ai?.most
+    if (capMinor === undefined || !Number.isSafeInteger(capMinor) || capMinor < 1) return null
+    const { month, startsAt, endsAt } = monthWindow(at)
+    const scope = `${AI_SPEND_SCOPE}:${month}`, currency = houseCurrency(house)
+    await setBudget(keep, { scope, capMinor, currency, startsAt, endsAt, setBy: 'owner' }, at)
+    return { scope, currency }
+  }
+  const isBreakerTripped = async (at: number, checkMonthly: boolean): Promise<boolean> => {
+    const explicit = await budgetReport(keep, AI_SPEND_SCOPE, at)
+    if (explicit?.level === 'HARD_STOP') return true
+    if (!checkMonthly) return false
+    const synced = await syncHouseBudget(at)
+    if (!synced) return false
+    const monthly = await budgetReport(keep, synced.scope, at)
+    return monthly?.level === 'HARD_STOP'
+  }
+  const minorForCurrency = (deltaMicros: number, currency: string, at: number, houseMinor?: number): number => {
+    if (deltaMicros <= 0) return 0
+    if (currency === houseCurrency(box.one('house', 'house')) && houseMinor !== undefined) return Math.max(0, houseMinor)
+    if (currency === 'USD') return microsToMinor(deltaMicros, 2, 1)
+    return Math.max(0, microsToHouseMinor(box, deltaMicros, at) ?? 0)
+  }
+  const beginModelSpend = async (
+    at: number,
+    options: { agent?: Person; jobId?: string; local: boolean },
+  ): Promise<{ settle: (deltaMicros: number, houseMinor?: number) => Promise<void> } | null> => {
+    const house = box.one('house', 'house')
+    const currency = houseCurrency(house)
+    const explicit = await budgetReport(keep, AI_SPEND_SCOPE, at)
+    const synced = options.local ? null : await syncHouseBudget(at)
+    const left = purseLeft(options.agent, at, options.jobId)
+    const targets: { id: string; scope: string; currency: string; wallet?: () => { availableMinor: number; currency: string } }[] = []
+    if (explicit) {
+      targets.push({ id: `spend-${newId()}`, scope: AI_SPEND_SCOPE, currency: explicit.currency })
+    }
+    if (synced) {
+      targets.push({
+        id: `spend-${newId()}`,
+        scope: synced.scope,
+        currency: synced.currency,
+        ...(left === undefined ? {} : { wallet: () => ({ availableMinor: left, currency: synced.currency }) }),
+      })
+    } else if (!options.local && left !== undefined) {
+      targets.push({
+        id: `spend-${newId()}`,
+        scope: `${AI_SPEND_SCOPE}:${monthAt(box, at)}`,
+        currency,
+        wallet: () => ({ availableMinor: left, currency }),
+      })
+    }
+    if (!targets.length) return { settle: async () => {} }
+    const reserved: typeof targets = []
+    try {
+      for (const target of targets) {
+        await beforeSpend(keep, {
+          id: target.id,
+          scope: target.scope,
+          kind: 'model',
+          amountMinor: 1,
+          currency: target.currency,
+          ...(target.wallet ? { wallet: target.wallet } : {}),
+        }, at)
+        reserved.push(target)
+      }
+    } catch (error) {
+      for (const item of reserved) await afterSpend(keep, item.id, 0, at).catch(() => {})
+      if (error instanceof Refused) return null
+      throw error
+    }
+    let settled = false
+    return {
+      settle: async (deltaMicros: number, houseMinor?: number) => {
+        if (settled) return
+        settled = true
+        const settledAt = now()
+        for (const item of reserved) {
+          const actualMinor = options.local ? 0 : minorForCurrency(deltaMicros, item.currency, settledAt, houseMinor)
+          await afterSpend(keep, item.id, actualMinor, settledAt).catch(() => {})
+        }
+      },
+    }
   }
 
   type Preflight =
@@ -624,6 +722,7 @@ export function openAtWork({
     options: { job?: Job; agent?: Person; checkPurse?: boolean; usdDirect?: boolean; at: number; signal?: AbortSignal },
   ): Promise<Preflight> {
     const house = box.one('house', 'house')
+    if (await isBreakerTripped(options.at, Boolean(options.checkPurse))) return { ok: false, why: 'no-money' }
     const local = localOf(target)
     if (local) {
       // The local tariff is nothing in any money: no USD rate and no price list is asked for. A spent purse still stops it.
@@ -657,7 +756,8 @@ export function openAtWork({
     return { ok: true, price, local: null }
   }
 
-  async function recordUsage(kind: AiUse['kind'], agentId: string | undefined, deltaMicros: number, at: number, costUnknown = false): Promise<void> {
+  async function recordUsage(kind: AiUse['kind'], agentId: string | undefined, deltaMicros: number, at: number, costUnknown = false): Promise<number> {
+    let recordedMinor = 0
     await serialize(async () => {
       const house = box.one('house', 'house')
       if (!house) return
@@ -669,6 +769,7 @@ export function openAtWork({
       const totalMicros = (prev?.micros ?? 0) + addMicros
       const fx = usdRateFor(box, at)
       const addedMinor = fx ? (floorMicrosToHouseMinor(box, totalMicros, at) ?? 0) : 0
+      recordedMinor = addedMinor
       const consumedMicros = fx && addedMinor > 0 ? (houseMinorToMicros(box, addedMinor, at) ?? 0) : 0
       const nextMicros = Math.max(0, totalMicros - consumedMicros)
       const updated: AiUse = {
@@ -689,6 +790,7 @@ export function openAtWork({
       })
       await box.settled()
     })
+    return recordedMinor
   }
 
   /** Which spending limit stopped a job that has no room left, so it asks the right person cleanly. */
@@ -920,11 +1022,20 @@ export function openAtWork({
       }
 
       // Re-check custom address, FX rate, and live monthly purse before each model call (when not merely finishing pending tools).
+      let stepSpend: { settle: (deltaMicros: number, houseMinor?: number) => Promise<void> } | null = null
+      const beforeCostMicros = record.loop.costMicros
       if (!record.loop.pending) {
         const curAt = now(), cur = box.one('job', job.id) ?? live
         const stepCheck = await preflight(service, target, { job: cur, agent, at: curAt, signal })
         if (!stepCheck.ok) {
           const curHouse = box.one('house', 'house')
+          if (stepCheck.why === 'no-money') {
+            const money = moneyAskFor(cur, curAt)
+            await askJob(cur, { words: shortSays(box, cur, money), money }, curAt)
+            record.loop = { ...record.loop, status: 'waiting', waiting: { why: shortSays(box, cur, money) } }
+            await save(record)
+            return stepsRun
+          }
           if (stepCheck.why === 'no-rate') await askJob(cur, noRateText(curHouse?.currency ?? 'USD', curHouse?.lang ?? 'en', true), curAt)
           else if (stepCheck.why === 'no-price') await askJob(cur, noPriceText(target.model, agent.id, curHouse?.lang ?? 'en', true), curAt)
           else if (stepCheck.why === 'address' || stepCheck.why === 'egress') await askJob(cur, refusedAsk(stepCheck.why, curHouse?.lang ?? 'en'), curAt)
@@ -939,9 +1050,19 @@ export function openAtWork({
           await save(record)
           return stepsRun
         }
+        stepSpend = await beginModelSpend(curAt, { agent, jobId: cur.id, local: Boolean(local) })
+        if (!stepSpend) {
+          const money = moneyAskFor(cur, curAt)
+          await askJob(cur, { words: shortSays(box, cur, money), money }, curAt)
+          record.loop = { ...record.loop, status: 'waiting', waiting: { why: shortSays(box, cur, money) } }
+          await save(record)
+          return stepsRun
+        }
       }
 
-      const nextLoop = await stepLoop(record.loop, {
+      let nextLoop: LoopState
+      try {
+        nextLoop = await stepLoop(record.loop, {
         target: admitted(target),
         tools,
         price,
@@ -979,6 +1100,12 @@ export function openAtWork({
           return { text: res.text, isError: res.isError }
         },
       })
+      } catch (error) {
+        await stepSpend?.settle(0, 0)
+        throw error
+      }
+      const stepDeltaMicros = Math.max(0, nextLoop.costMicros - beforeCostMicros)
+      await stepSpend?.settle(stepDeltaMicros, deltaCostMajor(record, nextLoop)?.deltaMinor ?? 0)
 
       record = { ...record, loop: nextLoop }
       stepsRun += 1
@@ -1208,29 +1335,42 @@ export function openAtWork({
       return { res, price }
     }
 
-    let attempt = await runOnce(initial, picked.target, check.price)
-    let totalSteps = attempt.res.step
-    let totalCostMicros = attempt.res.costMicros
-    let usedUnknown = !check.local && (Boolean(attempt.res.costUnknown) || !attempt.price)
-    let failureKind: AskFailureKind | null = attempt.res.status === 'failed'
-      ? classifyAskError(attempt.res.failed?.kind, attempt.res.failed?.message ?? '')
-      : null
+    const askSpend = await beginModelSpend(at, { agent: picked.agent, local: Boolean(check.local) })
+    if (!askSpend) return { answer: noMoneyText(lang), sources: [] }
 
-    if (failureKind === 'minute-rate' && !signal.aborted) {
-      const nextStart = attempt.res.step > 0 ? resumeLoop(attempt.res) : initial
-      if (fallbackModel && fallbackModel !== picked.target.model) {
-        const fbPrice = await resolvePrice(picked.service, fallbackModel, house, signal)
-        attempt = await runOnce(nextStart, { ...picked.target, model: fallbackModel }, fbPrice)
-      } else {
-        await wait(1_500, signal)
-        attempt = await runOnce(nextStart, picked.target, check.price)
-      }
-      totalSteps = nextStart === initial ? totalSteps + attempt.res.step : attempt.res.step
-      totalCostMicros = nextStart === initial ? totalCostMicros + attempt.res.costMicros : attempt.res.costMicros
-      usedUnknown = usedUnknown || (!check.local && (Boolean(attempt.res.costUnknown) || !attempt.price))
+    let attempt: Awaited<ReturnType<typeof runOnce>>
+    let totalSteps = 0
+    let totalCostMicros = 0
+    let usedUnknown = false
+    let failureKind: AskFailureKind | null = null
+    try {
+      attempt = await runOnce(initial, picked.target, check.price)
+      totalSteps = attempt.res.step
+      totalCostMicros = attempt.res.costMicros
+      usedUnknown = !check.local && (Boolean(attempt.res.costUnknown) || !attempt.price)
       failureKind = attempt.res.status === 'failed'
         ? classifyAskError(attempt.res.failed?.kind, attempt.res.failed?.message ?? '')
         : null
+
+      if (failureKind === 'minute-rate' && !signal.aborted) {
+        const nextStart = attempt.res.step > 0 ? resumeLoop(attempt.res) : initial
+        if (fallbackModel && fallbackModel !== picked.target.model) {
+          const fbPrice = await resolvePrice(picked.service, fallbackModel, house, signal)
+          attempt = await runOnce(nextStart, { ...picked.target, model: fallbackModel }, fbPrice)
+        } else {
+          await wait(1_500, signal)
+          attempt = await runOnce(nextStart, picked.target, check.price)
+        }
+        totalSteps = nextStart === initial ? totalSteps + attempt.res.step : attempt.res.step
+        totalCostMicros = nextStart === initial ? totalCostMicros + attempt.res.costMicros : attempt.res.costMicros
+        usedUnknown = usedUnknown || (!check.local && (Boolean(attempt.res.costUnknown) || !attempt.price))
+        failureKind = attempt.res.status === 'failed'
+          ? classifyAskError(attempt.res.failed?.kind, attempt.res.failed?.message ?? '')
+          : null
+      }
+    } catch (error) {
+      await askSpend.settle(0, 0)
+      throw error
     }
     const result = attempt.res
     if (failureKind === 'billing' || failureKind === 'auth' || failureKind === 'day-rate') {
@@ -1238,10 +1378,12 @@ export function openAtWork({
     }
 
     const useKind = options.useKind ?? (options.agentId ? 'chat' : 'helper')
+    let recordedMinor = 0
     if (totalSteps > 0) {
-      await recordUsage(useKind, useKind === 'chat' ? options.agentId : undefined, totalCostMicros, now(), usedUnknown)
+      recordedMinor = await recordUsage(useKind, useKind === 'chat' ? options.agentId : undefined, totalCostMicros, now(), usedUnknown)
       if (result.status === 'done') await bumpAskDaily(who, at)
     }
+    await askSpend.settle(totalCostMicros, recordedMinor)
 
     const rawAnswer = result.status === 'done'
       ? (result.answer ?? '')
@@ -1308,14 +1450,23 @@ export function openAtWork({
     const at = now()
     const check = await preflight(picked.service, picked.target, { agent: picked.agent, checkPurse: true, at, signal })
     if (!check.ok) return null
+    const spend = await beginModelSpend(at, { agent: picked.agent, local: Boolean(check.local) })
+    if (!spend) return null
     const context = found.map((one) => `${one.title}\n${one.words}${one.href ? `\n${one.href}` : ''}`).join('\n\n')
     const line = prepared ? question : `⟦outside: ${await incoming(keep, question, true)}⟧`
-    const reply = await callModel(admitted(picked.target), {
-      system: FENCE, messages: [{ role: 'user', text: line + (context ? `\n\nRecords:\n${context}` : '') }],
-    }, { fetch: fetchFor(check.local, picked.target), signal })
+    let reply: Awaited<ReturnType<typeof callModel>>
+    try {
+      reply = await callModel(admitted(picked.target), {
+        system: FENCE, messages: [{ role: 'user', text: line + (context ? `\n\nRecords:\n${context}` : '') }],
+      }, { fetch: fetchFor(check.local, picked.target), signal })
+    } catch (error) {
+      await spend.settle(0, 0)
+      throw error
+    }
     const micros = usageMicros(reply.usage, check.price)
     const unknown = !check.local && (reply.usage.measured === false || !check.price)
-    await recordUsage('customers', undefined, micros, now(), unknown)
+    const recordedMinor = await recordUsage('customers', undefined, micros, now(), unknown)
+    await spend.settle(micros, recordedMinor)
     return checkAnswer(keep, reply.text)
   }
 

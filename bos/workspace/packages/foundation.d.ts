@@ -41,6 +41,66 @@ export interface Events {
 		phase: "start" | "worked" | "rollback";
 		version: string;
 	};
+	/** `before` inside the transaction that queues the message, `after` when the provider answers. */
+	send: ({
+		phase: "before";
+	} & SendAsk) | {
+		phase: "after";
+		id: string;
+		status: SendResult;
+		providerId?: string;
+	};
+	/** `before` a model call or paid job, with the most it can cost. `after` with what it did cost; 0 gives the money back. */
+	spend: ({
+		phase: "before";
+	} & SpendAsk) | {
+		phase: "after";
+		id: string;
+		amountMinor: number;
+	};
+}
+export type SendResult = "sent" | "delivered" | "bounced" | "failed" | "dead_letter";
+export interface SendAsk {
+	id: string;
+	channel: "email" | "whatsapp" | "zalo" | "sms" | "webhook";
+	audience: "internal" | "client" | "prospect" | "external";
+	criticality: "critical" | "transactional" | "bulk";
+	recipient: string;
+	/** The reader's IANA time zone. */
+	timeZone: string;
+	subject?: string;
+	body: string;
+	sender?: string;
+	/** Left out counts as a first contact. */
+	firstContact?: boolean;
+	emergency?: boolean;
+	tenant: {
+		id: string;
+		brand: string;
+		otherBrands: readonly string[];
+		otherTenantIds?: readonly string[];
+		otherPeople?: readonly string[];
+	};
+}
+export interface SpendAsk {
+	id: string;
+	/** Who or what pays: a tenant, a project, a whole app. */
+	scope: string;
+	kind: "compute" | "egress" | "storage" | "model" | "other";
+	/** Whole minor units, rounded up. */
+	amountMinor: number;
+	currency: string;
+	/** What a prepaid wallet holds now, read in the same transaction. */
+	wallet?: () => {
+		availableMinor: number;
+		currency: string;
+	};
+}
+/** A guard said no. Show the reasons; they never hold the words of a message or who it was for. */
+export declare class Refused extends Error {
+	readonly name = "Refused";
+	readonly reasons: readonly string[];
+	constructor(what: string, reasons: readonly string[]);
 }
 export type Socket = keyof Events;
 export type Hooks = {
@@ -50,6 +110,8 @@ export interface Plug {
 	readonly id: string;
 	readonly does: Words;
 	readonly guard: boolean;
+	/** An app may switch it off by name. Every other plug is always on. */
+	readonly optional?: true;
 	readonly sockets: Hooks;
 	readonly tables?: readonly Step[];
 	evidence(ports: Ports): readonly Evidence[];
@@ -66,7 +128,9 @@ export declare const counts = "CREATE TABLE IF NOT EXISTS foundation_count (id t
 export declare function count(p: Ports, id: string): void;
 export declare function counted(p: Ports, id: string, text: Words): Evidence[];
 export declare function ordered(input: readonly Plug[]): Plug[];
-export declare function connect(input: readonly Plug[], ports: Ports): {
+export declare function connect(input: readonly Plug[], ports: Ports, options?: {
+	readonly off?: readonly string[];
+}): {
 	run: <K extends Socket>(socket: K, value: Events[K]) => Events[K];
 	describe: () => RecordOfWork[];
 };
@@ -287,16 +351,70 @@ export declare function serviceResult(p: Ports, service: string, healthy: boolea
 	cooldownMs: number;
 	failures: number;
 }, retryAfterMs?: number): boolean;
+type BudgetLevel = "OK" | "WARN" | "THROTTLE" | "HARD_STOP";
+interface BudgetReason {
+	readonly code: string;
+	readonly level: BudgetLevel;
+	readonly message: string;
+}
+interface BudgetReport {
+	readonly level: BudgetLevel;
+	readonly reasons: readonly BudgetReason[];
+	readonly spentMinor: number;
+	readonly burnMinorPerHour: number;
+	/** The share of spend that is egress, in percent with two decimals. */
+	readonly egress_pct: number;
+	/** Spend at the end of the period if the burn rate holds. */
+	readonly projectedMinor: number;
+	/** When the cap is reached at this rate, or null when it is not reached in this period. */
+	readonly exhaustedAtMs: number | null;
+}
+export interface Budget {
+	scope: string;
+	capMinor: number;
+	currency: string;
+	startsAt: number;
+	endsAt: number;
+	setBy: string;
+}
+/** One budget per scope. Setting it again is how a person raises the cap or opens the next period. */
+export declare function setBudget(ports: Ports, budget: Budget): void;
+/** What the budget of this scope says now, or null when it has none. */
+export declare function budgetReport(ports: Ports, scope: string): (BudgetReport & {
+	readonly capMinor: number;
+	readonly currency: string;
+}) | null;
 export declare const activityTable: string;
 export declare const looksLikeOrder: (text: string) => boolean;
+export interface SendConsent {
+	/** The signed-in owner who agrees. The app checks that it is the owner before it calls. */
+	approver: string;
+	tenant: string;
+	channel: SendAsk["channel"];
+	audience: SendAsk["audience"];
+	/** One address, or `@domain`. Needed for an internal consent. */
+	recipient?: string;
+	firstContact?: boolean;
+	emergency?: boolean;
+	/** When it runs out. Left out, it stands until it is taken back. */
+	until?: number;
+}
+/** The owner agrees once, and messages like this may go until the day it ends or is taken back. */
+export declare function grantSendConsent(ports: Ports, consent: SendConsent): string;
+export declare function revokeSendConsent(ports: Ports, id: string): void;
+/** Messages that need a person: no answer in time, or failed and never put aside. */
+export declare function lateReceipts(ports: Ports): readonly string[];
 export declare const catalog: {
 	id: string;
 	does: Words;
 	guard: boolean;
+	optional: boolean;
 	tables: readonly Step[];
 }[];
 export declare const schema: (dialect?: "sqlite" | "postgres") => string;
-export declare const createFoundation: (ports: Ports) => {
+export declare const createFoundation: (ports: Ports, options?: {
+	readonly off?: readonly string[];
+}) => {
 	run: <K extends Socket>(socket: K, value: Events[K]) => Events[K];
 	describe: () => RecordOfWork[];
 };
