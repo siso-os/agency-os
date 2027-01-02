@@ -77,7 +77,7 @@ import { limitsOf, within } from '../roles/api.ts'
 import { directRoom, outsideOf, sayIn } from '../talk/rooms.ts'
 import { leashOf, REACHES } from './may.ts'
 import { bankFor, bankToday } from './bank.ts'
-import { marketFor } from './market.ts'
+import { marketFor, postLinksReportTool, recordPostLinksTool, undoPostLinkTool } from './market.ts'
 import { othersFor } from './others.ts'
 import { matchesFor, WHATS } from './matches.ts'
 import { applyMixedProductEdit, deputyGoodsLink, isDeputyAssistant, setAsideEntry, stopReasonVi, type SetAsideItem } from './deputy-ops.ts'
@@ -793,6 +793,22 @@ export const TOOLS: Tool[] = [
   { name: 'slip', about: 'Stock moves, recipes, making runs and variants. Alone lists slips; do: out, count, carry, recipe, make, kinds.', writes: true, takes: takes({ slip: words('slip/… or make/…'), do: { type: 'string', enum: ['out', 'count', 'carry', 'recipe', 'make', 'kinds'] }, what: words('row/…'), as: { type: 'string', enum: ['set', 'made'] }, count: figure(), done: figure(), broken: figure(), minutes: figure(), below: yes('Allow below zero.'), due: words(), store: words(), to: words(), for: { type: 'string', enum: ['back', 'waste', 'own'] }, who: words(), lines: many('', takes({ what: words('row/… or code'), count: figure(), loss: figure() }, ['what', 'count'])), axes: many('', takes({ name: words(), values: many('') }, ['name', 'values'])), omit: many(''), percent: figure(), note: words(), state: { type: 'string', enum: ['go', 'on', 'done', 'off', 'buy'] }, ...WHY }), run: slipFor },
   { name: 'bank', about: 'Bank. Alone: lines nobody booked, with guesses. Bring in a statement, or say what lines are: a person says yes.', writes: true, takes: takes({ statement: words(), account: words(), book: many('', takes({ line: words('entry/…'), guess: figure('Which one.'), to: many('bill/… order/…'), rest: { type: 'string', enum: ['part', 'fee', 'more', 'heap'] }, heap: words('Rent.') }, ['line'])), ...WHY }), run: bankFor },
   { name: 'market', about: 'Posts, and words of products, for a yes. Alone: what to push, what lacks words, what adverts need.', writes: true, takes: takes({ post: words(), product: words(), on: words(), when: words(), words: { type: 'object', description: '{"row/…": {"words": "…", "Size": "20 cm"}}' }, ...WHY }), run: marketFor },
+  { name: 'record_post_links', about: 'Record 1 to 50 published channel post links in one call. Auto-detects channel from URL, deduplicates canonical URLs, logs work for weekly KPI, and supports 24-hour undo.', writes: true, takes: takes({
+    items: many('1 to 50 links to record.', takes({
+      productRef: words('Product SKU, code, ID, or name.'),
+      sku: words('Alias for productRef.'),
+      goodId: words('Exact product row ID.'),
+      url: words('Published http(s) post URL. Omit with explicit channel for linkless posts.'),
+      channel: { type: 'string', enum: ['facebook', 'instagram', 'tiktok', 'youtube', 'google_business', 'web'] },
+      note: words('Optional note.'),
+      title: words('Optional title.'),
+    })),
+    text: words('Optional raw lines: SKU and URL per line.'),
+    channel: { type: 'string', enum: ['facebook', 'instagram', 'tiktok', 'youtube', 'google_business', 'web'], description: 'Default channel for linkless entries.' },
+    ...WHY,
+  }), run: recordPostLinksTool },
+  { name: 'undo_post_link', about: 'Undo a recorded post link or bulk batch within 24 hours. Removes it consistently from counters, drawers, and weekly totals.', writes: true, takes: takes({ id: words('Recorded post link ID.'), batchId: words('Bulk batch ID to undo.'), ...WHY }), run: undoPostLinkTool },
+  { name: 'post_links_report', about: 'Self-report of published post links recorded today and this week, per-channel weekly counts, and products still missing a post on a channel.', takes: takes({ channel: { type: 'string', enum: ['facebook', 'instagram', 'tiktok', 'youtube', 'google_business', 'web'] }, day: words('YYYY-MM-DD'), actor: words('Optional person ID (owner or marketing only).'), limit: figure('1..50, default 50.') }), run: postLinksReportTool },
   { name: 'others', about: 'What another shop asks for a product of ours.', writes: true, takes: takes({ product: words(), url: words(), name: words('In full: size, colour.'), code: words(), price: figure('Left out: they have none.'), currency: words(), ...WHY }, ['product', 'url', 'name']), run: othersFor },
   { name: 'matches', block: 'supply', about: 'Suppliers’ codes that seem to be on the wrong product. Alone it lists them with why, paged by supplier. Parting waits for a yes.', writes: true, takes: takes({ part: many('At most 50.', takes({ code: words('Theirs.'), product: words('The one it is on now: row/… or its code.'), seller: words(), why: words('What is different.'), what: many('', { type: 'string', enum: [...WHATS] }) }, ['code', 'product', 'why'])), seller: words('Only of this one.'), page: figure('Page number from 1 (default 1).'), page_size: figure('Rows per page, 1 to 100 (default 40).'), ...WHY }), run: matchesFor },
   { name: 'automate', about: 'When something happens, act automatically. In words, {Name} is the row, {Due} its field.', writes: true, takes: takes({ name: words(), when: takes({ is: { type: 'string', enum: [...EVERY], description: 'added, becomes, day, round, said, writes (only: first/closed), off, late, joins.' }, table: words(), field: words(), value: {}, days: figure(), every: { type: 'string', enum: ['day', 'week', 'month'] }, weekdays: many('1=Mon.', { type: 'number' }), date: figure(), time: words('09:00'), room: words(), words: words('Comma list.'), only: { type: 'string', enum: ['first', 'closed'] } }, ['is']), only_if: AS_ROWS, then: many('Actions.', takes({ do: { type: 'string', enum: ['tell', 'say', 'set', 'add', 'job', 'list', 'page', 'write', 'give'], description: 'tell, say, set, add, job, list, page, write ({Who},{When},{House}), give.' }, who: many('Names, person field, *owners, *about.'), words: words(), room: words(), field: words(), value: {}, table: words(), agent: words(), list: words() }, ['do'])), rule: words('Edit one.'), on: yes('false: off.'), ...WHY }), run: putRule },

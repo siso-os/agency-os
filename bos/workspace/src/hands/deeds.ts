@@ -200,14 +200,14 @@ export function act(box: Box, who: string, name: string, input: unknown, sees: S
   if (blocked) return no(blocked)
   const first = once ? undefined : likeOne(box, changes)
   if (first) return no(`${firstSays(box, first, 'en')} Nothing was done now. If it is another one, ask again and give it a name of its own in “once”.`)
-  const now = Date.now(), houseMay = app ? undefined : box.one('house', 'house')?.agentMay, { leash: free, reaches, many } = weigh(agent, changes, houseMay), sums = free === 'alone' ? figures(box, changes) : [], held = free === 'alone' && !!needsYes(box, who, changes), theirs = free === 'alone' && !!app && forThem(name, changes, who), large = free === 'asks' && overSum(agent, reaches, worthOf(box, changes)), leash = deputyDirectTool ? 'alone' : held || sums.length || theirs ? 'asks' : large ? 'owner' : free, what = reaches.map((one) => REACH[one]).join(', nor ')
+  const now = Date.now(), houseMay = app ? undefined : box.one('house', 'house')?.agentMay, { leash: free, reaches, many } = weigh(agent, changes, houseMay), sums = free === 'alone' ? figures(box, changes) : [], held = free === 'alone' && !!needsYes(box, who, changes), theirs = free === 'alone' && !!app && forThem(name, changes, who), large = free === 'asks' && overSum(agent, reaches, worthOf(box, changes)), postLinkDirectTool = (name === 'record_post_links' || name === 'undo_post_link') && free !== 'never', leash = deputyDirectTool || postLinkDirectTool ? 'alone' : held || sums.length || theirs ? 'asks' : large ? 'owner' : free, what = reaches.map((one) => REACH[one]).join(', nor ')
   if (leash === 'never') return no(`You may not ${what}. Nothing was done. Ask a person to do it, or to let you.`)
   // A screen nobody asked to see first is not put before everybody: whoever runs the place opens it. What waits for a yes has been looked at by then.
   const shut = leash === 'alone' ? changes.flatMap((one) => (one.of === 'screen' && !one.was && one.now ? [(one.now = { ...(one.now as Screen), draft: true }) as Screen] : [])) : []
   if (shut.length) told += `\nOnly the owners see ${shut.map((one) => one.name).join(', ')} until one of them opens it to the others. They are asked on their first page.`
   // Lost in a loop, an agent is stopped by its own numbers long before anybody looks.
   if (inHour(box, who, app?.id, now) >= (agent.hourly ?? HOURLY)) return no('That is more than one agent does in an hour. Wait, or ask a person.')
-  if (!fitsHour(box, agent, changes, app?.id, now)) return hourStop(box)
+  if (!postLinkDirectTool && !fitsHour(box, agent, changes, app?.id, now)) return hourStop(box)
   // How a job goes is written in the job itself, and is nothing to take back.
   if (name === 'report' && !app) { box.take(changes); return { text: told } }
   const deed: Deed = { id: newId(), by: who, at: now, tool: name, state: leash === 'alone' ? 'done' : 'asks', changes, told, ...(leash === 'owner' ? { to: 'owner' as const } : {}), ...(app ? { app: { id: app.id, name: app.name } } : {}), ...(typeof given.why === 'string' && given.why ? { why: given.why } : {}), ...attribution, ...(once ? { once, asked: asked! } : {}), ...(name === 'set_up' && typeof given.called === 'string' && given.called.trim() ? { called: given.called.trim().slice(0, 60) } : {}) }

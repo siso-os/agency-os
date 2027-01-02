@@ -25,6 +25,28 @@
 .ws-mk-break { display: flex; flex-wrap: wrap; gap: 6px 20px; align-items: center; }
 .ws-mk-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: var(--sys-text-xs); color: var(--sys-ink-muted); }
 .ws-mk-pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 99px; background: var(--sys-surface-sunken); color: var(--sys-ink); font-variant-numeric: tabular-nums; }
+.ws-mk-pill[data-zero] { color: var(--sys-ink-muted); }
+.ws-mk-pill-btn { border: 1px solid var(--sys-line); background: var(--sys-surface); color: var(--sys-action-ink); font: inherit; font-weight: var(--sys-weight-display); cursor: pointer; }
+.ws-mk-pill-btn:hover { border-color: var(--sys-action); background: var(--sys-action-tint); }
+.ws-mk-pill-btn:focus-visible { outline: 2px solid var(--sys-focus); outline-offset: 2px; }
+.ws-mk-funnel { display: grid; gap: 10px; padding-block-start: 8px; border-block-start: 1px solid var(--sys-line-faint, var(--sys-line)); }
+.ws-mk-paste { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ws-mk-paste-good { flex: 1 1 180px; max-inline-size: 260px; }
+.ws-mk-paste-ch { inline-size: auto; min-inline-size: 150px; }
+.ws-mk-paste-url { flex: 2 1 220px; min-inline-size: 180px; }
+.ws-mk-paste-msg { display: inline-flex; align-items: center; gap: 6px; font-size: var(--sys-text-sm); color: var(--sys-ink-muted); }
+.ws-mk-paste-msg[data-tone='ok'] { color: var(--sys-ok-ink, var(--sys-action-ink)); }
+.ws-mk-paste-msg[data-tone='warn'] { color: var(--sys-warn-ink); }
+.ws-mk-paste-msg[data-tone='crit'] { color: var(--sys-crit-ink); }
+.ws-mk-drawer-list { display: grid; gap: 6px; }
+.ws-mk-drawer-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding-block: 8px; }
+.ws-mk-drawer-row > span:first-child { display: grid; gap: 2px; min-inline-size: 0; }
+.ws-mk-drawer-row b { font-size: var(--sys-text-md); font-weight: var(--sys-weight-display); }
+.ws-mk-drawer-row small { color: var(--sys-ink-muted); font-size: var(--sys-text-sm); }
+.ws-mk-drawer-link { display: inline-flex; align-items: center; gap: 4px; color: var(--sys-action-ink); font-size: var(--sys-text-sm); }
+.ws-mk-drawer-link svg { inline-size: 14px; block-size: 14px; }
+.ws-mk-linkless { display: inline-flex; align-items: center; inline-size: fit-content; padding: 2px 8px; border-radius: 99px; background: var(--sys-action-tint); color: var(--sys-action-ink); font-size: var(--sys-text-xs); font-weight: var(--sys-weight-display); }
+.ws-mk-drawer-acts { display: inline-flex; align-items: center; gap: 4px; }
 .ws-mk-pill .ws-mk-mark { inline-size: 16px; block-size: 16px; font-size: 10px; }
 .ws-mk-fig { color: var(--sys-ink-muted); font-size: var(--sys-text-xs); font-weight: var(--sys-weight-body); }
 .ws-mk-seven { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0 clamp(12px, 1.5vw, 22px); min-block-size: 340px; margin: 0; padding: 0; list-style: none; } .ws-mk-seven > li { display: grid; align-content: start; gap: 18px; min-inline-size: 0; padding-block-start: 12px; border-block-start: 1px solid var(--sys-line); } .ws-mk-seven > li[aria-current] { border-block-start: 2px solid var(--sys-action); padding-block-start: 11px; }

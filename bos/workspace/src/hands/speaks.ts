@@ -7,8 +7,8 @@ import type { Change, Kind, Kinds, Message } from '../base/model.ts'
 /** `reads`: it writes nothing. `writes`: what it writes is weighed change by change, below. `answers`: whatever it writes says something for them. */
 export type Side = 'reads' | 'writes' | 'answers'
 export const SIDES: Record<string, Side> = {
-  look: 'reads', sku: 'reads', totals: 'reads', find: 'reads', whose_yes: 'reads', open: 'reads', rows: 'reads', free: 'reads',
-  put_rows: 'writes', set_up: 'writes', write_page: 'writes', say: 'writes', reply: 'writes', plan: 'writes', bill: 'writes', send_paper: 'writes', order: 'writes', slip: 'writes', bank: 'writes', market: 'writes', others: 'writes', matches: 'writes', automate: 'writes', chart: 'writes', screen: 'writes', outside: 'writes', stores: 'writes', rota: 'writes', remove: 'writes', undo: 'writes', deputy_product_edit: 'writes', deputy_supply: 'writes',
+  look: 'reads', sku: 'reads', totals: 'reads', find: 'reads', whose_yes: 'reads', open: 'reads', rows: 'reads', free: 'reads', post_links_report: 'reads',
+  put_rows: 'writes', set_up: 'writes', write_page: 'writes', say: 'writes', reply: 'writes', plan: 'writes', bill: 'writes', send_paper: 'writes', order: 'writes', slip: 'writes', bank: 'writes', market: 'writes', record_post_links: 'writes', undo_post_link: 'writes', others: 'writes', matches: 'writes', automate: 'writes', chart: 'writes', screen: 'writes', outside: 'writes', stores: 'writes', rota: 'writes', remove: 'writes', undo: 'writes', deputy_product_edit: 'writes', deputy_supply: 'writes',
   give_job: 'answers', report: 'answers', account: 'answers', tick: 'answers',
 }
 /** A tool nobody has put on a side is taken for one that answers. */

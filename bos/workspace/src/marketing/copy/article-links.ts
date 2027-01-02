@@ -6,6 +6,7 @@ import { fold } from '../../base/fold.ts'
 import { isOwner, type World } from '../../base/line.ts'
 import { newId, type Change, type ChannelKind, type Copy, type Person, type Table } from '../../base/model.ts'
 import { limitsOf, lotOf } from '../../roles/api.ts'
+import { canonicalPostUrl, detectPostChannelFromUrl } from '../post-links.ts'
 import { CHANNELS, channelPasses, checkChannelDraft, publicRecordOf } from './channels.ts'
 
 export interface ArticleGood {
@@ -242,6 +243,13 @@ const isLinkStub = (copy: Copy) => Boolean(copy.publishedUrl && copy.words.trim(
  */
 export function channelCoverageOf(here: Pick<World, 'one' | 'all'>, goods: readonly ArticleGood[], copies: readonly Copy[]): ChannelCoverage[] {
   const latest = latestByProductChannel(copies)
+  const stintCovered = new Set<string>()
+  for (const stint of here.all('stint')) {
+    if (!stint.good) continue
+    const ch = stint.postChannel ?? (stint.url ? detectPostChannelFromUrl(stint.url) : undefined)
+    if (!ch) continue
+    stintCovered.add(`${stint.good}::${ch === 'web' ? 'web_article' : 'social'}`)
+  }
   return CHANNELS.map((channel) => {
     let has = 0, missing = 0, needsFix = 0
     const missingGoods: ChannelStatusItem[] = []
@@ -250,6 +258,10 @@ export function channelCoverageOf(here: Pick<World, 'one' | 'all'>, goods: reado
       const draft = latest.get(`${good.id}::${channel}`)
       const sku = good.codes[0] ?? ''
       if (!draft) {
+        if (stintCovered.has(`${good.id}::${channel}`)) {
+          has += 1
+          continue
+        }
         missing += 1
         missingGoods.push({ id: good.id, name: good.name, sku, channel, reason: 'missing' })
         continue
@@ -320,6 +332,14 @@ export function reportArticleLinks(
   const goods = articleGoodsOf(here)
   const byId = new Map(goods.map((g) => [g.id, g]))
   const latest = latestByProductChannel(here.all('copy'))
+  const existingStintCanonical = new Set<string>()
+  for (const stint of here.all('stint')) {
+    if (!stint.good || !stint.url) continue
+    const canon = stint.canonicalUrl ?? canonicalPostUrl(stint.url)
+    if (!canon) continue
+    const mapped: ChannelKind = (stint.postChannel ?? detectPostChannelFromUrl(stint.url)) === 'web' ? 'web_article' : 'social'
+    existingStintCanonical.add(`${stint.good}::${mapped}::${canon}`)
+  }
   const changes: Change[] = []
   const items: ArticleLinkItemResult[] = []
   const seenKeys = new Set<string>()
@@ -346,15 +366,16 @@ export function reportArticleLinks(
     }
     const sku = good.codes[0] ?? row.sku
     const pairKey = `${good.id}::${ch}`
-    const dedupeKey = `${pairKey}::${url}`
-    if (seenKeys.has(dedupeKey)) {
+    const canon = canonicalPostUrl(url) ?? url
+    const dedupeKey = `${pairKey}::${canon}`
+    if (seenKeys.has(dedupeKey) || existingStintCanonical.has(dedupeKey)) {
       summary.duplicate += 1
       items.push({ line: row.line, raw: row.raw, status: 'duplicate', ...(sku ? { sku } : {}), goodId: good.id, channel: ch, url })
       continue
     }
     seenKeys.add(dedupeKey)
     const existing = latest.get(pairKey)
-    if (existing?.publishedUrl && normalizeHttpsUrl(existing.publishedUrl) === url) {
+    if (existing?.publishedUrl && (canonicalPostUrl(existing.publishedUrl) ?? normalizeHttpsUrl(existing.publishedUrl)) === canon) {
       summary.duplicate += 1
       items.push({ line: row.line, raw: row.raw, status: 'duplicate', ...(sku ? { sku } : {}), goodId: good.id, channel: ch, url })
       continue

@@ -13,6 +13,7 @@ import { Picture } from '../base/picture.tsx'
 import { isOwner } from '../base/line.ts'
 import type { Good } from '../till/goods.ts'
 import { setAim } from './acts.ts'
+import { ChannelFunnel } from './channel-funnel.tsx'
 import { dayShort, hourOf, span } from './dates.ts'
 import { useLeadWords, type LeadWords } from './lead-said.ts'
 import { SPEC, addDays, spanOf, stamp } from './post.ts'
@@ -38,6 +39,7 @@ export function Team({ today, goods, may }: { today: string; goods: Good[]; may:
         <span>{owner ? <Button variant="ghost" aria-pressed={edit} onClick={() => setEdit(!edit)}>{edit ? t.aimsDone : t.aims}</Button> : null}</span>
       </header>
       <Top figure={formatNumber(week.all)} says={aimed ? fill(week.all === 1 ? t.jobOneOf : t.jobsOf, { n: formatNumber(aimed) }) : week.all === 1 ? t.jobOne : t.jobs} parts={week.did.map((one) => ({ id: one.key, sum: one.done, shown: formatNumber(one.done), says: nameOf(one.key), tone: KIND[one.key.slice(4) as StintKind] }))} />
+      <ChannelFunnel period={week.span} goods={goods} may={may} />
       <div className="ws-mk-board">
         <div className="ws-mk-team">{part(t.byWho, week.who)}<History done={done} goods={goods} from={week.span.from} until={week.span.until} who={week.who.map((one) => one.key.slice(4))} may={may} /></div>
         <div className="ws-mk-team">{part(t.byOn, week.on)}{part(t.byDid, week.did)}</div>

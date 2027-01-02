@@ -10,6 +10,7 @@ import type { ChannelKind, Copy } from '../../base/model.ts'
 import { Nothing } from '../../base/nothing.tsx'
 import type { Good } from '../../till/goods.ts'
 import { hasMarketingChange } from '../may.ts'
+import { safeHref } from '../post-links.ts'
 import {
   CHANNELS, approveChannelDraft, channelPasses, checkChannelDraft, createChannelDraft,
   proposeChannelDraft, publicRecordOf, rejectChannelDraft,
@@ -135,9 +136,9 @@ export function Channels({ goods, may }: { goods: Good[]; may: boolean }) {
                 </ul>
               ) : draft ? <p className="ws-mk-finds"><span data-good=""><Check aria-hidden="true" />{t.clean}</span></p> : null}
 
-              {draft?.publishedUrl ? (
+              {safeHref(draft?.publishedUrl) ? (
                 <p className="ws-mk-small">
-                  <a href={draft.publishedUrl} target="_blank" rel="noreferrer">{t.alPublished} <ExternalLink aria-hidden="true" /></a>
+                  <a href={safeHref(draft?.publishedUrl)} target="_blank" rel="noopener noreferrer">{t.alPublished} <ExternalLink aria-hidden="true" /></a>
                 </p>
               ) : null}
               {stale ? <p className="ws-mk-small" data-wrong="">{t.chStale}</p> : null}

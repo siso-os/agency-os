@@ -22,7 +22,7 @@ export function doneOf(stints: readonly Stint[], pitches: readonly Pitch[], outl
   const nets = new Map(outlets.map((one) => [one.id, one.net]))
   return [
     ...stints.map((one): Done => ({ id: one.id, did: one.did, ...(one.did === 'again' ? { on: one.net ?? 'others' as const } : one.did === 'web' ? { on: 'web' as const } : one.net ? { on: one.net } : {}), words: one.words, ...(one.to ? { to: one.to } : {}), ...(one.good ? { good: one.good } : {}), ...(one.pitch ? { pitch: one.pitch } : {}), ...(one.note ? { note: one.note } : {}), by: one.by, at: one.at, day: dayKey(one.at), own: true })),
-    ...pitches.flatMap((one) => one.to.flatMap((to): Done[] => (to.state === 'out' && to.at ? [{ id: `${one.id} ${to.outlet}`, did: 'post', ...(nets.has(to.outlet) ? { on: nets.get(to.outlet)! } : {}), words: one.title ?? one.words.trim().split('\n')[0]!, ...(one.good ? { good: one.good } : {}), pitch: one.id, by: to.by ?? one.by, at: to.at, day: dayKey(to.at), own: false }] : []))),
+    ...pitches.flatMap((one) => one.to.flatMap((to): Done[] => (to.state === 'out' && to.at && !to.withdrawnAt ? [{ id: `${one.id} ${to.outlet}`, did: 'post', ...(nets.has(to.outlet) ? { on: nets.get(to.outlet)! } : {}), words: one.title ?? one.words.trim().split('\n')[0]!, ...(one.good ? { good: one.good } : {}), pitch: one.id, by: to.by ?? one.by, at: to.at, day: dayKey(to.at), own: false }] : []))),
   ].sort((a, b) => b.at - a.at || (a.id < b.id ? -1 : 1))
 }
 export interface Line { key: string; aim?: number; /** Nobody set it. */ usual: boolean; done: number; percent?: number; /** This week and the three before, oldest first. */ weeks: { from: string; done: number }[] }

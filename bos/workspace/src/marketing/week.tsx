@@ -11,6 +11,7 @@ import { isOn } from '../own/block.ts'
 import { goodAt } from '../till/goods.ts'
 import { minor } from '../money/sums.ts'
 import { channelCoverageOf } from './copy/article-links.ts'
+import { ChannelFunnel } from './channel-funnel.tsx'
 import { Mark } from './mark.tsx'
 import { useGoods, useNowStamp, nameOf } from './use.ts'
 import { groundFor } from './ground.ts'
@@ -150,6 +151,7 @@ export function Week({ today, onDay, onOpen, pictureOf }: Schedule) {
         {summary.byChannel.length > 0 && <div className="ws-mk-row"><small>{t.byChannel}:</small>{summary.byChannel.map((c) => <span key={c.key} className="ws-mk-pill"><Mark net={c.net as never} />{c.label} · {c.planned}/{c.asks}/{c.out}</span>)}</div>}
         {summary.byPerson.length > 0 && <div className="ws-mk-row"><small>{t.byPerson}:</small>{summary.byPerson.map((p) => <span key={p.id} className="ws-mk-pill">{p.name} · {p.planned}/{p.asks}/{p.out}</span>)}</div>}
       </div>}
+      <ChannelFunnel period={period} goods={goods} />
     </section>
     {month ? <div className="ws-mk-month">
       {labels.map(day => <small key={day}>{weekday(day)}</small>)}

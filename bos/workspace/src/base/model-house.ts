@@ -167,7 +167,7 @@ export interface Pitch { id: string; words: string; /** What it is called in her
 export type PitchForm = 'post' | 'photos' | 'short' | 'video' | 'story'
 export type PitchTheme = 'product' | 'offer' | 'howto' | 'story' | 'season'
 /** How it went on one page. `seen` and `pressed` are what the network said of it. `idem` prevents double-posting on retry; `extId` is the remote post id. */
-export interface PitchTo { outlet: string; state: 'waits' | 'out' | 'failed'; url?: string; why?: string; at?: number; /** Who put it there, when no wire did. */ by?: string; tries?: number; seen?: number; pressed?: number; idem?: string; extId?: string; metricsAt?: number }
+export interface PitchTo { outlet: string; state: 'waits' | 'out' | 'failed'; url?: string; why?: string; at?: number; /** Who put it there, when no wire did. */ by?: string; tries?: number; seen?: number; pressed?: number; idem?: string; extId?: string; metricsAt?: number; withdrawnAt?: number; withdrawnBy?: string }
 /** An advert that runs somewhere else, and what each day of it came to: from a file, by hand, or over a wire. Money is whole cents. */
 export interface Advert {
   report?: { platform?: string; account?: string; campaign?: string; title?: string; group?: string; item?: string; ad?: string }

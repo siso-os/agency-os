@@ -135,6 +135,7 @@ const TOOLS: Record<string, object[]> = {
   totals: [{ about: 'all' }, { about: 'sales', period: 'month', by: 'product', compare: 'prev' }, { about: 'debts' }, { about: 'top_debtors' }, { about: 'reorder' }],
   open: [...THINGS.map((what) => ({ what })), { what: 'making' }, { what: iso }, { what: 'calls' }, { what: 'page/page', versions: true }, { what: 'row/tea', as_of: new Date().toISOString().slice(0, 16).replace('T', ' ') }],
   rows: [{ table: 'Goods' }, { table: 'goods', add_up: 'Cost', by: 'Memo' }, { table: 'Goods', where: [{ field: 'Cost', is: 'over', value: 1 }] }, { table: 'Todo' }, { table: 'Todo', add_up: 'Worth' }, { table: 'secret' }],
+  post_links_report: [{}, { channel: 'facebook' }, { actor: ann }],
 }
 /** Tools that change something are asked for things that are not theirs: what comes back is why not. */
 const WRITERS: Record<string, object> = { put_rows: { table: 'Goods', rows: [{ row: 'row/tea', values: { Cost: 1 } }] }, write_page: { page: 'page/mine', words: 'x' }, say: { to: ['row/hid'], words: 'x' }, remove: { what: ['row/hid'] }, undo: { deed: 'deed/deed' }, chart: { about: 'Goods', figure: 'Cost', save: false } }

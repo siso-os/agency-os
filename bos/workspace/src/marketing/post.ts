@@ -94,9 +94,9 @@ export type Stand = 'draft' | 'asks' | 'yes' | 'planned' | 'due' | 'out' | 'fail
 export const STANDS: Stand[] = ['draft', 'asks', 'yes', 'planned', 'due', 'out', 'failed']
 export const STAND_TONE: Record<Stand, Tone | undefined> = { draft: undefined, asks: 'warn', yes: 'info', planned: 'info', due: 'warn', out: 'ok', failed: 'crit' }
 export const standOf = (one: Pitch, now: string): Stand =>
-  one.state !== 'yes' ? one.state : one.to.some((each) => each.state === 'failed') ? 'failed' : one.to.length > 0 && one.to.every((each) => each.state === 'out') ? 'out' : !one.when ? 'yes' : one.when <= now ? 'due' : 'planned'
+  one.state !== 'yes' ? one.state : one.to.some((each) => each.state === 'failed') ? 'failed' : one.to.length > 0 && one.to.every((each) => each.state === 'out' && !each.withdrawnAt) ? 'out' : !one.when ? 'yes' : one.when <= now ? 'due' : 'planned'
 /** The day it stands on in the calendar: when it is meant for, else when it went out. */
-export const dayOfPitch = (one: Pitch, dayAndHour: (at: number) => string): string | undefined => { if (one.when) return one.when; const out = one.to.flatMap((each) => (each.at && each.state === 'out' ? [each.at] : [])); return out.length ? dayAndHour(Math.min(...out)) : undefined }
+export const dayOfPitch = (one: Pitch, dayAndHour: (at: number) => string): string | undefined => { if (one.when) return one.when; const out = one.to.flatMap((each) => (each.at && each.state === 'out' && !each.withdrawnAt ? [each.at] : [])); return out.length ? dayAndHour(Math.min(...out)) : undefined }
 
 // ---- days, as "2026-12-24"
 export function addDays(day: string, n: number) {

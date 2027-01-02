@@ -2,12 +2,18 @@
 // product. A person says yes to both: nothing written here is out, or on a product, before that.
 import { worked, type Bites } from '../base/bites.ts'
 import type { Box } from '../base/box.ts'
-import { newId, type Copy } from '../base/model.ts'
+import { newId, type Copy, type Stint } from '../base/model.ts'
 import { askPitch, EMPTY, lacksOf, savePitch } from '../marketing/acts.ts'
 import { workOf, type Thing } from '../marketing/adverts/today.ts'
 import { foundIn, placeOf, toWrite } from '../marketing/copy/batch.ts'
 import { passes, type Found } from '../marketing/copy/check.ts'
 import { pushesInBites } from '../marketing/push.ts'
+import {
+  postLinksReportOf,
+  recordPostLinks,
+  undoPostLink,
+  type RecordPostLinkItem,
+} from '../marketing/door.ts'
 import { major } from '../money/sums.ts'
 import { dayKey } from '../fields/values.ts'
 import { goodsOf } from '../till/goods.ts'
@@ -56,4 +62,81 @@ export function marketFor(box: Box, given: { post?: string; product?: string; on
     out.push(`${at.name}: the words wait for a yes.`)
   }
   return out.length ? out.join('\n') : stands(box)
+}
+
+/** MCP tool: bulk record 1..50 published channel post links with auto-channel detection, dedupe, and 24h undo. */
+export function recordPostLinksTool(
+  box: Box,
+  given: { items?: unknown; text?: unknown; channel?: unknown },
+): string {
+  const me = box.one('person', box.me)
+  const items = Array.isArray(given.items) ? (given.items as RecordPostLinkItem[]) : undefined
+  const res = recordPostLinks(box, me, {
+    ...(items ? { items } : {}),
+    ...(typeof given.text === 'string' ? { text: given.text } : {}),
+    ...(typeof given.channel === 'string' ? { channel: given.channel } : {}),
+    via: 'mcp',
+  })
+  if (!res.ok) {
+    const why: Record<typeof res.stop, string> = {
+      denied: 'Permission denied: your role cannot record marketing post links.',
+      empty: 'Give at least one item or pasted line.',
+      too_many: 'At most 50 post links per call.',
+      invalid_channel: 'Unknown channel. Use facebook, instagram, tiktok, youtube, google_business, or web.',
+    }
+    throw new Wrong(why[res.stop])
+  }
+  for (const ch of res.changes) {
+    if (ch.of === 'stint' && ch.now) box.put('stint', ch.now as Stint)
+  }
+  return JSON.stringify({
+    ok: true,
+    batchId: res.batchId,
+    undoUntil: res.undoUntil,
+    summary: res.summary,
+    items: res.items,
+  })
+}
+
+/** MCP tool: undo a recorded post link or bulk batch within 24 hours. */
+export function undoPostLinkTool(
+  box: Box,
+  given: { id?: unknown; batchId?: unknown },
+): string {
+  const me = box.one('person', box.me)
+  const res = undoPostLink(box, me, {
+    ...(typeof given.id === 'string' ? { id: given.id } : {}),
+    ...(typeof given.batchId === 'string' ? { batchId: given.batchId } : {}),
+  })
+  if (!res.ok) {
+    const why: Record<typeof res.stop, string> = {
+      denied: 'Permission denied: only the author or an owner with marketing rights can undo this post link.',
+      not_found: 'Post link not found.',
+      window_expired: 'The 24-hour undo window has passed.',
+      invalid: 'Provide id or batchId to undo.',
+    }
+    throw new Wrong(why[res.stop])
+  }
+  for (const ch of res.changes) {
+    if (ch.of === 'stint' && !ch.now) box.drop('stint', ch.item)
+  }
+  return JSON.stringify({ ok: true, undoneIds: res.undoneIds })
+}
+
+/** MCP tool: staff self-report ("what did I do today/this week?") and missing products per channel. */
+export function postLinksReportTool(
+  box: Box,
+  given: { channel?: unknown; day?: unknown; actor?: unknown; limit?: unknown },
+): string {
+  const me = box.one('person', box.me)
+  const res = postLinksReportOf(box, me, {
+    ...(typeof given.channel === 'string' ? { channel: given.channel } : {}),
+    ...(typeof given.day === 'string' ? { day: given.day } : {}),
+    ...(typeof given.actor === 'string' ? { actorId: given.actor } : {}),
+    ...(typeof given.limit === 'number' ? { limit: given.limit } : {}),
+  })
+  if (!res.ok) {
+    throw new Wrong(res.stop === 'denied' ? 'Permission denied.' : 'Unknown channel.')
+  }
+  return JSON.stringify({ ok: true, ...res.report })
 }

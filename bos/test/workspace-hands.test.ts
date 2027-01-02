@@ -271,7 +271,7 @@ describe('the protocol', () => {
     expect(long.body.result.content[0]!.text.length).toBeLessThan(401_000); expect(long.body.result.content[0]!.text).toMatch(/too much for one question/)
   })
   it('a tool that says no is an answer for the model, a tool that is not there is an error', () => { expect(ask('tools/call', { name: 'rows', arguments: { table: 'x' } }).body.result).toMatchObject({ isError: true }); expect(ask('tools/call', { name: 'x' }).body.error).toMatchObject({ code: -32602 }); expect(speak([], box, 'scout').status).toBe(400); expect(speak(null, box, 'scout').status).toBe(400) })
-  it('the list is short enough to hand to any model, and only reading is called reading', () => { const usual = listFor(open()); expect(JSON.stringify(usual).length).toBeLessThan(60_000); expect(usual.map((one) => one.name)).not.toContain('stores'); expect(LIST.filter((one) => one.annotations.readOnlyHint).map((one) => one.name)).toEqual(['look', 'sku', 'totals', 'find', 'whose_yes', 'open', 'rows', 'free']) })
+  it('the list is short enough to hand to any model, and only reading is called reading', () => { const usual = listFor(open()); expect(JSON.stringify(usual).length).toBeLessThan(60_000); expect(usual.map((one) => one.name)).not.toContain('stores'); expect(LIST.filter((one) => one.annotations.readOnlyHint).map((one) => one.name)).toEqual(['look', 'sku', 'totals', 'find', 'whose_yes', 'open', 'rows', 'free', 'post_links_report']) })
 })
 
 describe('an address in the words', () => {

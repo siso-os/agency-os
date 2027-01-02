@@ -3,8 +3,13 @@ import { defineModuleKinds, kind } from '../base/kind.ts'
 import type { AdvertDay, Net } from '../base/model.ts'
 
 export type StintKind = 'web' | 'photos' | 'post' | 'again' | 'other'
-/** Work on marketing that is done: something put on the website, photos made, a post passed on. Posts that went out count by themselves. */
-export interface Stint { id: string; did: StintKind; net?: Net | 'web' | 'others'; /** Whom it was passed on to. */ to?: string; words: string; good?: string; pitch?: string; note?: string; by: string; at: number }
+export type PostChannel = 'facebook' | 'instagram' | 'tiktok' | 'youtube' | 'google_business' | 'web'
+/** Work on marketing that is done: something put on the website, photos made, a post passed on, or a recorded channel post link. Posts that went out count by themselves. */
+export interface Stint {
+  id: string; did: StintKind; net?: Net | 'web' | 'others'; /** Whom it was passed on to. */ to?: string; words: string; good?: string; pitch?: string; note?: string; by: string; at: number
+  /** Unified channel post link metadata (single source of truth across UI, REST, and MCP). */
+  postChannel?: PostChannel; url?: string; canonicalUrl?: string; via?: 'ui' | 'api' | 'mcp' | 'pitch' | 'copy'; batchId?: string
+}
 
 export interface AdBatch {
   id: string; by: string; at: number; undone?: number; removedBy?: string
@@ -21,6 +26,10 @@ export const marketing = defineModuleKinds({
     advertWork: () => get('/modules/marketing/today'),
     advertRequest: (query, file) => raw('/modules/marketing/adverts?' + query, { method: 'POST', body: file }),
     reportArticleLinks: (body) => raw('/modules/marketing/article-links', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
+    recordPostLinks: (body) => raw('/modules/marketing/post-links', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
+    undoPostLink: (body) => raw('/modules/marketing/post-links/undo', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
+    revokePostLink: (body) => raw('/modules/marketing/post-links/revoke', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
+    postLinksReport: (query) => raw('/modules/marketing/post-links/report' + (query ? '?' + query : ''), { method: 'GET' }),
   }),
   page: { part: 'marketing', group: 'push', sideGroup: 'push', after: '^' },
   kinds: {
@@ -40,5 +49,9 @@ declare module '../base/kind.ts' {
     advertWork?(): Promise<import('./adverts/today.ts').Work>
     advertRequest?(query: URLSearchParams, file?: File): Promise<Response>
     reportArticleLinks?(body: import('./copy/article-links.ts').ReportArticleLinksInput): Promise<Response>
+    recordPostLinks?(body: import('./post-links.ts').RecordPostLinksInput): Promise<Response>
+    undoPostLink?(body: { id?: string; batchId?: string }): Promise<Response>
+    revokePostLink?(body: { id: string }): Promise<Response>
+    postLinksReport?(query?: string): Promise<Response>
   }
 }
