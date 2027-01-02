@@ -205,11 +205,18 @@ export function openCountryPack({ countryPack: given, box, write, recordsFor, sa
         }
 
         const clientSource = def.envClientSource ? env?.(def.envClientSource)?.trim() : undefined
-        const adapter = factory({
-          token,
-          ...(clientSource ? { clientSource } : {}),
-          post: carrierPost,
-        })
+        const rawBaseUrl = typeof body.baseUrl === 'string' && body.baseUrl.trim() ? body.baseUrl.trim() : undefined
+        let adapter: ReturnType<typeof factory>
+        try {
+          adapter = factory({
+            token,
+            ...(clientSource ? { clientSource } : {}),
+            ...(rawBaseUrl ? { baseUrl: rawBaseUrl } : {}),
+            post: carrierPost,
+          })
+        } catch (err) {
+          throw new No(400, err instanceof Error ? err.message : say('Invalid carrier configuration.', 'Cấu hình đơn vị vận chuyển không hợp lệ.'))
+        }
 
         let made: Made | undefined
         try {

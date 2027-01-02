@@ -1,5 +1,6 @@
 // Public domain entry for Vietnam MST tax-code validation, cacheable tax-registry lookup,
-// and Circular 78 / Decree 123 T-VAN e-invoice issuance state machine.
+// and Circular 32/2025/TT-BTC + Decree 70/2025/NĐ-CP T-VAN e-invoice issuance state machine
+// (with backward-compatible legacy Circular 78/2021 parsing).
 
 export {
   ALLOWED_VN_VAT_RATES,
@@ -14,13 +15,19 @@ export {
   type EinvoicePayload,
   type EinvoicePaymentMethod,
   type EinvoiceRecord,
+  type EinvoiceRegulationMeta,
+  type EinvoiceSchemaVersion,
   type EinvoiceSeller,
+  type EinvoiceSeriesTypeCode,
   type EinvoiceSignature,
   type EinvoiceState,
   type EinvoiceStatus,
   type EinvoiceVatBreakdown,
+  type EinvoiceWrittenAgreement,
+  type EinvoiceXmlVersion,
   type InvalidMstInfo,
   type MstValidationResult,
+  type ParsedInvoiceSeries,
   type RawTaxRegistryResponse,
   type TaxRegistryCacheEntry,
   type TaxRegistryCachePolicy,
@@ -48,7 +55,14 @@ export {
 } from './tax-registry.ts'
 
 export {
+  CIRCULAR_32_FROM,
+  CIRCULAR_32_REGULATION,
+  CIRCULAR_78_FROM,
+  CIRCULAR_78_REGULATION,
+  DECREE_70_CANCEL_BAN_FROM,
+  buildCircular32Payload,
   buildCircular78Payload,
+  buildEinvoicePayload,
   cancelEinvoice,
   cancelEinvoiceViaTvan,
   computeEinvoiceIdempotencyKey,
@@ -57,11 +71,19 @@ export {
   createFakeTvanTransport,
   createReplacementDraft,
   divideHalfUpVnd,
+  einvoiceFormatInForce,
+  einvoiceRegulationFor,
   emptyEinvoiceState,
   issueEinvoiceViaTvan,
   markEinvoiceSubmitted,
+  normalizeBudgetUnitCode,
+  normalizeBuyerPassport,
   normalizeInvoiceNumber,
   normalizeInvoiceSeries,
+  normalizeVietnamPersonalId,
+  parseEinvoicePayload,
+  parseEinvoiceRecord,
+  parseInvoiceSeries,
   recordTaxAuthorityDecision,
   signEinvoice,
   syncEinvoiceStatusViaTvan,

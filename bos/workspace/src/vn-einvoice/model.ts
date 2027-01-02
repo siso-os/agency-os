@@ -1,5 +1,6 @@
 // Pure domain types and error definitions for Vietnam MST tax-code verification
-// and Circular 78 / Decree 123 T-VAN e-invoice issuance.
+// and Circular 32/2025/TT-BTC + Decree 70/2025/NĐ-CP T-VAN e-invoice issuance
+// (with backward-compatible parsing for legacy Circular 78/2021 records).
 
 export type VnEinvoiceErrorCode =
   | 'INVALID_INPUT'
@@ -7,6 +8,7 @@ export type VnEinvoiceErrorCode =
   | 'INVALID_MST_FORMAT'
   | 'INVALID_MST_CHECK_DIGIT'
   | 'INVALID_MST_BRANCH'
+  | 'INVALID_BUYER_ID'
   | 'INVALID_CACHE_POLICY'
   | 'REGISTRY_TRANSPORT_ERROR'
   | 'INVALID_MONEY'
@@ -19,6 +21,8 @@ export type VnEinvoiceErrorCode =
   | 'DOUBLE_ISSUANCE'
   | 'UNSIGNED_INVOICE'
   | 'ALREADY_CANCELLED'
+  | 'CANCEL_PROHIBITED'
+  | 'WRITTEN_AGREEMENT_REQUIRED'
   | 'INVOICE_NOT_FOUND'
   | 'TVAN_TRANSPORT_ERROR'
 
@@ -98,7 +102,36 @@ export type VnVatRate = 0 | 5 | 8 | 10 | 'KCT'
 
 export const ALLOWED_VN_VAT_RATES: readonly VnVatRate[] = ['KCT', 0, 5, 8, 10] as const
 
-export type EinvoiceFormCode = '1' | '2'
+export type EinvoiceSchemaVersion = 'CIRCULAR_32_2025' | 'CIRCULAR_78_2021'
+
+export type EinvoiceXmlVersion = '2.1.0' | '2.0.1'
+
+export interface EinvoiceRegulationMeta {
+  readonly circular: string
+  readonly decree: string
+  readonly schemaVersion: EinvoiceSchemaVersion
+  readonly xmlVersion: EinvoiceXmlVersion
+  readonly effectiveFrom: string
+  readonly effectiveUntil?: string
+}
+
+/** Circular 32/2025/TT-BTC invoice form codes (`KHMSHDon` 1..7, with 7 = e-commerce). */
+export type EinvoiceFormCode = '1' | '2' | '3' | '4' | '5' | '6' | '7'
+
+/** Circular 32/2025/TT-BTC series type code (4th character of `KHHDon`, including `M` for POS cash register and `X` for e-commerce). */
+export type EinvoiceSeriesTypeCode = 'T' | 'D' | 'L' | 'M' | 'N' | 'B' | 'G' | 'H' | 'X'
+
+export interface ParsedInvoiceSeries {
+  readonly formCode: EinvoiceFormCode
+  readonly series: string
+  readonly fullSymbol: string
+  readonly hasTaxAuthorityCode: boolean
+  readonly yearTwoDigit: string
+  readonly typeCode: EinvoiceSeriesTypeCode
+  readonly sellerCode: string
+  readonly isCashRegisterPos: boolean
+  readonly isEcommerce: boolean
+}
 
 export type EinvoicePaymentMethod = 'TM' | 'CK' | 'TM/CK'
 
@@ -109,6 +142,7 @@ export type EinvoiceStatus =
   | 'tax_authority_accepted'
   | 'rejected'
   | 'cancelled'
+  | 'replaced'
   | 'adjusted'
 
 export interface EinvoiceSeller {
@@ -120,6 +154,14 @@ export interface EinvoiceSeller {
 export interface EinvoiceBuyer {
   /** Optional for retail B2C buyers; validated strictly when present. */
   readonly mst?: string | null
+  /** 12-digit Citizen ID / Personal Identification Number (`CCCD` / `<CCCDan>`). */
+  readonly personalId?: string | null
+  /** Foreign buyer passport or travel document number (`<SHChieu>`). */
+  readonly passportNumber?: string | null
+  /** Foreign buyer nationality (`<QGia>`, required when `passportNumber` is supplied). */
+  readonly nationality?: string | null
+  /** 7-digit state budget unit code (`<MDVQHNSach>`). */
+  readonly budgetUnitCode?: string | null
   readonly legalName: string
   readonly address?: string
 }
@@ -137,6 +179,15 @@ export interface EinvoiceLineInput {
   readonly vatRate: VnVatRate
   /** The tax the sale itself was rounded to. It may differ from the line's own rounding by 2 VND at most. */
   readonly vatAmountVnd?: bigint
+}
+
+/** Decree 70/2025 Art. 19 written agreement / notification record required before adjusting or replacing an issued invoice. */
+export interface EinvoiceWrittenAgreement {
+  readonly documentNo: string
+  readonly signedAtMs: number
+  readonly reason: string
+  readonly buyerConfirmed?: boolean
+  readonly noticeMethod?: 'written_agreement' | 'direct_notice' | 'website_notice'
 }
 
 /** Why an invoice follows another, and which filed correction of the order it answers. Amounts stay positive: `decrease` says they come off. */
@@ -170,8 +221,10 @@ export interface EinvoiceVatBreakdown {
 
 export interface BuildEinvoicePayloadInput {
   readonly orderId: string
+  /** Defaults to `CIRCULAR_32_2025` for `issuedAtMs >= 2025-06-01` and `CIRCULAR_78_2021` for legacy pre-June-2025 dates. */
+  readonly schemaVersion?: EinvoiceSchemaVersion
   readonly invoiceFormCode?: EinvoiceFormCode
-  /** Circular 78 invoice series (e.g. `C26TAA`, `K26TAA`). */
+  /** Circular 32/2025 invoice series (e.g. `C26TAA`, `K26TAA`, `C26MAA` POS cash register, `K26XAA` e-commerce). */
   readonly invoiceSeries: string
   /** Positive integer invoice number (`1..99999999`), normalized to 8 digits. */
   readonly invoiceNumber: number | string
@@ -180,17 +233,25 @@ export interface BuildEinvoicePayloadInput {
   readonly seller: EinvoiceSeller
   readonly buyer: EinvoiceBuyer
   readonly lines: readonly EinvoiceLineInput[]
+  readonly cashRegisterCode?: string
   readonly replacesInvoiceId?: string
   readonly adjustsInvoiceId?: string
   readonly adjustment?: EinvoiceAdjustment
+  /** Written agreement / record required by Decree 70/2025 Art. 19 for adjustments and replacements on/after 2025-06-01. */
+  readonly writtenAgreement?: EinvoiceWrittenAgreement
 }
 
 export interface EinvoicePayload {
-  readonly schemaVersion: 'CIRCULAR_78_2021'
+  readonly schemaVersion: EinvoiceSchemaVersion
+  readonly xmlVersion?: EinvoiceXmlVersion
+  readonly regulation?: EinvoiceRegulationMeta
   readonly idempotencyKey: string
   readonly orderId: string
   readonly invoiceFormCode: EinvoiceFormCode
   readonly invoiceSeries: string
+  readonly seriesTypeCode?: EinvoiceSeriesTypeCode
+  readonly isCashRegisterPos?: boolean
+  readonly cashRegisterCode?: string
   readonly invoiceNumber: string
   readonly currency: 'VND'
   readonly issuedAtMs: number
@@ -205,6 +266,7 @@ export interface EinvoicePayload {
   readonly replacesInvoiceId?: string
   readonly adjustsInvoiceId?: string
   readonly adjustment?: EinvoiceAdjustment
+  readonly writtenAgreement?: EinvoiceWrittenAgreement
 }
 
 export interface EinvoiceSignature {

@@ -119,7 +119,45 @@ export interface CleanedAddress {
   source: LegalSource;
 }
 
+export interface LegacyProvinceMapping {
+  readonly legacyName: string;
+  readonly normalizedLegacyKey: string;
+  readonly province2025Code: string;
+  readonly province2025Name: string;
+  readonly kind: "city" | "province";
+  readonly merged: boolean;
+}
+
+export interface NormalizedProvince2025 extends Province2025 {
+  /** True when the caller passed a legacy name that was merged/renamed into this 2025 unit. */
+  readonly wasMerged: boolean;
+  readonly previousProvince?: string;
+}
+
+export type WardLookupStatus =
+  | "ok"
+  | "split_suggested"
+  | "ambiguous"
+  | "not_found"
+  | "target_missing"
+  | "unknown_province";
+
+export interface WardLookupResult {
+  readonly status: WardLookupStatus;
+  readonly province?: Province2025;
+  readonly ward?: Ward2025;
+  readonly needsReview: boolean;
+  readonly droppedDistrict?: string;
+}
+
+export interface TwoTierAddressResult extends CleanedAddress {
+  readonly tier: "two_tier_2025";
+  /** Legacy district name removed when converting a pre-2025 3-tier address to Vietnam's 2025 2-tier model. */
+  readonly droppedDistrict?: string;
+}
+
 const PROVINCE_PREFIX = /^(?:thanh pho|tp\.?|tinh)\s+/;
+const PROVINCE_SUFFIX = /\s+(?:city|province)$/;
 const DISTRICT_PREFIX = /^(?:quan|q\.?|huyen|h\.?|thi xa|tx\.?|thanh pho|tp\.?)\s+/;
 const WARD_PREFIX = /^(?:phuong|p\.?|xa|x\.?|thi tran|tt\.?|dac khu)\s+/;
 
@@ -136,36 +174,161 @@ export function foldVnAdminName(value: string): string {
     .trim();
 }
 
-const provinceKey = (name: string) => foldVnAdminName(name).replace(PROVINCE_PREFIX, "").trim();
+const provinceKey = (name: string) =>
+  foldVnAdminName(name).replace(PROVINCE_PREFIX, "").replace(PROVINCE_SUFFIX, "").trim();
 const districtKey = (name: string) => foldVnAdminName(name).replace(DISTRICT_PREFIX, "").trim();
 const wardKey = (name: string) => foldVnAdminName(name).replace(WARD_PREFIX, "").trim();
 
 const PROVINCE_ALIASES: Readonly<Record<string, string>> = {
   hcm: "ho chi minh",
   tphcm: "ho chi minh",
+  "tp hcm": "ho chi minh",
+  hcmc: "ho chi minh",
   "sai gon": "ho chi minh",
   saigon: "ho chi minh",
   hn: "ha noi",
+  hanoi: "ha noi",
+  hp: "hai phong",
+  haiphong: "hai phong",
+  danang: "da nang",
+  ct: "can tho",
+  cantho: "can tho",
   brvt: "ba ria vung tau",
-  "hue": "thua thien hue",
+  "br vt": "ba ria vung tau",
+  "vung tau": "ba ria vung tau",
+  hue: "thua thien hue",
+  tthue: "thua thien hue",
+  "tt hue": "thua thien hue",
+  "dac lac": "dak lak",
+  daclac: "dak lak",
+  daklak: "dak lak",
+  "dac nong": "dak nong",
+  dacnong: "dak nong",
+  daknong: "dak nong",
 };
 
+/** Official Decision 19/2025/QĐ-TTg 2-digit code -> 2025 province/municipality lookup map (34 entries). */
+export const PROVINCES_2025_BY_CODE: ReadonlyMap<string, Province2025> = new Map(
+  PROVINCES_2025.map((p) => [p.code, p]),
+);
+
 const BY_OLD_PROVINCE = new Map<string, Province2025>();
+const LEGACY_MAPPINGS: LegacyProvinceMapping[] = [];
+
 for (const province of PROVINCES_2025) {
   BY_OLD_PROVINCE.set(provinceKey(province.name), province);
   for (const oldName of province.mergedFrom) {
-    BY_OLD_PROVINCE.set(provinceKey(oldName), province);
+    const key = provinceKey(oldName);
+    BY_OLD_PROVINCE.set(key, province);
+    LEGACY_MAPPINGS.push({
+      legacyName: oldName,
+      normalizedLegacyKey: key,
+      province2025Code: province.code,
+      province2025Name: province.name,
+      kind: province.kind,
+      merged: province.mergedFrom.length > 1 || key !== provinceKey(province.name),
+    });
   }
+}
+
+/** Accent-folded legacy 63-province name -> 2025 34-province/municipality lookup map. */
+export const LEGACY_PROVINCE_TO_2025: ReadonlyMap<string, Province2025> = new Map(
+  LEGACY_MAPPINGS.map((m) => [m.normalizedLegacyKey, PROVINCES_2025_BY_CODE.get(m.province2025Code)!]),
+);
+
+/** Deterministic list of all 63 pre-July-2025 provincial units and their 2025 destination unit. */
+export function listLegacyProvinces2025(): readonly LegacyProvinceMapping[] {
+  return LEGACY_MAPPINGS;
 }
 
 /** Look up the post-July-2025 province/city for either a current or pre-2025 province name (or 2-digit code). */
 export function resolveProvince2025(input: string): Province2025 | undefined {
+  if (typeof input !== "string") return undefined;
   const trimmed = input.trim();
   if (!trimmed) return undefined;
-  if (/^\d{2}$/.test(trimmed)) return PROVINCES_2025.find((p) => p.code === trimmed);
+  if (/^\d{2}$/.test(trimmed)) return PROVINCES_2025_BY_CODE.get(trimmed);
   const rawKey = provinceKey(trimmed);
   const alias = PROVINCE_ALIASES[rawKey];
   return BY_OLD_PROVINCE.get(rawKey) ?? (alias ? BY_OLD_PROVINCE.get(alias) : undefined);
+}
+
+/** Returns true if the resolved 2025 unit was formed by merging 2+ pre-2025 provinces. */
+export function isMergedProvince2025(input: string): boolean {
+  const province = resolveProvince2025(input);
+  return province ? province.mergedFrom.length > 1 : false;
+}
+
+/** Normalize a current or legacy Vietnamese province input into its canonical 2025 unit with merge provenance. */
+export function normalizeProvince2025(input: string): NormalizedProvince2025 | undefined {
+  const province = resolveProvince2025(input);
+  if (!province) return undefined;
+  const trimmed = input.trim();
+  if (/^\d{2}$/.test(trimmed)) {
+    return { ...province, wasMerged: false };
+  }
+  const rawKey = provinceKey(trimmed);
+  const canonicalKey = provinceKey(province.name);
+  const resolvedInputKey = PROVINCE_ALIASES[rawKey] ?? rawKey;
+  const wasMerged = rawKey !== canonicalKey && resolvedInputKey !== canonicalKey;
+  return {
+    ...province,
+    wasMerged,
+    ...(wasMerged ? { previousProvince: trimmed } : {}),
+  };
+}
+
+/** Deterministic two-tier province -> commune/ward lookup against a caller-supplied `WardTable`. */
+export function lookupWard2025(
+  provinceInput: string,
+  wardInput: string,
+  wardTable: WardTable,
+  oldDistrict?: string,
+): WardLookupResult {
+  const province = resolveProvince2025(provinceInput);
+  if (!province) return { status: "unknown_province", needsReview: true };
+  const rawWard = typeof wardInput === "string" ? wardInput.trim() : "";
+  if (!rawWard) return { status: "not_found", province, needsReview: true };
+
+  const wKey = wardKey(rawWard);
+  const rawDistrict = typeof oldDistrict === "string" ? oldDistrict.trim() : "";
+  const dKey = rawDistrict ? districtKey(rawDistrict) : "";
+  const wardByCode = new Map(wardTable.wards.map((w) => [w.code, w]));
+
+  if (dKey) {
+    const hits = wardTable.legacyMappings.filter(
+      (m) =>
+        resolveProvince2025(m.oldProvince)?.code === province.code &&
+        districtKey(m.oldDistrict) === dKey &&
+        wardKey(m.oldWard) === wKey,
+    );
+    if (hits.length === 1) {
+      const hit = hits[0]!;
+      const target = wardByCode.get(hit.newWardCode);
+      if (target && target.provinceCode === province.code) {
+        return {
+          status: hit.suggested ? "split_suggested" : "ok",
+          province,
+          ward: target,
+          needsReview: Boolean(hit.suggested),
+          droppedDistrict: rawDistrict,
+        };
+      }
+      return { status: "target_missing", province, needsReview: true, droppedDistrict: rawDistrict };
+    }
+    if (hits.length > 1) {
+      return { status: "ambiguous", province, needsReview: true, droppedDistrict: rawDistrict };
+    }
+    return { status: "not_found", province, needsReview: true, droppedDistrict: rawDistrict };
+  }
+
+  const hits = wardTable.wards.filter((w) => w.provinceCode === province.code && wardKey(w.name) === wKey);
+  if (hits.length === 1) {
+    return { status: "ok", province, ward: hits[0]!, needsReview: false };
+  }
+  if (hits.length > 1) {
+    return { status: "ambiguous", province, needsReview: true };
+  }
+  return { status: "not_found", province, needsReview: true };
 }
 
 /** Tidy a legacy (3-tier) or current (2-tier) Vietnamese address against Resolution 202/2025/QH15. */
@@ -183,8 +346,8 @@ export function tidyLegacyAddress(input: AddressInput, wardTable?: WardTable): C
     };
   }
 
-  const province = resolveProvince2025(rawProvince);
-  if (!province) {
+  const normalized = normalizeProvince2025(rawProvince);
+  if (!normalized) {
     return {
       ...(cleanedLine ? { line: cleanedLine } : {}),
       needsReview: true,
@@ -193,10 +356,7 @@ export function tidyLegacyAddress(input: AddressInput, wardTable?: WardTable): C
     };
   }
 
-  const inputProvinceKey = provinceKey(rawProvince);
-  const resolvedKey = provinceKey(province.name);
-  const wasMerged = inputProvinceKey !== resolvedKey;
-  if (wasMerged) reasons.push("province_merged");
+  if (normalized.wasMerged) reasons.push("province_merged");
 
   let ward: { code: string; name: string } | undefined;
   const rawWard = input.ward?.trim();
@@ -207,61 +367,44 @@ export function tidyLegacyAddress(input: AddressInput, wardTable?: WardTable): C
       needsReview = true;
       reasons.push("ward_table_not_loaded");
     } else {
-      const wKey = wardKey(rawWard);
-      const dKey = rawDistrict ? districtKey(rawDistrict) : "";
-      const wardByCode = new Map(wardTable.wards.map((w) => [w.code, w]));
-
-      if (dKey) {
-        const hits = wardTable.legacyMappings.filter(
-          (m) =>
-            resolveProvince2025(m.oldProvince)?.code === province.code &&
-            districtKey(m.oldDistrict) === dKey &&
-            wardKey(m.oldWard) === wKey,
-        );
-        if (hits.length === 1) {
-          const hit = hits[0]!;
-          const target = wardByCode.get(hit.newWardCode);
-          if (target && target.provinceCode === province.code) {
-            ward = { code: target.code, name: target.name };
-            if (hit.suggested) {
-              needsReview = true;
-              reasons.push("ward_split_suggested");
-            }
-          } else {
-            needsReview = true;
-            reasons.push("ward_target_missing");
-          }
-        } else if (hits.length > 1) {
-          needsReview = true;
-          reasons.push("ward_ambiguous");
-        } else {
-          needsReview = true;
-          reasons.push("ward_not_found");
-        }
-      } else {
-        const hits = wardTable.wards.filter(
-          (w) => w.provinceCode === province.code && wardKey(w.name) === wKey,
-        );
-        if (hits.length === 1) {
-          ward = { code: hits[0]!.code, name: hits[0]!.name };
-        } else if (hits.length > 1) {
-          needsReview = true;
-          reasons.push("ward_ambiguous");
-        } else {
-          needsReview = true;
-          reasons.push("ward_not_found");
-        }
+      const looked = lookupWard2025(rawProvince, rawWard, wardTable, rawDistrict);
+      if (looked.ward) {
+        ward = { code: looked.ward.code, name: looked.ward.name };
+      }
+      if (looked.status === "split_suggested") {
+        needsReview = true;
+        reasons.push("ward_split_suggested");
+      } else if (looked.status === "target_missing") {
+        needsReview = true;
+        reasons.push("ward_target_missing");
+      } else if (looked.status === "ambiguous") {
+        needsReview = true;
+        reasons.push("ward_ambiguous");
+      } else if (looked.status === "not_found") {
+        needsReview = true;
+        reasons.push("ward_not_found");
       }
     }
   }
 
   return {
-    province: { code: province.code, name: province.name },
-    ...(wasMerged ? { previousProvince: rawProvince } : {}),
+    province: { code: normalized.code, name: normalized.name },
+    ...(normalized.wasMerged ? { previousProvince: rawProvince } : {}),
     ...(ward ? { ward } : {}),
     ...(cleanedLine ? { line: cleanedLine } : {}),
     needsReview,
     reasons,
     source: ADMIN_2025_SOURCE,
+  };
+}
+
+/** Normalize an address strictly into Vietnam's 2025 two-tier (province -> commune/ward) structure, recording any dropped legacy district. */
+export function normalizeTwoTierAddress(input: AddressInput, wardTable?: WardTable): TwoTierAddressResult {
+  const cleaned = tidyLegacyAddress(input, wardTable);
+  const droppedDistrict = input.district?.trim() || undefined;
+  return {
+    ...cleaned,
+    tier: "two_tier_2025",
+    ...(droppedDistrict ? { droppedDistrict } : {}),
   };
 }

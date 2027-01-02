@@ -121,7 +121,7 @@ export interface Came { first: Touch; last?: Touch }
 export interface Route { /** Whose link it is, when somebody sends us customers over it: the id of their row. */ partner?: string; id: string; code: string; name: string; to: string; for: RouteFor; advert?: string; pitch?: string; net?: Net; taps?: Record<string, number>; off?: boolean; by: string; at: number }
 export type RouteFor = 'advert' | 'post' | 'paper' | 'window' | 'person' | 'other'
 /** Who brings things. `days`: after so many days without the money we have to complain. `track`: the page that follows one, {code} for its number. */
-export interface Carrier { id: string; name: string; by: 'own' | 'hand' | 'ghn' | 'easypost'; days: number; price?: number; track?: string; off?: boolean }
+export interface Carrier { id: string; name: string; by: 'own' | 'hand' | 'ghn' | 'easypost' | 'ghtk' | 'vtp'; days: number; price?: number; track?: string; off?: boolean }
 /** A paper that went out to somebody, at an address of its own. `sheet` is what they read, and never changes: another one takes its place
  *  (`instead`). That it was opened and signed, only the server writes. */
 export interface Letter { id: string; key: string; on: { of: 'bill' | 'order' | 'doc' | 'buy'; id: string }; sheet: Sheet; /** SHA-256 of the sheet (`print/letters.ts`). */ hash: string; who: string; email?: string; /** The row they are. */ row?: string; /** The talk with them it belongs to. */ thread?: string; by: string; at: number

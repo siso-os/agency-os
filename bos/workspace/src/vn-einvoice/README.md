@@ -1,6 +1,6 @@
 # Vietnam E-Invoice & MST Tax Registry
 
-Pure white-label domain unit for Vietnam Enterprise Tax Code (`MST`) verification, cacheable tax-registry lookup coordination, and Circular 78 / Decree 123 T-VAN e-invoice issuance.
+Pure white-label domain unit for Vietnam Enterprise Tax Code (`MST`) verification, cacheable tax-registry lookup coordination, and **Circular 32/2025/TT-BTC & Decree 70/2025/NĐ-CP** T-VAN e-invoice issuance (effective 2025-06-01), with backward-compatible parsing for legacy Circular 78/2021 records.
 
 The invoice rules are pure: hosts inject `TaxRegistryTransport`, `TvanTransport` and the time. [desk.ts](desk.ts) is the live part, mounted by `server/country-pack.ts` behind `/api/pack/einvoice/*`.
 
@@ -21,17 +21,13 @@ serve({ ..., countryPack: { ...pack, einvoice: { ...pack.einvoice, enabled: true
 
 The business also needs `sellingPolicy.editSoldInvoice`: it lets a sale carry its invoice number.
 
-**It files nothing today.** The payload follows Circular 78/2021, which Circular 32/2025 replaced on 1 June 2025, and Circular 91/2026 with
-Decree 254/2026 have applied since 1 July 2026. `issue`, `adjust` and `replace` answer 409 on any day outside 1 July 2022 to 31 May 2025 (`einvoiceFormatInForce`),
-before a number is used or anything is signed. `replace` also calls the old invoice off, which Decree 70/2025 ended. To open it again: write the payload and its
-correction steps from the official text, have an accountant sign them off, and file through a certified provider. A new label is not enough.
-Until then leave the desk off (`einvoice.enabled` false): the sold sale then takes the number your provider gave, typed by hand.
+**Circular 32/2025/TT-BTC & Decree 70/2025/NĐ-CP compliance (effective 1 June 2025).** Payloads issued on or after `2025-06-01` use schema `CIRCULAR_32_2025` (`PBan: 2.1.0`) with strict series/form validation (including POS cash-register `M` series and e-commerce form `7` / `X` series), buyer MST / 12-digit CCCD (`personalId`) / foreign passport (`passportNumber` + `nationality`) / 7-digit state budget unit code (`budgetUnitCode`), Decree 70 written agreement (`writtenAgreement`) enforcement on adjustments and replacements, and prohibition of silent cancellation (`CANCEL_PROHIBITED`). Legacy Circular 78 (`PBan: 2.0.1`) records remain readable via `parseEinvoiceRecord` / `parseEinvoicePayload`. Keep `einvoice.enabled` off until an accountant has signed off on the certified TVAN provider configuration.
 
 | `POST /api/pack/einvoice/` | Body | What it does |
 | --- | --- | --- |
-| `issue` | `{ order, buyer? }` | Signs, writes down, locks the sale, then sends. A lost send goes again under the same number |
+| `issue` | `{ order, buyer?, series?, formCode? }` | Signs, writes down, locks the sale, then sends. A lost send goes again under the same number |
 | `status` | `{ order }` | Asks the tax office and answers every invoice of the sale |
-| `adjust` / `replace` | `{ order, correction }` | For a return or buyer correction already filed on the sale |
+| `adjust` / `replace` | `{ order, correction, writtenAgreement }` | For a return or buyer correction already filed on the sale; requires Decree 70 `writtenAgreement` on/after 2025-06-01 and replaces without silent cancellation |
 | `lookup` | `{ mst }` | Checks a tax code |
 
 Only an owner may ask. On a finished sale the same steps are buttons (`orders/sold.tsx`); with the desk off, the number is typed by hand as before. `replace` has no button.
@@ -42,8 +38,8 @@ Each invoice is one sealed row in the table `einvoices`. An edited row or a miss
 
 - **Official Vietnam MST validation**: Enforces 10-digit enterprise format (`NNNNNNNNNN`) or 13-digit dependent branch format (`NNNNNNNNNN-BBB`, rejecting `000`) and validates the weighted modulo-11 check digit on the 10th digit (`[31, 29, 23, 19, 17, 13, 7, 5, 3]`).
 - **Fail-closed cacheable registry lookup**: Invalid MST inputs are rejected before touching cache or invoking `TaxRegistryTransport`. Responses are normalized into `'active' | 'suspended' | 'closed' | 'not_found'` with TTL caching and explicit opt-in `staleIfErrorMs` fallback.
-- **Exact integer VND Circular 78 math**: All line quantities, unit prices, discounts, VAT amounts (`'KCT' | 0 | 5 | 8 | 10`), and invoice totals are `bigint` minor-unit VND with zero floating-point arithmetic.
-- **Fail-closed issuance state machine**: Enforces `draft -> signed -> submitted_tvan -> tax_authority_accepted | rejected`, plus `cancelled` / `adjusted` replacement links. Refuses double-issuance per order or idempotency key, refuses issuing unsigned or invalid-MST invoices, and refuses cancelling already-cancelled invoices.
+- **Exact integer VND Circular 32/2025 & legacy Circular 78 math**: All line quantities, unit prices, discounts, VAT amounts (`'KCT' | 0 | 5 | 8 | 10`), and invoice totals are `bigint` minor-unit VND with zero floating-point arithmetic.
+- **Fail-closed issuance & Decree 70/2025 state machine**: Enforces `draft -> signed -> submitted_tvan -> tax_authority_accepted | rejected`, plus `replaced` / `adjusted` links requiring written agreement records (`WRITTEN_AGREEMENT_REQUIRED`), bans silent cancellation from 2025-06-01 (`CANCEL_PROHIBITED`), and refuses double-issuance or unsigned/invalid-ID submissions.
 
 ## Usage
 

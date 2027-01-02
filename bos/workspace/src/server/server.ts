@@ -1981,6 +1981,20 @@ export async function serve({ bankRegion, countryPack, extensions: registry, acc
             ...(route.files ? { files: scopedFiles(route.files, keep) } : {}),
             ...(route.own ? { own: ownRecord(box, me.id, route.own) } : {}),
             ...(save ? { commit: save } : {}),
+            ...(route.path.startsWith('/modules/deliver/')
+              ? {
+                  ...(countryPack && box.one('house', 'house')?.currency === countryPack.currency && countryPack.carriers
+                    ? { carrierFactories: countryPack.carriers }
+                    : {}),
+                  carrierPost: (targetUrl, init) => way(targetUrl, {
+                    method: init.method,
+                    headers: init.headers,
+                    ...(init.body === undefined ? {} : { body: init.body }),
+                    signal: init.signal,
+                  }),
+                  carrierEnv: setting,
+                }
+              : {}),
             underCost: (line) => underCost(box, line),
             supplierAvailability: (now) => {
               const caller = box.one('person', me.id), callerLimits = limitsOf(box, caller)

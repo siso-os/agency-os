@@ -8,10 +8,29 @@
 //   - ORDER_PAYMENT: 1 = no COD/shop pays, 2 = COD/buyer pays, 3 = COD/shop pays, 4 = no COD/buyer pays.
 //   - Status 505/506 (failed attempt awaiting retry) stay `out`; 503/504/507/515 -> `back`; 107/201 -> `off`;
 //     502 and unknown codes remain unmapped (`to` omitted) for human review.
+//   - SSRF host allowlist enforces official Viettel Post HTTPS endpoints unless `allowLoopback: true` is passed for tests.
 import { reconcileCod, viettelPost as vtpCod, type Booking, type ViettelPostRow } from "../cod-carriers.ts";
-import { askCarrier, askCarrierRaw, constantTimeEqual, dayOf, Refused, splitCode, type Adapter, type Ask, type Heard, type Made, type ParcelState, type Post, type Spot } from "./shared.ts";
+import {
+  askCarrier,
+  askCarrierRaw,
+  assertCarrierBaseUrl,
+  assertValidCarrierAsk,
+  constantTimeEqual,
+  dayOf,
+  parseCarrierFeeVnd,
+  Refused,
+  splitCode,
+  type Adapter,
+  type Ask,
+  type Heard,
+  type Made,
+  type ParcelState,
+  type Post,
+  type Spot,
+} from "./shared.ts";
 
 export const VTP_PROD = "https://partner.viettelpost.vn/v2";
+export const VTP_ALLOWED_HOSTS = ["partner.viettelpost.vn"] as const;
 const DEFAULT_SERVICE = "VCN";
 
 export const VTP_STATUS: Readonly<Record<string, ParcelState>> = {
@@ -42,9 +61,29 @@ export const VTP_STATUS: Readonly<Record<string, ParcelState>> = {
   "201": "off",
 };
 
+/** Deterministic Viettel Post status normalizer. Rejects non-integer garbage and leaves 502/unknown unmapped. */
+export function normalizeVtpStatus(raw: unknown): { readonly code: string; readonly state?: ParcelState; readonly invalid?: boolean } {
+  if (typeof raw === "boolean" || raw === null || raw === undefined) {
+    return { code: "", invalid: true };
+  }
+  const text = typeof raw === "number" ? (Number.isInteger(raw) ? String(raw) : "") : typeof raw === "string" ? raw.trim() : "";
+  if (!/^-?\d+$/.test(text)) {
+    return { code: "", invalid: true };
+  }
+  const state = VTP_STATUS[text];
+  return state ? { code: text, state } : { code: text };
+}
+
+/** Validate a Viettel Post API base URL against the SSRF host allowlist. */
+export function assertVtpBaseUrl(baseUrl: string, allowLoopback = false): string {
+  return assertCarrierBaseUrl(baseUrl, { allowedHosts: VTP_ALLOWED_HOSTS, allowLoopback });
+}
+
 export interface VtpConfig {
   token: string;
   baseUrl?: string;
+  /** Opt-in ONLY for offline local HTTP test servers (127.0.0.1 / localhost). Defaults to false. */
+  allowLoopback?: boolean;
   post: Post;
 }
 
@@ -85,17 +124,21 @@ function etaDay(hours: unknown, now = Date.now()): string | undefined {
   return new Date(now + h * 3_600_000).toISOString().slice(0, 10);
 }
 
-export function createVtpAdapter({ token, baseUrl = VTP_PROD, post }: VtpConfig): Adapter {
-  const headers = { Token: token };
+export function createVtpAdapter({ token, baseUrl = VTP_PROD, allowLoopback = false, post }: VtpConfig): Adapter {
+  if (typeof token !== "string" || !token.trim()) {
+    throw new Refused("Viettel Post API token is required");
+  }
+  const safeBase = assertVtpBaseUrl(baseUrl, allowLoopback);
+  const headers = { Token: token.trim() };
   const callPost = async (path: string, body: unknown, does = false) => {
-    const res = await askCarrier(post, `${baseUrl}${path}`, { method: "POST", headers, body, does });
+    const res = await askCarrier(post, `${safeBase}${path}`, { method: "POST", headers, body, does });
     if (res.error === true || (res.status != null && Number(res.status) !== 200)) {
       throw new Refused(`VTP ${String(res.status ?? "")}: ${String(res.message ?? "")}`);
     }
     return res;
   };
   const checkVnd = (one: Ask) => {
-    if (one.currency !== "VND") throw new Refused("Viettel Post takes VND only");
+    assertValidCarrierAsk(one, "VND");
   };
 
   return {
@@ -103,7 +146,7 @@ export function createVtpAdapter({ token, baseUrl = VTP_PROD, post }: VtpConfig)
       checkVnd(one);
       const from = idsOf(one.from);
       const to = idsOf(one.to);
-      const raw = await askCarrierRaw(post, `${baseUrl}/order/getPriceAll`, {
+      const raw = await askCarrierRaw(post, `${safeBase}/order/getPriceAll`, {
         method: "POST",
         headers,
         body: {
@@ -132,8 +175,7 @@ export function createVtpAdapter({ token, baseUrl = VTP_PROD, post }: VtpConfig)
             : [];
       const chosen = list.find((item) => item.MA_DV_CHINH === DEFAULT_SERVICE || item.ORDER_SERVICE === DEFAULT_SERVICE) ?? list[0];
       if (!chosen) throw new Refused("Viettel Post returned no price for this address");
-      const cents = Number(chosen.GIA_CUOC ?? chosen.MONEY_TOTAL);
-      if (!Number.isSafeInteger(cents) || cents < 0) throw new Refused("Viettel Post returned invalid fee");
+      const cents = parseCarrierFeeVnd(chosen.GIA_CUOC ?? chosen.MONEY_TOTAL, "Viettel Post fee");
       const by = etaDay(chosen.THOI_GIAN ?? chosen.KPI_HT);
       return { cents, currency: "VND", ...(by ? { by } : {}) };
     },
@@ -168,14 +210,16 @@ export function createVtpAdapter({ token, baseUrl = VTP_PROD, post }: VtpConfig)
         true,
       );
       const d = (body.data ?? {}) as Record<string, unknown>;
-      const code = String(d.ORDER_NUMBER ?? "");
+      const code = String(d.ORDER_NUMBER ?? "").trim();
       if (!code) throw new Refused("Viettel Post returned no order number");
-      const fee = Number(d.MONEY_TOTAL);
+      const fee = d.MONEY_TOTAL !== undefined && d.MONEY_TOTAL !== null && d.MONEY_TOTAL !== ""
+        ? parseCarrierFeeVnd(d.MONEY_TOTAL, "Viettel Post order fee")
+        : undefined;
       const by = etaDay(d.KPI_HT);
       return {
         code,
         id: code,
-        ...(d.MONEY_TOTAL !== undefined && Number.isFinite(fee) ? { fee } : {}),
+        ...(fee !== undefined ? { fee } : {}),
         ...(by ? { by } : {}),
       };
     },
@@ -185,23 +229,35 @@ export function createVtpAdapter({ token, baseUrl = VTP_PROD, post }: VtpConfig)
     },
 
     async cancel(id) {
+      if (typeof id !== "string" || !id.trim()) throw new Refused("Viettel Post order number is required");
       await callPost("/order/UpdateOrder", { TYPE: 4, ORDER_NUMBER: id, NOTE: "Cancelled" }, true);
     },
 
     async ask(id): Promise<Heard> {
-      const body = await askCarrier(post, `${baseUrl}/order/detail-v2?o=${encodeURIComponent(id)}`, { method: "GET", headers });
+      if (typeof id !== "string" || !id.trim()) throw new Refused("Viettel Post order number is required");
+      const body = await askCarrier(post, `${safeBase}/order/detail-v2?o=${encodeURIComponent(id)}`, { method: "GET", headers });
       if (body.error === true || (body.status != null && Number(body.status) !== 200)) {
         throw new Refused(`VTP ${String(body.status ?? "")}: ${String(body.message ?? "")}`);
       }
       const d = Array.isArray(body.data) ? (body.data.at(-1) as Record<string, unknown> | undefined) : (body.data as Record<string, unknown> | undefined);
       if (!d) throw new Refused("Viettel Post returned no status");
-      const status = String(d.ORDER_STATUS ?? "");
-      const to = VTP_STATUS[status];
+      const returnedOrder = d.ORDER_NUMBER != null ? String(d.ORDER_NUMBER).trim() : "";
+      if (returnedOrder && returnedOrder !== id) {
+        throw new Refused(`Viettel Post status response tracking mismatch: expected ${id}, got ${returnedOrder}`);
+      }
+      const norm = normalizeVtpStatus(d.ORDER_STATUS);
+      if (norm.invalid) {
+        throw new Refused(`Viettel Post returned malformed status code: ${String(d.ORDER_STATUS)}`);
+      }
       const on = dayOf(d.ORDER_STATUSDATE);
       return {
         code: id,
-        said: typeof d.STATUS_NAME === "string" ? d.STATUS_NAME : typeof d.NOTE === "string" ? d.NOTE : status,
-        ...(to ? { to } : {}),
+        said: typeof d.STATUS_NAME === "string" && d.STATUS_NAME.trim()
+          ? d.STATUS_NAME
+          : typeof d.NOTE === "string" && d.NOTE.trim()
+            ? d.NOTE
+            : norm.code,
+        ...(norm.state ? { to: norm.state } : {}),
         ...(on ? { on } : {}),
       };
     },
@@ -218,14 +274,14 @@ export function readVtpWebhook(body: unknown, expectedSecret: string): Heard[] {
   const d = envelope.DATA;
   if (!d || typeof d !== "object") return [];
   const data = d as Record<string, unknown>;
-  if (data.ORDER_NUMBER == null || data.ORDER_STATUS == null) return [];
-  const status = String(data.ORDER_STATUS);
-  const to = VTP_STATUS[status];
+  const code = data.ORDER_NUMBER != null ? String(data.ORDER_NUMBER).trim() : "";
+  const norm = normalizeVtpStatus(data.ORDER_STATUS);
+  if (!code || norm.invalid) return [];
   const on = dayOf(data.ORDER_STATUSDATE);
   return [{
-    code: String(data.ORDER_NUMBER),
-    said: typeof data.STATUS_NAME === "string" ? data.STATUS_NAME : status,
-    ...(to ? { to } : {}),
+    code,
+    said: typeof data.STATUS_NAME === "string" && data.STATUS_NAME.trim() ? data.STATUS_NAME : norm.code,
+    ...(norm.state ? { to: norm.state } : {}),
     ...(on ? { on } : {}),
   }];
 }

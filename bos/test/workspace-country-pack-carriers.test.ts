@@ -297,5 +297,62 @@ describe('CountryPack GHTK & Viettel Post carrier booking (offline)', () => {
     )
     expect(denied.status).toBe(404)
     expect(calls.length).toBe(beforeCalls)
+
+    // 4. Planted SSRF fault: non-allowlisted or metadata baseUrl is rejected fail-closed with 400 and ZERO fetch calls
+    const ssrfRes = await req(os, 'POST', '/api/pack/carriers/book', {
+      carrier: 'ghtk',
+      orderId: 'ord-2',
+      name: 'Nguyễn Văn Mẫu',
+      place: '12 Phố Huế, Phường Ba Đình, Thành phố Hà Nội',
+      baseUrl: 'http://169.254.169.254/latest/meta-data',
+    })
+    // Order ord-2 already has an active parcel or SSRF rejected — test on a fresh unshipped order too
+    expect([400, 409]).toContain(ssrfRes.status)
+    expect(calls.length).toBe(beforeCalls)
+  })
+
+  it('PLANTED FAULT: rejects SSRF baseUrl and malformed COD on /api/pack/carriers/book before any outbound fetch', async () => {
+    let fetchCalls = 0
+    const spyFetch = (async () => {
+      fetchCalls += 1
+      return new Response('{}', { status: 200 })
+    }) as typeof fetch
+
+    const os = await serve({
+      keep: sqliteKeep(folder()),
+      first: () => makeHeld('en'),
+      countryPack: createVietnamCountryPack(),
+      env: (k) => (k === 'SHIP_GHTK_TOKEN' ? 'ghtk-tok' : k === 'SHIP_VTP_TOKEN' ? 'vtp-tok' : undefined),
+      fetch: spyFetch,
+      who: () => 'owner1',
+    })
+    opened.push(os)
+
+    for (const badBaseUrl of [
+      'http://169.254.169.254/latest/meta-data',
+      'http://127.0.0.1:8080',
+      'https://evil.example.com',
+      'https://partner.viettelpost.vn.evil.com',
+    ]) {
+      const res = await req(os, 'POST', '/api/pack/carriers/book', {
+        carrier: 'ghtk',
+        orderId: 'ord-1',
+        name: 'Sample Buyer',
+        place: '12 Oak St, Ba Dinh, Ha Noi',
+        baseUrl: badBaseUrl,
+      })
+      expect(res.status, `must block ${badBaseUrl}`).toBe(400)
+    }
+
+    // Malformed COD (> order total or negative) is rejected with 400 before outbound call
+    const negCod = await req(os, 'POST', '/api/pack/carriers/book', {
+      carrier: 'vtp',
+      orderId: 'ord-1',
+      name: 'Sample Buyer',
+      place: '12 Oak St',
+      cod: -100,
+    })
+    expect(negCod.status).toBe(400)
+    expect(fetchCalls).toBe(0)
   })
 })

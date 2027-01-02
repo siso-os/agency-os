@@ -75,6 +75,7 @@ export interface CarrierFactoryInput {
   token: string
   clientSource?: string
   baseUrl?: string
+  allowLoopback?: boolean
   post: Post
 }
 

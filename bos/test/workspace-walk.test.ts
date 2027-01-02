@@ -188,6 +188,10 @@ const DOORS: Record<string, Walk> = {
     await me.all('POST', '/api/modules/orders/buy-for-sale', { action: 'place', orderId: 'o', lines: [{ choice: 'none', price: 1, count: 1 }] }),
     await me.all('POST', '/api/modules/orders/buy-for-sale', { action: 'decide_product', id: 'none', approved: true }),
   ].join('\n'),
+  '/modules/deliver/': async (me) => [
+    await me.all('POST', '/api/modules/deliver/quotes', { order: 'none' }),
+    await me.all('POST', '/api/modules/deliver/carrier-creds', { carrier: 'ghtk' }),
+  ].join('\n'),
   '/modules/': async (me) => (await Promise.all([
     ...gatheredRequests().filter((one) => one.path.startsWith('/modules/')).map((one) => me.all(one.method, `/api${one.path}`, one.method === 'POST' ? {} : undefined)),
     me.all('POST', '/api/modules/marketing/adverts?ledger=1&since=2026-01-01&until=2026-12-31&model=30', {}),

@@ -6,6 +6,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
+import { createVietnamCountryPack } from '../workspace/packages/vietnam/country-pack.ts'
 import { bare } from '../workspace/src/bare.ts'
 import { Box } from '../workspace/src/base/box.ts'
 import { memorySource } from '../workspace/src/base/browser.ts'
@@ -89,6 +90,14 @@ async function startCarrierHttp(): Promise<string> {
             { id: 'r2', rate: '60000', currency: 'VND', delivery_days: 3 },
           ],
         }))
+        return
+      }
+      if (req.url?.startsWith('/services/shipment/fee?')) {
+        res.end(JSON.stringify({ success: true, fee: { fee: 19_000, insurance_fee: 2_500, delivery: true } }))
+        return
+      }
+      if (req.url === '/order/getPriceAll') {
+        res.end(JSON.stringify([{ MA_DV_CHINH: 'VCN', GIA_CUOC: 24_000, THOI_GIAN: '24 giờ' }]))
         return
       }
       res.statusCode = 404
@@ -183,6 +192,65 @@ describe('delivery: carrier rate comparison & free-delivery rules through real s
 
     // Missing order -> 404
     expect((await bob.ask('POST', '/api/modules/deliver/quotes', { order: 'missing' })).status).toBe(404)
+  })
+
+  it('wires GHTK & Viettel Post CountryPack adapters into carrier quotes and blocks SSRF carrier-creds hosts', async () => {
+    const carrierUrl = await startCarrierHttp()
+    const carriers: Carrier[] = [
+      { id: 'flat', name: 'Local Runner', by: 'hand', days: 3, price: 35_000 },
+      { id: 'ghtk1', name: 'GHTK Express', by: 'ghtk', days: 2 },
+      { id: 'vtp1', name: 'Viettel Post', by: 'vtp', days: 2 },
+    ]
+    const ord = makeOrder('VNQ1', 600_000)
+    const dir = mkdtempSync(join(tmpdir(), 'os-deliver-vn-'))
+    folders.push(dir)
+    const base = bare({ name: 'Harbour Supply', currency: 'VND', lang: 'en' }, { id: 'ann', name: 'Ann' })
+    const os = await serve({
+      keep: sqliteKeep(dir),
+      first: () => ({
+        ...base,
+        house: base.house!.map((h) => ({ ...h, payto: 'cash' as const, places: ['home', 'orders', 'deliver', 'money'], carriers })),
+        person: [...base.person!, person('bob')],
+        order: [ord],
+      }),
+      countryPack: createVietnamCountryPack(),
+      seal: 'deliver-vn-quotes-test-seal-0123456789',
+    })
+    opened.push(os)
+    const ann = new Client(os), bob = new Client(os)
+    await ann.login('ann')
+    await bob.login('bob')
+
+    // Planted SSRF faults: carrier-creds refuses cloud metadata, RFC1918, evil host, suffix bypass, plain HTTP
+    for (const badBase of [
+      'http://169.254.169.254/latest/meta-data',
+      'http://10.0.0.1:8080',
+      'https://evil.example.com',
+      'https://services.giaohangtietkiem.vn.evil.com',
+      'http://services.giaohangtietkiem.vn',
+    ]) {
+      const bad = await ann.ask('POST', '/api/modules/deliver/carrier-creds', { carrier: 'ghtk1', token: 'tok', base: badBase })
+      expect(bad.status, `must reject ${badBase}`).toBe(400)
+    }
+
+    // Configure GHTK + Viettel Post against local test HTTP server (explicitly allowed in Vitest test env only)
+    expect((await ann.ask('POST', '/api/modules/deliver/carrier-creds', { carrier: 'ghtk1', token: 'ghtk-tok', client_source: 'S1', base: carrierUrl })).status).toBe(200)
+    expect((await ann.ask('POST', '/api/modules/deliver/carrier-creds', { carrier: 'vtp1', token: 'vtp-tok', base: carrierUrl })).status).toBe(200)
+
+    const res = await bob.ask('POST', '/api/modules/deliver/quotes', {
+      order: ord.id,
+      grams: 1000,
+      to: { name: 'River Guest', place: '12 Market St', code: '1488:20101', city: '201' },
+      from: { name: 'Harbour Supply', place: '1 Dock Rd', code: '1442:20109', city: '201' },
+    })
+    expect(res.status).toBe(200)
+    const result = (await res.json()) as CarrierQuoteResult
+    const byId = new Map(result.offers.map((o) => [o.id, o]))
+    // GHTK answered 19,000 + 2,500 = 21,500 -> cheapest!
+    expect(byId.get('ghtk1')).toMatchObject({ by: 'ghtk', price: { cents: 21_500, currency: 'VND' }, cheapest: true })
+    // Viettel Post answered 24,000 in 24h -> soonest!
+    expect(byId.get('vtp1')).toMatchObject({ by: 'vtp', price: { cents: 24_000, currency: 'VND' }, cheapest: false, soonest: true })
+    expect(byId.get('flat')).toMatchObject({ price: { cents: 35_000, currency: 'VND' }, cheapest: false })
   })
 
   it('suggests free delivery over threshold or for web orders paid online in full, audits seller overrides, and locks web buyer delivery fee', async () => {

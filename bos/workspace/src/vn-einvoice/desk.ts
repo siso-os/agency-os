@@ -1,4 +1,5 @@
 // origin: siso build. The live desk behind /pack/einvoice: it issues, looks up, adjusts and replaces tax invoices for sold orders.
+// Follows Circular 32/2025/TT-BTC & Decree 70/2025/NĐ-CP from 2025-06-01 (with backward-compatible parsing for legacy Circular 78 rows).
 // Every invoice is one sealed row in the business's own books, so a restart loses nothing, and the order itself is locked before anything is sent.
 import { createHmac, timingSafeEqual } from 'node:crypto'
 import type { Box } from '../base/box.ts'
@@ -6,12 +7,14 @@ import { isOwner, type World } from '../base/line.ts'
 import { newId, type Change, type Order, type Person, type Row, type Table } from '../base/model.ts'
 import { rateOf, sumOf } from '../base/order-sum.ts'
 import {
-  cancelEinvoiceViaTvan, createAdjustmentDraft, createEinvoiceDraft, createReplacementDraft, einvoiceFormatInForce, issueEinvoiceViaTvan,
-  normalizeInvoiceNumber, normalizeInvoiceSeries, signEinvoice, syncEinvoiceStatusViaTvan, type CreateDraftOptions,
+  CIRCULAR_32_FROM, cancelEinvoiceViaTvan, createAdjustmentDraft, createEinvoiceDraft, createReplacementDraft,
+  einvoiceFormatInForce, issueEinvoiceViaTvan, normalizeInvoiceNumber, normalizeInvoiceSeries, parseEinvoiceRecord,
+  signEinvoice, syncEinvoiceStatusViaTvan, type CreateDraftOptions,
 } from './einvoice.ts'
 import {
-  VnEinvoiceError, type EinvoiceBuyer, type EinvoiceLineInput, type EinvoicePayload, type EinvoiceRecord, type EinvoiceSeller,
-  type EinvoiceSignature, type EinvoiceState, type TaxRegistryTransport, type TvanTransport, type VnEinvoiceErrorCode, type VnVatRate,
+  VnEinvoiceError, type EinvoiceBuyer, type EinvoiceFormCode, type EinvoiceLineInput, type EinvoicePayload,
+  type EinvoiceRecord, type EinvoiceSeller, type EinvoiceSignature, type EinvoiceState, type EinvoiceWrittenAgreement,
+  type TaxRegistryTransport, type TvanTransport, type VnEinvoiceErrorCode, type VnVatRate,
 } from './model.ts'
 import { MST_REASONS, createTaxRegistryCoordinator, validateVietnamMst } from './tax-registry.ts'
 
@@ -19,6 +22,8 @@ import { MST_REASONS, createTaxRegistryCoordinator, validateVietnamMst } from '.
 export interface EinvoiceService {
   readonly seller: EinvoiceSeller
   readonly series: string
+  /** Optional default invoice form code (e.g. '1' VAT, '2' Sales, '7' E-commerce). */
+  readonly formCode?: EinvoiceFormCode
   /** The first number of this series that is ours to give out (1). */ readonly firstNumber?: number
   /** Seals each row of the register, so one changed by hand is found out. */ readonly sealKey: string
   readonly transport: TvanTransport
@@ -26,6 +31,7 @@ export interface EinvoiceService {
   readonly registry?: TaxRegistryTransport
   /** The rate of a line nobody gave one. Left out, such a line is refused. */ readonly blankVat?: VnVatRate
   /** What a line is counted in ("cái"). */ readonly unit?: string
+  /** Optional POS cash-register code when issuing an M-series invoice. */ readonly cashRegisterCode?: string
 }
 export interface EinvoiceDeskRoom {
   /** The sale with its channel and seller on it, as every written sale has them. */
@@ -43,7 +49,9 @@ export interface EinvoiceDeskRoom {
 export const EINVOICE_TABLE = 'einvoices'
 const LIVE = new Set(['draft', 'signed', 'submitted_tvan', 'tax_authority_accepted'])
 const pack = (record: EinvoiceRecord) => JSON.stringify(record, (_, value) => (typeof value === 'bigint' ? { $vnd: String(value) } : value))
-const unpack = (text: string) => JSON.parse(text, (_, value) => (value && typeof value === 'object' && typeof value.$vnd === 'string' ? BigInt(value.$vnd) : value)) as EinvoiceRecord
+const unpack = (text: string) => parseEinvoiceRecord(
+  JSON.parse(text, (_, value) => (value && typeof value === 'object' && typeof value.$vnd === 'string' ? BigInt(value.$vnd) : value)),
+)
 /** What stands on the order once an invoice has its number. */
 export const einvoiceReference = ({ payload }: Pick<EinvoiceRecord, 'payload'>) => `${payload.invoiceFormCode}${payload.invoiceSeries}/${payload.invoiceNumber}`
 /** Its part of an amount for so many of all of them, half a dong up. */
@@ -58,12 +66,15 @@ const STOPS_VI: Partial<Record<VnEinvoiceErrorCode, string>> = {
   INVALID_INVOICE_SERIES: 'Ký hiệu hoá đơn không hợp lệ.',
   INVALID_INVOICE_NUMBER: 'Số hoá đơn phải từ 1 đến 99.999.999.',
   INVALID_VAT_RATE: 'Thuế suất GTGT không hợp lệ.',
+  INVALID_BUYER_ID: 'Số định danh cá nhân, hộ chiếu hoặc mã đơn vị quan hệ ngân sách không hợp lệ.',
   EMPTY_LINES: 'Hoá đơn cần ít nhất một dòng hàng.',
   INVOICE_NOT_FOUND: 'Không tìm thấy hoá đơn điện tử.',
   DOUBLE_ISSUANCE: 'Hoá đơn đã được lập cho giao dịch này. Hãy kiểm tra sổ hoá đơn.',
   INVALID_TRANSITION: 'Chưa thể thực hiện thao tác này ở trạng thái hiện tại của hoá đơn.',
   UNSIGNED_INVOICE: 'Cần ký hoá đơn trước khi gửi.',
   ALREADY_CANCELLED: 'Hoá đơn này đã được huỷ.',
+  CANCEL_PROHIBITED: 'Từ ngày 01/06/2025 theo Nghị định 70/2025 không được tự ý huỷ hoá đơn đã phát hành; hãy lập hoá đơn điều chỉnh hoặc thay thế.',
+  WRITTEN_AGREEMENT_REQUIRED: 'Cần có biên bản thoả thuận bằng văn bản trước khi điều chỉnh hoặc thay thế hoá đơn theo Nghị định 70/2025.',
 }
 /** One line of the sale that cannot stand on an invoice, named in both languages. */
 class LineError extends VnEinvoiceError {
@@ -87,6 +98,20 @@ export function einvoiceLines(order: Order, service: Pick<EinvoiceService, 'blan
     const unitPriceVnd = !order.taxIn && price > least ? price : least
     return [{ ...(line.stock ? { sku: line.stock } : {}), itemName: line.words, unit: service.unit ?? 'cái', quantity, unitPriceVnd, discountVnd: unitPriceVnd * quantity - net, vatRate, vatAmountVnd: of(sum.tax) }]
   })
+}
+
+function parseBodyAgreement(raw: unknown, fallbackReason: string, fallbackAtMs: number): EinvoiceWrittenAgreement | undefined {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined
+  const obj = raw as Record<string, unknown>
+  return {
+    documentNo: typeof obj.documentNo === 'string' ? obj.documentNo : '',
+    signedAtMs: typeof obj.signedAtMs === 'number' ? obj.signedAtMs : fallbackAtMs,
+    reason: typeof obj.reason === 'string' && obj.reason.trim() ? obj.reason : fallbackReason,
+    ...(typeof obj.buyerConfirmed === 'boolean' ? { buyerConfirmed: obj.buyerConfirmed } : {}),
+    ...(typeof obj.noticeMethod === 'string'
+      ? { noticeMethod: obj.noticeMethod as EinvoiceWrittenAgreement['noticeMethod'] }
+      : {}),
+  }
 }
 
 export function openEinvoiceDesk({ service, box, write, recordsFor, stamped, mayCarry, say, No, now = Date.now }: EinvoiceDeskRoom) {
@@ -114,12 +139,12 @@ export function openEinvoiceDesk({ service, box, write, recordsFor, stamped, may
     return { records, activeOrderIndex, idempotencyIndex }
   }
   /** One after the last one given out. A number that is in no row and on no order was taken away, and is not given out twice. */
-  function nextNumber(state: EinvoiceState): number {
-    const had = new Set(Object.values(state.records).flatMap(({ payload }) => (payload.invoiceSeries === series ? [Number(payload.invoiceNumber)] : [])))
-    for (const { einvoice } of box.all('order')) { const [, theirs, number] = /^\d(\w{6})\/(\d{8})$/.exec(einvoice ?? '') ?? []; if (theirs === series) had.add(Number(number)) }
+  function nextNumber(state: EinvoiceState, targetSeries = series): number {
+    const had = new Set(Object.values(state.records).flatMap(({ payload }) => (payload.invoiceSeries === targetSeries ? [Number(payload.invoiceNumber)] : [])))
+    for (const { einvoice } of box.all('order')) { const [, theirs, number] = /^\d(\w{6})\/(\d{8})$/.exec(einvoice ?? '') ?? []; if (theirs === targetSeries) had.add(Number(number)) }
     let next = first
     while (had.has(next)) next += 1
-    if ([...had].some((one) => one > next)) throw altered(`${series}/${normalizeInvoiceNumber(next)}`)
+    if ([...had].some((one) => one > next)) throw altered(`${targetSeries}/${normalizeInvoiceNumber(next)}`)
     return next
   }
   async function keep(who: string, records: EinvoiceRecord[], order?: Order) {
@@ -146,9 +171,14 @@ export function openEinvoiceDesk({ service, box, write, recordsFor, stamped, may
     if (await write(who, asked)) throw new No(409, say('This has to wait for an owner.', 'Việc này cần chủ duyệt.'))
   }
   const shown = (record: EinvoiceRecord) => ({
-    id: record.invoiceId, reference: einvoiceReference(record), order: record.payload.orderId, status: record.status, total: Number(record.payload.grandTotalVnd), tax: Number(record.payload.totalVatVnd),
+    id: record.invoiceId, reference: einvoiceReference(record), order: record.payload.orderId, status: record.status,
+    schemaVersion: record.payload.schemaVersion,
+    xmlVersion: record.payload.xmlVersion ?? (record.payload.schemaVersion === 'CIRCULAR_32_2025' ? '2.1.0' : '2.0.1'),
+    isCashRegisterPos: Boolean(record.payload.isCashRegisterPos),
+    total: Number(record.payload.grandTotalVnd), tax: Number(record.payload.totalVatVnd),
     submission: record.tvanSubmissionId, code: record.taxAuthorityCode, rejected: record.rejectionReason, cancelled: record.cancellationReason,
-    replaces: record.payload.replacesInvoiceId ?? null, adjusts: record.payload.adjustsInvoiceId ?? null, adjustment: record.payload.adjustment ?? null, history: record.history,
+    replaces: record.payload.replacesInvoiceId ?? null, adjusts: record.payload.adjustsInvoiceId ?? null,
+    adjustment: record.payload.adjustment ?? null, writtenAgreement: record.payload.writtenAgreement ?? null, history: record.history,
   })
   const ofOrder = (state: EinvoiceState, id: string) => Object.values(state.records).filter((one) => one.payload.orderId === id).sort((a, z) => a.createdAtMs - z.createdAtMs || (a.invoiceId < z.invoiceId ? -1 : 1))
   const latest = (state: EinvoiceState, id: string) => state.records[state.activeOrderIndex[id] ?? ''] ?? ofOrder(state, id).at(-1)
@@ -179,17 +209,42 @@ export function openEinvoiceDesk({ service, box, write, recordsFor, stamped, may
     if (!mayCarry()) throw new No(409, say('Ask your system administrator to enable editing completed sales in the shop’s sales policy before issuing an invoice.', 'Hãy nhờ quản trị viên bật quyền sửa đơn đã bán trong chính sách bán hàng của cửa hàng trước khi xuất hoá đơn.'))
     if (order.currency !== 'VND') throw new No(422, say('A tax invoice is in dong.', 'Hoá đơn phải bằng đồng.'))
     const said = body.buyer && typeof body.buyer === 'object' ? body.buyer as Partial<EinvoiceBuyer> : {}
-    const buyer: EinvoiceBuyer = { legalName: String(said.legalName ?? '') || order.who || 'Khách lẻ', mst: said.mst ? String(said.mst) : null, ...(said.address || order.place ? { address: String(said.address ?? order.place) } : {}) }
+    const buyer: EinvoiceBuyer = {
+      legalName: String(said.legalName ?? '') || order.who || 'Khách lẻ',
+      mst: said.mst ? String(said.mst) : null,
+      ...(said.personalId ? { personalId: String(said.personalId) } : {}),
+      ...(said.passportNumber ? { passportNumber: String(said.passportNumber) } : {}),
+      ...(said.nationality ? { nationality: String(said.nationality) } : {}),
+      ...(said.budgetUnitCode ? { budgetUnitCode: String(said.budgetUnitCode) } : {}),
+      ...(said.address || order.place ? { address: String(said.address ?? order.place) } : {}),
+    }
+    const reqSeries = typeof body.series === 'string' && body.series.trim() ? normalizeInvoiceSeries(body.series) : series
+    const reqFormCode = typeof body.formCode === 'string' && body.formCode.trim() ? (body.formCode.trim() as EinvoiceFormCode) : service.formCode
     const draft = (lines: EinvoiceLineInput[], more: Partial<CreateDraftOptions['payloadInput']> = {}): CreateDraftOptions => {
-      const invoiceNumber = nextNumber(state), at = now()
-      return { invoiceId: `einv-${series}-${normalizeInvoiceNumber(invoiceNumber)}`, createdAtMs: at, payloadInput: { orderId: order.id, invoiceSeries: series, invoiceNumber, issuedAtMs: at, seller: service.seller, buyer, lines, ...more } }
+      const invoiceNumber = nextNumber(state, reqSeries), at = now()
+      return {
+        invoiceId: `einv-${reqSeries}-${normalizeInvoiceNumber(invoiceNumber)}`,
+        createdAtMs: at,
+        payloadInput: {
+          orderId: order.id,
+          ...(reqFormCode ? { invoiceFormCode: reqFormCode } : {}),
+          invoiceSeries: reqSeries,
+          invoiceNumber,
+          issuedAtMs: at,
+          seller: service.seller,
+          buyer,
+          lines,
+          ...(service.cashRegisterCode ? { cashRegisterCode: service.cashRegisterCode } : {}),
+          ...more,
+        },
+      }
     }
     const back = (line: string, upTo = Infinity) => (order.back ?? []).slice(0, upTo).flatMap((one) => one.lines).reduce((n, one) => (one.line === line ? n + one.count : n), 0)
     const standing = () => einvoiceLines(order, service, (line) => [back(line.id), line.count])
     // Whatever was asked, an invoice that was numbered and never arrived goes first, as it was.
     if (had?.status === 'signed') return { value: await sent(me.id, state, had) }
     if (action === 'issue' && had && had.status !== 'rejected') return { value: shown(had) }
-    if (!einvoiceFormatInForce(now())) throw new No(409, say('Not issued: the invoice format here follows Circular 78, which is no longer in force. Issue it with your e-invoice provider until the format for Circular 91/2026 is ready.', 'Chưa phát hành: mẫu hoá đơn ở đây theo Thông tư 78, đã hết hiệu lực. Hãy phát hành qua nhà cung cấp hoá đơn điện tử cho đến khi có mẫu theo Thông tư 91/2026.'))
+    if (!einvoiceFormatInForce(now())) throw new No(409, say('Not issued: the date precedes Vietnam mandatory e-invoice effective date (2022-07-01).', 'Chưa phát hành: ngày lập hoá đơn trước mốc hiệu lực hoá đơn điện tử bắt buộc (01/07/2022).'))
     if (action === 'issue') {
       const made = createEinvoiceDraft(state, draft(standing()))
       return { status: 201, value: await signed(me.id, made.state, made.record, [], order.einvoice ? undefined : order) }
@@ -200,15 +255,31 @@ export function openEinvoiceDesk({ service, box, write, recordsFor, stamped, may
     if (!filed && !fix) throw new No(409, say('File the correction on the order first: a return, or new buyer details.', 'Hãy lập điều chỉnh trên đơn trước: trả hàng hoặc sửa thông tin người mua.'))
     const correction = (filed ?? fix)!, reason = correction.why?.trim() || say('Goods returned', 'Trả hàng')
     if (ofOrder(state, order.id).some((one) => one.payload.adjustment?.correction === correction.id)) throw new No(409, say('That correction has its invoice already.', 'Điều chỉnh này đã có hoá đơn.'))
+    const writtenAgreement = parseBodyAgreement(body.writtenAgreement, reason, now())
     if (action === 'adjust') {
       const lines = filed ? einvoiceLines(order, service, (line) => [back(line.id, n), back(line.id, n + 1)]) : standing()
-      const made = createAdjustmentDraft(state, had.invoiceId, draft(lines, { adjustment: { direction: filed ? 'decrease' : 'information', correction: correction.id, reason } }))
+      const made = createAdjustmentDraft(
+        state,
+        had.invoiceId,
+        draft(lines, {
+          adjustment: { direction: filed ? 'decrease' : 'information', correction: correction.id, reason },
+          ...(writtenAgreement ? { writtenAgreement } : {}),
+        }),
+      )
       return { status: 201, value: await signed(me.id, made.state, made.adjustment, [made.original]) }
     }
     if (had.payload.adjustsInvoiceId) throw new No(409, say('An adjusted invoice is adjusted again, not replaced.', 'Hoá đơn đã điều chỉnh thì tiếp tục điều chỉnh, không thay thế.'))
-    // The new one has to be sound before the old one is given up.
-    const next = draft(standing(), { adjustment: { direction: 'replacement', correction: correction.id, reason } })
-    if (had.status !== 'cancelled') { const gone = await cancelEinvoiceViaTvan(state, had.invoiceId, reason, service.transport); await keep(me.id, [gone.record]); state = gone.state }
+    const next = draft(standing(), {
+      adjustment: { direction: 'replacement', correction: correction.id, reason },
+      ...(writtenAgreement ? { writtenAgreement } : {}),
+    })
+    // Decree 70/2025 (>= 2025-06-01) bans silent cancellation of issued invoices: replace directly from tax_authority_accepted -> replaced.
+    const legacyCancelAllowed = now() < CIRCULAR_32_FROM && had.payload.issuedAtMs < CIRCULAR_32_FROM
+    if (legacyCancelAllowed && had.status !== 'cancelled') {
+      const gone = await cancelEinvoiceViaTvan(state, had.invoiceId, reason, service.transport)
+      await keep(me.id, [gone.record])
+      state = gone.state
+    }
     const made = createReplacementDraft(state, had.invoiceId, next)
     return { status: 201, value: await signed(me.id, made.state, made.replacement, [made.original]) }
   }
@@ -226,7 +297,8 @@ export function openEinvoiceDesk({ service, box, write, recordsFor, stamped, may
       if (!(error instanceof VnEinvoiceError)) throw error
       if (error.code === 'INVALID_MST_FORMAT' || error.code === 'INVALID_MST_BRANCH' || error.code === 'INVALID_MST_CHECK_DIGIT') throw new No(422, say(...MST_REASONS[error.code]))
       if (error.code === 'TVAN_TRANSPORT_ERROR') throw new No(502, say('The invoice service did not answer. The number is kept: try again.', 'Dịch vụ hoá đơn chưa trả lời. Số hoá đơn được giữ: hãy thử lại.'))
-      throw new No(error.code === 'INVALID_TRANSITION' || error.code === 'DOUBLE_ISSUANCE' ? 409 : 422, say(error.message, einvoiceStopVi(error)))
+      const status = error.code === 'INVALID_TRANSITION' || error.code === 'DOUBLE_ISSUANCE' || error.code === 'CANCEL_PROHIBITED' ? 409 : 422
+      throw new No(status, say(error.message, einvoiceStopVi(error)))
     }
   }
   return { handle }

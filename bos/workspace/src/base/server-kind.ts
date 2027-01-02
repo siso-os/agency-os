@@ -1,5 +1,6 @@
 // origin: siso build. Type-only contract for each module's `server.ts`. Zero runtime code; lives in `base/` so modules never depend on `server/`.
 import type { Box } from './box.ts'
+import type { CarrierFactoryInput, CountryPack } from './country-pack.ts'
 import type { ModuleKindsMap, Why } from './kind.ts'
 import type { Change, Kind, Kinds, Person, Room, Shift, Week } from './model.ts'
 
@@ -130,6 +131,12 @@ export interface ModuleCall {
   supplierWork?: (now: number) => unknown
   own?: <K extends Kind>(of: K, id: string) => Kinds[K] | undefined
   commit?: (changes: Change[]) => Promise<boolean>
+  /** Optional carrier adapter factories from the mounted CountryPack (country-neutral). */
+  carrierFactories?: CountryPack['carriers']
+  /** Optional server-injected carrier HTTP transport (respects ZERO_EGRESS and offline test stubs). */
+  carrierPost?: CarrierFactoryInput['post']
+  /** Optional server environment reader for carrier credentials and non-production loopback guard. */
+  carrierEnv?: (name: string) => string | undefined
 }
 export type ModuleReply = { value: unknown } | { changes: Change[] } | { response: Response }
 export type ModuleRequest = { path: `/${string}` } & (

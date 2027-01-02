@@ -4,11 +4,12 @@ import type { Why } from '../base/kind.ts'
 import type { deliver } from './kinds.ts'
 import { siteCheckBlocks } from '../after/site-check.ts'
 import { tillOf } from '../order-rules/pay.ts'
+import { CARRIER_ALLOWED_HOSTS, assertCarrierBaseUrl } from './carriers/adapter.ts'
 import { collection, wrongFreeShip } from './collection.ts'
 import { compareCarriers, parseQuoteAsk } from './quote.ts'
 import { wrongFleetCost, wrongFleetTrip, wrongVehicle, type FleetNo, type FleetWhy } from './fleet.ts'
 import { roleOf } from './review.ts'
-import { wrongParcel } from './parcel.ts'
+import { carriersOf, wrongParcel } from './parcel.ts'
 import { wrongReport } from './report.ts'
 
 /** The few words every module shares, for what the fleet's rules said more finely. `fleet-no.ts` says the finer one to whoever pressed. */
@@ -18,6 +19,13 @@ const SHARED: Partial<Record<FleetWhy, Why>> = {
   plate: 'unfilled', clock: 'unfilled', until: 'unfilled', issued: 'unfilled', holder: 'unfilled', who: 'unfilled', place: 'unfilled', start: 'unfilled', end: 'unfilled', called: 'unfilled', day: 'unfilled', sum: 'unfilled', litres: 'unfilled', meter: 'unfilled', why: 'unfilled',
 }
 const fleetWhy = (stop: FleetNo | undefined): true | Why => (stop ? (SHARED[stop.is] ?? 'fixed') : true)
+
+const ALL_CARRIER_HOSTS = Object.values(CARRIER_ALLOWED_HOSTS).flat()
+const isCarrierTestEnv = (env?: (name: string) => string | undefined): boolean => {
+  if (!env) return false
+  if (env('LIVE') === '1' || env('NODE_ENV') === 'production') return false
+  return env('VITEST') === 'true' || env('NODE_ENV') === 'test'
+}
 
 export const sees: SeesFor<typeof deliver> = {
   parcel: (me, one, { tills, here, sees: seesThing }) => {
@@ -66,11 +74,31 @@ export const requests: ModuleRequest[] = [
     path: '/modules/deliver/carrier-creds',
     who: 'owner',
     secrets: 'deliver/',
-    async run({ body, secrets }) {
+    async run({ here, body, secrets, carrierEnv }) {
       if (!secrets?.ready) return { response: new Response(JSON.stringify({ error: 'secrets unavailable' }), { status: 503, headers: { 'content-type': 'application/json' } }) }
       const carrier = typeof body.carrier === 'string' && /^[\w-]{1,40}$/.test(body.carrier) ? body.carrier : ''
       if (!carrier) return { response: new Response(JSON.stringify({ error: 'missing carrier' }), { status: 400, headers: { 'content-type': 'application/json' } }) }
-      for (const field of ['token', 'shop', 'key', 'base'] as const) {
+      if (typeof body.base === 'string' && body.base.trim()) {
+        const matched = carriersOf(here.one('house', 'house')).find((one) => one.id === carrier)
+        const by = matched?.by
+        const allowedHosts =
+          by === 'ghn' || by === 'easypost' || by === 'ghtk' || by === 'vtp'
+            ? CARRIER_ALLOWED_HOSTS[by]
+            : carrier === 'ghn' || carrier === 'easypost' || carrier === 'ghtk' || carrier === 'vtp'
+              ? CARRIER_ALLOWED_HOSTS[carrier]
+              : ALL_CARRIER_HOSTS
+        try {
+          assertCarrierBaseUrl(body.base.trim(), { allowedHosts, allowLoopback: isCarrierTestEnv(carrierEnv) })
+        } catch (error) {
+          return {
+            response: new Response(
+              JSON.stringify({ error: error instanceof Error ? error.message : 'invalid carrier base URL' }),
+              { status: 400, headers: { 'content-type': 'application/json' } },
+            ),
+          }
+        }
+      }
+      for (const field of ['token', 'shop', 'key', 'client_source', 'base'] as const) {
         if (typeof body[field] === 'string' && body[field].trim()) await secrets.put(`carrier_${carrier}_${field}`, body[field].trim())
       }
       return { value: { ok: true, carrier } }
@@ -81,7 +109,7 @@ export const requests: ModuleRequest[] = [
     path: '/modules/deliver/quotes',
     who: 'person',
     secrets: 'deliver/',
-    async run({ here, body, secrets }) {
+    async run({ here, body, secrets, carrierFactories, carrierPost, carrierEnv }) {
       const ask = parseQuoteAsk(body)
       if (!ask) return { response: new Response(JSON.stringify({ error: 'missing order' }), { status: 400, headers: { 'content-type': 'application/json' } }) }
       const result = await compareCarriers(here, ask.order, {
@@ -90,6 +118,10 @@ export const requests: ModuleRequest[] = [
         ...(ask.to ? { to: ask.to } : {}),
         ...(ask.from ? { from: ask.from } : {}),
         ...(secrets ? { secrets } : {}),
+        ...(carrierFactories ? { carrierFactories } : {}),
+        ...(carrierPost ? { post: carrierPost } : {}),
+        ...(carrierEnv ? { env: carrierEnv } : {}),
+        ...(isCarrierTestEnv(carrierEnv) ? { allowLoopback: true } : {}),
       })
       if (!result) return { response: new Response(JSON.stringify({ error: 'not found' }), { status: 404, headers: { 'content-type': 'application/json' } }) }
       return { value: result }

@@ -1,11 +1,16 @@
-// origin: siso build. Compare carrier prices on an order before booking a parcel, through the existing carrier adapters.
+// origin: siso build. Compare carrier prices on an order before booking a parcel, through the existing carrier adapters
+// and any mounted regional CountryPack carrier adapters (e.g. GHTK, Viettel Post).
 // Every active carrier answers with its price + ETA or an explicit reason why it has no price; one failing carrier never blocks the others.
+import type { CarrierFactoryInput } from '../base/country-pack.ts'
 import type { World } from '../base/line.ts'
 import type { ScopedSecrets } from '../base/server-kind.ts'
 import type { Carrier } from '../base/model.ts'
 import { sumOf } from '../order-rules/order.ts'
 import { tillOf } from '../order-rules/pay.ts'
-import { best, dayOf, type Adapter, type Ask, type Offer, type Post, type Spot } from './carriers/adapter.ts'
+import {
+  CARRIER_ALLOWED_HOSTS, assertCarrierBaseUrl, best, dayOf, normalizeCarrierAdapter,
+  type Adapter, type Ask, type Offer, type Post, type Spot,
+} from './carriers/adapter.ts'
 import { easypost } from './carriers/easypost.ts'
 import { ghn } from './carriers/ghn.ts'
 import { collection } from './collection.ts'
@@ -20,11 +25,13 @@ const MSG = {
   en: {
     noPrice: 'No price set for this carrier',
     noCreds: 'Carrier credentials not configured',
+    noPack: 'Regional carrier adapter is not active',
     failed: 'Could not get a price from this carrier',
   },
   vi: {
     noPrice: 'Chưa đặt giá cho đơn vị này',
     noCreds: 'Chưa cấu hình kết nối cho đơn vị vận chuyển này',
+    noPack: 'Chưa bật gói kết nối cho đơn vị vận chuyển này',
     failed: 'Không lấy được giá từ đơn vị vận chuyển này',
   },
 } as const
@@ -35,29 +42,74 @@ export interface CompareOpts {
   to?: Partial<Spot>
   from?: Partial<Spot>
   adapters?: Partial<Record<string, Adapter>>
+  /** Optional regional carrier adapter factories from the mounted CountryPack (country-neutral). */
+  carrierFactories?: Readonly<Record<string, (input: CarrierFactoryInput) => Adapter>>
   secrets?: ScopedSecrets
+  env?: (name: string) => string | undefined
   post?: Post
+  /** Opt-in ONLY for offline local HTTP test servers (127.0.0.1 / localhost). Defaults to false. */
+  allowLoopback?: boolean
   now?: () => number
 }
 
-async function adapterFor(carrier: Carrier, opts: CompareOpts): Promise<Adapter | undefined> {
-  if (opts.adapters?.[carrier.id]) return opts.adapters[carrier.id]
+const PACK_CARRIER_ENV: Readonly<Record<'ghtk' | 'vtp', { token: string; clientSource?: string }>> = {
+  ghtk: { token: 'SHIP_GHTK_TOKEN', clientSource: 'SHIP_GHTK_CLIENT_SOURCE' },
+  vtp: { token: 'SHIP_VTP_TOKEN' },
+}
+
+async function adapterFor(carrier: Carrier, opts: CompareOpts): Promise<{ adapter?: Adapter; missingPack?: boolean }> {
+  if (opts.adapters?.[carrier.id]) return { adapter: normalizeCarrierAdapter(opts.adapters[carrier.id]!) }
   const post = opts.post ?? livePost
   const secrets = opts.secrets
+  const allowLoopback = Boolean(opts.allowLoopback)
   if (carrier.by === 'ghn') {
     const token = (await secrets?.get(`carrier_${carrier.id}_token`)) ?? (await secrets?.get('ghn_token'))
     const shop = (await secrets?.get(`carrier_${carrier.id}_shop`)) ?? (await secrets?.get('ghn_shop'))
-    const base = (await secrets?.get(`carrier_${carrier.id}_base`)) ?? (await secrets?.get('ghn_base')) ?? undefined
-    if (!token || !shop) return undefined
-    return ghn({ token, shop, post, ...(base ? { base } : {}) })
+    const rawBase = (await secrets?.get(`carrier_${carrier.id}_base`)) ?? (await secrets?.get('ghn_base')) ?? undefined
+    if (!token || !shop) return {}
+    const base = rawBase ? assertCarrierBaseUrl(rawBase, { allowedHosts: CARRIER_ALLOWED_HOSTS.ghn, allowLoopback }) : undefined
+    return { adapter: ghn({ token, shop, post, ...(base ? { base } : {}) }) }
   }
   if (carrier.by === 'easypost') {
     const key = (await secrets?.get(`carrier_${carrier.id}_key`)) ?? (await secrets?.get('easypost_key'))
-    const base = (await secrets?.get(`carrier_${carrier.id}_base`)) ?? (await secrets?.get('easypost_base')) ?? undefined
-    if (!key) return undefined
-    return easypost({ key, post, ...(base ? { base } : {}), ...(opts.now ? { now: opts.now } : {}) })
+    const rawBase = (await secrets?.get(`carrier_${carrier.id}_base`)) ?? (await secrets?.get('easypost_base')) ?? undefined
+    if (!key) return {}
+    const base = rawBase ? assertCarrierBaseUrl(rawBase, { allowedHosts: CARRIER_ALLOWED_HOSTS.easypost, allowLoopback }) : undefined
+    return { adapter: easypost({ key, post, ...(base ? { base } : {}), ...(opts.now ? { now: opts.now } : {}) }) }
   }
-  return undefined
+  if (carrier.by === 'ghtk' || carrier.by === 'vtp') {
+    const factory = opts.carrierFactories?.[carrier.by]
+    if (!factory) return { missingPack: true }
+    const envKeys = PACK_CARRIER_ENV[carrier.by]
+    const token =
+      (await secrets?.get(`carrier_${carrier.id}_token`)) ??
+      (await secrets?.get(`${carrier.by}_token`)) ??
+      opts.env?.(envKeys.token)?.trim() ??
+      undefined
+    if (!token) return {}
+    const clientSource = envKeys.clientSource
+      ? (await secrets?.get(`carrier_${carrier.id}_client_source`)) ??
+        (await secrets?.get(`${carrier.by}_client_source`)) ??
+        opts.env?.(envKeys.clientSource)?.trim() ??
+        undefined
+      : undefined
+    const rawBase =
+      (await secrets?.get(`carrier_${carrier.id}_base`)) ??
+      (await secrets?.get(`${carrier.by}_base`)) ??
+      undefined
+    const baseUrl = rawBase
+      ? assertCarrierBaseUrl(rawBase, { allowedHosts: CARRIER_ALLOWED_HOSTS[carrier.by], allowLoopback })
+      : undefined
+    const adapter = factory({
+      token,
+      ...(clientSource ? { clientSource } : {}),
+      ...(baseUrl ? { baseUrl } : {}),
+      ...(allowLoopback ? { allowLoopback: true } : {}),
+      post,
+    })
+    return { adapter: normalizeCarrierAdapter(adapter) }
+  }
+  return {}
 }
 
 /** Query every active carrier for a price quote on an order before booking a parcel. */
@@ -105,11 +157,12 @@ export async function compareCarriers(world: Pick<World, 'all' | 'one'>, orderId
   }
 
   const raw: Array<{ carrier: Carrier; offer: Offer }> = await Promise.all(active.map(async (carrier) => {
-    if (carrier.by === 'ghn' || carrier.by === 'easypost' || opts.adapters?.[carrier.id]) {
-      const adapter = await adapterFor(carrier, opts)
-      if (!adapter) return { carrier, offer: { id: carrier.id, wrong: say.noCreds } }
+    if (carrier.by === 'ghn' || carrier.by === 'easypost' || carrier.by === 'ghtk' || carrier.by === 'vtp' || opts.adapters?.[carrier.id]) {
       try {
-        const price = await adapter.price(ask)
+        const resolved = await adapterFor(carrier, opts)
+        if (resolved.missingPack) return { carrier, offer: { id: carrier.id, wrong: say.noPack } }
+        if (!resolved.adapter) return { carrier, offer: { id: carrier.id, wrong: say.noCreds } }
+        const price = await resolved.adapter.price(ask)
         return { carrier, offer: { id: carrier.id, price } }
       } catch (error) {
         const wrong = error instanceof Error && error.message.trim() ? error.message.trim() : say.failed

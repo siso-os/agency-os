@@ -128,22 +128,54 @@ describe('e-invoice desk', () => {
     const replaced = await send(os, 'POST', '/api/pack/einvoice/replace', { order: 'o2', correction: 'b2' })
     expect([replaced.status, await replaced.json()]).toMatchObject([201, { reference: '1C26TAA/00000004', total: 330_000, replaces: 'einv-C26TAA-00000002' }])
   })
-  it('PLANTED: files nothing from the day its format stopped being the law, and calls no old invoice off', async () => {
-    const os = await filed(), rows = () => os.box.all('row').filter((one) => one.table === 'einvoices'), two = orderOf(os, 'o2')
-    await goesBack(os, two, [{ id: 'b2', by: 'owner1', at: 1_700_000_100_000, lines: [{ line: 'l2', count: 1 }] }])
+  it('PLANTED: enforces Circular 32/2025 & Decree 70/2025 from 2025-06-01 (requires written agreement, bans silent cancel, refuses pre-2022)', async () => {
+    const tvan = createFakeTvanTransport({ clockMs: Date.now })
+    const os = await open(folder(), { enabled: true, service: service(tvan) })
+    const rows = () => os.box.all('row').filter((one) => one.table === 'einvoices')
+
+    // Pre-2022-07-01 date is refused before issuing or allocating any number
+    vi.setSystemTime(Date.parse('2022-06-30T23:59:00+07:00'))
+    expect((await send(os, 'POST', '/api/pack/einvoice/issue', { order: 'o1' })).status).toBe(409)
+    expect(rows()).toEqual([])
+
+    // From 2025-06-01 onwards, desk issues Circular 32/2025 (PBan 2.1.0), supports POS M-series & buyer CCCD
+    vi.setSystemTime(NEXT)
+    const issued = await send(os, 'POST', '/api/pack/einvoice/issue', {
+      order: 'o1',
+      series: 'C25MAA',
+      buyer: { legalName: 'Khách lẻ POS', personalId: '001099000123' },
+    })
+    expect([issued.status, await issued.json()]).toMatchObject([
+      201,
+      { reference: '1C25MAA/00000001', schemaVersion: 'CIRCULAR_32_2025', xmlVersion: '2.1.0', isCashRegisterPos: true },
+    ])
+    expect((await send(os, 'POST', '/api/pack/einvoice/status', { order: 'o1' })).status).toBe(200)
+
+    const one = orderOf(os, 'o1')
+    await goesBack(os, one, [{ id: 'b2', by: 'owner1', at: 1_700_000_100_000, why: 'Trả một phần', lines: [{ line: 'l1', count: 1 }] }])
+
+    // Decree 70/2025: adjust or replace WITHOUT writtenAgreement is refused (422) and makes zero cancel calls
     const before = structuredClone(rows())
-    for (const day of [NEXT, Date.parse('2026-07-01T00:00:00+07:00'), Date.parse('2026-12-30T12:00:00+07:00')]) {
-      vi.setSystemTime(day)
-      for (const what of ['adjust', 'replace']) {
-        const no = await send(os, 'POST', `/api/pack/einvoice/${what}`, { order: 'o2', correction: 'b2' })
-        expect([no.status, (await no.json()).why]).toEqual([409, expect.stringContaining('78')])
-      }
-      const fresh = await open(folder(), { enabled: true, service: service(createFakeTvanTransport({ clockMs: Date.now })) })
-      expect((await send(fresh, 'POST', '/api/pack/einvoice/issue', { order: 'o1' })).status).toBe(409)
-      expect([fresh.box.all('row').filter((one) => one.table === 'einvoices'), orderOf(fresh, 'o1').einvoice]).toEqual([[], undefined])
+    for (const what of ['adjust', 'replace']) {
+      const no = await send(os, 'POST', `/api/pack/einvoice/${what}`, { order: 'o1', correction: 'b2' })
+      expect(no.status).toBe(422)
     }
     expect(rows()).toEqual(before)
-    expect((await send(os, 'POST', '/api/pack/einvoice/status', { order: 'o2' })).status).toBe(200)
+    expect([...tvan.submissions.values()].every((s) => !s.cancelled)).toBe(true)
+
+    // Decree 70/2025: replace WITH writtenAgreement succeeds directly (tax_authority_accepted -> replaced) WITHOUT calling transport.cancel
+    const replaced = await send(os, 'POST', '/api/pack/einvoice/replace', {
+      order: 'o1',
+      correction: 'b2',
+      writtenAgreement: { documentNo: 'BBTT-2025-001', signedAtMs: NEXT, reason: 'Trả một phần theo biên bản', buyerConfirmed: true },
+    })
+    expect([replaced.status, await replaced.json()]).toMatchObject([
+      201,
+      { schemaVersion: 'CIRCULAR_32_2025', replaces: 'einv-C25MAA-00000001', writtenAgreement: { documentNo: 'BBTT-2025-001' } },
+    ])
+    expect([...tvan.submissions.values()].every((s) => !s.cancelled)).toBe(true)
+    const statusAfter = await (await send(os, 'POST', '/api/pack/einvoice/status', { order: 'o1' })).json() as { invoices: { status: string }[] }
+    expect(statusAfter.invoices.map((i) => i.status)).toEqual(['replaced', 'tax_authority_accepted'])
   })
   it('PLANTED: issues nothing once a register row was edited, or taken away', async () => {
     const os = await filed(), row = os.box.one('row', 'einv-C26TAA-00000001')!

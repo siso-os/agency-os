@@ -5,11 +5,28 @@
 //   - Status codes 13 (compensation) and internal report stages 45, 49, 123, 127, 128, 410 are NOT order states: left unmapped.
 //   - Status 7 (cannot pick up / cancelled before pickup) -> `off`; 9/11/20/21/26 -> `back`.
 //   - Fee quote adds `fee + insurance_fee` and refuses when `fee.delivery === false`.
+//   - SSRF host allowlist enforces official GHTK HTTPS endpoints unless `allowLoopback: true` is explicitly passed for tests.
 import { ghtk as ghtkCod, reconcileCod, type Booking, type GhtkRow } from "../cod-carriers.ts";
-import { askCarrier, dayOf, Refused, splitCode, type Adapter, type Ask, type Heard, type Made, type ParcelState, type Post, type Spot } from "./shared.ts";
+import {
+  askCarrier,
+  assertCarrierBaseUrl,
+  assertValidCarrierAsk,
+  dayOf,
+  parseCarrierFeeVnd,
+  Refused,
+  splitCode,
+  type Adapter,
+  type Ask,
+  type Heard,
+  type Made,
+  type ParcelState,
+  type Post,
+  type Spot,
+} from "./shared.ts";
 
 export const GHTK_PROD = "https://services.giaohangtietkiem.vn";
 export const GHTK_STAGING = "https://services-staging.ghtklab.com";
+export const GHTK_ALLOWED_HOSTS = ["services.giaohangtietkiem.vn", "services-staging.ghtklab.com"] as const;
 
 export const GHTK_STATUS: Readonly<Record<string, ParcelState>> = {
   "1": "made",
@@ -33,10 +50,39 @@ export const GHTK_STATUS: Readonly<Record<string, ParcelState>> = {
   "7": "off",
 };
 
+/** GHTK non-transition internal report/compensation codes intentionally left unmapped for human review. */
+export const GHTK_UNMAPPED_INTERNAL_STATUSES = new Set(["13", "45", "49", "123", "127", "128", "410"]);
+
+export interface NormalizedCarrierStatus {
+  readonly code: string;
+  readonly state?: ParcelState;
+  readonly invalid?: boolean;
+}
+
+/** Deterministic GHTK status normalizer. Rejects non-integer garbage and leaves internal report codes unmapped. */
+export function normalizeGhtkStatus(raw: unknown): NormalizedCarrierStatus {
+  if (typeof raw === "boolean" || raw === null || raw === undefined) {
+    return { code: "", invalid: true };
+  }
+  const text = typeof raw === "number" ? (Number.isInteger(raw) ? String(raw) : "") : typeof raw === "string" ? raw.trim() : "";
+  if (!/^-?\d+$/.test(text)) {
+    return { code: "", invalid: true };
+  }
+  const state = GHTK_STATUS[text];
+  return state ? { code: text, state } : { code: text };
+}
+
+/** Validate a GHTK API base URL against the SSRF host allowlist. */
+export function assertGhtkBaseUrl(baseUrl: string, allowLoopback = false): string {
+  return assertCarrierBaseUrl(baseUrl, { allowedHosts: GHTK_ALLOWED_HOSTS, allowLoopback });
+}
+
 export interface GhtkConfig {
   token: string;
   clientSource?: string;
   baseUrl?: string;
+  /** Opt-in ONLY for offline local HTTP test servers (127.0.0.1 / localhost). Defaults to false. */
+  allowLoopback?: boolean;
   post: Post;
 }
 
@@ -49,29 +95,35 @@ function namesOf(spot: Spot): { province: string; district: string; ward: string
 }
 
 function toMade(order: Record<string, unknown>): Made {
-  const code = String(order.label ?? order.label_id ?? "");
+  const code = String(order.label ?? order.label_id ?? "").trim();
   if (!code) throw new Refused("GHTK returned no label code");
-  const fee = Number(order.fee);
+  const fee = order.fee !== undefined && order.fee !== null && order.fee !== ""
+    ? parseCarrierFeeVnd(order.fee, "GHTK order fee")
+    : undefined;
   const by = dayOf(order.estimated_deliver_time ?? order.deliver_date);
   return {
     code,
     id: code,
-    ...(order.fee !== undefined && Number.isFinite(fee) ? { fee } : {}),
+    ...(fee !== undefined ? { fee } : {}),
     ...(by ? { by } : {}),
   };
 }
 
-export function createGhtkAdapter({ token, clientSource, baseUrl = GHTK_PROD, post }: GhtkConfig): Adapter {
+export function createGhtkAdapter({ token, clientSource, baseUrl = GHTK_PROD, allowLoopback = false, post }: GhtkConfig): Adapter {
+  if (typeof token !== "string" || !token.trim()) {
+    throw new Refused("GHTK API token is required");
+  }
+  const safeBase = assertGhtkBaseUrl(baseUrl, allowLoopback);
   const headers: Record<string, string> = {
-    Token: token,
-    ...(clientSource ? { "X-Client-Source": clientSource } : {}),
+    Token: token.trim(),
+    ...(clientSource?.trim() ? { "X-Client-Source": clientSource.trim() } : {}),
   };
   const check = (res: Record<string, unknown>, op: string) => {
     if (res.success !== true) throw new Refused(`GHTK ${op}: ${String(res.message ?? "failed")}`);
     return res;
   };
   const checkVnd = (one: Ask) => {
-    if (one.currency !== "VND") throw new Refused("GHTK takes VND only");
+    assertValidCarrierAsk(one, "VND");
   };
 
   return {
@@ -93,10 +145,14 @@ export function createGhtkAdapter({ token, clientSource, baseUrl = GHTK_PROD, po
         transport: "road",
         deliver_option: "none",
       });
-      const body = check(await askCarrier(post, `${baseUrl}/services/shipment/fee?${qs}`, { method: "GET", headers }), "price");
+      const body = check(await askCarrier(post, `${safeBase}/services/shipment/fee?${qs}`, { method: "GET", headers }), "price");
       const feeObj = (body.fee ?? {}) as Record<string, unknown>;
       if (feeObj.delivery === false) throw new Refused("GHTK does not deliver to this address");
-      const cents = Number(feeObj.fee ?? 0) + Number(feeObj.insurance_fee ?? 0);
+      const baseFee = parseCarrierFeeVnd(feeObj.fee, "GHTK fee");
+      const insuranceFee = feeObj.insurance_fee === undefined || feeObj.insurance_fee === null
+        ? 0
+        : parseCarrierFeeVnd(feeObj.insurance_fee, "GHTK insurance_fee");
+      const cents = baseFee + insuranceFee;
       if (!Number.isSafeInteger(cents)) throw new Refused("GHTK returned invalid fee");
       return { cents, currency: "VND" };
     },
@@ -107,7 +163,7 @@ export function createGhtkAdapter({ token, clientSource, baseUrl = GHTK_PROD, po
       const to = namesOf(one.to);
       const itemWeightKg = Math.max(0.1, one.grams / 1000 / Math.max(1, one.lines.length));
       const body = check(
-        await askCarrier(post, `${baseUrl}/services/shipment/order`, {
+        await askCarrier(post, `${safeBase}/services/shipment/order`, {
           method: "POST",
           headers,
           does: true,
@@ -147,9 +203,10 @@ export function createGhtkAdapter({ token, clientSource, baseUrl = GHTK_PROD, po
     },
 
     async find(number) {
+      if (typeof number !== "string" || !number.trim()) throw new Refused("GHTK partner order number is required");
       const body = await askCarrier(
         post,
-        `${baseUrl}/services/shipment/v2/partner_id:${encodeURIComponent(number)}`,
+        `${safeBase}/services/shipment/v2/partner_id:${encodeURIComponent(number)}`,
         { method: "GET", headers },
       );
       if (body.success === true && body.order && typeof body.order === "object") {
@@ -160,8 +217,9 @@ export function createGhtkAdapter({ token, clientSource, baseUrl = GHTK_PROD, po
     },
 
     async cancel(id) {
+      if (typeof id !== "string" || !id.trim()) throw new Refused("GHTK tracking label is required");
       check(
-        await askCarrier(post, `${baseUrl}/services/shipment/cancel/${encodeURIComponent(id)}`, {
+        await askCarrier(post, `${safeBase}/services/shipment/cancel/${encodeURIComponent(id)}`, {
           method: "POST",
           headers,
           body: {},
@@ -172,35 +230,41 @@ export function createGhtkAdapter({ token, clientSource, baseUrl = GHTK_PROD, po
     },
 
     async ask(id): Promise<Heard> {
+      if (typeof id !== "string" || !id.trim()) throw new Refused("GHTK tracking label is required");
       const body = check(
-        await askCarrier(post, `${baseUrl}/services/shipment/v2/${encodeURIComponent(id)}`, { method: "GET", headers }),
+        await askCarrier(post, `${safeBase}/services/shipment/v2/${encodeURIComponent(id)}`, { method: "GET", headers }),
         "ask",
       );
       const order = (body.order ?? {}) as Record<string, unknown>;
-      const status = String(order.status ?? "");
+      const returnedLabel = String(order.label_id ?? order.label ?? "").trim();
+      if (returnedLabel && returnedLabel !== id) {
+        throw new Refused(`GHTK status response tracking mismatch: expected ${id}, got ${returnedLabel}`);
+      }
+      const norm = normalizeGhtkStatus(order.status);
+      if (norm.invalid) {
+        throw new Refused(`GHTK returned malformed status code: ${String(order.status)}`);
+      }
       const on = dayOf(order.modified);
-      const to = GHTK_STATUS[status];
       return {
         code: id,
-        said: typeof order.status_text === "string" ? order.status_text : status,
-        ...(to ? { to } : {}),
+        said: typeof order.status_text === "string" && order.status_text.trim() ? order.status_text : norm.code,
+        ...(norm.state ? { to: norm.state } : {}),
         ...(on ? { on } : {}),
       };
     },
   };
 }
 
-/** Read a GHTK webhook payload without moving state on unmapped internal report codes. */
+/** Read a GHTK webhook payload without moving state on unmapped internal report codes or invalid statuses. */
 export function readGhtkWebhook(body: unknown): Heard[] {
   if (!body || typeof body !== "object") return [];
   const data = body as Record<string, unknown>;
-  const code = String(data.label_id ?? data.label ?? data.partner_id ?? "");
-  const status = data.status_id != null ? String(data.status_id) : "";
-  if (!code || !status) return [];
-  const to = GHTK_STATUS[status];
+  const code = String(data.label_id ?? data.label ?? data.partner_id ?? "").trim();
+  const norm = normalizeGhtkStatus(data.status_id);
+  if (!code || norm.invalid) return [];
   const on = dayOf(data.action_time);
   const why = typeof data.reason === "string" && data.reason ? data.reason : undefined;
-  return [{ code, said: status, ...(to ? { to } : {}), ...(on ? { on } : {}), ...(why ? { why } : {}) }];
+  return [{ code, said: norm.code, ...(norm.state ? { to: norm.state } : {}), ...(on ? { on } : {}), ...(why ? { why } : {}) }];
 }
 
 /** Reconcile a GHTK COD remittance sheet using whole-VND bigint rules. */

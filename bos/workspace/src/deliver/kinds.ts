@@ -23,7 +23,7 @@ export type ReviewRole = 'owner' | 'chief' | 'accountant'
 export interface ReviewStep { by: string; role: ReviewRole; at: number; why: string; action: Resolution | 'approve' | 'return' }
 export interface ReportLine { buyerFee?: number; goodsNet?: number; reviews?: ReviewStep[]; row: number; name: string; parcel?: string; order?: string; cents?: number; should?: number; fee?: number; is: 'ready' | 'right' | 'differs' | 'unknown' | 'known' | 'moved' | 'refused'; why?: string; closed?: { how: Resolution; why: string; by: string; at: number } }
 
-export interface CarrierQuoteOffer { id: string; name: string; by: 'own' | 'hand' | 'ghn' | 'easypost'; price?: { cents: number; currency: string; by?: string }; wrong?: string; cheapest: boolean; soonest: boolean }
+export interface CarrierQuoteOffer { id: string; name: string; by: 'own' | 'hand' | 'ghn' | 'easypost' | 'ghtk' | 'vtp'; price?: { cents: number; currency: string; by?: string }; wrong?: string; cheapest: boolean; soonest: boolean }
 export interface CarrierQuoteResult { order: string; currency: string; offers: CarrierQuoteOffer[] }
 export interface CarrierQuoteAsk { order: string; grams?: number; cod?: number; to?: { name?: string; phone?: string; place?: string; code?: string; city?: string; state?: string; zip?: string; country?: string }; from?: { name?: string; phone?: string; place?: string; code?: string; city?: string; state?: string; zip?: string; country?: string } }
 

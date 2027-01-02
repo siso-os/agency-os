@@ -1,4 +1,4 @@
-// Vietnam e-invoice queue (issue, replace, legacy pre-2025-06-01 cancel) with one provider adapter shape
+// Vietnam e-invoice queue (issue, adjust, replace, legacy pre-2025-06-01 cancel) with one provider adapter shape
 // and a clearly labelled stand-in provider that refuses to run on live copies.
 // Legal sources:
 //   - Decree 254/2026/NĐ-CP (issued 2026-06-30, effective 2026-07-01, implementing Law 108/2025/QH15;
@@ -7,12 +7,21 @@
 //   - Prior window: Decree 70/2025/NĐ-CP (issued 2025-03-20, effective 2025-06-01, until 2026-06-30)
 //   - Prior window: Circular 32/2025/TT-BTC (issued 2025-05-31, effective 2025-06-01, until 2026-06-30)
 // Note: From 2025-06-01 (Decree 70/2025/NĐ-CP, carried forward in Decree 254/2026/NĐ-CP), unilateral
-// cancellation (hủy) of erroneous issued e-invoices was abolished; use replacement/adjustment or Form 04/SS-HĐĐT.
-// Note: Stand-in XML uses unsigned Circular 78 PBan 2.0.1 draft structure for offline testing only;
-// live filing requires an accountant's sign-off and a certified Circular 91/2026 TVAN provider.
+// cancellation (hủy) of erroneous issued e-invoices was abolished; use replacement/adjustment with
+// written agreement (Văn bản thỏa thuận) or Form 04/SS-HĐĐT.
+// Invoices issued on/after 2025-06-01 serialize Circular 32/2025 XML (`PBan: 2.1.0`); pre-2025-06-01
+// legacy invoices preserve Circular 78 XML (`PBan: 2.0.1`).
 import { createHash } from "node:crypto";
 import type { LegalSource } from "./admin-vn.ts";
-import { circular78Xml, type InvoiceInput } from "./vat-vn.ts";
+import {
+  CIRCULAR_32_EFFECTIVE,
+  circular32Xml,
+  circular78Xml,
+  type Circular32InvoiceInput,
+  type InvoiceFormCode,
+  type InvoiceInput,
+  type WrittenAgreementInput,
+} from "./vat-vn.ts";
 
 export const EINVOICE_SOURCES: readonly LegalSource[] = [
   { id: "Decree 254/2026/NĐ-CP", issued: "2026-06-30", effective: "2026-07-01" },
@@ -21,13 +30,17 @@ export const EINVOICE_SOURCES: readonly LegalSource[] = [
   { id: "Circular 32/2025/TT-BTC", issued: "2025-05-31", effective: "2025-06-01", until: "2026-06-30" },
 ];
 
+export const DECREE_70_SOURCE: LegalSource = EINVOICE_SOURCES[2]!;
+export const CIRCULAR_32_SOURCE: LegalSource = EINVOICE_SOURCES[3]!;
+
 /** Date from which Decree 70/2025/NĐ-CP (and Decree 254/2026/NĐ-CP) abolished unilateral cancel of erroneous issued e-invoices. */
-export const CANCEL_ABOLISHED_EFFECTIVE = "2025-06-01";
+export const CANCEL_ABOLISHED_EFFECTIVE = CIRCULAR_32_EFFECTIVE;
 
 export const STAND_IN_LABEL = "STAND-IN / NOT VALID FOR TAX";
 
-export type EInvoiceOp = "issue" | "replace" | "cancel";
-export type EInvoiceState = "queued" | "issued" | "replaced" | "cancelled" | "failed" | "uncertain";
+export type EInvoiceOp = "issue" | "replace" | "adjust" | "cancel";
+export type EInvoiceState = "queued" | "issued" | "replaced" | "adjusted" | "cancelled" | "failed" | "uncertain";
+export type QueueInvoiceInput = InvoiceInput | Circular32InvoiceInput;
 
 export interface EInvoiceReceipt {
   ref: string;
@@ -44,12 +57,15 @@ export interface EInvoiceQueueItem {
   ref: string;
   op: EInvoiceOp;
   state: EInvoiceState;
-  invoice?: InvoiceInput;
+  invoice?: QueueInvoiceInput;
   xml?: string;
   targetRef?: string;
   reason?: string;
+  writtenAgreement?: WrittenAgreementInput;
   replacesRef?: string;
   replacedByRef?: string;
+  adjustsRef?: string;
+  adjustedByRef?: string;
   receipt?: EInvoiceReceipt;
   attempts: number;
   lastError?: string;
@@ -67,6 +83,11 @@ export interface EInvoiceProvider {
     replacement: { ref: string; series: string; issued: string; xml: string },
     reason: string,
   ): Promise<EInvoiceReceipt>;
+  adjust?(
+    original: EInvoiceReceipt,
+    adjustment: { ref: string; series: string; issued: string; xml: string },
+    reason: string,
+  ): Promise<EInvoiceReceipt>;
   cancel(original: EInvoiceReceipt, reason: string): Promise<{ ref: string; cancelledAt: string }>;
   findByRef(ref: string): Promise<EInvoiceReceipt | null>;
 }
@@ -81,6 +102,19 @@ export function assertNotLive(env: (name: string) => string | undefined): void {
 export interface StandInEInvoiceProvider extends EInvoiceProvider {
   failNextIssue: number;
   timeoutAfterIssueNext: number;
+}
+
+function serializeQueueInvoiceXml(invoice: QueueInvoiceInput): string {
+  if (invoice.issued >= CIRCULAR_32_EFFECTIVE) {
+    return circular32Xml(invoice as Circular32InvoiceInput);
+  }
+  return circular78Xml(invoice as InvoiceInput);
+}
+
+function hasB2bBuyerId(invoice: QueueInvoiceInput | undefined): boolean {
+  if (!invoice) return false;
+  const buyer = invoice.buyer as { taxId?: string; budgetUnitCode?: string };
+  return Boolean(buyer.taxId?.trim() || buyer.budgetUnitCode?.trim());
 }
 
 /**
@@ -141,6 +175,12 @@ export function createStandInEInvoiceProvider(opts: {
       return receipt;
     },
 
+    async adjust(original, adjustment, reason) {
+      if (!reason.trim()) throw new RangeError("Adjustment reason is required");
+      if (cancelled.has(original.ref)) throw new RangeError("Cannot adjust a cancelled e-invoice");
+      return provider.issue(adjustment);
+    },
+
     async cancel(original, reason) {
       if (!reason.trim()) throw new RangeError("Cancellation reason is required");
       if (!issued.has(original.ref)) throw new RangeError("Original e-invoice not found");
@@ -155,7 +195,7 @@ export function createStandInEInvoiceProvider(opts: {
   return provider;
 }
 
-/** Deterministic in-memory queue enforcing legal state guards and read-back before retry. */
+/** Deterministic in-memory queue enforcing Circular 32 / Decree 70 guards and read-back before retry. */
 export class EInvoiceQueue {
   private readonly items = new Map<string, EInvoiceQueueItem>();
   private readonly now: () => string;
@@ -172,12 +212,12 @@ export class EInvoiceQueue {
     return [...this.items.values()];
   }
 
-  enqueueIssue(ref: string, invoice: InvoiceInput): EInvoiceQueueItem {
+  enqueueIssue(ref: string, invoice: QueueInvoiceInput): EInvoiceQueueItem {
     const cleanRef = ref.trim();
     if (!cleanRef) throw new RangeError("Invoice reference is required");
     const existing = this.items.get(cleanRef);
     if (existing) return existing;
-    const xml = circular78Xml(invoice);
+    const xml = serializeQueueInvoiceXml(invoice);
     const item: EInvoiceQueueItem = {
       ref: cleanRef,
       op: "issue",
@@ -191,7 +231,13 @@ export class EInvoiceQueue {
     return item;
   }
 
-  enqueueReplace(newRef: string, originalRef: string, invoice: InvoiceInput, reason: string): EInvoiceQueueItem {
+  enqueueReplace(
+    newRef: string,
+    originalRef: string,
+    invoice: QueueInvoiceInput,
+    reason: string,
+    writtenAgreement?: WrittenAgreementInput,
+  ): EInvoiceQueueItem {
     const cleanRef = newRef.trim();
     const cleanReason = reason.trim();
     if (!cleanRef) throw new RangeError("Replacement reference is required");
@@ -202,21 +248,97 @@ export class EInvoiceQueue {
     if (!original || !original.receipt || original.state !== "issued") {
       throw new RangeError("Can only replace an issued e-invoice");
     }
-    const xml = circular78Xml(invoice);
+    const effectiveInvoice = this.withCorrectionMetadata("replace", original, invoice, cleanReason, writtenAgreement);
+    const xml = serializeQueueInvoiceXml(effectiveInvoice);
     const item: EInvoiceQueueItem = {
       ref: cleanRef,
       op: "replace",
       state: "queued",
-      invoice,
+      invoice: effectiveInvoice,
       xml,
       targetRef: originalRef,
       replacesRef: originalRef,
       reason: cleanReason,
+      ...(writtenAgreement ? { writtenAgreement } : {}),
       attempts: 0,
       updatedAt: this.now(),
     };
     this.items.set(cleanRef, item);
     return item;
+  }
+
+  enqueueAdjust(
+    newRef: string,
+    originalRef: string,
+    invoice: QueueInvoiceInput,
+    reason: string,
+    writtenAgreement?: WrittenAgreementInput,
+  ): EInvoiceQueueItem {
+    const cleanRef = newRef.trim();
+    const cleanReason = reason.trim();
+    if (!cleanRef) throw new RangeError("Adjustment reference is required");
+    if (!cleanReason) throw new RangeError("Adjustment reason is required");
+    const existing = this.items.get(cleanRef);
+    if (existing) return existing;
+    const original = this.items.get(originalRef);
+    if (!original || !original.receipt || original.state !== "issued") {
+      throw new RangeError("Can only adjust an issued e-invoice");
+    }
+    const effectiveInvoice = this.withCorrectionMetadata("adjust", original, invoice, cleanReason, writtenAgreement);
+    const xml = serializeQueueInvoiceXml(effectiveInvoice);
+    const item: EInvoiceQueueItem = {
+      ref: cleanRef,
+      op: "adjust",
+      state: "queued",
+      invoice: effectiveInvoice,
+      xml,
+      targetRef: originalRef,
+      adjustsRef: originalRef,
+      reason: cleanReason,
+      ...(writtenAgreement ? { writtenAgreement } : {}),
+      attempts: 0,
+      updatedAt: this.now(),
+    };
+    this.items.set(cleanRef, item);
+    return item;
+  }
+
+  private withCorrectionMetadata(
+    kind: "replace" | "adjust",
+    original: EInvoiceQueueItem,
+    invoice: QueueInvoiceInput,
+    reason: string,
+    writtenAgreement?: WrittenAgreementInput,
+  ): QueueInvoiceInput {
+    if (invoice.issued < CIRCULAR_32_EFFECTIVE) return invoice;
+    const c32 = invoice as Circular32InvoiceInput;
+    const provided = writtenAgreement ?? c32.correction?.writtenAgreement;
+    const isB2b = hasB2bBuyerId(original.invoice) || hasB2bBuyerId(invoice);
+    if (isB2b && !provided) {
+      throw new RangeError(
+        "Decree 70/2025 requires a written agreement (Văn bản thỏa thuận) before adjusting or replacing an issued B2B e-invoice",
+      );
+    }
+    const agreement: WrittenAgreementInput = provided ?? {
+      documentNo: `TB-${original.receipt!.number}`,
+      signedDate: invoice.issued,
+      reason,
+      noticeMethod: "direct_notice",
+    };
+    const origForm: InvoiceFormCode =
+      (original.invoice as Circular32InvoiceInput | undefined)?.formCode ?? "1";
+    const origIssued = original.invoice?.issued ?? original.receipt!.issuedAt.slice(0, 10);
+    return {
+      ...c32,
+      correction: c32.correction ?? {
+        kind,
+        originalFormCode: origForm,
+        originalSeries: original.receipt!.series,
+        originalNumber: original.receipt!.number,
+        originalIssued: origIssued,
+        writtenAgreement: agreement,
+      },
+    };
   }
 
   enqueueCancel(cancelRef: string, originalRef: string, reason: string): EInvoiceQueueItem {
@@ -253,7 +375,7 @@ export class EInvoiceQueue {
   async process(ref: string, provider: EInvoiceProvider): Promise<EInvoiceQueueItem> {
     const item = this.items.get(ref);
     if (!item) throw new RangeError(`Unknown queue item: ${ref}`);
-    if (item.state === "issued" || item.state === "replaced" || item.state === "cancelled") {
+    if (item.state === "issued" || item.state === "replaced" || item.state === "adjusted" || item.state === "cancelled") {
       return item;
     }
     item.attempts += 1;
@@ -297,6 +419,28 @@ export class EInvoiceQueue {
         item.state = "issued";
         original.state = "replaced";
         original.replacedByRef = item.ref;
+        original.updatedAt = this.now();
+        delete item.lastError;
+        return item;
+      }
+
+      if (item.op === "adjust") {
+        const existing = item.state === "uncertain" || item.attempts > 1 ? await provider.findByRef(item.ref) : null;
+        const payload = {
+          ref: item.ref,
+          series: item.invoice!.series,
+          issued: item.invoice!.issued,
+          xml: item.xml!,
+        };
+        const receipt =
+          existing ??
+          (provider.adjust
+            ? await provider.adjust(original.receipt, payload, item.reason!)
+            : await provider.issue(payload));
+        item.receipt = receipt;
+        item.state = "issued";
+        original.state = "adjusted";
+        original.adjustedByRef = item.ref;
         original.updatedAt = this.now();
         delete item.lastError;
         return item;

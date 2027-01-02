@@ -4,9 +4,14 @@
 
 import { describe, expect, it } from 'vitest'
 import {
+  CIRCULAR_32_FROM,
+  CIRCULAR_32_REGULATION,
+  CIRCULAR_78_REGULATION,
   VnEinvoiceError,
   assertValidVietnamMst,
+  buildCircular32Payload,
   buildCircular78Payload,
+  buildEinvoicePayload,
   cancelEinvoice,
   cancelEinvoiceViaTvan,
   computeEinvoiceIdempotencyKey,
@@ -17,9 +22,17 @@ import {
   createReplacementDraft,
   createTaxRegistryCoordinator,
   divideHalfUpVnd,
+  einvoiceFormatInForce,
+  einvoiceRegulationFor,
   emptyEinvoiceState,
   issueEinvoiceViaTvan,
+  normalizeBudgetUnitCode,
+  normalizeBuyerPassport,
   normalizeTaxRegistryStatus,
+  normalizeVietnamPersonalId,
+  parseEinvoicePayload,
+  parseEinvoiceRecord,
+  parseInvoiceSeries,
   recordTaxAuthorityDecision,
   signEinvoice,
   syncEinvoiceStatusViaTvan,
@@ -27,6 +40,7 @@ import {
   type BuildEinvoicePayloadInput,
   type EinvoiceRecord,
   type EinvoiceState,
+  type EinvoiceWrittenAgreement,
   type RawTaxRegistryResponse,
   type TaxRegistryTransport,
 } from '../workspace/src/vn-einvoice/index.ts'
@@ -370,7 +384,7 @@ describe('vn-einvoice: Circular 78 integer VND payload builder & state machine (
     expectVnErrorCode(() => buildCircular78Payload(makePayloadInput({ lines: [] })), 'EMPTY_LINES')
   })
 
-  it('enforces full T-VAN issuance lifecycle, cancellation + replacement link, and adjustment link', async () => {
+  it('enforces Circular 32/2025 & Decree 70/2025 lifecycle: bans silent cancel, requires written agreement, replaces directly', async () => {
     let clock = T0
     const tvan = createFakeTvanTransport({ clockMs: () => (clock += 1_000) })
 
@@ -382,6 +396,9 @@ describe('vn-einvoice: Circular 78 integer VND payload builder & state machine (
     })
     state = draft1.state
     expect(draft1.record.status).toBe('draft')
+    expect(draft1.record.payload.schemaVersion).toBe('CIRCULAR_32_2025')
+    expect(draft1.record.payload.xmlVersion).toBe('2.1.0')
+    expect(draft1.record.payload.regulation).toEqual(CIRCULAR_32_REGULATION)
 
     // Refuses double-issuance for the same order while draft is active
     expectVnErrorCode(
@@ -427,20 +444,53 @@ describe('vn-einvoice: Circular 78 integer VND payload builder & state machine (
       'DOUBLE_ISSUANCE',
     )
 
-    // Cancel accepted invoice via T-VAN
-    const cancelled = await cancelEinvoiceViaTvan(state, 'einv-001', 'Buyer requested buyer address correction', tvan)
-    state = cancelled.state
-    expect(cancelled.record.status).toBe('cancelled')
-
-    // Refuses cancelling an already-cancelled invoice
+    // Decree 70/2025: silent/unilateral cancel of issued invoices on/after 2025-06-01 is prohibited (ZERO transport cancel calls)
     expectVnErrorCode(
-      () => cancelEinvoice(state, 'einv-001', { reason: 'Duplicate cancel', cancelledAtMs: T0 + 9_000 }),
-      'ALREADY_CANCELLED',
+      () => cancelEinvoice(state, 'einv-001', { reason: 'Attempt silent cancel', cancelledAtMs: T0 + 9_000 }),
+      'CANCEL_PROHIBITED',
     )
     await expectVnErrorCodeAsync(
-      () => cancelEinvoiceViaTvan(state, 'einv-001', 'Duplicate cancel', tvan),
-      'ALREADY_CANCELLED',
+      () => cancelEinvoiceViaTvan(state, 'einv-001', 'Attempt silent cancel', tvan),
+      'CANCEL_PROHIBITED',
     )
+    expect(tvan.submissions.get('TVAN-000001')?.cancelled).toBe(false)
+
+    // Decree 70/2025: replacement requires a written agreement record
+    expectVnErrorCode(
+      () =>
+        createReplacementDraft(state, 'einv-001', {
+          invoiceId: 'einv-002',
+          createdAtMs: T0 + 10_000,
+          payloadInput: makePayloadInput({ orderId: 'ord-100', invoiceNumber: 2 }),
+        }),
+      'WRITTEN_AGREEMENT_REQUIRED',
+    )
+    // B2B buyer cannot use unilateral direct_notice instead of written_agreement
+    expectVnErrorCode(
+      () =>
+        createReplacementDraft(state, 'einv-001', {
+          invoiceId: 'einv-002',
+          createdAtMs: T0 + 10_000,
+          payloadInput: makePayloadInput({
+            orderId: 'ord-100',
+            invoiceNumber: 2,
+            writtenAgreement: {
+              documentNo: 'TB-001',
+              signedAtMs: T0 + 9_500,
+              reason: 'Address fix',
+              noticeMethod: 'direct_notice',
+            },
+          }),
+        }),
+      'WRITTEN_AGREEMENT_REQUIRED',
+    )
+
+    const agreement: EinvoiceWrittenAgreement = {
+      documentNo: 'BBTT-2026-001',
+      signedAtMs: T0 + 9_500,
+      reason: 'Buyer requested buyer address correction',
+      buyerConfirmed: true,
+    }
 
     // Refuses reusing the exact same (series, number, orderId) idempotency key
     expectVnErrorCode(
@@ -448,22 +498,24 @@ describe('vn-einvoice: Circular 78 integer VND payload builder & state machine (
         createReplacementDraft(state, 'einv-001', {
           invoiceId: 'einv-002',
           createdAtMs: T0 + 10_000,
-          payloadInput: makePayloadInput({ orderId: 'ord-100', invoiceNumber: 1 }),
+          payloadInput: makePayloadInput({ orderId: 'ord-100', invoiceNumber: 1, writtenAgreement: agreement }),
         }),
       'DOUBLE_ISSUANCE',
     )
 
-    // Replacement draft with next invoice number succeeds and links both ways
+    // Direct Decree 70 replacement transitions original tax_authority_accepted -> replaced (never cancelled)
     const replaced = createReplacementDraft(state, 'einv-001', {
       invoiceId: 'einv-002',
       createdAtMs: T0 + 10_000,
-      payloadInput: makePayloadInput({ orderId: 'ord-100', invoiceNumber: 2 }),
+      payloadInput: makePayloadInput({ orderId: 'ord-100', invoiceNumber: 2, writtenAgreement: agreement }),
     })
     state = replaced.state
+    expect(replaced.original.status).toBe('replaced')
     expect(replaced.original.replacedByInvoiceId).toBe('einv-002')
     expect(replaced.replacement.payload.replacesInvoiceId).toBe('einv-001')
+    expect(replaced.replacement.payload.writtenAgreement?.documentNo).toBe('BBTT-2026-001')
 
-    // Issue + accept replacement, then create an adjustment invoice link
+    // Issue + accept replacement, then enforce written agreement on adjustment
     state = signEinvoice(state, 'einv-002', {
       signerCertSerial: 'CERT-SAMPLE-2026',
       signatureHash: 'sig-hash-sample-002',
@@ -472,15 +524,124 @@ describe('vn-einvoice: Circular 78 integer VND payload builder & state machine (
     state = (await issueEinvoiceViaTvan(state, 'einv-002', tvan)).state
     state = (await syncEinvoiceStatusViaTvan(state, 'einv-002', tvan)).state
 
+    expectVnErrorCode(
+      () =>
+        createAdjustmentDraft(state, 'einv-002', {
+          invoiceId: 'einv-003',
+          createdAtMs: T0 + 15_000,
+          payloadInput: makePayloadInput({ orderId: 'ord-100', invoiceNumber: 3 }),
+        }),
+      'WRITTEN_AGREEMENT_REQUIRED',
+    )
+
+    const adjAgreement: EinvoiceWrittenAgreement = {
+      documentNo: 'BBTT-2026-002',
+      signedAtMs: T0 + 14_500,
+      reason: 'Line discount adjustment',
+      buyerConfirmed: true,
+    }
     const adjusted = createAdjustmentDraft(state, 'einv-002', {
       invoiceId: 'einv-003',
       createdAtMs: T0 + 15_000,
-      payloadInput: makePayloadInput({ orderId: 'ord-100', invoiceNumber: 3 }),
+      payloadInput: makePayloadInput({ orderId: 'ord-100', invoiceNumber: 3, writtenAgreement: adjAgreement }),
     })
     state = adjusted.state
     expect(adjusted.original.status).toBe('adjusted')
     expect(adjusted.original.adjustedByInvoiceId).toBe('einv-003')
     expect(adjusted.adjustment.payload.adjustsInvoiceId).toBe('einv-002')
+    expect(adjusted.adjustment.payload.writtenAgreement?.documentNo).toBe('BBTT-2026-002')
+  })
+
+  it('supports Circular 32/2025 POS M-series, e-commerce 7/X-series, buyer CCCD/passport/budget code, and backward-compatible legacy C78 parsing', async () => {
+    const LEGACY_T0 = Date.parse('2025-05-15T10:00:00+07:00')
+    expect(einvoiceFormatInForce(Date.parse('2022-06-30T23:59:59+07:00'))).toBe(false)
+    expect(einvoiceRegulationFor(LEGACY_T0)).toEqual(CIRCULAR_78_REGULATION)
+    expect(einvoiceRegulationFor(CIRCULAR_32_FROM)).toEqual(CIRCULAR_32_REGULATION)
+
+    // POS cash-register M series + CCCD personal ID
+    const posSeries = parseInvoiceSeries('1C25MAA')
+    expect(posSeries).toMatchObject({ formCode: '1', series: 'C25MAA', typeCode: 'M', isCashRegisterPos: true, isEcommerce: false })
+    const posPayload = buildCircular32Payload(
+      makePayloadInput({
+        invoiceSeries: 'C25MAA',
+        cashRegisterCode: 'POS-REG-01',
+        issuedAtMs: CIRCULAR_32_FROM,
+        buyer: { legalName: 'Khách lẻ POS', personalId: '001099000123' },
+      }),
+    )
+    expect(posPayload.schemaVersion).toBe('CIRCULAR_32_2025')
+    expect(posPayload.isCashRegisterPos).toBe(true)
+    expect(posPayload.cashRegisterCode).toBe('POS-REG-01')
+    expect(posPayload.buyer.personalId).toBe('001099000123')
+
+    // E-commerce form 7 / X series + foreign passport + nationality + budget unit code checks
+    const ecomPayload = buildEinvoicePayload(
+      makePayloadInput({
+        invoiceFormCode: '7',
+        invoiceSeries: 'K25XAA',
+        issuedAtMs: CIRCULAR_32_FROM,
+        buyer: { legalName: 'Foreign Customer', passportNumber: 'ab1234567', nationality: 'SG' },
+      }),
+    )
+    expect(ecomPayload.invoiceFormCode).toBe('7')
+    expect(ecomPayload.buyer.passportNumber).toBe('AB1234567')
+    expect(ecomPayload.buyer.nationality).toBe('SG')
+    expect(normalizeVietnamPersonalId('079200012345')).toBe('079200012345')
+    expect(normalizeBuyerPassport('p1234567')).toBe('P1234567')
+    expect(normalizeBudgetUnitCode('1054321')).toBe('1054321')
+
+    // Planted faults: invalid buyer IDs, mismatched form/series, pre-June-2025 C32 payload
+    expectVnErrorCode(() => normalizeVietnamPersonalId('12345'), 'INVALID_BUYER_ID')
+    expectVnErrorCode(() => normalizeBuyerPassport('BAD!'), 'INVALID_BUYER_ID')
+    expectVnErrorCode(() => normalizeBudgetUnitCode('123456'), 'INVALID_BUYER_ID')
+    expectVnErrorCode(
+      () => buildCircular32Payload(makePayloadInput({ issuedAtMs: CIRCULAR_32_FROM, buyer: { legalName: 'A', passportNumber: 'AB1234567' } })),
+      'INVALID_BUYER_ID',
+    )
+    expectVnErrorCode(() => parseInvoiceSeries('C25TAA', '7'), 'INVALID_INVOICE_SERIES')
+    expectVnErrorCode(() => parseInvoiceSeries('C25MAA', '6'), 'INVALID_INVOICE_SERIES')
+    expectVnErrorCode(() => buildCircular32Payload(makePayloadInput({ issuedAtMs: LEGACY_T0 })), 'INVALID_CLOCK')
+
+    // Legacy pre-2025-06-01 lifecycle (cancel -> ALREADY_CANCELLED -> replace) & backward-compatible deserialization
+    let legacyClock = LEGACY_T0
+    const legacyTvan = createFakeTvanTransport({ clockMs: () => (legacyClock += 1_000) })
+    let legacyState = emptyEinvoiceState()
+    const legacyDraft = createEinvoiceDraft(legacyState, {
+      invoiceId: 'einv-leg-1',
+      createdAtMs: LEGACY_T0,
+      payloadInput: makePayloadInput({ orderId: 'ord-leg-1', invoiceSeries: 'C25TAA', invoiceNumber: 1, issuedAtMs: LEGACY_T0 }),
+    })
+    expect(legacyDraft.record.payload.schemaVersion).toBe('CIRCULAR_78_2021')
+    legacyState = signEinvoice(legacyDraft.state, 'einv-leg-1', {
+      signerCertSerial: 'CERT-2025',
+      signatureHash: 'sig-leg-1',
+      signedAtMs: LEGACY_T0 + 500,
+    }).state
+    legacyState = (await issueEinvoiceViaTvan(legacyState, 'einv-leg-1', legacyTvan)).state
+    legacyState = (await syncEinvoiceStatusViaTvan(legacyState, 'einv-leg-1', legacyTvan)).state
+    const cancelled = await cancelEinvoiceViaTvan(legacyState, 'einv-leg-1', 'Legacy cancellation', legacyTvan)
+    legacyState = cancelled.state
+    expect(cancelled.record.status).toBe('cancelled')
+    expectVnErrorCode(
+      () => cancelEinvoice(legacyState, 'einv-leg-1', { reason: 'Dup', cancelledAtMs: LEGACY_T0 + 5_000 }),
+      'ALREADY_CANCELLED',
+    )
+    const legacyRepl = createReplacementDraft(legacyState, 'einv-leg-1', {
+      invoiceId: 'einv-leg-2',
+      createdAtMs: LEGACY_T0 + 6_000,
+      payloadInput: makePayloadInput({ orderId: 'ord-leg-1', invoiceSeries: 'C25TAA', invoiceNumber: 2, issuedAtMs: LEGACY_T0 + 6_000 }),
+    })
+    expect(legacyRepl.replacement.payload.replacesInvoiceId).toBe('einv-leg-1')
+
+    // Backward-compatible parseEinvoiceRecord / parseEinvoicePayload handles legacy serialized C78 JSON (with $vnd bigints)
+    const serialized = JSON.stringify(cancelled.record, (_, v) => (typeof v === 'bigint' ? { $vnd: String(v) } : v))
+    const hydrated = parseEinvoiceRecord(JSON.parse(serialized))
+    expect(hydrated.payload.schemaVersion).toBe('CIRCULAR_78_2021')
+    expect(hydrated.payload.grandTotalVnd).toBe(cancelled.record.payload.grandTotalVnd)
+    expectVnErrorCode(
+      () => parseEinvoicePayload({ ...JSON.parse(serialized).payload, grandTotalVnd: { $vnd: '9999999' } }),
+      'INVALID_MONEY',
+    )
   })
 
   it('handles tax-authority rejection and releases order lock for corrected re-issuance', async () => {
@@ -591,9 +752,9 @@ describe('vn-einvoice: Circular 78 integer VND payload builder & state machine (
 
 describe('vn-einvoice: what a Vietnamese reader is told', () => {
   it('has its own words for every reason that is not a tax code or the transport', () => {
-    const codes: VnEinvoiceErrorCode[] = ['INVALID_CLOCK', 'INVALID_INPUT', 'INVALID_MONEY', 'INVALID_QUANTITY', 'INVALID_INVOICE_SERIES', 'INVALID_INVOICE_NUMBER', 'INVALID_VAT_RATE', 'EMPTY_LINES', 'INVOICE_NOT_FOUND', 'DOUBLE_ISSUANCE', 'INVALID_TRANSITION', 'UNSIGNED_INVOICE', 'ALREADY_CANCELLED']
+    const codes: VnEinvoiceErrorCode[] = ['INVALID_CLOCK', 'INVALID_INPUT', 'INVALID_MONEY', 'INVALID_QUANTITY', 'INVALID_INVOICE_SERIES', 'INVALID_INVOICE_NUMBER', 'INVALID_VAT_RATE', 'INVALID_BUYER_ID', 'EMPTY_LINES', 'INVOICE_NOT_FOUND', 'DOUBLE_ISSUANCE', 'INVALID_TRANSITION', 'UNSIGNED_INVOICE', 'ALREADY_CANCELLED', 'CANCEL_PROHIBITED', 'WRITTEN_AGREEMENT_REQUIRED']
     const lost = 'Chưa xử lý được hoá đơn. Hãy kiểm tra lại thông tin.', said = codes.map((code) => einvoiceStopVi(new VnEinvoiceError(code, 'English only')))
-    expect(new Set(said).size).toBe(13)
+    expect(new Set(said).size).toBe(16)
     expect(said).not.toContain(lost)
     expect(said.join()).not.toMatch(/English|[A-Z]{3,}_/)
     expect(einvoiceStopVi(new VnEinvoiceError('INVALID_CACHE_POLICY', 'English only'))).toBe(lost)
