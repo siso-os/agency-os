@@ -19,7 +19,7 @@ import { since } from '../calls/say.ts'
 import { exact, fill, numbered } from '../till/said.ts'
 import { useAsks } from './asks.tsx'
 import { Collect } from './collect.tsx'
-import { Owes, useSeesOwed } from './owes.tsx'
+import { Owes, useSeesOwed, useSeesTakings } from './owes.tsx'
 import { factsOf, oldWords, owesWords } from '../order-rules/index.ts'
 import { beside, sums } from './parts.tsx'
 import { useT } from './said.ts'
@@ -62,6 +62,7 @@ export function All({ list, sell, today, whose = '' }: { list: Customer[]; sell:
   const index = useIndex(), a = useAccountWords(), ids = q.trim() ? index.lookup(q) : []
   const rows = (ids.length ? last.filter(one => ids.includes(one.id)) : match(q, last)).filter((one) => (!plan || !level || levels.get(one.id) === level) && (owing === 'all' || one.known.due.size > 0) && (!kind || one.kind === kind) && (!who || kept.get(one.id)!.includes(who)) && (!stage || one.stage === stage) && (!bought || BOUGHT[bought as keyof typeof BOUGHT](one, now))), clear = () => { setKind(''); setBought(''); setStage(''); setWho('') }
   const finding = !!q.trim(), narrowed = owing === 'owing' || !!(kind || bought || stage || who || level), owes = list.filter((one) => one.known.due.size).length, lately = list.filter((one) => BOUGHT.d30(one, now)).length, sum = (n: number) => exact(n, currency), boss = isOwner(box.one('person', box.me)) || manages(box, box.me)
+  const takings = useSeesTakings()
   const spent = list.reduce((all, { known }) => all + (known.spent.get(currency) ?? 0), 0), deals = list.reduce((all, { known }) => all + known.times, 0)
   const rowsAll = useAll('row'), keys = useAll('contactKey'), threads = useAll('thread'), turns = useAll('turn'), bills = useAll('bill'), calls = useAll('call'), orders = useAll('order'), payments = useAll('payment'), visits = useAll('visit'), old = useAll('openingDebt'), ways = useAll('transit')
   const debt = useMemo(() => comingOf(box, currency, today), [box, rowsAll, bills, orders, payments, old, ways, currency, today]), owedTotal = debt.total - debt.sent
@@ -73,7 +74,7 @@ export function All({ list, sell, today, whose = '' }: { list: Customer[]; sell:
       <div className="dk-tools ws-cust-find" role="search" onKeyDown={(event) => { if (event.key === 'Enter' && finding && rows.length === 1) go('customers', rows[0]!.id) }}><SearchInput value={q} onValueChange={setQ} label={a.find} placeholder={a.find} /></div>
       <section className="ws-cust-stats" aria-label={t.title} hidden={finding}>
         <div className="ws-cust-stat"><span className="ws-cust-stat-label">{t.title}</span><strong className="ws-cust-stat-value">{numbered(list.length)}</strong><span className="ws-cust-stat-sub">{fill(t.boughtLately, { n: numbered(lately) })}</span></div>
-        <div className="ws-cust-stat"><span className="ws-cust-stat-label">{t.boughtAll}</span><strong className="ws-cust-stat-value">{sum(spent)}</strong><span className="ws-cust-stat-sub">{deals === 1 ? t.deal_ : fill(t.deals_, { n: numbered(deals) })}</span></div>
+        {takings ? <div className="ws-cust-stat"><span className="ws-cust-stat-label">{t.boughtAll}</span><strong className="ws-cust-stat-value">{sum(spent)}</strong><span className="ws-cust-stat-sub">{deals === 1 ? t.deal_ : fill(t.deals_, { n: numbered(deals) })}</span></div> : null}
         <button type="button" className="ws-cust-stat" onClick={() => setOwing(owing === 'owing' ? 'all' : 'owing')}><span className="ws-cust-stat-label">{t.owed}</span><strong className="ws-cust-stat-value">{sees ? sum(owedTotal) : '–'}</strong><span className="ws-cust-stat-sub" data-late={(sees && debt.late > 0) || undefined}>{!sees ? owesWords('unknown', lang) : debt.late > 0 ? <><i className="ws-cust-stat-dot" aria-hidden="true" />{sum(debt.late)} {t.lateSum}{debt.sent > 0 ? ` · ${fill(t.transitNote, { sum: sum(debt.sent) })}` : ''}</> : owes ? `${numbered(owes)} ${t.owing.toLowerCase()}${debt.sent > 0 ? ` · ${fill(t.transitNote, { sum: sum(debt.sent) })}` : ''}` : debt.sent > 0 ? fill(t.transitNote, { sum: sum(debt.sent) }) : t.nothingLate}</span></button>
         <button type="button" className="ws-cust-stat" onClick={() => (waitingAsks && !dueCount ? go('customers', 'asks') : document.getElementById('ws-cust-needs')?.scrollIntoView({ behavior: 'smooth' }))}><span className="ws-cust-stat-label">{t.needYou}</span><strong className="ws-cust-stat-value">{numbered(dueCount)}</strong><span className="ws-cust-stat-sub">{waitingAsks ? fill(t.askingN, { n: numbered(waitingAsks) }) : dueCount ? t.cards : t.allClear}</span></button>
       </section>

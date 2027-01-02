@@ -8,6 +8,8 @@ import './owes.css'
 
 /** Whether whoever looks sees every paper these sums are made of. A sum of a part of them is as false as a nought. */
 export const useSeesOwed = () => !useClosed(OWED, true)
+/** What everybody bought together is what the shop takes: for whoever reads that on the page of numbers. */
+export const useSeesTakings = () => !useClosed(['order'], 'money')
 
 /** `row`: in a table, one line for each. `end`: at the end of an answer or a row on a phone, the words under the sum. `start`: under a name. */
 export function Owes({ stands, at = 'row', quiet = false }: { stands: ReadonlyMap<string, Stand>; at?: 'row' | 'start' | 'end'; /** Nothing owed says nothing at all. */ quiet?: boolean }) {

@@ -10,6 +10,7 @@ import { Picture } from '../base/picture.tsx'
 import { useHas } from '../modules.tsx'
 import { useThings } from '../goods/use.ts'
 import { ownMoney, takingsOf } from '../today/board.ts'
+import { useSeesTakings } from './card.tsx'
 import { glance, saysOf, useShopWords } from './shop-says.tsx'
 import { shopMoneyOf, spanOf } from './today.ts'
 import './shop.css'
@@ -33,5 +34,6 @@ export function ShopMoney() {
 export function ShopBest() {
   const box = useBox(), t = useShopWords(), has = useHas(), now = useNow(60_000), orders = useAll('order'), currency = ownMoney(box), things = useThings(), of = useMemo(() => new Map(things.map((one) => [one.id, one])), [things])
   const best = useMemo(() => takingsOf(orders, currency, now, 'week').best, [orders, currency, now]).flatMap((one) => { const thing = of.get(one.id); return thing ? [{ ...one, thing }] : [] }).slice(0, 6)
-  return best.length ? <section aria-labelledby="ws-sc-best" data-wide=""><h2 id="ws-sc-best">{t.best}</h2><ol className="ws-sc-best">{best.map(({ id, many, cents, thing }) => { const inside = <><Picture src={thing.pictures[0]} /><b>{thing.name}</b><small>{many} {t.times} · {glance(cents, currency)}</small></>; return <li key={id}>{has('goods') ? <a href={to('goods', id)}>{inside}</a> : <div>{inside}</div>}</li> })}</ol></section> : null
+  const takings = useSeesTakings()
+  return best.length ? <section aria-labelledby="ws-sc-best" data-wide=""><h2 id="ws-sc-best">{t.best}</h2><ol className="ws-sc-best">{best.map(({ id, many, cents, thing }) => { const inside = <><Picture src={thing.pictures[0]} /><b>{thing.name}</b><small>{many} {t.times}{takings ? <> · {glance(cents, currency)}</> : null}</small></>; return <li key={id}>{has('goods') ? <a href={to('goods', id)}>{inside}</a> : <div>{inside}</div>}</li> })}</ol></section> : null
 }

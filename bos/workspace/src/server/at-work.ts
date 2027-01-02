@@ -567,7 +567,8 @@ export function openAtWork({
     await keep.secrets.take(keyFor(jobId))
   }
 
-  /** The only way out for a job's tool calls. What a model wrote is checked first: a key or a secret in it stops the call here. */
+  /** The only way out for a job's tool calls. What a model wrote is checked first (`checkAnswer`): a key or a secret in it stops the call here;
+   *  who has to say yes to it first is the door's to say (`hands/deeds.ts`): to customers and suppliers always a person, unless an owner let this agent go ahead. */
   const callTool = async (agentId: string, name: string, args: Record<string, unknown>, work?: { job: string; lease?: string; run?: string; step?: string }): Promise<{ text: string; isError: boolean; deedId?: string; jobId?: string }> => {
     await checkAnswer(keep, JSON.stringify({ name, arguments: args }))
     const reply = await rpc(agentId, 'tools/call', { name, arguments: args, work })

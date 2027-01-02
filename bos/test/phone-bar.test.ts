@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { act, createElement as h } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -63,4 +65,21 @@ it('keeps a separate action out of the index and out of the current-page count',
   expect(host.querySelector('nav')!.style.getPropertyValue('--current')).toBe('1')
   expect(host.querySelector('[data-detached]')?.textContent).toBe('Ask')
   expect(host.querySelector('[aria-current]')?.textContent).toBe('More')
+})
+
+const sheet = (path: string) => readFileSync(join(import.meta.dirname, '../src', path), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+
+it("writes the bar's places in the page's ink where the frame has the business's colour, and the sheet behind them in the frame's", () => {
+  const places = ['orders', 'customers'].map((id) => ({ id, label: id, icon: null, href: '#/' + id }))
+  act(() => root.render(h('div', { className: 'bos-notch', 'data-frame': 'colour' }, h(ThumbBar, { compact: true, places, current: 'orders' }))))
+  const inFrameInk = /([^{}]+)\{ --sys-ink: var\(--frame-ink\)/.exec(sheet('loved/loved.css'))![1]!.trim()
+  const away = [...host.querySelectorAll('nav .bos-thumb-out')]
+  expect(away.map((one) => one.textContent)).toEqual(['customers', 'Tất cả'])
+  expect(away.filter((one) => one.matches(inFrameInk))).toEqual([])
+  expect(host.querySelector('.bos-thumb-sheet')!.matches(inFrameInk)).toBe(true)
+})
+
+it('lets a long logo get smaller than it is long, so it never stands under the next button', () => {
+  expect(/\.bos-notch-alone \{([^}]*)\}/.exec(sheet('frame/looks.css'))![1]).toContain('min-inline-size: 0;')
+  expect(/\.bos-logo \{([^}]*)\}/.exec(sheet('frame/looks.css'))![1]).toContain('max-inline-size: 100%;')
 })

@@ -144,7 +144,8 @@
 .bos-logo[data-plate] { background: oklch(.985 0 0); box-shadow: 0 0 0 4px oklch(.985 0 0); border-radius: 3px; }
 .bos-logo-night { display: none; } @media (prefers-color-scheme: dark) { .bos-logo-day { display: none; } .bos-logo-night { display: block; } }
 .bos-notch-mark:has(> .bos-logo), .bos-acc-mark:has(> .bos-logo) { background: none; border-radius: 0; color: var(--sys-ink); overflow: visible; }
-.bos-notch-alone { display: flex; align-items: center; min-block-size: 28px; padding-inline: 6px 5px; }
+/* A long logo gets smaller where a phone has less room than it is long, and never goes under the next button. */
+.bos-notch-alone { display: flex; align-items: center; min-inline-size: 0; min-block-size: 28px; padding-inline: 6px 5px; }
 @media print { .bos-logo { print-color-adjust: exact; } }
 
 /* Opt-in lit finish (`data-glow="lit"`): five focal surfaces lit from `--sys-action` and `--sys-spark-light`
