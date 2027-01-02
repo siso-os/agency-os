@@ -1,9 +1,28 @@
 // @vitest-environment jsdom
-import { act } from 'react'
+import { existsSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { act, type ComponentType, type ReactNode } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { Switch } from '../src/switch/switch.tsx'
-import { SwitchRow } from '../../bos/src/parts/switch.tsx'
+
+type SwitchRowProps = {
+  label: string
+  checked: boolean
+  disabled?: boolean
+  name?: string
+  value?: string
+  onCheckedChange: (next: boolean) => void
+  children?: ReactNode
+}
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..')
+// SwitchRow lives in bos: a partner may pin ui without bos, so load it only where bos is installed.
+const SWITCH_ROW_FILE = join(ROOT, 'bos/src/parts/switch.tsx')
+const SwitchRow: ComponentType<SwitchRowProps> | null = existsSync(SWITCH_ROW_FILE)
+  ? ((await import(/* @vite-ignore */ pathToFileURL(SWITCH_ROW_FILE).href)) as { SwitchRow: ComponentType<SwitchRowProps> }).SwitchRow
+  : null
 
 let form: HTMLFormElement, root: Root
 beforeEach(() => {
@@ -16,21 +35,22 @@ afterEach(() => { act(() => root.unmount()); form.remove(); vi.unstubAllGlobals(
 test('both interfaces submit only enabled, checked choices and keep their own names', () => {
   const draw = (checked: boolean, disabled = false) => act(() => root.render(<>
     <Switch label="Daily" checked={checked} disabled={disabled} name="report" value="day" onCheckedChange={() => {}}/>
-    <SwitchRow label="Weekly" checked={checked} disabled={disabled} name="report" value="week" onCheckedChange={() => {}}>Weekly</SwitchRow>
+    {SwitchRow && <SwitchRow label="Weekly" checked={checked} disabled={disabled} name="report" value="week" onCheckedChange={() => {}}>Weekly</SwitchRow>}
   </>))
   draw(false)
   expect(new FormData(form).getAll('report')).toEqual([])
   draw(true)
-  expect(new FormData(form).getAll('report')).toEqual(['day', 'week'])
-  expect(form.querySelectorAll('[role=switch]')).toHaveLength(2)
+  expect(new FormData(form).getAll('report')).toEqual(SwitchRow ? ['day', 'week'] : ['day'])
+  expect(form.querySelectorAll('[role=switch]')).toHaveLength(SwitchRow ? 2 : 1)
   draw(true, true)
   expect(new FormData(form).getAll('report')).toEqual([])
 })
 
-test('one row click requests one change and only the accepted value enters FormData', () => {
+test.skipIf(!SwitchRow)('one row click requests one change and only the accepted value enters FormData', () => {
+  const Row = SwitchRow!
   const change = vi.fn()
   const draw = (checked: boolean) => act(() => root.render(
-    <SwitchRow label="Summary" checked={checked} name="summary" onCheckedChange={change}>Summary</SwitchRow>
+    <Row label="Summary" checked={checked} name="summary" onCheckedChange={change}>Summary</Row>
   ))
   draw(false)
   act(() => form.querySelector('label')!.click())
@@ -39,6 +59,10 @@ test('one row click requests one change and only the accepted value enters FormD
   draw(true)
   expect(new FormData(form).get('summary')).toBe('on')
   expect(form.querySelector('button')?.getAttribute('aria-checked')).toBe('true')
+})
+
+test('the monorepo and a full release hold bos SwitchRow, so it is never skipped there', () => {
+  if (existsSync(join(ROOT, 'bos', 'package.json'))) expect(SwitchRow).not.toBeNull()
 })
 
 test('a managed preference stays focusable, retains its value and never requests a write', () => {

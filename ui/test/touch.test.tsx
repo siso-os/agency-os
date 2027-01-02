@@ -1,6 +1,9 @@
 // @vitest-environment jsdom
 // The press, the mark and the signs, as far as a page without a screen can say. That it is seen within 80 ms and drawn at 60 frames is filmed.
-import { act, createElement } from 'react'
+import { existsSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { act, createElement, type ComponentType } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, onTestFinished, test, vi } from 'vitest'
 import * as lucide from 'lucide-react'
@@ -8,8 +11,14 @@ import { Button } from '../src/button/button.tsx'
 import { dentOf, pressable, springOf } from '../src/touch/press.ts'
 import { follow, told, went, whose } from '../src/touch/answer.ts'
 import { lean, SIGNS } from '../src/touch/signs.ts'
-import * as ours from '../../bos/src/icons/index.ts'
 import { touch } from '../src/touch/touch.ts'
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..')
+// The icon set lives in bos: a partner may pin ui without bos, so load it only where bos is installed.
+const ICONS_FILE = join(ROOT, 'bos/src/icons/index.ts')
+const ours: Record<string, ComponentType> | null = existsSync(ICONS_FILE)
+  ? ((await import(/* @vite-ignore */ pathToFileURL(ICONS_FILE).href)) as Record<string, ComponentType>)
+  : null
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 let root: Root, host: HTMLElement, moves: { el: Element; frames: unknown }[] = []
@@ -104,11 +113,15 @@ test('a message finds the button by itself', async () => {
   touch(); const button = draw(<Button>Save</Button>); act(() => button.click()); told('done'); await tick(200)
   expect(mark()).not.toBeNull()
 })
-test('the strokes of the signs are still the ones that move', () => {
-  const icon: Record<string, keyof typeof ours> = { 'trash-2': 'Trash2', send: 'Send', 'send-horizontal': 'SendHorizontal', copy: 'Copy', archive: 'Archive', star: 'Star', heart: 'Heart', bookmark: 'Bookmark', pin: 'Pin', download: 'Download', save: 'Save', 'rotate-ccw': 'RotateCcw' }
-  const drawn = (name: string) => { act(() => root.render(createElement(ours[icon[name]!] as typeof ours.Star))); return [...host.querySelectorAll('path')].map((one) => one.getAttribute('d')!) }
+test.skipIf(!ours)('the strokes of the signs are still the ones that move', () => {
+  const icons = ours!
+  const icon: Record<string, string> = { 'trash-2': 'Trash2', send: 'Send', 'send-horizontal': 'SendHorizontal', copy: 'Copy', archive: 'Archive', star: 'Star', heart: 'Heart', bookmark: 'Bookmark', pin: 'Pin', download: 'Download', save: 'Save', 'rotate-ccw': 'RotateCcw' }
+  const drawn = (name: string) => { act(() => root.render(createElement(icons[icon[name]!]!))); return [...host.querySelectorAll('path')].map((one) => one.getAttribute('d')!) }
   for (const [name, { parts }] of Object.entries(SIGNS)) for (const { n } of parts) if (n !== 'all') expect(drawn(name)[n], `${name} ${n}`).toBeTruthy()
   expect(drawn('trash-2')[2]).toMatch(/^M3 6\.75H21/); expect(drawn('copy')[0]).toMatch(/^M10\.5 8\.25/); expect(drawn('download')[1]).toMatch(/^M12 3/)
+})
+test('the monorepo and a full release hold the bos icon set, so the stroke check is never skipped there', () => {
+  if (existsSync(join(ROOT, 'bos', 'package.json'))) expect(ours).not.toBeNull()
 })
 test('a sign moves only on its own button, and only when it is one of ours', () => {
   host.innerHTML = '<div role="button" id="card"><button id="bin"><svg data-icon="trash-2"><path/><path/><path/></svg></button></div><button id="other"><svg class="lucide-trash-2"><path/><path/><path/></svg></button>'

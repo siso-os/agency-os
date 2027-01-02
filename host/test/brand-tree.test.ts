@@ -2,9 +2,8 @@
 // for byte, and no file's text or path names the upstream beyond namespace.mjs's small allowlist.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { describe, expect, it } from "vitest";
-import { VIETNAM_FILES } from "../../bos/bin/vietnam-files.mjs";
 // @ts-expect-error plain .mjs, no types
 import * as ns from "../bin/namespace.mjs";
 
@@ -73,9 +72,12 @@ describe.skipIf(!existsSync(join(ROOT, "install.sh")))("the real tree, rendered 
     expect(blind).toEqual([]);
   });
 
-  it("what ships imports nothing that stays home", () => {
+  it("what ships imports nothing that stays home", async () => {
     // Only what is loaded as the file starts: an `await import()` may ask first whether the file is there.
     // The Vietnamese files kept back here are copies: a release takes them from their own package.
+    const vietnamFile = join(ROOT, "bos/bin/vietnam-files.mjs");
+    expect(existsSync(vietnamFile), "bos/bin/vietnam-files.mjs").toBe(true);
+    const { VIETNAM_FILES } = (await import(pathToFileURL(vietnamFile).href)) as { VIETNAM_FILES: Record<string, string> };
     const brought = new Set(Object.values(VIETNAM_FILES).map((to) => `bos/workspace/packages/${to}`));
     const starts = /^(?:import|export)\b[^;'"]*?["'](\.{1,2}\/[^"']+)["']/gm;
     const lost = files.filter((f) => /\.[cm]?[jt]sx?$/.test(f)).flatMap((f) => [...readFileSync(join(ROOT, f), "utf8").matchAll(starts)]

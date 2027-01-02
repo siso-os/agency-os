@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // Figures that roll and words that change, as far as a page without a screen can say.
-import { readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { act, createElement as h } from 'react'
@@ -110,7 +110,10 @@ test('nobody else has a name that this sheet dresses: a roll of labels is no rol
   // Asked for by whoever writes them, so others do have them: what is live, what is read, a button that waits. A press writes `data-down` with a word of its own.
   const names = [...new Set([...sheet.matchAll(/\[(data-[a-z-]+)/g)].map((one) => one[1]!))].filter((one) => !['data-live', 'data-touch-reads', 'data-waits', 'data-down', 'data-touch'].includes(one))
   expect(names).toEqual(expect.arrayContaining(['data-touch-roll', 'data-touch-cross', 'data-inkless'])); expect(sheet).not.toMatch(/\[data-down(=''|="")?\]/)
+  const wanted = ['ui/src', 'bos/src', 'bos/workspace/src']
+  const dirs = wanted.filter((from) => existsSync(join(kit, from)))
+  if (existsSync(join(kit, 'bos', 'package.json'))) expect(dirs).toEqual(wanted)
   const taken: string[] = [], any = new RegExp(`(?:${names.join('|')})(?![a-z-])`)
-  for (const from of ['ui/src', 'bos/src', 'bos/workspace/src']) for (const file of readdirSync(join(kit, from), { recursive: true, encoding: 'utf8' })) if (/\.(tsx?|css)$/.test(file) && !file.startsWith('touch/')) { const had = readFileSync(join(kit, from, file), 'utf8').match(any); if (had) taken.push(`${from}/${file}: ${had[0]}`) }
+  for (const from of dirs) for (const file of readdirSync(join(kit, from), { recursive: true, encoding: 'utf8' })) if (/\.(tsx?|css)$/.test(file) && !file.startsWith('touch/')) { const had = readFileSync(join(kit, from, file), 'utf8').match(any); if (had) taken.push(`${from}/${file}: ${had[0]}`) }
   expect(taken).toEqual([])
 }, 30_000)
