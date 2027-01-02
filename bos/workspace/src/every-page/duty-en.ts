@@ -20,6 +20,7 @@ export default {
   goods: ['Decide prices and what stays in the range. The list shows what sells and what does not.', 'Find a product, its price and what is left. Mend a wrong name or picture on the spot.', 'Find a product, its price and what is left. If something is wrong, tell whoever keeps it.'],
   words: ['Say how your shop should sound. Then give your yes to what was written.', 'Write the ones that are missing, or let the assistant write and put it right.', 'Read how a product is described before you talk about it.'],
   stock: ['Look at what lies still: that is your money on a shelf. Decide what to sell off.', 'Count a shelf and write down what is really there.', 'See what is left and where it lies, before you promise it.'],
+  xin: ['Check that the lines asked for get an answer.', 'Ask to sell a line you would like to offer.'],
   supply: ['See who has what you have run out of, before you promise it to a customer.', 'Look up what a supplier has and ask for it.', 'Look up who has what we have run out of.'],
   buying: ['Say yes to what is to be ordered. Check it against what you have in the bank.', 'Order what runs low, and tick off what arrives, piece by piece.', 'See what is ordered and when it should arrive.'],
   making: ['See whether what was promised will be ready, and what a piece really costs you.', 'Take the next run, write down what you used and how many came out.'],

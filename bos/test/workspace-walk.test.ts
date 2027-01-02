@@ -192,6 +192,10 @@ const DOORS: Record<string, Walk> = {
     await me.all('POST', '/api/modules/orders/buy-for-sale', { action: 'place', orderId: 'o', lines: [{ choice: 'none', price: 1, count: 1 }] }),
     await me.all('POST', '/api/modules/orders/buy-for-sale', { action: 'decide_product', id: 'none', approved: true }),
   ].join('\n'),
+  // The bare lines of somebody told no suppliers, and her press: a key that names nothing, one of the wrong shape, and the real pair.
+  '/modules/supply/bare': async (me) => [
+    await me.all('GET', '/api/modules/supply/bare'), await me.all('POST', '/api/modules/supply/bare-ask', { key: `l:${'0'.repeat(20)}` }), await me.all('POST', '/api/modules/supply/bare-ask', { seller: 'none', code: 'none' }),
+  ].join('\n'),
   '/modules/deliver/': async (me) => [
     await me.all('POST', '/api/modules/deliver/quotes', { order: 'none' }),
     await me.all('POST', '/api/modules/deliver/carrier-creds', { carrier: 'ghtk' }),

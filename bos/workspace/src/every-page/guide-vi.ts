@@ -20,6 +20,7 @@ export default {
   goods: ['Gõ tên hoặc mã vào ô “Tìm sản phẩm”. “Lọc” làm danh sách ngắn lại.', 'Bấm vào sản phẩm để xem hoặc sửa giá, ảnh và số lượng.', '“Thêm sản phẩm” (dấu + ở trên cùng) thêm một món. “Dạng ảnh” cho xem tất cả bằng ảnh.'],
   words: ['“Cần viết” là các sản phẩm còn thiếu mô tả, và cho biết thiếu gì.', 'Mở một sản phẩm để điền phần còn thiếu và viết mô tả.', '“Duyệt” là những gì đã viết xong và chờ bạn đồng ý.'],
   stock: ['Thanh ở trên cùng: “Bán đều” là bán tốt, “Bán chậm” là bán ít hơn, “Tồn lâu” là nằm kho quá lâu.', 'Bấm vào sản phẩm để xem nó ở đâu và sửa lại số lượng cho đúng.', '“Kiểm kho” để đếm hàng trên kệ. “Chuyển kho” để đưa hàng từ nơi này sang nơi khác.'],
+  xin: ['Các dòng mà chưa ai làm thành sản phẩm: tên gọi và họ còn hàng hay không.', 'Bấm “Xin bán” ở một dòng. Chủ hoặc phó sẽ duyệt có hay không.', 'Ai cung cấp và giá bao nhiêu thì không hiện ở đây.'],
   supply: ['Hàng nhà cung cấp đang có, đặt cạnh hàng bạn đang có.', '“Chưa của mình” là hàng họ có mà bạn chưa bán.', '“Khớp mã” cho biết mã nào của họ là sản phẩm nào của bạn. Có bảng mới thì làm bước này trước.'],
   buying: ['“Cần đặt” cho thấy món nào sắp hết và nên mua bao nhiêu.', '“Tạo phiếu nhập” (dấu + ở trên cùng) viết một đơn đặt cho nhà cung cấp.', 'Khi hàng về, mở phiếu và đếm hàng vào kho. “Phải trả” là số tiền bạn còn nợ.'],
   making: ['“Làm thêm” lên kế hoạch một đợt: làm gì, bao nhiêu, xong khi nào.', '“Chờ làm” là đã lên kế hoạch. “Đang làm” là đang có người làm.', 'Khi một đợt xong, vật liệu được trừ khỏi kho và thành phẩm được cộng vào.'],

@@ -12,7 +12,7 @@ export const WHEN: Readonly<Record<string, When>> = {
   home: 'morning', paper: 'morning', briefingnews: 'morning', company: 'morning', day: 'day', inbox: 'day', orders: 'day', deliver: 'day', cover: 'day', shows: 'day', studio: 'day', talk: 'day', yes: 'day', 'task-os': 'day', dept: 'day',
   till: 'evening', daily: 'evening', story: 'evening', cash: 'evening',
   calendar: 'week', customers: 'week', calls: 'week', reach: 'week', flow: 'week', checks: 'week', after: 'week', goods: 'week', stock: 'week', buying: 'week', making: 'week', money: 'week', debts: 'week', bank: 'week', marketing: 'week', posts: 'week', adverts: 'week', rota: 'week', time: 'week', numbers: 'week', deck: 'week', wins: 'week', agents: 'week', 'client-drive': 'week', stores: 'week', targets: 'week',
-  profit: 'month', pay: 'month', accounts: 'month', news: 'month', found: 'month', 'post-views': 'month', retainer: 'month', revshare: 'month', repeats: 'month', partners: 'month', claims: 'month', coach: 'month', supply: 'need',
+  profit: 'month', pay: 'month', accounts: 'month', news: 'month', found: 'month', 'post-views': 'month', retainer: 'month', revshare: 'month', repeats: 'month', partners: 'month', claims: 'month', coach: 'month', supply: 'need', xin: 'need',
   begin: 'once', whatsapp: 'once', haravan: 'once', settings: 'once', ways: 'once', rules: 'once', outside: 'once',
 }
 export const whenOf = (id: string): When => WHEN[id] ?? 'need'

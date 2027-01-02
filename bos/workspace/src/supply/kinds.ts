@@ -81,6 +81,8 @@ export const supply = defineModuleKinds({
   source: ({ get, raw }) => ({
     supplierShortage: () => get('/modules/supply/shortage'),
     supplierAvailability: () => get('/modules/supply/availability'),
+    supplierBare: () => get('/modules/supply/bare'),
+    supplierBareAsk: (body) => raw('/modules/supply/bare-ask', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
     supplierFiles: (body) => raw('/modules/supply/files', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
     supplierMatches: (body) => raw('/modules/supply/matches', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
   }),
@@ -108,6 +110,8 @@ declare module '../base/kind.ts' {
   interface SourceFields {
     supplierShortage?(): Promise<{ order: string; row: string; n: number }[]>
     supplierAvailability?(): Promise<SupplierAvailability>
+    supplierBare?(): Promise<{ lines: import('./bare-types.ts').BareLine[] }>
+    supplierBareAsk?(body: object): Promise<Response>
     supplierFiles?(body: object): Promise<Response>
     supplierMatches?(body: object): Promise<Response>
   }

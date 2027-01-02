@@ -1,5 +1,5 @@
 // origin: siso build. Every module of the workspace. A business's own stand in `own/<name>/block.tsx`, not here (own/block.ts), and are found there.
-import { Building2, Layers, BadgeCheck, BookOpenText, Bot, Clapperboard, FileText, Flag, House, Megaphone, MessageCircle, Newspaper, PhoneCall, Settings as Gear, ShoppingCart, Store, Sun, Table2, TrendingUp, UsersRound } from 'lucide-react'
+import { Building2, Layers, BadgeCheck, BookOpenText, Bot, Clapperboard, FileText, Flag, House, PackagePlus, Megaphone, MessageCircle, Newspaper, PhoneCall, Settings as Gear, ShoppingCart, Store, Sun, Table2, TrendingUp, UsersRound } from 'lucide-react'
 import { late } from './base/late.ts'
 import type { GatheredPageModule } from './base/gather.ts'
 import type { Lang } from './base/kind.ts'
@@ -24,6 +24,7 @@ export const modulesFor = (lang: 'en' | 'vi'): Module[] => among(places(lang), o
 const places = (lang: 'en' | 'vi'): Module[] => { const t = (en: string, viet: string) => (lang === 'vi' ? viet : en); return [
   { id: 'home', label: t('Home', 'Trang chủ'), icon: <House />, page: late(() => import('./home/home.tsx')), bleed: true, farTexts: true },
   { id: 'day', label: t('My day', 'Việc của tôi'), short: t('My day', 'Hôm nay'), icon: <Sun />, page: late(() => import('./mine/day.tsx')), bleed: true},
+  { id: 'xin', mark: 'supply', label: t('Ask to sell', 'Xin bán'), icon: <PackagePlus />, page: late(() => import('./supply/bare-page.tsx')), deep: () => 0, bleed: true },
   { id: 'calls', label: t('Call today', 'Gọi hôm nay'), short: t('Calls', 'Gọi điện'), icon: <PhoneCall />, page: late(() => import('./calls/calls.tsx')), deep: () => 0, bleed: true, waits: callsNow },
   { id: 'shop', label: t('Shop', 'Cửa hàng web'), short: t('Shop', 'Cửa hàng'), icon: <ShoppingCart />, page: late(() => import('./shop-desk/desk.tsx'), 'large'), bleed: true, deep: ([at, ...more]) => (at === 'rooms' ? more.length : 0) },
   { id: 'tables', label: t('Tables', 'Bảng'), icon: <Table2 />, page: late(() => import('./tables/tables.tsx')), deep: ([id, at]) => (!id ? 0 : ['row', 'remind', 'count', 'order'].includes(at ?? '') ? 2 : 1), bleed: true, asks: askIn(lang, 'tables')},

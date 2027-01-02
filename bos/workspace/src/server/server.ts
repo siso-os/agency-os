@@ -118,6 +118,7 @@ import { rowName } from '../base/links.ts'
 import { sum as sumSays } from '../base/money-say.ts'
 import { supplierNotices, supplierSale } from '../orders/supplier-sale.ts'
 import { underCost } from '../orders/buy-for-sale.ts'
+import { askByKey, boardFor } from '../supply/bare.ts'
 import { assignee } from '../roles/assignment.ts'
 import { arrive, knowing } from '../roles/came.ts'
 import { hiddenSupplier, limitsOf, noSupplierListPrices, noSupplierPrices } from '../roles/rights.ts'
@@ -2022,6 +2023,9 @@ export async function serve({ bankRegion, countryPack, extensions: registry, cli
               )
             },
             supplierWork: (now) => supplierWorkFor(box, me.id, !!session && sure!.shut(session.id, me.id), now, supplyDataGen),
+            ...(route.path.startsWith('/modules/supply/bare')
+              ? { bare: { board: (now: number) => boardFor(box, box.one('person', me.id), now), ask: (body: Record<string, unknown>, now: number) => askByKey(box, box.one('person', me.id), body, now) } }
+              : {}),
           })
         })
         allowed()

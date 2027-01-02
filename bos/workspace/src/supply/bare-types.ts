@@ -1,0 +1,2 @@
+// origin: siso build. What one bare line says to somebody who is told no suppliers: one hashed key and what she may read (`bare.ts`, server only).
+export interface BareLine { key: string; /** Their name for it, when it is more than their code. */ name: string | null; /** Whether they have it, when they say. */ has?: boolean; /** Where her ask stands. */ asked?: 'open' | 'refused'; code?: string }

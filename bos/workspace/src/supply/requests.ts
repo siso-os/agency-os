@@ -14,6 +14,19 @@ export const requests: ModuleRequest[] = [
     method: 'GET', path: '/modules/supply/availability', who: 'person',
     run: ({ supplierAvailability }) => ({ value: supplierAvailability ? supplierAvailability(Date.now()) : { hidden: true, now: Date.now(), rows: {} } }),
   },
+  // The board and the press of somebody who is told no suppliers (`bare.ts`): only what is bare and hashed ever leaves.
+  {
+    method: 'GET', path: '/modules/supply/bare', who: 'person',
+    run: ({ bare }) => { const said = bare?.board(Date.now()) ?? { status: 403, body: { error: 'role' } }; return { response: Response.json(said.body, { status: said.status, headers: { 'cache-control': 'no-store' } }) } },
+  },
+  {
+    method: 'POST', path: '/modules/supply/bare-ask', who: 'person', write: 'direct',
+    async run({ bare, body, commit }) {
+      const said = bare?.ask(body, Date.now()) ?? { status: 403, body: { error: 'role' } }
+      if (said.status === 200 && said.changes?.length) await commit!(said.changes)
+      return { response: Response.json(said.body, { status: said.status, headers: { 'cache-control': 'no-store' } }) }
+    },
+  },
   {
     method: 'POST', path: '/modules/supply/files', who: 'person', fresh: true, files: 'supplier/', own: 'supply', write: 'direct',
     async run({ here, who, body, files, own, commit }) {

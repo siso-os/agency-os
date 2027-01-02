@@ -64,7 +64,7 @@ describe.each(houses)('%s', (_name, first) => {
 /** Pages that keep nothing of a business themselves: three read a system outside, and Papers opens on the thing somebody prints. */
 const SAME = ['client-desk', 'task-os', 'whatsapp', 'print']
 /** Still bare in the example: each name in this list is a page to fill. */
-const BARE = ['boards', 'help', 'hiring', 'making', 'news', 'problems']
+const BARE = ['boards', 'help', 'hiring', 'making', 'news', 'problems', 'xin']
 it('opens no page of the made-up agency on its empty state', async () => {
   const held = await agency(), house = held.house!, first = bare({ name: house[0]!.name, currency: 'GBP', lang: 'en' }, { name: 'Iris Calloway', email: 'iris@papermoon.example' })
   // The same company on its first morning: a page that says word for word the same has nothing of the example on it.

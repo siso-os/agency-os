@@ -138,7 +138,7 @@ export function knowsNoSuppliers(here: World, me: Person): boolean {
   return hiddenSupplier(limits) && noSupplierPrices(here, limits) && makers.every((table) => limits.some(({ roles }) => !seesTable(roles, table).length))
 }
 /** What is only about a supplier: their list, their papers, their bank, and what we and they owe one another. */
-const OF_SUPPLIERS = new Set<Kind>(['supply', 'pair', 'invoice', 'supplierBank', 'supplierCredit', 'shipment', 'offset', 'triOffset'])
+const OF_SUPPLIERS = new Set<Kind>(['supply', 'pair', 'sellAsk', 'invoice', 'supplierBank', 'supplierCredit', 'shipment', 'offset', 'triOffset'])
 /** The bank and the books: they name everybody who was paid, and what the goods came to. */
 const BOOKS = new Set<Kind>(['entry', 'statement', 'habit', 'odd', 'journal', 'closing', 'handed'])
 /** Kinds that somebody who may not know the suppliers is given nothing of. */

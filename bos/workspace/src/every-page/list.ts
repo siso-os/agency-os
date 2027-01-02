@@ -9,7 +9,7 @@ export interface Chapter { name: string; stops: Stop[] }
 
 const CHAPTERS = ['day', 'sell', 'shelf', 'purse', 'push', 'team', 'keep', 'self'] as const
 /** Which come first in their chapter; whatever is not named here follows in the order of the wall. */
-const ORDER = ['home', 'day', 'calendar', 'flow', 'checks', 'briefingnews', 'inbox', 'customers', 'calls', 'reach', 'orders', 'till', 'deliver', 'after', 'shop', 'goods', 'words', 'stock', 'supply', 'buying', 'making',
+const ORDER = ['home', 'day', 'calendar', 'flow', 'checks', 'briefingnews', 'inbox', 'customers', 'calls', 'reach', 'orders', 'till', 'deliver', 'after', 'shop', 'goods', 'words', 'stock', 'supply', 'xin', 'buying', 'making',
   'money', 'yes', 'debts', 'cash', 'bank', 'profit', 'repeats', 'marketing', 'posts', 'adverts', 'news', 'found', 'people', 'talk', 'company', 'dept', 'rota', 'time', 'pay', 'tables', 'docs', 'files', 'numbers', 'agents', 'rules']
 const rank = (id: string) => { const at = ORDER.indexOf(id); return at < 0 ? ORDER.length : at }
 /** What stands in no menu, and is worth a stop in everybody's own house. */

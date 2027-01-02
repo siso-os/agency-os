@@ -20,6 +20,7 @@ export default {
   goods: ['Quyết định giá và mặt hàng nào giữ lại. Danh sách cho thấy món nào bán được, món nào không.', 'Tìm sản phẩm, giá và số còn lại. Tên hay ảnh sai thì sửa ngay tại chỗ.', 'Tìm sản phẩm, giá và số còn lại. Thấy sai thì báo người phụ trách.'],
   words: ['Nói cho nhóm biết cửa hàng của bạn nên viết thế nào. Sau đó duyệt những gì đã viết.', 'Viết những mô tả còn thiếu, hoặc để trợ lý viết rồi bạn sửa.', 'Đọc mô tả sản phẩm trước khi nói về nó.'],
   stock: ['Nhìn hàng nằm im: đó là tiền của bạn trên kệ. Quyết định món nào nên xả.', 'Đếm một kệ và ghi đúng số có thật.', 'Xem còn bao nhiêu và ở đâu, trước khi hứa với khách.'],
+  xin: ['Xem các dòng đã xin bán có được trả lời không.', 'Xin bán một dòng mà bạn muốn bán.'],
   supply: ['Xem ai còn món bạn đã hết, trước khi hứa với khách.', 'Tra nhà cung cấp còn gì và hỏi lấy hàng.', 'Tra xem ai còn món mình đã hết.'],
   buying: ['Duyệt những gì cần đặt. So với số tiền đang có trong ngân hàng.', 'Đặt món sắp hết, và tích từng món khi hàng về.', 'Xem đã đặt gì và khi nào hàng về.'],
   making: ['Xem hàng đã hứa có kịp không, và một món thật sự tốn bao nhiêu.', 'Nhận mẻ tiếp theo, ghi đã dùng gì và ra được bao nhiêu.'],

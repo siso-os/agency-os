@@ -7,7 +7,7 @@ import { isOwner } from '../base/line.ts'
 import { FEW, named } from '../own/block.ts'
 
 /** What stands in the menu, as `all.tsx` has it (a test holds them together): the server cannot read that, it is drawn. */
-export const PAGES = ['home', 'day', 'calls', 'shop', 'tables', 'talk', 'story', 'agents', 'cash', 'yes', 'adverts', 'words', 'posts', 'people', 'company', ...GATHERED_PAGES]
+export const PAGES = ['home', 'day', 'calls', 'xin', 'shop', 'tables', 'talk', 'story', 'agents', 'cash', 'yes', 'adverts', 'words', 'posts', 'people', 'company', ...GATHERED_PAGES]
 /** A house as it begins: it knows them all. */
 export const knowing = (house: House): House => ({ ...house, knows: house.knows ?? PAGES })
 /** Once, when the server starts. One that wrote down what it has before (`knows`) learns what came since; one from before that is taken to know everything. */
