@@ -8968,6 +8968,7 @@ c55faaa11cc617ac21278287c9491ef4627ee09270f6d08e8d5272e992571c40  bos/workspace/
 c5637490bb6895bd081b3865dbdb334aaaec397a8a14d960f4834e78672543c9  bos/workspace/src/profit/unit-notes/00000005-c04d2116-5785-4040-8860-94d4ce4eefa2.json
 c566b836f881ce93c551b0659780362ac3eaf7d8ebdbdecc97ccee09e76f5ce9  bos/src/taken-art/clay/coffee-cup.webp
 c568a370a73a14e62180c8c06047ab22e9de19683666a8dc0072b31745536fda  bos/workspace/src/wins/unit-notes/00000003-c3bccde7-f10a-4fb8-9482-1c724e37f556.json
+c56fa0e762b0df9752e9b06fca5bba53f66fe65a8defa07b0c8db86b434fced6  bos/workspace/ops/machine/pin.json
 c570252fc5babb46eb4b8795c48c0ff52097d7389cd9e166f92dec9fd1083876  bos/workspace/src/checks/asks.ts
 c5728e2bae6a3d36f94057c6cef8b92ada2cacddaae3ffb649a13549d268b9ad  shelf/vendor/arc/arc/json-viewer/json-viewer.tsx
 c5733ce1b0fc54b696da3a03bc412562eed436ece84b7684b342be8fef99f9bb  bos/workspace/ops/restore/restore-sqlite.mjs
@@ -10617,7 +10618,6 @@ eb73ff0a929bedc52c26b09baa7b01a2e6cdbbdb737ca6224478d9f513a87fd5  shelf/vendor/c
 eb7c827798d21d9ff2bb421f59bb307191f92ba9d74b5fe4e03e2cab36ab7e47  bos/workspace/src/live/api.ts
 eb7f9c7105b2fc2eaa9f2b615085266ab70496bb1d06cb4fffedd07df7112578  bos/src/scenery/worlds/forest/dusk.webp
 eb8fc3f3cd43b43b1ada7e5d465a8daa3f289d5b9edccb34debce769b869da79  bos/workspace/src/base/sky/by-clock.ts
-eb922e19cef443674bc0c7bfe0056b7dc7d1cad175d8e8424ec4736a233b3edd  bos/workspace/ops/machine/pin.json
 eb9b80099e2cdf9379eafab89af001e3b6849395f5cbc1744c43d9c18016836c  bos/workspace/src/bank/books.ts
 eba22a2d04bc0b12c3d027911c6c2b254f21f6b5497719c180eeda6fa7c06200  bos/workspace/src/till/sales.tsx
 eba340d57858916d67fd8efaeef7779c377c5010eeb5dd4259ec90c01f1c883c  bos/src/icon-moves/move-icon.tsx
