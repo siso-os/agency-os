@@ -5,9 +5,12 @@
 // It also gives the tests a Postgres 16 of their own when nobody named one: without it a whole run failed at its end, for want of a server.
 // When CHROME_SHARED=1 is set, it also starts ONE Playwright Chromium server per Vitest run and exports
 // CHROME_WS_ENDPOINT so browser tests connect in ~15ms and disconnect on `.close()` instead of launching a cold Chromium per file.
+// When SEE_STATIC=1 (or SEE_STATIC_DIR) is set, it also builds static see.html once and serves it on loopback via SEE_STATIC_URL
+// so browser tests skip per-file Vite+Tailwind dev server startup.
 import { execFileSync } from "node:child_process";
-import { existsSync, realpathSync, statfsSync } from "node:fs";
-import { dirname, relative, sep } from "node:path";
+import { existsSync, mkdtempSync, realpathSync, rmSync, statfsSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 // The sibling packages the blocks import by relative path (bos/workspace imports pack-vn-sea and
@@ -17,10 +20,11 @@ const git = (dir: string, ...args: string[]) => execFileSync("git", ["-C", dir, 
 
 export default async function setup(): Promise<(() => Promise<void>) | undefined> {
   widenCone();
-  const [stopPg, stopChrome] = await Promise.all([ownPostgres(), ownChrome()]);
-  if (!stopPg && !stopChrome) return;
+  const [stopPg, stopChrome, stopSee] = await Promise.all([ownPostgres(), ownChrome(), ownSeeStatic()]);
+  if (!stopPg && !stopChrome && !stopSee) return;
   return async () => {
     await stopChrome?.();
+    await stopSee?.();
     stopPg?.();
   };
 }
@@ -57,6 +61,36 @@ async function ownChrome(): Promise<(() => Promise<void>) | undefined> {
     };
   } catch (err) {
     console.warn(`kit-setup: shared Chrome server skipped (${String((err as Error)?.message ?? err).split("\n")[0]})`);
+    return;
+  }
+}
+
+/** Opt-in pre-built static see.html server per Vitest run (`SEE_STATIC=1` or `SEE_STATIC_DIR=<dir>`). */
+async function ownSeeStatic(): Promise<(() => Promise<void>) | undefined> {
+  if (process.env.SEE_STATIC_URL?.trim()) return;
+  const presetDir = process.env.SEE_STATIC_DIR?.trim();
+  if (process.env.SEE_STATIC !== "1" && !presetDir) return;
+  const seeApp = new URL("../../bos/bin/see-app.mjs", import.meta.url);
+  if (!existsSync(seeApp)) return;
+  let ownedDir = "";
+  try {
+    const { buildStaticSee, serveStaticSee } = await import(seeApp.href);
+    let distDir = presetDir ?? "";
+    if (!distDir || !existsSync(join(distDir, "see.html"))) {
+      ownedDir = mkdtempSync(join(tmpdir(), "see-static-"));
+      distDir = join(ownedDir, "dist");
+      await buildStaticSee(distDir);
+    }
+    const served = await serveStaticSee(distDir);
+    process.env.SEE_STATIC_URL = served.url;
+    return async () => {
+      delete process.env.SEE_STATIC_URL;
+      await served.close().catch(() => {});
+      if (ownedDir) rmSync(ownedDir, { recursive: true, force: true });
+    };
+  } catch (err) {
+    if (ownedDir) rmSync(ownedDir, { recursive: true, force: true });
+    console.warn(`kit-setup: static see.html skipped (${String((err as Error)?.message ?? err).split("\n")[0]})`);
     return;
   }
 }

@@ -1,9 +1,10 @@
 // A private development entry. No client bootstrap, server middleware, .env or persistent storage.
 import { existsSync, readFileSync, statSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
+import { createServer as createHttpServer } from 'node:http'
+import { dirname, extname, join, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { placesIn } from './places.mjs'
-import blocks from '../vite.mjs'
+import blocks, { ORDER } from '../vite.mjs'
 
 const kit = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const made = existsSync(join(kit, '../src/pages.tsx')) && !existsSync(join(kit, 'bos/workspace/src'))
@@ -64,12 +65,23 @@ const samplePictures = () => {
 }
 const MEDIA_PREFIX = '/__see_media/'
 const MEDIA_FILE = /^[a-z0-9-]+-(?:320|800|1400)\.webp$/
+const STATIC_TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.webp': 'image/webp',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.woff2': 'font/woff2',
+  '.ico': 'image/x-icon',
+}
 
-export async function serve() {
-  const { createServer } = await import('vite'), { default: css } = await import('@tailwindcss/vite')
-  const mediaBase = samplePictures(), mediaCache = new Map()
-  const pictures = JSON.stringify(mediaBase ? MEDIA_PREFIX.slice(0, -1) : '')
-  const entry = `
+function seeEntrySource(pictures) {
+  return `
     import '${made ? '/src/main.css' : '/bos/bin/page.css'}'
     import { createElement } from 'react'
     import { createRoot } from 'react-dom/client'
@@ -91,6 +103,133 @@ export async function serve() {
       const box = await openWorkspace(memorySource(), () => data)
       createRoot(document.getElementById('root')).render(createElement(Workspace, {box}))
     }`
+}
+
+async function handleSeeMedia(req, res, mediaBase, mediaCache) {
+  const file = (req.url || '').split('?')[0].replace(/^\/+/, '')
+  if (!MEDIA_FILE.test(file)) { res.statusCode = 404; res.end(); return }
+  let buf = mediaCache.get(file)
+  if (buf === undefined) {
+    try {
+      const upstream = await fetch(`${mediaBase}/${file}`, { redirect: 'error', signal: AbortSignal.timeout(8000) })
+      buf = upstream.ok ? Buffer.from(await upstream.arrayBuffer()) : null
+    } catch { buf = null }
+    mediaCache.set(file, buf)
+  }
+  if (!buf) { res.statusCode = 404; res.end(); return }
+  res.setHeader('Content-Type', 'image/webp')
+  res.setHeader('Cache-Control', 'public, max-age=3600')
+  res.end(buf)
+}
+
+/** Build static see.html + assets once so browser tests skip per-file Vite+Tailwind startup. */
+export async function buildStaticSee(outDir) {
+  const { build } = await import('vite'), { default: css } = await import('@tailwindcss/vite')
+  const mediaBase = samplePictures()
+  const pictures = JSON.stringify(mediaBase ? MEDIA_PREFIX.slice(0, -1) : '')
+  const entryId = join(root, 'see-entry.js')
+  const entry = seeEntrySource(pictures)
+  await build({
+    root,
+    configFile: false,
+    envFile: false,
+    publicDir: made ? resolve(root, 'public') : false,
+    logLevel: 'silent',
+    build: {
+      outDir,
+      emptyOutDir: true,
+      minify: false,
+      sourcemap: false,
+      assetsInlineLimit: 0,
+      rolldownOptions: {
+        input: { 'see-entry': entryId },
+        output: {
+          chunkFileNames(info) {
+            const facade = info.facadeModuleId?.replace(/\\/g, '/') ?? ''
+            if (facade.endsWith('/workspace/src/find.tsx')) return 'assets/workspace-find-[hash].js'
+            return 'assets/[name]-[hash].js'
+          },
+          assetFileNames(info) {
+            const orig = info.originalFileNames?.[0] ?? info.originalFileName ?? ''
+            if (orig && orig.endsWith('.webp')) {
+              const rel = orig.replace(/^\/+/, '').replace(/\\/g, '/')
+              if (rel && !rel.startsWith('..') && !rel.split('/').includes('..')) return rel
+            }
+            return 'assets/[name]-[hash][extname]'
+          },
+        },
+      },
+    },
+    plugins: [css(), blocks({ icons: 'first' }), {
+      name: 'see-static',
+      resolveId(id) { if (id === '/see-entry.js' || id === entryId) return entryId },
+      load(id) { if (id === entryId) return entry },
+      generateBundle(_, bundle) {
+        const entryChunk = Object.values(bundle).find(item => item.type === 'chunk' && item.isEntry)
+        const cssFiles = Object.values(bundle)
+          .filter(item => item.type === 'asset' && item.fileName.endsWith('.css'))
+          .map(item => item.fileName)
+        const links = cssFiles.map(file => `<link rel=stylesheet href="/${file}">`).join('')
+        this.emitFile({
+          type: 'asset',
+          fileName: 'see.html',
+          source: `<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><link rel=icon href="data:,"><style>${ORDER}</style>${links}<div id=root></div><script type=module src="/${entryChunk.fileName}"></script>`,
+        })
+      },
+    }],
+  })
+  return outDir
+}
+
+/** Serve a pre-built static see.html folder on 127.0.0.1 with the same media proxy as dev serve(). */
+export async function serveStaticSee(distDir) {
+  const rootDir = resolve(distDir)
+  const mediaBase = samplePictures(), mediaCache = new Map()
+  const httpServer = createHttpServer((req, res) => {
+    const rawPath = (req.url || '/').split('?')[0]
+    if (mediaBase && rawPath.startsWith(MEDIA_PREFIX)) {
+      const proxiedReq = { ...req, url: rawPath.slice(MEDIA_PREFIX.length) }
+      void handleSeeMedia(proxiedReq, res, mediaBase, mediaCache)
+      return
+    }
+    let decoded
+    try { decoded = decodeURIComponent(rawPath) } catch { res.statusCode = 400; res.end(); return }
+    const rel = decoded === '/' ? 'see.html' : decoded.replace(/^\/+/, '')
+    const file = resolve(rootDir, rel)
+    if (file !== rootDir && !file.startsWith(rootDir + sep)) { res.statusCode = 403; res.end(); return }
+    if (!existsSync(file) || !statSync(file).isFile()) { res.statusCode = 404; res.end(); return }
+    const ext = extname(file)
+    res.setHeader('Content-Type', STATIC_TYPES[ext] ?? 'application/octet-stream')
+    if (ext !== '.html') res.setHeader('Cache-Control', 'public, max-age=3600')
+    res.end(readFileSync(file))
+  })
+  await new Promise((done, fail) => httpServer.once('error', fail).listen(0, '127.0.0.1', done))
+  const port = httpServer.address().port
+  return {
+    url: `http://127.0.0.1:${port}`,
+    httpServer,
+    async close() {
+      httpServer.closeAllConnections?.()
+      await new Promise(done => httpServer.close(() => done()))
+    },
+  }
+}
+
+export async function serve() {
+  if (!made && process.env.SEE_STATIC_URL) {
+    const parsed = new URL(process.env.SEE_STATIC_URL)
+    const port = Number(parsed.port)
+    if (Number.isInteger(port) && port > 0) {
+      return {
+        httpServer: { address: () => ({ address: parsed.hostname, family: 'IPv4', port }) },
+        async close() {},
+      }
+    }
+  }
+  const { createServer } = await import('vite'), { default: css } = await import('@tailwindcss/vite')
+  const mediaBase = samplePictures(), mediaCache = new Map()
+  const pictures = JSON.stringify(mediaBase ? MEDIA_PREFIX.slice(0, -1) : '')
+  const entry = seeEntrySource(pictures)
   const server = await createServer({
     root, configFile: false, envFile: false, publicDir: made ? resolve(root, 'public') : false, logLevel: 'silent',
     server: { host: '127.0.0.1', port: 0, hmr: false, fs: { deny: ['**/.env*', '**/.git/**', '**/data/**', '**/*.{pem,key,db}'] } },
@@ -106,20 +245,7 @@ export async function serve() {
         })
         if (mediaBase) {
           vite.middlewares.use(MEDIA_PREFIX, async (req, res) => {
-            const file = (req.url || '').split('?')[0].replace(/^\/+/, '')
-            if (!MEDIA_FILE.test(file)) { res.statusCode = 404; res.end(); return }
-            let buf = mediaCache.get(file)
-            if (buf === undefined) {
-              try {
-                const upstream = await fetch(`${mediaBase}/${file}`, { redirect: 'error', signal: AbortSignal.timeout(8000) })
-                buf = upstream.ok ? Buffer.from(await upstream.arrayBuffer()) : null
-              } catch { buf = null }
-              mediaCache.set(file, buf)
-            }
-            if (!buf) { res.statusCode = 404; res.end(); return }
-            res.setHeader('Content-Type', 'image/webp')
-            res.setHeader('Cache-Control', 'public, max-age=3600')
-            res.end(buf)
+            await handleSeeMedia(req, res, mediaBase, mediaCache)
           })
         }
       },

@@ -528,7 +528,7 @@ describe('shared memory', () => {
     expect(shmLaunch(shmFree(join(scratch, 'no-such-folder')))).toEqual({ args: [flag] })
   })
   it.runIf(process.platform === 'linux')('is what the browser is really started with', async () => {
-    const { browser } = await launchBrowser()
+    const { browser } = await launchBrowser({ ...process.env, CHROME_WS_ENDPOINT: '' })
     try {
       const mine = readdirSync('/proc').filter((id) => /^\d+$/.test(id)).flatMap((id) => {
         try { return readFileSync(`/proc/${id}/stat`, 'utf8').split(') ')[1]!.split(' ')[1] === String(process.pid) ? [readFileSync(`/proc/${id}/cmdline`, 'utf8')] : [] } catch { return [] }

@@ -357,7 +357,7 @@ async function listenLoopback(server: Server): Promise<string> {
   return 'http://127.0.0.1:' + (server.address() as AddressInfo).port
 }
 
-async function openShopStack(bundleRoot: string, vn: boolean) {
+async function openShopStack(distDir: string, vn: boolean) {
   const dir = mkdtempSync(join(tmpdir(), 'shop-matrix-'))
   const ssoKey = randomBytes(32).toString('hex')
   const companionArrivals: Request[] = []
@@ -395,7 +395,7 @@ async function openShopStack(bundleRoot: string, vn: boolean) {
       }),
     }),
   })
-  const server = createServer(onNode(answering(os, own, pages(join(bundleRoot, 'dist')))))
+  const server = createServer(onNode(answering(os, own, pages(distDir))))
   const baseUrl = await listenLoopback(server)
   verifyStaff = staffVerifier({ workspace: baseUrl, app: companionUrl, key: ssoKey })
 
@@ -554,12 +554,22 @@ describe('Vietnamese retail shop 137-row capability matrix integrity', () => {
 
 describe.skipIf(!chromePath())('Vietnamese retail shop capability matrix in real headless Chrome', () => {
   let bundleRoot = ''
+  let distDir = ''
+  let ownsBundle = false
   let browser: Browser
 
   beforeAll(async () => {
+    const sharedDist = process.env.SHARED_SHOP_DIST?.trim()
+    if (sharedDist && existsSync(join(sharedDist, 'index.html'))) {
+      distDir = sharedDist
+      browser = await launch()
+      return
+    }
     // In the temp folder: a killed run must not leave a built shop where brand-tree.test.ts reads.
     bundleRoot = mkdtempSync(join(tmpdir(), 'shop-matrix-build-'))
+    ownsBundle = true
     buildSyntheticShop(bundleRoot)
+    distDir = join(bundleRoot, 'dist')
     browser = await launch()
   }, 120_000)
 
@@ -655,7 +665,7 @@ describe.skipIf(!chromePath())('Vietnamese retail shop capability matrix in real
               chromeExecution: {
                 runner: 'real-headless-chromium-loopback',
                 command: 'npx vitest run --project blocks --maxWorkers=1 bos/test/workspace-shop-rows-browser.test.ts',
-                viewports: viewportReports.map(v => ({
+                viewports: VIEWPORTS.map(vp => viewportReports.find(v => v.width === vp.width)!).map(v => ({
                   label: v.label,
                   width: v.width,
                   height: v.height,
@@ -680,14 +690,15 @@ describe.skipIf(!chromePath())('Vietnamese retail shop capability matrix in real
       try {
         await browser?.close()
       } finally {
-        if (bundleRoot) rmSync(bundleRoot, { recursive: true, force: true })
+        if (ownsBundle && bundleRoot) rmSync(bundleRoot, { recursive: true, force: true })
       }
     }
   })
 
-  it.each(VIEWPORTS)(
-    'verifies all written Vietnamese retail shop workflows at $width × $height ($label)',
-    async viewport => {
+  it(
+    'verifies all written Vietnamese retail shop workflows at 390 × 844 (phone-390x844) and 1440 × 900 (desktop-1440x900)',
+    async () => {
+      const runViewport = async (viewport: (typeof VIEWPORTS)[number]) => {
       const passedChecks: string[] = []
       const failedChecks: string[] = []
       const errors: string[] = []
@@ -695,8 +706,8 @@ describe.skipIf(!chromePath())('Vietnamese retail shop capability matrix in real
       let overflowViolations = 0
       let currentCheck = 'setup'
 
-      const vnStack = await openShopStack(bundleRoot, true)
-      const usdStack = await openShopStack(bundleRoot, false)
+      const vnStack = await openShopStack(distDir, true)
+      const usdStack = await openShopStack(distDir, false)
       const openContexts: BrowserContext[] = []
       const closeNow = async (ctx: BrowserContext) => {
         const idx = openContexts.indexOf(ctx)
@@ -1944,6 +1955,9 @@ describe.skipIf(!chromePath())('Vietnamese retail shop capability matrix in real
           const supplierCombo = ownerPage.locator('.ws-sup-form').getByRole('combobox').first()
           await supplierCombo.click()
           await ownerPage.getByRole('option', { name: /Xưởng Gốm Sông Hồng/ }).first().click()
+          await expect
+            .poll(() => supplierCombo.evaluate(el => ('value' in el ? String((el as HTMLInputElement).value) : '') || el.textContent || ''))
+            .toMatch(/Xưởng Gốm Sông Hồng/)
           const csv = 'code,name,price,left\nGM-CSV-01,Đĩa gốm men ngọc 22cm,180000,25\nGM-CSV-02,Tách trà gốm thủ công,95000,40\n'
           await ownerPage.locator('.ws-sup-drop input[type="file"]').setInputFiles({
             name: 'gom-song-hong-thang12.csv',
@@ -1954,7 +1968,7 @@ describe.skipIf(!chromePath())('Vietnamese retail shop capability matrix in real
           expect(await checkHorizontalFit(ownerPage)).toEqual([])
           await ownerPage.locator('.ws-sup-form').getByRole('button', { name: 'Đưa vào 2 dòng' }).click()
           await expect
-            .poll(() => vnStack.os.box.all('supply').some(s => s.lines.some(l => l.code === 'GM-CSV-01')), { timeout: 10_000 })
+            .poll(() => vnStack.os.box.all('supply').some(s => s.lines.some(l => l.code === 'GM-CSV-01')), { timeout: 25_000 })
             .toBe(true)
         })
 
@@ -2139,6 +2153,11 @@ describe.skipIf(!chromePath())('Vietnamese retail shop capability matrix in real
       }
       expect(errors).toEqual([])
       expect(overflowViolations).toBe(0)
+      }
+      const settled = await Promise.allSettled(VIEWPORTS.map(runViewport))
+      const rejected = settled.filter((r): r is PromiseRejectedResult => r.status === 'rejected').map(r => r.reason)
+      if (rejected.length === 1) throw rejected[0]
+      if (rejected.length > 1) throw new AggregateError(rejected, rejected.map(e => String(e)).join('\n\n'))
     },
     420_000,
   )

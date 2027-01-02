@@ -71,14 +71,17 @@ describe.skipIf(!HAS)('a tap on what the search found on a phone', () => {
 
 describe.skipIf(!HAS)('the search on a phone, opened before its code is there', () => {
   it('keeps the cursor in the field and every letter, as the field that stood in for it goes', async () => {
-    const page = await home(390, 'en', async (page) => { await page.route(/\/workspace\/src\/find\.tsx/, async (one) => { await new Promise((then) => setTimeout(then, 3_000)); await one.continue() }) }); try {
+    let releaseFind!: () => void
+    const findHeld = new Promise<void>((resolve) => { releaseFind = resolve })
+    const page = await home(390, 'en', async (page) => { await page.route(/\/(?:workspace\/src\/find\.tsx|assets\/workspace-find-[^/]+\.js)/, async (one) => { await findHeld; await one.continue().catch(() => {}) }) }); try {
       await page.locator('.bos-thumb nav li:last-child button').tap(); await page.locator('dialog.bos-thumb-sheet[open] .bos-thumb-head button').first().tap()
       await page.waitForSelector('.ws-finder-soon input'); await page.waitForFunction(() => document.activeElement?.matches('.ws-finder-soon input'))
       // Not only where the cursor ends: the sheet takes it a few thousandths of a second before or after the field does, and who comes last is luck. It must never have it.
       await page.evaluate(() => { const seen = window as unknown as { sheetHad: number }; seen.sheetHad = 0; document.addEventListener('focusin', (event) => { if ((event.target as Element).matches('.ws-finder')) seen.sheetHad++ }, true) }); await page.keyboard.type(WHO.slice(0, 4))
+      releaseFind()
       await page.waitForSelector(FIELD); await page.waitForTimeout(500); expect(await page.evaluate(() => document.activeElement?.getAttribute('role'))).toBe('combobox')
       expect(await page.evaluate(() => (window as unknown as { sheetHad: number }).sheetHad)).toBe(0); await page.keyboard.type(WHO.slice(4)); expect(await page.locator(FIELD).inputValue()).toBe(WHO)
-    } finally { await page.context().close() }
+    } finally { releaseFind(); await page.context().close() }
   }, 90_000)
 })
 

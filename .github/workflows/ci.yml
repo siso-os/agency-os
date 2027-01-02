@@ -155,15 +155,30 @@ jobs:
         with:
           node-version: '22'
           cache: npm
-      - run: npm ci --no-audit --no-fund
+      - name: Restore node_modules cache
+        id: nm-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules
+          key: nm-${{ runner.os }}-${{ runner.arch }}-node22-${{ hashFiles('package-lock.json') }}
+      - if: steps.nm-cache.outputs.cache-hit != 'true'
+        run: npm ci --no-audit --no-fund
+      - name: Restore TypeScript incremental build info
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .tsbuildinfo-cache
+          key: tsbuildinfo-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('package-lock.json', 'tsconfig*.json', '**/*.ts', '**/*.tsx') }}
+          restore-keys: |
+            tsbuildinfo-${{ runner.os }}-${{ runner.arch }}-
       - name: Type-check all three tsconfigs in parallel
         run: |
           set -u
+          mkdir -p .tsbuildinfo-cache
           fail=0
           pids=()
           configs=(tsconfig.json tsconfig.web.json tsconfig.web-test.json)
           for cfg in "${configs[@]}"; do
-            node_modules/.bin/tsc -p "$cfg" --noEmit >"$RUNNER_TEMP/$cfg.log" 2>&1 &
+            node_modules/.bin/tsc -p "$cfg" --noEmit --incremental --tsBuildInfoFile ".tsbuildinfo-cache/$cfg.tsbuildinfo" >"$RUNNER_TEMP/$cfg.log" 2>&1 &
             pids+=("$!")
           done
           for i in "${!configs[@]}"; do
@@ -194,6 +209,7 @@ jobs:
           POSTGRES_PASSWORD: ephemeral
         ports: ['5432:5432']
         options: >-
+          --tmpfs /var/lib/postgresql/data:rw,noexec,nosuid,size=1g
           --health-cmd "pg_isready -U postgres"
           --health-interval 2s --health-timeout 5s --health-retries 30
     env:
@@ -207,7 +223,14 @@ jobs:
         with:
           node-version: '22'
           cache: npm
-      - run: npm ci --no-audit --no-fund
+      - name: Restore node_modules cache
+        id: nm-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules
+          key: nm-${{ runner.os }}-${{ runner.arch }}-node22-${{ hashFiles('package-lock.json') }}
+      - if: steps.nm-cache.outputs.cache-hit != 'true'
+        run: npm ci --no-audit --no-fund
       - name: PostgreSQL 16 backup and restore tools
         run: |
           if ! test -x /usr/lib/postgresql/16/bin/pg_dump; then
@@ -263,7 +286,14 @@ jobs:
         run: |
           printf '{"anywhere":["%s","%s"]}\n' "/home/${GITHUB_ACTOR}/" "/Users/${GITHUB_ACTOR}/" > "$RUNNER_TEMP/registry.json"
           TENANT_GUARD_REGISTRY="$RUNNER_TEMP/registry.json" node bin/tenant-guard.mjs
-      - run: npm ci --no-audit --no-fund
+      - name: Restore node_modules cache
+        id: nm-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules
+          key: nm-${{ runner.os }}-${{ runner.arch }}-node22-${{ hashFiles('package-lock.json') }}
+      - if: steps.nm-cache.outputs.cache-hit != 'true'
+        run: npm ci --no-audit --no-fund
       - name: Build all screens and scan the final bytes
         run: |
           node bin/screens.mjs
@@ -302,6 +332,8 @@ jobs:
       TZ: UTC
       GOMEMLIMIT: 1500MiB
       ACCOUNTS_BROWSER: '1'
+      CHROME_SHARED: '1'
+      SEE_STATIC: '1'
       PG_TEST_TMP: /dev/shm
       SISO_PG_TMP: /dev/shm
       NODE_COMPILE_CACHE: /tmp/siso-node-compile-cache
@@ -313,7 +345,14 @@ jobs:
         with:
           node-version: '22'
           cache: npm
-      - run: npm ci --no-audit --no-fund
+      - name: Restore node_modules cache
+        id: nm-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules
+          key: nm-${{ runner.os }}-${{ runner.arch }}-node22-${{ hashFiles('package-lock.json') }}
+      - if: steps.nm-cache.outputs.cache-hit != 'true'
+        run: npm ci --no-audit --no-fund
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/ms-playwright
@@ -356,7 +395,14 @@ jobs:
         with:
           node-version: '22'
           cache: npm
-      - run: npm ci --no-audit --no-fund
+      - name: Restore node_modules cache
+        id: nm-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules
+          key: nm-${{ runner.os }}-${{ runner.arch }}-node22-${{ hashFiles('package-lock.json') }}
+      - if: steps.nm-cache.outputs.cache-hit != 'true'
+        run: npm ci --no-audit --no-fund
       - name: Generate and build a workspace outside the checkout
         run: |
           node bos/bin/new-os.mjs "$RUNNER_TEMP/my-shop" --name "Luna Coffee" --as roastery --examples
