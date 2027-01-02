@@ -18,6 +18,12 @@ const clean = (v: unknown) => (typeof v === 'string' ? v.normalize('NFC').trim()
 const lastClosedMonth = (here: Here): string | undefined =>
   here.all('closing').reduce<string | undefined>((last, one) => (one.state === 'closed' && (!last || one.id > last) ? one.id : last), undefined)
 
+/** True when the timestamp falls inside a closed accounting month. */
+export const isClosedAt = (here: Here, at: number): boolean => {
+  const closed = lastClosedMonth(here)
+  return !!closed && dayKey(at).slice(0, 7) <= closed
+}
+
 export interface BuyerDetailsInput {
   orderId?: string
   billId?: string

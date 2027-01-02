@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { act, createElement as h } from 'react'
+import { ToastProvider } from '@siso-blocks/ui'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createVietnamCountryPack } from '../workspace/packages/vietnam/country-pack.ts'
 import { bare } from '../workspace/src/bare.ts'
@@ -185,7 +186,7 @@ describe('e-invoice desk', () => {
       const row = { id: 'einv-C26TAA-00000001', table: 'einvoices', order: 1, by: 'owner1', at: 1, made: 1, values: { number: '1C26TAA/00000001', order: order.id, state } }
       const box = new Box({ ...memorySource(), pack: { summary: packSummary(pack) } } as never, { ...first(), order: [order], row: state ? [row] : [] } as Held)
       const host = window.document.createElement('div'), root = createRoot(host)
-      act(() => { root.render(h(BoxContext, { value: box }, h(Sold, { order, children: () => null }))) })
+      act(() => { root.render(h(ToastProvider, null, h(BoxContext, { value: box }, h(Sold, { order, children: () => null })))) })
       if (press) await act(async () => { [...host.querySelectorAll('button')].find((one) => one.textContent === press)!.click() })
       const said = host.textContent ?? ''
       act(() => { root.unmount() })

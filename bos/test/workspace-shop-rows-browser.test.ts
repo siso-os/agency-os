@@ -1259,6 +1259,7 @@ describe.skipIf(!chromePath())('Vietnamese retail shop capability matrix in real
           await btn(ownerPage, 'Sửa hoá đơn đã bán').click()
           await btn(ownerPage, 'Giá đại lý · ' + LAMP_NAME).click()
           await ownerPage.locator('.ws-sale-code ' + PROTECTED_CODE).filter({ hasText: '8936001000010' }).first().waitFor()
+          await ownerPage.getByLabel('Lý do sửa').fill('Áp giá đại lý')
           expect(await checkHorizontalFit(ownerPage)).toEqual([])
           await btn(ownerPage, 'Lưu hoá đơn').click()
           const currentOrder = () => vnStack.os.box.one('order', sale.id)!

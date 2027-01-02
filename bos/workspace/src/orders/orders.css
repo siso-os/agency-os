@@ -86,11 +86,17 @@
 .ws-ord-rpt-net { font-weight: var(--sys-weight-display); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ws-ord-rpt-meta { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: var(--sys-text-sm); color: var(--sys-ink-muted); font-variant-numeric: tabular-nums; }
 .ws-sold { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-block: 12px; }
+.ws-sold-box { display: grid; gap: 10px; inline-size: 100%; margin-block: 12px; }
+.ws-sold-acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ws-sold-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); gap: 10px; }
+.ws-sold-meta label, .ws-sold-why { display: grid; gap: 4px; font-size: var(--sys-text-sm); color: var(--sys-ink-muted); }
+.ws-sold-warn { margin: 0; padding: 10px 12px; border: 1px solid var(--sys-warn); border-radius: var(--sys-radius-control); background: var(--sys-surface-sunken); color: var(--sys-warn-ink); font-size: var(--sys-text-sm); line-height: 1.45; }
 .ws-sold :is(p, label), .ws-sale-code { min-inline-size: 0; overflow-wrap: anywhere; }
+.ws-ord-log-diffs { grid-column: 1 / -1; margin: 4px 0 0; padding-inline-start: 16px; display: grid; gap: 2px; font-size: var(--sys-text-sm); color: var(--sys-ink-muted); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .ws-sale-code { display: block; color: var(--sys-ink-muted); }
 @media (max-width: 768px) {
-  .ws-sold :is(button, input), .ws-order .ws-quiet { min-block-size: 44px; }
-  .ws-sold input { font-size: var(--sys-text-lg); }
+  .ws-sold :is(button, input), .ws-sold-box :is(button, input), .ws-order .ws-quiet { min-block-size: 44px; }
+  .ws-sold input, .ws-sold-box input { font-size: var(--sys-text-lg); }
 }
 /* Selling below the lowest price: what was asked and what became of it, and the prices as an owner will see them. */
 @layer app {

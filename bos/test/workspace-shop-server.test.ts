@@ -3,6 +3,7 @@ import { came, edit, open, shutAll } from './workspace-ways-kit.ts'
 import { shop } from './shop-fixture.ts'
 import { bare } from '../workspace/src/bare.ts'
 import { billFor } from '../workspace/src/order-rules/acts.ts'
+import { editShot } from '../workspace/src/order-rules/api.ts'
 
 afterEach(shutAll)
 
@@ -15,7 +16,10 @@ it('accepts a pre-issue price change through the server and preserves the origin
     table: data.all('table'), row: data.all('row'), order: [original, second], bill: [paper],
   }) })
   const clerk = await came(os, 'me')
-  const price = { ...original, lines: [{ ...original.lines[0]!, price: 99000 }] }
+  const bare99 = { ...original, lines: [{ ...original.lines[0]!, price: 99000 }] }
+  // A finished sale never changes without a line that says who changed what, and why.
+  expect(await clerk.put(edit('order', original, bare99))).toMatchObject({ status: 403 })
+  const price = { ...bare99, edits: [{ id: 'e1', by: 'me', at: Date.now(), why: 'Sửa giá', was: editShot(original), now: editShot(bare99) }] }
   expect(await clerk.put(edit('order', original, price))).toMatchObject({ status: 200 })
   const saved = os.box.one('order', original.id)!
   expect(saved.lines[0]?.price).toBe(99000)

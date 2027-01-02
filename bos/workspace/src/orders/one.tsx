@@ -1,7 +1,7 @@
 // origin: siso build. One order on its own page: what they want and what it comes to, what is paid, what happened, and the one thing to do
 // next as the filled button. A draft is written straight on the page; once confirmed, its prices stay.
 import {
-  lineColour, priceStop, reviewOf, supplierAsk, ROAD, isFilled, nextOf, rateOf, returned, standing, sumOf,
+  diffOrderEdit, lineColour, priceStop, reviewOf, supplierAsk, ROAD, isFilled, nextOf, rateOf, returned, standing, sumOf,
   wasPromised, type Stop, shelved, standWords, wayWords,
 } from '../order-rules/api.ts'
 import {
@@ -169,7 +169,7 @@ export function One({ order, at }: { order: Order; /** Money is taken or given b
         </li>
       })}</ol>}
       <div className="ws-ord-parts" tabIndex={-1}>
-        <section><Sold order={order}>{(current, edit) =>
+        <section><Sold order={order} paid={pot.paid} sum={sum}>{(current, edit) =>
           <Lines key={edit ? 'editing' : 'reading'} order={current} set={edit ?? set} editing={!!edit} compact={packing} sum={sum} />
         }</Sold><textarea key={order.note ?? ''} rows={2} className="ws-ord-note" defaultValue={order.note ?? ''} placeholder={t.note} aria-label={t.note} readOnly={!next} hidden={!next && !order.note} onBlur={(event) => { const note = event.target.value.trim(); if (note !== (order.note ?? '')) set({ note: note || undefined }) }} /></section>
         <aside>
@@ -307,12 +307,14 @@ export function Lines({ order, set, sum, editing, compact }: { compact?: boolean
 }
 /** Everything that was done with it, the last first. A payment that was a mistake is taken back from here, and both stay. */
 function Happened({ order, entries, things, sum, onTurn }: { order: Order; entries: Payment[]; /** What was handed in is taken off where it stands, with its thing. */ things: ReadonlySet<string | undefined>; sum: (n: number) => string; onTurn: (id: string, why: Because) => boolean }) {
-  const t = useT(), { lang } = useHouse(), names = wayWords(lang), stand = new Set(standingIn(entries).map((one) => one.id)), icon = { in: HandCoins, back: Undo2 }
+  const box = useBox(), t = useT(), { lang } = useHouse(), names = wayWords(lang), stand = new Set(standingIn(entries).map((one) => one.id)), icon = { in: HandCoins, back: Undo2 }
+  const personName = (id: string) => box.one('person', id)?.name ?? id
   const all = [
-    { id: 'made', at: order.at, by: order.by, says: t.made, icon: Receipt, why: undefined as string | undefined, sum: '', turn: false, off: false },
-    ...order.steps.map((one) => ({ id: one.id, at: one.at, by: one.by, says: t[`step_${one.to}`], icon: one.to === 'cancelled' ? Ban : one.to === 'over' ? PackageCheck : one.to === 'draft' ? PencilLine : Check, why: one.why, sum: '', turn: false, off: false })),
-    ...(order.back ?? []).map((one) => ({ id: one.id, at: one.at, by: one.by, says: `${t.came}: ${one.lines.map((each) => `${figure(each.count)} × ${order.lines.find((line) => line.id === each.line)?.words ?? ''}`).join(', ')}`, icon: Undo2, why: one.why, sum: '', turn: false, off: false })),
-    ...entries.map((one) => ({ id: one.id, at: one.at, by: one.by, says: one.turns ? t.turnedIn : `${one.dir === 'in' ? t.paidIn : t.paidBack}, ${names[one.way].toLocaleLowerCase(lang)}`, icon: icon[one.dir], why: one.why ?? (stand.has(one.id) || one.turns ? undefined : t.wrong), sum: `${one.dir === 'back' ? '−' : ''}${sum(one.amount)}`, turn: stand.has(one.id) && !things.has(one.id), off: !stand.has(one.id) && !one.turns })),
+    { id: 'made', at: order.at, by: order.by, says: t.made, icon: Receipt, why: undefined as string | undefined, diffs: [] as string[], sum: '', turn: false, off: false },
+    ...order.steps.map((one) => ({ id: one.id, at: one.at, by: one.by, says: t[`step_${one.to}`], icon: one.to === 'cancelled' ? Ban : one.to === 'over' ? PackageCheck : one.to === 'draft' ? PencilLine : Check, why: one.why, diffs: [] as string[], sum: '', turn: false, off: false })),
+    ...(order.edits ?? []).map((one) => ({ id: `edit-${one.id}`, at: one.at, by: one.by, says: t.edited, icon: PencilLine, why: one.why, diffs: diffOrderEdit(one, personName, sum, lang), sum: one.was.total !== one.now.total ? `${sum(one.was.total)} → ${sum(one.now.total)}` : '', turn: false, off: false })),
+    ...(order.back ?? []).map((one) => ({ id: one.id, at: one.at, by: one.by, says: `${t.came}: ${one.lines.map((each) => `${figure(each.count)} × ${order.lines.find((line) => line.id === each.line)?.words ?? ''}`).join(', ')}`, icon: Undo2, why: one.why, diffs: [] as string[], sum: '', turn: false, off: false })),
+    ...entries.map((one) => ({ id: one.id, at: one.at, by: one.by, says: one.turns ? t.turnedIn : `${one.dir === 'in' ? t.paidIn : t.paidBack}, ${names[one.way].toLocaleLowerCase(lang)}`, icon: icon[one.dir], why: one.why ?? (stand.has(one.id) || one.turns ? undefined : t.wrong), diffs: [] as string[], sum: `${one.dir === 'back' ? '−' : ''}${sum(one.amount)}`, turn: stand.has(one.id) && !things.has(one.id), off: !stand.has(one.id) && !one.turns })),
   ].sort((a, z) => z.at - a.at)
-  return <section><h2>{t.happened}</h2><ol className="ws-ord-log">{all.map((one) => { const Mark = one.icon; return <li key={one.id} data-off={one.off || undefined}><Mark aria-hidden="true" /><div><b>{one.says}</b>{one.sum ? <strong>{one.sum}</strong> : null}<small><Faces ids={[one.by]} size={18} names /> · {when(one.at)}</small>{one.why ? <p>{one.why}</p> : null}{one.turn ? <Turn label={t.turn} ask={t.turnWhy} act={t.turnDo} onDone={(why) => onTurn(one.id, why)} /> : null}</div></li> })}</ol></section>
+  return <section><h2>{t.happened}</h2><ol className="ws-ord-log">{all.map((one) => { const Mark = one.icon; return <li key={one.id} data-off={one.off || undefined}><Mark aria-hidden="true" /><div><b>{one.says}</b>{one.sum ? <strong>{one.sum}</strong> : null}<small><Faces ids={[one.by]} size={18} names /> · {when(one.at)}</small>{one.why ? <p>{one.why}</p> : null}{one.diffs.length ? <ul className="ws-ord-log-diffs">{one.diffs.map((line, i) => <li key={i}>{line}</li>)}</ul> : null}{one.turn ? <Turn label={t.turn} ask={t.turnWhy} act={t.turnDo} onDone={(why) => onTurn(one.id, why)} /> : null}</div></li> })}</ol></section>
 }

@@ -217,6 +217,7 @@ it.each(sizes)('Vietnamese working day at $width × $height', async viewport => 
         await button('Sửa hoá đơn đã bán').click()
         await button('Giá đại lý · ' + lamp).click()
         await page.locator('.ws-sale-code ' + protectedCode).filter({ hasText: '8936001000010' }).first().waitFor()
+        await page.getByLabel('Lý do sửa').fill('Áp giá đại lý')
         await fits()
         await button('Lưu hoá đơn').click()
         const order = () => os.box.one('order', sale.id)!

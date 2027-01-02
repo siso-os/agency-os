@@ -72,7 +72,7 @@ describe('no more is sold than lies there free', () => {
     os.box.patch('house', 'house', { sellingPolicy: { editSoldInvoice: true } }); await os.box.settled()
     expect((await ann.put(edit('order', null, draft('done', 'ann', 8)))).status).toBe(200)
     for (const to of ['confirmed', 'ready', 'over'] as const) expect((await act(os, 'ann', ann, (box) => bring(box, 'done', to))).status).toBe(200)
-    const change = (n: number) => (box: Box) => { const was = box.one('order', 'done')!; return saveSale(box, was, { ...was, lines: was.lines.map((line) => ({ ...line, count: n })) }) }
+    const change = (n: number) => (box: Box) => { const was = box.one('order', 'done')!; return saveSale(box, was, { ...was, lines: was.lines.map((line) => ({ ...line, count: n })) }, 'Adjust count') }
     expect(await act(os, 'ann', ann, change(11))).toMatchObject({ said: 'few', status: 0 })
     expect(await act(os, 'ann', ann, change(10))).toMatchObject({ said: undefined, status: 200 })
   })

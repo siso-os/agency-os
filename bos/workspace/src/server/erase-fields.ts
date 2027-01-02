@@ -92,6 +92,9 @@ export function suggestions(here: Here, who: string, ownsOrder: (id: string) => 
       if (kind === 'order' || kind === 'bill') for (const { was } of item.buyerFixes ?? []) {
         term(was?.who); term(was?.address); term(was?.place); term(was?.to?.name); add(was?.to?.phone, false); add(was?.email, false)
       }
+      if (kind === 'order') for (const entry of item.edits ?? []) {
+        term(entry.was?.who); term(entry.now?.who)
+      }
     }
     if (mine || ['person','reader','thread','bill','order','claim','commission','parcel','wait','errand','repeat','piece','letter'].includes(kind)) {
       for (const x of [item, item.placed, item.to, item.who, item.genuine?.owner]) { add(x?.email); add(x?.phone) }

@@ -39,6 +39,19 @@ export interface OrderLine { colour?: string; id: string; words: string; count: 
 export interface OrderBack { id: string; counter?: { drawer: string; replacement?: string; way?: 'cash' | 'transfer'; shelf: boolean }; by: string; at: number; why?: string; lines: { line: string; count: number }[]; /** Its money stays with us for the next time. */ credit?: number }
 /** Immutable audit entry recorded whenever buyer details are corrected on an issued order/invoice (`orders/buyer-details.ts`). */
 export interface OrderBuyerFix { id: string; by: string; at: number; why: string; was: { who: string; place?: string; to?: { name?: string; phone?: string }; note?: string } }
+/** Snapshot of editable fields stored before and after an in-place edit of a finished sale (`orders/save-sale.ts`). */
+export interface OrderEditShot {
+  who: string
+  row?: string
+  seller?: string
+  note?: string
+  off?: Off
+  taxIn?: boolean
+  total: number
+  lines: { id: string; words: string; count: number; price: number; off?: Off; tax: string; stock?: string }[]
+}
+/** Immutable audit entry recorded whenever a finished sale is edited in place (`orders/save-sale.ts`). */
+export interface OrderEdit { id: string; by: string; at: number; why: string; was: OrderEditShot; now: OrderEditShot }
 /** Something somebody ordered. Every price is in whole cents, `tax` is a percentage in words ("20"). What it comes to: `orders/order.ts`. */
 export interface Order {
   /** Reference of an externally issued tax invoice. It stays on the sale even if a paper is voided. */
@@ -92,7 +105,8 @@ export interface Order {
   /** Replacement order created when this cancelled order was re-issued (once only). */ reissuedTo?: string
   /** Explicit payment mode declared at re-issue (never inherited from old payments). */ reissuePayMode?: 'cash' | 'transfer' | 'card' | 'cod' | 'credit'
   /** Order may be handed over ahead of incoming stock; its true cost is filled in once when the covering purchase arrives. */ sellAhead?: boolean
-  /** Append-only audit history of post-issue buyer-detail corrections (never alters lines, prices, or payments). */ buyerFixes?: OrderBuyerFix[] }
+  /** Append-only audit history of post-issue buyer-detail corrections (never alters lines, prices, or payments). */ buyerFixes?: OrderBuyerFix[]
+  /** Append-only audit history of in-place edits on finished sales (`orders/save-sale.ts`). */ edits?: OrderEdit[] }
 /** A brand-new product proposed on the spot by a seller while fulfilling a buy-for-sale order. */
 export interface ProductProposal {
   id: string

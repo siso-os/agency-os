@@ -72,6 +72,7 @@ it.skipIf(!chromePath())('Vietnamese shop at 390px: lookup, split receipt, deale
     }
     await button('Giá đại lý · Nồi nhỏ').click()
     expect(await page.getByRole('textbox', { name: 'Đơn giá', exact: true }).inputValue()).toBe('99.000')
+    await page.getByLabel('Lý do sửa').fill('Áp giá đại lý')
     await fits()
     await button('Lưu hoá đơn').click()
     expect(await page.getByTestId('record').innerText()).toContain('99000')

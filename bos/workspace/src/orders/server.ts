@@ -1,7 +1,7 @@
 // origin: siso build. Server-only sight, write and erase rules for Orders. Never imported by pages.
 import type { ForgetFor, PlainlyFor, SeesFor, SignedFor, WritesFor } from '../base/server-kind.ts'
 import { isDeputyOrOwner } from '../base/line.ts'
-import { editsSales, decidedFor, salesChannelOf, sellerOf, signDiscount } from '../order-rules/api.ts'
+import { editsSales, decidedFor, hasSoldEdit, issued, papersOf, salesChannelOf, sellerOf, signDiscount, wrongOrderEdits } from '../order-rules/api.ts'
 import { askStop } from '../customers/how.ts'
 import { wrongSaid } from '../evening/may.ts'
 import { wrongHow } from '../found/heard.ts'
@@ -12,7 +12,7 @@ import { signCredit } from '../trade/credit.ts'
 import { priceFor } from '../trade/terms.ts'
 import type { orders } from './kinds.ts'
 import { wrongProductProposal } from './buy-for-sale.ts'
-import { wrongBuyerFixes } from './buyer-details.ts'
+import { isClosedAt, wrongBuyerFixes } from './buyer-details.ts'
 import { wrongEodReport } from './eod-report.ts'
 import { wrongPriceException } from './price-exception.ts'
 import { wrongReissue } from './reissue.ts'
@@ -62,6 +62,14 @@ export const writes: WritesFor<typeof orders> = {
     const stop = askStop(here, me, was, now); if (stop) return stop
     const reissue = wrongReissue(here, was, now); if (reissue) return reissue
     const buyerFix = wrongBuyerFixes(was, now, me.id); if (buyerFix) return buyerFix
+    if (was && was.state === 'over' && was.number !== now.number) return 'fixed'
+    // The papers of a sale are only looked up when a sale or its history really changes: a plain save reads no whole list.
+    if (!same(was?.edits, now.edits) || (was?.state === 'over' && hasSoldEdit(was, now))) {
+      const locked = !!was && (!!was.einvoice || papersOf(here, was.id).some(issued))
+      const overAt = was?.steps.findLast(step => step.to === 'over')?.at
+      if (was?.state === 'over' && !locked && (isClosedAt(here, was.at) || (overAt !== undefined && isClosedAt(here, overAt)))) return 'fixed'
+      const soldEdit = wrongOrderEdits(was, now, me.id, editsSales(here.one('house', 'house')) && !locked); if (soldEdit) return soldEdit
+    }
     if (now.web && !same(was?.web, now.web)) {
       if (me.agent) return 'open'
       if (now.web.by !== me.id || !KEY.test(now.web.key)) return 'fixed'
@@ -117,7 +125,7 @@ export const signed: SignedFor<typeof orders> = {
 }
 
 export const forget: ForgetFor<typeof orders> = {
-  order: { via: ['row', 'thread', 'thread:placed.thread'], fields: ['who', 'place', 'to.name', 'to.phone', 'placed.phone', 'placed.email', 'placed.to', 'note', 'buyerFixes.was', 'buyerFixes.why', 'supplierReview.customer', 'quote.reviews.customer', 'quote.took.name', 'company.name', 'company.yes.name', 'asked.words', 'asked.photos', 'asked.reply.words', 'asked.show.why', 'lines.note', 'saw.lines.note', 'quote.versions.lines.note', 'quote.why', 'quote.title', 'steps.why', 'back.why', 'creditOverride.reason', 'discountLog.reason', 'marginLog.reason', 'unknownCostLog.note', 'quote.reviews.why', 'discountReason', 'quote.versions.discountReason', 'passed.why', 'market.said'] },
+  order: { via: ['row', 'thread', 'thread:placed.thread'], fields: ['who', 'place', 'to.name', 'to.phone', 'placed.phone', 'placed.email', 'placed.to', 'note', 'buyerFixes.was', 'buyerFixes.why', 'edits.why', 'edits.was.who', 'edits.now.who', 'edits.was.note', 'edits.now.note', 'supplierReview.customer', 'quote.reviews.customer', 'quote.took.name', 'company.name', 'company.yes.name', 'asked.words', 'asked.photos', 'asked.reply.words', 'asked.show.why', 'lines.note', 'saw.lines.note', 'quote.versions.lines.note', 'quote.why', 'quote.title', 'steps.why', 'back.why', 'creditOverride.reason', 'discountLog.reason', 'marginLog.reason', 'unknownCostLog.note', 'quote.reviews.why', 'discountReason', 'quote.versions.discountReason', 'passed.why', 'market.said'] },
   evening: 'open',
   priceException: { via: ['row', 'order', 'order:forOrder'], fields: ['who', 'note', 'reason'] },
   productProposal: 'open',
