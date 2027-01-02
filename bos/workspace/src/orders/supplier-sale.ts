@@ -18,7 +18,7 @@ import { follows, sellers, hiddenSupplier, limitsOf, noSupplierPrices } from '..
 import { fingerprint } from '../server/effect.ts'
 import type { Keep } from '../server/sql.ts'
 import { mayWrite, sees, signed } from '../server/sight.ts'
-import { LIST_FOR, offersIn, type SupplierLine } from '../supply/theirs.ts'
+import { freshFor, offersIn, type SupplierLine } from '../supply/theirs.ts'
 import { isAhead, newest, taken, versionOf } from '../trade/versions.ts'
 import { change } from '../yes/gate.ts'
 import { findBuyForSaleByKey, parseBuyForSalePayments, planBuyForSale, planSaleBillAndPayments, type BuyForSaleLineInput } from './buy-for-sale.ts'
@@ -81,7 +81,7 @@ async function madeFrom(box: Box, keep: Keep, who: string, ids: Set<string>, now
 function reserve(box: Box, selected: SupplierLine[], buys: Buy[], by: string, at: number): Change[] {
   return [...new Set(selected.map(line => line.list))].map(id => {
     const list = box.one('supply', id)!
-    const reservations = (list.reservations ?? []).filter(r => at - r.at <= LIST_FOR)
+    const reservations = (list.reservations ?? []).filter(r => at - r.at <= freshFor(list))
     for (const line of selected) {
       if (line.list !== id) continue
       const buy = buys.find(b => b.from === line.seller)!

@@ -30,7 +30,7 @@ export function Nights() {
       <header><h3 id="bn-head">{n.head}</h3><p>{n.note}</p></header>
       <ul>{all.map((buy) => { const worth = worthOfNight(box, buy), many = buy.lines.length; return (
         <li key={buy.id}>
-          <a href={to('buying', buy.id)}><b>{buy.who}</b><small>{buy.lines.slice(0, 3).map((line) => `${line.count} × ${line.words}`).join(', ')}{many > 3 ? ' …' : ''}</small>{buy.sells ? <small className="bn-why">{[names.has(buy.order ?? '') ? fill(n.forOrder, { n: names.get(buy.order!)! }) : '', fill(n[buy.sells.by], { n: buy.sells.of })].filter(Boolean).join(' · ')}</small> : null}</a>
+          <a href={to('buying', buy.id)}><b>{buy.who}</b><small>{buy.lines.slice(0, 3).map((line) => `${line.count} × ${line.words}`).join(', ')}{many > 3 ? ' …' : ''}</small>{buy.sells ? <small className="bn-why">{[names.get(buy.order ?? '') ?? buy.sells.sale ? fill(n.forOrder, { n: (names.get(buy.order ?? '') ?? buy.sells.sale)! }) : '', fill(n[buy.sells.by], { n: buy.sells.of })].filter(Boolean).join(' · ')}</small> : null}</a>
           <span className="bn-sum">{worth === undefined ? null : <b>{minor(worth, buy.currency)}</b>}<small>{many === 1 ? n.one : fill(n.many, { n: many })}</small></span>
           <span className="bn-do"><Button size="sm" variant="outline" onClick={() => answer(() => yesNight(box, buy.id), fill(n.done, { n: buy.number }), buy.id)}>{n.yes}</Button><Button size="sm" variant="ghost" onClick={() => answer(() => noNight(box, buy.id), fill(n.off, { n: buy.number }))}>{n.no}</Button></span>
         </li>

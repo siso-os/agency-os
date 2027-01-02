@@ -28,7 +28,9 @@ export function checkEntry(box: World, who: string, was: Row | null, row: Row) {
   const stale = vi ? 'Dữ liệu đã đổi. Hãy xem lại trước khi nhập.' : 'The book changed. Preview the list again.'
   const pick = vi ? 'Chọn nguồn khách hàng.' : 'Pick how the customer found us.'
   if (!entry) {
-    if (!was && !me.agent && table.fields.some(field => field.type === 'phone' || field.type === 'email') &&
+    // A supplier has a phone number too, and nobody asks a supplier how they found us.
+    const supplier = box.all('table').some(one => one.fields.some(field => field.id === one.stock?.from && field.to === table.id))
+    if (!was && !me.agent && !supplier && table.fields.some(field => field.type === 'phone' || field.type === 'email') &&
       !isOwner(me) && me.roles?.some(id => {
         const parts = box.one('role', id)?.parts
         return parts?.customers?.add || parts?.orders?.add

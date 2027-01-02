@@ -7,7 +7,7 @@ import { HOUR, MINUTE, wall, zoneOf } from '../calendar/times.ts'
 import type { Run } from '../runs/names.ts'
 import { NAMES } from '../runs/names.ts'
 import type { SheetSyncStatus } from '../server/lists.ts'
-import { formatClock, resolveShopJobs, type ShopJobId } from '../shop-jobs/spec.ts'
+import { DEFAULT_SHOP_JOBS, formatClock, resolveShopJobs, type ShopJobId } from '../shop-jobs/spec.ts'
 import { comesAlone } from '../supply/hold.ts'
 import { DEFAULT_POLL_INTERVAL_MS, wrongSince } from '../supply/lists.ts'
 import { COPY_COSTS } from './copies.ts'
@@ -532,7 +532,7 @@ export function evaluateAutoJobs(input: AutoJobsInput): AutoJobsStatus {
     }
   }
 
-  // 5. Daily shop agent jobs (all 6 declarative shop jobs)
+  // 5. Daily shop agent jobs (all declarative shop jobs)
   const shopSpecs = resolveShopJobs(house?.shopJobs)
   const shopRuns = house?.shopJobs?.runs ?? {}
   let hasShopJobError = false
@@ -557,6 +557,8 @@ export function evaluateAutoJobs(input: AutoJobsInput): AutoJobsStatus {
         action: { kind: 'run', label: t('Run now', 'Chạy ngay'), target: `shop_job:${spec.id}` },
       })
     } else if (!spec.enabled) {
+      // One that is off until an owner wants it has not stopped.
+      if (DEFAULT_SHOP_JOBS.some((one) => one.id === spec.id && !one.enabled)) continue
       items.push({
         id: `shop_job:${spec.id}:off`,
         kind: 'shop_jobs',

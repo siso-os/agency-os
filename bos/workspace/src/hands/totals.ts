@@ -12,7 +12,7 @@ import { billSum } from '../money/sums.ts'
 import { textIn, thingOf, thingsOf } from '../goods/list.ts'
 import { countGroups, rivalGroups, seesRivals } from '../goods-stalls/api.ts'
 import { BEST_DAILY, bestSellers } from '../prices/door.ts'
-import { hiddenSupplier, limitsOf, noSupplierPrices } from '../roles/api.ts'
+import { hiddenSupplier, limitsOf, noSupplierDebt } from '../roles/api.ts'
 import { Wrong } from './names.ts'
 
 export type TotalsPeriod = 'today' | 'yesterday' | 'week' | 'last_week' | 'month' | 'last_month' | 'all'
@@ -94,7 +94,7 @@ export function totalsSummary(box: Box, given: Record<string, unknown>, now = Da
   const me = box.one('person', box.me)
   const limits = limitsOf(box, me)
   const hideSuppliers = hiddenSupplier(limits)
-  const canSeeSupplierOwed = !hideSuppliers && !noSupplierPrices(box, limits)
+  const canSeeSupplierOwed = !noSupplierDebt(box, limits)
 
   const periodRaw = typeof given.period === 'string' && given.period ? given.period : undefined
   const fromRaw = typeof given.from === 'string' && given.from ? given.from.trim() : undefined

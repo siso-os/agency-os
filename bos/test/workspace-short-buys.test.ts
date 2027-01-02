@@ -24,7 +24,7 @@ const GOODS: Table = { id: 'goods', name: 'Sản phẩm', one: 'Sản phẩm', i
   fields: [{ id: 'name', name: 'Tên', type: 'text' }, { id: 'code', name: 'Mã', type: 'text' }, money('price', 'Giá bán'), { id: 'left', name: 'Tồn', type: 'number' }, money('cost', 'Giá vốn'), { id: 'from', name: 'Nhà cung cấp', type: 'link', to: 'makers' }] } as Table
 const MAKERS: Table = { id: 'makers', name: 'Nhà cung cấp', one: 'Nhà cung cấp', icon: 'Truck', order: 2, by: 'own', at: 1, views: [], fields: [{ id: 'name', name: 'Tên', type: 'text' }] } as Table
 const ALL = { sees: 'all' } as const, WORK = { sees: 'all', add: true, change: true } as const
-const SELLER: Role = { id: 'r-seller', name: 'Bán lẻ', icon: 'Handshake', order: 1, by: 'own', at: 1, opens: ['orders', 'till', 'customers', 'goods', 'buying', 'debts', 'deliver', 'profit'], parts: { orders: WORK, customers: WORK, owed: WORK, days: WORK }, tables: { goods: { ...WORK, columns: { cost: 'hidden', from: 'hidden' } }, makers: { sees: 'none' } }, rest: { ...ALL, money: 'hidden' }, cuts: true, hideSuppliers: true } as unknown as Role
+const SELLER: Role = { id: 'r-seller', noSaleBuys: true, name: 'Bán lẻ', icon: 'Handshake', order: 1, by: 'own', at: 1, opens: ['orders', 'till', 'customers', 'goods', 'buying', 'debts', 'deliver', 'profit'], parts: { orders: WORK, customers: WORK, owed: WORK, days: WORK }, tables: { goods: { ...WORK, columns: { cost: 'hidden', from: 'hidden' } }, makers: { sees: 'none' } }, rest: { ...ALL, money: 'hidden' }, cuts: true, hideSuppliers: true } as unknown as Role
 const person = (id: string, part: Partial<Person>): Person => ({ id, name: id, role: '', team: '', email: `${id}@shop.test`, access: 'member', ...part }) as Person
 const base = { by: 'own', at: T0 }
 /** Odd products are on the list of the one supplier, even ones on that of the other. The last ones are on nobody's. */
@@ -89,6 +89,8 @@ describe('a sale beyond the stock writes its own purchase, for a person to confi
     const both = at.drafts('s1').sort((a, z) => a.from!.localeCompare(z.from!))
     expect(both.map((one) => [one.from, one.who, one.placed, at.lineOf(one)])).toEqual([['sup1', 'Xưởng Một', undefined, [['p101', 1, COST], ['p103', 1, COST]]], ['sup2', 'Xưởng Hai', undefined, [['p102', 1, COST]]]])
     expect([at.shelf(101), at.shelf(1)]).toEqual([{ level: -1, short: 1 }, { level: 2, short: 0 }])
+    // The sale is over and not on the buyer's device: the draft itself says which one it is for.
+    expect(both.map((one) => one.sells!.sale)).toEqual([at.sale('s1').number, at.sale('s1').number])
     expect(at.sale('s1').supplied).toBe(undefined)
     // It is off the list of what is still to be ordered, or somebody would order it once more.
     expect(plansOf(at.os.box, DAY).find((one) => one.row.id === 'p101')!.n).toBe(0)

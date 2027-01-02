@@ -10,6 +10,7 @@ export const walk: WalkFor<typeof goods> = {
     { ...base, id: 'fact1', row: 'tea', field: 'memo', source: 'package', ref: mark('factOffer.cell'), value: 'Loose leaf' },
     { ...base, id: 'fact2', row: 'hid', field: 'name', source: 'package', ref: mark('factOffer.row'), value: 'Secret leaf' },
   ],
+  factNight: ({ base, mark }) => [{ ...base, id: 'fnight', fills: [{ field: 'memo', value: mark('factNight'), from: 'supplier', ref: 'mill', rows: ['tea'] }] }],
   haul: ({ base, mark }) => [{ ...base, id: 'ha', file: mark('haul'), table: 'things', lines: [] }],
   scan: ({ base, ann }) => [{ ...base, id: 'slip.sl', of: 'slip', doc: 'sl', scans: [{ id: 's1', row: 'hid', n: 1, by: ann, at: 1 }] }],
   rival: ({ base, ann, mark }) => [{ ...base, id: 'rv', row: 'tea', shop: mark('rival'), seen: [{ cents: 1, currency: 'EUR', at: 1, by: ann }] }],

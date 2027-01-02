@@ -4,6 +4,7 @@
 import type { Lang } from '../base/kind.ts'
 
 export const SHOP_JOB_IDS = [
+  'product_facts',
   'product_data',
   'supplier_files',
   'orders_watch',
@@ -93,6 +94,34 @@ export interface ShopJobsConfig {
 }
 
 export const DEFAULT_SHOP_JOBS: readonly ShopJobSpec[] = [
+  {
+    id: 'product_facts',
+    title: { en: 'Fill in empty product facts at night', vi: 'Tự điền thông tin sản phẩm còn trống' },
+    description: {
+      en: 'Unit, colour, material, size, origin, barcode: from matched supplier lists and your own web shop.',
+      vi: 'Đơn vị, màu, chất liệu, kích thước, xuất xứ, mã vạch: lấy từ bảng của nhà cung cấp đã khớp và cửa hàng web của bạn.',
+    },
+    at: 4 * 60,
+    reads: ['supply', 'pair', 'row'],
+    autoDoes: {
+      en: 'Fills empty cells only, where every source says the same. Never a price, never over what is there.',
+      vi: 'Chỉ điền ô còn trống, khi mọi nguồn nói giống nhau. Không đụng đến giá, không ghi đè.',
+    },
+    asks: {
+      en: 'One press under Bulk changes takes a night back, and switches this off.',
+      vi: 'Một chạm trong Thay đổi hàng loạt để hoàn tác cả đêm, và công việc này tự tắt.',
+    },
+    audience: ['owner'],
+    quietRule: {
+      en: 'One card after a night that filled something.',
+      vi: 'Một thẻ sau mỗi đêm có điền thông tin.',
+    },
+    // An owner switches it on: it writes into products, which the other jobs never do.
+    enabled: false,
+    mode: 'auto',
+    useAi: false,
+    forbidOutsideAi: true,
+  },
   {
     id: 'product_data',
     title: { en: 'Product data check', vi: 'Kiểm tra dữ liệu sản phẩm' },

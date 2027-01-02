@@ -16,7 +16,7 @@ import type { Bill, Change, Deed, House, Kind, Kinds, Letter, Person, Room, Row,
 import { carriesNoAi, changeTouchesNoAi, isMoney, seenBy } from '../base/seen.ts'
 export { isMoney } from '../base/seen.ts'
 import { isWageBill } from '../money/index.ts'
-import { mayAnswer, mayAnswerJob } from '../hands/answer.ts'
+import { mayAnswer, mayAnswerJob, ownersPrice } from '../hands/answer.ts'
 import { paced } from '../agents/purse.ts'
 import { mayReplace } from '../ai-billing/api.ts'
 import { forPeople } from '../hands/goods.ts'
@@ -261,6 +261,11 @@ export function told<T>(here: Here, who: string, of: Kind, item: Kinds[Kind], so
   if (of === 'person' && item.id !== who && some && typeof some === 'object') {
     const { personal: _private, dayPlan: _plan, sort: _order, ...rest } = some as Partial<Person>
     some = rest as T
+    // An owner may keep the numbers of the people here to themselves. An agent knows as much as whoever it works for.
+    if (here.one('house', 'house')?.contactsFor === 'owner' && !(item as Person).agent && !(me && principals(here, me).some((one) => one.id === item.id || isOwner(one)))) {
+      const { phone: _phone, ...open } = some as Partial<Person>
+      some = { ...open, ...('email' in open ? { email: '' } : {}) } as T
+    }
   }
   if (of === 'person' && item.id === who && (some as Partial<Person>)?.dayPlan) {
     const dayPlan = (some as Partial<Person>).dayPlan!.filter(pick => visiblePick(here, who, pick))
@@ -385,6 +390,7 @@ export function turnsSight(here: Here, who: string, { of, item, was, now }: { of
   if (isTalent(here.one('person', who)) && ['talent', 'booking', 'tstatement', 'row'].includes(of)) return true
   if (!was || !now) return false
   // The table shows names or it does not; whoever leaves it leaves it at once.
+  if (of === 'house' && ((was as House).contactsFor === 'owner') !== ((now as House).contactsFor === 'owner')) return true
   if (of === 'house' && !!(was as House).game?.blur !== !!(now as House).game?.blur) return true
   if (of === 'house' && (!same((was as House).guard?.keeper, (now as House).guard?.keeper) || !same((was as House).guard?.leads, (now as House).guard?.leads))) return true
   if (of === 'house' && !!here.one('person', who)?.agent && !same((was as House).agentMay, (now as House).agentMay)) return true
@@ -719,7 +725,7 @@ const writes = (): { [K in Kind]: (asked: Asked<K>) => true | Why } => ({
     if (now.said?.by !== me.id) return 'name'
     if (was.state === 'done' && now.state === 'back') return was.by === me.id || mayAnswer(here, me.id, was) || 'owner'
     if (now.state === 'done' && isGone(here, was)) return 'nothing'
-    return was.state !== 'asks' || (now.state !== 'done' && now.state !== 'no') ? 'fixed' : me.agent ? 'agent' : mayAnswer(here, me.id, was) || 'owner'
+    return was.state !== 'asks' || (now.state !== 'done' && now.state !== 'no') ? 'fixed' : me.agent ? 'agent' : (mayAnswer(here, me.id, was) && !ownersPrice(here, me.id, was)) || 'owner'
   },
 })
 let writesCache: { [K in Kind]: (asked: Asked<K>) => true | Why } | undefined
@@ -860,7 +866,7 @@ export interface Answered { deed: Deed; back: boolean }
 export function answered(here: Here, who: string, { of, item, now }: Change): Answered | null {
   const deed = of === 'deed' ? here.one('deed', item) : undefined, state = (now as Deed | null)?.state
   if (!deed) return null
-  return deed.state === 'asks' && state === 'done' && mayAnswer(here, who, deed) ? { deed, back: false } : deed.state === 'done' && state === 'back' && (deed.by === who || mayAnswer(here, who, deed)) ? { deed, back: true } : null
+  return deed.state === 'asks' && state === 'done' && mayAnswer(here, who, deed) && !ownersPrice(here, who, deed) ? { deed, back: false } : deed.state === 'done' && state === 'back' && (deed.by === who || mayAnswer(here, who, deed)) ? { deed, back: true } : null
 }
 /** Is this edit one of those the agent asked for, and nothing more? */
 export function carries(said: Answered, who: string, of: Kind, item: string, was: Kinds[Kind] | null, next: Kinds[Kind] | null, here?: Here): boolean {

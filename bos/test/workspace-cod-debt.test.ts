@@ -257,7 +257,7 @@ describe('live customer debt vs unreconciled COD & supplier holdKind', () => {
     expect(tot.debts.suppliers).toEqual([{ currency: 'VND', owed: 74_962_000, billCount: 1 }])
 
     const lines = box.all('buy').map((buy) => ({ buy, owed: owedOn(buy, [], TODAY, []) }))
-    const buyHost = await draw(box, h(BuyList, { lines, uneven: new Map(), today: TODAY, may: { money: true, pay: true, edit: true, seeCost: true } as never, open: null, onOpen: () => {} }))
+    const buyHost = await draw(box, h(BuyList, { lines, uneven: new Map(), today: TODAY, may: { money: true, owed: true, pay: true, edit: true, seeCost: true } as never, open: null, onOpen: () => {} }))
     expect(buyHost.textContent).toContain('74.962.000')
     expect(buyHost.textContent).not.toContain('375.862.000')
     expect(buyHost.textContent).toContain('Phải trả 1')

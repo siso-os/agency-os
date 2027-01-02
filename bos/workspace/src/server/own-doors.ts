@@ -15,6 +15,7 @@ type DoorMod = {
   plain?: string[]
   hands?: OwnHands
   outways?: OwnDoor['outways']
+  facts?: OwnDoor['facts']
   storefront?: OwnDoor['storefront']
 }
 const OWN_FILES = import.meta.glob<DoorMod>('../../own/*/server.ts', { eager: true })
@@ -24,7 +25,7 @@ const ownNames = new Set(Object.keys(OWN_FILES).map(folderOf))
 
 function toDoor(
   file: string,
-  { default: open, compat, bridge, jobs, keys, parts, links, plain, hands, outways, storefront }: DoorMod,
+  { default: open, compat, bridge, jobs, keys, parts, links, plain, hands, outways, facts, storefront }: DoorMod,
   enforceCompat: boolean,
 ): [string, OwnDoor] {
   const name = folderOf(file)
@@ -39,6 +40,7 @@ function toDoor(
     ...(plain ? { plain } : {}),
     ...(hands ? { hands } : {}),
     ...(outways ? { outways } : {}),
+    ...(facts ? { facts } : {}),
     ...(storefront ? { storefront } : {}),
     ...(open.whole ? { whole: open.whole } : {}),
   }

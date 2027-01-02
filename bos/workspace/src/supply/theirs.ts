@@ -14,6 +14,10 @@ import { hasIt, linesOf } from './lines.ts'
 
 /** So long their list counts: after a day nobody knows whether they still have it. */
 export const LIST_FOR = 86_400_000
+/** A sheet that is read by itself every day stays good half a day longer: a reading that comes late, or one that fails, does not empty the shop. */
+const LINK_FOR = 1.5 * LIST_FOR
+/** How long what a list says counts. Whoever said it holds for fewer days is followed. */
+export const freshFor = ({ way, days }: Pick<Supply, 'way' | 'days'>): number => Math.min(way === 'link' ? LINK_FOR : LIST_FOR, (days ?? Infinity) * LIST_FOR)
 /** What is told of a product that is always sold, where we have fewer; and the most that is told of what only a supplier has. */
 export const LOCKED = 5
 export interface TheirOffer { colour?: string; seller: string; who: string; code: string; /** Left out: they only say that they have it. */ left?: number; /** One of it in our own money. Left out: no price, or no rate for theirs. */ cents?: number; /** Its place among our lists. */ at: number; read: number }
@@ -129,8 +133,7 @@ export function supplierStockIndex(here: Here, now = Date.now()): SupplierStockI
       if (list.prices) continue
 
       const readAt = line.seenAt ?? list.read
-      const maxAge = list.days !== undefined ? Math.min(LIST_FOR, list.days * LIST_FOR) : LIST_FOR
-      const stale = list.read === undefined || readAt === undefined || now - readAt > maxAge
+      const stale = list.read === undefined || readAt === undefined || now - readAt > freshFor(list)
       const has = hasIt(line)
       const reserved = readAt === undefined ? 0 : takenOf(taken, row, seller, code, readAt)
       const remaining = line.left === undefined ? undefined : Math.max(0, tidy(line.left - reserved))
@@ -318,7 +321,7 @@ export function offersIn(here: Here, now: number, selected?: (offer: SupplierLin
     }
     const sellerLabel = rowName(here as Box, seller)
     for (const { code, line, lists: from, currency } of linesOf(some, now)) {
-      const row = rows.get(`${seller}\0${code}`), list = from[0]!; if ((!row && !selected) || list.prices || list.read === undefined || now - (line.seenAt ?? list.read) > LIST_FOR || hasIt(line) !== true) continue
+      const row = rows.get(`${seller}\0${code}`), list = from[0]!; if ((!row && !selected) || list.prices || list.read === undefined || now - (line.seenAt ?? list.read) > freshFor(list) || hasIt(line) !== true) continue
       const rate = currency === house.currency ? undefined : rateOn(rates, currency, day), cents = line.price === undefined ? undefined : currency === house.currency ? line.price : rate && atHome(line.price, house.currency, rate)
       const one: TheirOffer = { seller, who: sellerLabel || list.name, code, ...(line.colour ? { colour: line.colour } : {}), ...(line.left === undefined ? {} : { left: line.left }), ...(cents === undefined ? {} : { cents }), at: order.get(list.id) ?? 0, read: line.seenAt ?? list.read }
       selected?.({ ...one, list: list.id, ...(line.due ? { due: line.due } : {}), ...(row ? { row } : {}), name: line.name, ...(line.unit ? { unit: line.unit } : {}) })

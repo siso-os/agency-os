@@ -17,7 +17,7 @@ import brandCss from '../shop-brand/brand.css?inline'
 import tellCss from '../shop-brand/tell.css?inline'
 import itemCss from '../shop-brand/item.css?inline'
 import { change as changeAgain } from '../shop/again.ts'
-import { LIST_FOR } from '../supply/theirs.ts'
+import { freshFor } from '../supply/theirs.ts'
 import { boughtElsewhere, canBuy, goodsIn, type Goods } from '../shop/goods.ts'
 import { foundIn, shotsOfFound, type Found } from '../shop/found.ts'
 import { plain } from '../found/plain.ts'
@@ -129,8 +129,8 @@ export function openShop({ keep, box, inTurn, beside, body, ours, pictures = asy
     const is: Stood = { goods, found, till: nextTurn(box.all('row'), Date.now()), refs: new Map(shown.map((ref) => [nameFor(ref), ref])) }
     if (box.one('house', 'house')?.sellsTheirs) {
       const now = Date.now()
-      for (const list of box.all('supply')) if (list.read && list.read + LIST_FOR >= now)
-        is.till = Math.min(is.till, list.read + LIST_FOR + 1)
+      for (const list of box.all('supply')) if (list.read && list.read + freshFor(list) >= now)
+        is.till = Math.min(is.till, list.read + freshFor(list) + 1)
     }
     stood.set(id, is); return is
   }

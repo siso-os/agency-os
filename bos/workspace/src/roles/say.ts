@@ -29,6 +29,10 @@ export function roleSays(box: Pick<Box, 'all'>, role: Role, lang: 'en' | 'vi'): 
   if (others.length) { const names = [...new Set(others.flatMap((one) => one.names))]; out.push(vi ? `Không xem được cột ${joined(names, vi, 'hoặc')}.` : `It does not see the ${names.length > 1 ? 'columns' : 'column'} ${joined(names, vi, 'or')}.`) }
   if (lotOf(role, 'wages').sees === 'none') out.push(vi ? 'Không xem được lương của ai.' : 'It sees nobody’s wages.')
   if (lotOf(role, 'wages').sees === 'own') out.push(vi ? 'Chỉ xem được lương của cấp dưới.' : 'It sees the wages of the people under it.')
+  if (lotOf(role, 'orders').change && role.onOrders === 'hands') out.push(vi ? 'Với đơn hàng, chỉ được giao hàng.' : 'Of an order it may only say that it is ready and hand it over.')
+  if (lotOf(role, 'orders').change && role.onOrders === 'keeps') out.push(vi ? 'Không được huỷ đơn.' : 'It does not call an order off.')
+  if (lotOf(role, 'bills').change && role.keepsAccounts) out.push(vi ? 'Không sửa được số và số dư đầu của tài khoản ngân hàng.' : 'It does not change the number or opening sum of a bank account.')
+  if (role.noSaleBuys) out.push(vi ? 'Không xác nhận phiếu mua viết cho một đơn đã bán.' : 'It does not confirm what is bought for a sale.')
   if (role.cuts) out.push(vi ? 'Được đổi giá và giảm giá tại quầy.' : 'It may change prices and take something off at the counter.')
   if (role.gives) out.push(vi ? 'Được giao vai trò cho cấp dưới của mình.' : 'It may give roles to the people under it.')
   if (role.apps) out.push(vi ? 'Được làm việc từ ứng dụng AI của mình.' : 'It may work here from an AI app of its own.')

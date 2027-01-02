@@ -7,7 +7,7 @@ import type { Box } from '../base/box.ts'
 import { newId, type House, type Stall } from '../base/model.ts'
 import { thingOf } from '../goods/list.ts'
 import { stockReview } from '../shop/goods.ts'
-import { LIST_FOR, themFor } from '../supply/theirs.ts'
+import { freshFor, themFor } from '../supply/theirs.ts'
 import { feedCsv, feedJson, offerOf, offersFor, sendOut, type Known, type Outway, type Offer, type Theirs } from '../goods-stalls/stalls.ts'
 import { slowed } from '../wires/web.ts'
 import { houseAt } from './outside.ts'
@@ -47,7 +47,7 @@ export function openStalls({ keep: { secrets }, box, inTurn, ways, blocked = () 
     if (!data || data.until <= now) {
       const { rows } = stockReview(box, policy, box.one('site', id)?.shop?.only)
       let until = Infinity
-      for (const list of box.all('supply')) if (list.read && list.read + LIST_FOR >= now) until = Math.min(until, list.read + LIST_FOR + 1)
+      for (const list of box.all('supply')) if (list.read && list.read + freshFor(list) >= now) until = Math.min(until, list.read + freshFor(list) + 1)
       data = { rows: new Map(rows.map(row => [row.id, row.qty])), until }
       cached.set(id, data)
     }

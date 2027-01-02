@@ -3,6 +3,7 @@
 import { door, type OwnDoor } from '../../src/server/own.ts'
 import type { OwnBridge } from '../../src/own/sdk.ts'
 import { mainShop, pathOf } from '../../src/shop/shops.ts'
+import { readFacts } from './facts.ts'
 import { createPhotoDesk } from './photos.ts'
 import { API, API_SHAPE, askerOf, eventOf, haravanWay, lately, readSaid, SINCE_SHAPE, sinceOf } from './wire.ts'
 
@@ -23,6 +24,9 @@ export const storefront: NonNullable<OwnDoor['storefront']> = (getKeys, lang) =>
 })
 
 export const outways: NonNullable<OwnDoor['outways']> = (getKeys) => [haravanWay(async () => { const held = await getKeys(); return { ask: askerOf({ token: held?.token, api: held?.api || API }), location: held?.location ?? '' } })]
+
+/** What the shop says of its products, for the cells that are still empty here. */
+export const facts: NonNullable<OwnDoor['facts']> = async (getKeys, signal, way) => { const held = await getKeys(); return held?.token ? readFacts(askerOf({ token: held.token, api: held.api || API, fetch: way }), signal) : null }
 
 export const jobs: NonNullable<OwnDoor['jobs']> = [{
   id: 'fetch', name: ['Fetch missed Haravan orders', 'Lấy đơn Haravan bị lỡ'], every: 5,

@@ -11,6 +11,7 @@ export type List = Kinds['list']
 
 /** Lazy-loaded page header to keep the Layer 5 SDK barrel acyclic and server-safe. */
 export const Head = late(() => import('../base/parts.tsx').then((m) => ({ default: m.Head })))
+import type { OutsideFact } from '../goods/door.ts'
 import type { Outway } from '../goods-stalls/stalls.ts'
 import type { More } from '../hands/mcp.ts'
 import { arrive } from '../inbox/mail.ts'
@@ -204,6 +205,8 @@ export interface OwnDoorConfig {
   keys?: OwnKeySpec
   hands?: OwnHands
   outways?: (keys: GetKeys) => Outway[]
+  /** What a web shop of ours says of its products, to fill what is empty here at night. Nothing when it is not set up. */
+  facts?: (keys: GetKeys, signal: AbortSignal, fetch?: typeof globalThis.fetch) => Promise<OutsideFact[] | null>
   /** Another shop whose orders come in at `<web shop>/webhooks/<this block>`, sealed in its own way. */
   storefront?: (keys: GetKeys, lang?: Lang) => Storefront
   parts?: Record<string, string[]>

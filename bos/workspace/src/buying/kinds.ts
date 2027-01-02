@@ -3,7 +3,7 @@ import { defineModuleKinds, kind, to } from '../base/kind.ts'
 import type { Abroad, PaperAt, PayWay } from '../base/model.ts'
 
 /** Why this supplier was picked for what only a supplier has (`supply/sells.ts`): the only one of `of` who had it, had enough, was the cheapest, brought it last, or stood first on the lists. */
-export interface SellsFrom { by: 'only' | 'enough' | 'price' | 'last' | 'list'; of: number; /** Written by itself for a sale beyond the stock. Without it somebody bought it for that one sale. */ itself?: true }
+export interface SellsFrom { by: 'only' | 'enough' | 'price' | 'last' | 'list'; of: number; /** Written by itself for a sale beyond the stock. Without it somebody bought it for that one sale. */ itself?: true; /** The number of that sale. One that is over is not on everybody's device, and whoever says yes must see what it is for. */ sale?: string }
 export type SupplierCreditKind = 'rebate' | 'volume_bonus' | 'credit_note' | 'allowance' | 'return'
 /** One settlement (positive) or its reversal (negative, naming `reverses`) mirrored on a purchase (`buying/credits.ts`). */
 export interface BuyCredit { id: string; credit: string; creditNumber: string; kind: SupplierCreditKind; cents: number; day: string; by: string; at: number; reverses?: string }

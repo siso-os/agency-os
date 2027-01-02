@@ -8,7 +8,7 @@ export const API = 'https://apis.haravan.com/com'
 export const API_SHAPE = /^(?:https:\/\/(?:[a-z0-9-]+\.)*haravan\.com|http:\/\/127\.0\.0\.1:\d{2,5})(?:\/[\w./-]*)?$/i
 export const SINCE_SHAPE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?(?:Z|[+-]\d{2}:\d{2})$/
 
-type Thing = Record<string, any>
+export type Thing = Record<string, any>
 const text = (value: unknown, most = 200) => (typeof value === 'string' || typeof value === 'number' ? String(value).trim().slice(0, most) : '')
 const wrong = (why: string) => new StorefrontWebhookError('WEBHOOK_PAYLOAD_INVALID', why)
 /** Whole đồng, as a figure or as they write it ("30000.0000"). Anything else is no sum we can stand for. */

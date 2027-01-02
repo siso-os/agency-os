@@ -11,6 +11,9 @@ Everything is off until then. Lay the block with `new-os.mjs <folder> --haravan`
 4. **Stock and prices**: also set the number of the place that counts the goods, then add Haravan under *Goods, places that sell our goods* and turn it on.
    The first time it only looks at what stands here. After that it sends what changes, for codes Haravan has already. It never makes or publishes a product.
 
+5. **Product facts**: with the token, and the daily job *Fill in empty product facts at night* turned on, it reads once a night what Haravan says of a product (barcode, colour, size, and
+   the lines `Material: …` in its text) for cells that are empty here. It only reads: nothing of this goes to Haravan.
+
 | In the news from Haravan | Here |
 |---|---|
 | A new order | One order, with the buyer, the address, how it is paid and what the buyer said. It costs what they paid for the goods: their prices, less every discount. What they pay for the way stands in the note and not in the sum |
@@ -27,4 +30,4 @@ Haravan busy, or not there: it rests as long as they say, tries what got no answ
 The server reads the same settings from
 `HARAVAN_WEBHOOK_SECRET`, `HARAVAN_SINCE`, `HARAVAN_ACCESS_TOKEN`, `HARAVAN_LOCATION_ID` and `HARAVAN_API`.
 
-Test: `npx vitest run --project blocks bos/test/connect-haravan.test.ts`. The Haravan in it is made up. Nothing here was ever tried against the real one.
+Test: `npx vitest run --project blocks bos/test/connect-haravan.test.ts bos/test/connect-haravan-facts.test.ts`. The Haravan in it is made up. Nothing here was ever tried against the real one.

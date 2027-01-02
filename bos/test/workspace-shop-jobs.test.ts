@@ -179,11 +179,11 @@ afterEach(() => {
 })
 
 describe('shop daily jobs 1, 2, and 6', () => {
-  it('defaults ALL 6 shop jobs to look-only on the first morning (zero proposals, zero AI calls)', async () => {
+  it('defaults ALL 6 shop jobs that run to look-only on the first morning (zero proposals, zero AI calls), and the one that writes to off', async () => {
     const defaults = resolveShopJobs(undefined)
-    expect(defaults).toHaveLength(6)
+    expect(defaults.filter((job) => job.enabled)).toHaveLength(6)
     for (const job of defaults) {
-      expect(job.mode).toBe('look')
+      expect(job.enabled ? job.mode : 'off').toBe(job.id === 'product_facts' ? 'off' : 'look')
       expect(job.useAi).toBe(false)
     }
     const supply: Supply = {

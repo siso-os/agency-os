@@ -39,7 +39,7 @@ export const OUTBOUND_CLOSED_KINDS = new Set<string>([
   'desk', 'cover', 'handover', 'tierPlan', 'memberTier', 'contactKey', 'buyer', 'accord', 'offset', 'triOffset',
   'call', 'coupon', 'daily', 'transit', 'odd', 'openingDebt', 'deck', 'parcel', 'report', 'vehicle', 'fleetTrip',
   'fleetCost', 'past', 'kitchenpin', 'folder', 'consent', 'flow', 'case', 'phrase', 'moved', 'leaf', 'heading',
-  'productRun', 'priceRun', 'factOffer', 'haul', 'scan', 'rival', 'tag', 'stall', 'wait', 'helpshelf', 'helppage',
+  'productRun', 'priceRun', 'factOffer', 'factNight', 'haul', 'scan', 'rival', 'tag', 'stall', 'wait', 'helpshelf', 'helppage',
   'helpmiss', 'opening', 'hopeful', 'turn', 'saying', 'adNames', 'adBatch', 'stint', 'payment', 'payee', 'reader',
   'newsletter', 'evening', 'priceException', 'productProposal', 'eodReport', 'known', 'kit', 'query', 'wage',
   'terms', 'share', 'payrun', 'viewaccount', 'viewsnap', 'cost', 'budget', 'closing', 'transfer', 'journal',

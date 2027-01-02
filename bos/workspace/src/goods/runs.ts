@@ -9,17 +9,18 @@ import { say } from '../fields/values.ts'
 import { backOf, mayGoBack, takeBack as undoFile } from './file.ts'
 import { holdersOf } from './holders.ts'
 import { canApprovePrices } from './price-wait.ts'
+import { byProduct, emptyAgain, type FactFill } from './night-facts.ts'
 import { readableCells, mayOffer, undoOffers } from './offers.ts'
 import { restored, unchanged, week, type CellChange, type ProductRun } from './receipt.ts'
 
 type State = 'ready'|'changed'|'undone'|'locked'|'used'|'blocked'
 type Match = {pair:Pair; step:PairStep}
 interface Line {
-  row:string; name:string; cells:CellChange[]; state:State; matches:Match[]
+  row:string; name:string; cells:(CellChange & {from?:Pick<FactFill,'from'|'ref'>})[]; state:State; matches:Match[]
 }
 interface Run {
   id:string; key:string; at:number; by:string
-  kind:ProductRun['kind']|'batch'|'facts'|'matches'|'file'
+  kind:ProductRun['kind']|'batch'|'facts'|'night'|'matches'|'file'
   lines:Line[]
 }
 
@@ -29,7 +30,7 @@ export function catalogue(box:Box, at=Date.now()):Run[] {
   if (!me || me.agent || me.left || me.access==='guest') return []
   const seesField = readableCells(box,me), runs = new Map<string,Run>(), index = new Map<string,Line>()
   const visible = (by:string,time:number) => (by===me.id || isOwner(me)) && at<time+week
-  function add(kind:Run['kind'], key:string, by:string, time:number, id:string, cells:CellChange[], state:State, match?:Match) {
+  function add(kind:Run['kind'], key:string, by:string, time:number, id:string, cells:Line['cells'], state:State, match?:Match) {
     const row = box.one('row',id)
     if (!row || !visible(by,time) || (!match && cells.some(c=>!seesField(row,c.field)))) return
     if (state==='ready' && !match && cells.some(c=>!mayOffer(box,me!,row,c.field))) state='locked'
@@ -75,6 +76,13 @@ export function catalogue(box:Box, at=Date.now()):Run[] {
     add('facts',d.batch,d.by,d.at,o.row,[{field:o.field,was:d.old,now:o.value}],
       o.undo && !o.undo.kept?'undone':row?.values[o.field]===o.value?'ready':'changed')
   }
+  for (const night of box.all('factNight')) if (isOwner(me) && at<night.at+week) {
+    const back = new Set(night.backs?.flatMap(b=>b.rows)), source = new Map(night.fills.flatMap(f=>f.rows.map(row=>[f.field+' '+row,f] as const)))
+    for (const [id,cells] of byProduct(night)) {
+      const row = box.one('row',id), fields = (row && box.one('table',row.table)?.fields) ?? [], place = (field:string) => fields.findIndex(f=>f.id===field)
+      add('night',night.id,night.by,night.at,id,cells.sort((a,b)=>place(a.field)-place(b.field)).map(c=>({...c,from:source.get(c.field+' '+id)!})),back.has(id)?'undone':cells.some(c=>row?.values[c.field]===c.now)?'ready':'changed')
+    }
+  }
   if (mayManageMatches(box,me)) for (const pair of box.all('pair')) {
     const back = new Set(pair.steps.map(s=>s.undoes))
     pair.steps.forEach((step,i)=>{
@@ -107,6 +115,7 @@ export function takeBack(box:Box, id:string, picked?:readonly string[], at=Date.
     undoOffers(box,run.key,false,rows)
     return rows.size
   }
+  if (run.kind==='night') return emptyAgain(box,run.key,rows,at)
   if (run.kind==='matches') {
     const batch = newId()
     box.quietly(()=>{

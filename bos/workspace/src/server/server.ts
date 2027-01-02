@@ -43,9 +43,8 @@ import { Asked, Taken, Twice, KINDS, PAGED, newId, type Change, type Deed, type 
 import { defaultGate, retryRun, stopRun, type SendGate, type Sends } from '../rules/run.ts'
 import { OFTEN, runRules } from '../rules/turns.ts'
 import { dueOn, sayMorning } from '../daily/morning.ts'
-import { SHOP_JOB_HANDLERS } from '../shop-jobs/handlers.ts'
-import { runShopJobs } from '../shop-jobs/runner.ts'
-import { patchShopJob } from '../shop-jobs/spec.ts'
+import { filledIn, type OutsideFacts } from '../goods/door.ts'
+import { dueNow, jobSpecOf, patchShopJob, productFactsJob, runShopJobs, SHOP_JOB_HANDLERS } from '../shop-jobs/door.ts'
 import { comesAlone } from '../supply/hold.ts'
 import { evaluateAutoJobs, parseLibraryBackupNote, parseShopJobTarget } from '../watch/auto-jobs.ts'
 import { mailFor } from '../numbers/send.ts'
@@ -224,7 +223,7 @@ import { web, type Pictures } from './web.ts'
 import { hold } from '../yes/hold.ts'
 import { countedAlone } from '../stock/count-check.ts'
 import { aloneBack, doneAlone, isFresh, JOINS, left as gateLeft, missingApprover, ownPays, REVERSAL, toBeRead } from '../yes/gate.ts'
-import { mayAnswer, writesTo } from '../hands/answer.ts'
+import { mayAnswer, writesTo, ownersPrice } from '../hands/answer.ts'
 import { deedSays } from '../hands/told.ts'
 import { line as jobLine } from '../agents/jobs.ts'
 import { fitsHour } from '../hands/fuse.ts'
@@ -623,6 +622,19 @@ export async function serve({ bankRegion, countryPack, extensions: registry, acc
     if (res.errors > 0) throw new Error(`${res.errors} shop job(s) failed`)
     return res.cardsSent + res.proposals + res.autoDeeds
   }
+  /** Empty product facts, filled at night: our own web shops are read first and nobody waits for them, then what they and the suppliers say goes in at once. */
+  const productFacts = async (signal?: AbortSignal, asked = false) => {
+    if (!(asked ? jobSpecOf(box.one('house', 'house')?.shopJobs, 'product_facts').enabled : dueNow(box, 'product_facts'))) return 0
+    const missed: string[] = [], outside: OutsideFacts[] = []
+    if (!isZeroEgress(setting)) for (const [name, { facts, keys }] of Object.entries(ownDoors ?? {})) if (facts && isOn(box.one('house', 'house')!, name)) {
+      const ref = keys?.name ?? name
+      try { const all = await facts(() => vault.get(`own-${name}`), signal ?? AbortSignal.timeout(4 * 60_000), way); if (all) outside.push({ ref, all }) } catch (error) { missed.push(ref); console.error(`${name}:`, error instanceof Error ? error.message : error) }
+    }
+    const had = new Set(box.all('factNight').map((one) => one.id))
+    const res = await inTurn(async () => { const out = await runShopJobs(box, { product_facts: productFactsJob(outside, missed) }, { now: Date.now(), ...(asked ? { force: ['product_facts'] } : {}) }); await box.settled(); return out })
+    if (res.errors > 0) throw new Error('Product facts could not be filled in.')
+    return box.all('factNight').reduce((n, one) => n + (had.has(one.id) ? 0 : filledIn(one)), 0)
+  }
   /** The business as somebody gets it in a paper or a mail: with the past of pages left out, and nothing of a connector's. The long lists are looked up. */
   const viewBox = (who: string): Box | null => {
     const one = box.one('person', who)
@@ -794,6 +806,7 @@ export async function serve({ bankRegion, countryPack, extensions: registry, acc
         return some ? (some.length && !signal?.aborted ? inTurn(async () => { const n = markWay(box, now, some); await box.settled(); return n }) : 0) : step('way', () => markWay(box))(signal)
       }], ['back', async () => { const n = step('back', () => markTurns(box))(); await n; return (await send.talk({ by: '', alone: true, answers: false })) === 'go' ? step('back-2', () => sayBack(box, Date.now(), pageIn(box, address)))() : n }], ['visits', step('visits', () => passOn(box).length)], ['remind', async () => ((await send.talk({ by: '', alone: true, answers: false })) === 'go' ? step('remind', () => tellDue(box, Date.now(), outLink))() : 0)], ['ask', step('ask', () => askDue(box, Date.now(), outLink))], ['paper', papers], ['morning', morning], ['reports', reportJob], ['stays', async () => { await inTurn(() => logins.sweep()); await inTurn(() => sweepOutsideCloseouts(box)); return step('stays', () => { forgetAsks(box); return leaveDue(box) + lookNew(box) })() }], ['budgets', step('budgets', () => { watchBudgets(box); return tellSpent(box) })], ['books', step('books', () => writeBooks(box, ownerOf(box)?.id ?? '', Date.now()))], ['held', step('held', () => freeQuiet(box) + stepBacks(box))], ['desk', step('desk', () => wake(box).length)], ['phones', () => { phones?.look(); chats?.look() }]] as const).map(([id, run]) => ({ id, every: OFTEN_ENOUGH, most: SOON, run })),
       { id: 'shop-jobs', every: OFTEN_ENOUGH, most: SOON, run: shopJobs },
+      { id: 'product-facts', every: OFTEN_ENOUGH, most: LONG, run: productFacts },
       { id: 'customer-tiers', every: OFTEN_ENOUGH, most: SOON, run: step('customer-tiers', () => reviewTiers(box)) },
       { id: 'know-read', every: OFTEN_ENOUGH, most: LONG, run: async () => (await import('../docs/capture-server.ts')).runPendingCaptures({ box, keep, transcribeAudio: (req) => models.transcribeAudio(req), env: setting, inTurn }) },
       { id: 'watch', every: OFTEN_ENOUGH, most: SOON, run: () => watch.round() },
@@ -2336,7 +2349,7 @@ export async function serve({ bankRegion, countryPack, extensions: registry, acc
         if (!live) throw gone()
         if (live.progress?.state === 'running') return { status: 202 as const, body: { deed: live.id, state: live.state, progress: live.progress } }
         if (live.state !== 'asks') return { status: 409 as const, body: { why: say('This card was already answered.', 'Phiếu này đã được xử lý.') } }
-        if (!mayAnswer(box, me.id, live)) throw refuse(whyWords(box, 'owner'))
+        if (!mayAnswer(box, me.id, live) || ownersPrice(box, me.id, live)) throw refuse(whyWords(box, 'owner'))
         if (toBeRead(live) && !seen) return { status: 409 as const, body: { read: true, why: say('Open and review the card first.', 'Hãy mở xem chi tiết trước khi duyệt.') } }
         if (live.gates && !isFresh(box, live)) return { status: 409 as const, body: { why: say('Somebody changed it since it was asked.', 'Có người đã sửa từ lúc được hỏi.') } }
         if (live.gates && live.yes?.some((one) => one.by === me.id)) return { status: 409 as const, body: { why: say('You already agreed to this card.', 'Bạn đã duyệt phiếu này rồi.') } }
@@ -3073,12 +3086,17 @@ export async function serve({ bankRegion, countryPack, extensions: registry, acc
           box.patch('house', 'house', { shopJobs: patchShopJob(house.shopJobs, shopId, { enabled: true }) })
           await box.settled()
         })
-        if (shouldRun) {
+        if (shouldRun && shopId === 'product_facts') await jobs.now('product-facts')
+        else if (shouldRun) {
           await inTurn(async () => {
             await runShopJobs(box, SHOP_JOB_HANDLERS, { now: Date.now(), ai: { hasKey: hasVaultModel }, force: [shopId] })
             await box.settled()
           })
         }
+        return json(await autoJobsStatus(), 200, fresh)
+      }
+      if (kind === 'run' && shopId === 'product_facts') {
+        await jobs.now('product-facts')
         return json(await autoJobsStatus(), 200, fresh)
       }
       if (kind === 'run' && shopId) {

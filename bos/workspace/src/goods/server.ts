@@ -19,6 +19,8 @@ export const sees: SeesFor<typeof goods> = {
     const row = here.one('row',one.row)
     return !!row && permitsSource(here,me,one.source) && sees(here,me.id,'row',row) && seesCell(here,limitsOf(here,me),row.table,one.field,row)
   },
+  // It names suppliers and every product it touched, also those a role hides.
+  factNight: (me, _one, { isOwner }) => isOwner(me),
   // It holds what things cost, word for word: it is for who brought it in and for the owners.
   haul: (me, one, { isOwner }) => one.by === me.id || isOwner(me),
   scan: (me, one, { here, sees: canSee }) => { const paper = here.one(one.of, one.doc); return !!paper && canSee(here, me.id, one.of, paper) },
@@ -42,6 +44,13 @@ export const writes: WritesFor<typeof goods> = {
   productRun: writesProductRun,
   priceRun: writesRun,
   factOffer: writeOffer,
+  // The server writes a night down. An owner takes it back within a week, and nothing else about it changes.
+  factNight: ({ me, was, now, only, same }) => {
+    if (!now || !was) return 'fixed'
+    if (!isOwner(me) || me.agent) return 'role'
+    const last = now.backs?.at(-1), had = was.backs ?? [], of = new Set(was.fills.flatMap((one) => one.rows)); for (const one of had) for (const row of one.rows) of.delete(row)
+    return (only(was, now, ['backs']) && !!last && last.by === me.id && Date.now() < was.at + 604800000 && same(had, now.backs!.slice(0, -1)) && Array.isArray(last.rows) && last.rows.length > 0 && last.rows.every((row) => of.delete(row))) || 'fixed'
+  },
   // What a file did is written down once, and taken back once.
   haul: ({ me, was, now, only, same }) => {
     if (!now || was?.back) return 'fixed'
@@ -99,6 +108,7 @@ export const forget: ForgetFor<typeof goods> = {
   productRun: 'open',
   priceRun: 'open',
   factOffer: 'open',
+  factNight: 'open',
   haul: 'open',
   scan: 'open',
   rival: 'open',

@@ -28,6 +28,7 @@ export const NAMES: Record<string, [name: Two, line: Two]> = {
   paper: [['Morning paper', 'Bản tin sáng'], ['Brings each of you the day at the hour you chose', 'Mang bản tin đến vào giờ mỗi người chọn']],
   morning: [['Morning line', 'Tin buổi sáng'], ['Sends the sums of yesterday to the room or address you chose', 'Gửi số liệu hôm qua đến nhóm hoặc địa chỉ bạn chọn']],
   'shop-jobs': [['Daily shop jobs', 'Công việc tự động hằng ngày'], ['Runs daily shop checks and proposals under each person’s rights', 'Chạy kiểm tra và đề xuất hằng ngày theo quyền từng người']],
+  'product-facts': [['Empty product facts', 'Thông tin sản phẩm còn trống'], ['Fills them at night from matched supplier lists and your web shop, once you switch it on', 'Tự điền trong đêm từ bảng của nhà cung cấp đã khớp và cửa hàng web, khi bạn bật']],
   reports: [['Scheduled reports & alerts', 'Báo cáo định kỳ & cảnh báo'], ['Emails scheduled reports and checks threshold alerts', 'Gửi email báo cáo định kỳ và kiểm tra cảnh báo ngưỡng']],
   stays: [['Who comes and who goes', 'Người vào, người nghỉ'], ['Ticks off what somebody new has done, and ends the access of whoever had their last day', 'Đánh dấu việc người mới đã làm, và khép quyền vào của người đã hết ngày làm']],
   budgets: [['Budgets', 'Ngân sách'], ['Says it when a budget is nearly spent, also the one of your agents', 'Báo khi ngân sách sắp hết, cả ngân sách của trợ lý']],

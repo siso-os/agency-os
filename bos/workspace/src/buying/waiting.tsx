@@ -23,6 +23,7 @@ import { SomeCame } from './some.tsx'
 import { useJump } from './jump.ts'
 import { day, fill, useT, type T } from './say.ts'
 import type { Line, May } from './use.ts'
+import { mayOn } from './may.ts'
 import { wrongWords } from './wrong.ts'
 import './open.css'
 
@@ -34,7 +35,7 @@ export function Waiting({ lines, may, onOpen }: { lines: Line[]; may: May; onOpe
   const [some, setSome] = useState<string>(), parts = useOne('buy', some)
   useAll('row'); useAll('buy')
   const all = owingIn(box, now), buys = all.flatMap((one) => one.buys), late = buys.filter((one) => one.late).length, guess = buys.filter((one) => one.due.by === 'usual').length, pieces = all.reduce((n, one) => n + one.left, 0), show = late && late < buys.length ? picked : 'all', names = new Map(orders.map((one) => [one.id, one]))
-  const short = may.write ? orders.map((order) => ({ order, heaps: shortFor(box, order) })).filter((one) => one.heaps.length) : [], part = (id: string, n: number, says: string, tone: Tone) => ({ id, sum: n, shown: formatNumber(n), says, tone })
+  const short = may.sales ? orders.map((order) => ({ order, heaps: shortFor(box, order) })).filter((one) => one.heaps.length) : [], part = (id: string, n: number, says: string, tone: Tone) => ({ id, sum: n, shown: formatNumber(n), says, tone })
   const jumps = useJump(), confirm = (id: string, number: string) => { const buy = may.money ? box.one('buy', id) : undefined, jump = buy && jumps(box, box.me, buy), wrong = receive(box, id); toast(wrong ? { type: 'error', title: wrongWords(t, wrong) } : { type: jump ? 'warning' : 'success', ...(jump ? { description: jump.says } : {}), title: fill(t.received, { n: number }) }) }
   const draft = () => { let n = 0; box.together(() => { for (const { order, heaps } of short) for (const { from, lines: some } of heaps) { writeBuy(box, { ...(box.one('row', from) ? { from } : {}), who: box.one('row', from) ? nameOfRow(box, from) : from, day: today(), lines: some, order: order.id, note: fill(t.whyFor, { n: [order.who, order.number].filter(Boolean).join(' · ') }) }); n += 1 } }); toast({ type: 'success', title: fill(t.shortDone, { n }) }) }
   const about = (one: Owing) => [one.buys.length === 1 ? w.buy1 : fill(w.buys, { n: formatNumber(one.buys.length) }), one.left === 1 ? w.left1 : fill(w.left, { n: formatNumber(one.left) }), may.money && one.worth ? fill(w.worth, { v: minor(one.worth, house.currency, true) }) : ''].filter(Boolean).join(' · ')
@@ -58,7 +59,7 @@ export function Waiting({ lines, may, onOpen }: { lines: Line[]; may: May; onOpe
                 </a>
                 {order ? <a className="bo-order" href={to('orders', order.id)} aria-label={fill(t.openOrder, { n: order.number })}>{[order.number, order.who].filter(Boolean).join(' · ')}</a> : null}
                 <span className="bo-when">{when(each)}{came ? <small>{fill(w.cameOf, { a: formatNumber(came), b: formatNumber(asked) })}</small> : null}</span>
-                {may.write ? <span className="bo-do"><Button size="sm" variant="outline" onClick={() => confirm(buy.id, buy.number)}>{w.here}</Button><MoreMenu label={t.more} items={[{ id: 'some', label: w.some, onSelect: () => setSome(buy.id) }, { id: 'paper', label: w.paper, onSelect: () => go('print', 'buy', buy.id) }]} /></span> : null}
+                {mayOn(may, buy).write ? <span className="bo-do"><Button size="sm" variant="outline" onClick={() => confirm(buy.id, buy.number)}>{w.here}</Button><MoreMenu label={t.more} items={[{ id: 'some', label: w.some, onSelect: () => setSome(buy.id) }, { id: 'paper', label: w.paper, onSelect: () => go('print', 'buy', buy.id) }]} /></span> : null}
               </li>
             )
           })}</ul>

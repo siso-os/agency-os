@@ -113,7 +113,7 @@ export function buyTheirs(box: Box, now = Date.now()): number {
       const lines = buy.lines.flatMap((line) => { const count = want.get(`${buy.order} ${line.stock}`); return count ? [count === line.count ? line : { ...line, count }] : byHand(box, buy, line.stock) ? [line] : [] })
       if (!lines.length) { cancel(box, buy.id); n += 1 } else if (lines.length !== buy.lines.length || lines.some((line, k) => line !== buy.lines[k])) { box.patch('buy', buy.id, { lines }); n += 1 }
     }
-    for (const { order, from, pick, lines } of by.values()) { writeBuy(box, { from: from.seller, who: from.who, day: today(), lines, order: order.id, sells: since ? { ...pick, itself: true } : pick, by: yesBy(order) }); n += 1 }
+    for (const { order, from, pick, lines } of by.values()) { writeBuy(box, { from: from.seller, who: from.who, day: today(), lines, order: order.id, sells: since ? { ...pick, itself: true, sale: order.number } : pick, by: yesBy(order) }); n += 1 }
     if (all) n += markSupplied(box, all.short)
   })
   return n

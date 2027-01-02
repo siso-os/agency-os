@@ -4,7 +4,8 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { ArrowDownToLine, ArrowUpRight, TrendingDown, TrendingUp } from 'lucide-react'
 import { formatNumber } from '@siso-blocks/bos/ui'
-import { useAll, useBox, useHouse } from '../base/box.ts'
+import { useAll, useBox, useHouse, usePeople } from '../base/box.ts'
+import { called } from '../base/called.ts'
 import { TONE } from '../base/glyph.tsx'
 import { daysTo, to, when } from '../base/words.ts'
 import { minor } from '../money/sums.ts'
@@ -62,11 +63,11 @@ function Paper({ move, t }: { move: Move; t: Said }) {
   return <>{move.words || move.batch?.from || t.byHand}</>
 }
 function Moves({ moves, t }: { moves: Move[]; t: Said }) {
-  const day = dayIn(t), [all, setAll] = useState(false)
+  const day = dayIn(t), people = usePeople(), who = (move: Move) => (move.by ? called(people.get(move.by)) : ''), [all, setAll] = useState(false)
   return (
     <Piece title={t.wentCame} aside={moves.length > FEW && !all ? <button type="button" onClick={() => setAll(true)}>{fill(t.allMoves, { n: formatNumber(moves.length) })}</button> : undefined}>
       {moves.length ? <ul className="sl-rows">{(all ? moves : moves.slice(0, FEW)).map((move) => (
-        <li key={move.id}><i data-in={move.n > 0 || undefined} aria-hidden="true">{move.n > 0 ? <ArrowDownToLine /> : <ArrowUpRight />}</i><div><b>{t[SAYS[move.what]]}</b><small>{day(move.day)}{move.what === 'counted' ? null : <> · <Paper move={move} t={t} /></>}</small></div><div><b>{signed(move.n)}</b><small>{fill(t.leftAfter, { n: formatNumber(move.left) })}</small></div></li>
+        <li key={move.id}><i data-in={move.n > 0 || undefined} aria-hidden="true">{move.n > 0 ? <ArrowDownToLine /> : <ArrowUpRight />}</i><div><b>{t[SAYS[move.what]]}</b><small>{day(move.day)}{move.what === 'counted' ? null : <> · <Paper move={move} t={t} /></>}{who(move) ? <> · {who(move)}</> : null}</small></div><div><b>{signed(move.n)}</b><small>{fill(t.leftAfter, { n: formatNumber(move.left) })}</small></div></li>
       ))}</ul> : <p className="sl-none">{t.noMoves}</p>}
     </Piece>
   )

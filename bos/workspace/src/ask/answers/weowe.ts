@@ -7,7 +7,7 @@ import { firstOf, pick, type Answers, type Asked, type FigurePart, type RowsPart
 
 const due = ({ box, today, named }: Asked): Payable[] => payables(box, today).filter((one) => !named || one.from === named.id || one.who === named.name)
 export const weowe: Answers = {
-  id: 'weowe', who: ['supplier'], only: 'now', place: 'cash', kinds: ['buy', 'bill', 'row', 'table', 'slip', 'supplierCredit'], whole: { kinds: ['bill'], costs: true }, at: ['buying', 'cash', 'money'],
+  id: 'weowe', who: ['supplier'], only: 'now', place: 'cash', kinds: ['buy', 'bill', 'row', 'table', 'slip', 'supplierCredit'], whole: { kinds: ['bill'], debts: true }, at: ['buying', 'cash', 'money'],
   is: (plain, vi) => /\b(we|i) (still )?(owe|have to pay|need to pay)\b|\b(do|should|must) (we|i) (still )?(owe|pay)\b(?!.*\bfor\b)|\b(payables?|accounts payable)\b|\bbills to pay\b/.test(plain) || (vi && /\b(minh|chung ta|chung toi|cong ty|shop|tiem|quan|toi) (dang |con )?no (ai|nha cung cap|ncc|bao nhieu|tien ai)\b|\bno (nha cung cap|ncc)\b|\bphai tra (nha cung cap|ncc|bao nhieu|ai)\b/.test(plain)),
   offer: (asked) => { const currency = ownMoney(asked.box), late = due(asked).filter((one) => one.currency === currency && one.late && !one.uneven); return late.length ? { words: pick(asked.lang, 'What do we owe?', 'Mình đang nợ ai?'), line: pick(asked.lang, `${sum(late.reduce((n, one) => n + one.owes, 0), currency)} is late`, `${sum(late.reduce((n, one) => n + one.owes, 0), currency)} quá hạn`) } : undefined },
   answer: (asked) => {

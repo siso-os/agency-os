@@ -67,6 +67,7 @@ export const goods = defineModuleKinds({
     productRun: kind<import('./receipt.ts').ProductRun>(null),
     priceRun: kind<import('../prices/batch.ts').PriceRun>(null),
     factOffer: kind<Offer>(null),
+    factNight: kind<import('./night-facts.ts').FactNight>(null),
     haul: kind<Haul>(null),
     scan: kind<Scan>(null),
     rival: kind<Rival>('rows'),

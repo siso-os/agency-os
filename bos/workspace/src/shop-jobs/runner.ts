@@ -9,7 +9,7 @@ import { isShopWorkspace } from '../agents/api.ts'
 import { checkShopAiGate, type ShopAiContext } from './ai.ts'
 import { shopAgentSender } from './audience.ts'
 import { nextLedger, shouldAlert, type AlertCandidate } from './silence.ts'
-import { resolveShopJobs, type ShopJobId, type ShopJobRunState, type ShopJobsConfig, type ShopJobSpec } from './spec.ts'
+import { jobSpecOf, resolveShopJobs, type ShopJobId, type ShopJobRunState, type ShopJobsConfig, type ShopJobSpec } from './spec.ts'
 
 /** Window after scheduled minute during which a due job still runs. */
 export const SHOP_JOB_WINDOW_MIN = 180
@@ -61,6 +61,12 @@ function isDue(spec: ShopJobSpec, prev: ShopJobRunState | undefined, now: number
   if (prev?.day === day && prev.status !== 'error') return false
   const minutes = Math.floor((wall(now, zone) % DAY) / MINUTE)
   return minutes >= spec.at && minutes < spec.at + SHOP_JOB_WINDOW_MIN
+}
+
+/** Is it time for this one? Asked before something slow is fetched for it. */
+export function dueNow(box: Box, id: ShopJobId, now = Date.now()): boolean {
+  const house = box.one('house', 'house'), zone = zoneOf(box)
+  return !!house && !house.still && isShopWorkspace(box) && isDue(jobSpecOf(house.shopJobs, id), house.shopJobs?.runs?.[id], now, zone, dayIn(now, zone))
 }
 
 /** Run every due (or forced) shop job inside the existing Box, persisting silence + run state on `House.shopJobs`. */

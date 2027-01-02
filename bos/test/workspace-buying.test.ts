@@ -163,15 +163,15 @@ describe('who sees what', () => {
   it('shows whoever counts the boxes the goods and never a price', () => {
     const box = open(), one = buy(box, [line('Mug', 10, 500, { off: 10 })], { extra: 1000, paid: { cents: 77, way: 'cash' } }); box.put('role', { ...draftOf(box, 'warehouse', false), id: 'w', order: 1, by: 'me', at: 1 })
     const theirs = asThem(box, { role: 'w' })!.box, seen = theirs.one('buy', one.id)!
-    expect(seen.lines).toMatchObject([{ stock: 'Mug', count: 10 }]); expect(JSON.stringify({ ...seen, id: '', at: 0, steps: [] })).not.toMatch(/500|1000|77/); expect(mayBuy(theirs)).toEqual({ money: false, write: true, pay: false }); expect(mayBuy(box)).toEqual({ money: true, write: true, pay: true })
+    expect(seen.lines).toMatchObject([{ stock: 'Mug', count: 10 }]); expect(JSON.stringify({ ...seen, id: '', at: 0, steps: [] })).not.toMatch(/500|1000|77/); expect(mayBuy(theirs)).toEqual({ money: false, owed: false, write: true, sales: true, pay: false }); expect(mayBuy(box)).toEqual({ money: true, owed: true, write: true, sales: true, pay: true })
     expect(sellersOf(theirs).map((each) => each.name)).toEqual(['Kiln', 'Quay']) // whoever takes goods in says whose they are
     // Whoever keeps the books pays suppliers without a right to change the goods; reading the bills is not enough.
     const books = (id: string, bills: Lot) => { box.put('role', { id, name: id, icon: 'Calculator', order: 3, by: 'me', at: 1, opens: ['buying'], parts: { bills }, tables: {}, rest: { sees: 'all' } }); return mayBuy(asThem(box, { role: id })!.box) }
-    expect(books('b-full', { sees: 'all', add: true })).toEqual({ money: true, write: false, pay: true }); expect(books('b-read', { sees: 'all' })).toEqual({ money: true, write: false, pay: false })
+    expect(books('b-full', { sees: 'all', add: true })).toEqual({ money: true, owed: true, write: false, sales: false, pay: true }); expect(books('b-read', { sees: 'all' })).toEqual({ money: true, owed: true, write: false, sales: false, pay: false })
     // Column-level hidden cost also hides buying money fields
     box.patch('table', GOODS.id, { fields: [...GOODS.fields, { id: 'cost', name: 'Cost', type: 'money', currency: 'EUR' }], stock: { ...GOODS.stock!, cost: 'cost' } })
     box.put('role', { id: 'w-col', name: 'Column blind', icon: 'Warehouse', order: 2, by: 'me', at: 1, opens: ['buying'], parts: {}, tables: { goods: { sees: 'all', add: true, change: true, columns: { cost: 'hidden' } } } })
-    expect(mayBuy(asThem(box, { role: 'w-col' })!.box)).toEqual({ money: false, write: true, pay: false })
+    expect(mayBuy(asThem(box, { role: 'w-col' })!.box)).toEqual({ money: false, owed: false, write: true, sales: true, pay: false })
   })
 })
 

@@ -8,7 +8,7 @@ import { plansOf, type Plan } from '../stock/plan.ts'
 import { daysFrom } from '../stock/shelf.ts'
 import { cancel, orderThem, place, type Wrong } from './acts.ts'
 import { lineSum } from './sums.ts'
-import { mayBuy } from './may.ts'
+import { mayBuy, mayOn } from './may.ts'
 
 export type Nights = NonNullable<House['nightBuys']>
 /** Five in the morning, by the clock of the house; and a server that slept until noon leaves it for the next day. */
@@ -40,7 +40,7 @@ export function writeNight(box: Box, now = Date.now()): number {
 /** Nobody wrote it by hand: the night did, or an order that sold what only a supplier has. */
 const isAsked = (one: Buy) => (!!one.night || !!one.sells) && isWaiting(one)
 /** Those that wait for a yes, for whoever may buy: the oldest first. */
-export const nightsFor = (box: Box): Buy[] => (box.all('buy').some(isAsked) && mayBuy(box).write ? box.all('buy').filter(isAsked).sort((a, z) => a.at - z.at || a.number.localeCompare(z.number)) : [])
+export const nightsFor = (box: Box, may = box.all('buy').some(isAsked) ? mayBuy(box) : undefined): Buy[] => (may?.write ? box.all('buy').filter((one) => isAsked(one) && mayOn(may, one).write).sort((a, z) => a.at - z.at || a.number.localeCompare(z.number)) : [])
 /** What it comes to, as far as prices are known; nothing for whoever does not see them. */
 export const worthOfNight = (box: Box, buy: Buy): number | undefined => (mayBuy(box).money && buy.lines.every((line) => line.price !== undefined) ? buy.lines.reduce((n, line) => n + (lineSum(line) ?? 0), 0) : undefined)
 /** The yes makes it an order that is awaited. The paper for them is still somebody's to send. */

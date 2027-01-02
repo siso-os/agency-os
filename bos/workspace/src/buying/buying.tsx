@@ -27,6 +27,7 @@ import { Papers, toDo, usePapers } from '../buying-papers/papers-list.tsx'
 import { useP } from '../buying-papers/paper-say.ts'
 import { useClosed } from '../roles/sees.ts'
 import { useBuys, useMayBuy, usePlans } from './use.ts'
+import { mayOn } from './may.ts'
 import { Waiting, waits } from './waiting.tsx'
 import '../base/frame.css'
 import './buying.css'
@@ -44,7 +45,7 @@ export default function Buying({ path: [at, more] }: { path: string[] }) {
   if (shipmentsPage) return <ShipmentsView />
   if (at === 'new' && may.write) return <Form key="new" may={may} onClose={home} />
   if (id && !buy) return <NotHere title={t.gone} back={['buying']} backLabel={t.back} />
-  if (buy && more === 'edit' && may.write) return buy.state !== 'draft' ? <NotHere why="locked" title={fill(t.notDraft, { n: buy.number })} back={['buying', buy.id]} backLabel={t.back} /> : <Form key={buy.id} buy={buy} may={may} onClose={() => go('buying', buy.id)} />
+  if (buy && more === 'edit' && mayOn(may, buy).write) return buy.state !== 'draft' ? <NotHere why="locked" title={fill(t.notDraft, { n: buy.number })} back={['buying', buy.id]} backLabel={t.back} /> : <Form key={buy.id} buy={buy} may={may} onClose={() => go('buying', buy.id)} />
   const need = plans.find((one) => one.row.id === asked), sheet = sheets.find((one) => one.paper.id === lastPaper), waiting = waits(buys.lines), list = <List key={drafts ? 'drafts' : 'list'} {...(drafts ? { start: 'drafts' as const } : {})} {...buys} may={may} open={id ?? null} onOpen={(one) => go('buying', one)} />
   return (
     <div className="ws-sheet ws-work">
@@ -56,7 +57,7 @@ export default function Buying({ path: [at, more] }: { path: string[] }) {
         <TabPanel value="wait"><Waiting lines={buys.lines} may={may} onOpen={(one) => go('buying', 'waiting', one)} /></TabPanel>
       </Tabs>
       {/* It stays mounted: the last one stays on the page while the drawer slides out. */}
-      <Opened open={!!id} onClose={home} title={last ? fill(t.one, { n: last.number }) : ''}>{last ? <One key={last.id} buy={last} uneven={buys.uneven.get(last.id)} asks={buys.asks.get(last.id)} backs={buys.backs.get(last.id)} today={buys.today} may={may} /> : null}</Opened>
+      <Opened open={!!id} onClose={home} title={last ? fill(t.one, { n: last.number }) : ''}>{last ? <One key={last.id} buy={last} uneven={buys.uneven.get(last.id)} asks={buys.asks.get(last.id)} backs={buys.backs.get(last.id)} today={buys.today} may={mayOn(may, last)} /> : null}</Opened>
       <Opened open={!!thing} onClose={() => go('buying', 'order')} title={o.tab}>{need ? <Need key={need.row.id} one={need} may={may} picked={picked.get(need.row.id)} onPick={(n) => { setPicked(new Map([...picked, [need.row.id, n]])); go('buying', 'order') }} /> : asked ? <NotHere bare title={o.gone} back={['buying', 'order']} backLabel={o.tab} /> : null}</Opened>
       <Opened open={!!paper} onClose={() => go('buying', 'papers')} title={p.tab}>{sheet ? <PaperOne key={sheet.paper.id} sheet={sheet} may={may} /> : lastPaper ? <NotHere bare title={p.gone} back={['buying', 'papers']} backLabel={p.tab} /> : null}</Opened>
     </div>

@@ -6,7 +6,7 @@ import type { Here } from './sight.ts'
 import { principals } from '../roles/exceptions.ts'
 
 interface Step { of: Kind; item: string; was: unknown; now: unknown }
-const RIGHTS = ['access', 'roles', 'left', 'agent', 'boss', 'exception', 'may'] as const satisfies (keyof Person)[], LOT = ['opens', 'parts', 'tables', 'rest', 'builds', 'gives', 'cuts'] as const satisfies (keyof Role)[]
+const RIGHTS = ['access', 'roles', 'left', 'agent', 'boss', 'exception', 'may'] as const satisfies (keyof Person)[], LOT = ['opens', 'parts', 'tables', 'rest', 'builds', 'gives', 'cuts', 'onOrders', 'keepsAccounts', 'noSaleBuys'] as const satisfies (keyof Role)[]
 const turned = <T extends object>(keys: readonly (keyof T)[], was: unknown, now: unknown) => !was || !now || keys.some((key) => !same((was as T)[key], (now as T)[key]))
 /** Was somebody given other rights than they had? Whoever leaves is another matter. */
 export const turnsRights = (was: Person, now: Person) => !now.agent && !now.left && !was.left && (was.access !== now.access || !same(was.roles ?? [], now.roles ?? []))

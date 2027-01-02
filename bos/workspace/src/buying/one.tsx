@@ -49,7 +49,7 @@ export function One({ buy, uneven, asks, backs, today, may }: { buy: Buy; /** It
   if (open === 'some' && draft) return <SomeCame buy={buy} onClose={close} />
   if (open === 'placed' && draft) return <Placed buy={buy} onClose={close} />
   const whole = buy.rest ? box.one('buy', buy.rest) : undefined, brought = draft ? broughtBy(box.all('buy'), buy) : undefined
-  const owed = owedOn(buy, asks, today, backs), blank = buy.state === 'off' ? 0 : unpriced(buy)
+  const owed = owedOn(buy, asks, today, backs), blank = buy.state === 'off' ? 0 : unpriced(buy), left = may.owed && isIn ? owed.owes : 0
   if (open === 'pay' && isIn) return <PayIt buy={buy} owed={owed} onClose={close} />
   const take = () => {
     if (!pricing.keep()) return
@@ -68,10 +68,10 @@ export function One({ buy, uneven, asks, backs, today, may }: { buy: Buy; /** It
   return (
     <Paper>
       <header className="ws-buy-head"><Face name={buy.who || '?'} size={48} /><div><h3>{buy.who || t.noSupplier}</h3><p translate="no" className="notranslate">{buy.number} · {[fill(draft ? t.wroteOn : t.inOn, { d: day(buy.day) }), buy.bill ? fill(t.theirs, { n: buy.bill }) : ''].filter(Boolean).join(' · ')}</p>{draft && buy.placed ? <p>{[fill(w.ordered, { d: day(dayKey(buy.placed.at)) }), buy.placed.for ? fill(w.expects, { d: day(buy.placed.for) }) : ''].filter(Boolean).join(' · ')}</p> : null}{whole ? <p><a translate="no" className="notranslate" href={to('buying', whole.id)}>{fill(w.restOf, { n: whole.number })}</a></p> : null}{order ? <p><a href={to('orders', order.id)}>{t.forOrder} <span translate="no" className="notranslate">{order.number}</span>{order.who ? `, ${order.who}` : ''}</a></p> : null}</div>{isIn ? null : <State buy={buy} />}</header>
-      {may.money && !pricing.boxes ? <div className="ws-buy-fig"><strong>{blank ? knownSays({ cents: owed.owes || owed.all, missing: blank }, buy.currency, house.lang, own).text : say(isIn && owed.owes ? owed.owes : owed.all)}</strong><p>{!isIn ? t.total : owed.owes ? t.owed : blank ? t.total : t.paidAll}{blank ? <span className="text-warn"> · {fill(t.missing, { n: blank })}</span> : null}{isIn && owed.owes && buy.due ? <span data-late={owed.late || undefined}> · {fill(t.dueOn, { d: day(buy.due) })}{owed.late ? `, ${owed.late === 1 ? t.lateOne : fill(t.late, { n: owed.late })}` : ''}</span> : null}</p>{owed.asks.length ? <p><Asks asks={owed.asks} /></p> : null}</div> : null}
-      {may.money && uneven ? <UnevenNote all={[{ number: buy.number, uneven }]} /> : null}
+      {may.money && !pricing.boxes ? <div className="ws-buy-fig"><strong>{blank ? knownSays({ cents: left || owed.all, missing: blank }, buy.currency, house.lang, own).text : say(left || owed.all)}</strong><p>{!isIn || !may.owed ? t.total : left ? t.owed : blank ? t.total : t.paidAll}{blank ? <span className="text-warn"> · {fill(t.missing, { n: blank })}</span> : null}{left && buy.due ? <span data-late={owed.late || undefined}> · {fill(t.dueOn, { d: day(buy.due) })}{owed.late ? `, ${owed.late === 1 ? t.lateOne : fill(t.late, { n: owed.late })}` : ''}</span> : null}</p>{owed.asks.length ? <p><Asks asks={owed.asks} /></p> : null}</div> : null}
+      {may.owed && uneven ? <UnevenNote all={[{ number: buy.number, uneven }]} /> : null}
       {buy.from && <BankCard seller={buy.from} />}
-      {may.money && isIn ? <BothSides seller={buy.from} className="ws-buy-note" /> : null}
+      {may.owed && isIn ? <BothSides seller={buy.from} className="ws-buy-note" /> : null}
       {buy.note || why ? <p className="ws-buy-note">{[buy.note, why].filter(Boolean).join('\n')}</p> : null}
       {brought ? <p className="ws-buy-note text-warn">{fill(w.brought, { n: brought.number, d: day(brought.day) })}</p> : null}
       {pricing.boxes ?? (

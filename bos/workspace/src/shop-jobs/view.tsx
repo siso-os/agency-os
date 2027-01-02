@@ -125,7 +125,7 @@ export function ShopJobsPanel() {
                     }}
                   />
                 </label>
-                {job.id === 'owner_morning' ? null : (
+                {job.id === 'owner_morning' || job.id === 'product_facts' ? null : (
                   <label>
                     <span>{t.mode}</span>
                     <Select

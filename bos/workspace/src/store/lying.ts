@@ -67,7 +67,7 @@ export const sumOf = (all: Lying[]): { things: number; pieces: number; value?: n
 // ---- what came and went
 
 export type What = 'sold' | 'back' | 'came' | 'moreFound' | 'lessFound' | 'waste' | 'own' | 'supplier' | 'went' | 'counted' | 'over'
-export interface Move { id: string; what: What; day: string; at: number; n: number; /** So many were left after it. */ left: number; batch?: Batch; /** The paper it stands on. */ order?: Order; slip?: StoreSlip; buy?: { id: string; number: string }; words?: string }
+export interface Move { id: string; what: What; day: string; at: number; n: number; /** So many were left after it. */ left: number; batch?: Batch; /** The paper it stands on. */ order?: Order; slip?: StoreSlip; buy?: { id: string; number: string }; words?: string; /** Who did it, where no paper says so: by hand, or a count. */ by?: string }
 /** What moved one thing, the last first. */
 export function movesOf(box: Box, one: Lying): Move[] {
   const { table, row } = one.thing; if (!table.stock) return []
@@ -77,11 +77,12 @@ export function movesOf(box: Box, one: Lying): Move[] {
   const out = line.map(({ flow, at }): Move => {
     const paper = flow.trip?.order ?? flow.slip?.order, slip = box.one('slip', paper), order = slip ? undefined : box.one('order', paper), buy = flow.trip?.do === 'in' && !flow.trip.undoes ? bought.get(flow.trip.batch) : undefined, words = flow.row ? undefined : flow.trip?.who ?? flow.slip?.why ?? flow.trip?.why
     const what: What = isOver(paper) ? 'over' : flow.trip?.do === 'in' && flow.n < 0 ? 'came' : flow.count ? (flow.n > 0 ? 'moreFound' : 'lessFound') : slip?.do === 'out' ? (flow.n > 0 ? 'back' : slip.why === 'back' ? 'supplier' : slip.why ?? 'went') : order || flow.row ? (flow.n > 0 ? (flow.row && !order ? 'came' : 'back') : 'sold') : flow.n > 0 ? (flow.trip?.undoes ? 'back' : 'came') : 'went'
-    const move: Move = { id: flow.trip?.id ?? flow.slip?.id ?? `${flow.row?.id}`, what, day: flow.seen, at, n: flow.n, left, ...(flow.batch ? { batch: flow.batch } : {}), ...(order ? { order } : {}), ...(slip ? { slip } : {}), ...(buy ? { buy } : {}), ...(words ? { words } : {}) }
+    const hand = paper || buy || flow.row ? undefined : flow.trip?.by ?? flow.slip?.by
+    const move: Move = { id: flow.trip?.id ?? flow.slip?.id ?? `${flow.row?.id}`, what, day: flow.seen, at, n: flow.n, left, ...(flow.batch ? { batch: flow.batch } : {}), ...(order ? { order } : {}), ...(slip ? { slip } : {}), ...(buy ? { buy } : {}), ...(words ? { words } : {}), ...(hand ? { by: hand } : {}) }
     left = round3(left - flow.n); return move
   })
   // What is only counted begins with its last count: what went before it is not added up any more.
-  if (!row.lots && isCount(value)) { const from = out.findIndex((move) => move.day < value.on || (move.day === value.on && move.at < value.at)), at = from < 0 ? out.length : from; out.splice(at, out.length - at, { id: 'count', what: 'counted', day: value.on, at: value.at, n: value.was === undefined ? 0 : round3(value.n - value.was), left: value.n }) }
+  if (!row.lots && isCount(value)) { const from = out.findIndex((move) => move.day < value.on || (move.day === value.on && move.at < value.at)), at = from < 0 ? out.length : from; out.splice(at, out.length - at, { id: 'count', what: 'counted', day: value.on, at: value.at, n: value.was === undefined ? 0 : round3(value.n - value.was), left: value.n, ...(value.by ? { by: value.by } : {}) }) }
   return out
 }
 

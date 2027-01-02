@@ -33,6 +33,15 @@ export const said: SaidFor<typeof goods> = {
       about: (one, _id, here, box) => ({ name: rowName(box as unknown as Box,one.row), where:'',at:one.row,href:here ? to('goods',one.row) : undefined }),
     },
   },
+  factNight: {
+    worth: 'any', reach: 'rows', says: 'no', wall: 'open', where: () => ({ path: 'goods/runs' }),
+    roleSees: () => false,
+    told: {
+      en: { new: 'Filled in empty product facts at night', changed: 'Took back product facts of a night', gone: 'Removed the record of a night' },
+      vi: { new: 'Điền thông tin sản phẩm còn trống trong đêm', changed: 'Hoàn tác thông tin điền trong đêm', gone: 'Xoá bản ghi của một đêm' },
+      about: (one, _id, here) => ({ name: one.id, where: '', at: '', href: here ? to('goods', 'runs') : undefined }),
+    },
+  },
   haul: {
     worth: 'any',
     reach: 'rows',

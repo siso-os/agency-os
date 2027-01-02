@@ -4,7 +4,7 @@
 import type { Box } from '../base/box.ts'
 import { isOwner, type World } from '../base/line.ts'
 import type { House, Kind, Person } from '../base/model.ts'
-import { limitsOf, noSupplierPrices, raises, tableLot } from '../roles/api.ts'
+import { limitsOf, noSupplierDebt, noSupplierPrices, raises, tableLot } from '../roles/api.ts'
 import { closedTo, seesOf } from '../roles/sees.ts'
 import type { Answer } from './answer.ts'
 
@@ -16,6 +16,8 @@ export interface Whole {
   takings?: true
   /** It says what we pay for things. */
   costs?: true
+  /** It says what we still owe suppliers. */
+  debts?: true
   /** It is the cash book, which is for whoever keeps it. */
   book?: true
   /** The tables it takes every row of. */
@@ -32,7 +34,7 @@ export type Part = { is: 'own'; called: readonly [en: string, vi: string]; with?
 export function partOf(box: Box, me: Person, whole: Whole, of?: string): Part | undefined {
   if (isOwner(me)) return undefined
   const limits = limitsOf(box, me), sum = whole.takings ? 'money' : true
-  if (whole.costs && noSupplierPrices(box, limits)) return { is: 'closed' }
+  if ((whole.costs && noSupplierPrices(box, limits)) || (whole.debts && noSupplierDebt(box, limits))) return { is: 'closed' }
   if (whole.book && !raises(limits, me, 'entry')) return { is: 'closed' }
   const tables = whole.tables?.(box); if (limits.length && tables && (!tables.length || tables.some((id) => !limits.every(({ roles }) => roles.some((role) => tableLot(role, id).sees === 'all'))))) return { is: 'closed' }
   if (!whole.kinds.length) return undefined

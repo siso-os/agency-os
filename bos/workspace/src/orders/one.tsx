@@ -27,6 +27,7 @@ import { OnOrder } from '../deliver/on-order.tsx'
 import { CameFrom } from '../came/on-order.tsx'
 import { Glyph } from '../base/glyph.tsx'
 import { rowName } from '../base/links.ts'
+import { callsOff, limitsOf } from '../roles/api.ts'
 import { typedOf } from '../base/money-box.tsx'
 import type { Off, Order, OrderLine, OrderState, Payment } from '../base/model.ts'
 import { EditName, Faces, Head, Tag } from '../base/parts.tsx'
@@ -138,7 +139,7 @@ export function One({ order, at }: { order: Order; /** Money is taken or given b
         order.state === 'confirmed' && !bill && { id: 'edit', label: t.edit, icon: <PencilLine />, onSelect: () => { step('draft') } },
         mayFix && { id: 'buyer', label: t.fixBuyer, icon: <IdCard />, onSelect: () => setBuyer('fix') }, mayKeep && { id: 'keep', label: t.keepBuyer, icon: <UserRoundPlus />, onSelect: () => setBuyer('keep') },
         order.state === 'over' && standing(order) !== 'back' && { id: 'back', label: t.return, icon: <Undo2 />, onSelect: () => go('orders', order.id, 'return') },
-        draft && !order.placed && !wasPromised(order) && !pot.entries.length ? { id: 'bin', label: t.bin, icon: <Trash2 />, separated: true, onSelect: () => { box.drop('order', order.id); go('orders') } } : !!next && { id: 'cancel', label: t.cancel, icon: <Ban />, separated: true, onSelect: () => setStopping(true) },
+        draft && !order.placed && !wasPromised(order) && !pot.entries.length ? { id: 'bin', label: t.bin, icon: <Trash2 />, separated: true, onSelect: () => { box.drop('order', order.id); go('orders') } } : !!next && callsOff(limitsOf(box, box.one('person', box.me)!)) && { id: 'cancel', label: t.cancel, icon: <Ban />, separated: true, onSelect: () => setStopping(true) },
       ] satisfies (MoreItem | false)[]} /></span></Head>
       {phone ? null : <a data-up="" className="ws-ord-up" href={to('orders')}><ArrowLeft aria-hidden="true" />{t.back}</a>}
       {news.map(n => <p key={n.id} className="ws-ord-line">{n.words}</p>)}

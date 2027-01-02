@@ -44,7 +44,7 @@ function Worth({ buy }: Pick<Line, 'buy'>) {
   const t = useT(), house = useHouse(), blank = unpriced(buy)
   return blank ? <span className="text-warn">{blank === buy.lines.length ? t.noPrice : fill(t.missing, { n: blank })}</span> : <>{sum(sumOf(buy).all, buy.currency, buy.currency === house.currency)}</>
 }
-function columnsFor(t: T, money: boolean, show: Show): DeskColumn<Line>[] {
+function columnsFor(t: T, { money, owed }: Pick<May, 'money' | 'owed'>, show: Show): DeskColumn<Line>[] {
   const receipt: DeskColumn<Line> = { id: 'receipt', header: t.supplier, phone: 'sub', value: ({ buy }) => buy.who, cell: ({ buy }) => <Two who={buy.who} top={buy.who || t.noSupplier} under={<><span translate="no" className="notranslate">{buy.number}</span> · {buy.holdKind === 'customerCredit' ? t.holdCredit : buy.holdKind === 'preorderDeposit' ? t.holdDeposit : things(t, buy.lines.length)}</>} /> }
   const came: DeskColumn<Line> = { id: 'day', header: show === 'drafts' ? t.wrote : t.came, sortable: true, priority: 3, value: ({ buy }) => buy.day, cell: ({ buy }) => <span className="tabular-nums text-muted-foreground">{day(buy.day)}</span> }
   if (show === 'drafts') return [receipt, { id: 'goods', header: t.goods, priority: 2, value: ({ buy }) => buy.lines[0]?.words ?? '', cell: ({ buy }) => <span className="ws-buy-first text-muted-foreground">{buy.lines[0]?.words}{buy.lines.length > 1 ? ` + ${formatNumber(buy.lines.length - 1)}` : ''}</span> }, came, ...(money ? [{ id: 'worth', header: t.total, numeric: true, sortable: true, phone: 'end', value: ({ buy }: Line) => sumOf(buy).all, cell: ({ buy }: Line) => <Worth buy={buy} /> }] satisfies DeskColumn<Line>[] : [])]
@@ -52,8 +52,9 @@ function columnsFor(t: T, money: boolean, show: Show): DeskColumn<Line>[] {
   if (show === 'open') return [receipt, came,
     { id: 'due', header: t.dueDay, sortable: true, priority: 2, value: ({ buy }) => buy.due ?? '9', cell: ({ buy, owed }) => (buy.due ? <span className="ws-buy-by" data-late={owed.late || undefined}><span>{day(buy.due)}</span>{owed.late ? <By buy={buy} late={owed.late} /> : null}</span> : <span className="text-muted-foreground">—</span>) },
     { id: 'owed', header: t.owed, numeric: true, sortable: true, phone: 'end', value: ({ owed }) => owed.owes, cell: (line) => <Owes line={line} bare /> }]
-  return [receipt, came,
-    { id: 'total', header: t.total, numeric: true, sortable: true, phone: 'end', value: ({ buy, owed }) => (buy.state === 'in' ? owed.all : null), cell: (line) => <Total line={line} /> },
+  const total: DeskColumn<Line> = { id: 'total', header: t.total, numeric: true, sortable: true, phone: 'end', value: ({ buy, owed }) => (buy.state === 'in' ? owed.all : null), cell: (line) => <Total line={line} /> }
+  if (!owed) return [receipt, came, total]
+  return [receipt, came, total,
     { id: 'owed', header: t.owed, numeric: true, sortable: true, phone: 'sub', value: ({ owed }) => owed.owes || null, cell: (line) => <Owes line={line} /> }]
 }
 /** What is still to pay, in one figure: late, this month, later. Each is a way to those. Other money than the house's stands under it. */
@@ -68,7 +69,7 @@ function ToPay({ lines, today, onHeap }: { lines: Line[]; today: string; onHeap:
 }
 export function List({ start, lines, uneven, today, may, open, onOpen }: { start?: Show; lines: Line[]; uneven: ReadonlyMap<string, Uneven>; today: string; may: May; open: string | null; onOpen: (id: string) => void }) {
   const box = useBox(), t = useT(), house = useHouse(), { toast } = useToast(), [asked, setAsked] = useState(''), [wants, setShow] = useState<Show | undefined>(start), [who, setWho] = useState(''), [heap, setHeap] = useState<Heap | ''>(''), [picked, setPicked] = useState<ReadonlySet<string>>(new Set())
-  const shows = (['open', 'drafts', 'all', 'off'] as const).filter((one) => (one === 'open' ? may.money : one !== 'off' || lines.some(SHOWS.off))), first = shows.find((one) => lines.some(SHOWS[one])) ?? 'all', show = wants ?? first
+  const shows = (['open', 'drafts', 'all', 'off'] as const).filter((one) => (one === 'open' ? may.owed : one !== 'off' || lines.some(SHOWS.off))), first = shows.find((one) => lines.some(SHOWS[one])) ?? 'all', show = wants ?? first
   const q = asked.trim(), key = ({ buy }: Line) => buy.from ?? buy.who, inHeap = ({ buy, owed }: Line) => !heap || (owed.owes > 0 && heapOf(buy.due, owed.late, today) === heap), found = (q ? best(q, lines, ({ buy }) => ({ label: buy.who, codes: [buy.number, buy.bill] })) : lines).filter((one) => (!who || key(one) === who) && inHeap(one)), some = found.filter(SHOWS[show]), rows = show === 'open' && !q ? some.sort((a, z) => byDue(a.buy, z.buy)) : some
   const heaps = new Map<string, { value: string; label: string; count: number }>(); for (const one of lines.filter(SHOWS[show])) { const value = key(one); heaps.set(value, { value, label: one.buy.who || t.noSupplier, count: (heaps.get(value)?.count ?? 0) + 1 }) }
   const said = (all: Map<string, number>) => [...all].map(([currency, n]) => sum(n, currency, currency === house.currency)).join(' + ')
@@ -86,19 +87,19 @@ export function List({ start, lines, uneven, today, may, open, onOpen }: { start
       return <span className="ws-buy-tick" title={why}><input type="checkbox" className="size-5 md:size-4 opacity-30" disabled aria-label={`${fill(t.pick, { n: buy.number })}: ${why}`} /></span>
     },
   }
-  const columns = columnsFor(t, may.money, show), clear = () => { setAsked(''); setShow(undefined); setWho(''); setHeap('') }
+  const columns = columnsFor(t, may, show), clear = () => { setAsked(''); setShow(undefined); setWho(''); setHeap('') }
   const settled = show === 'open' && lines.some(({ buy }) => buy.state === 'in')
   if (!lines.length) return <Nothing under scene="goods-arriving" title={t.none} line={t.noneWhy} />
   return (
     <section className="ws-buy-view">
-      {may.money ? <UnevenNote all={lines.flatMap(({ buy }) => { const one = uneven.get(buy.id); return one ? [{ number: buy.number, uneven: one }] : [] })} /> : null}
-      {may.money ? <ToPay lines={lines} today={today} onHeap={(to) => { setAsked(''); setWho(''); setShow('open'); setHeap(to) }} /> : null}
+      {may.owed ? <UnevenNote all={lines.flatMap(({ buy }) => { const one = uneven.get(buy.id); return one ? [{ number: buy.number, uneven: one }] : [] })} /> : null}
+      {may.owed ? <ToPay lines={lines} today={today} onHeap={(to) => { setAsked(''); setWho(''); setShow('open'); setHeap(to) }} /> : null}
       <div className="dk-tools ws-work-line" role="group" aria-label={t.find}>
         {/* A search looks through all of it. */}
         <SearchInput value={asked} onValueChange={(next) => { if (!q && next.trim()) setShow('all'); setAsked(next) }} label={t.search} placeholder={t.searchHint} />
         <span className="ws-work-slide"><SegmentedControl label={t.filter} value={show} onValueChange={(to) => { setShow(to as Show); if (to === 'drafts') setHeap('') }} options={shows.map((value) => ({ value, label: `${t[value]} ${formatNumber(found.filter(SHOWS[value]).length)}` }))} /></span>
         <FilterMenu count={Number(!!who) + Number(!!heap)} onClear={() => { setWho(''); setHeap('') }}>
-          {may.money && show !== 'drafts' ? <FilterGroup name={t.dueDay} options={(['late', 'month', 'later'] as const).map((value) => ({ value, label: { late: t.overdue, month: t.month, later: t.later }[value], count: lines.filter(({ buy, owed }) => owed.owes > 0 && heapOf(buy.due, owed.late, today) === value).length }))} value={heap} onValueChange={(to) => setHeap(to as Heap | '')} /> : null}
+          {may.owed && show !== 'drafts' ? <FilterGroup name={t.dueDay} options={(['late', 'month', 'later'] as const).map((value) => ({ value, label: { late: t.overdue, month: t.month, later: t.later }[value], count: lines.filter(({ buy, owed }) => owed.owes > 0 && heapOf(buy.due, owed.late, today) === value).length }))} value={heap} onValueChange={(to) => setHeap(to as Heap | '')} /> : null}
           <FilterGroup name={t.supplier} options={[...heaps.values()].sort((a, z) => z.count - a.count || a.label.localeCompare(z.label))} value={who} onValueChange={setWho} />
         </FilterMenu>
       </div>

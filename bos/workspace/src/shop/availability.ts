@@ -3,7 +3,7 @@ import type { World } from '../base/line.ts'
 import type { Row, Supply } from '../base/model.ts'
 import { homeOf } from '../stock/stock.ts'
 import { standsAt } from '../supply/pairs.ts'
-import { fromThem, LIST_FOR, type TheirOffer } from '../supply/theirs.ts'
+import { freshFor, fromThem, type TheirOffer } from '../supply/theirs.ts'
 import { linesOf } from '../supply/work.ts'
 
 export type Override = 'in' | 'ask' | 'out'
@@ -31,9 +31,9 @@ export function availability(here: World, offers: Map<string, TheirOffer[]>, pol
     if (files.every(file => file.read === undefined)) uncertain.add(id)
   }
   for (const [seller, files] of lists) for (const entry of linesOf(files, now)) {
-    const key = JSON.stringify([seller, entry.code]), row = matches.get(key), read = entry.lists[0]?.read
+    const key = JSON.stringify([seller, entry.code]), row = matches.get(key), list = entry.lists[0], read = list?.read
     if (!row) continue
-    if (read === undefined || now - read > LIST_FOR || entry.here === undefined) uncertain.add(row)
+    if (!list || read === undefined || now - read > freshFor(list) || entry.here === undefined) uncertain.add(row)
     else if (entry.here) available.add(key)
   }
   const house = here.one('house', 'house')

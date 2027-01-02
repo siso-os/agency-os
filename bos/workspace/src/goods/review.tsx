@@ -7,6 +7,8 @@ import { useAll, useBox, useMe } from '../base/box.ts'
 import { textIn, type Thing } from './list.ts'
 import { decide, offerFields, permitsSource, propose, ranked, scores, undoOffers, type Offer, type Origin } from './offers.ts'
 import { useOfferT } from './offer-words.ts'
+import { rowName } from '../base/links.ts'
+import { cameFrom } from './night-facts.ts'
 import { missing } from './specs.ts'
 import { useMayChange } from './use.ts'
 import './specs.css'
@@ -19,6 +21,15 @@ export function BatchUndo({ batch, submitted=false }: { batch:string; submitted?
     const result = undoOffers(box,batch,submitted)
     toast({type:'success',title:t.restored+' · '+result.restored,description:t.kept+' · '+result.kept})
   }}>{t.undo} · {active.length}</Button>
+}
+/** What a night filled in here, and where each came from. Only an owner has the record of a night, so nobody else sees a supplier's name through it. */
+export function FilledAtNight({ one:{table,row} }: { one:Thing }) {
+  const box = useBox(), t = useOfferT(), all = cameFrom(useAll('factNight'), row)
+  if (!all.length) return null
+  return <details className="gf-paste">
+    <summary>{t.night} · {all.length}</summary>
+    <ul>{all.map(({field,from,ref,at}) => <li key={field}>{table.fields.find(f => f.id === field)?.name}: <strong>{textIn(table,row,field)}</strong><br /><small>{from === 'supplier' ? `${t.supplier} · ${rowName(box,ref)}` : `${t.web} · ${ref}`} · {dayWords(dayKey(at))}</small></li>)}</ul>
+  </details>
 }
 export function Review({ one }: { one:Thing }) {
   const box = useBox(), me = useMe(), t = useOfferT(), may = useMayChange(), {table,row} = one

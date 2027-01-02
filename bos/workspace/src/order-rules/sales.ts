@@ -1,23 +1,13 @@
 // origin: siso build. Everything that was sold, in one list, whichever way it came in: every order that stands, and every bill nobody made from an order.
 import type { Box } from '../base/box.ts'
-import type { Bill, Order, OrderBack, OrderFrom, OrderLine, PayWay } from '../base/model.ts'
+import type { Bill, Order, OrderBack, OrderLine, PayWay } from '../base/model.ts'
+import { CHANNELS, channelOf, KNOWN_CHANNELS, salesChannelOf, sellerOf, type Channel } from '../base/sold-by.ts'
 import { dayAt } from '../fields/values.ts'
 import { comeBack, pay } from './acts.ts'
 import { mayReturn, returned, sumOf, worthBack, type Stop } from './order.ts'
 import { dueBill, potFor, tillOf, type Pot } from './pay.ts'
 
-export type Channel = 'shop' | OrderFrom | 'direct'
-export const CHANNELS: Channel[] = ['shop', 'chat', 'web', 'market', 'trade', 'direct']
-const KNOWN_CHANNELS = new Set<string>(CHANNELS)
-export const channelOf = (one: Pick<Order, 'drawer' | 'from' | 'placed' | 'channel'>): Channel => {
-  const explicit = one.channel?.trim()
-  if (explicit && KNOWN_CHANNELS.has(explicit)) return explicit as Channel
-  return one.from ?? (one.placed ? 'web' : one.drawer ? 'shop' : 'direct')
-}
-/** Full sales channel string (preserves custom channels like wholesale/phone as well as built-in Channel values). */
-export const salesChannelOf = (one: Pick<Order, 'drawer' | 'from' | 'placed' | 'channel'>): string => one.channel?.trim() || channelOf(one)
-/** Seller attributed to an order (`seller ?? whose ?? by`). */
-export const sellerOf = (one: Pick<Order, 'seller' | 'whose' | 'by'>): string => one.seller?.trim() || one.whose || one.by
+export { CHANNELS, channelOf, salesChannelOf, sellerOf, type Channel }
 export interface Sale { id: string; of: 'order' | 'bill'; number: string; who: string; row?: string; at: number; /** Too late after this day. */ due?: string; channel: Channel; /** Full sales channel (including custom channels). */ salesChannel: string; subSource?: string; whose: string; pot: Pot }
 type Here = Pick<Box, 'all' | 'one'>
 export const isBought = (one: Order) => one.state !== 'draft' && one.state !== 'cancelled'

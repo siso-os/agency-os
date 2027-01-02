@@ -8,6 +8,7 @@ import { modulesFor } from '../workspace/src/all.tsx'
 import { memorySource } from '../workspace/src/base/browser.ts'
 import { Box, BoxContext } from '../workspace/src/base/box.ts'
 import { EveryModule, ModulesContext } from '../workspace/src/modules.tsx'
+import { buyingAsks } from '../workspace/src/buying/asks.ts'
 import { plansOf } from '../workspace/src/stock/plan.ts'
 import { shop } from '../workspace/src/sample/shop/open.ts'
 
@@ -56,4 +57,10 @@ it('the list of what to order says in plain words why a thing that was sold shor
   expect(await words()).toEqual(new Set([' · Chưa nhà cung cấp nào còn hàng, chưa soạn phiếu mua']))
   for (const one of [a!, b!]) box.put('pair', { id: `s-${one.row.id}`, seller: 's', code: 'x', by: box.me, at: now, steps: [{ id: 's', to: 'held', row: one.row.id, how: 'hand', by: box.me, at: 1 }] } as never)
   expect(await words()).toContain(' · Bảng giá hôm nay chưa đọc, chưa soạn phiếu mua')
+})
+it('whoever says yes reads which sale it is for, also when that sale is not on their device', async () => {
+  const box = await book(), now = Date.now()
+  box.put('buy', { id: 'short', number: 'P9', from: 'x', who: 'Xưởng Một', state: 'draft', currency: 'VND', steps: [], by: box.me, at: now, day: new Date(now).toISOString().slice(0, 10), order: 'not-here', lines: [{ id: 'l', words: 'Đèn mẫu', count: 1, price: 100 }], sells: { by: 'only', of: 1, itself: true, sale: '1-0042' } } as never)
+  expect([...(await open(box, 'buying', 'order')).querySelectorAll('.bn-night li')].find((one) => one.textContent!.includes('Xưởng Một'))!.querySelector('.bn-why')!.textContent).toBe('Cho đơn 1-0042 · chỉ họ còn hàng')
+  expect(buyingAsks(box, 'vi').find((one) => one.id === 'night short')!.title).toBe('Đặt hàng Xưởng Một cho đơn 1-0042?')
 })

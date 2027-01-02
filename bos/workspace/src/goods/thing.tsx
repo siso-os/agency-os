@@ -46,7 +46,7 @@ import { useMayChange, useThings } from './use.ts'
 import { Waiting } from './wait.tsx'
 import { useT } from './words.ts'
 import { Focus } from './focus.tsx'
-import { Review } from './review.tsx'
+import { FilledAtNight, Review } from './review.tsx'
 import { SellingNotes } from './selling-notes.tsx'
 import { resolveFacts } from './specs.ts'
 import './thing.css'
@@ -113,6 +113,7 @@ function Whole({ one, all, need }: { one: Thing; all: Thing[]; need?: Need }) {
         {counted ? <div><Waiting id={one.id} /><Life one={lying} stock={stock} />{asked}</div> : null}
         <div>
           <Review one={one} />
+          <FilledAtNight one={one} />
           {some.length ? <Guesses one={one} some={some} /> : null}
           {one.row.make?.parts.length ? <Suspense fallback={null}><OnThing one={one} may={may(one.table, one.row)} /></Suspense> : null}
           {words ? <Words one={one} field={words} may={edit(words)} start={need === 'words'} /> : null}

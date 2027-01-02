@@ -8,6 +8,8 @@ import { isFree, moveOn } from '../inbox/threads.ts'
 import { isFresh, left, maySayTo, putTo, REVERSAL, toBeRead } from '../yes/gate.ts'
 import { deedSays } from './told.ts'
 import { parted, partOf } from './goods.ts'
+import { deputyPrice } from './price-yes.ts'
+export { ownersPrice } from './price-yes.ts'
 import type { MoneyAsk } from '../agents/purse.ts'
 import { answers, awayNow, isAbove, isOwner, mayAnswerFor, payOf, standsFor, works, type What, type World } from '../base/line.ts'
 
@@ -131,6 +133,8 @@ const approversOf = (box: World, deed: Deed): string[] => {
 /** Whoever gave the job it is part of; without one, whoever the agent works for, and up from there. */
 export function deedWaits(box: World, deed: Deed): string[] {
   if (deed.gates) return putTo(box, deed)
+  // A question that is the owner's goes to the owner, also when somebody's own app asked it. A price somebody else asked for may be a deputy's to answer.
+  if (deed.to === 'owner' && deed.state === 'asks') return [...owners(box), ...(deed.tool === 'price.change' ? box.all('person').filter((one) => deputyPrice(box, one.id, deed) !== 'no').map((one) => one.id) : [])]
   // What somebody's own app wants to do in their name is theirs to answer.
   if (deed.app) return box.one('person', deed.by) ? [deed.by] : []
   if (deed.to === 'owner') return owners(box)
@@ -139,7 +143,7 @@ export function deedWaits(box: World, deed: Deed): string[] {
   const what = weightOf(deed), by = giver(box, box.one('job', deed.job)?.by)
   return by && (what === 'deed' || isOwner(box.one('person', by))) ? [by] : answers(box, deed.by, what)
 }
-export const mayAnswer = (box: World, who: string, deed: Deed) => (deed.gates && deed.state === 'asks' ? maySayTo(box, who, deed) : deed.to === 'owner' && deed.state === 'asks' ? isOwner(box.one('person', who)) : deedWaits(box, deed).includes(who) || (!(deed.app && deed.state === 'asks') && mayAnswerFor(box, who, deed.by, weightOf(deed))))
+export const mayAnswer = (box: World, who: string, deed: Deed) => (deed.gates && deed.state === 'asks' ? maySayTo(box, who, deed) : deed.to === 'owner' && deed.state === 'asks' ? isOwner(box.one('person', who)) || deputyPrice(box, who, deed) !== 'no' : deedWaits(box, deed).includes(who) || (!(deed.app && deed.state === 'asks') && mayAnswerFor(box, who, deed.by, weightOf(deed))))
 /** A question in a job: whoever gave it, or the agent's own line when they are gone. */
 /** More money than there is room for is said by whoever may pay as much, and never by whoever only gave the job. */
 const moneyOf = (box: World, { needs }: MoneyAsk): What => ({ pay: needs, in: box.one('house', 'house')?.currency ?? '' })
