@@ -46,6 +46,6 @@ export const OUTBOUND_CLOSED_KINDS = new Set<string>([
   'asset', 'handed', 'plan', 'saleCheck', 'prepaid', 'questdone', 'questswap', 'treat', 'chase', 'reach',
   'optout', 'repeat', 'deal', 'sharesale', 'fxrate', 'shareinvoice', 'clientroom', 'roomrule', 'roomrun', 'post',
   'ran', 'part', 'show', 'shelfBin', 'batch', 'piece', 'trip', 'stores', 'storeRun', 'clip', 'supply', 'pair',
-  'night', 'talent', 'booking', 'shortlist', 'tstatement', 'posttarget', 'clientpost', 'tradeIn', 'shift', 'leave',
+  'night', 'sellAsk', 'talent', 'booking', 'shortlist', 'tstatement', 'posttarget', 'clientpost', 'tradeIn', 'shift', 'leave',
   'week', 'traintrack', 'trainlesson', 'trainattempt', 'amend', 'thanks',
 ])

@@ -18,6 +18,7 @@ import { MakePage, useMakeT } from './making.tsx'
 import type { Chip, How } from './match/score.ts'
 import { NightBand, useNight } from './night-band.tsx'
 import { RecentMatches } from './recent.tsx'
+import { AskToSell } from './sell-ask.tsx'
 import { Same, heapWords, howWords } from './same.tsx'
 import { fill, leftWords, useT, type T } from './say.ts'
 import { useAnswers, type Answers } from './use-take.tsx'
@@ -75,6 +76,8 @@ function columnsFor(t: T, view: View, aside: ((one: Their) => { label: string; d
         </span>
       ) },
     }] satisfies DeskColumn<Their>[] : []),
+    // Somebody who does not say what a code is asks for it instead.
+    ...(may.ask ? [{ id: 'xin', header: '', sortable: false, width: '7rem', phone: 'sub', cell: (one) => <AskToSell one={one} /> }] satisfies DeskColumn<Their>[] : []),
   ]
 }
 const useBulkT = words({

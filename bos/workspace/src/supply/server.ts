@@ -5,16 +5,37 @@ import { limitsOf, noSupplierPrices } from '../roles/api.ts'
 import { MAX_HOLD_PCT, accessOf, canRelease, canReview, decide, feederOf } from './review.ts'
 import { readInto, READS } from './lists.ts'
 import type { PairStep, supply, Supply } from './kinds.ts'
+import { decidesSell, mayAskToSell, sellAskId } from './sell-ask.ts'
+import { samePerson } from '../base/line.ts'
 
 export const sees: SeesFor<typeof supply> = {
   supply: (me, _one, { tills }) => tills(me),
   pair: (me, _one, { tills }) => tills(me),
   night: (me, _one, { tills }) => tills(me),
+  // Whoever asked sees their own ask, and whoever answers sees all.
+  sellAsk: (me, one, { here, tills }) => tills(me) && (one.by === me.id || decidesSell(here, here.one('person', me.id))),
 }
 
 export { requests } from './requests.ts'
 
 export const writes: WritesFor<typeof supply> = {
+  // "Xin bán" (`sell-ask.ts`): asked by somebody who does not decide, one for a line, with no price; answered by an owner or a deputy who is not the asker, and no agent.
+  sellAsk: ({ here, me, was, now }) => {
+    if (!now) return 'fixed'
+    const you = here.one('person', me.id)
+    if (!was) {
+      if (now.by !== me.id) return 'name'
+      if (!mayAskToSell(here, you)) return 'role'
+      return now.id === sellAskId(now.seller, now.code) && now.state === 'open' && !!here.one('row', now.seller) && !!now.code.trim() && !now.row && !now.why && !now.decidedBy && !now.decidedAt && !now.note ? true : 'fixed'
+    }
+    if (was.state !== 'open' || was.id !== now.id || was.by !== now.by || was.at !== now.at || was.seller !== now.seller || was.code !== now.code || was.name !== now.name) return 'fixed'
+    if (me.agent) return 'agent'
+    if (!decidesSell(here, you)) return 'role'
+    if (!you || (you.access !== 'owner' && samePerson(here.one('person', was.by), you))) return 'owner'
+    if (now.state === 'open') return now.row || now.decidedBy || now.decidedAt || now.note ? 'fixed' : true
+    if (now.decidedBy !== me.id || typeof now.decidedAt !== 'number') return 'name'
+    return now.state === 'refused' ? (now.note?.trim() && !now.row ? true : 'fixed') : now.row ? true : 'fixed'
+  },
   supply: ({ me, was, now, same, here }) => {
     if (!now) return was?.originals?.length ? 'fixed' : true
     if (!same(was?.reservations, now.reservations)) return 'server'
@@ -85,6 +106,7 @@ export const writes: WritesFor<typeof supply> = {
 }
 
 export const forget: ForgetFor<typeof supply> = {
+  sellAsk: 'open',
   supply: 'open',
   pair: 'open',
   night: 'open',

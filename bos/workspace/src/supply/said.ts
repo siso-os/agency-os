@@ -62,6 +62,28 @@ export const said: SaidFor<typeof supply> = {
       about: (one, _id, here, box) => ({ name: [one.code, rowName(box as unknown as Box, offLast(one) ?? '')].filter(Boolean).join(' · '), where: rowName(box as unknown as Box, one.seller), at: one.seller, href: here ? to('supply', 'codes') : undefined }),
     },
   },
+  sellAsk: {
+    worth: 'any',
+    reach: 'rows',
+    says: 'always',
+    wall: (one, { row }) => row(one.seller),
+    roleOwn: (one, { own }) => own(one.by) || own(one.decidedBy),
+    where: () => ({ path: 'supply/codes' }),
+    told: {
+      en: {
+        new: 'Asked to sell {name}|Ask to sell {name}|Asked to sell {n} lines of suppliers|Ask to sell {n} lines of suppliers',
+        approved: 'Agreed to sell {name}|Agree to sell {name}|Agreed to sell {n} lines of suppliers|Agree to sell {n} lines of suppliers',
+        refused: 'Said no to selling {name}|Say no to selling {name}|Said no to selling {n} lines of suppliers|Say no to selling {n} lines of suppliers',
+      },
+      vi: {
+        new: 'Xin bán {name}|Xin bán {n} dòng của nhà cung cấp',
+        approved: 'Đồng ý bán {name}|Đồng ý bán {n} dòng của nhà cung cấp',
+        refused: 'Không bán {name}|Không bán {n} dòng của nhà cung cấp',
+      },
+      about: (one, _id, here, box) => ({ name: one.name || one.code, where: rowName(box as unknown as Box, one.seller), at: one.seller, href: here ? to('supply', 'codes') : undefined }),
+      says: (how, was, now) => (how === 'changed' && was?.state !== now?.state ? (now?.state === 'made' ? 'approved' : now?.state) : undefined),
+    },
+  },
   night: {
     worth: 'free',
     reach: 'rows',

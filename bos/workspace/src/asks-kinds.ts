@@ -22,6 +22,7 @@ import { outsideAsks } from './outside/asks-kind.ts'
 import { calendarAsks } from './calendar/asks.ts'
 import { docsAsks } from './docs/asks.ts'
 import { ordersAsks } from './orders/asks.ts'
+import { supplyAsks } from './supply/asks.ts'
 import { moneyAsks } from './money/asks.ts'
 import { inboxAsks } from './inbox/asks.ts'
 
@@ -61,6 +62,7 @@ export const GATHERED_ASKS: Record<GatheredAskId, (box: Box, lang: Lang) => Ask[
   calendar: calendarAsks,
   docs: docsAsks,
   orders: ordersAsks,
+  supply: supplyAsks,
   money: moneyAsks,
   inbox: inboxAsks,
 }

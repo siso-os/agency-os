@@ -70,7 +70,7 @@ it('every open text path on a linked kind has a decision', () => {
       const refs = checker.getPropertiesOfType(type).filter(s => !(checker.getNonNullableType(checker.getTypeOfSymbol(s)!)!.flags & TypeFlags.Number)).map(s => s.name)
       // Product rows and supplier-side order references have no customer owner.
       if (refs.some(k => ['row','customerRow','thread','order','bill'].includes(k)) &&
-        !'asset batch buy factOffer make prepaid productProposal rival'.split(' ').includes(kind)) missing.add(kind)
+        !'asset batch buy factOffer make prepaid productProposal rival sellAsk'.split(' ').includes(kind)) missing.add(kind)
       continue
     }
     const fields = policy.fields

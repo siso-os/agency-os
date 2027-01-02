@@ -43,6 +43,9 @@ export interface PairStep { id: string; to: 'held' | 'kept' | 'refused' | 'off';
 export interface NightItem { code: string; /** It looks like one of ours; the match looks wrong since; nothing of ours is like it, and it is new. */ what: 'match' | 'doubt' | 'new'; row?: string; at: number }
 export interface Night { id: string; seller: string; by: string; at: number; items: NightItem[]; /** Put aside, by code: who and when. */ later?: Record<string, { by: string; at: number }>; /** Proven matches taken by itself, where the house has said so. */ took?: { batch: string; n: number; at: number } }
 
+/** "Xin bán": somebody who does not say what a code is asks for a line of a supplier that is none of ours yet to become a product (`supply/sell-ask.ts`). One for a line (its id is the line's), and no price in it:
+ *  an owner or a deputy says yes, and it is made the way every product of a supplier's line is, or says no with a reason. `why` is what kept a yes from making it. */
+export interface SellAsk { id: string; seller: string; code: string; name: string; state: 'open' | 'made' | 'refused'; by: string; at: number; row?: string; why?: string; decidedBy?: string; decidedAt?: number; note?: string }
 export interface SupplierOfferSummary {
   seller: string; who: string; code: string; colour?: string
   left?: number; cents?: number; currency: string
@@ -66,9 +69,11 @@ export const supply = defineModuleKinds({
     supplierMatches: (body) => raw('/modules/supply/matches', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
   }),
   page: { group: 'shelf', after: 'buying' },
+  asks: true,
   kinds: {
     supply: kind<Supply>('rows'),
     pair: kind<Pair>('rows'),
+    sellAsk: kind<SellAsk>('rows'),
     // Whoever sees the supplier's codes sees it (`said.ts`).
     night: kind<Night>(null),
   },
