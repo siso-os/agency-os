@@ -21,6 +21,7 @@ import { serve, type Served } from '../workspace/src/server/server.ts'
 import { gatheredRequests } from '../workspace/src/server-kinds.ts'
 import { gatheredWalk } from './walk-kinds.ts'
 import { sees } from '../workspace/src/server/sight.ts'
+import { createRegistry, defineExtension } from '../workspace/packages/sdk/index.ts'
 
 const AT = 'http://team.test', folders: string[] = [], opened: Served[] = []
 afterEach(async () => { for (const os of opened.splice(0)) await os.close().catch(() => {}); for (const one of folders.splice(0)) rmSync(one, { recursive: true, force: true }) })
@@ -103,12 +104,18 @@ class Browser {
 }
 async function enter(os: Served, person: string) { const one = new Browser(os), link = (await os.link(person)).split('/').at(-1); expect((await one.ask('POST', '/api/door', { link })).status).toBe(200); return one }
 const OWN = { all: door((_, who, box) => Response.json({ who, rows: box.all('row'), tables: box.all('table'), bills: box.all('bill'), wages: box.all('wage'), files: box.all('file'), docs: box.all('doc'), messages: box.all('message') })) }
+/** An extension that gives all it can read: what it is handed is the seat of whoever asks, and no more. */
+const WALKER = () => createRegistry().add(defineExtension({
+  contract: 1, id: 'walker', version: '1.0.0', name: { en: 'Walker' },
+  routes: [{ method: 'GET', path: '/rows', handle: (_request, { records }) => Response.json(['row', 'table', 'bill', 'wage', 'file', 'doc', 'message'].map((of) => records.list(of))) }],
+  pages: [{ id: 'rows', label: { en: 'Rows' }, render: ({ records }) => JSON.stringify(['row', 'table', 'bill', 'wage'].map((of) => records.list(of))) }],
+}))
 
 /** The business, and all that has happened in it by the time somebody looks. */
 async function open() {
   const data = mkdtempSync(join(tmpdir(), 'os-walk-')); folders.push(data)
   const first = (): Held => { const held = bare({ name: 'Team', currency: 'GBP', zone: 'UTC' }, { id: ann, name: 'Ann' }); return Object.fromEntries((Object.keys(HELD) as Kind[]).map((of) => [of, [...(held[of] ?? []), ...HELD[of]]])) as Held }
-  const os = await serve({ keep: sqliteKeep(data), first, hands: (request, who, box) => hands(request, who, box, sees), own: { all: { open: OWN.all } }, ask: async function* (question, given) { yield `${question} ${JSON.stringify(given)}` } }); opened.push(os)
+  const os = await serve({ keep: sqliteKeep(data), first, hands: (request, who, box) => hands(request, who, box, sees), own: { all: { open: OWN.all } }, extensions: WALKER(), ask: async function* (question, given) { yield `${question} ${JSON.stringify(given)}` } }); opened.push(os)
   const boss = await enter(os, ann)
   for (const id of ['f-paper', 'f-old', 'f-dead']) await boss.ask('PUT', `/api/files/${id}`, new Blob([mark(`bytes.${id.slice(2)}`)], { type: 'application/pdf' }), { 'content-type': 'application/pdf' })
   const since = Date.now() - 1
@@ -227,6 +234,9 @@ const DOORS: Record<string, Walk> = {
   '/me/days': async (me) => [await me.all('GET', '/api/me/days'), await me.all('POST', '/api/me/days', { share: true })].join('\n'), '/days/': get(...[ann, 'bob', 'wes', 'gus', 'scout'].map((one) => `/days/${one}`)),
   '/gcal': get('/gcal'), '/gcal/': (me) => me.all('GET', '/api/gcal/none'), '/gcal/begin': post('/gcal/begin', {}), '/gcal/sync': post('/gcal/sync', {}), '/api/gcal/callback': (me) => me.all('GET', '/api/gcal/callback?code=x&state=y'),
   '/reports/now': post('/reports/now', { id: 'none' }, {}),
+  // What an extension adds: the list, a page, a route that reads rows through the seat of whoever asks, and one that is not there.
+  '/ext': get('/ext'), '/ext/': get('/ext/walker/rows', '/ext/walker/pages/rows', '/ext/none/rows'),
+  '/adoption': get('/adoption'),
   '/goods/specs': (me) => me.all('POST', '/goods/specs', { table: 'goods', offers: [] }),
   '/in/': async (me) => (await Promise.all(['web.js', 'web', 'web/file/f-paper', 'whatsapp', 'email/resend', 'email/cloudflare', 'none'].map((one) => me.all('GET', `/in/${one}`, undefined, { 'x-visitor': 'v'.repeat(43) })))).join('\n'),
 }
@@ -262,6 +272,8 @@ describe('every way out', () => {
   it('gives the owner every marker, or it was never hidden', async () => {
     const { os, boss, since } = await open(), walked = await walk(os, boss, ann, since), all = [...walked.values()].join('\n'), here = new Set(found(all))
     expect(found(walked.get('/texts')!)).toContain('row.story')
+    // The extension does hand out rows, so finding none of them for the others says something.
+    expect(found(walked.get('/ext/')!).length).toBeGreaterThan(3)
     // Of these the owner is not the one it is for, or its door is the page of a customer.
     expect([...planted].filter((one) => !here.has(one) && !['guard', 'site.mine', 'spot'].includes(one) || (one === 'site.mine' && !here.has(one)))).toEqual([])
   })

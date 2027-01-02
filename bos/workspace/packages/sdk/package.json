@@ -1,0 +1,10 @@
+{
+  "name": "@agency-os/sdk",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "What an extension of Agency OS is written against: routes, pages, agent tools, jobs and services, declared as data. It imports nothing.",
+  "exports": { ".": "./index.ts" },
+  "sideEffects": false
+}

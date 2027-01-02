@@ -280,7 +280,9 @@ describe('canonical business settings format (two supported archetypes)', () => 
     for (const rel of Object.values(VIETNAM_FILES)) {
       expect(existsSync(join(target, 'packages', rel)), `packages/${rel}`).toBe(true)
     }
-    expect(readFileSync(join(target, 'src/server/with.ts'), 'utf8')).toContain('createVietnamCountryPack')
+    // The pack is found where it stands. The core is the same file for every business, whichever packs it was given.
+    expect(existsSync(join(target, 'packages/vietnam/extension.ts'))).toBe(true)
+    expect(readFileSync(join(target, 'src/server/with.ts'), 'utf8')).toBe(readFileSync(new URL('../workspace/src/server/with.ts', import.meta.url), 'utf8'))
 
     // own/ boundary exists, is excluded from kit lockfile, and survives re-apply untouched
     expect(existsSync(join(target, 'own/README.md'))).toBe(true)
@@ -363,8 +365,7 @@ describe('canonical business settings format (two supported archetypes)', () => 
     expect(existsSync(join(target, 'packages/vietnam'))).toBe(false)
     const vnStub = readFileSync(join(target, 'packages/vn-keys.ts'), 'utf8')
     expect(vnStub).toContain('return undefined')
-    expect(readFileSync(join(target, 'src/server/with.ts'), 'utf8')).not.toContain('vietnam')
-    expect(readFileSync(join(target, 'src/server/with.ts'), 'utf8')).not.toContain('countryPack:')
+    expect(readFileSync(join(target, 'src/server/with.ts'), 'utf8')).toBe(readFileSync(new URL('../workspace/src/server/with.ts', import.meta.url), 'utf8'))
 
     // Team client scoping is configured on clients table and roles
     const clientsTable = held.table!.find((t) => t.id === 'clients')

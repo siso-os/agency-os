@@ -64,6 +64,9 @@ import { LEAST_KEY } from './seal.ts'
 import { faultsIn } from './sound.ts'
 import { facesOf, type Pictures } from './web.ts'
 import { WITH } from './with.ts'
+import { loadBundles } from './extension-bundles.ts'
+import { servicesOf } from './extensions.ts'
+import { extensionsHere } from './extensions-found.ts'
 
 const zip = promisify(gzip)
 export interface Open { os: Served; writersOpen(): boolean; /** For `node:http`, or as a middleware. */ node(request: IncomingMessage, response: ServerResponse): Promise<void>; /** For its `upgrade`: a line that stays open, to an app that runs behind (own.ts). */ line(request: IncomingMessage, socket: Duplex, head: Uint8Array): void; /** Beside `npm run dev`, where the pages are somebody else's: the address of this request at the app behind, when it is one for it. `missing`: a file those pages do not have. */ its(request: IncomingMessage, missing?: boolean): string | null }
@@ -165,6 +168,13 @@ function sealOf(data: string): string {
   if (!existsSync(file)) { mkdirSync(data, { recursive: true, mode: 0o700 }); writeFileSync(file, Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString('hex'), { mode: 0o600, flag: 'wx' }) }
   const made = readFileSync(file, 'utf8').trim(); hide(made); return made
 }
+/** What this business built for itself and laid beside the core. One that does not fit is said and left out: the business opens without it. */
+async function withBundles(folder = process.env.OWN_BUNDLES?.trim()): Promise<Pick<Parameters<typeof serve>[0], 'extensions' | 'countryPack'>> {
+  if (!folder) return {}
+  const extensions = extensionsHere(), { refused } = await loadBundles(folder, extensions)
+  for (const { id, code, why } of refused) console.error(`extension ${id} is left out (${code}): ${why}`)
+  return { extensions, ...servicesOf(extensions) }
+}
 /** The workspace kept in `data`, open. The clock of its rules is the house's: nine in the morning is nine there. */
 export async function openServer({ data, address, built, demo, accounts, uploadCaps, moving, backupStatus = process.env.BACKUP_STATUS?.trim() || undefined }: { data: string; /** Where an owner moves a business in (`moving/desk.ts`). */ moving?: Serving['moving']; uploadCaps?: import('../base/upload.ts').UploadCaps; accounts?: Serving['accounts']; address?: string; /** Where the built pages lie. */ built?: string; /** Everybody's seat is open: `seatOf`. */ demo?: boolean; /** The file the backup's own timer writes what it saw into; left out, nothing is read. */ backupStatus?: string }): Promise<Open> {
   const status = process.env.HOST_STATUS
@@ -173,7 +183,7 @@ export async function openServer({ data, address, built, demo, accounts, uploadC
   const tag = !process.env.FOLLOW_VERSION && keep.writersOpen() && process.env.APP_VERSION
   if (tag) await version('start', tag, keep)
   const uploads = purposeUploads(keep, () => uploadCaps ?? os.box.one('house', 'house')?.uploadCaps ?? {})
-  const os = await serve({ accounts, keep: uploads.keep, first, address, ...(status ? { machine: () => hostStatus(status) } : {}), reach: openReach(), post: openPost(), photos: openPhotos(), copies: copiesIn(copiesOf(data), Date.now, (file) => keep.backup(file)), paused: holdOf(data, dirname(fileURLToPath(import.meta.url))), ...(moving ? { moving } : {}), ...(backupStatus ? { offsite: () => readOffsiteStatus(backupStatus, { maxAgeSec: 900 }) } : {}), seal: sealOf(data), env: (name) => process.env[name], ...(built ? { pictures: picturesIn(join(built, 'assets')), fonts: facesOf(await readdir(join(built, 'assets')).catch(() => [])) } : {}), ...(resolvedIce !== undefined ? { ice: resolvedIce } : {}), ...WITH, ...(demo ? { seats: true } : {}) })
+  const os = await serve({ accounts, keep: uploads.keep, first, address, ...(status ? { machine: () => hostStatus(status) } : {}), reach: openReach(), post: openPost(), photos: openPhotos(), copies: copiesIn(copiesOf(data), Date.now, (file) => keep.backup(file)), paused: holdOf(data, dirname(fileURLToPath(import.meta.url))), ...(moving ? { moving } : {}), ...(backupStatus ? { offsite: () => readOffsiteStatus(backupStatus, { maxAgeSec: 900 }) } : {}), seal: sealOf(data), env: (name) => process.env[name], ...(built ? { pictures: picturesIn(join(built, 'assets')), fonts: facesOf(await readdir(join(built, 'assets')).catch(() => [])) } : {}), ...(resolvedIce !== undefined ? { ice: resolvedIce } : {}), ...WITH, ...await withBundles(), ...(demo ? { seats: true } : {}) })
   os.fetch = uploads.wrap(os.fetch)
   let zone = ''
   const wind = () => { const house = os.box.one('house', 'house') as House; if (house.zone !== zone) process.env.TZ = zone = house.zone }

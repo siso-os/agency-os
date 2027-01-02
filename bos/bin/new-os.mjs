@@ -127,9 +127,6 @@ function workspace(folder, asked, put) {
     if (existsSync(vietnam)) for (const [from, to] of Object.entries(VIETNAM_FILES)) cpSync(join(vietnam, from), join(folder, 'packages', to))
   } else {
     put('packages/vn-keys.ts', '// Optional keyboard normalizer stub (regional pack disabled).\nexport function vietnameseKeys(_word: string): string | undefined { return undefined }\n')
-    put('src/server/with.ts', text(join(WORKSPACE, 'server/with.ts'))
-      .replace(/^import \{ createVietnamCountryPack \} from ['"][^'"]+['"]\r?\n/m, '')
-      .replace(/^\s*countryPack:\s*createVietnamCountryPack\(\),?\r?\n/m, ''))
   }
   // A kit that was given out holds this pin already, among the `ops` just laid: the list of all our pins stays home (bin/release.mjs).
   const pins = join(KIT, 'platform.json')

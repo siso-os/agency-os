@@ -2,8 +2,8 @@
   "id": "own",
   "name": "Own blocks",
   "what": "Room for screens a business wrote itself or had already, beside ours, which an update never touches.",
-  "door": ["block.ts", "find.ts", "look.ts", "places-bar.tsx", "sdk.ts", "stay.tsx", "way-out.tsx"],
-  "needs": ["base", "goods-stalls", "hands", "inbox", "keys", "money", "parts/ui", "roles", "ui/i18n", "wires"],
+  "door": ["block.ts", "extension-pages.tsx", "find.ts", "look.ts", "places-bar.tsx", "sdk.ts", "stay.tsx", "way-out.tsx"],
+  "needs": ["base", "goods-stalls", "hands", "inbox", "keys", "money", "parts/ui", "roles", "storefront-webhooks", "ui/i18n", "wires"],
   "versions": [
     {"n":1,"on":"2026-12-24","what":"A folder for blocks of its own","why":"A business is never quite like another","at":"c12345b7026","seal":"5b5f3df55e9e2d86"},
     {"n":2,"on":"2026-12-24","what":"An app with its own screens moves in as it is","why":"Nobody rewrites what works","at":"fb9294c4838","seal":"cf1fcff12532317e"},

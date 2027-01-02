@@ -134,7 +134,7 @@ describe('no way around it', () => {
     expect(wrong('inbox/x.ts', "await fetch('https://api.openai.com/v1/responses')")).toHaveLength(1); expect(wrong('inbox/x.ts', "import OpenAI from 'openai'")).toHaveLength(1); expect(wrong('inbox/x.ts', 'ask(words as Masked)')).toHaveLength(1)
     const own = readFileSync(join(SRC, 'translate/index.ts'), 'utf8'); expect(REACHES.test(own)).toBe(true); expect(wrong('inbox/x.ts', own)).toHaveLength(1)
     for (const [is, now] of [['await localModelFetch(config, way', 'await (way'], ['const stop =', "void fetch('/x'); const stop ="], ['const stop =', "const to = 'https://api.openai.com'; const stop ="], ['import { giveBack', "import OpenAI from 'openai'\nimport { giveBack"]] as const) { expect(own).toContain(is); expect(wrong('translate/index.ts', own.replace(is, now)), now).toHaveLength(1) }
-    const server = readFileSync(join(SRC, 'server/server.ts'), 'utf8'); expect(wrong('server/server.ts', server.replace('return told(answer)', 'return told(answer)\n ask(question)'))).toHaveLength(1); expect(wrong('server/server.ts', server.replace('hands(plain, agent', 'hands(request, agent'))).toHaveLength(1)
+    const server = readFileSync(join(SRC, 'server/server.ts'), 'utf8'); expect(wrong('server/server.ts', server.replace('return told(answer)', 'return told(answer)\n ask(question)'))).toHaveLength(1); expect(wrong('server/server.ts', server.replace('hands(plain, who', 'hands(request, who'))).toHaveLength(1)
   })
 })
 

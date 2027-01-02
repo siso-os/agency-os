@@ -160,6 +160,8 @@ import { limits } from './limits.ts'
 import { oneStatement, type BankRegion } from '../bank/region.ts'
 import type { CountryPack } from '../base/country-pack.ts'
 import { openCountryPack } from './country-pack.ts'
+import { openAdoption } from './adoption.ts'
+import { openExtensions } from './extensions.ts'
 import { openBankFeeds } from './bank-feed.ts'
 import { openApps, type Working } from './apps.ts'
 import { openChats, type Chats } from './chats.ts'
@@ -250,6 +252,8 @@ export interface Serving {
   bankRegion?: Pick<BankRegion, 'binOfGateway' | 'currency'>
   /** Optional regional pack. When `bankRegion` is omitted, `countryPack.bankRegion` supplies bank feed rules. */
   countryPack?: CountryPack
+  /** What extensions declared, written against `@agency-os/sdk` (extensions.ts). Nothing more goes in once this server has begun. */
+  extensions?: import('../../packages/sdk/index.ts').Registry
   accounts?: AccountsHost
   keep: Keep
   /** What the workspace opens with, the very first time. */
@@ -387,7 +391,7 @@ export function seatOf(request: Request, box: Pick<Box, 'one' | 'all'>): string 
 }
 /** The business as one person sees it, held for whoever works for them. `door`: the long lists are looked up through it, and not held. */
 interface Seat { box: Box; ear: Ear; door?: Theirs }
-export async function serve({ bankRegion, countryPack, accounts, keep, first, style, seats: demo, who: given, sure: hostSure, hands, own: ownDoors, apart, ask, address, pictures, fonts, ice: givenIce, reach: givenReach, post: givenPost, photos, copies, offsite, moving, machine, seal: sealWith, env, fetch: givenWay, paused, listsTickMs, rivalFetchTickMs, rivalSearchTickMs }: Serving): Promise<Served> {
+export async function serve({ bankRegion, countryPack, extensions: registry, accounts, keep, first, style, seats: demo, who: given, sure: hostSure, hands, own: ownDoors, apart, ask, address, pictures, fonts, ice: givenIce, reach: givenReach, post: givenPost, photos, copies, offsite, moving, machine, seal: sealWith, env, fetch: givenWay, paused, listsTickMs, rivalFetchTickMs, rivalSearchTickMs }: Serving): Promise<Served> {
   const setting: EnvReader = (name) => (env ? env(name) : process.env[name])
   // The one chokepoint out: every way out this server hands on is wrapped here, once, and reads ZERO_EGRESS=1 at each call (`egress.ts`).
   const way = zeroEgressFetch(givenWay ?? (((...asked: Parameters<typeof fetch>) => globalThis.fetch(...asked)) as typeof fetch), setting)
@@ -759,6 +763,9 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
   const siteCheck = await openSiteCheck({ keep, box, inTurn: (run) => inTurn(run), body: (request, most) => bodyOf(request, most), ours: (request) => ours(request), fonts })
   const customerPortal = await openCustomerPortal({ keep, box, inTurn: (run) => inTurn(run), body: (request, most) => bodyOf(request, most), ours: (request) => ours(request), fonts })
   const parcelTrack = await openParcelTrack({ keep, box, fonts })
+  /** How much of what is here is used, by people and by agents: counts of a fixed list, and nothing of what was done (adoption.ts). */
+  const adoption = await openAdoption({ keep, features: [...KINDS.map((id) => ({ id })), ...(registry?.extensions() ?? []).map(({ id, routes, tools, pages }) => ({ id: `ext-${id}`, measured: !!(routes?.length || tools?.length || pages?.length) }))] })
+  const extensions = openExtensions({ registry, box, env: setting, fetch: way, say, ownerBox: () => seatWith(PAGED, ownerOf(box)!.id), used: (id, by) => { adoption.used([`ext-${id}`], by) } }), theirHands = hands && extensions.hands(hands)
   const displays = await openDisplays({ keep, box, inTurn, taken: takenIn, fonts, qr: countryPack?.transferQr })
   const bin = recovery(box, keep, No, (who, steps, also) => commit(who, steps, undefined, [], also))
   const jobs = await openJobs({
@@ -805,6 +812,7 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
       { id: 'thrown', every: 15 * SOON, most: SOON, run: async () => { await apps.tidy(); let n = 0; for (const id of turnedDown(box)) if (!dropped.has(id)) { if (await keep.dropFile(id)) n++; dropped.add(id) } return n } },
       { id: 'feeds', every: OFTEN_ENOUGH, most: LONG, run: () => feeds() }, { id: 'outnews', every: OFTEN_ENOUGH, most: LONG, run: () => outsideNews() }, { id: 'cards', every: 5 * SOON, most: LONG, run: () => stripe.look() }, { id: 'gcal', every: 15 * SOON, most: LONG, run: () => gcal.syncAll(address) }, { id: 'lists', every: OFTEN_ENOUGH, most: LONG, run: () => lists.look() }, { id: 'rates', every: 360 * SOON, most: SOON, run: () => rates() },
       ...(keep.rehearse ? [{ id: 'copy', every: 15 * SOON, most: 30 * SOON, run: async (_signal: AbortSignal, asked: boolean) => { const one = await tried(asked); if (one && !one.ok) throw new Error(one.why ?? 'copy'); return one ? 1 : 0 } }] : []),
+      ...extensions.jobs(LONG),
       ...Object.entries(ownDoors ?? {}).flatMap(([name, { jobs: theirs = [] }]) => theirs.map((one) => ({ id: `own-${name}-${one.id}`, name: one.name, every: Math.max(1, one.every) * SOON, most: LONG, run: async (signal: AbortSignal) => { if (!isOn(box.one('house', 'house')!, name)) return 0; const owner = await seatWith(PAGED, ownerOf(box)!.id), did = await one.run(owner, () => vault.get(`own-${name}`), signal, { fetch: way, takeOrder: (event) => shop.take(name, event) }); await owner.settled(); return did } }))),
     ],
     tell: async ({ id, name, how, why }) => {
@@ -1205,7 +1213,11 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
     const release = id && keep.holdCopies?.()
     try {
       const removal = id && deed ? await readied({ of: 'row', id }, deed.by) : undefined
-      return await inTurn(() => writeInTurn(who, asked, from, app, link, envelope, removal, pressed))
+      const waits = await inTurn(() => writeInTurn(who, asked, from, app, link, envelope, removal, pressed))
+      // Somebody's own screen, or an agent. What a job or an app writes in their name is neither.
+      const agent = !!box.one('person', who)?.agent
+      if (!waits && (pressed || agent)) adoption.used(asked.map((one) => one.of), agent ? 'agent' : 'person')
+      return waits
     } finally { if (release) release() }
   }
   async function writeInTurn(who: string, asked: Change[], from?: Ear, app?: string, link?: string, envelope?: { id: string; result?: TillReceipt }, removal?: Worked, pressed = false): Promise<Asked | null> {
@@ -1660,7 +1672,7 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
     if (!hands) return json({ why: 'There is nothing here.' }, 404)
     const { request: plain, asked, lost, told } = await models.agent(agent, request)
     if (lost) return lost
-    const { box: theirs } = await seat(agent), before = theirs.changes.at(-1), answer = await askHands(plain, (plain) => hands(plain, agent, theirs))
+    const { box: theirs } = await seat(agent), before = theirs.changes.at(-1), answer = await askHands(plain, (plain) => theirHands!(plain, agent, theirs) as Promise<Response>)
     const place = whereIs(theirs, asked, theirs.changes.slice(before ? theirs.changes.lastIndexOf(before) + 1 : 0))
     if (place) air.say(agent, null, place)
     // What the agent was told is done is on the disk.
@@ -1773,7 +1785,7 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
     }
     const session = host ? null : await doors.session(request), known = host ? await host(request) : session?.person, found = known ? box.one('person', known) : undefined, me = found?.left ? undefined : found
     const fresh = session?.cookie ? { 'set-cookie': session.cookie } : undefined
-    if (is('GET', '/hello')) { const { name, mark, line, look, mode, lang, ground, logo, letters, frame, icons, door } = box.one('house', 'house')!; const canAsk = Boolean(ask || (await atwork?.canAsk())), bare = await stepless(session?.person, session?.id), who = bare ? null : me?.id ?? null, packInfo = who ? pack.summary() : undefined; return json({ workspace: 1, who, ...(bare ? { step: true } : {}), ask: canAsk, doors: !host, ...(!host && (provider || await ways.any()) ? { words: true } : {}), ...(demo ? { seats: true } : {}), ...(packInfo ? { pack: packInfo } : {}), ...(holder ? { held: holder } : {}), house: { name, mark, line, look, mode, lang, ground, logo, letters, frame, icons, ...(door ? { door } : {}) } }, 200, fresh) }
+    if (is('GET', '/hello')) { const { name, mark, line, look, mode, lang, ground, logo, letters, frame, icons, door } = box.one('house', 'house')!; const canAsk = Boolean(ask || (await atwork?.canAsk())), bare = await stepless(session?.person, session?.id), who = bare ? null : me?.id ?? null, packInfo = who ? pack.summary() : undefined, extensionPages = who && me ? extensions.pagesFor(me) : []; return json({ workspace: 1, who, ...(bare ? { step: true } : {}), ask: canAsk, doors: !host, ...(!host && (provider || await ways.any()) ? { words: true } : {}), ...(demo ? { seats: true } : {}), ...(packInfo ? { pack: packInfo } : {}), ...(extensionPages.length ? { extensions: extensionPages } : {}), ...(holder ? { held: holder } : {}), house: { name, mark, line, look, mode, lang, ground, logo, letters, frame, icons, ...(door ? { door } : {}) } }, 200, fresh) }
     if (arrives && !provider?.login?.held) return json({ why: 'There is nothing here.' }, 404)
     if (provider?.login && (arrives || is('POST', '/door/word'))) {
       const form = arrives ? new URLSearchParams(new TextDecoder().decode(await bodyOf(request, 8_192) ?? undefined)) : null
@@ -1915,6 +1927,19 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
       const body = method === 'POST' ? await parsed(request) : {}
       const answered = await pack.handle(method, path, me, body, hushed())
       if (answered) return json(answered.value, answered.status ?? 200, fresh)
+    }
+    if (path === '/ext' || path.startsWith('/ext/')) {
+      const as = looking(), them = as ?? me
+      return extensions.handle(method, path, them, async () => { const theirs = as ? await lookBox(me, them, hushed()) : await seatWith(PAGED, them.id, hushed()); if (as) theirs.still = () => { throw lookOnly(as) }; return theirs },
+        async (rest) => { const body = method === 'GET' || method === 'HEAD' ? {} : { body: await bodyOf(request, MOST_BYTES) }, { headers } = request, kept = new Headers(); stands.get(request)?.(true)
+          // Who is asking is said by the caller, never by their cookie or key.
+          for (const [name, value] of headers) if (name !== 'cookie' && name !== 'authorization') kept.set(name, value)
+          return new Request(url.origin + rest + url.search, { method, headers: kept, signal: request.signal, ...body }) })
+    }
+    if (path === '/adoption') {
+      if (!isOwner) throw notOwner()
+      if (method !== 'GET') return json({}, 405)
+      return json(await adoption.summary(), 200, fresh)
     }
     if (path.startsWith('/modules/') || path.startsWith('/trade/')) {
       const route = moduleRequest(method, path)
@@ -3475,6 +3500,6 @@ export async function serve({ bankRegion, countryPack, accounts, keep, first, st
     },
     // An opening can also have asked for its own figures, including the stock on its shelves.
     get overviewReady() { return figuring.size ? Promise.all([warming, ...figuring.values()]).then(() => {}) : warming },
-    async close() { closing = true; rivalStop.abort(); clearTimeout(sendPing); clearTimeout(shortSoon); clearInterval(listsTimer); clearInterval(rivalTimer); clearInterval(rivalSearchTimer); displays.close(); air.stop(); await doors.disposeTickets(); clearInterval(clock); box.dispose(); await accountDesk.close(); for (const one of bridges.values()) await one.stop?.(); await jobs.stop(); await atwork?.stop(); await routes.stop(); await old.stop(); await helps.stop(); await letters.stop(); await looking; phones?.stop(); chats?.stop(); await chats?.quiet(); rules.stop(); past.stop(); post.stop(); for (const ear of ears) ear.shut(); await idle(); if (keep.big) forgetSmall(keep.big); await keep.close() },
+    async close() { closing = true; rivalStop.abort(); clearTimeout(sendPing); clearTimeout(shortSoon); clearInterval(listsTimer); clearInterval(rivalTimer); clearInterval(rivalSearchTimer); displays.close(); air.stop(); await doors.disposeTickets(); clearInterval(clock); box.dispose(); await accountDesk.close(); for (const one of bridges.values()) await one.stop?.(); await jobs.stop(); await adoption.stop().catch((error) => { console.error('adoption:', error) }); await atwork?.stop(); await routes.stop(); await old.stop(); await helps.stop(); await letters.stop(); await looking; phones?.stop(); chats?.stop(); await chats?.quiet(); rules.stop(); past.stop(); post.stop(); for (const ear of ears) ear.shut(); await idle(); if (keep.big) forgetSmall(keep.big); await keep.close() },
   }
 }

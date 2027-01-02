@@ -12,7 +12,7 @@ let home = '', app = ''
 beforeEach(() => { home = mkdtempSync(join(tmpdir(), 'update-region-')); app = join(home, 'shop') })
 afterEach(() => rmSync(home, { recursive: true, force: true }))
 const read = (path: string) => readFileSync(join(app, path), 'utf8')
-const mounts = () => ({ files: existsSync(join(app, 'packages/vietnam/country-pack.ts')), mounted: read('src/server/with.ts').includes('createVietnamCountryPack()'), keys: !read('packages/vn-keys.ts').includes('stub') })
+const mounts = () => ({ files: existsSync(join(app, 'packages/vietnam/country-pack.ts')), mounted: existsSync(join(app, 'packages/vietnam/extension.ts')) && read('src/server/with.ts').includes('extensionsHere()'), keys: !read('packages/vn-keys.ts').includes('stub') })
 const HAS = { files: true, mounted: true, keys: true }, HAS_NOT = { files: false, mounted: false, keys: false }
 /** An app made before the kit wrote down which regional parts it was given. */
 const forget = () => { const { packs: _, ...lock } = readLock(app); writeLock(app, lock) }

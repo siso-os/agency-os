@@ -48,6 +48,7 @@ export async function begin(root: HTMLElement, browser: Source | (() => Promise<
     const parts = partsOf(location.hash), at = (resolveRouteAlias(parts) ?? parts)[0]
     if (hello && at && at !== 'home') void (modulesFor(hello.house.lang === 'vi' ? 'vi' : 'en').find((one) => one.id === at)?.page as Partial<ReturnType<typeof late>> | undefined)?.ready?.().catch(() => { /* Asked for once more when it is drawn, and said there. */ })
     try {
+      if (hello?.extensions?.length) more = (await import('./own/extension-pages.tsx')).withPages(more, hello.extensions)
       const box = await openWorkspace(source, first)
       // Reuse the boundary in a transition so even an expanded order stays mounted while the workspace suspends.
       const workspace = <Suspense fallback={opening}><Workspace box={box} {...more} /></Suspense>
