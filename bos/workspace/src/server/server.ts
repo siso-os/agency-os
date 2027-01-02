@@ -22,7 +22,7 @@ import { textOf } from '../docs/write.ts'
 import { captureSearchText } from '../docs/passages.ts'
 import { noAiInChain } from '../base/seen.ts'
 import type { RefusedSale } from '../order-rules/selling.ts'
-import { isOwner, namesAlone, needsStep } from '../base/line.ts'
+import { isDeputyOrOwner, isOwner, namesAlone, needsStep } from '../base/line.ts'
 import { observed, priceClock } from '../prices/observe.ts'
 import { RIVAL_FETCH_INTERVAL_MS, runRivalFetch } from '../prices/fetch.ts'
 import { SEARCH_INTERVAL_MS, runRivalSearch, searchFromEnv } from '../prices/search.ts'
@@ -217,6 +217,7 @@ import { web, type Pictures } from './web.ts'
 import { hold } from '../yes/hold.ts'
 import { countedAlone } from '../stock/count-check.ts'
 import { aloneBack, doneAlone, isFresh, JOINS, left as gateLeft, missingApprover, ownPays, REVERSAL, toBeRead } from '../yes/gate.ts'
+import { buildApprovalMeter, isApprovalKind, isMeterWindow, type ApprovalKind, type MeterWindow } from '../yes/meter.ts'
 import { mayAnswer, writesTo, ownersPrice } from '../hands/answer.ts'
 import { deedSays } from '../hands/told.ts'
 import { line as jobLine } from '../agents/jobs.ts'
@@ -2328,6 +2329,27 @@ export async function serve({ bankRegion, countryPack, extensions: registry, acc
       }
       const waits = await write(me.id, changes, undefined, undefined, undefined, undefined, true)
       return json({ at, ...(waits ? { asked: { deed: waits.deed, words: waits.message } } : {}) }, waits ? 202 : 200, fresh)
+    }
+    if (is('GET', '/deeds/meter')) {
+      if (hushed()) return unsure()
+      const windowRaw = url.searchParams.get('window')
+      if (windowRaw !== null && !isMeterWindow(windowRaw)) throw new No(400, say('Invalid window. Use 7d, 30d, 90d or all.', 'Khoảng thời gian không hợp lệ.'))
+      const kindRaw = url.searchParams.get('kind')
+      if (kindRaw !== null && kindRaw !== '' && !isApprovalKind(kindRaw)) throw new No(400, say('Invalid approval kind.', 'Loại duyệt không hợp lệ.'))
+      const weeksRaw = url.searchParams.get('weeks')
+      if (weeksRaw !== null && !/^[4-8]$/.test(weeksRaw)) throw new No(400, say('Weeks must be between 4 and 8.', 'Số tuần phải từ 4 đến 8.'))
+      const window: MeterWindow = windowRaw ?? '30d'
+      const kind: ApprovalKind | null = kindRaw ? kindRaw : null
+      const weeks = weeksRaw ? Number(weeksRaw) : undefined
+      return inTurn(async () => {
+        const liveMe = still(), as = looking(), them = as ?? liveMe
+        if (!them || them.left || them.agent || them.access === 'guest' || !isDeputyOrOwner(box, them)) {
+          throw new No(403, say('Only owners and deputies can view the approval meter.', 'Chỉ chủ và phó mới xem được chỉ số duyệt.'))
+        }
+        const here = as ? lookHere(as) : box
+        const visibleDeeds = here.all('deed').filter((one) => (!as || sees(box, liveMe.id, 'deed', one)) && sees(here, them.id, 'deed', one))
+        return json(buildApprovalMeter(here, { window, kind, ...(weeks !== undefined ? { weeks } : {}), deeds: visibleDeeds }), 200, fresh)
+      })
     }
     if (is('POST', '/deeds/approve')) {
       const as = looking()

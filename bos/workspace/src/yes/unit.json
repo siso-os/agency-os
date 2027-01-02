@@ -2,7 +2,7 @@
   "id": "yes",
   "name": "Approvals",
   "what": "Everything that waits for a yes: who asks, what it is about, and who has to say it.",
-  "door": ["door.ts", "face.tsx", "gate.ts", "held.ts", "hold.ts", "only.ts", "parts.tsx", "queue.ts", "say.ts", "use-yes.ts", "yes.tsx"],
+  "door": ["door.ts", "face.tsx", "gate.ts", "held.ts", "hold.ts", "meter.ts", "only.ts", "parts.tsx", "queue.ts", "say.ts", "use-yes.ts", "yes.tsx"],
   "needs": ["agents", "base", "care", "customers", "debts", "fields", "goods", "hands", "home", "logins", "marketing", "money", "order-rules", "parts/desk", "parts/hooks", "parts/money", "parts/ui", "people", "prices", "profit", "roles", "rules", "tables", "today", "ui/toast"],
   "versions": [
     {"n":1,"on":"2026-12-24","what":"What needs a yes first, for people and for agents","why":"So important things are asked before they are done","at":"0d1c6fc65a1","seal":"4159ca034bdc3152","pictures":["desk-light","desk-dark","phone-light","phone-dark"]},

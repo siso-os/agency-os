@@ -29,7 +29,7 @@ import { useQuietSince } from '../base/reading.ts'
 import { minor } from '../money/sums.ts'
 import { fill } from '../profit/say.ts'
 import { tillOf } from '../order-rules/pay.ts'
-import { isOwner } from '../base/line.ts'
+import { isDeputyOrOwner, isOwner } from '../base/line.ts'
 import { WaitsFor } from '../people/who.tsx'
 import { dayAt, dayWords } from '../fields/values.ts'
 import { agoOf } from '../today/board.ts'
@@ -52,11 +52,11 @@ import './queue.css'
 asksAre(whole)
 
 const useT = words(
-  { title: 'Approvals', gone: 'This approval is not here', find: 'Find an approval', show: 'Which to show', all: 'All', long: 'Waiting long', held: 'Waits for somebody else', filter: 'Filter', what: 'What it is about', who: 'Who asks', any: 'Anything', anyone: 'Anyone', many: 'Pick several', stop: 'Stop picking', pick: 'Pick', none: 'Nothing waits for you', noneLine: 'What needs your yes stands here, on the first page and on your phone.', nothing: 'Nothing like that waits', clear: 'Show all of it', choose: 'Choose what needs a yes', said: 'Answered', rules: 'What needs a yes',
+  { title: 'Approvals', gone: 'This approval is not here', find: 'Find an approval', show: 'Which to show', all: 'All', long: 'Waiting long', held: 'Waits for somebody else', filter: 'Filter', what: 'What it is about', who: 'Who asks', any: 'Anything', anyone: 'Anyone', many: 'Pick several', stop: 'Stop picking', pick: 'Pick', none: 'Nothing waits for you', noneLine: 'What needs your yes stands here, on the first page and on your phone.', nothing: 'Nothing like that waits', clear: 'Show all of it', choose: 'Choose what needs a yes', said: 'Answered', meter: 'Meter', rules: 'What needs a yes',
     m: 'min', h: 'hour|hours', d: 'day|days', now: 'now', asked: 'Asked by', number: 'Number', suppliers: 'Suppliers', day: 'Wanted for', note: 'Note', paid: 'Paid so far', due: 'To pay by', until: 'Needed by', holds: 'Needs a yes because', lines: 'What is in it', backLines: 'What comes back', backSum: 'Comes back', backWhy: 'Reason', off: 'Discount', tax: 'Tax', sum: 'Total', if: 'If you say yes:', change: 'What it changes',
     yes: 'Yes', pay: 'Approve {sum}', no: 'No', why: 'Why not? Whoever asked reads it.', send: 'Say no', back: 'Back', open: 'Open where it lives', take: 'Take it back', moved: 'Somebody has changed it since it was asked, so it cannot be done like this any more.', noSaid: 'You said no',
     chosen: 'picked', page: 'All of these', noMoney: 'What is about money, or goes to a customer, is answered one by one.', yesAll: 'Yes to all', noAll: 'No to all', went: 'answered', left: 'need a look', running: 'Running' },
-  { title: 'Duyệt', gone: 'Không có mục duyệt này', find: 'Tìm mục cần duyệt', show: 'Xem những gì', all: 'Tất cả', long: 'Chờ lâu', held: 'Đang chờ người khác', filter: 'Lọc', what: 'Về việc gì', who: 'Ai đề nghị', any: 'Việc gì cũng được', anyone: 'Ai cũng được', many: 'Chọn nhiều', stop: 'Thôi chọn', pick: 'Chọn', none: 'Không có gì đang chờ bạn', noneLine: 'Việc cần bạn duyệt nằm ở đây, ở trang đầu và trên điện thoại.', nothing: 'Không có việc nào như vậy', clear: 'Xem tất cả', choose: 'Chọn việc cần duyệt', said: 'Đã trả lời', rules: 'Việc gì cần duyệt',
+  { title: 'Duyệt', gone: 'Không có mục duyệt này', find: 'Tìm mục cần duyệt', show: 'Xem những gì', all: 'Tất cả', long: 'Chờ lâu', held: 'Đang chờ người khác', filter: 'Lọc', what: 'Về việc gì', who: 'Ai đề nghị', any: 'Việc gì cũng được', anyone: 'Ai cũng được', many: 'Chọn nhiều', stop: 'Thôi chọn', pick: 'Chọn', none: 'Không có gì đang chờ bạn', noneLine: 'Việc cần bạn duyệt nằm ở đây, ở trang đầu và trên điện thoại.', nothing: 'Không có việc nào như vậy', clear: 'Xem tất cả', choose: 'Chọn việc cần duyệt', said: 'Đã trả lời', meter: 'Đo lường', rules: 'Việc gì cần duyệt',
     m: 'phút', h: 'giờ', d: 'ngày', now: 'vừa xong', asked: 'Người đề nghị', number: 'Số', suppliers: 'Nhà cung cấp', day: 'Cần vào', note: 'Ghi chú', paid: 'Đã trả', due: 'Hạn trả', until: 'Cần trước', holds: 'Cần duyệt vì', lines: 'Các dòng', backLines: 'Hàng khách trả', backSum: 'Giá trị hàng trả', backWhy: 'Lý do trả', off: 'Giảm giá', tax: 'Thuế', sum: 'Tổng cộng', if: 'Nếu duyệt:', change: 'Thay đổi gì',
     yes: 'Duyệt', pay: 'Duyệt {sum}', no: 'Từ chối', why: 'Vì sao không? Người đề nghị sẽ đọc.', send: 'Gửi từ chối', back: 'Quay lại', open: 'Mở nơi có việc này', take: 'Rút lại', moved: 'Có người đã sửa từ lúc được hỏi, nên không làm như vậy được nữa.', noSaid: 'Bạn đã từ chối',
     chosen: 'đã chọn', page: 'Chọn hết', noMoney: 'Việc có tiền hoặc gửi cho khách thì duyệt từng việc.', yesAll: 'Duyệt tất cả', noAll: 'Từ chối hết', went: 'đã trả lời', left: 'cần xem lại', running: 'Đang chạy' },
@@ -69,7 +69,7 @@ const useQueueNote = words(
 )
 
 export default function Queue({ at }: { at?: string }) {
-  const box = useBox(), t = useT(), bar = usePageBar(), queueNote = useQueueNote(), w = useMany(), lock = useLogin(), boss = useMe(), { lang } = useHouse(), now = useNow(60_000), wide = useWide(), names = useNames(), { toast } = useToast(), sayYes = useYes(), owner = isOwner(useMe()), pane = useRef<HTMLElement>(null)
+  const box = useBox(), t = useT(), bar = usePageBar(), queueNote = useQueueNote(), w = useMany(), lock = useLogin(), boss = useMe(), { lang } = useHouse(), now = useNow(60_000), wide = useWide(), names = useNames(), { toast } = useToast(), sayYes = useYes(), owner = isOwner(boss), canMeter = isDeputyOrOwner(box, boss), pane = useRef<HTMLElement>(null)
   const sure = isWhole(useNeeds(), useQuietSince()), asks = useAsks(), deeds = useAll('deed'), gates = useAll('gate'), { mine, held } = useMemo(() => queueOf(box, asks, lang, now), [box, asks, deeds, lang, now])
   const [show, setShow] = useState<Show>('all'), [sieve, setSieve] = useState<Sieve>(ALL), [picking, setPicking] = useState(false), [picked, setPicked] = useState<ReadonlySet<string>>(new Set()), [several, setSeveral] = useState<{ items: Item[]; start: 'yes' | 'no' }>(), [left, setLeft] = useState<{ id: string; then?: string }>()
   const both = [...mine, ...held], list = sift(mine, { ...sieve, long: show === 'long' }), others = sift(held, { ...sieve, long: show === 'long' }), wants = left && at === left.id ? left.then : at, asked = both.find((one) => one.id === wants), other = useOne('deed', wants && !asked ? wants : undefined)
@@ -125,7 +125,7 @@ export default function Queue({ at }: { at?: string }) {
               : !sure ? <Missing /> : <ListEnd small place="approvals" state={deeds.some(one => one.state === 'done' || one.state === 'no') ? 'done' : 'new'} line={t.none}
                 action={owner && !gates.length ? <a href={to('yes', 'rules')}>{t.choose}</a> : <a href={to('yes', 'said')}>{t.said}</a>} />}
           {others.length ? <section className="ws-yq-others"><h2>{t.held}</h2><ul className="ws-yq-list">{others.map(line)}</ul></section> : null}
-          <nav className="ws-yq-ways" aria-label={t.title}>{(['said', 'rules'] as const).map((one) => <a key={one} href={to('yes', one)}><span>{t[one]}</span>{one === 'rules' && gates.length ? <b>{formatNumber(gates.length)}</b> : null}<ChevronRight aria-hidden="true" /></a>)}</nav>
+          <nav className="ws-yq-ways" aria-label={t.title}>{(canMeter ? (['said', 'meter', 'rules'] as const) : (['said', 'rules'] as const)).map((one) => <a key={one} href={to('yes', one)}><span>{t[one]}</span>{one === 'rules' && gates.length ? <b>{formatNumber(gates.length)}</b> : null}<ChevronRight aria-hidden="true" /></a>)}</nav>
         </div>
         {wide && open ? <section className="ws-yq-pane" ref={pane} tabIndex={-1} aria-label={open.words}>{detail}</section> : null}
       </div>

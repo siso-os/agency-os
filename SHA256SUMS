@@ -1188,6 +1188,7 @@
 193f272430e202c669e8188ed51453420c1b8b4ae12cb9b9638ccbd1c574521d  bos/test/workspace-board-pictures.test.ts
 195335177fd67c72e4adf57ed1694841c75bbe1ac6840e5907d74f9e28090311  bos/src/marks/ceramic/files-96.webp
 19569766893acec448802ff67511cccf89f2788c5f64e00db2b4cf37b67be8b0  bos/workspace/src/docs/use-readable.ts
+19587dc8f65d60b1fbb6f310b464d5e8c454902ba5c01b9091af383da484580a  bos/test/workspace-walk.test.ts
 1958f00ffdcccf70b5c35d162d026f7631f4a4815e85d25e39ad00700dc88aff  ui/src/arc/date-range-picker/date-range-picker.tsx
 1960b7cd027e0d2e3988d2607007ae67f470aae5d1972e6cbe5136d390e94793  bos/workspace/src/sample/shop/supply.ts
 19619690d74a907c6c8e81918fb6782d7fbd5acda57e627488c268ce20766b07  shelf/intake/examples/arc/date-range-picker.tsx
@@ -1459,7 +1460,6 @@
 1ecfe65a91fb9a7914a802fbdb9a515f40f11ee6ea6f195f263e301496da685d  bos/bin/verify/ui-verify/pixel-diff.ts
 1edafc8e9ef7f9774c02afaba3d20e8625adecae22ef182b7338258c3c3adb36  bos/workspace/src/sample/agency/drive/juno-agreement.pdf
 1ee07eec51783e66233c9a2996b8dcbffb49bdb2f32f29500004c26c70354ea7  bos/test/workspace-top.test.ts
-1ee7704c0684b696da36eb71b0054158d55adfbeccdf79aa7821581dd399a8b8  bos/test/workspace-walk.test.ts
 1ef163a9bedad4955028d27ac1050fb28408cb5f885ba5f8515a201f846a94af  bos/workspace/src/base/small/clay-calendar.webp
 1ef2fd8b9c5177b9a57d09cdf1967419c44d9610459eb835da4436e44ba5339e  bos/workspace/src/finds.tsx
 1ef8757ca9089be43cdc0656761cfbad5eb76bd37e1785741832e34e29bc95fe  bos/workspace/src/base/links.ts
@@ -2515,6 +2515,7 @@
 37249f58c4c1ac4246f8f3484a2700010293d5016d5e80cf907e46f31eb34f44  bos/test/journeys/08-owner-day-and-profit.mjs
 3741385d255c353379329211cbf5d2e7ec13bc7db358f1e07e9e47ec3eaae4f0  bos/workspace/src/talent/asks.ts
 37476facbf933008e1552cd077a02d0856190b9202facb2755e13d8aeae38485  bos/workspace/connect/haravan/photos.css
+374c9512d956b5844c24d4343d0cf02b06f22d8accad28764c402cada9080a0c  bos/test/workspace-yes-meter-ui.test.tsx
 3752a02f3c49ab75c5ee381682835a03404b3c87a580fadff0c52d842b273dfc  shelf/vendor/vip-ui/charts/chart-force.tsx
 37555e681f8a2108fc72ffbf9e125abb66ff94ed57d9130cd548ebd5281bbf70  shelf/vendor/dresscode-2/ui/badge.tsx
 37555e681f8a2108fc72ffbf9e125abb66ff94ed57d9130cd548ebd5281bbf70  shelf/vendor/dresscode/ui/badge.tsx
@@ -3074,6 +3075,7 @@
 42c6e232899558f8b9a8472b349e90813721853cb4d60947059f8f2471f1b79d  bos/src/ai/catalogue.ts
 42c99adb2a8d7446b747f5f15f564fc6ebbcef9676015aa7b70d22d620579bbc  bos/workspace/connect/haravan/facts.ts
 42d14b76f33032aa279d7512a94df62c99fec8a0789125d93afd80ba03d14455  bos/workspace/src/live/unit-notes/00000006-35d8adc3-5d15-4c3f-8103-d7a5b9b7c909.json
+42d372464bcda61ab6e2909b21f69b137378f748790e1f2531a53e77bc3d11ca  bos/workspace/src/yes/unit.json
 42d75425d4f0c32a58d851ebbde3a02a190d3eba67b44c46c0736050a97b2349  bos/workspace/src/ways/learn.ts
 42dbb0fb1c708f5fa90405ddf6663d9c5d2d7b304cb4f64b89978fdf5985407f  bos/workspace/src/goods/logos.css
 42e25bc552b9eab95f6960ae75a633c6c5dd515d38654ce954f2fcb1df6cee89  shelf/vendor/bklit/charts/dash-tail-stroke.tsx
@@ -3460,7 +3462,6 @@
 4b216668f495531de8d8e8ccca550d133bc48a5b056faf3ec5cedc067a27e271  bos/workspace/src/buying/module.tsx
 4b27bec22414f3af62c169593ae0eb459acc2b42c726266f95bbce598d145d7b  shelf/intake/examples/arc/hold-to-confirm.tsx
 4b27bec22414f3af62c169593ae0eb459acc2b42c726266f95bbce598d145d7b  shelf/vendor/arc/examples/hold-to-confirm.tsx
-4b27bedaee197a2cef2c2a188c65316e3ceb697a60aed41d929ce61815e517dc  bos/workspace/src/server/server.ts
 4b2b7bf269e43a5b90db8ab61adb7ebc160c99329dce74f0901f28372a2fb47f  shelf/vendor/ssych/ui/mac-os-dock.tsx
 4b317deb16411e33c7d33ce62969513c68435f32f44eb9ac182d13a3335993f5  shelf/vendor/arc/arc/countdown/countdown.module.css
 4b32c9502072efb6b359ae873546f1271d6db4e3272ef196617da56cc3aa1bce  bos/src/pages/work-queue.tsx
@@ -4157,7 +4158,6 @@
 5a5e27bd6a024482b9ba006c3f5158e413f1411ec55494777161f8474ddb77da  bos/src/backdrops/scrim.ts
 5a5fd8d07301a15439adf790207fb34cfcb30b851166ca79c183c6a216ebbbd2  bos/workspace/src/base/facts.ts
 5a61eb99754693fdccba785db6d8c52b82736eae9b4222f9912f894044527c75  package-lock.json
-5a67396dc346db0ce99890554e310b34e390594f20bd77affd909158d772901d  bos/workspace/src/yes/yes.tsx
 5a8632f5f022fa11cfba3f879df40e2f1a28a18be4c1ab031b531a1c38bb2335  bos/workspace/src/outside/use-gcal.ts
 5a8a71092c197a664462577faaa8bacb424e98ae0bbe1798889bbaf3e8ac009f  shelf/vendor/arc/arc/rating/rating.tsx
 5a910563ccc664eafe737045857caeb77ad8b99104f352e4170d16cb8e158be6  bos/src/boards/number-tile.tsx
@@ -4299,6 +4299,7 @@
 5d7628539c25c28843f6fdde79d6a1d4bcb16c6a68982286a8f1725d43c8aaca  paperclip/web/use-usage.ts
 5d76be6be7a30cc8e722909705b5c481518cad2ea12f4fe9bed5ed7a47b3eca6  bos/test/workspace-hiring.test.ts
 5d7ba857c461b593c1b92c3c60c4969a340ee898b83e57209fc62f1ef53ce7fe  atlas/test/fixtures/house/GOALS.md
+5d84503ae867ca15a1d415c08dbcdbca338982de07da01c90d1f8c92699d067e  bos/test/workspace-yes-meter.test.ts
 5d8bf4acf1499c5689401599949da605c6d7661f1dda15b9c7dec2a8931e0f8b  sso/README.md
 5d9871ee468abbd3577b2ac33f865908854a3ba6fe32f234745d3aa2ab6f0473  shelf/vendor/bklit/charts/pattern-area.tsx
 5d9a1ec908de8241be370309d98b69d9460c889f542464efddd34a013f27bccb  shelf/vendor/arc/arc/progress/progress.module.css
@@ -4413,6 +4414,7 @@
 5ff6bf3aea8ac9784416b6af4c0e1798e7e657feef86789f45b1821e74fff0f0  bos/workspace/src/debts/use.ts
 5ffb0b6d2e1e26af9401243f4036e0c00357e4176f2a22a7bba58e5117f9658f  bos/workspace/src/calendar/unit-notes/00000002-017e1f33-dcc9-4fb6-a414-0b7413bf5400.json
 6000ccc43af34df04770ccb48eb783dbfa464ed62a731a5859bc342cfea8b971  bos/test/workspace-air.test.ts
+6005f5817f02444bc0dd256563d8b3f7097db69fd7abbf831e8be2ec10ce1fd2  bos/workspace/src/yes/meter.css
 6006237374e98b2ba00b1332af5fd27378066abaa5562fc87a7b946cc9252aff  bos/workspace/src/goods/said.ts
 600733da1550f72341dc4f0d687ed14b8efa7ef728d0f403cb9d8c59355bbfd5  shelf/vendor/cnippet/charts/scatter-chart.tsx
 600a2bdb79e748f6df417de15bcf4523d393e6f6f6a6b72ed9083840b49abd00  bos/workspace/src/shop-desk/game-of.tsx
@@ -5082,6 +5084,7 @@
 6eb081ea7b1efa8350e007173b1c68a0a36c08d226d4935890dfc2e5fdf3c6ea  bos/workspace/src/home/unit-notes/00000027-0936eeab-9480-4b91-a87b-88da012189f0.json
 6eb9ee728887d16321bdfd6529e70812c6f012abe2abbb85387578eeb46768ec  bos/workspace/src/moving/page.tsx
 6ebe36810dc75dcbe1684083d55c2bf98fc699b99a7315a9a9ea146c7db1e7f7  bos/workspace/src/base/sky/use-first-light.ts
+6eced5de80dadb0f9abf92f45430ad8becdd0d5dfcf7f8f81774caee5bcc28e7  bos/workspace/src/server/server.ts
 6ed2bd98dd0320b940fcc88ab479198017ffbbb0464b884a3ac5eb53f73b7d83  bos/workspace/src/goods/selling-notes.tsx
 6ee00c0c470afa92f2558ccb0c29dc797a1ea537cf7533cece1a3da6032cd551  bos/workspace/src/home-board/unit-notes/00000006-5ea4adb2-f3dc-49ac-8013-c60301600006.json
 6ee1649b4f3f94a136ed71ce2976a66f98d49472d3b9ea9cf7157315ffc284b5  bos/workspace/src/sample/shop/hours.ts
@@ -8745,6 +8748,7 @@ bd60f938e89fc0989d787040da8bef02ea44e249d800e6f892ae561e45ce9e44  shelf/vendor/a
 bd637276edd5eaf16a39e73d9dda8f94aa1594e3903a2b7cdb24111f798b8339  shelf/vendor/arc/arc/money-input/money-input.tsx
 bd677b0c3d8398010541c129fca2c69571b75b40e2dfd70e739b75dee18081df  bos/workspace/src/shell/unit-notes/00000002-f7320e55-f76c-4791-9b9c-e4438a5b116c.json
 bd683119bd5aad9d13827843426eb045f2cedbacd0c9578bf4434d85f6af8745  bos/workspace/src/rules/rule.tsx
+bd6a345da17fe4e68556ddd07e3ae6167f86122b54c0e5e8519b465f9fb7aaf6  bos/workspace/src/yes/queue.tsx
 bd776cbbdd1cbffb7d5184dbe085cb5de294c3a3732694e86fb8b7a1468654ae  bos/workspace/src/marketing/use.ts
 bd7db4f3a754233999235fb71432e8ddac67b9502756cd6fb30a2a8877fa0e27  docs/test/fixtures/templates/02-returns.md
 bd7ec1492bafd13e09d366c5e9a908938065175236400618a2d2e4055e54a70b  bos/workspace/src/sample/agency/training.ts
@@ -9418,7 +9422,6 @@ cd1e3f38d6a1b8785f35cb7eb812c58619886143d2ec1f1b7c829035ab2347e5  bos/workspace/
 cd1fb342a4673d1f856a56329bb3791439beadaf76c66901e66b7369e7295403  bos/workspace/src/deliver/use.ts
 cd4035b86af062707ed1449e59d742b8f8b0af9e5bbe75ae378eaeda20a29af0  bos/workspace/src/stock/word.ts
 cd4262b0f5bb84c54d49efa4565ec6f3a64870b7d7c1349dfe685ec6e198fdf4  shelf/vendor/bklit/charts/filter-data-by-x-domain.ts
-cd4c4e113758a3b19c0468bcfc92ce352e619c438bbfae38b787815867e46a41  bos/workspace/src/yes/queue.tsx
 cd4e2c0332cb3a3f0dfc0a2ce2f3f4d63b94ce5047aaebec7a0ee67f9c1dfc46  bos/workspace/src/customers/tiers.tsx
 cd5332110a4bda94aa41173dfbfbaaa596218ff06d7d344ec2e9c96be01405c7  bos/test/workspace-ask.test.ts
 cd5c8c21badd3d4448d57868aa3c886b535a880cd0144cc6b4a48241e0b927f5  bos/workspace/src/sample/shop/deliver.ts
@@ -9943,6 +9946,7 @@ d8871072e162f5af2c2dcde41a2ba5db24a241a646b83f394be824f12bca4fe6  shelf/vendor/v
 d8929270d8d6eac69b3e16ea5359bd49fe4d5a212e76d95687a28c339c5cf74f  bos/workspace/src/sample/agency/parts.ts
 d89c290382b122b1220847f244a8e84f83d8865e24d376ec12f2935e75f871ad  bos/workspace/src/learn/owner-lessons.ts
 d89f34408950d13e1509de1a03a1834f6aae75a00e1d15da54ad90748b372e8e  bos/workspace/src/chat/around.ts
+d8ad32a8493f518f0fbc81e71d33470b15e42166f6d4cd1b7bbdad86c99f8fba  bos/workspace/src/yes/use-meter.ts
 d8ad884ee4679d7f5c3097546c53ff32657d8f59cc283570e7fcfb7ff3f2af53  bos/workspace/src/base/unit-notes/00000055-fcf0dda5-1d03-4739-be57-357b3ab711cd.json
 d8b5f93ec5ce7b6d39612183d650cfdc5c0c17cb1a7d8934e24a3237a9ab0efc  bos/workspace/src/paper/unit-notes/00000007-177fa4f5-37bc-424e-aff4-4167c6f63976.json
 d8b8dab62e0a7d56a0fe7d4e01b4256dac2c15e9c0bf942c6ba1f0e260bf94c3  bos/test/workspace-tasks-line.test.ts
@@ -10308,6 +10312,7 @@ e0fe2aee2f692ab6961c7ca92fb7f5c520e08ae6b244babade33be9a31cc0400  bos/test/works
 e0fe372ee1313ac11788d376a8083203a968e07b88fab4ae18208e00372a4fee  bin/guide-recorder/record.mjs
 e1021a5bde51ac5a71878a4b7e06d41289255aa088c29e74bd07f193553e4a82  bos/test/workspace-shop-quests.test.ts
 e123ec94dd298603b0915394d7a7f70eba2dbe8ca3eab769e36064554150ca03  bos/workspace/src/time/kinds.ts
+e12845af235300482d589ce1f8663c4bb97a478144adca9c516932b1d7ea50ba  bos/workspace/src/yes/meter.ts
 e12e3e212b8234ab443ac1c3eb71065112816d0a6cf8e6f41ee2b0fcd29b18ae  bos/docs/AN-APP-THAT-RUNS.md
 e1434b551236f737de291e0d93ccfe412e3d26158962cb7cae0a2773ead04d1e  ui/src/library/charts/all.ts
 e14663c6a067c3bf40a10f3383bfe60922c914e35494b8cf4f3e8f9167886a3d  bos/workspace/src/buying/pricing.tsx
@@ -10492,6 +10497,7 @@ e5a556c3fe9bd18b2fe80499f3d7b7a1148dc8f78b3a7c83363b2955f358d0a9  bos/workspace/
 e5ac067c3b6d8a4e1ece105a4348bfe613ef337627ae7126dc427a5bb3483ca3  bos/workspace/src/goods-stalls/others.ts
 e5b2083cd278f5806aae1fd7f8a649c4947b171ff2b318a7114f095f7dbe621d  bos/workspace/src/sample/agency/pay.ts
 e5b231f55e18ca7dc918d335a82f6a94444c08b271f4401e4a4f9fba81333300  bos/workspace/src/goods-way/unit-notes/00000001-884e8c2b-e215-498a-9a7f-9b1170bd466c.json
+e5b5c01c19dcbbf7e406a6cc9563e3543bae4a907a935819594931b3b5702026  bos/workspace/src/yes/meter-words.ts
 e5b9c0270d4da11f7f486ea89047918f787781f15e47836ddffb2a6cdbb31b5c  shelf/vendor/evilcharts/evilcharts/charts/echarts-line-chart.tsx
 e5baf819f9ee0edcbeafc27ea1bb1583d510d8cd38b782bad7ac02f4783048fc  bos/src/grid/use-caret.ts
 e5c69a033166cc9423695a73070b5aac239d03a83fba321cab3dbf9f92227af9  bos/workspace/src/sample/common/deliver.ts
@@ -10966,7 +10972,6 @@ f025abdc8307fd51d1507c66e60caf389a545ab1e7c6acf98424978bc36d6875  bos/workspace/
 f0280e8fbb34269672ed7e88be914e909f9f3cf2b844c929fea2af010d87e79a  bos/src/scenery/paper/shop.webp
 f02fd5279efff894feeb1fc724793b7f1080b1f437be93ed06ec88d21fb45211  bos/test/desk-parts.test.ts
 f03153d5eeadf7575b1aabba5a2f9091e3ada7f0e7753405613991d9688cdf55  bos/workspace/src/buying/took.ts
-f03c54d13fed10c786b0d056cae5280711d56577398f37be53810db21ed90fed  bos/workspace/src/yes/unit.json
 f049f58334beaf3df97814906940a2e6dd0ba7b90f74f93a6a29944232d4c15e  bos/workspace/src/money/unit-notes/00000002-b942ae1a-102d-499f-8de7-5ab6f9b20814.json
 f051116f82e1ebcc4a2f84dc91afe058a43129505913fbe939666f8fe9064099  bos/test/look/right.html
 f054e9011b8e2e2ef3a0fe0f83aeb02bdb83cf03fcd38043de067e0e8bcffaef  bos/test/workspace-buying-accounts.test.ts
@@ -11109,6 +11114,7 @@ f3b70d6c1b16a175ec03b44f74427d148ee2028a4df43a37a8566a38a036ca02  ui/src/library
 f3bc12aa7595d0106507e943fed989d1ba12e79218cb7da511b30241275f2484  shelf/catalogue.json
 f3c933bd0b0ce990724241b6a2738162920ae1e2d941c7330e7a121da5d32fdd  bos/workspace/src/base/small/world-forest-noon.webp
 f3d4fadd1cc6950e89c3c6c9c6d6754b79272e8c604a76b53a55667a95d23f79  atlas/test/helpers.ts
+f3dc98bebf4584c731aa23dbfba3327454f6a797cb0a3bc6302b28f7a02322fc  bos/workspace/src/yes/meter-view.tsx
 f3e867fa70428c701b91cdf215079248dabf5a629250de306bddc2762fd32ac1  ui/src/date/time-box.tsx
 f3e9e2a99bf68164e680101a2638d1bbfb58bcd3ca82734b4c147a5507012421  bos/src/parts/grace.tsx
 f3f5f78b91324102d1ecc055c01d64350caff85f2366e525fbff01047aa0a96f  shelf/vendor/bklit/charts/chart-defs.ts
@@ -11135,6 +11141,7 @@ f46267a72fa3a3215c5e48025ff47e2ec3d7cc989b5447ee0eee94bd37d25ac0  shelf/vendor/o
 f4682d1f055844902526e73c006294b13385c25aca2a941e9378d6e1830e6f63  bos/workspace/src/cash/cash.css
 f47661aaeab9c1409229ae3281f400f60b92a3b5ecc56a47455e5bc1ea428674  ui/src/kbd/kbd.tsx
 f4778e7f3330df85f31cb7610f4d40394ec88ec3da6a755bd7670e9fcee50cfa  bos/workspace/src/supply/api.ts
+f4848de5c742a5d4444b831f9255788968d0e09a2287f4d01085146bf8bffa75  bos/workspace/src/yes/yes.tsx
 f4883ee05bda3cbd19ed67753399cad991578521be2f06f542d427c4607e1eac  shelf/vendor/shadcn-ui/chart-radial-grid/chart-radial-grid.tsx
 f498814f6b658e86c206d3bfbcd5a7e9094013ce04a8a2d5fd97dbf9b97e8bf9  bos/workspace/src/goods-stalls/unit-notes/00000001-fa67a25c-e3b2-4263-9088-aa4f4d64fcd2.json
 f49dcd039f31e298ecc13065ebf8109f8e87ab114203778ade0d0803e5f41ff5  bos/workspace/src/shows/run-sheet.tsx

@@ -159,6 +159,7 @@ const DOORS: Record<string, Walk> = {
   '/bin': async me => [await me.all('GET', '/api/bin'), await me.all('POST', '/api/bin', { from: 0, words: 'ZQ' })].join('\n'),
   '/cal/ics': get('/cal/ics'), '/cal/ics/': get('/cal/ics/none', `/cal/ics/${KEY}`),
   '/supply/sync': get('/supply/sync'),
+  '/deeds/meter': get('/deeds/meter', '/deeds/meter?window=all'),
   '/deeds/approve': post('/deeds/approve', { deed: 'none' }),
   '/auto-jobs/status': get('/auto-jobs/status'),
   '/auto-jobs/action': post('/auto-jobs/action', { kind: 'run', target: 'none' }),
