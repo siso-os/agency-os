@@ -1,6 +1,6 @@
-// origin: a partner's rules, taken over as code and set on the box. What others ask for the same thing. Theirs counts only when it is the same down to every
+// origin: siso build. What others ask for the same thing. Theirs counts only when it is the same down to every
 // choice: one code on another size is another thing, and what is not sure waits for a person. An old price, one of something they have none of, or one
-// that is far off, says nothing. Nothing is fetched: somebody types it, or an agent of ours brings it.
+// that is far off, says nothing. Automated price readings flow through `./compet/` (multi-tier extraction + SSRF/robots/rate-limit guard in `./compet/fetch.ts`).
 import { compare, identity, maxAge, normalized, readings } from '../prices/rivals.ts'
 import { type Box } from '../base/box.ts'
 import { fold } from '../base/fold.ts'
@@ -11,6 +11,25 @@ import { sideOf } from '../supply/match/side.ts'
 import { oursOf } from '../supply/work.ts'
 import { valuesOf } from '../goods/kinds.ts'
 import type { Thing } from '../goods/list.ts'
+import { toRivalBringPayload, type EvaluatedOffer } from './compet/index.ts'
+
+export {
+  detectPriceAnomaly,
+  evaluateCompetitorOffer,
+  extractCompetitorPrice,
+  parsePriceToMinor,
+  toRivalBringPayload,
+  type AnomalyOptions,
+  type Availability,
+  type EvaluatedOffer,
+  type EvaluateOfferInput,
+  type ExtractedPrice,
+  type ExtractionConfidence,
+  type ExtractionTier,
+  type PriceAnomaly,
+  type ReviewReason,
+  type RivalBringPayload,
+} from './compet/index.ts'
 
 /** So many days a price is news. */
 export const FRESH = 14
@@ -59,18 +78,44 @@ export const sideOfGap = (gap: number): Side => (gap >= 50 ? 'above' : gap <= -5
 export function shopOf(url: string): string { try { return new URL(/^https?:/i.test(url) ? url : `https://${url}`).hostname.replace(/^www\./, '') } catch { return '' } }
 /** A page on the web, or nothing. */
 export function pageOf(said: string): string | undefined { const word = said.trim(); if (!word) return undefined; try { const url = new URL(/^https?:\/\//i.test(word) ? word : `https://${word}`); return /^https?:$/.test(url.protocol) && url.hostname.includes('.') ? url.href : undefined } catch { return undefined } }
-export interface Brought { replace?: string; variant?: string; tier?: Rival['tier']; shop?: string; url?: string; title?: string; code?: string; /** Nothing: they have none. */ cents?: number; currency: string; /** Whoever types it has looked, and it is the same. */ same?: boolean }
+export interface Brought { replace?: string; variant?: string; tier?: Rival['tier']; shop?: string; url?: string; title?: string; code?: string; /** Nothing: they have none. */ cents?: number; currency: string; /** Whoever types it has looked, and it is the same. */ same?: boolean; /** Explicit review flag for low-confidence or anomalous automated readings. */ needsReview?: boolean }
 /** Writes down what somebody saw today. The same page, or the same shop without one, is the one we have already: its price goes behind those before. */
-export function bringPrice(box: Box, row: string, { shop = '', url, title, code, cents, currency, same, variant, tier, replace }: Brought, at = Date.now()): Rival {
+export function bringPrice(box: Box, row: string, { shop = '', url, title, code, cents, currency, same, variant, tier, replace, needsReview }: Brought, at = Date.now()): Rival {
   const name = shop.trim() || shopOf(url ?? ''), seen: RivalSeen = { ...(cents === undefined ? {} : { cents }), currency, at, by: box.me }, had = box.all('rival').find((one) => one.row === row && (replace ? one.id === replace : url && one.url ? one.url === url : fold(one.shop) === fold(name) && (one.url ?? '') === (url ?? one.url ?? '')))
   const replaced = !!had && !!replace && had.url !== url
   if (replaced) seen.newLink = true
-  const details = { ...(tier || replace ? { tier } : {}), ...(variant ? { variant } : {}) }
+  const details = {
+    ...(tier || replace ? { tier } : {}),
+    ...(variant ? { variant } : {}),
+    ...(needsReview === true ? { needsReview: true as const } : needsReview === false ? { needsReview: undefined } : {}),
+  }
   const said = same === undefined ? {} : { said: { same, by: box.me, at } }
   if (!had) return box.put('rival', { id: newId(), row, shop: name, ...details, ...(url ? { url } : {}), ...(title ? { title } : {}), ...(code ? { code } : {}), ...said, seen: [seen], by: box.me, at }) as Rival
   // Another name than before is another thing until somebody says otherwise.
   const other = replaced || (variant !== undefined && variant !== had.variant) || (title !== undefined && fold(title) !== fold(had.title ?? '')) || (code !== undefined && fold(code) !== fold(had.code ?? ''))
   box.patch('rival', had.id, { ...details, seen: [...had.seen, seen].slice(-KEPT), failed: undefined, ...(shop.trim() ? { shop: name } : {}), ...(url || replaced ? { url } : {}), ...(title ? { title } : {}), ...(code ? { code } : {}), ...(same !== undefined ? said : other && !box.one('person', box.me)?.agent ? { said: undefined } : {}) }); return box.one('rival', had.id)!
+}
+/** Persist an automatically extracted and evaluated competitor offer, flagging low-confidence or anomalous prices for review. */
+export function bringExtractedPrice(
+  box: Box,
+  row: string,
+  evaluated: EvaluatedOffer,
+  opts: { url?: string; shop?: string; tier?: Rival['tier']; replace?: string; fallbackCurrency?: string } = {},
+  at = Date.now(),
+): Rival {
+  const payload = toRivalBringPayload(evaluated, opts)
+  return bringPrice(box, row, {
+    shop: payload.shop,
+    url: payload.url,
+    title: payload.title,
+    variant: payload.variant,
+    code: payload.code,
+    cents: payload.cents,
+    currency: payload.currency,
+    tier: payload.tier,
+    replace: payload.replace,
+    needsReview: payload.needsReview || undefined,
+  }, at)
 }
 export const sayRival = (box: Box, id: string, same: boolean) => box.patch('rival', id, { said: { same, by: box.me, at: Date.now() } })
 /** Mark one or many competitor matches as same/different in a single undoable step. */
