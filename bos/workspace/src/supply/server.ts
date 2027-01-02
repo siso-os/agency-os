@@ -6,6 +6,7 @@ import { MAX_HOLD_PCT, accessOf, canRelease, canReview, decide, feederOf } from 
 import { readInto, READS } from './lists.ts'
 import type { PairStep, supply, Supply } from './kinds.ts'
 import { decidesSell, mayAskToSell, sellAskId } from './sell-ask.ts'
+import { canSeeStarCosts, redactSupplyStar, validStarEdit } from './star-queue.ts'
 import { samePerson } from '../base/line.ts'
 
 export const sees: SeesFor<typeof supply> = {
@@ -50,6 +51,8 @@ export const writes: WritesFor<typeof supply> = {
       const value = now[key]
       if (was?.[key] !== value && (!reviewer || (value !== undefined && (!Number.isInteger(value) || value < 0 || value > (key === 'priceHoldPct' ? MAX_HOLD_PCT : 100))))) return 'fixed'
     }
+    const starGate = validStarEdit(here, me, was, now, same)
+    if (starGate !== true) return starGate
     // A new list says no more than its one read does (`signed` below works that out), and nobody has answered anything on it yet.
     if (!was && (now.stopped?.length || now.heldPrices?.some(h => h.status !== 'pending' || h.by !== me.id))) return 'fixed'
     if (!same(now.lines, was?.lines) && new Set(now.lines.map(l => l.code)).size !== now.lines.length) return 'fixed'
@@ -58,6 +61,7 @@ export const writes: WritesFor<typeof supply> = {
       const read = now.reads.at(-1)
       const fresh = read && read.by === me.id && !read.wrong && Number.isInteger(read.many) && read.many > 0 && read.many <= now.lines.length && !was.reads.some(r => r.id === read.id)
       if (!fresh) {
+        if (!same(now.starMalformed, was.starMalformed)) return 'fixed'
         const pending = new Set(was.heldPrices?.filter(h => h.status === 'pending').map(h => h.id))
         const answers = now.heldPrices?.filter(h => pending.has(h.id) && h.status !== 'pending') ?? []
         if (answers.length) {
@@ -67,7 +71,7 @@ export const writes: WritesFor<typeof supply> = {
       }
     }
     const invalid = (n?: number) => n !== undefined && (!Number.isSafeInteger(n) || n < 0 || n >= 1e13)
-    if (now.lines.some(l => invalid(l.price) || invalid(l.sell)) || now.heldPrices?.some(h => invalid(h.now))) return 'fixed'
+    if (now.lines.some(l => invalid(l.price) || invalid(l.sell)) || now.heldPrices?.some(h => invalid(h.now)) || now.starMalformed?.some(m => invalid(m.price))) return 'fixed'
     const had = new Set(was?.reads.map((one) => one.id))
     return now.reads.every((one) => had.has(one.id) || one.by === me.id) || 'name'
   },
@@ -117,10 +121,12 @@ export const plainly: PlainlyFor<typeof supply> = {
   supply: (_item, some, { here, me }) => {
     if (!some || typeof some !== 'object') return some
     const { reservations, ...publicList } = some as Partial<Supply>
-    if (canRelease(here, me)) return publicList as typeof some
+    const showCosts = canSeeStarCosts(here, me)
+    if (canRelease(here, me)) return redactSupplyStar(publicList, showCosts) as typeof some
     const { heldPrices: _prices, stopped: _stopped, originals, fileEvent, makes, ...visible } = publicList
-    if (!me || me.agent || noSupplierPrices(here,limitsOf(here,me))) return visible as typeof some
-    return { ...visible, ...(originals ? { originals } : {}), ...(fileEvent ? { fileEvent } : {}), ...(makes ? { makes } : {}) } as typeof some
+    const safeVisible = redactSupplyStar(visible, showCosts)
+    if (!me || me.agent || noSupplierPrices(here,limitsOf(here,me))) return safeVisible as typeof some
+    return { ...safeVisible, ...(originals ? { originals } : {}), ...(fileEvent ? { fileEvent } : {}), ...(makes ? { makes } : {}) } as typeof some
   },
 }
 
@@ -134,7 +140,7 @@ function read(who: string, was: Supply, now: Supply, here: ServerHere): Supply |
   const held = was.held && !now.held ? was.held : undefined, me = here.one('person', who)
   // Whoever set up the address, or whom an agent works for, brought it in as well: neither answers what is held of it.
   const fed = held ? (held.by === 'server' ? feederOf(was) : held.by) : me?.agent ? me.boss : undefined
-  const decision = readInto(was, { lines: held?.lines ?? lines, currency: was.currency, prices: held ? !!held.prices : !!now.prices, odd: [], map: held?.map ?? now.map ?? {} }, { ...last, ...(fed ? { fed } : {}) })
+  const decision = readInto(was, { lines: held?.lines ?? lines, currency: was.currency, prices: held ? !!held.prices : !!now.prices, odd: [], map: held?.map ?? now.map ?? {}, ...(!held && now.starMalformed?.length ? { malformed: now.starMalformed } : {}) }, { ...last, ...(fed ? { fed } : {}) })
   return { ...decision, read: held ? held.at : decision.read, reads: [...was.reads.map(r => held?.id === r.id ? { ...r, no: true as const } : r), last].slice(-READS) }
 }
 // Recompute from the authoritative last read, including when the uploader cannot see its prices.

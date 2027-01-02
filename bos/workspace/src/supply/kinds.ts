@@ -8,6 +8,17 @@ export interface HeldPrice { id: string; readId: string; code: string; name: str
   /** Why it waits (`shop-rules/price-swing.ts`), and the limit it was measured with, in hundredths of one percent. */ hold?: HoldReason; limit?: number
   /** Who brought the list in, and whoever stands behind it: who set up the address, or whom the agent works for. Neither may answer it. */ by?: string; fed?: string; at?: number; /** Why it was let through, or not. */ reason?: string }
 export interface Stopped { code: string; name: string; price?: number; currency: string; stoppedSince: number }
+export type StarReason = 'unreadable_colour' | 'ambiguous_bundle' | 'unit_mismatch' | 'price_outlier' | 'missing_code_or_name'
+export type StarDecisionKind = 'map_colour' | 'single_sku' | 'bundle_kit' | 'unit_factor' | 'accept_price' | 'map_identity' | 'ignore_non_product'
+export interface StarPattern { reason: StarReason; /** Canonical folded match key (normalized via `../base/fold.ts`). */ folded: string; /** Optional normalized supplier code key. */ code?: string; /** Original raw token for human review. */ raw?: string }
+export interface StarDecision { kind: StarDecisionKind; colour?: string; unit?: string; pack?: number; code?: string; name?: string; /** Accepted minor-unit integer price for `price_outlier` (redacted for cost-blind roles). */ acceptedPrice?: number; currency?: string; note?: string }
+export interface StarRuleUndo { by: string; at: number; note?: string }
+/** Supplier-scoped, deterministic, audited, reversible classification rule (`supply/star-queue.ts`). */
+export interface StarRule { id: string; supplier: string; pattern: StarPattern; decision: StarDecision; who: string; at: number; undo?: StarRuleUndo }
+/** One-off audited star-flag resolution when not saved as a supplier-wide rule. */
+export interface StarResolution { id: string; itemKey: string; reason: StarReason; decision: StarDecision; who: string; at: number; undo?: StarRuleUndo }
+/** Non-empty malformed row preserved during sheet read so it is never silently dropped. */
+export interface StarMalformedRow { row: number; code?: string; name?: string; colour?: string; unit?: string; pack?: number; price?: number; missingName?: true; raw?: string }
 export interface Supply {
   /** Purchases since the supplier's last read, linked by code. Server only. */
   reservations?: { code: string; buy: string; at: number }[]
@@ -26,7 +37,10 @@ export interface Supply {
   /** It only says prices, never how many there are. */ prices?: boolean; /** Not looked at any more. */ off?: boolean; /** So many days after it was read it is old. Left out, never. */ days?: number
   lines: SupplyLine[]; /** When it was last read well. */ read?: number; reads: SupplyRead[]; changes: SupplyChange[]; /** Somebody asked for it to be read now. */ ask?: number; by: string; at: number
   /** It comes by itself, each morning or whenever it is sent: off until a person switches it on (`supply/hold.ts`). */ daily?: boolean; /** The end of the address it can be sent to, by a mail service or their own machine. */ drop?: string
-  /** Who last set the address it comes from, or is sent to. Server only. */ feedBy?: string; /** What came last and looked wrong: it changes nothing until somebody says so. */ held?: SupplyHeld; /** How its lines become things of ours: the price, and whether their pictures may be used (`supply/make.ts`). */ makes?: SupplyMakes }
+  /** Who last set the address it comes from, or is sent to. Server only. */ feedBy?: string; /** What came last and looked wrong: it changes nothing until somebody says so. */ held?: SupplyHeld; /** How its lines become things of ours: the price, and whether their pictures may be used (`supply/make.ts`). */ makes?: SupplyMakes
+  /** Supplier-scoped star-flag (⭐) learned classification rules (`supply/star-queue.ts`). */ starRules?: StarRule[]
+  /** One-off audited star-flag resolutions on this list (`supply/star-queue.ts`). */ starResolutions?: StarResolution[]
+  /** Non-empty malformed rows preserved during sheet read (`supply/star-queue.ts`). */ starMalformed?: StarMalformedRow[] }
 export interface SupplyHeld { id: string; at: number; by: string; lines: SupplyLine[]; map: SupplyMap; currency: string; file?: string; odd?: number; prices?: true; checksum?: string }
 /** Their price and so much on top, in hundredths of one percent and in cents, then up to the next price that ends so: 90 is 4.90. */
 export interface SupplyMakes { percent?: number; plus?: number; end?: number; pictures?: true }

@@ -16,16 +16,18 @@ import { GoodSheet } from './good.tsx'
 import { useT } from './say.ts'
 import { SourceSheet } from './source.tsx'
 import { Sources, SyncNotice, type ToCodes } from './sources.tsx'
+import { StarQueueView } from './star-queue-view.tsx'
 import { sourcesOf } from './state.ts'
+import { useStarCount } from './use-star-queue.ts'
 import { useMaySupply, useWork } from './use.ts'
 import { goodsOf } from './work.ts'
 import '../base/frame.css'
 import './supply.css'
 
-const TABS = ['board', 'codes', 'sources'] as const
+const TABS = ['board', 'codes', 'star', 'sources'] as const
 type Tab = (typeof TABS)[number]
 export default function Supply({ path: [at, more, last] }: { path: string[] }) {
-  const box = useBox(), t = useT(), /* On a phone what is done here stands at the foot. */ wide = useMedia('(min-width: 768px)'), work = useWork(), may = useMaySupply(), lists = useAll('supply'), tab: Tab = at === 'codes' || at === 'sources' ? at : 'board', open = tab === 'board' && at === 'at' ? more ?? null : null, openGood = useCallback((id: string) => go('supply', 'at', id), [])
+  const box = useBox(), t = useT(), /* On a phone what is done here stands at the foot. */ wide = useMedia('(min-width: 768px)'), work = useWork(), may = useMaySupply(), lists = useAll('supply'), starCount = useStarCount(), tab: Tab = at === 'codes' || at === 'star' || at === 'sources' ? at : 'board', open = tab === 'board' && at === 'at' ? more ?? null : null, openGood = useCallback((id: string) => go('supply', 'at', id), [])
   const goods = useMemo(() => goodsOf(box, work), [box, work]), good = open ? goods.find((one) => one.id === open) : undefined, [shown, setShown] = useState(good), [head, setHead] = useState<HTMLElement | null>(null), waits = waiting(work), heap = heapOf(more), [whose, setWhose] = useState(''), toCodes: ToCodes = (to, who) => { setWhose(who); go('supply', 'codes', to) }
   const sources = useMemo(() => sourcesOf(work, lists, work.now), [work, lists]), brings = may.write && at === 'sources' && (more === 'new' || (more === 'renew' && lists.some((one) => one.id === last))), source = tab === 'sources' && more && !brings ? sources.find((one) => one.id === more) : undefined, [seen, setSeen] = useState(source), [form, setForm] = useState<{ key: string; list?: string; seller?: string } | null>(null), key = `${more}/${last ?? ''}`
   // It stays in the drawer while that slides out, also after its line became one of ours.
@@ -37,9 +39,10 @@ export default function Supply({ path: [at, more, last] }: { path: string[] }) {
     <div className="ws-sheet ws-work">
       <Head title={t.title}>{wide ? <span className="contents" ref={setHead} /> : null}</Head>
       {lists.length ? (
-        <Tabs label={t.title} value={tab} onValueChange={(to) => (to === 'board' ? go('supply') : go('supply', to))} items={[{ value: 'board', label: t.board }, { value: 'codes', label: t.codes, count: waits || undefined }, { value: 'sources', label: t.sources }]}>
+        <Tabs label={t.title} value={tab} onValueChange={(to) => (to === 'board' ? go('supply') : go('supply', to))} items={[{ value: 'board', label: t.board }, { value: 'codes', label: t.codes, count: waits || undefined }, { value: 'star', label: t.star, count: starCount || undefined }, { value: 'sources', label: t.sources }]}>
           <TabPanel value="board"><Board goods={goods} work={work} may={may} open={open} onOpen={openGood} /></TabPanel>
           <TabPanel value="codes"><Codes work={work} may={may} heap={heap} head={head} seller={whose} setSeller={setWhose} open={tab === 'codes' ? last : undefined} onOpen={(key) => go('supply', 'codes', heap, key)} onClose={() => go('supply', 'codes', heap)} /></TabPanel>
+          <TabPanel value="star"><StarQueueView initialSeller={tab === 'star' ? (more ?? '') : ''} /></TabPanel>
           <TabPanel value="sources"><Sources work={work} all={sources} now={work.now} may={may} head={head} open={source?.id ?? null} toCodes={toCodes} /></TabPanel>
         </Tabs>
       ) : <><Nothing under scene="goods-arriving" title={t.none} line={may.write ? t.noneWhy : t.noneRead}>{may.write ? <Button onClick={() => go('supply', 'sources', 'new')}>{t.addSource}</Button> : null}</Nothing><SyncNotice /></>}

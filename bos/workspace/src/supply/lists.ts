@@ -24,7 +24,7 @@ export function changed(was: readonly SupplyLine[], now: readonly SupplyLine[], 
   return out
 }
 /** The list as it stands with this read in it. */
-export function readInto(one: Supply, list: Pick<List, 'lines' | 'odd' | 'map' | 'currency' | 'prices' | 'needsUnit'>, { by, fed, at, file, replaceList, id = newId() }: { by: string; /** Who stands behind it, when it is not whoever takes it in. */ fed?: string; at: number; file?: string; replaceList?: boolean; id?: string }): Supply {
+export function readInto(one: Supply, list: Pick<List, 'lines' | 'odd' | 'map' | 'currency' | 'prices' | 'needsUnit'> & Partial<Pick<List, 'malformed'>>, { by, fed, at, file, replaceList, id = newId() }: { by: string; /** Who stands behind it, when it is not whoever takes it in. */ fed?: string; at: number; file?: string; replaceList?: boolean; id?: string }): Supply {
   if (list.needsUnit?.length) throw new Error('unit')
   const replace = replaceList ?? !compare(one, list.lines).isPartialList
   if (!replace && one.currency !== list.currency) throw new Error('currency')
@@ -36,8 +36,8 @@ export function readInto(one: Supply, list: Pick<List, 'lines' | 'odd' | 'map' |
     return old ? { ...line, left: old.left, has: old.has, said: old.said, seenAt: old.seenAt ?? one.read } : line
   }) : list.lines
   const result = guarded(one, incoming, list.currency, id, at, replace, by, fed ?? (by === 'server' ? feederOf(one) : undefined))
-  const read: SupplyRead = { id, replaceList: replace, at, by, many: list.lines.length, ...(file ? { file } : {}), ...(list.odd.length ? { odd: list.odd.length } : {}) }, news = one.read === undefined ? [] : changed(one.lines, result.lines, at), { ask: _ask, held: _held, ...left } = one
-  return { ...left, ...result, map: list.map, currency: list.currency, ...((list.prices && !supplement) || one.prices ? { prices: true } : {}), read: at, reads: [...one.reads, read].slice(-READS), changes: [...one.changes, ...news].slice(-CHANGES) }
+  const read: SupplyRead = { id, replaceList: replace, at, by, many: list.lines.length, ...(file ? { file } : {}), ...(list.odd.length ? { odd: list.odd.length } : {}) }, news = one.read === undefined ? [] : changed(one.lines, result.lines, at), { ask: _ask, held: _held, starMalformed: _malformed, ...left } = one
+  return { ...left, ...result, map: list.map, currency: list.currency, ...((list.prices && !supplement) || one.prices ? { prices: true } : {}), ...(list.malformed?.length ? { starMalformed: list.malformed } : {}), read: at, reads: [...one.reads, read].slice(-READS), changes: [...one.changes, ...news].slice(-CHANGES) }
 }
 /** It could not be read: what it said the last time stays, and why is written beside it. */
 export function readWrong(one: Supply, wrong: string, { by, at }: { by: string; at: number }): Supply { const { ask: _ask, ...left } = one; return { ...left, reads: [...one.reads, { id: newId(), at, by, many: 0, wrong }].slice(-READS) } }

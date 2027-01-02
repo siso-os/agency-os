@@ -5,6 +5,7 @@
 import { minorDigits } from '@siso-blocks/bos'
 import { fold, stripDiacritics } from '../base/fold.ts'
 import type { SupplyLine, SupplyMap, SupplyPart } from '../base/model.ts'
+import type { StarMalformedRow } from './kinds.ts'
 import { currencyOf, pointOf, readNumber } from '../base/number.ts'
 import type { Sheet } from '../sheets-in/study.ts'
 import { orderOf, readDay } from '../fields/values.ts'
@@ -114,6 +115,8 @@ export interface Odd { /** The row of the file, as its own program counts it. */
 export interface List {
   priceUnit?: Scale; scales?: Scales; needsUnit?: ('price' | 'sell')[]; warnings?: Warning[]; contentHints?: Hints
   invalidBarcodes?: { column: string; invalidCount: number }[]; tab?: string; samples?: string[][]
+  /** Non-empty malformed rows (missing code or blank name cell) preserved for ⭐ review instead of being silently dropped. */
+  malformed?: StarMalformedRow[]
   head: number; headings: string[]; map: SupplyMap; /** Whose column each was: said before, by its heading, or by what is in it. */ sure: SupplyPart[]; currency: string; lines: SupplyLine[]; odd: Odd[]; /** Codes that stood there twice; the first one counts. */ twice: string[]; /** They give no codes, so these were made from the model or the name. */ made: boolean; /** Nothing says how many there are. */ prices: boolean }
 export type NoList = { tabs?: string[]; wrong: 'empty' | 'head' | 'lines' | 'long' }
 export interface Asks { tab?: string; scales?: Scales; brands?: string[]; smallPrice?: number; /** What somebody said is what, the last time or just now. */ map?: SupplyMap; /** The money it is in when it does not say so itself. */ currency: string; /** Somebody said which money. */ fixed?: boolean }
@@ -159,19 +162,39 @@ export function readSheet({ cells, exact, merged }: Pick<Sheet, 'cells' | 'exact
   let section = ''
   // An Excel file keeps a figure as a figure, always with a dot.
   const JUST = /^-?\d+(\.\d+)?$/, written = (all: string[]) => (exact ? all.filter((one) => !JUST.test(one)) : all), point = pointOf(written(amounts)), counts = pointOf(written(column('left'))) ?? point, days = orderOf(column('due')), mark = (said: string, column: '.' | ',' | undefined) => (exact && JUST.test(said) ? '.' : column)
-  const lines: SupplyLine[] = [], first = new Map<string, { row: string; line: SupplyLine }>(), wrote = (line: readonly string[]) => JSON.stringify(line.map((one) => one.trim())), odd: Odd[] = [], codes = new Map<string, Set<string>>(), twice: string[] = [], made = !map.code && !map.bars, tells = (['left', 'state', 'price', 'sell', 'bars'] as const).filter((part) => where.has(part)); let letters = 0
+  const lines: SupplyLine[] = [], malformed: StarMalformedRow[] = [], first = new Map<string, { row: string; line: SupplyLine }>(), wrote = (line: readonly string[]) => JSON.stringify(line.map((one) => one.trim())), odd: Odd[] = [], codes = new Map<string, Set<string>>(), twice: string[] = [], made = !map.code && !map.bars, tells = (['left', 'state', 'price', 'sell', 'bars'] as const).filter((part) => where.has(part)); let letters = 0
   for (const [n, line] of body.entries()) {
-    const filled = [...new Set(line.filter(Boolean))]
+    const filled = [...new Set(line.map((cell) => cell.trim()).filter(Boolean))]
+    if (!filled.length) continue
     if (filled.length === 1 && /\p{L}/u.test(filled[0]!) && (where.has('name') || where.has('price') || where.has('sell'))) { section = filled[0]!.slice(0, 120); continue }
     const rawBar = get(line, 'bars')
     const row = offset + n + 1, name = get(line, 'name').replace(/\s+/g, ' ').slice(0, 300), model = get(line, 'model'), said = get(line, 'code') || (gtin(rawBar) ? rawBar : '') || (made || (!map.code && rawBar) ? codeFrom(model, name) ?? '' : '')
     // No code, or nothing but words in a list that has figures: a heading between the lines.
     if (!said && rawBar && !gtin(rawBar)) odd.push({ row, part: 'bars', said: rawBar.slice(0, 60) })
-    if (!said || (made && tells.length && !tells.some((part) => get(line, part)))) continue
+    if (!said) {
+      const rawPrice = get(line, 'price'), parsedPrice = rawPrice ? centsOf(rawPrice, currency, mark(rawPrice, point), scales.price) : undefined
+      const rawPack = get(line, 'pack'), parsedPack = rawPack ? readNumber(rawPack, 'en') : NaN
+      const rawColour = get(line, 'colour').slice(0, 80), rawUnit = get(line, 'unit').slice(0, 120)
+      const hasData = Boolean(name || rawBar || rawPrice || get(line, 'sell') || get(line, 'left') || get(line, 'state') || rawColour || rawUnit || model)
+      if (hasData && (filled.length >= 2 || Boolean(rawBar || rawPrice || get(line, 'sell') || get(line, 'left')))) {
+        malformed.push({
+          row,
+          ...(name ? { name } : {}),
+          ...(rawColour ? { colour: rawColour } : {}),
+          ...(rawUnit ? { unit: rawUnit } : {}),
+          ...(parsedPack > 0 && Number.isInteger(parsedPack) ? { pack: parsedPack } : {}),
+          ...(typeof parsedPrice === 'number' ? { price: parsedPrice } : {}),
+          raw: filled.join(' · ').slice(0, 200),
+        })
+      }
+      continue
+    }
+    if (made && tells.length && !tells.some((part) => get(line, part))) continue
     let code = said.replace(/\s+/g, ' ').slice(0, 100)
     const colour = get(line, 'colour'), had = codes.get(code), plain = code, again = `${plain}\n${colours(colour)}`
     // One code on several colours: each colour is a thing of its own. The same line twice counts once.
     if (had) { const apart = colours(colour); if (!apart || had.has(apart)) { twice.push(code); const one = first.get(again); if (one && one.row !== wrote(line)) one.line.twice = true; continue } had.add(apart); code = `${code} · ${colour}`.slice(0, 100); if (codes.has(code)) { twice.push(code); continue } } else codes.set(code, new Set(colour ? [colours(colour)] : []))
+    if (where.has('name') && !name) malformed.push({ row, code, missingName: true, raw: filled.join(' · ').slice(0, 200) })
     const one: SupplyLine = { code, ...(section ? { section } : {}), name: name || model || plain, ...(had ? { of: plain } : {}) }; first.set(again, { row: wrote(line), line: one }); const miss = (part: SupplyPart) => odd.push({ row, part, said: get(line, part).slice(0, 60) })
     const bars = get(line, 'bars'); if (bars) { if (gtin(bars)) one.bars = bars.replace(/[\s-]+/g, ''); else miss('bars') }
     if (model) one.model = model.slice(0, 100)
@@ -204,7 +227,7 @@ export function readSheet({ cells, exact, merged }: Pick<Sheet, 'cells' | 'exact
   }
   const sure = (Object.keys(map) as SupplyPart[]).filter(part => known >= 0 || part === 'bars' || PHRASES[part].includes(bareHeading(headingOf(map[part]!))))
   const samples = headings.map((_, i) => body.slice(0, SAMPLE).map(row => row[i]).filter((v): v is string => !!v).slice(0, 3))
-  return { head: head + 1, headings, samples, map, sure, currency, lines, odd, twice, made, prices: !where.has('left') && !where.has('state'), priceUnit: scales.price ?? scales.sell ?? 1, scales, needsUnit, warnings, invalidBarcodes, contentHints: content.hints }
+  return { head: head + 1, headings, samples, map, sure, currency, lines, odd, twice, made, prices: !where.has('left') && !where.has('state'), priceUnit: scales.price ?? scales.sell ?? 1, scales, needsUnit, warnings, invalidBarcodes, contentHints: content.hints, ...(malformed.length ? { malformed } : {}) }
 }
 /** A file of one sheet or more: the sheet that has the most lines is their list. */
 export function readList(sheets: readonly Sheet[], asks: Asks): List | NoList {
