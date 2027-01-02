@@ -50,6 +50,6 @@ it('is there only in a house it is meant for, and not where an owner switched it
 })
 it('the packs laid beside the core are found where they stand', () => {
   const all = extensionsHere([make()])
-  expect(all.extensions().map((one) => one.id)).toEqual(['vietnam', 'atlantis'])
+  expect(all.extensions().map((one) => one.id)).toEqual(['vietnam', 'briefingnews', 'hiring', 'news', 'atlantis'])
   expect(WITH.countryPack?.currency).toBe('VND'); expect(WITH.extensions!.service('country-pack')).toBe(WITH.countryPack)
 })

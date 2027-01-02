@@ -2,7 +2,7 @@
   "id": "briefingnews",
   "name": "News",
   "what": "The day’s stories on the subjects you pick, from the sources themselves",
-  "door": ["here.tsx", "kinds.ts", "round.ts", "sample.ts", "story.tsx", "view.ts"],
+  "door": ["here.tsx", "kinds.ts", "sample.ts", "story.tsx", "view.ts"],
   "needs": ["base", "own", "parts/hooks", "parts/ui", "roles", "server"],
   "versions": [
 

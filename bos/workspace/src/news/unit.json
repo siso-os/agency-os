@@ -2,8 +2,8 @@
   "id": "news",
   "name": "Newsletters",
   "what": "Letters to everybody who asked for them: a page to sign up on, one mail that asks whether it was them, letters written in Docs in both languages, sent within the day's mail limit, and what people pressed without their names",
-  "door": ["door.ts", "hand.ts", "kinds.ts", "letters.ts", "round.ts"],
-  "needs": ["base", "booking", "calendar", "came", "customers", "docs", "doors", "fields", "hands", "inbox", "order-rules", "outside", "own", "parts/desk", "print", "send", "server", "shop", "ui/button", "ui/field", "ui/format", "ui/input", "ui/textarea", "ui/toast", "ui/toolbar", "wires"],
+  "door": ["kinds.ts", "letters.ts"],
+  "needs": ["base", "booking", "calendar", "came", "customers", "docs", "doors", "fields", "hands", "inbox", "order-rules", "outside", "own", "parts/desk", "parts/ui", "print", "send", "server", "shop", "wires"],
   "versions": [
     {"n":1,"on":"2026-12-26","what":"First version: signing up, letters from Docs, sending, presses, leaving; Two columns, figures with what it sold, words beside links","why":"A business tells its customers what is new without a second tool","seal":"6be60d0756ce8ea3"},
     {"n":2,"on":"2026-12-26","what":"Show the newsletter illustration before the first letter; Rows and corners follow the look a business picked: close, normal or open; sharp, soft or round","seal":"dfb97a52c289a1a4"}

@@ -14,10 +14,9 @@ import { clockIn } from '../outside/say.ts'
 import { cameOf, draftOf, formsOf, newOffer, openPage, week } from '../outside/sites.ts'
 import { shopFront } from './front.ts'
 import { helpCentre } from '../help/hand.ts'
-import { jobsHand } from '../hiring/hand.ts'
-import { newsHand } from '../news/hand.ts'
 import { mainShop, shopsOf } from '../shop/shops.ts'
 import { addressOf, personBy, pick, rowBy, Wrong } from './names.ts'
+import { pageHand } from './page-hands.ts'
 
 type Given = Record<string, unknown>
 const PLANS: Plan[] = ['poster', 'split', 'letter', 'board', 'today', 'mosaic'], TEXT = ['title', 'line', 'about', 'place', 'phone', 'email'] as const
@@ -59,8 +58,8 @@ export function outside(box: Box, given: Given): string {
   }
   if (!given.page) return all(box)
   if (['help', 'help centre', 'help center', 'tro giup'].includes(fold(text(given.page)))) return helpCentre(box, given)
-  if (['newsletter', 'newsletters', 'news', 'thu gui khach'].includes(fold(text(given.page)))) return newsHand(box, given)
-  if (['jobs', 'job', 'hiring', 'tuyen dung', 'viec lam'].includes(fold(text(given.page)))) return jobsHand(box, given)
+  const theirs = pageHand(fold(text(given.page)))
+  if (theirs) return theirs.write(box, given)
   const wanted = fold(text(given.page)), further = shopsOf(box).find((one) => one.shop?.slug && [fold(one.shop.name ?? ''), one.shop.slug].includes(wanted))
   if (further || ['shop', 'web shop', 'cua hang web'].includes(wanted)) return shopFront(box, given, further)
   const name = fold(text(given.page)), kind = ({ front: 'front', 'front page': 'front', booking: 'book', book: 'book', 'own pages': 'mine' } as Record<string, Site['kind']>)[name], forms = formsOf(box), form = kind ? undefined : forms.find((one) => fold(one.view.name) === name) ?? forms.find((one) => fold(one.view.name).includes(name))

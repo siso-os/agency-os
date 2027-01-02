@@ -178,16 +178,10 @@ import { openRoutes, remember, remembers } from '../came/door.ts'
 import { atHost, shopAt, shopsOf } from '../shop/shops.ts'
 import { openOld } from '../found/door.ts'
 import { openHelp } from '../help/door.ts'
-import { openJobsDoor } from '../hiring/door.ts'
-import { JOBS } from '../hiring/jobs.ts'
-import { lettersOut, outOfTime } from '../hiring/round.ts'
-import { openNewsDoor } from '../news/door.ts'
-import { NEWS } from '../news/letters.ts'
-import { openLetters } from '../news/round.ts'
+import { isAt, portOf } from './ports.ts'
 import { openStalls } from './stalls.ts'
 import { spokenAfter } from '../room-automations/index.ts'
 import { openFeeds } from './feeds.ts'
-import { openNews } from '../briefingnews/round.ts'
 import { openGCal } from './gcal.ts'
 import { openLists } from './lists.ts'
 import { oldestRateAge, openRates } from './rates.ts'
@@ -650,7 +644,7 @@ export async function serve({ bankRegion, countryPack, extensions: registry, acc
   // Ways to other shops, out of the blocks of this business that are on: each is called by its block and its own name.
   const outways = () => Object.entries(ownDoors ?? {}).flatMap(([name, { outways: theirs }]) => (theirs && isOn(box.one('house', 'house')!, name) ? theirs(() => vault.get(`own-${name}`)).map((one): Outway => ({ id: `${name}.${one.id}`, name: one.name, sendFields: one.sendFields?.bind(one), send: (offer, signal) => one.send(offer, signal), readBack: (code, signal) => one.readBack(code, signal) })) : []))
   const stalls = openStalls({ keep, box, inTurn, ways: outways, blocked: () => !!paused?.() || isZeroEgress(setting) })
-  const feeds = openFeeds({ box, reach, inTurn }), outsideNews = openNews({ box, reach, inTurn, zero: () => isZeroEgress(setting) }), lists = openLists({ box, reach, inTurn, keep, env: setting, fetch: way }), rates = openRates({ box, reach, inTurn, countryPack }), outLink = address ? (key: string) => `${address.replace(/\/$/, '')}/o/${key}` : undefined
+  const feeds = openFeeds({ box, reach, inTurn }), outsideNews = portOf(registry, 'outside-news')?.open({ box, reach, inTurn, zero: () => isZeroEgress(setting) }), lists = openLists({ box, reach, inTurn, keep, env: setting, fetch: way }), rates = openRates({ box, reach, inTurn, countryPack }), outLink = address ? (key: string) => `${address.replace(/\/$/, '')}/o/${key}` : undefined
   const holder = holderOf((name) => env?.(name))
   const seal = openSeal(sealWith), vault = await openVault({ keep, seal, env, fetch: way, own: Object.fromEntries(Object.entries(ownDoors ?? {}).flatMap(([name, { keys }]) => (keys ? [[name, keys]] : []))) }), ways = await openWays({ keep, here: box, doors, seal, say, changed: async (person) => { await apps.gone(person); await chats?.gone(person); await endApps([]) }, house: () => box.one('house', 'house')!.name, tell: (to, words) => { void inTurn(async () => { box.put('notice', { id: newId(), to, by: to, at: Date.now(), words }); await box.settled() }).catch((error) => console.error(error)) } }), waysIn = waysApi(ways, doors, async (request, cookie) => { const now = await doors.session(new Request(request.url, { headers: { cookie } })); if (now) sure!.holds(now.id, now.person) }, (person, by) => link(person, by))
   const zalo = openZalo({ vault, secrets: keep.secrets, way })
@@ -697,7 +691,8 @@ export async function serve({ bankRegion, countryPack, extensions: registry, acc
     }).catch(() => console.error('Service notice unavailable'))
   })
   let postRef: ReturnType<typeof postRoom> | undefined
-  const readers = openLetters({ box, keep, send: () => send, inTurn, address, soon: () => { void jobs.now('send') } })
+  const hiring = portOf(registry, 'hiring'), news = portOf(registry, 'news')
+  const readers = news?.round({ box, keep, send: () => send, inTurn, address, soon: () => { void jobs.now('send') } })
   let sendPing: ReturnType<typeof setTimeout> | undefined
   const notifySend = (reason: string) => {
     if (closing || sendPing) return
@@ -708,7 +703,7 @@ export async function serve({ bankRegion, countryPack, extensions: registry, acc
     }, 100)
     ;(sendPing as { unref?: () => void }).unref?.()
   }
-  const send = await openSend({ keep, box, holds: paused, vault: { list: vault.list, get: async (one) => (one === 'whatsapp' ? post.keys() : one === 'zalo' ? zalo.get() : vault.get(one)) }, address, fetch: way, wanted: (one) => (one.kind === CARD ? !!chats?.wants(one) : one.kind === 'inbox' ? !!box.one('turn', one.about) : one.kind === 'news' || one.kind === 'join' ? readers.wants(one) : stillWanted(box, one)), made: readers.made, went: (one) => (one.kind === CARD ? chats?.went(one) : one.kind === 'inbox' ? postRef?.emailSent(one.about, one.ref) : inTurn(async () => { hasGone(box, one); await box.settled() })), changed: notifySend,
+  const send = await openSend({ keep, box, holds: paused, vault: { list: vault.list, get: async (one) => (one === 'whatsapp' ? post.keys() : one === 'zalo' ? zalo.get() : vault.get(one)) }, address, fetch: way, wanted: (one) => (one.kind === CARD ? !!chats?.wants(one) : one.kind === 'inbox' ? !!box.one('turn', one.about) : one.kind === 'news' || one.kind === 'join' ? !!readers?.wants(one) : stillWanted(box, one)), ...(readers ? { made: readers.made } : {}), went: (one) => (one.kind === CARD ? chats?.went(one) : one.kind === 'inbox' ? postRef?.emailSent(one.about, one.ref) : inTurn(async () => { hasGone(box, one); await box.settled() })), changed: notifySend,
     needs: () => inTurn(async () => { for (const to of owners()) box.put('notice', { id: newId(), to: to.id, by: to.id, at: Date.now(), words: say('A message did not go out, or may not have. Look at “Sending outside” in the settings.', 'Có tin chưa gửi được hoặc không chắc đã gửi. Hãy xem “Gửi ra ngoài” trong cài đặt.') }); await box.settled() }) })
   sendGateRef = send
   let nudge = () => {}, hasVaultModel = Boolean(await defaultModelTarget(box, vault))
@@ -819,11 +814,11 @@ export async function serve({ bankRegion, countryPack, extensions: registry, acc
       ...(reach ? [{ id: 'beat', every: LONG, most: SOON, run: async () => (await watch.call(Date.now()) ? 1 : 0) }] : []),
       { id: 'stalls', every: 5 * SOON, most: LONG, run: (signal) => stalls.run(signal) },
       { id: 'send', every: OFTEN_ENOUGH, most: LONG, run: async (signal) => { await lineUp(box, send, { link: outLink, address, big: keep.big }); nudge(); return send.look(Date.now, signal) } },
-      { id: 'hiring', every: OFTEN_ENOUGH, most: LONG, run: async () => { const n = await lettersOut(box, send, inTurn), old = outOfTime(box); if (n) void jobs.now('send'); if (old.length) await goneWith(leaving(box, new Set(old), '', Date.now()), ''); return n + old.length } },
-      { id: 'news', every: OFTEN_ENOUGH, most: LONG, run: () => readers.look() },
+      ...(hiring ? [{ id: 'hiring', every: OFTEN_ENOUGH, most: LONG, run: async () => { const n = await hiring.lettersOut(box, send, inTurn), old = hiring.outOfTime(box); if (n) void jobs.now('send'); if (old.length) await goneWith(leaving(box, new Set(old), '', Date.now()), ''); return n + old.length } }] : []),
+      ...(readers ? [{ id: 'news', every: OFTEN_ENOUGH, most: LONG, run: () => readers.look() }] : []),
       { id: 'hooks', every: OFTEN_ENOUGH, most: LONG, run: (signal) => hooks.look(signal) },
       { id: 'thrown', every: 15 * SOON, most: SOON, run: async () => { await apps.tidy(); let n = 0; for (const id of turnedDown(box)) if (!dropped.has(id)) { if (await keep.dropFile(id)) n++; dropped.add(id) } return n } },
-      { id: 'feeds', every: OFTEN_ENOUGH, most: LONG, run: () => feeds() }, { id: 'outnews', every: OFTEN_ENOUGH, most: LONG, run: () => outsideNews() }, { id: 'cards', every: 5 * SOON, most: LONG, run: () => stripe.look() }, { id: 'gcal', every: 15 * SOON, most: LONG, run: () => gcal.syncAll(address) }, { id: 'lists', every: OFTEN_ENOUGH, most: LONG, run: () => lists.look() }, { id: 'rates', every: 360 * SOON, most: SOON, run: () => rates() },
+      { id: 'feeds', every: OFTEN_ENOUGH, most: LONG, run: () => feeds() }, ...(outsideNews ? [{ id: 'outnews', every: OFTEN_ENOUGH, most: LONG, run: () => outsideNews() }] : []), { id: 'cards', every: 5 * SOON, most: LONG, run: () => stripe.look() }, { id: 'gcal', every: 15 * SOON, most: LONG, run: () => gcal.syncAll(address) }, { id: 'lists', every: OFTEN_ENOUGH, most: LONG, run: () => lists.look() }, { id: 'rates', every: 360 * SOON, most: SOON, run: () => rates() },
       ...(keep.rehearse ? [{ id: 'copy', every: 15 * SOON, most: 30 * SOON, run: async (_signal: AbortSignal, asked: boolean) => { const one = await tried(asked); if (one && !one.ok) throw new Error(one.why ?? 'copy'); return one ? 1 : 0 } }] : []),
       ...extensions.jobs(LONG),
       ...Object.entries(ownDoors ?? {}).flatMap(([name, { jobs: theirs = [] }]) => theirs.map((one) => ({ id: `own-${name}-${one.id}`, name: one.name, every: Math.max(1, one.every) * SOON, most: LONG, run: async (signal: AbortSignal) => { if (!isOn(box.one('house', 'house')!, name)) return 0; const owner = await seatWith(PAGED, ownerOf(box)!.id), did = await one.run(owner, () => vault.get(`own-${name}`), signal, { fetch: way, takeOrder: (event) => shop.take(name, event) }); await owner.settled(); return did } }))),
@@ -999,12 +994,12 @@ export async function serve({ bankRegion, countryPack, extensions: registry, acc
   const outside = openSide({ keep, box, inTurn, beside: (also) => { along = also }, body: bodyOf, ours: (request) => ours(request), pictures, fonts, staff: insider, stripe })
   const routes = openRoutes({ box, inTurn, line: async () => (await post.wires.list()).find((one) => one.on && one.wire === 'whatsapp')?.line })
   const old = openOld({ box, inTurn })
-  const openings = openJobsDoor({ box, keep, inTurn, body: bodyOf, ours: (request) => ours(request), mails: async () => (await send.rules()).on.email === true, ...(fonts ? { fonts } : {}), address })
-  const letters = openNewsDoor({ box, keep, inTurn, body: bodyOf, ours: (request) => ours(request), send, soon: () => { void jobs.now('send') }, ...(fonts ? { fonts } : {}), address })
+  const openings = hiring?.door({ box, keep, inTurn, body: bodyOf, ours: (request) => ours(request), mails: async () => (await send.rules()).on.email === true, ...(fonts ? { fonts } : {}), address })
+  const letters = news?.door({ box, keep, inTurn, body: bodyOf, ours: (request) => ours(request), send, soon: () => { void jobs.now('send') }, ...(fonts ? { fonts } : {}), address })
   const helps = openHelp({ box, keep, inTurn, body: bodyOf, ours: (request) => ours(request), ...(fonts ? { fonts } : {}), address })
   // The small pictures of the lists inside: known by the file and by what is in it, so one that was sent again is made again.
   const thinned = photos?.fit && openThin(async (ref) => keep.file(ref.split(' ')[0]!), photos.fit, { hand: 1500 })
-  const shop = openShop({ keep, box, inTurn, beside: (also) => { along = also }, storefront: (name) => { const one = Object.hasOwn(ownDoors ?? {}, name) ? ownDoors![name]!.storefront : undefined; return one && isOn(box.one('house', 'house')!, name) ? one(() => vault.get(`own-${name}`), box.one('house', 'house')!.lang) : undefined }, body: bodyOf, ours: (request) => ours(request), pictures, fonts, address, staff: insider, latch, reach, photos, stripe, news: { goes: () => !!address && send.leaves('email'), join: letters.join } })
+  const shop = openShop({ keep, box, inTurn, beside: (also) => { along = also }, storefront: (name) => { const one = Object.hasOwn(ownDoors ?? {}, name) ? ownDoors![name]!.storefront : undefined; return one && isOn(box.one('house', 'house')!, name) ? one(() => vault.get(`own-${name}`), box.one('house', 'house')!.lang) : undefined }, body: bodyOf, ours: (request) => ours(request), pictures, fonts, address, staff: insider, latch, reach, photos, stripe, news: { goes: () => !!letters && !!address && send.leaves('email'), join: letters?.join ?? (async () => false) } })
 
   const undoable = new Map<string, { who: string; item: Kinds[Kind] }>()
   /** Numbered, written down with what stands beside it, and only then told to the others. */
@@ -3461,8 +3456,8 @@ export async function serve({ bankRegion, countryPack, extensions: registry, acc
         if (pathname.startsWith('/letin/') || pathname.startsWith('/.well-known/oauth-')) return (await apps.open(request, pathname, from))!
         if (pathname.startsWith('/app/')) { const file = request.method === 'GET' || request.method === 'HEAD' ? await appFile(pathname.slice(5), box, keep, behind) : null; if (file) return file; throw gone() }
         if (pathname === '/h' || pathname.startsWith('/h/')) return await helps.open(request, from)
-        if (pathname === NEWS || pathname.startsWith(`${NEWS}/`)) return await letters.open(request, from)
-        if (pathname === JOBS || pathname.startsWith(`${JOBS}/`)) return await openings(request, from)
+        if (letters && isAt(news, pathname)) return await letters.open(request, from)
+        if (openings && isAt(hiring, pathname)) return await openings(request, from)
         if (pathname.startsWith('/p/')) return await web(request, box, keep, pictures, fonts)
         if (pathname.startsWith('/o/no/')) return await stopPage(request, send, pathname.slice(6), box.one('house', 'house')!, async () => { const said = await bodyOf(request, 4_000); return said ? new TextDecoder().decode(said) : '' })
         if (pathname.startsWith('/o/')) return await remember(request, await outside(request, pathname.slice(3), from), remembers(box))
@@ -3532,6 +3527,6 @@ export async function serve({ bankRegion, countryPack, extensions: registry, acc
     },
     // An opening can also have asked for its own figures, including the stock on its shelves.
     get overviewReady() { return figuring.size ? Promise.all([warming, ...figuring.values()]).then(() => {}) : warming },
-    async close() { closing = true; rivalStop.abort(); clearTimeout(sendPing); clearTimeout(shortSoon); clearInterval(listsTimer); clearInterval(rivalTimer); clearInterval(rivalSearchTimer); displays.close(); air.stop(); await doors.disposeTickets(); clearInterval(clock); box.dispose(); await accountDesk.close(); for (const one of bridges.values()) await one.stop?.(); await jobs.stop(); await adoption.stop().catch((error) => { console.error('adoption:', error) }); await atwork?.stop(); await routes.stop(); await old.stop(); await helps.stop(); await letters.stop(); await looking; phones?.stop(); chats?.stop(); await chats?.quiet(); rules.stop(); past.stop(); post.stop(); for (const ear of ears) ear.shut(); await idle(); if (keep.big) forgetSmall(keep.big); await keep.close() },
+    async close() { closing = true; rivalStop.abort(); clearTimeout(sendPing); clearTimeout(shortSoon); clearInterval(listsTimer); clearInterval(rivalTimer); clearInterval(rivalSearchTimer); displays.close(); air.stop(); await doors.disposeTickets(); clearInterval(clock); box.dispose(); await accountDesk.close(); for (const one of bridges.values()) await one.stop?.(); await jobs.stop(); await adoption.stop().catch((error) => { console.error('adoption:', error) }); await atwork?.stop(); await routes.stop(); await old.stop(); await helps.stop(); await letters?.stop(); await looking; phones?.stop(); chats?.stop(); await chats?.quiet(); rules.stop(); past.stop(); post.stop(); for (const ear of ears) ear.shut(); await idle(); if (keep.big) forgetSmall(keep.big); await keep.close() },
   }
 }

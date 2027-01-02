@@ -111,3 +111,9 @@ again as a whole: an overlay that breaks it is refused, naming the overlay's pat
 | Pack | Industry | Taken from |
 |---|---|---|
 | [`dispensary`](dispensary/README.md) 0.1.0 | cannabis dispensaries | the original dispensary till |
+
+## A pack inside the Agency OS
+
+`packs/<id>/extension.ts` puts a pack into the Agency OS through [`@agency-os/sdk`](../bos/workspace/packages/sdk/README.md). It takes
+the SDK as an argument and imports only its types, so nothing of the core travels with it. `node packs/build.mjs
+packs/<id>/extension.ts <folder>` builds it with its digest; `OWN_BUNDLES=<folder>` loads it at the start. `dispensary` is the first.

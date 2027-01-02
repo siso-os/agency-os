@@ -18,6 +18,7 @@ import { lettersOut, outOfTime } from '../workspace/src/hiring/round.ts'
 import { asSeen, mayWrite, sees, turnsSight } from '../workspace/src/server/sight.ts'
 import { sqliteKeep } from '../workspace/src/server/keep.ts'
 import { serve, type Served } from '../workspace/src/server/server.ts'
+import { extensionsHere } from '../workspace/src/server/extensions-found.ts'
 
 const NOW = Date.now(), DAY = 86_400_000, TODAY = '2027-03-01'
 const who = (id: string, name: string, more: Partial<Person> = {}): Person => ({ id, name, role: '', team: '', email: `${id}@test.local`, access: 'member', presence: 'away', ...more }) as Person
@@ -114,7 +115,7 @@ describe('letters', () => {
 describe('at the door', () => {
   let folder: string, os: Served, from = 0
   const AT = 'https://os.test', PDF = new Uint8Array([37, 80, 68, 70, 45, 49, 46, 52, 10])
-  beforeEach(async () => { folder = mkdtempSync(join(tmpdir(), 'bos-hiring-')); os = await serve({ keep: sqliteKeep(folder), first: () => heldOf({ hopeful: [] }) }); from += 1 })
+  beforeEach(async () => { folder = mkdtempSync(join(tmpdir(), 'bos-hiring-')); os = await serve({ extensions: extensionsHere(), keep: sqliteKeep(folder), first: () => heldOf({ hopeful: [] }) }); from += 1 })
   afterEach(async () => { await os.close(); rmSync(folder, { recursive: true, force: true }) })
   const go = async (path: string, more: RequestInit = {}) => { const got = await os.fetch(new Request(AT + path, { redirect: 'manual', ...more, headers: { 'user-agent': 'Mozilla/5.0 Safari', ...more.headers as Record<string, string> } }), `10.1.${from}.1`); return { status: got.status, to: got.headers.get('location'), rules: got.headers.get('content-security-policy') ?? '', text: await got.text() } }
   const GOOD = { name: 'Rowan Pell', mail: 'rowan@pell.test', phone: '020 7946 0143', words: 'I bake at home.', 'a-when': 'In May', 'a-nights': 'yes', keep: 'yes', from: 'Instagram' }
@@ -145,7 +146,7 @@ describe('at the door', () => {
     await os.write('lea', [{ id: newId(), of: 'hopeful', item: one.id, by: 'lea', at: Date.now(), was, now: { ...was, marks: { lea: { stars: 2, words: 'Rowan talks a lot', at: 1 } } } }]); await os.write('lea', [{ id: newId(), of: 'hopeful', item: one.id, by: 'lea', at: Date.now(), was: os.box.one('hopeful', one.id)!, now: null }])
     expect(os.box.all('hopeful')).toEqual([]); expect(os.box.one('file', file)).toBeUndefined(); expect(os.box.all('notice').some((each) => each.on?.id === one.id)).toBe(false)
     await os.close(); const db = new DatabaseSync(join(folder, 'business.db')), told = JSON.stringify(db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all().flatMap((table) => { const { name } = table as { name: string }; return db.prepare(`SELECT * FROM "${name}"`).all().map((row) => JSON.stringify(row, (_, value) => (typeof value === 'bigint' ? Number(value) : value))) })); db.close()
-    expect(told).not.toContain('Rowan'); expect(told).not.toContain('rowan@pell.test'); expect(told).not.toContain('900143'); os = await serve({ keep: sqliteKeep(folder), first: () => ({}) }); expect(os.box.all('opening')).toHaveLength(2)
+    expect(told).not.toContain('Rowan'); expect(told).not.toContain('rowan@pell.test'); expect(told).not.toContain('900143'); os = await serve({ extensions: extensionsHere(), keep: sqliteKeep(folder), first: () => ({}) }); expect(os.box.all('opening')).toHaveLength(2)
   })
   it('is nowhere while the page is turned off', async () => { await os.write('me', [{ id: newId(), of: 'house', item: 'house', by: 'me', at: Date.now(), was: os.box.one('house', 'house')!, now: { ...os.box.one('house', 'house')!, places: os.box.one('house', 'house')!.places.filter((one) => one !== '+hiring') } }]); expect((await go('/jobs/')).status).toBe(404); expect((await send(GOOD)).status).toBe(404) })
   it('adds somebody we heard of ourselves', () => { const box = boxOf(); expect(addHopeful(box, baker, { name: ' Bea ', phone: ' 1 ', email: '' })).toMatchObject({ name: 'Bea', phone: '1', step: 'new', by: box.me }) })

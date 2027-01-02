@@ -2,8 +2,8 @@
   "id": "hiring",
   "name": "Hiring",
   "what": "Jobs on the web at /jobs, and everybody who applied, step by step, until they start or are told no",
-  "door": ["door.ts", "hand.ts", "jobs.ts", "kinds.ts", "round.ts"],
-  "needs": ["base", "booking", "docs", "doors", "fields", "hands", "inbox", "outside", "own", "parts/art", "parts/desk", "parts/money", "people", "send", "server", "shop", "shop-brand", "talk", "ui/button", "ui/field", "ui/format", "ui/i18n", "ui/input", "ui/textarea", "ui/toast", "wires"],
+  "door": ["jobs.ts", "kinds.ts"],
+  "needs": ["base", "booking", "docs", "doors", "fields", "hands", "inbox", "outside", "own", "parts/art", "parts/desk", "parts/money", "parts/ui", "people", "send", "server", "shop", "shop-brand", "talk", "ui/format", "ui/i18n", "wires"],
   "versions": [
     {"n":1,"on":"2026-12-26","what":"Jobs on the web at /jobs with a form, a board of steps, one page per applicant with letters, stars and a visit, and taking somebody on; Rows and corners follow the look a business picked: close, normal or open; sharp, soft or round; Enforce wrongOpening title, slug, steps, and pay checks on live openings","why":"So a live opening cannot be edited to drop its title, steps, or pay bounds","seal":"fea1eac5a777d95d"}
   ]

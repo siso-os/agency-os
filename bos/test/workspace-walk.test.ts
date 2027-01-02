@@ -18,10 +18,11 @@ import { door } from '../workspace/src/server/own.ts'
 import { openPhones, type Told } from '../workspace/src/server/phone.ts'
 import { readPdf } from './exam/read.ts'
 import { serve, type Served } from '../workspace/src/server/server.ts'
+import { extensionsHere } from '../workspace/src/server/extensions-found.ts'
 import { gatheredRequests } from '../workspace/src/server-kinds.ts'
 import { gatheredWalk } from './walk-kinds.ts'
 import { sees } from '../workspace/src/server/sight.ts'
-import { createRegistry, defineExtension } from '../workspace/packages/sdk/index.ts'
+import { defineExtension } from '../workspace/packages/sdk/index.ts'
 
 const AT = 'http://team.test', folders: string[] = [], opened: Served[] = []
 afterEach(async () => { for (const os of opened.splice(0)) await os.close().catch(() => {}); for (const one of folders.splice(0)) rmSync(one, { recursive: true, force: true }) })
@@ -105,11 +106,11 @@ class Browser {
 async function enter(os: Served, person: string) { const one = new Browser(os), link = (await os.link(person)).split('/').at(-1); expect((await one.ask('POST', '/api/door', { link })).status).toBe(200); return one }
 const OWN = { all: door((_, who, box) => Response.json({ who, rows: box.all('row'), tables: box.all('table'), bills: box.all('bill'), wages: box.all('wage'), files: box.all('file'), docs: box.all('doc'), messages: box.all('message') })) }
 /** An extension that gives all it can read: what it is handed is the seat of whoever asks, and no more. */
-const WALKER = () => createRegistry().add(defineExtension({
+const WALKER = () => extensionsHere([defineExtension({
   contract: 1, id: 'walker', version: '1.0.0', name: { en: 'Walker' },
   routes: [{ method: 'GET', path: '/rows', handle: (_request, { records }) => Response.json(['row', 'table', 'bill', 'wage', 'file', 'doc', 'message'].map((of) => records.list(of))) }],
   pages: [{ id: 'rows', label: { en: 'Rows' }, render: ({ records }) => JSON.stringify(['row', 'table', 'bill', 'wage'].map((of) => records.list(of))) }],
-}))
+})])
 
 /** The business, and all that has happened in it by the time somebody looks. */
 async function open() {

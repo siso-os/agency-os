@@ -20,6 +20,7 @@ import { openLetters } from '../workspace/src/news/round.ts'
 import { USUAL } from '../workspace/src/send/names.ts'
 import { openSend } from '../workspace/src/server/send.ts'
 import { serve } from '../workspace/src/server/server.ts'
+import { extensionsHere } from '../workspace/src/server/extensions-found.ts'
 import { sqliteKeep } from '../workspace/src/server/keep.ts'
 
 const AT = Date.UTC(2026, 11, 20), who = (id: string, name: string, more: Partial<Person> = {}): Person => ({ id, name, email: `${id}@hearth.test`, access: 'member', ...more }) as Person
@@ -136,6 +137,6 @@ it('mails one to try to whoever asks for it, and to nobody else', async () => {
   box.patch('newsletter', one.id, { try: { at: 5, by: 'lea' } }); await pass(); await pass(); expect(mails.map((mail) => mail.to[0])).toEqual(['lea@hearth.test']); expect(mails[0]!.html).toContain('href="https://example.com/more"'); expect(box.one('newsletter', one.id)!.try!.went).toBeGreaterThan(0); expect(box.one('newsletter', one.id)!.out).toBeUndefined()
 })
 it('shows no form while mail cannot leave, and nothing at all while the page is off', async () => {
-  const folder = await mkdtemp(join(tmpdir(), 'bos-news-')); homes.push(folder); const os = await serve({ keep: sqliteKeep(folder), first: () => held(), address: 'https://hearth.test' }); open.push(() => os.close())
+  const folder = await mkdtemp(join(tmpdir(), 'bos-news-')); homes.push(folder); const os = await serve({ extensions: extensionsHere(), keep: sqliteKeep(folder), first: () => held(), address: 'https://hearth.test' }); open.push(() => os.close())
   const page = await os.fetch(new Request('https://hearth.test/n/'), '192.0.2.9'); expect(page.status).toBe(200); expect(await page.text()).not.toContain('<form'); const { places } = os.box.one('house', 'house')!; os.box.patch('house', 'house', { places: places.filter((one) => one !== '+news') }); expect((await os.fetch(new Request('https://hearth.test/n/'), '192.0.2.9')).status).toBe(404)
 })

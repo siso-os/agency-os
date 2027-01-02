@@ -51,6 +51,8 @@ npm run typecheck
 
 What one country, one trade or one business has besides is an extension, written against [`@agency-os/sdk`](../workspace/packages/sdk/README.md): routes, pages, agent tools, jobs and what fills a port of the core, declared in one file. A folder `packages/<name>/extension.ts` is found by itself. A bundle built apart is loaded from `OWN_BUNDLES` when the server starts, so its business runs the same core as everybody else. The core may not import a pack: `node bin/pack-boundary-ratchet.mjs --check`.
 
+When the core needs something of a module, it asks a port (`workspace/src/server/ports.ts`) and the module fills it in its own `extension.ts`: see `hiring`, `news` and `briefingnews`. That keeps the core from importing the module, and `bin/pack-boundary-ratchet.mjs` lets the count only go down.
+
 ## Check this repository
 
 ```sh

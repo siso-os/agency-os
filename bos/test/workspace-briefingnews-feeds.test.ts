@@ -16,6 +16,7 @@ import { isOn } from '../workspace/src/own/block.ts'
 import { openReach, type Reach } from '../workspace/src/server/reach.ts'
 import { zeroEgressReach } from '../workspace/src/server/egress.ts'
 import { serve } from '../workspace/src/server/server.ts'
+import { extensionsHere } from '../workspace/src/server/extensions-found.ts'
 import { sqliteKeep } from '../workspace/src/server/keep.ts'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -145,7 +146,7 @@ describe('when it asks', () => {
   })
   it('the whole server under ZERO_EGRESS=1 never reaches out for it', async () => {
     const data = mkdtempSync(join(process.env.NEWS_TMP ?? tmpdir(), 'os-news-')), reach = answers(() => rss()), held = bare({ name: 'Local House' }, { id: 'ann', name: 'Ann' })
-    const os = await serve({ keep: sqliteKeep(data), first: () => ({ ...held, house: [{ ...held.house![0]!, places: ['+briefingnews'] }], newspick: [own('https://paper.example/feed')] }), reach, env: (name) => (name === 'ZERO_EGRESS' ? '1' : undefined) })
+    const os = await serve({ extensions: extensionsHere(), keep: sqliteKeep(data), first: () => ({ ...held, house: [{ ...held.house![0]!, places: ['+briefingnews'] }], newspick: [own('https://paper.example/feed')] }), reach, env: (name) => (name === 'ZERO_EGRESS' ? '1' : undefined) })
     try {
       const AT = 'http://team.test', token = (await os.link('ann')).split('/').at(-1)!, door = await os.fetch(new Request(`${AT}/api/door`, { method: 'POST', headers: { origin: AT, 'content-type': 'application/json' }, body: JSON.stringify({ link: token }) }), '192.0.2.10'), cookie = door.headers.get('set-cookie')!.split(';')[0]!
       await vi.waitFor(async () => { const all = await (await os.fetch(new Request(`${AT}/api/all`, { headers: { cookie } }), '192.0.2.10')).text(); expect(all).toContain('"shut":{"briefingnews":true}') }, { timeout: 8000 })

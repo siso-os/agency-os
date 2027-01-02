@@ -8,6 +8,12 @@ Why this industry first: of the three SISO-owned industries (cannabis dispensari
 cannabis has the most real material by far: a working till engine with its own types, role rules and demo seed
 (about 2,160 files), where cafes has about 100 and no pack material yet.
 
+## In the Agency OS
+
+`node packs/build.mjs packs/dispensary/extension.ts <folder>`, then start the server with `OWN_BUNDLES=<folder>`. That gives it the
+pack's roles (`GET .../may/<action>`), the lot check (`POST .../lots/check`, and the agent tool `lot_check`) and a page for the team.
+It works where the business counts in baht. Proof: `bos/test/dispensary-extension.test.ts`.
+
 ## What it took, and from where
 
 The paths below refer to the original dispensary till.

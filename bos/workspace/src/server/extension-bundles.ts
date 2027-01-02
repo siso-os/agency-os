@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto'
 import { lstat, readdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { ExtensionRefused, SDK, SDK_CONTRACT, type BundleExport, type BundleManifest, type ExtensionDefinition, type Registry } from '../../packages/sdk/index.ts'
+import { fitsPorts } from './ports.ts'
 
 export interface Refused { id: string; code: string; why: string }
 const MOST_BYTES = 5_000_000, FILE = /^[\w-][\w.-]*\.m?js$/, KEYS = ['contract', 'entry', 'id', 'sha256', 'version']
@@ -43,7 +44,7 @@ export async function loadBundles(folder: string, registry: Registry): Promise<{
     const id = each.name
     try {
       if (!each.isDirectory()) { if (each.isSymbolicLink()) throw Object.assign(new Error('it is a link, not a folder'), { code: 'INVALID' }); continue }
-      registry.add(await one(folder, id)); loaded.push(id)
+      registry.add(fitsPorts(await one(folder, id))); loaded.push(id)
     } catch (error) {
       refused.push({ id, code: error instanceof ExtensionRefused ? error.code : String((error as { code?: unknown }).code ?? 'FAILED'), why: error instanceof Error ? error.message : String(error) })
     }
