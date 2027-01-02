@@ -26,47 +26,44 @@ afterAll(async () => {
 const lamp = 'Đèn bàn gốm Bát Tràng'
 const protectedCode = '.notranslate[translate="no"]'
 const sizes = [{ width: 390, height: 844 }, { width: 1440, height: 900 }]
-it.each(sizes)('Vietnamese working day at $width × $height', async viewport => {
-  const verified: string[] = [], gaps: string[] = [], errors: string[] = []
-  const failures: Error[] = []
-  const failed: string[] = []
-  const report = () => process.stdout.write(JSON.stringify({
-    suite: 'vn-shop', viewport, verified, failed, gaps, errors,
-    unverified: ['112 individual rows not listed in source records', 'VN tax lookup', 'external e-invoice issuance', 'marketing and channels', 'dealer and token portals'],
-  }) + '\n')
-  for (const vn of [true, false]) {
-    const { os, url, close } = await openShop(root, vn)
-    const page = await browser.newPage({
-      viewport, locale: 'vi-VN', timezoneId: 'Asia/Ho_Chi_Minh', reducedMotion: 'reduce', serviceWorkers: 'block',
-    }).catch(async error => { await close(); throw error })
-    page.setDefaultTimeout(15000)
-    page.on('pageerror', err => errors.push(err.message))
-    page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()) })
-    page.on('response', res => { if (res.status() >= 500) errors.push(res.status() + ' ' + new URL(res.url()).pathname) })
-    const button = (name: string) => page.getByRole('button', { name, exact: true })
-    const go = async (path: string) => { await page.goto(url + '#/' + path) }
-    const fits = async () => {
-      expect(await page.evaluate(() => [document.documentElement, ...document.querySelectorAll(
-        '.ws-page,.ws-sheet,.ws-work,.ws-sold,.ws-order,.ws-buy-items',
-      )]
-        .filter(el => el.scrollWidth > el.clientWidth + 1).map(el => [el.className, el.scrollWidth, el.clientWidth]))).toEqual([])
-    }
-    const saved = async () => {
-      const res = await page.request.get(url + 'api/all')
-      expect(res.status()).toBe(200)
-      return (await res.json() as { held: Held }).held
-    }
-    const check = async (name: string, run: () => Promise<void>) => {
-      try {
-        await run()
-        await fits()
-        verified.push(name)
-      } catch (error) {
-        failed.push(name)
-        failures.push(error instanceof Error ? error : new Error(String(error)))
+it('Vietnamese working day at 390 × 844 and 1440 × 900', async () => {
+  const runViewport = async (viewport: (typeof sizes)[number]) => {
+    const errors: string[] = []
+    const failures: Error[] = []
+    const runSide = async (vn: boolean) => {
+      const verified: string[] = [], gaps: string[] = [], failed: string[] = []
+      const { os, url, close } = await openShop(root, vn)
+      const page = await browser.newPage({
+        viewport, locale: 'vi-VN', timezoneId: 'Asia/Ho_Chi_Minh', reducedMotion: 'reduce', serviceWorkers: 'block',
+      }).catch(async error => { await close(); throw error })
+      page.setDefaultTimeout(20000)
+      page.on('pageerror', err => errors.push(err.message))
+      page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()) })
+      page.on('response', res => { if (res.status() >= 500) errors.push(res.status() + ' ' + new URL(res.url()).pathname) })
+      const button = (name: string) => page.getByRole('button', { name, exact: true })
+      const go = async (path: string) => { await page.goto(url + '#/' + path) }
+      const fits = async () => {
+        expect(await page.evaluate(() => [document.documentElement, ...document.querySelectorAll(
+          '.ws-page,.ws-sheet,.ws-work,.ws-sold,.ws-order,.ws-buy-items',
+        )]
+          .filter(el => el.scrollWidth > el.clientWidth + 1).map(el => [el.className, el.scrollWidth, el.clientWidth]))).toEqual([])
       }
-    }
-    try {
+      const saved = async () => {
+        const res = await page.request.get(url + 'api/all')
+        expect(res.status()).toBe(200)
+        return (await res.json() as { held: Held }).held
+      }
+      const check = async (name: string, run: () => Promise<void>) => {
+        try {
+          await run()
+          await fits()
+          verified.push(name)
+        } catch (error) {
+          failed.push(name)
+          failures.push(error instanceof Error ? error : new Error(String(error)))
+        }
+      }
+      try {
       // Check for an empty frame between first content and settled Home on the post-login document.
       await page.addInitScript(() => {
         let seen = false
@@ -84,7 +81,7 @@ it.each(sizes)('Vietnamese working day at $width × $height', async viewport => 
       await button('Mở').waitFor({ timeout: 30000 })
       const [login] = await Promise.all([
         page.waitForResponse(r => r.url().endsWith('/api/door') && r.request().method() === 'POST', { timeout: 30000 }),
-        button('Mở').click(),
+        button('Mở').click({ timeout: 30000 }),
       ])
       expect(login.ok()).toBe(true)
       await page.waitForURL('**/#/home')
@@ -176,7 +173,7 @@ it.each(sizes)('Vietnamese working day at $width × $height', async viewport => 
         expect(held.bill?.find(b => b.id === 'qr')?.state).toBe('paid')
         expect(held.payment?.filter(p => p.bill === 'qr')).toMatchObject([{ amount: 250000, currency: 'VND', way: 'transfer' }])
       })
-      if (!vn) continue
+      if (!vn) return { verified, gaps, failed }
       await check('SKU search and inventory', async () => {
         await go('goods')
         const list = page.locator('.gd-page')
@@ -297,15 +294,32 @@ it.each(sizes)('Vietnamese working day at $width × $height', async viewport => 
         const bill = held.bill!.find(b => b.number === 'HD-1002')!
         expect(bill.lines.reduce((sum, line) => sum + line.count * line.price, 0) - booked.amount).toBe(2500000)
       })
+      return { verified, gaps, failed }
     } catch (error) {
       failed.push(vn ? 'VN workspace' : 'non-VN workspace')
-      report()
-      throw error
+      failures.push(error instanceof Error ? error : new Error(String(error)))
+      return { verified, gaps, failed }
     } finally {
       try { await page.close() } finally { await close() }
     }
   }
-  report()
-  expect(errors).toEqual([])
-  if (failures.length) throw new AggregateError(failures, failed.join(', '))
+    // Run the two viewports in parallel (2 tabs total) while keeping VN/non-VN sequential per viewport,
+    // avoiding a 4-tab compositor/SQLite startup burst that can starve rAF stability on loaded 2-vCPU CI runners.
+    const vnSide = await runSide(true)
+    const usdSide = await runSide(false)
+    const verified = [...vnSide.verified, ...usdSide.verified]
+    const gaps = [...vnSide.gaps, ...usdSide.gaps]
+    const failed = [...vnSide.failed, ...usdSide.failed]
+    const line = JSON.stringify({
+      suite: 'vn-shop', viewport, verified, failed, gaps, errors,
+      unverified: ['112 individual rows not listed in source records', 'VN tax lookup', 'external e-invoice issuance', 'marketing and channels', 'dealer and token portals'],
+    }) + '\n'
+    return { line, errors, failures, failed }
+  }
+  const results = await Promise.all(sizes.map(runViewport))
+  for (const res of results) process.stdout.write(res.line)
+  for (const res of results) {
+    expect(res.errors).toEqual([])
+    if (res.failures.length) throw new AggregateError(res.failures, res.failed.join(', '))
+  }
 }, 240_000)

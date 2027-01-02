@@ -1045,6 +1045,7 @@
 16cd153b8bf484767d40c00ad369ae6cb866cbf8727a23cd79653705ded3a072  bos/workspace/src/marketing/marketing.css
 16cde6292c579550c02578841de182e82543fc646622c28af907f2c59ee0da1f  bos/workspace/src/demo-sandbox/index.ts
 16d29790b542ce590202fb868e9c2b84e0275881f024c515707d9bf0aa7d2744  bos/workspace/src/home/helper.tsx
+16d2c7d76b3af7794a750b421d18ee25980dc1824ea583b36b2fae426bf09ea0  bos/test/workspace-vn-shop-journeys.test.ts
 16e0a1f3fe63da422c17e2a406a2cf191364106768e93a59ee7ddff61da810f7  bos/src/lively/lively.css
 16ed870b76f7936e1fc3582b68d4ecc420ecddc4fc81a37cd625cff2006e5c3e  bos/src/ai/change-approval.tsx
 16f73e9f78689810408357b1c2ac83c8297299fab2622f9809c23e93c5a23911  bos/workspace/src/kitchen/unit.json
@@ -6289,7 +6290,6 @@
 8a6922d83ce43adb2a6f6e8752d7cb6598835c21d48efb585c01f4dd096a9a57  bos/workspace/src/base/sky/use-lake.ts
 8a6f3444c4bc9962dc95ecedb28e333ec0adfc87e890fa5595030626f988e8fa  bos/test/workspace-brief.test.ts
 8a73c3919eb304f555c78498438ada8a005966001de913691e103e263ed7a987  bos/test/workspace-dealers-door.test.ts
-8a73ce184e76c668630342ee3dc71188e6652079b6d6de368c378bf054651012  bos/test/workspace-vn-shop-journeys.test.ts
 8a7762cf5ec6f928a2ca5e2d0eb5d3d654e20bd7416e2f92a333d4cc816e402b  bos/workspace/src/orders/unit-notes/00000019-8297794a-79c9-4885-b9f9-5c51ef515c41.json
 8a7bfe1db70b715c7b3df768a77b015766b9e93a409e2398b52a6f9baee69dcd  bos/workspace/src/books/sheets.tsx
 8a9d24062add766f658a1976d50d5b0b0e281be162d9789db41051f012e86b66  bos/workspace/src/fields/comes.ts
@@ -6479,6 +6479,7 @@
 8ed20cf3ffaf15887ec466db7ecec2dc04bfaa7c867fc00d57088dcba5c58682  bos/workspace/src/desk/gifts.ts
 8ed5206fb968e2899b940b9e53b1245933870d24fcce3e3c91d8ea0b9594cc05  ui/src/arc/number-field/number-field.module.css
 8ee0cc0af33a602df52f21f36db88225af1c10df49a677286ccd6b4f6801107f  bos/workspace/src/masks/outbound.ts
+8ee6ce737403bc90652e205305d368c2e53a7dec73d754056d4ef39b603f07c7  .github/workflows/ci.yml
 8eedc5701887a04b5ab63bb014a2ff5baeaf20d021680d6d92c095ad0cb5189a  bos/test/places.test.ts
 8ef07c04a4ffe372f02ebd097b3fbcddcae10f65548c2fc947dcbf84cedc2a38  shelf/intake/examples/kibo-ui/qr-code.tsx
 8ef07c04a4ffe372f02ebd097b3fbcddcae10f65548c2fc947dcbf84cedc2a38  shelf/vendor/kibo-ui/examples/qr-code.tsx
@@ -8671,7 +8672,6 @@ bdfa2814cffaa4d974a5fc8614868ddb89e0310a0ead9e7105f2e8132b219ff3  shelf/vendor/k
 bdfa5d636b7986782f5320d0586151b4193abf82be88280cb4b0760571b6000a  shelf/intake/examples/arc/sortable-data-table.tsx
 bdfa5d636b7986782f5320d0586151b4193abf82be88280cb4b0760571b6000a  shelf/vendor/arc/examples/sortable-data-table.tsx
 bdff4098b470eb80ff7c44dfda7ed867643e5a8bfdf1f6a4150b0cde8718766c  bos/workspace/src/tour/unit-notes/00000006-2b6c9a2b-d5d2-43a1-a6cb-644ae6ff19d1.json
-be001c50b9fc9d9c745281e2e620efcd2155776d5b870c1ec8dd4a6ffb02ffc3  .github/workflows/ci.yml
 be0104fe85d3ce8f83dcf9441d466c919ffb2039d8ac2a3b08953689a8c6a589  bos/src/scenery/README.md
 be03cbd9a231107a0747620e2f1920735eccfb3c73a2cd7f2787b13d861c298e  bos/test/workspace-catch.test.ts
 be0b656119ea83262bee0d5beb99a47cda76c190be6a39a670127be288cb5003  people/src/page.ts
