@@ -357,7 +357,9 @@ async function runStep(step, app) {
 }
 
 /** Independent pre-build steps that can run concurrently with `build` (none write to dist/). */
-const PRE_BUILD_CONCURRENT = new Set(['types', 'build', 'foundation', 'rules', 'connected', 'lint'])
+const PRE_BUILD_CONCURRENT = new Set(['types', 'build', 'foundation', 'rules', 'connected', 'lint', 'faults'])
+/** Post-build steps that read the build (or their own temp dirs) and do not depend on each other; `press` runs after `screens` so it can reuse `appOpens`. */
+const POST_BUILD_CONCURRENT = new Set(['opens', 'own-tests', 'screens'])
 
 /** Runs every step on the app and writes the receipt. Green only when every step passed and none was left unmeasured. */
 export async function checkApp(app = APP, { built = false, changed, release = false, press = false, only, pages, part, parts = false, receipt = join(app, part ? `dist/check-${partFile(part)}` : 'dist/check.json'), say = (line) => process.stdout.write(`${line}\n`) } = {}) {
@@ -368,12 +370,15 @@ export async function checkApp(app = APP, { built = false, changed, release = fa
   const waveOneSteps = all.filter((step) => PRE_BUILD_CONCURRENT.has(step.id) && (!only || only.includes(step.id)))
   const waveOneResults = new Map(await Promise.all(waveOneSteps.map(async (step) => [step.id, await runStep(step, app)])))
   mkdirSync(join(app, 'dist'), { recursive: true })
+  const buildFailed = waveOneResults.get('build')?.state === 'fail'
+  const waveTwoSteps = all.filter((step) => POST_BUILD_CONCURRENT.has(step.id) && (!only || only.includes(step.id)) && !(step.needsBuild && buildFailed))
+  const waveTwoResults = new Map(await Promise.all(waveTwoSteps.map(async (step) => [step.id, await runStep(step, app)])))
   for (const step of all) {
     if (only && !only.includes(step.id)) { steps.push({ id: step.id, what: step.what, state: 'not measured', ms: 0, detail: 'not asked for' }); continue }
     // What a step after a broken build would say is about the build, not about itself.
     const buildState = waveOneResults.get('build')?.state ?? steps.find((one) => one.id === 'build')?.state
     const blocked = step.needsBuild && buildState === 'fail'
-    const result = waveOneResults.get(step.id) ?? (blocked && (!step.program || existsSync(step.program)) ? { id: step.id, what: step.what, state: 'fail', ms: 0, detail: 'there is no build to open' } : await runStep(step, app))
+    const result = waveOneResults.get(step.id) ?? waveTwoResults.get(step.id) ?? (blocked && (!step.program || existsSync(step.program)) ? { id: step.id, what: step.what, state: 'fail', ms: 0, detail: 'there is no build to open' } : await runStep(step, app))
     steps.push(result)
     const mark = { pass: 'PASS', fail: 'FAIL', 'not measured': 'NOT MEASURED' }[result.state]
     say(`${mark.padEnd(12)} ${result.id.padEnd(10)} ${String(result.ms).padStart(6)} ms  ${result.what}`)

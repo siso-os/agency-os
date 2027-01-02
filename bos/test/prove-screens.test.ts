@@ -473,6 +473,47 @@ describe('each view starts at the address it names', () => {
     const receipt = await proved(planted("location.hash = '#/elsewhere'; document.body.insertAdjacentHTML('beforeend', '<div class=sheet style=top:40px>A sheet</div>')"))
     expect(covered(receipt)[0].detail).toContain('(on #/elsewhere)')
   })
+  it('waits through deferred arrival states (waits -> outline -> here) instead of reading the outline skeleton early', async () => {
+    const deferredHtml = `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>Deferred</title>
+<style>body{margin:0;font:16px sans-serif}button{margin:24px;padding:14px 20px}</style>
+<div id="root"><main><h1>Previous</h1><p>Old page standing during deferred load.</p><button type="button">Old</button></main></div>
+<script>
+let state = 'waits'
+window.__proveArrival = () => state
+window.__proveReady = true
+window.__proveOpen = () => {}
+setTimeout(() => {
+  state = 'outline'
+  document.getElementById('root').innerHTML = '<main><div data-outline>Loading...</div></main>'
+}, 140)
+setTimeout(() => {
+  state = 'here'
+  document.getElementById('root').innerHTML = '<main><h1>Arrived</h1><p>Real page content is now settled.</p><button type="button">Continue</button></main>'
+}, 260)
+</script>`
+    const receipt = await proved(deferredHtml)
+    expect(receipt.pages[0].findings).toEqual([])
+    expect(receipt.pages[0].ok).toBe(true)
+  })
+  it('dismisses a modal drawer via .dw-close when Escape is intercepted so subsequent clicks reach the page', async () => {
+    const drawerHtml = `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>Drawer</title>
+<style>body{margin:0;font:16px sans-serif}button{margin:16px;padding:12px 18px}dialog.dw{position:fixed;inset:0;width:100vw;height:100vh;margin:0;border:0;background:#fff}</style>
+<main><h1>Customers</h1><p>Customer list with drawer trigger and action button.</p><button type="button" id="open-dw">Add</button><button type="button" id="call-btn">Call</button></main>
+<dialog class="dw" id="dw"><button type="button" class="dw-close">Close</button><div class="dw-body">Drawer body</div></dialog>
+<script>
+const dw = document.getElementById('dw')
+dw.addEventListener('cancel', (e) => e.preventDefault())
+document.getElementById('open-dw').onclick = () => { if (!dw.open) dw.showModal() }
+dw.querySelector('.dw-close').onclick = () => { dw.close() }
+document.getElementById('call-btn').onclick = () => { document.body.dataset.called = 'yes' }
+window.__proveReady = true
+window.__proveOpen = () => {}
+</script>`
+    const receipt = await proved(drawerHtml)
+    expect(receipt.pages[0].findings).toEqual([])
+    expect(receipt.pages[0].clicksRun).toBe(2)
+    expect(receipt.pages[0].ok).toBe(true)
+  })
 })
 
 describe('parallel press sharding and cgroup job sizing', () => {

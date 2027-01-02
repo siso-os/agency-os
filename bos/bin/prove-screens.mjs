@@ -329,6 +329,8 @@ export async function buildFreshApp({ root = APP_ROOT, made = MADE } = {}) {
 
   const hasFirst = made && existsSync(join(root, 'src/first.ts'))
   const hasDress = existsSync(join(root, made ? 'src' : 'bos/workspace/src', 'dress/index.ts'))
+  const hasBlock = existsSync(join(root, made ? 'src' : 'bos/workspace/src', 'own/block.ts'))
+  const hasArrival = existsSync(join(root, made ? 'src' : 'bos/workspace/src', 'base/arrival.ts'))
   const connectImport = !made && existsSync(join(root, 'bos/workspace/connect/pretend.ts'))
     ? `const connectMod = await import('/bos/workspace/connect/pretend.ts'); Object.assign(box.source, connectMod.pretendConnect(box));`
     : ''
@@ -342,6 +344,8 @@ import { shop } from '${srcRel}/sample/shop/open.ts'
 import { agency } from '${srcRel}/sample/agency/open.ts'
 ${hasFirst ? `import { first as appFirst } from '/src/first.ts'` : ''}
 ${hasDress ? `import { closeDress } from '${srcRel}/dress/index.ts'` : ''}
+${hasBlock ? `import { isOn } from '${srcRel}/own/block.ts'` : ''}
+${hasArrival ? `import { arrival } from '${srcRel}/base/arrival.ts'` : ''}
 
 const q = new URLSearchParams(location.search)
 // prove.html runs against a frozen local build: a chunk import error is a real crash, not a rolling deploy.
@@ -376,23 +380,27 @@ async function boot() {
   // sample, the first React commit and the requested page's lazy imports.
   const host = document.getElementById('root')
   const waitMounted = async () => {
-    while (!host.childElementCount || (host.querySelector('[data-outline]') && !host.querySelector('[data-scene="offline"]'))) {
+    while (!host.childElementCount || ((host.querySelector('[data-outline]') ${hasArrival ? "|| arrival() !== 'here'" : ''}) && !host.querySelector('[data-scene="offline"]'))) {
       await new Promise(requestAnimationFrame)
     }
   }
   await waitMounted()
   host.removeAttribute('aria-busy')
+  window.__proveCleanUi = () => {
+    // Only reset non-DOM-destructive shell state while React stays mounted (removing body children while mounted breaks React portals).
+    ${hasDress ? 'closeDress()' : ''}
+    localStorage.clear()
+    sessionStorage.clear()
+    window.scrollTo(0, 0)
+  }
   window.__proveReset = async (pageId, route) => {
     host.setAttribute('aria-busy', 'true')
     dispose()
+    window.__proveCleanUi()
     // The page stays, so what the app keeps outside its parts stays too: the panel beside Home would lie over every press after its own.
-    ${hasDress ? 'closeDress()' : ''}
     for (const child of [...document.body.children]) {
       if (child !== host && child.tagName !== 'SCRIPT') child.remove()
     }
-    window.scrollTo(0, 0)
-    localStorage.clear()
-    sessionStorage.clear()
     q.set('page', pageId)
     history.replaceState(null, '', '?' + q + '#/' + route)
     dispose = await mount(structuredClone(seed), pageId)
@@ -462,17 +470,36 @@ async function mount(data, initialPage) {
     }
   }
   box.source.reach = async () => { throw new Error('Offline in prove-screens') }
+  let mutated = false
+  let opening = false
+  const unsub = typeof box.heed === 'function'
+    ? box.heed(() => { if (!opening) mutated = true }, true)
+    : box.subscribe(() => { if (!opening) mutated = true })
+  window.__proveArrival = () => ${hasArrival ? 'arrival()' : "'here'"}
+  window.__proveDirty = () => mutated
+    || document.cookie.length > 0
+    || localStorage.length > 0
+    || sessionStorage.length > 0
+    || Boolean(document.querySelector('dialog[open],[role="dialog"],[data-slot="dialog-overlay"],[data-base-ui-inert],.ws-beside'))
   window.__proveOpen = (pageId, route) => {
     const current = box.one('house', 'house')
-    if (current) {
-      box.quietly(() => box.patch('house', 'house', { places: enablePlace(current.places, pageId) }))
+    if (current ${hasBlock ? '&& !isOn(current, pageId)' : ''}) {
+      opening = true
+      try { box.quietly(() => box.patch('house', 'house', { places: enablePlace(current.places, pageId) })) } finally { opening = false }
     }
     const targetHash = '#/' + route
-    if (location.hash !== targetHash) location.hash = targetHash
+    if (location.hash === targetHash) return
+    return new Promise((done) => {
+      let finished = false
+      const finish = () => { if (finished) return; finished = true; done() }
+      window.addEventListener('hashchange', () => requestAnimationFrame(finish), { once: true })
+      location.hash = targetHash
+      setTimeout(finish, 1000)
+    })
   }
   const root = createRoot(document.getElementById('root'))
   root.render(createElement(Workspace, { box }))
-  return () => { root.unmount(); box.dispose() }
+  return () => { unsub(); root.unmount(); box.dispose() }
 }
 boot().catch((err) => {
   window.__proveBootError = String(err?.message ?? err)
@@ -639,6 +666,33 @@ export function buildInItsOwnProcess({ root = APP_ROOT, made = MADE, env: given 
   const build = () => buildApart({ root, made, env })
   if (env.PROVE_NO_VITE_CACHE === '1') return { ...build(), cached: false }
   return keptBuild({ key: () => buildKey({ root, made, env }), build, folder: join(env.XDG_CACHE_HOME || join(env.HOME || homedir(), '.cache'), 'prove-screens-vite') })
+}
+
+/** Async variant so proveScreens can launch Chromium and run `--check-opens` while Vite builds in a child process. */
+async function buildInItsOwnProcessAsync({ root = APP_ROOT, made = MADE, env: given = process.env } = {}) {
+  const env = { NODE_ENV: 'test', ...given }
+  const folder = join(env.XDG_CACHE_HOME || join(env.HOME || homedir(), '.cache'), 'prove-screens-vite')
+  const now = env.PROVE_NO_VITE_CACHE === '1' ? null : buildKey({ root, made, env })
+  const kept = now && join(folder, now)
+  if (kept && existsSync(join(kept, 'prove.html'))) {
+    try { utimesSync(kept, new Date(), new Date()) } catch { /* another person's folder: it is still the same build */ }
+    return { distDir: kept, cached: true, cleanup() {} }
+  }
+  const work = `const { buildFreshApp } = await import(${JSON.stringify(import.meta.url)}); console.log('\\n' + (await buildFreshApp(${JSON.stringify({ root, made })})).distDir)`
+  const run = await ran(process.execPath, ['--no-warnings', '--input-type=module', '-e', work], { cwd: root, env, maxBuffer: 64 << 20 })
+  if (run.status !== 0) throw new Error(`prove-screens could not build the app: ${(run.stderr || `exit ${run.status}`).trim()}`)
+  const distDir = run.stdout.trim().split('\n').at(-1)
+  const built = { distDir, cleanup: () => rmSync(dirname(distDir), { recursive: true, force: true }) }
+  if (!kept || buildKey({ root, made, env }) !== now) return { ...built, cached: false }
+  const mine = join(folder, `.${now}-${randomUUID()}`)
+  try {
+    mkdirSync(folder, { recursive: true })
+    cpSync(built.distDir, mine, { recursive: true })
+    renameSync(mine, kept)
+    const old = readdirSync(folder).map((name) => ({ path: join(folder, name), at: statSync(join(folder, name)).mtimeMs })).sort((a, b) => b.at - a.at).slice(KEPT)
+    for (const one of old) if (Date.now() - one.at > IN_USE_MS) rmSync(one.path, { recursive: true, force: true })
+  } catch { rmSync(mine, { recursive: true, force: true }) }
+  return { ...built, cached: false }
 }
 
 /** A build in a process that ends: building takes 2 GB, and a process that builds keeps it for as long as it opens pages. */
@@ -982,8 +1036,37 @@ const EXTRA_PROBE_JS = `(() => {
 /** This browser has no printer: a real print() here takes the whole page down, where a person gets a paper dialog. Runs in frames too. */
 function noPrinter() { window.print = () => {} }
 
+const OVERLAY_SEL = 'dialog[open],[role="dialog"],[data-slot="dialog-overlay"],[data-base-ui-inert]'
+
+async function dismissOverlays(pwPage) {
+  let acted = false
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const has = await pwPage.evaluate((sel) => Boolean(document.querySelector(sel)), OVERLAY_SEL).catch(() => false)
+    if (!has) {
+      if (acted) {
+        const settling = await pwPage.evaluate(() => typeof window.__proveArrival === 'function' && window.__proveArrival() !== 'here').catch(() => false)
+        if (settling) await waitForAppSettle(pwPage, 5000)
+      }
+      return false
+    }
+    acted = true
+    await pwPage.keyboard.press('Escape').catch(() => {})
+    await painted(pwPage)
+  }
+  const still = await pwPage.evaluate((sel) => {
+    const closeBtn = document.querySelector('dialog[open] .dw-close')
+    if (closeBtn instanceof HTMLElement) closeBtn.click()
+    for (const d of document.querySelectorAll('dialog[open]')) d.close()
+    return Boolean(document.querySelector(sel))
+  }, OVERLAY_SEL).catch(() => false)
+  await painted(pwPage)
+  const settling = await pwPage.evaluate(() => typeof window.__proveArrival === 'function' && window.__proveArrival() !== 'here').catch(() => false)
+  if (settling) await waitForAppSettle(pwPage, 5000)
+  return still ? pwPage.evaluate((sel) => Boolean(document.querySelector(sel)), OVERLAY_SEL).catch(() => false) : false
+}
+
 /** Adapt a Playwright Page into Bedrock's SmokeDriver so Bedrock's runSmoke executes verbatim. */
-function makeSmokeDriver(pwPage, state, seedText, { skipGoto = false, onBeforeClick = null, andThen = null } = {}) {
+function makeSmokeDriver(pwPage, state, seedText, { skipGoto = false, onBeforeClick = null, andThen = null, cachedProbe = null } = {}) {
   let currentUrl = pwPage.url() || ''
   const refMap = new Map()
   /** The address the buttons were read at. */
@@ -1017,10 +1100,14 @@ function makeSmokeDriver(pwPage, state, seedText, { skipGoto = false, onBeforeCl
     },
     /** What `andThen` found, read in the same call as the first probe and right after it, so both saw one and the same page. */
     extra: undefined,
+    lastProbe: undefined,
     async evalJs(expr) {
+      if (cachedProbe && !andThen && expr === cachedProbe.expr) return cachedProbe.result
       const [res, extra] = await pwPage.evaluate((codes) => codes.map((code) => (0, eval)(code)), [expr, ...(andThen ? [andThen] : [])])
       if (andThen) this.extra = extra
-      return typeof res === 'string' ? res : JSON.stringify(res)
+      const out = typeof res === 'string' ? res : JSON.stringify(res)
+      this.lastProbe = { expr, result: out }
+      return out
     },
     async snapshotInteractive() {
       refMap.clear()
@@ -1059,33 +1146,38 @@ function makeSmokeDriver(pwPage, state, seedText, { skipGoto = false, onBeforeCl
     },
     async clickRef(ref) {
       assertLoopbackOnly(pwPage.url())
-      if (onBeforeClick) await onBeforeClick()
+      if (onBeforeClick) await onBeforeClick(readAt)
       const marker = refMap.get(ref)
       if (!marker) throw new Error(`unknown ref ${ref}`)
-      const loc = pwPage.locator(`[data-prove-ref="${marker}"]`).first()
-      // If a prior click navigated, unmounted this element, or left an overlay open, dismiss/skip cleanly.
-      if ((await loc.count()) === 0 || !(await loc.isVisible().catch(() => false))) return
-      const blocked = await pwPage.evaluate(() => Boolean(document.querySelector('dialog[open],[role="dialog"],[data-slot="dialog-overlay"],[data-base-ui-inert]'))).catch(() => false)
-      if (blocked) {
-        await pwPage.keyboard.press('Escape').catch(() => {})
-        await pwPage.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close() }).catch(() => {})
-        await painted(pwPage)
-      }
-      const stillBlocked = await pwPage.evaluate(() => Boolean(document.querySelector('dialog[open],[role="dialog"],[data-slot="dialog-overlay"],[data-base-ui-inert]'))).catch(() => false)
-      if (stillBlocked) return
-      // A person presses the part of a control they can see: a day's track has shifts lying over its middle.
-      // With no free point the plain click below runs, times out and is reported.
-      await loc.scrollIntoViewIfNeeded({ timeout: 8000 }).catch(() => {})
-      const free = await loc.evaluate((el) => {
+      const inspectTarget = () => pwPage.evaluate(([m, sel]) => {
+        const blocked = Boolean(document.querySelector(sel))
+        const el = document.querySelector(`[data-prove-ref="${m}"]`)
+        if (!el || !el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) return { state: 'gone', blocked }
+        const cs = getComputedStyle(el)
+        if (cs.display === 'none' || cs.visibility !== 'visible' || Number(cs.opacity) === 0) return { state: 'gone', blocked }
         const r = el.getBoundingClientRect()
+        if (r.width <= 0 || r.height <= 0) return { state: 'gone', blocked }
+        const inView = r.top >= 0 && r.bottom <= window.innerHeight && r.left >= 0 && r.right <= window.innerWidth
+        if (blocked || !inView) return { state: 'need-prep', blocked, inView }
         const at = [0.5, 0.05, 0.95, 0.25, 0.75, 0.15, 0.85, 0.35, 0.65]
         for (const fy of at) for (const fx of at) {
           const hit = document.elementFromPoint(r.left + r.width * fx, r.top + r.height * fy)
-          if (hit && (hit === el || el.contains(hit))) return { x: r.width * fx, y: r.height * fy }
+          if (hit && (hit === el || el.contains(hit))) return { state: 'ready', blocked: false, free: { x: r.width * fx, y: r.height * fy } }
         }
-        return null
-      }).catch(() => null)
-      // Closing a dialog and scrolling take time on a busy machine, and the press before may finish its change of view in it: look once more.
+        if (!el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) return { state: 'gone', blocked: false }
+        return { state: 'ready', blocked: false, free: null }
+      }, [marker, OVERLAY_SEL]).catch(() => ({ state: 'gone', blocked: false }))
+      let info = await inspectTarget()
+      if (info.state === 'gone') return
+      const loc = pwPage.locator(`[data-prove-ref="${marker}"]`).first()
+      let free = info.free ?? null
+      if (info.state === 'need-prep') {
+        if (info.blocked) await dismissOverlays(pwPage)
+        if (!info.inView) await loc.scrollIntoViewIfNeeded({ timeout: 8000 }).catch(() => {})
+        info = await inspectTarget()
+        if (info.state === 'gone' || info.blocked) return
+        free = info.free ?? null
+      }
       if (!free && !(await loc.isVisible().catch(() => false))) return
       // The press before may lead to a page whose code is still on its way: until it is there the old page stands whole and still, and goes just as its next
       // button is pressed. Gone with its page is no fault; gone while the address stayed the same is one.
@@ -1096,12 +1188,8 @@ function makeSmokeDriver(pwPage, state, seedText, { skipGoto = false, onBeforeCl
       if (!pressed) return
       await waitForAppSettle(pwPage, 5000)
       // Close any modal/drawer/popover opened by this click so the next safe click can reach the page cleanly.
-      const openedModal = await pwPage.evaluate(() => Boolean(document.querySelector('dialog[open],[role="dialog"],[data-slot="dialog-overlay"],[data-base-ui-inert]'))).catch(() => false)
-      if (openedModal) {
-        await pwPage.keyboard.press('Escape').catch(() => {})
-        await pwPage.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close() }).catch(() => {})
-        await painted(pwPage)
-      }
+      const openedModal = await pwPage.evaluate((sel) => Boolean(document.querySelector(sel)), OVERLAY_SEL).catch(() => false)
+      if (openedModal) await dismissOverlays(pwPage)
     },
   }
 }
@@ -1183,17 +1271,24 @@ async function resize(page, { width, height }, state = null) {
 /** Waits until the page stands still and shows no loading outline. A press can start a new page, whose outline comes only after the first look. */
 export async function waitForAppSettle(pwPage, timeoutMs = 20_000, state = null) {
   const until = Date.now() + timeoutMs
-  do await settleOnce(pwPage, Math.max(1, until - Date.now()), state)
-  while (Date.now() < until && !(state?.pageErrors?.length) && await outlined(pwPage))
+  let stillOutlined = false
+  do stillOutlined = await settleOnce(pwPage, Math.max(1, until - Date.now()), state)
+  while (stillOutlined && Date.now() < until && !(state?.pageErrors?.length))
 }
-const outlined = (pwPage) => pwPage.evaluate(() => Boolean(document.querySelector('[data-outline]') && !document.querySelector('[data-scene="offline"]'))).catch(() => false)
+const outlined = (pwPage) => pwPage.evaluate(() => Boolean(
+  !document.querySelector('[data-scene="offline"]') && (
+    document.querySelector('[data-outline]') ||
+    (typeof window.__proveArrival === 'function' && window.__proveArrival() !== 'here')
+  ),
+)).catch(() => false)
 // 90 ms without a change, and not "two frames and nothing under way": the pieces of a page come one after another with quiet frames between them (see HOLD_MS in check-app.mjs).
 async function settleOnce(pwPage, timeoutMs, state = null) {
   const readyWait = pwPage.waitForFunction(() => {
     if (document.querySelector('[data-scene="offline"]')) return true
+    if (typeof window.__proveArrival === 'function' && window.__proveArrival() !== 'here') return false
     const root = document.getElementById('root') || document.body
     if (!root) return false
-    const hasContent = (document.body?.innerText || '').trim().length > 0 || Boolean(document.querySelector('svg,canvas,img,input,button'))
+    const hasContent = Boolean(document.querySelector('svg,canvas,img,input,button')) || (root.textContent || '').trim().length > 0
     const outline = document.querySelector('[data-outline]')
     return hasContent && !outline
   }, null, { timeout: timeoutMs }).catch(() => {})
@@ -1214,8 +1309,10 @@ async function settleOnce(pwPage, timeoutMs, state = null) {
   } else {
     await readyWait
   }
-  await pwPage.evaluate(async () => {
-    await Promise.race([document.fonts?.ready ?? Promise.resolve(), new Promise((r) => setTimeout(r, 400))])
+  return await pwPage.evaluate(async () => {
+    if (document.fonts && document.fonts.status !== 'loaded') {
+      await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 400))])
+    }
     await new Promise((done) => {
       let timer = setTimeout(end, 90)
       const cap = setTimeout(end, 900)
@@ -1223,7 +1320,13 @@ async function settleOnce(pwPage, timeoutMs, state = null) {
       if (document.body) obs.observe(document.body, { subtree: true, childList: true, characterData: true })
       function end() { clearTimeout(timer); clearTimeout(cap); obs.disconnect(); done() }
     })
-  }).catch(() => {})
+    return Boolean(
+      !document.querySelector('[data-scene="offline"]') && (
+        document.querySelector('[data-outline]') ||
+        (typeof window.__proveArrival === 'function' && window.__proveArrival() !== 'here')
+      ),
+    )
+  }).catch(() => false)
 }
 
 function attachListeners(pwPage, state, originHost) {
@@ -1352,15 +1455,13 @@ async function inspectLoadedView({ pwPage, state, url, pageId, role, viewport, m
       const reqCountBefore = state.failedRequests.length
       const clickDriver = makeSmokeDriver(pwPage, state, `${pageId}:${role}:${vpLabel}:clicks`, {
         skipGoto: true,
-        onBeforeClick: async () => {
-          const hasDialog = await pwPage.evaluate(() => Boolean(document.querySelector('dialog[open],[role="dialog"],[data-slot="dialog-overlay"],[data-base-ui-inert]'))).catch(() => false)
-          if (hasDialog) {
-            await pwPage.keyboard.press('Escape').catch(() => {})
-            await pwPage.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close() }).catch(() => {})
-            await painted(pwPage)
-          }
-          if (route && !pwPage.url().includes(`#/${route}`)) {
-            await pwPage.evaluate(([id, r]) => window.__proveOpen?.(id, r), [pageId, route]).catch(() => {})
+        cachedProbe: baseDriver.lastProbe,
+        onBeforeClick: async (readAt) => {
+          const curHash = new URL(pwPage.url()).hash.split('?')[0]
+          const expectedHash = readAt ? new URL(readAt).hash.split('?')[0] : (route ? `#/${route}` : '')
+          if (expectedHash && curHash !== expectedHash) {
+            const targetRoute = expectedHash.replace(/^#\/?/, '') || route
+            await pwPage.evaluate(([id, r]) => window.__proveOpen?.(id, r), [pageId, targetRoute]).catch(() => {})
             await waitForAppSettle(pwPage, 5000)
           }
         },
@@ -1381,12 +1482,15 @@ async function inspectLoadedView({ pwPage, state, url, pageId, role, viewport, m
       for (const reqErr of state.failedRequests.slice(reqCountBefore)) {
         findings.push({ code: 'failed-request', detail: `after click: ${reqErr}`, source: 'prove-screens' })
       }
-      const postClickBroke = await pwPage.evaluate(() => Boolean(document.querySelector('[data-scene="offline"]'))).catch(() => false)
-      if (postClickBroke) {
+      const postClick = await pwPage.evaluate((sel) => ({
+        broke: Boolean(document.querySelector('[data-scene="offline"]')),
+        modal: Boolean(document.querySelector(sel)),
+      }), OVERLAY_SEL).catch(() => ({ broke: false, modal: false }))
+      if (postClick.broke) {
         findings.push({ code: 'error-boundary', detail: 'Click triggered error boundary', source: 'prove-screens' })
       }
       // Dismiss any leftover modal before next view.
-      await pwPage.keyboard.press('Escape').catch(() => {})
+      if (postClick.modal) await dismissOverlays(pwPage)
     }
 
     seen = {
@@ -1566,20 +1670,41 @@ async function openWarmSession({ browser, workerContext, baseUrl, sample, role, 
       isDirty: () => dirty,
       markDirty: () => { dirty = true },
       async resetAfterClicks(pageId, route, nextViewport) {
+        const needsReset = await pwPage.evaluate(() => typeof window.__proveDirty !== 'function' || window.__proveDirty()).catch(() => true)
+        if (!needsReset) {
+          resetState(state)
+          if (nextViewport) {
+            const cur = pwPage.viewportSize()
+            if (cur?.width !== nextViewport.width || cur?.height !== nextViewport.height) {
+              await pwPage.setViewportSize({ width: nextViewport.width, height: nextViewport.height })
+              await painted(pwPage)
+            }
+          }
+          await pwPage.evaluate(([id, r]) => { window.__proveCleanUi?.(); return window.__proveOpen(id, r) }, [pageId, route])
+          await waitForAppSettle(pwPage, 25_000, state)
+          return
+        }
         await context.clearCookies()
         resetState(state)
         if (nextViewport) {
           const cur = pwPage.viewportSize()
           if (cur?.width !== nextViewport.width || cur?.height !== nextViewport.height) {
             await pwPage.setViewportSize({ width: nextViewport.width, height: nextViewport.height })
+            await painted(pwPage)
           }
         }
         await pwPage.evaluate(([id, r]) => window.__proveReset(id, r), [pageId, route])
         await waitForAppSettle(pwPage, 30_000, state)
       },
-      async navigate(pageId, route) {
+      async navigate(pageId, route, nextViewport) {
         resetState(state)
-        await pwPage.keyboard.press('Escape').catch(() => {})
+        if (nextViewport) {
+          const cur = pwPage.viewportSize()
+          if (cur?.width !== nextViewport.width || cur?.height !== nextViewport.height) {
+            await pwPage.setViewportSize({ width: nextViewport.width, height: nextViewport.height })
+            await painted(pwPage)
+          }
+        }
         await pwPage.evaluate(([id, r]) => window.__proveOpen(id, r), [pageId, route])
         await waitForAppSettle(pwPage, 25_000, state)
       },
@@ -1626,8 +1751,9 @@ export function resolveProofJobs({ jobs, env = process.env, available = availabl
   const GIB = 1024 ** 3
   const MIB = 1024 ** 2
   // Build already exited before Chromium starts; each extra tab/context in one shared browser takes ~100-150 MiB.
+  // Browser tabs spend most wall time waiting on settle timers and Playwright IPC, so matching full CPU count (bounded by RAM and maxJobs) avoids serial stalls on 4-vCPU runners.
   const memCap = available < 1.5 * GIB ? 1 : Math.max(2, Math.floor((available - 768 * MIB) / (350 * MIB)))
-  const cpuCap = Math.max(2, cpus - 2)
+  const cpuCap = Math.max(2, cpus)
   return Math.max(1, Math.min(maxJobs, cpuCap, memCap, limit))
 }
 
@@ -1960,7 +2086,8 @@ export async function proveScreens(opts) {
   const roles = opts.roles ?? REQUIRED_ROLES
   const viewports = opts.viewports ?? REQUIRED_VIEWPORTS
   const maxClicks = opts.maxClicks ?? 2
-  const jobs = resolveProofJobs({ jobs: opts.jobs, env, maxJobs: 8 })
+  // Single-browser software rasterization scales cleanly to 4 tabs and contends above 4 (and avoids swap thrash); explicit --jobs/PROVE_JOBS still overrides.
+  const jobs = resolveProofJobs({ jobs: opts.jobs, env, maxJobs: 4 })
   const workDir = mkdtempSync(join(tmpdir(), 'prove-screens-work-'))
 
   const allPages = opts.pages ?? discoverPages(root, made)
@@ -1993,15 +2120,17 @@ export async function proveScreens(opts) {
   let ownsBrowser = false
   let executablePath = null
   let libraryPath = undefined
+  let appOpensPromise = null
   try {
     let baseUrl = opts.baseUrl
-    if (!baseUrl) {
-      // `distDir`: a build that is there already, with its page-closures.json in it. It is the caller's to clean up.
-      built = opts.distDir ? { distDir: opts.distDir, cleanup() {} } : buildInItsOwnProcess({ root, made, env })
-      server = await serveStaticLoopback(built.distDir, 'prove.html')
-      baseUrl = server.baseUrl
-    }
-    assertLoopbackOnly(baseUrl, env)
+    const wantCheckOpens = Boolean(made && opts.mode === 'all' && opts.checkOpens && !opts.urlForPage)
+    // Overlap Vite build (~2 GiB peak) with Chromium + `--check-opens` only when plenty of RAM is free so low-memory hosts never swap-thrash.
+    const canOverlapBuild = !baseUrl && !opts.distDir && (wantCheckOpens || !opts.browser) && availableMemoryBytes() >= 6 * (1024 ** 3)
+    const buildPromise = !baseUrl
+      ? (opts.distDir
+        ? Promise.resolve({ distDir: opts.distDir, cleanup() {} })
+        : (canOverlapBuild ? buildInItsOwnProcessAsync({ root, made, env }) : Promise.resolve(buildInItsOwnProcess({ root, made, env }))))
+      : null
 
     if (opts.browser) {
       browser = opts.browser
@@ -2014,9 +2143,29 @@ export async function proveScreens(opts) {
       executablePath = launched.executablePath
       libraryPath = launched.libraryPath
     }
+
+    if (wantCheckOpens) {
+      appOpensPromise = checkOpenPages(root, undefined, browser)
+    }
+
+    if (buildPromise) {
+      built = await buildPromise
+      server = await serveStaticLoopback(built.distDir, 'prove.html')
+      baseUrl = server.baseUrl
+    }
+    assertLoopbackOnly(baseUrl, env)
     const baseOrigin = new URL(baseUrl).origin
 
     const cutOffUrls = new Set()
+    const cutOffPending = []
+    const cutOffResults = []
+    let cutOffActive = 0
+    const cutOffMax = jobs <= 4 ? 1 : 2
+    const enqueueCutOff = (url) => {
+      if (cutOffUrls.has(url)) return
+      cutOffUrls.add(url)
+      if (!opts.cutOffUrls) cutOffPending.push(url)
+    }
 
     let pageReceipts, appOpens, receipts = { used: 0, written: 0, off: opts.urlForPage || opts.baseUrl ? 'not this build' : undefined }
     if (opts.urlForPage) {
@@ -2032,7 +2181,7 @@ export async function proveScreens(opts) {
             const url = opts.urlForPage({ baseUrl, page, role, viewport: vp, sample, route })
             const viewClicks = role === 'owner' && vp.name === 'desktop' ? maxClicks : 0
             const viewRes = await auditScreenView({ browser, workerContext, url, pageId: page.id, role, viewport: vp, maxClicks: viewClicks, env, settleTimeoutMs: opts.settleTimeoutMs })
-            if (viewRes.hadDataOrExternalRequests && role === 'owner' && vp.name === 'mobile') cutOffUrls.add(url)
+            if (viewRes.hadDataOrExternalRequests && role === 'owner' && vp.name === 'mobile') enqueueCutOff(url)
             clicksRun += viewRes.seen.clicksRun
             const { hadDataOrExternalRequests: _, ...cleanView } = viewRes
             views.push(cleanView)
@@ -2043,8 +2192,15 @@ export async function proveScreens(opts) {
         return { id: page.id, file: page.file, sample, visited: allVisited, ok: allVisited && pageFindings.length === 0, clicksRun, views, findings: pageFindings }
       })
     } else {
-      // Built Agency OS mode: group by (sample, role) so sample generation runs once per group,
-      // and reset cleanly if any page crashes or throws.
+      // Finish `--check-opens` (which already overlapped the Vite build) before opening the screen-proof worker pool so total Chromium tabs never oversubscribe.
+      if (appOpensPromise) {
+        appOpens = await appOpensPromise
+        appOpensPromise = null
+      }
+
+      // Built Agency OS mode: work-stealing queues ordered by (owner first, small samples first so cut-off URLs start early),
+      // keeping each worker's warm (sample, role) session alive across consecutive pages until that queue drains.
+      // Discovered cut-off URLs execute inside the same bounded worker slots (never spawning extra background tabs on top of `jobs`).
       const pageMeta = pagesWithSamples(selected, root, made)
       const byPageId = new Map(pageMeta.map(({ page, sample }) => [page.id, {
         id: page.id,
@@ -2068,36 +2224,59 @@ export async function proveScreens(opts) {
       }
       receipts.used = fromReceipt.size
 
-      const groups = []
       const toOpen = pageMeta.filter(({ page }) => !fromReceipt.has(page.id))
       const samples = [...new Set(toOpen.map((m) => m.sample))]
-      const totalViews = toOpen.length * roles.length
+      const ownerQueues = []
+      const otherQueues = []
       for (const sample of samples) {
         const pagesForSample = toOpen.filter((m) => m.sample === sample)
+        if (!pagesForSample.length) continue
         for (const role of roles) {
-          // Allocate lanes proportionally across (sample, role) groups to match worker budget without excess cold boots.
-          const share = totalViews > 0 ? Math.round((jobs * pagesForSample.length) / totalViews) : 1
-          const count = Math.max(1, Math.min(jobs, Math.ceil(pagesForSample.length / 4), Math.max(1, share)))
-          for (let lane = 0; lane < count; lane++) {
-            groups.push({ sample, role, pages: pagesForSample.filter((_, i) => i % count === lane) })
-          }
+          const entry = { sample, role, pages: pagesForSample, next: 0 }
+          if (role === 'owner') ownerQueues.push(entry)
+          else otherQueues.push(entry)
         }
       }
-
-      groups.sort((a, b) => b.pages.length - a.pages.length)
-      // The demo server exercises the shipped build and API, unlike the in-memory samples.
-      // Give it a slot in the same browser pool, with its own context per page.
-      if (made && opts.mode === 'all' && opts.checkOpens) groups.unshift({ demo: true })
+      // Run smaller owner queues first so cut-off pages in smaller samples (e.g. agency/company) launch early alongside shop's home/day/calls.
+      ownerQueues.sort((a, b) => a.pages.length - b.pages.length)
+      otherQueues.sort((a, b) => b.pages.length - a.pages.length)
+      const queues = [...ownerQueues, ...otherQueues]
+      const totalTasks = queues.reduce((sum, q) => sum + q.pages.length, 0)
+      const workerCount = Math.min(jobs, totalTasks)
       const ownerOrder = [...viewports].sort((a, b) => Number(a.name === 'desktop') - Number(b.name === 'desktop'))
-      await runWorkerPool(groups, jobs, () => createWorkerContext(browser, baseOrigin), async ({ demo, sample, role, pages: groupPages }, _i, workerContext) => {
-        if (demo) {
-          appOpens = await checkOpenPages(root, undefined, browser)
-          return
-        }
-        let session = null, clicked = false
+
+      await Promise.all(Array.from({ length: workerCount }, async () => {
+        const workerContext = createWorkerContext(browser, baseOrigin)
+        let currentQueue = null
+        let session = null
+        let clicked = false
         try {
-          for (let i = 0; i < groupPages.length; i++) {
-            const { page, route } = groupPages[i]
+          while (true) {
+            if (!opts.cutOffUrls && cutOffPending.length > 0 && cutOffActive < cutOffMax) {
+              const cutUrl = cutOffPending.shift()
+              cutOffActive += 1
+              try {
+                const res = await runCutOff({
+                  urls: [cutUrl],
+                  env,
+                  openBrowser: async () => makeCutOffBrowser(browser),
+                })
+                cutOffResults.push(res)
+              } finally {
+                cutOffActive -= 1
+              }
+              continue
+            }
+            let q = currentQueue && currentQueue.next < currentQueue.pages.length ? currentQueue : null
+            if (!q) q = queues.find((one) => one.next < one.pages.length) ?? null
+            if (!q) break
+            const { page, route } = q.pages[q.next++]
+            if (q !== currentQueue) {
+              if (session) { await session.close(); session = null }
+              currentQueue = q
+              clicked = false
+            }
+            const { sample, role } = q
             const url = `${baseUrl}/prove.html?sample=${sample}&role=${role}&page=${encodeURIComponent(page.id)}#/${route}`
             const startViewport = role === 'owner' ? ownerOrder[0] : (session?.pwPage.viewportSize() ?? viewports[0])
             if (!session || session.isDirty()) {
@@ -2106,7 +2285,7 @@ export async function proveScreens(opts) {
             } else if (clicked) {
               await session.resetAfterClicks(page.id, route, startViewport)
             } else {
-              await session.navigate(page.id, route)
+              await session.navigate(page.id, route, startViewport)
             }
             const rec = byPageId.get(page.id)
             // Inspect the clean mobile view before the desktop owner can mutate the workspace.
@@ -2115,12 +2294,14 @@ export async function proveScreens(opts) {
             const ordered = role === 'owner'
               ? ownerOrder
               : [...viewports].sort((a, b) => Number(b.width === curVp?.width && b.height === curVp?.height) - Number(a.width === curVp?.width && a.height === curVp?.height))
-            for (const vp of ordered) {
+            let pageClicks = 0
+            for (const [vpIndex, vp] of ordered.entries()) {
               if (session.isDirty()) {
                 await session.close()
                 session = await openWarmSession({ browser, workerContext, baseUrl, sample, role, firstPageId: page.id, firstRoute: route, viewport: vp, env })
+              } else if (vpIndex > 0) {
+                await resize(session.pwPage, vp, session.state)
               }
-              await resize(session.pwPage, vp, session.state)
               session.went.clear()
               const viewClicks = role === 'owner' && vp.name === 'desktop' ? maxClicks : 0
               const viewRes = await lookAgain(() => inspectLoadedView({
@@ -2140,11 +2321,12 @@ export async function proveScreens(opts) {
                 session.went.clear()
               })
               if (viewRes.hadDataOrExternalRequests && role === 'owner' && vp.name === 'mobile') {
-                cutOffUrls.add(url)
+                enqueueCutOff(url)
               }
               if (viewRes.findings.some((f) => ['page-error', 'error-boundary', 'open-failed', 'click-error'].includes(f.code))) {
                 session.markDirty()
               }
+              pageClicks += viewRes.seen.clicksRun
               rec.clicksRun += viewRes.seen.clicksRun
               for (const place of session.went) if (place !== route.split('/')[0]) wentOf.get(page.id).add(place)
               const { hadDataOrExternalRequests: _, ...cleanView } = viewRes
@@ -2153,12 +2335,13 @@ export async function proveScreens(opts) {
               // Clear per-view errors before the next viewport of the same page.
               resetState(session.state)
             }
-            clicked = role === 'owner' && rec.clicksRun > 0
+            clicked = role === 'owner' && pageClicks > 0
           }
         } finally {
           if (session) await session.close()
+          await workerContext.close()
         }
-      })
+      }))
 
       pageReceipts = selected.map((p) => {
         if (fromReceipt.has(p.id)) return fromReceipt.get(p.id)
@@ -2176,16 +2359,18 @@ export async function proveScreens(opts) {
       kept?.writeClosures()
     }
 
-    // Run Bedrock's cut-off.ts verbatim on any page that made data or cross-origin requests (or explicitly requested).
-    const cutUrls = opts.cutOffUrls ? [...opts.cutOffUrls] : [...cutOffUrls]
+    // Drain any remaining cut-off URLs (e.g. from urlForPage mode or explicit opts.cutOffUrls) via Bedrock's cut-off.ts.
     const cutOffReport = { ran: true, checked: 0, ok: true, findings: [] }
-    // Each URL can open two tabs; bound concurrent cut-off workers safely within the shared browser budget.
-    const cutResults = await runPool(cutUrls, Math.min(jobs, 3), (url) => runCutOff({
-      urls: [url],
-      env,
-      openBrowser: async () => makeCutOffBrowser(browser),
-    }))
-    for (const res of cutResults) {
+    const remainingCutUrls = opts.cutOffUrls ? [...opts.cutOffUrls] : cutOffPending.splice(0)
+    if (remainingCutUrls.length > 0) {
+      const moreResults = await runPool(remainingCutUrls, Math.min(jobs, 3), (url) => runCutOff({
+        urls: [url],
+        env,
+        openBrowser: async () => makeCutOffBrowser(browser),
+      }))
+      cutOffResults.push(...moreResults)
+    }
+    for (const res of cutOffResults) {
       cutOffReport.checked += res.checked
       cutOffReport.ok &&= res.ok
       cutOffReport.findings.push(...res.findings)
@@ -2250,6 +2435,7 @@ export async function proveScreens(opts) {
       ...(appOpens && { appOpens }),
     }
   } finally {
+    if (appOpensPromise) await appOpensPromise.catch(() => {})
     if (browser && ownsBrowser) await browser.close().catch(() => {})
     if (server) await server.close().catch(() => {})
     if (built) built.cleanup()

@@ -1793,7 +1793,6 @@
 26d7b5f029bfa513db38958e544c24918f094c46ca990538246fb66f14eadf04  bos/workspace/src/people/new.tsx
 26e87ac1f37a9e0d4113d5387e8a1a55c251116b0a19e25157522126fa9df644  shelf/vendor/vip-ui/charts/chart-pie-donut.tsx
 26ee86e09d55184953d02fad57ee19b014d2bb61664f8a837c1ce973db53f9ad  bos/workspace/src/after/claim.tsx
-26f2218dab1ac7112266b749f9eda05b668f5da4b2590667594541b60c98d565  bos/bin/check-app.mjs
 26f28d61c1df6ef22b1a61227f4e5bb082ea5826f18e5139ddeb580bd6754d65  bos/workspace/src/inbox/omnichannel.ts
 26f4ffab89af8db5588dc6ab252ebce0328d63add1063191a976bd808fe60a19  bos/workspace/src/desk/props/lit.webp
 26f73d5768796cfe5f2e6157588afb49884e09a50b0b07014e9c391c82e85ebc  bos/workspace/src/claims/README.md
@@ -2663,6 +2662,7 @@
 3a2383f0d3fbce70248eca7eca8ffc54b4a60ddf532c52e7ac1302ccf26c4dea  bos/workspace/src/debts/module.tsx
 3a40cd7189dae0cc7e25e6cdf169ab22b11ab208dfbc1e4bb81f8d7051b5ad3a  bos/workspace/src/goods-prices/price-lines.tsx
 3a483f705700364a90cd9a5914ff99d82bf1872b1a45ed1505b6bb8bbf7b825a  bos/workspace/src/talk/write.tsx
+3a504e74606c8fe0f233e7b3aa6166be957fb46be820e29e39bd7a0098dea67e  bos/bin/check-app.mjs
 3a56361a59e76088033432fc07172b3abb95d374a376ef29cfd4c92b7741643c  bos/test/workspace-debts-chase.test.ts
 3a5bb3a39df8391bf98c34b817516da7569f3261976ea1f2d2268d01c42236ad  bos/workspace/src/care/use-help.ts
 3a5c4a7e28b8f1b84aae45f09487838c43eb43e62fb2eaffb7633a8ea91fe604  shelf/vendor/organui/chart-tooltip-insulin/chart-tooltip-insulin.tsx
@@ -4612,7 +4612,6 @@
 63e366161270378f610afa02a0025e8805ffbf90394fd728dfe4f659f2d00459  bos/workspace/src/sample/shop/lineups.ts
 63e69c156dc08f8fee14c7fe61794985d36da44f9124f02bfa3d31fe57bf686e  bos/src/game/level-card.tsx
 63e8aa355ca6733677a4f4d60833f58e8ded04edde4456ed073b08dca3d965fc  shelf/vendor/bklit/charts/gantt/gantt-viewport.ts
-63eb00f0affbc4f8b7a15916bf020e841cdd8d4925bc5ff9ecaab500cfb2b09a  bos/bin/prove-screens.mjs
 63fe470ea849cfe47f3774d94224cc48a77876e5e942c31dc2c3c5f1be6095a6  bos/workspace/src/proof/proof.css
 63febfb07e7bf1b3a14058ce0f4bcb36f1d8e7fd328bc98bff23f375beb54bc7  bos/src/scenery/cards/road-six-months-depth.webp
 64010876fb5eb00960b07b13d6b26ece975ca046cc453a3e74707a8feabd2766  shelf/vendor/bklit/charts/date-ranges.ts
@@ -6702,6 +6701,7 @@
 90e8e36694e044e61fa9b1c8935ac5f6d54a7af3e2e8239d83fa3ee0713cce0b  bos/workspace/src/sync/kept.ts
 90f3724b3deb12ae3252846752e010b97c21f33054fc0fd12613856d087a4fa8  bos/workspace/src/orders/bench.tsx
 90f5e5ac7cf41d5eebce80fc01c613ac60f0368db1d494b5912a7a7cd585ed55  bos/workspace/src/settings/use-joined.ts
+90fd1a5f93df10f0b981922339d644e94b67a209a538d9636d646e2a43a2ef04  bos/bin/prove-screens.mjs
 90ffc9800dbe7e2ec57f89abf4dc3a316427e47ae0588d6c4f0833b315480ebc  ui/src/money/unit.json
 9102b36caa81c16369283210597d3bc579b3c02ca7ef85aa602b73226c9ab21a  bos/test/workspace-calendar-sources.test.ts
 9109f0dd7086540e6007cc40800c17a6b21ba1921ba8094020afcfa5bc81313a  bos/workspace/src/sample/shop/bank.ts
@@ -6822,7 +6822,6 @@
 937db1052b50cd9138f01955eb93590af26a48e71460bfe232ae8f7a911c5ced  bos/workspace/src/profit/budgets.ts
 93824f08fb474b74ad47bddb60860b08086e99ee6dfce695ea4488f83dbbf312  ui/src/pick/use-opening.ts
 9383ac9ba640abb2101f606d141c1d74f82e2541b722eea50b6a69192b7369e9  bos/workspace/src/tables/named.ts
-938b85e658870fa710c93331ee2462e089ef2c4a5931f0ca3e73434b04731e24  bos/test/prove-screens.test.ts
 938be09c2152d6954bb196925c61b8e164e8a35de7b20f7915d1e11518be36f8  shelf/vendor/esuiss/ui/toggle-group.tsx
 938d07c2470b628b35558a5bb75718c168ccbef4a57fe473bb456bf8c01bb88b  bos/workspace/src/time/right.css
 939a7bcb0b4558d610243d148817f3bdce48c1d05c66373c69e556fcfd4165cf  bos/workspace/src/every-page/duty-vi.ts
@@ -9924,6 +9923,7 @@ d782297454a9b20d7bd0c9b131978581f451b06a5904d1a306e6a5daf72ae8fc  bos/workspace/
 d788dd941756b46f61db2e74778e8bf3720db41d58f59e49b47a46087fe71a7f  shelf/vendor/bklit/charts/series-markers.tsx
 d789d23cab4b2789161f0d3c40ab0990daf9b42b0bfb8f3037b5666e185067f3  bos/workspace/src/bank/csv.ts
 d78fa5032c06f8af0e475ca61037a9fdb1d7bc0acb63e7b35559e45dfddfca46  bos/src/shop/say.ts
+d798c2e732cea2b84d6aa85b03efa00b956b5a9e894bb71810a3a0ebc41c98a4  bos/test/prove-screens.test.ts
 d79ae4034f6df2a3bac90d87bac80150eb726b3ca7999c85c2425da85a41b996  bos/workspace/src/live/live.css
 d79c50f47a6bfd16d6e709926ca221574f07eb8ec3b45c5070d0ca2113bdb52a  bos/workspace/src/customers/tri-offset-paper.tsx
 d7a02ebdb979de9c8d8d6e3f7bc0bb3550682f2f6e8dae958a4bb55995b1ee93  bos/workspace/src/buying/shipments-view.tsx
