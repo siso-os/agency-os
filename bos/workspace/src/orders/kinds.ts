@@ -181,7 +181,7 @@ export const orders = defineModuleKinds({
   id: 'orders',
   source: ({ raw }) => {
     const ask = (path: string) => (body: object) => raw(`/modules/orders/${path}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
-    return { orderBuyer: ask('buyer-details'), orderCustomer: ask('chat-customer'), orderDay: ask('eod-report'), orderFromSupplier: ask('buy-for-sale'), orderLowPrice: ask('price-exception') }
+    return { orderBuyer: ask('buyer-details'), orderCustomer: ask('chat-customer'), orderDay: ask('eod-report'), orderFromSupplier: ask('buy-for-sale'), orderLowPrice: ask('price-exception'), orderReissue: ask('reissue') }
   },
   page: { part: 'orders', group: 'sell', sideGroup: 'sell', after: '^' },
   asks: true,
@@ -206,5 +206,6 @@ declare module '../base/kind.ts' {
     orderDay?(body: object): Promise<Response>
     orderFromSupplier?(body: object): Promise<Response>
     orderLowPrice?(body: object): Promise<Response>
+    orderReissue?(body: object): Promise<Response>
   }
 }

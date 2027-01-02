@@ -62,6 +62,7 @@ import { BuyerDetails } from './buyer-details-view.tsx'
 import { ChatCustomer } from './chat-customer-view.tsx'
 import { takeLowYes } from './price-exception.ts'
 import { PriceAsk } from './price-exception-view.tsx'
+import { Reissue } from './reissue-view.tsx'
 import { TakenIn, mayTakeIn, useTradeT } from '../till/index.ts'
 import { isTaken, takenIn } from '../till/door.ts'
 import { SlipOpen } from './slip.tsx'
@@ -162,7 +163,7 @@ export function One({ order, at }: { order: Order; /** Money is taken or given b
       </div> : over ? <p className="ws-ord-over" role="status"><b>{overSays(box, over, lang)}</b> {askSays(box, lang)}</p> : null}
       <Went of="order" id={order.id} href={to('print', 'order', order.id)} />
       {signed ? <FromSigned source={{ of: 'letter', id: signed.id }} compact /> : null}
-      {state === 'cancelled' ? null : <ol className="ws-ord-road ws-bench-road" data-finishing={hand.waiting || undefined}>{ROAD.map((step, index) => {
+      {state === 'cancelled' ? <Reissue order={order} closeLabel={t.shut} /> : <ol className="ws-ord-road ws-bench-road" data-finishing={hand.waiting || undefined}>{ROAD.map((step, index) => {
         const at = order.steps.findLast(one => one.to === step)?.at ?? (step === 'draft' ? order.at : undefined)
         return <li key={step} data-is={index < ROAD.indexOf(state) || state === 'over' ? 'done' : step === state ? 'now' : undefined} aria-current={step === state ? 'step' : undefined}>
           {standWords(step, lang).label}
