@@ -15,6 +15,8 @@ import { againAt, DAY, HOUR, lateFrom, notAhead, SECOND_LOOK, standsStill, STEAD
 import { ALARMS, kindOfJob, levelOf, NIGHT, type Alarm, type Level } from '../watch/level.ts'
 import { MOST_THINGS, OFTENS, type Outside, type Seen, type Watching, type Wrong } from '../watch/names.ts'
 import { ASLEEP, readSaw, type Saw } from '../watch/saw.ts'
+import { checkDependencies, type DependencySpec, type StrictHealthCheckOutcome } from '../watch/dependency-health.ts'
+import { stockToWatchRaisings, type StockEvaluation } from '../watch/resource-stock.ts'
 import type { CopyShelf } from './copies.ts'
 import { isZeroEgress, type EnvReader } from './egress.ts'
 import type { Told as JobTold } from './jobs.ts'
@@ -121,13 +123,17 @@ export interface Watched {
   /** The server's surroundings, read at each call: under `ZERO_EGRESS=1` nobody outside is called, whatever was kept or set (`egress.ts`). Left out: this process's own. */ env?: EnvReader
   /** Optional in-process telemetry collector or options for latency, slow-SQL and hear-users fault summaries. */ telemetry?: ServerTelemetry | TelemetryOptions
   /** Optional authentication policy for `/api/ops/metrics`. Defaults to fail-closed (401) when omitted. */ opsAuth?: WatchRouteAuth
+  /** Optional dependency probes for strict `/api/health` (never returns `ok: true` on auth/protocol errors). */ dependencies?: readonly DependencySpec[]
+  /** Release identifier echoed by `/api/health`. */ release?: string
+  /** HTTP status when only non-critical dependencies fail on `/api/health`. Defaults to `503`. */ degradedHttpStatus?: 200 | 503
+  /** Optional operational resource stock evaluations surfaced under `feed.stock.*` during `round()`. */ resourceStock?: () => readonly StockEvaluation[]
 }
 export type Raising = Pick<Raised, 'kind' | 'name' | 'line' | 'page'> & Partial<Pick<Raised, 'job' | 'thing' | 'since'>>
 export const OUTSIDE = 'watch'
 /** A page of an uptime service answers with a few words. */
 const ANSWER = 200_000
 
-export async function openWatch({ keep, box, vault, reach, shelf, trying, address = '', tell, began: up = Date.now(), quiet, offsite: offsiteCheck, cleared, backup, hands, env = (name) => process.env[name], telemetry, opsAuth }: Watched) {
+export async function openWatch({ keep, box, vault, reach, shelf, trying, address = '', tell, began: up = Date.now(), quiet, offsite: offsiteCheck, cleared, backup, hands, env = (name) => process.env[name], telemetry, opsAuth, dependencies = [], release, degradedHttpStatus = 503, resourceStock }: Watched) {
   const metricsCollector: ServerTelemetry = isTelemetryInstance(telemetry) ? telemetry : createTelemetry({ began: up, ...(telemetry ?? {}) })
   /** The way out, while this install may use one: nothing under `ZERO_EGRESS=1`, so a watcher kept from before is not called either. */
   const out = (): Reach | undefined => (isZeroEgress(env) ? undefined : reach)
@@ -337,11 +343,29 @@ export async function openWatch({ keep, box, vault, reach, shelf, trying, addres
     uptimeMs: Math.max(0, Math.floor(now - metricsCollector.began)),
     checkedAt: now,
   })
+  const apiHealth = async (now = Date.now()): Promise<StrictHealthCheckOutcome> =>
+    checkDependencies({
+      dependencies: [{ name: 'db', critical: true, probe: async () => await alive(now) }, ...dependencies],
+      startedAtMs: metricsCollector.began,
+      release,
+      degradedHttpStatus,
+      clock: () => now,
+    })
   const handle = async (request: Request, auth: WatchRouteAuth | undefined = opsAuth): Promise<Response | null> => {
     const pathname = new URL(request.url).pathname
-    if (pathname !== '/healthz' && pathname !== '/api/healthz' && pathname !== '/api/ops/metrics' && pathname !== '/ops/metrics') return null
+    if (pathname !== '/healthz' && pathname !== '/api/healthz' && pathname !== '/api/health' && pathname !== '/api/ops/metrics' && pathname !== '/ops/metrics') return null
     const trace = resolveTraceparent(request)
     const start = performance.now()
+    if (pathname === '/api/health') {
+      if (request.method !== 'GET' && request.method !== 'HEAD') {
+        metricsCollector.recordRequest(pathname, performance.now() - start, 405)
+        return new Response(null, { status: 405, headers: { allow: 'GET, HEAD', 'cache-control': 'no-store', traceparent: trace.raw } })
+      }
+      const { httpStatus, payload } = await apiHealth()
+      metricsCollector.recordRequest(pathname, performance.now() - start, httpStatus)
+      if (request.method === 'HEAD') return new Response(null, { status: httpStatus, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', traceparent: trace.raw } })
+      return jsonResponse(payload, httpStatus, trace)
+    }
     if (pathname === '/healthz' || pathname === '/api/healthz') {
       if (request.method !== 'GET' && request.method !== 'HEAD') {
         metricsCollector.recordRequest(pathname, performance.now() - start, 405)
@@ -412,6 +436,7 @@ export async function openWatch({ keep, box, vault, reach, shelf, trying, addres
     metrics: (now = Date.now()): OpsMetricsSnapshot => metricsCollector.snapshot(now),
     recordFault: (raw: RawFaultInput): HearUsersFaultSummary => metricsCollector.recordFault(raw),
     health,
+    apiHealth,
     handle,
     wrapFetch,
     /** What a job says of itself (jobs.ts). */
@@ -420,7 +445,7 @@ export async function openWatch({ keep, box, vault, reach, shelf, trying, addres
       if (news) { await save(); await flushCleared(); await speak(now) }
     }),
     /** The clock went on. Gives how many things were said. */
-    round: (now = Date.now()) => turn(async () => { if (healed(now)) { await save(); await put('watch/things', things) } const again = copies.doubt !== undefined && Math.abs(now - copies.doubt) >= SECOND_LOOK; if (again) await lookAt(now, true); let news = stands('thing.', now, lateThings(now)); news = stands('copies', now, badCopy()) || news; news = stands('offsite', now, badOffsite()) || news; news = stands('snag.', now, stuck()) || news; news = stands('out.', now, down()) || news; if (quiet) news = stands('feed.', now, quiet(now)) || news; if (news) await save(); await flushCleared(); const said = await speak(now); if (again || said) await tellBackup(); looked = now; return said }),
+    round: (now = Date.now()) => turn(async () => { if (healed(now)) { await save(); await put('watch/things', things) } const again = copies.doubt !== undefined && Math.abs(now - copies.doubt) >= SECOND_LOOK; if (again) await lookAt(now, true); let news = stands('thing.', now, lateThings(now)); news = stands('copies', now, badCopy()) || news; news = stands('offsite', now, badOffsite()) || news; news = stands('snag.', now, stuck()) || news; news = stands('out.', now, down()) || news; if (quiet || resourceStock) { const feedFindings = new Map<string, Raising>(quiet ? quiet(now) : []); if (resourceStock) for (const [k, v] of stockToWatchRaisings(resourceStock(), now)) feedFindings.set(k, v); news = stands('feed.', now, feedFindings) || news } if (news) await save(); await flushCleared(); const said = await speak(now); if (again || said) await tellBackup(); looked = now; return said }),
     copies: (now = Date.now(), asked = false) => turn(async () => { await lookAt(now, asked); if (stands('copies', now, badCopy())) await save(); await flushCleared(); const told = await speak(now); await tellBackup(); return told }),
     /** The one step that ends "never". */
     makeCopy: (now = Date.now) => turn(async () => { await shelf!.make!(); await lookAt(now(), true); if (stands('copies', now(), badCopy())) await save(); await flushCleared(); await tellBackup() }),
