@@ -20,7 +20,7 @@ import { BARE, testSaid, testsOf } from '../tables/menus.tsx'
 import { useTableWords } from '../tables/table-words.ts'
 import { caretTo } from '../tables/use-today.ts'
 import { roomName } from '../talk/rooms.ts'
-import { daysOn } from '../time/hours.ts'
+import { daysOn } from '../base/clock.ts'
 import { canDo, DOINGS, MAX_IF_DEPTH } from './run.ts'
 import { DO_ICON, daysSaid, namesOf, Said, Tile, useRuleWords, type RuleWords } from './say.tsx'
 

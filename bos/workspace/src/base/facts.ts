@@ -3,7 +3,7 @@
 // It is written as a mention, `@[fact:row/abc/price=%C2%A312;12]`, so it goes wherever a mention goes. The value itself stands behind the words:
 // $32,000 and 32.000 $ are the same money.
 import { getLocale } from '@siso-blocks/ui'
-import { minor } from '../money/sums.ts'
+import { minor } from './money-say.ts'
 import { lineOf } from './line.ts'
 import { read, say } from '../fields/values.ts'
 import type { Box } from './box.ts'

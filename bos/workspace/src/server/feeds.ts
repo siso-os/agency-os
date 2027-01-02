@@ -2,7 +2,7 @@
 // busy is kept, never with what, and only what anybody on the internet could open is read (`reach.ts`).
 import type { Box } from '../base/box.ts'
 import type { Day, Feed } from '../base/model.ts'
-import { zoneOf } from '../calendar/times.ts'
+import { zoneOf } from '../base/clock.ts'
 import { FED, fedDays } from '../booking/feeds.ts'
 import { NotThere, type Reach } from './reach.ts'
 

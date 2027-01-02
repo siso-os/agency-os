@@ -3,7 +3,7 @@
 import type { Box } from '../base/box.ts'
 import { nameOf } from '../base/links.ts'
 import type { Drawer, PayWay } from '../base/model.ts'
-import { major } from '../money/sums.ts'
+import { major } from '../base/money-say.ts'
 import { dayOf, differs } from '../till/drawer.ts'
 import { dayKey } from '../fields/values.ts'
 

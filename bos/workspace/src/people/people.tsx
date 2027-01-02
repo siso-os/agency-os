@@ -23,7 +23,7 @@ import { awayNow, isOwner, may, under } from '../base/line.ts'
 import { canVisit } from '../desk/layout.ts'
 import { DeskPage } from '../desk/index.tsx'
 import { PersonOf } from './page/page.tsx'
-import { pictureAtSize } from '../sample/common/pictures.ts'
+import { pictureAtSize } from '../base/sample-pictures.ts'
 
 const Shared = late(() => import('../logins/at.tsx'))
 const WinsOf = late(() => import('../wins/of.tsx'))

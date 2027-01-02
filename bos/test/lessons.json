@@ -232,10 +232,10 @@
       "rootCause": "minor() divided non-finite values and rendered zero instead of an unknown placeholder",
       "invariant": "minor() renders an em dash for null, undefined, NaN, or Infinity",
       "machineGuard": "test/unknown-not-zero.test.ts",
-      "sourceFile": "workspace/src/money/sums.ts",
+      "sourceFile": "workspace/src/base/money-say.ts",
       "safeToDeleteWhen": "Workspace minor-unit money formatting is removed",
       "plant": {
-        "file": "workspace/src/money/sums.ts",
+        "file": "workspace/src/base/money-say.ts",
         "search": "if (!Number.isFinite(amount)) return '—'",
         "replace": "if (!Number.isFinite(amount)) return '$0'"
       }

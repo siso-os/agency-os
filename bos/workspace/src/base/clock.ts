@@ -38,3 +38,7 @@ export const dayIn = (at: number, zone: string) => keyOf(wall(at, zone))
 /** The hour a clock shows there, 0 to 23. With no place known, the clock of this device. */
 export const hourIn = (at: number, zone: string | undefined) => (zone ? Math.floor((wall(at, zone) % DAY) / HOUR) : new Date(at).getHours())
 export const zoneOf = (box: Pick<Box, 'one'>) => box.one('house', 'house')?.zone ?? ''
+/** The same hour so many days on, over a change of the clocks too. */
+export const daysOn = (at: number, days: number) => { const day = new Date(at); day.setDate(day.getDate() + days); return day.getTime() }
+/** 465 is "7:45". */
+export const hm = (minutes: number) => `${Math.floor(minutes / 60)}:${String(Math.floor(minutes % 60)).padStart(2, '0')}`

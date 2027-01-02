@@ -1,7 +1,7 @@
 // origin: siso build. The one canvas hung in the greeting that is on the page, and taken down again when the page goes: the tab of Home gets
 // the colours of the sky it stands in, and gives them back once the picture is scrolled away.
 import { useLayoutEffect, useReducer, useState, type RefObject } from 'react'
-import { dayIn } from '../../calendar/clock.ts'
+import { dayIn } from '../clock.ts'
 import { lakeOf, type Shown } from './draw.ts'
 import { lightIn, lightVars } from './by-clock.ts'
 import type { Mix } from './plates.ts'

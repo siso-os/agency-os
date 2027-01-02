@@ -5,7 +5,7 @@
 import { minorDigits } from '@siso-blocks/bos'
 import type { Box } from '../base/box.ts'
 import { newId, type Supply, type SupplyLine, type SupplyMap, type SupplyPart } from '../base/model.ts'
-import { HOUR, dayIn, wall, zoneOf } from '../calendar/times.ts'
+import { HOUR, dayIn, wall, zoneOf } from '../base/clock.ts'
 import { comesAlone, hold, shrunk, strange } from '../supply/hold.ts'
 import { keepOriginal } from '../supply/archive-api.ts'
 import {

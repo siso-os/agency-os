@@ -2,7 +2,7 @@
 import type { Box } from '../base/box.ts'
 import { minorDigits } from '@siso-blocks/bos'
 import type { Off, Order, OrderState, PayWay } from '../base/model.ts'
-import { major } from '../money/sums.ts'
+import { major } from '../base/money-say.ts'
 import { pay } from '../order-rules/acts.ts'
 import { newLine, newOrder } from '../order-rules/new.ts'
 import { NEEDS, bySoon, isLate, needOf } from '../order-rules/heaps.ts'

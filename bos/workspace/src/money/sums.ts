@@ -1,40 +1,13 @@
 // origin: siso build. The sums of money: whole cents from end to end (the kit's exact money), so a total is the total of what is printed.
-import { getLocale, getRegion, intlLocale, numberFormat } from '@siso-blocks/ui'
 import { minorDigits, sumMinor } from '@siso-blocks/bos'
 import { newId, type Bill, type Payment } from '../base/model.ts'
-import { splitMinorBigInt } from '../base/unknown-not-zero.ts'
-import { dayAt, dayKey, money } from '../fields/values.ts'
+import { dayAt, dayKey } from '../fields/values.ts'
 import { billSum } from '../base/bill-sum.ts'
 import { marked } from './moved.ts'
 
 export { billParts, billSum, lineSum, rate } from '../base/bill-sum.ts'
-export { cents, major } from '../base/money-say.ts'
+export { cents, major, minor } from '../base/money-say.ts'
 
-/** `own`: it is the house's money, so "$" says enough. `cents`: keep minor units even when zero, for columns and statements.
- *  Whole-unit integers and BigInts are formatted through pure BigInt integer division/remainder (no float / 100 math). */
-export function minor(amount: number | bigint | null | undefined, currency: string, own = currency === getRegion().currency, cents = false): string {
-  if (amount == null) return '—'
-  if (typeof amount === 'number') {
-    if (!Number.isFinite(amount)) return '—'
-    if (!Number.isSafeInteger(amount)) return money(amount / 10 ** minorDigits(currency), currency, own, cents)
-  }
-  const parts = splitMinorBigInt(typeof amount === 'bigint' ? amount : BigInt(amount), currency, cents)
-  const fmt = numberFormat(intlLocale(getLocale()), {
-    style: 'currency',
-    currency: parts.code,
-    ...(own ? { currencyDisplay: 'narrowSymbol' as const } : {}),
-    minimumFractionDigits: parts.digits,
-    maximumFractionDigits: parts.digits,
-  })
-  const sample = parts.isZero ? 0n : parts.isSubUnitNonZero ? (parts.isNegative ? -1n : 1n) : (parts.isNegative ? -parts.whole : parts.whole)
-  let out = ''
-  for (const part of fmt.formatToParts(sample)) {
-    if (part.type === 'integer' && parts.isSubUnitNonZero) out += '0'
-    else if (part.type === 'fraction' && parts.digits > 0) out += parts.fraction
-    else out += part.value
-  }
-  return out
-}
 export const open = (bill: Bill) => bill.state === 'sent'
 export const isLate = (bill: Bill, today: string) => open(bill) && bill.due < today
 /** The number after the last one, in the shape the last one has: INV-0042, then INV-0043. */

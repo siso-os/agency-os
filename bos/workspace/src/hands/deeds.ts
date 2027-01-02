@@ -1,7 +1,7 @@
 // origin: siso build. What becomes of what an agent asks for. The tool runs on a copy of the box; what it changed there is weighed
 // (may.ts), and is then laid on the real one, kept until somebody says yes, or refused. Whoever looks later sees before and after, and
 // one press takes it all back.
-import { dayIn, fromWall, HOUR, MINUTE, wallOf, zoneOf } from '../calendar/times.ts'
+import { dayIn, fromWall, HOUR, MINUTE, wallOf, zoneOf } from '../base/clock.ts'
 import { isHeld, mayGoOn } from '../agents/hold.ts'
 import { sha256 } from '../print/letters.ts'
 import { missingApprover, needsYes } from '../yes/gate.ts'

@@ -1,5 +1,6 @@
 // origin: siso build. People, teams, onboarding stays, roles, and shared logins/hatches.
 import type { Trust } from '../agents/trust.ts'
+import type { Choices } from '../yours/choices.ts'
 import type { Reach, RolePart } from './kind.ts'
 import type { Answer, Step } from './model-aliases.ts'
 
@@ -21,7 +22,7 @@ export interface PersonalAccess {
   supplierPrices?: boolean
 }
 
-export interface Person { personal?: import('../yours/choices.ts').Choices; id: string; name: string; role: string; team: string; email: string; photo?: string; about?: string; zone?: string; phone?: string; since?: string
+export interface Person { personal?: Choices; id: string; name: string; role: string; team: string; email: string; photo?: string; about?: string; zone?: string; phone?: string; since?: string
   /** Visible to staff. Only positions of the owner's desk objects, never deliveries or private preferences. */
   desk?: import('../desk/layout.ts').Layout
   /** What they asked to be called. Left out: taken from their name (`base/called.ts`). */ called?: string
@@ -104,7 +105,7 @@ export interface Lot { sees: 'all' | 'own' | 'none'; add?: boolean; change?: boo
 export interface TableLot extends Lot { money?: Column; columns?: Record<string, Column> }
 export type Column = 'hidden' | 'read' | 'free'
 /** What somebody with this role sees and does here (`roles/rights.ts`). Of several, the most generous wins. */
-export interface Role { hideSuppliers?: boolean; /** What it does with the prices of other shops once the house has closed them (`house.rivalsClosed`): `see` them, `edit` (say a match is right or wrong, keep a shop's link), or `keep` (take a shop away, change how they are read). A deputy's role has all of it; without this, nothing. */ rivals?: 'see' | 'edit' | 'keep'; /** Authorized deputy approver (never grants payroll, commission close, or below-cost sales, and never self-approves). */ deputy?: boolean; /** Explicitly read supplier price lists even when our own cost is hidden. Never overrides hideSuppliers. */ supplierPrices?: boolean; personal?: import('../yours/choices.ts').Choices; id: string; name: string; icon: string; order: number; /** The pages it opens, by their module. */ opens: string[]; /** Which pages stand first in the menu for this job (5–7 daily pages); every other open page sits under More. Omitted or empty: default menu. */ daily?: string[]; parts: Partial<Record<RolePart, Lot>>; tables: Record<string, TableLot>
+export interface Role { hideSuppliers?: boolean; /** What it does with the prices of other shops once the house has closed them (`house.rivalsClosed`): `see` them, `edit` (say a match is right or wrong, keep a shop's link), or `keep` (take a shop away, change how they are read). A deputy's role has all of it; without this, nothing. */ rivals?: 'see' | 'edit' | 'keep'; /** Authorized deputy approver (never grants payroll, commission close, or below-cost sales, and never self-approves). */ deputy?: boolean; /** Explicitly read supplier price lists even when our own cost is hidden. Never overrides hideSuppliers. */ supplierPrices?: boolean; personal?: Choices; id: string; name: string; icon: string; order: number; /** The pages it opens, by their module. */ opens: string[]; /** Which pages stand first in the menu for this job (5–7 daily pages); every other open page sits under More. Omitted or empty: default menu. */ daily?: string[]; parts: Partial<Record<RolePart, Lot>>; tables: Record<string, TableLot>
   /** Every table that is not named, those made later too. */ rest?: TableLot
   /** May make tables and change their columns; may give people roles that hold no more than their own. */ builds?: boolean; gives?: boolean; /** May change a price and take something off at the counter. */ cuts?: boolean; /** What of its right to change orders it has. `hands`: make one ready and hand it over, nothing else. `keeps`: everything but call one off. Left out: all of it. */ onOrders?: 'hands' | 'keeps'; /** The number and the opening sum of a bank account stay as they were put in once, whatever it may do with bills. */ keepsAccounts?: boolean; /** A purchase written for an order is somebody else's to confirm, take in or change. Ordinary goods stay as they are. */ noSaleBuys?: boolean; /** May sign in here from an AI app of their own, or make a key for one (`apps/`). */ apps?: boolean; /** May let an order through without the part that is paid ahead (`trade/ahead.ts`). */ passes?: boolean; /** The course to finish before a first shift. */ course?: string; /** It sees more than a new role of its kind would, and an owner said that is right (`roles/ready.ts`). */ kept?: true
   by: string; at: number }

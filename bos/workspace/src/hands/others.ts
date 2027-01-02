@@ -2,7 +2,7 @@
 // is not sure waits for a person, and an agent never says it is.
 import { minorDigits } from '@siso-blocks/bos'
 import type { Box } from '../base/box.ts'
-import { minor } from '../money/sums.ts'
+import { minor } from '../base/money-say.ts'
 import { bringPrice, judge, pageOf, shelfOf, standOf } from '../goods-stalls/others.ts'
 import { thingsOf } from '../goods/list.ts'
 import { Wrong, rowBy } from './names.ts'

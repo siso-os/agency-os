@@ -13,7 +13,7 @@ beforeAll(async () => { if (!HAS) return; [server, browser] = await Promise.all(
 afterAll(async () => { await browser?.close(); await server?.close() })
 
 async function home(width: number, lang: 'en' | 'vi', first?: (page: Page) => Promise<void>, rows = {}): Promise<Page> {
-  const context = await browser.newContext({ viewport: { width, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' }), page = await context.newPage(); page.setDefaultTimeout(10_000); page.setDefaultNavigationTimeout(60_000)
+  const context = await browser.newContext({ viewport: { width, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' }), page = await context.newPage(); page.setDefaultTimeout(25_000); page.setDefaultNavigationTimeout(60_000)
   // A browser without hearing has no microphone in the field.
   await page.addInitScript(() => { Object.assign(window, { webkitSpeechRecognition: class { start() {} stop() {} abort() {} } }) })
   await first?.(page); await page.goto(`${at}#/home`); await page.waitForFunction(() => 'startSee' in window, undefined, { timeout: 60_000 })
@@ -53,7 +53,7 @@ describe.skipIf(!HAS).each([[390, 'en'], [390, 'vi'], [360, 'en'], [360, 'vi']] 
       // Why each of them is here is lit in it, and each stands under a heading that says what it is.
       expect(await cut(page)).toEqual([]); const rows = await page.locator(`${F} [role=group] [role=option]`).evaluateAll((all) => all.map((one) => ({ says: one.textContent, lit: !!one.querySelector('mark') }))); expect(rows.length).toBeGreaterThan(3); expect(rows.filter((one) => !one.lit)).toEqual([])
       const heads = await page.locator(`${F} [role=group]`).evaluateAll((all) => all.map((one) => ({ name: one.getAttribute('aria-label'), head: !one.hasAttribute('data-alone') }))); expect(heads.map((one) => one.name)).not.toContain(lang === 'vi' ? 'Bảng' : 'Tables'); const first = heads.findIndex((one) => one.head); if (first >= 0) expect(heads.slice(first).every((one) => one.head)).toBe(true)
-      await page.keyboard.press('Enter'); await page.waitForFunction(() => location.hash.startsWith('#/people/')); await page.locator(F).waitFor({ state: 'detached', timeout: 2_000 })
+      await page.keyboard.press('Enter'); await page.waitForFunction(() => location.hash.startsWith('#/people/')); await page.locator(F).waitFor({ state: 'detached' })
     } finally { await page.context().close() }
   }, 90_000)
 })

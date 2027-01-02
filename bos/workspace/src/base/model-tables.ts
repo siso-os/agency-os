@@ -1,5 +1,6 @@
 // origin: siso build. Tables, fields, views, shelves, rows, and inline remarks.
 import type { RowFields } from './kind.ts'
+import type { FactInfo, Specs } from '../goods/ready.ts'
 import type { Chosen } from '../print/onto.ts'
 import type { Also, Day } from './model-aliases.ts'
 import type { Again, Came, Partner } from './model-house.ts'
@@ -14,7 +15,7 @@ export interface Remark {
 
 export type FieldType = 'text' | 'long' | 'number' | 'money' | 'percent' | 'date' | 'choice' | 'choices' | 'person' | 'check' | 'link' | 'url' | 'email' | 'phone' | 'rating' | 'picture' | 'file' | 'sum' | 'live'
 export interface Field { /** Omitted is public. An empty list is owner only. */ seenBy?: string[]; id: string; name: string; type: FieldType; options?: Choice[]; currency?: string
-  fact?: import("../goods/ready.ts").FactInfo
+  fact?: FactInfo
   /** `link`: the table whose rows it points at. */
   to?: string
   /** `sum`: worked out from the row's other fields, `{Price} * {Count}`. */
@@ -57,7 +58,7 @@ export interface Table { id: string; name: string; icon: string; one: string; or
  *  its price is for one whole kilo. */
 export interface Sells { price: string; group?: string; picture?: string; code?: string; /** The number printed on its box, where `code` is a number of the house. A scan finds either. */ barcode?: string; tax?: string; weighed?: string; /** The price before, struck through. */ was?: string; /** Who makes it. */ brand?: string
   names?: {kind:'synonym'|'series_brand';from:string;to:string}[]
-  specs?: import("../goods/ready.ts").Specs
+  specs?: Specs
   /** What it says of itself on its page. */ words?: string; /** Facts in a list there: size, weight, what it is made of. */ facts?: string[]
   /** Rows with the same word here are one product with a choice, and `options` are the columns they differ in. */ family?: string; options?: string[]
   /** It stands in the shop front once this is ticked. Left out, everything that has a price does. */ online?: string; /** So many pictures it needs for that; one, when nothing is said. */ photos?: number

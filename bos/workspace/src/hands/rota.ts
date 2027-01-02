@@ -2,7 +2,7 @@
 // missing, say how many are needed. All of it is a draft that only whoever plans can see; telling everybody waits for a person (`opensUp`).
 import type { Box } from '../base/box.ts'
 import type { Duty, Person } from '../base/model.ts'
-import { zoneOf } from '../calendar/times.ts'
+import { zoneOf } from '../base/clock.ts'
 import { add, ahead, change, changed, newsOf, takeOut, takePuts, tellAll } from '../rota/acts.ts'
 import { fill } from '../rota/fill.ts'
 import { HARD, axisOf, coverOf, dayAfter, dayAt, minutesOf, moment, mondayOn, needSpans, rulesOf, shown, weekFrom } from '../rota/plan.ts'

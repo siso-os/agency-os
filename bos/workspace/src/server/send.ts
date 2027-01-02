@@ -3,7 +3,7 @@
 // before it leaves. Nothing holds the store while a service is asked. One that may have gone is looked for there, never sent again blind.
 import type { Box } from '../base/box.ts'
 import { newId } from '../base/model.ts'
-import { DAY, dayAfter, dayIn, fromWall, HOUR, MINUTE, wall, wallOf, zoneOf } from '../calendar/times.ts'
+import { DAY, dayAfter, dayIn, fromWall, HOUR, MINUTE, wall, wallOf, zoneOf } from '../base/clock.ts'
 import { samePhone } from '../base/phones.ts'
 import { newKey } from '../doors/keys.ts'
 import { careOn, lastLook } from '../care/last.ts'

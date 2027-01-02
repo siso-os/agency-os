@@ -12,6 +12,7 @@ import type { Sending, SendRules } from '../send/names.ts'
 import type { WatchSource } from '../watch/names.ts'
 import type { AutoJobsStatus } from '../watch/auto-jobs.ts'
 import type { MovingSource } from '../moving/index.ts'
+import type { BinCommand, BinView } from '../then/bin.ts'
 import type { Kind, Kinds } from './model.ts'
 import type { Texts } from './far.ts'
 import type { Past } from './model-aliases.ts'
@@ -114,7 +115,7 @@ export interface Source {
   /** Every edit of one row, oldest first, with only what this person may see. */
   steps?(row: string): Promise<Change[]>
   /** The whole of it as it was (`then/`). */
-  bin?(command?: import('../then/bin.ts').BinCommand): Promise<import('../then/bin.ts').BinView>
+  bin?(command?: BinCommand): Promise<BinView>
   stretch?(from: number, until: number, kind?: DayKind): Promise<Stretch>
   /** A history that came with a workspace that is new here. */
   keepSteps?(changes: Change[]): Promise<void>

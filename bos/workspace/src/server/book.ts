@@ -6,7 +6,7 @@ import { ApprovalError, createApprovals, digestOf, runSync, type Actor, type Ask
 import type { Box } from '../base/box.ts'
 import { slim } from '../base/merge.ts'
 import type { Bill, Change, Deed, Kind, Kinds, Payment, Leave, Week } from '../base/model.ts'
-import { billSum } from '../money/sums.ts'
+import { billSum } from '../base/bill-sum.ts'
 import { RefundConflict, reserveRefund } from './effect.ts'
 import type { World } from '../base/line.ts'
 import { maySayAll, sameRefund } from '../yes/gate.ts'

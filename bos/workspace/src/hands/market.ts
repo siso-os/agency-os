@@ -14,7 +14,7 @@ import {
   undoPostLink,
   type RecordPostLinkItem,
 } from '../marketing/door.ts'
-import { major } from '../money/sums.ts'
+import { major } from '../base/money-say.ts'
 import { dayKey } from '../fields/values.ts'
 import { goodsOf } from '../till/goods.ts'
 import { fieldBy, pick, rowBy, Wrong } from './names.ts'

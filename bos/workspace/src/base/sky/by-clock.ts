@@ -1,7 +1,7 @@
 // origin: siso build. The light of an hour from the clock alone, small enough for the first page: no city, no painting. It is what stands in the
 // place of the greeting while its picture is on the way, and the light that lies on a picture of a client's own.
 import { colourOf } from '@siso-blocks/bos'
-import { DAY, HOUR, wall } from '../../calendar/clock.ts'
+import { DAY, HOUR, wall } from '../clock.ts'
 import { mixOf, type Hour, type Mix } from './plates.ts'
 import type { Aloft } from './sun.ts'
 

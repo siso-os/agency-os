@@ -9,7 +9,7 @@ import type { Box } from '../base/box.ts'
 import { newId, type Account, type Entry } from '../base/model.ts'
 import { later } from '../base/cut.ts'
 import { theirs } from '../base/theirs.ts'
-import { major } from '../money/sums.ts'
+import { major } from '../base/money-say.ts'
 import { dayKey } from '../fields/values.ts'
 import { Wrong, addressOf, pick } from './names.ts'
 

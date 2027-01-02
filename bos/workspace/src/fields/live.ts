@@ -5,7 +5,7 @@ import type { Box } from '../base/box.ts'
 import type { Bill, Field, Row, Shift, Table } from '../base/model.ts'
 import { billSum } from '../base/bill-sum.ts'
 import { isOwner } from '../base/line.ts'
-import { MINUTE } from '../time/hours.ts'
+import { MINUTE } from '../base/clock.ts'
 
 export const LIVE = ['hours', 'cost', 'invoiced', 'paid', 'left'] as const
 /** Everything but the hours is money, and that is for whoever sees all of it. */

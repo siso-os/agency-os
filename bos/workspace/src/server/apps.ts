@@ -3,7 +3,7 @@
 // revision 2026-07-28: RFC 9728 and 8414 say where, RFC 7636 (S256 only) ties a code to who asked, RFC 8707 a key to this address, RFC 9207 an
 // answer to us. An app is known by a document at its own address, or, for older ones, by RFC 7591. Only hashes are kept.
 import type { Person } from '../base/model.ts'
-import { safe } from '../docs/html.ts'
+import { safe } from '../base/html.ts'
 import { slowed } from '../wires/web.ts'
 import { KEY_LASTS, KNOWN, MOST_KEYS, appOf, isComputer, knownAs, letsIn, mayConnect, nameOf, type App, type AppFor, type Linked, type LetIn } from '../apps/names.ts'
 import type { Reach } from './reach.ts'

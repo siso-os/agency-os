@@ -4,7 +4,7 @@
 import { use, useDeferredValue, useEffect, useLayoutEffect, useState, useSyncExternalStore, type RefObject } from 'react'
 import { flushSync } from 'react-dom'
 import { useNow } from '@siso-blocks/bos'
-import { hourIn } from '../calendar/clock.ts'
+import { hourIn } from './clock.ts'
 import { arrival, arrive, arrived, pictured, whenHere, whole } from './arrival.ts'
 import { closeUp } from '@siso-blocks/ui/touch'
 import { useHouse } from './box.ts'

@@ -3,7 +3,7 @@
 import type { Box } from '../base/box.ts'
 import type { Lang } from '../base/kind.ts'
 import type { Supply } from '../base/model.ts'
-import { HOUR, MINUTE, wall, zoneOf } from '../calendar/times.ts'
+import { HOUR, MINUTE, wall, zoneOf } from '../base/clock.ts'
 import type { Run } from '../runs/names.ts'
 import { NAMES } from '../runs/names.ts'
 import type { SheetSyncStatus } from '../server/lists.ts'

@@ -177,7 +177,7 @@ describe.skipIf(!chromePath())('Regional tools and staff training in Chrome', ()
       await visit('GBP', lang, width, false, async page => {
         const vi = lang === 'vi', ownerTab = vi ? '6 bài dùng trợ lý' : 'Running agents'
         await page.goto(origin + '/#/day')
-        if (width === 390) await page.getByRole('button', { name: vi ? 'Thêm' : 'More', exact: true }).click()
+        if (width === 390) await page.getByRole('navigation', { name: vi ? 'Các mục' : 'Places' }).getByRole('button', { name: vi ? 'Thêm' : 'More', exact: true }).click()
         await page.getByRole('button', { name: vi ? /^Mọi người:/ : /^People:/ }).click()
         expect(await page.locator('a[data-page="training"]').count()).toBe(0)
         if (width === 390) await page.keyboard.press('Escape')

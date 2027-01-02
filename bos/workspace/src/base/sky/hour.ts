@@ -1,6 +1,6 @@
 // origin: siso build. The hour as the business's own sky shows it: where the sun and moon stand over its city, and how bright it is.
 // The city is that of its time zone, so nobody is asked where they are and nothing is fetched.
-import { DAY, HOUR, dayIn, fromWall, wallOf } from '../../calendar/clock.ts'
+import { DAY, HOUR, dayIn, fromWall, wallOf } from '../clock.ts'
 import { byClock } from './by-clock.ts'
 import { placeOf } from './places.ts'
 import { moonAt, moonPhase, sunAt, sunDay, type Aloft } from './sun.ts'

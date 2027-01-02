@@ -1,6 +1,6 @@
 // origin: siso build. What the open page is called, by what stands on it: "Projects" and not "Tables". The browser's own tab says it too, so
 // that six open ones can be told apart, and the number on the bell.
-import { roomName } from '../talk/room-read.ts'
+import { roomName } from './room-name.ts'
 import type { Box } from './box.ts'
 import { rowName } from './href.ts'
 import type { Kind } from './model.ts'

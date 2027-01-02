@@ -153,6 +153,7 @@ import { fileOf, type PaperKind } from '../print/sheet.ts'
 import { openSide, houseAt, pictureIn } from './outside.ts'
 import { openShop } from './shop.ts'
 import { openThin } from './thin.ts'
+import type { ClientBrand } from './client-repo.ts'
 import { narrows } from '../shop/shots.ts'
 import { doOnceGate, openStripe } from './stripe.ts'
 import { limits } from './limits.ts'
@@ -248,6 +249,8 @@ export interface Serving {
   countryPack?: CountryPack
   /** What extensions declared, written against `@agency-os/sdk` (extensions.ts). Nothing more goes in once this server has begun. */
   extensions?: import('../../packages/sdk/index.ts').Registry
+  /** Validated Layer-3 client repository brand metadata (`CLIENT_REPO`, `client-repo.ts`). */
+  clientBrand?: ClientBrand
   accounts?: AccountsHost
   keep: Keep
   /** What the workspace opens with, the very first time. */
@@ -317,6 +320,8 @@ export interface Served {
   shopHere(request: Request): boolean
   /** Completion of the optional background work started by the first opening. */
   readonly overviewReady?: Promise<void>
+  /** Validated Layer-3 client repository brand metadata when booted with `CLIENT_REPO`. */
+  readonly clientBrand?: ClientBrand
   close(): Promise<void>
 }
 
@@ -385,7 +390,7 @@ export function seatOf(request: Request, box: Pick<Box, 'one' | 'all'>): string 
 }
 /** The business as one person sees it, held for whoever works for them. `door`: the long lists are looked up through it, and not held. */
 interface Seat { box: Box; ear: Ear; door?: Theirs }
-export async function serve({ bankRegion, countryPack, extensions: registry, accounts, keep, first, style, seats: demo, who: given, sure: hostSure, hands, own: ownDoors, apart, ask, address, pictures, fonts, ice: givenIce, reach: givenReach, post: givenPost, photos, copies, offsite, moving, machine, seal: sealWith, env, fetch: givenWay, paused, listsTickMs, rivalFetchTickMs, rivalSearchTickMs }: Serving): Promise<Served> {
+export async function serve({ bankRegion, countryPack, extensions: registry, clientBrand, accounts, keep, first, style, seats: demo, who: given, sure: hostSure, hands, own: ownDoors, apart, ask, address, pictures, fonts, ice: givenIce, reach: givenReach, post: givenPost, photos, copies, offsite, moving, machine, seal: sealWith, env, fetch: givenWay, paused, listsTickMs, rivalFetchTickMs, rivalSearchTickMs }: Serving): Promise<Served> {
   const setting: EnvReader = (name) => (env ? env(name) : process.env[name])
   // The one chokepoint out: every way out this server hands on is wrapped here, once, and reads ZERO_EGRESS=1 at each call (`egress.ts`).
   const way = zeroEgressFetch(givenWay ?? (((...asked: Parameters<typeof fetch>) => globalThis.fetch(...asked)) as typeof fetch), setting)
@@ -1794,7 +1799,7 @@ export async function serve({ bankRegion, countryPack, extensions: registry, acc
     }
     const session = host ? null : await doors.session(request), known = host ? await host(request) : session?.person, found = known ? box.one('person', known) : undefined, me = found?.left ? undefined : found
     const fresh = session?.cookie ? { 'set-cookie': session.cookie } : undefined
-    if (is('GET', '/hello')) { const { name, mark, line, look, mode, lang, ground, logo, letters, frame, icons, door } = box.one('house', 'house')!; const canAsk = Boolean(ask || (await atwork?.canAsk())), bare = await stepless(session?.person, session?.id), who = bare ? null : me?.id ?? null, packInfo = who ? pack.summary() : undefined, extensionPages = who && me ? extensions.pagesFor(me) : []; return json({ workspace: 1, who, ...(bare ? { step: true } : {}), ask: canAsk, doors: !host, ...(!host && (provider || await ways.any()) ? { words: true } : {}), ...(demo ? { seats: true } : {}), ...(packInfo ? { pack: packInfo } : {}), ...(extensionPages.length ? { extensions: extensionPages } : {}), ...(holder ? { held: holder } : {}), house: { name, mark, line, look, mode, lang, ground, logo, letters, frame, icons, ...(door ? { door } : {}) } }, 200, fresh) }
+    if (is('GET', '/hello')) { const { name, mark, line, look, mode, lang, ground, logo, letters, frame, icons, door } = box.one('house', 'house')!; const canAsk = Boolean(ask || (await atwork?.canAsk())), bare = await stepless(session?.person, session?.id), who = bare ? null : me?.id ?? null, packInfo = who ? pack.summary() : undefined, extensionPages = who && me ? extensions.pagesFor(me) : []; return json({ workspace: 1, who, ...(bare ? { step: true } : {}), ask: canAsk, doors: !host, ...(!host && (provider || await ways.any()) ? { words: true } : {}), ...(demo ? { seats: true } : {}), ...(packInfo ? { pack: packInfo } : {}), ...(extensionPages.length ? { extensions: extensionPages } : {}), ...(holder ? { held: holder } : {}), ...(clientBrand ? { clientBrand } : {}), house: { name, mark, line, look, mode, lang, ground, logo, letters, frame, icons, ...(door ? { door } : {}) } }, 200, fresh) }
     if (arrives && !provider?.login?.held) return json({ why: 'There is nothing here.' }, 404)
     if (provider?.login && (arrives || is('POST', '/door/word'))) {
       const form = arrives ? new URLSearchParams(new TextDecoder().decode(await bodyOf(request, 8_192) ?? undefined)) : null
@@ -3432,7 +3437,7 @@ export async function serve({ bankRegion, countryPack, extensions: registry, acc
   // The book of the money takes longest in a large business: begun now, not when the first person opens.
   afterOpening()
   return {
-    box, write, shopHere: (request) => !!shopHere(request), used: () => doors.anybody(),
+    box, write, ...(clientBrand ? { clientBrand } : {}), shopHere: (request) => !!shopHere(request), used: () => doors.anybody(),
     link: async (person) => (await link(person)).link,
     hasValidOwnerLink: async () => { const owner = ownerOf(box); return !!owner && doors.hasLink(owner.id) },
     async fetch(request, from = '') {

@@ -3,7 +3,7 @@
 // watches what has to report from elsewhere, looks at the backups, and calls somebody outside who hears it when this machine is silent.
 import { newId, PAGED, type House } from '../base/model.ts'
 import type { Box } from '../base/box.ts'
-import { dayIn, wall, zoneOf } from '../calendar/times.ts'
+import { dayIn, wall, zoneOf } from '../base/clock.ts'
 import { newKey } from '../doors/keys.ts'
 import type { Two } from '../keys/services.ts'
 import { causes, isStopping, saysCause } from '../snags/cause.ts'

@@ -1,6 +1,6 @@
 // origin: siso build. Who sees a thing that is only for some. A page says so itself or stands inside one that does; what is said on it
 // and the rounds of a list go with it. The box asks here, so every list, search and link does too; a server asks before it sends.
-import { readsGuard, seesIncident } from '../care/who.ts'
+import { readsGuard, seesIncident } from './guard-access.ts'
 import type { Alarm, Amend, Card, Change, Checklist, Day, Digest, Doc, Goal, Guard, Incident, Kept, Kind, Kinds, Message, Past, Person, Question, Remark, Round, Table } from './model.ts'
 
 type One = <K extends Kind>(of: K, id: string | null | undefined) => Kinds[K] | undefined

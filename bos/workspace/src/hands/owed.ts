@@ -1,7 +1,7 @@
 // origin: siso build. Who owes, for the assistant: how much, how late, and what they promised, as the page "Who owes" has it.
 import type { Box } from '../base/box.ts'
 import { debtors, type Debtor } from '../debts/owed.ts'
-import { major } from '../money/sums.ts'
+import { major } from '../base/money-say.ts'
 import { dayKey } from '../fields/values.ts'
 
 const SAYS = { waits: 'promised', today: 'promised for today', grace: 'promised, the money may still come', missed: 'broke the promise of' }, MOST = 30

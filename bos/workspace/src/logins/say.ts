@@ -1,6 +1,6 @@
 // origin: siso build. The words of the shared logins and of the second look at the door.
 import { words } from '../base/words.ts'
-export { fill } from '../profit/say.ts'
+export { fill } from '../base/money-say.ts'
 
 export const useT = words(
   {

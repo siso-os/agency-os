@@ -1,6 +1,7 @@
 // origin: workspace. Read-only room helpers (name, unread count, membership, quiet state) without `talk/stands.ts`.
 import type { Box } from '../base/box.ts'
-import { newId, type Change, type Message, type Notice, type Person, type Room } from '../base/model.ts'
+import { newId, type Change, type Message, type Notice, type Room } from '../base/model.ts'
+export { roomName } from '../base/room-name.ts'
 
 interface RoomBucket {
   /** Indexed qualifying message timestamps by message id (non-thread replies not authored by `me` and excluding calls `me` joined). */
@@ -165,7 +166,6 @@ function indexFor(box: Box): UnreadIndex {
   return index
 }
 
-export const roomName = (room: Room, me: string, people: Map<string, Person>) => (room.kind === 'direct' ? room.people.filter((id) => id !== me).map((id) => people.get(id)?.name).filter(Boolean).join(', ') || people.get(me)?.name || '' : room.name)
 /** Said since you last looked. An answer under a message is not in the room itself: whoever is in that thread is told of it. */
 const roomOnly = (box: Box, room: Room): number => {
   const index = indexFor(box)

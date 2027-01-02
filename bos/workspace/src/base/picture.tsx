@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { Marked } from './marked.tsx'
 import { usePicture } from '../files/use-kept.ts'
-import { pictureAtSize } from '../sample/common/pictures.ts'
+import { pictureAtSize } from './sample-pictures.ts'
 
 export function Picture({ src: ref, name = '', soon, small, className }: { src?: string; /** Read aloud; left out where the name stands beside it. */ name?: string; /** In sight at once. */ soon?: boolean; /** Drawn under 200 px: ask for the 320 px picture first. */ small?: boolean; className?: string }) {
   const src = usePicture(ref, small), [broken, setBroken] = useState(''), [fell, setFell] = useState(''), box = ['gd-pic', className].filter(Boolean).join(' ')

@@ -2,7 +2,7 @@
 // the sun and not by the clock, so a short winter day and a long summer one both have their own dawn and dusk. Never more than two at once:
 // a phone loads those two and no other.
 import type { World } from './worlds.ts'
-import { HOUR } from '../../calendar/clock.ts'
+import { HOUR } from '../clock.ts'
 import type { Sky } from './hour.ts'
 
 export const HOURS = ['predawn', 'sunrise', 'morning', 'noon', 'afternoon', 'sunset', 'dusk', 'night'] as const

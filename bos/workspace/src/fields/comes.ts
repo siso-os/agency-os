@@ -3,7 +3,7 @@
 import type { Repeat } from '@siso-blocks/bos'
 import { nextRepeats } from '@siso-blocks/bos'
 import type { Lang, Row } from '../base/model.ts'
-import { dayAfter } from '../calendar/times.ts'
+import { dayAfter } from '../base/clock.ts'
 
 export type Again = NonNullable<Row['again']>
 const DAY = 86_400_000, days = (from: string, until: string) => Math.round((Date.parse(until) - Date.parse(from)) / DAY)

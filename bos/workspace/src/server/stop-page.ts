@@ -1,7 +1,7 @@
 // origin: partner. The page every mail leads to: no more of these, or yes after all. Opening it changes nothing, since a mail program opens
 // every link by itself to look at it. Whoever has the address may press; a mail program that has its own button for it presses without a page.
 import type { House } from '../base/model.ts'
-import { safe } from '../docs/html.ts'
+import { safe } from '../base/html.ts'
 import type { Send } from './send.ts'
 
 export const LINES = { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'referrer-policy': 'no-referrer', 'x-robots-tag': 'noindex', 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'" }

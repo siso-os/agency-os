@@ -2,7 +2,7 @@
 // Older catalogue thumbnails can be measured locally once, with no second download.
 import { useState } from 'react'
 import { usePicture } from '../files/use-kept.ts'
-import { pictureAtSize } from '../sample/common/pictures.ts'
+import { pictureAtSize } from './sample-pictures.ts'
 import { useOne } from './box.ts'
 import { cutWhite, pictureInk } from './thing-ink.ts'
 

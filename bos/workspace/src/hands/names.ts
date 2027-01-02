@@ -9,7 +9,7 @@ import { KINDS, type Field, type Kind, type Kinds, type Person, type Row, type T
 import { fold } from '../base/words.ts'
 import { fixed, dayKey, empty, list, read, readAs } from '../fields/values.ts'
 import { roomName } from '../talk/rooms.ts'
-import { daysOn } from '../time/hours.ts'
+import { daysOn } from '../base/clock.ts'
 
 /** Said to the agent as it stands: what is wrong, and what to say instead. */
 export class Wrong extends Error {}

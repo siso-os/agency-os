@@ -3,13 +3,12 @@ import { getLocale, intlLocale, dateFormat } from '@siso-blocks/ui'
 import type { Box } from '../base/box.ts'
 import { newId, type Leave, type Person, type Shift, type Week } from '../base/model.ts'
 import { dayStart } from '../base/words.ts'
+import { HOUR, MINUTE, daysOn, hm } from '../base/clock.ts'
 import { dayAt, dayKey } from '../fields/values.ts'
 
-export const MINUTE = 60_000, HOUR = 3_600_000
+export { HOUR, MINUTE, daysOn, hm }
 /** Past this a running clock was most likely forgotten, and the page asks when it stopped. */
 export const FORGOTTEN = 14 * HOUR
-/** The same hour so many days on, over a change of the clocks too. */
-export const daysOn = (at: number, days: number) => { const day = new Date(at); day.setDate(day.getDate() + days); return day.getTime() }
 export const mondayOf = (at: number) => { const start = dayStart(at); return daysOn(start, -((new Date(start).getDay() + 6) % 7)) }
 export const weekId = (who: string, monday: number) => `${who} ${dayKey(monday)}`
 
@@ -22,8 +21,6 @@ export function minutesIn(shift: Shift, from: number, until: number, now: number
 export const minutesOf = (shifts: Shift[], from: number, until: number, now: number) => shifts.reduce((n, one) => n + minutesIn(one, from, until, now), 0)
 /** Seven days of minutes, Monday first. */
 export const weekOf = (shifts: Shift[], monday: number, now: number) => Array.from({ length: 7 }, (_, n) => minutesOf(shifts, daysOn(monday, n), daysOn(monday, n + 1), now))
-/** 465 is "7:45". */
-export const hm = (minutes: number) => `${Math.floor(minutes / 60)}:${String(Math.floor(minutes % 60)).padStart(2, '0')}`
 export const running = (shifts: Shift[], who: string) => shifts.find((one) => one.who === who && one.end === undefined)
 /** The shift already standing where this one wants to go. */
 export const inTheWay = (shifts: Shift[], one: Shift, now: number) => shifts.find((other) => other.id !== one.id && other.who === one.who && other.start < (one.end ?? now) && (other.end ?? now) > one.start)

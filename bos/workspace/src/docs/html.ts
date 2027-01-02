@@ -1,6 +1,9 @@
 // origin: siso build. A page as plain HTML: an older version, a part of it shown in another page, the page on the web. Everything a person
 // wrote is escaped, an address is let through only when it is one, and nothing here can run.
+import { safe } from '../base/html.ts'
 import type { Block, Naming } from './write.ts'
+
+export { safe }
 
 export interface Shown {
   name: Naming
@@ -11,8 +14,6 @@ export interface Shown {
   /** What is drawn for a table, a board, a page: HTML that is safe already. */
   part?: (block: Block) => string }
 type Bit = { type: string; text?: string; href?: string; styles?: Record<string, unknown>; props?: { of: string; id: string }; content?: unknown; how?: string }
-const MARKS: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
-export const safe = (text: unknown) => String(text ?? '').replace(/[&<>"']/g, (one) => MARKS[one]!)
 /** An address somebody may press. */
 export const address = (url: unknown): string | undefined => { const said = String(url ?? '').trim(); return /^(https?:\/\/|mailto:|tel:)[^\s<>"']+$/i.test(said) ? said : undefined }
 const TAGS = [['code', 'code'], ['bold', 'strong'], ['italic', 'em'], ['underline', 'u'], ['strike', 's'], ['came', 'ins'], ['gone', 'del']] as const, HUES = new Set(['gray', 'brown', 'red', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink'])
